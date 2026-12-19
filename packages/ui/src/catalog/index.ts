@@ -17,6 +17,7 @@ import bandStates from "../patterns/Band/Band.states.tsx";
 import beatCardStates from "../patterns/BeatCard/BeatCard.states.tsx";
 import beatDirectoryStates from "../patterns/BeatDirectory/BeatDirectory.states.tsx";
 import beatTileStates from "../patterns/BeatTile/BeatTile.states.tsx";
+import categoriesStates from "../patterns/Categories/Categories.states.tsx";
 import changeRowStates from "../patterns/ChangeRow/ChangeRow.states.tsx";
 import changeRowsStates from "../patterns/ChangeRows/ChangeRows.states.tsx";
 import clippingStates from "../patterns/Clipping/Clipping.states.tsx";
@@ -57,7 +58,9 @@ import newsstandCatStates from "../patterns/NewsstandCat/NewsstandCat.states.tsx
 import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
 import notFoundStates from "../patterns/NotFound/NotFound.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
+import rankingStates from "../patterns/Ranking/Ranking.states.tsx";
 import relatedWavesStates from "../patterns/RelatedWaves/RelatedWaves.states.tsx";
+import reportsStates from "../patterns/Reports/Reports.states.tsx";
 import runYourOwnStates from "../patterns/RunYourOwn/RunYourOwn.states.tsx";
 import scanHistoryStates from "../patterns/ScanHistory/ScanHistory.states.tsx";
 import searchBoxStates from "../patterns/SearchBox/SearchBox.states.tsx";
@@ -158,6 +161,9 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("NewsImage", "patterns", newsImageStates),
   entry("WaveArt", "patterns", waveArtStates),
   entry("Mosaic", "patterns", mosaicStates),
+  entry("Categories", "patterns", categoriesStates),
+  entry("Ranking", "patterns", rankingStates),
+  entry("Reports", "patterns", reportsStates),
   entry("NewsBox", "patterns", newsBoxStates),
   entry("Newsstand", "patterns", newsstandStates),
   entry("NewsstandCat", "patterns", newsstandCatStates),

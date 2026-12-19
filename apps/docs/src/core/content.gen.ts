@@ -8,7 +8,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "The read API.",
     summary: "The JSON every site serves at /api/v1, its feeds, and the limits on reading them.",
-    updated: "2026-12-18",
+    updated: "2026-12-19",
     nav: "Read API",
     group: "reference",
     order: 30,
@@ -185,6 +185,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -225,6 +226,114 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
+        id: "mcp",
+        heading: "MCP",
+        body: [
+          [
+            "Every site is also an MCP server, at ",
+            {
+              text: "/mcp",
+              code: true,
+            },
+            ": an agent in a chat or an IDE can read it with tools instead of fetching pages. It is read-only and needs no key, and it counts against the same limit as the API.",
+          ],
+          {
+            code: '{\n  "mcpServers": {\n    "breaker-delta": {\n      "type": "http",\n      "url": "https://ai-tech.breakerdelta.com/mcp"\n    }\n  }\n}',
+            parts: [
+              "{\n  ",
+              {
+                text: '"mcpServers"',
+                kind: "name",
+              },
+              ": {\n    ",
+              {
+                text: '"breaker-delta"',
+                kind: "name",
+              },
+              ": {\n      ",
+              {
+                text: '"type"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"http"',
+                kind: "string",
+              },
+              ",\n      ",
+              {
+                text: '"url"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"https://ai-tech.breakerdelta.com/mcp"',
+                kind: "string",
+              },
+              "\n    }\n  }\n}",
+            ],
+            lang: "json",
+          },
+          {
+            table: {
+              head: ["Tool", "What it gives"],
+              rows: [
+                [
+                  [
+                    {
+                      text: "get_board",
+                      code: true,
+                    },
+                  ],
+                  "The waves up now, tallest first, and the early signals",
+                ],
+                [
+                  [
+                    {
+                      text: "get_topic",
+                      code: true,
+                    },
+                  ],
+                  "One topic by its slug: its summary and the echoes it is built from",
+                ],
+                [
+                  [
+                    {
+                      text: "search",
+                      code: true,
+                    },
+                  ],
+                  "Waves, the last 14 days of echoes and source groups matching some words",
+                ],
+              ],
+            },
+          },
+          [
+            "Each tool takes ",
+            {
+              text: "language",
+              code: true,
+            },
+            " for its headlines, summaries and links. The server speaks MCP 2026-07-28 (no handshake: ",
+            {
+              text: "server/discover",
+              code: true,
+            },
+            ", then any request) and the earlier revisions that begin with ",
+            {
+              text: "initialize",
+              code: true,
+            },
+            ". Its card, for a client that wants to know it before connecting, is at ",
+            {
+              text: "/mcp/server-card",
+              code: true,
+            },
+            ".",
+          ],
+        ],
+      },
+      {
         id: "feeds-and-other-files",
         heading: "Feeds and other files",
         body: [
@@ -256,6 +365,20 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "/openapi.json",
+                  code: true,
+                },
+                ": the API's contract, OpenAPI 3.1, made from the same schemas the answers pass.",
+              ],
+              [
+                {
+                  text: "/.well-known/ai-catalog.json",
+                  code: true,
+                },
+                ": an AI Catalog listing these files, for agents.",
+              ],
+              [
+                {
                   text: "/sitemap.xml",
                   code: true,
                 },
@@ -268,6 +391,19 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
+          [
+            "Every page names ",
+            {
+              text: "llms.txt",
+              code: true,
+            },
+            ", the OpenAPI document and the AI Catalog, in its head and in a ",
+            {
+              text: "Link",
+              code: true,
+            },
+            " header, so an agent that lands on any page finds them.",
+          ],
           [
             "To be told when a wave forms without reading the API, subscribe by email (",
             {
@@ -619,6 +755,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler whoami",
             ],
+            lang: "sh",
           },
           [
             "Fork the repository first if you want to keep your changes or deploy from GitHub Actions. On a machine with no browser, create an account API token with Workers Admin, D1 Edit, Workers R2 Storage Edit and Account Settings Read, and set ",
@@ -698,6 +835,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " scripts/use-database.ts",
             ],
+            lang: "sh",
           },
           [
             {
@@ -772,6 +910,7 @@ export const PAGES: readonly DocPage[] = [
               },
               ")",
             ],
+            lang: "sh",
           },
         ],
       },
@@ -852,6 +991,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "The stand-in is needed once per account. The pipeline checks every 15 minutes whether a run is due, so the first run starts within 15 minutes. Check it at ",
@@ -908,6 +1048,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put DESK_PASSWORD)",
             ],
+            lang: "sh",
           },
           [
             "Type ",
@@ -954,6 +1095,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GEMINI_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             {
@@ -1078,6 +1220,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put ALERT_EMAIL",
             ],
+            lang: "sh",
           },
           "Then:",
           {
@@ -1212,6 +1355,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "Migrations only add tables, columns and indexes, so applying them before deploying the new code leaves the running Workers working. If ",
@@ -2029,7 +2173,33 @@ export const PAGES: readonly DocPage[] = [
                   text: "More waves",
                   strong: true,
                 },
-                " under the tiles lists the next ones by height, with a link to the whole ranking.",
+                " under the tiles lists the next ones by height.",
+              ],
+              [
+                {
+                  text: "Daily, weekly, monthly",
+                  strong: true,
+                },
+                " are three reports: the tallest waves of the day, the week (from Monday) and the month, each by the tallest it stood at a run in that period, with how many waves were up and how many of them formed in it. Code compiles them from each run's wave heights; nothing in them is written by a model. A tile opens its report, where you can move to the period before or after. All three are also under ",
+                {
+                  text: "Reports",
+                  strong: true,
+                },
+                " in the navigation.",
+              ],
+              [
+                {
+                  text: "Sections",
+                  strong: true,
+                },
+                " groups the waves by category, one item per category that has a wave now, in the order of their tallest wave: the tallest as a headline, up to two more under it. A wave with no category is in none.",
+              ],
+              [
+                {
+                  text: "Wave ranking",
+                  strong: true,
+                },
+                " shows the ten tallest waves as rows. Each bar is as long as the wave's height against the tallest, and a red number formed today. Its link opens the whole ranking.",
               ],
             ],
           },
@@ -2472,6 +2642,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -2612,6 +2783,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GROQ_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             "A key goes only to its own provider's address, so a desk editor cannot send it elsewhere by changing a chain. To use a provider other than the four above, set ",
@@ -2656,6 +2828,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "The program refuses a ",
@@ -2705,6 +2878,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n  }\n]",
             ],
+            lang: "json",
           },
           [
             "A bridge call running longer than 120 seconds is stopped (",
@@ -3051,6 +3225,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "On Windows the program inside is ",
@@ -3257,6 +3432,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " run local",
             ],
+            lang: "sh",
           },
           [
             "Run from source, the data stays in ",
@@ -3853,6 +4029,7 @@ export const PAGES: readonly DocPage[] = [
           "The downloaded program listens on 127.0.0.1 only. To let others read the site, run it on the server and put a web server in front of the site's port, 8788. Do not expose the pipeline's port, 8787. With Caddy, which also gets the certificate:",
           {
             code: "news.example.com {\n\treverse_proxy 127.0.0.1:8788\n}",
+            lang: "text",
           },
           [
             "The desk's default sign-in, this machine only, refuses requests that come through the web server. Set a password before you start it: ",
@@ -3949,6 +4126,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "=multi-user.target",
             ],
+            lang: "ini",
           },
           [
             "Put ",
@@ -5608,7 +5786,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "读取 API。",
     summary: "每个站点在 /api/v1 提供的 JSON、它的订阅源，以及读取的限制。",
-    updated: "2026-12-18",
+    updated: "2026-12-19",
     nav: "读取 API",
     group: "reference",
     order: 30,
@@ -5785,6 +5963,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -5825,7 +6004,115 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s4",
+        id: "mcp",
+        heading: "MCP",
+        body: [
+          [
+            "每个站点同时也是一个 MCP 服务器，地址是 ",
+            {
+              text: "/mcp",
+              code: true,
+            },
+            "：在聊天或 IDE 里的 agent 可以用工具读取，不必抓取页面。它是只读的，不需要密钥，和 API 共用同一个频率限制。",
+          ],
+          {
+            code: '{\n  "mcpServers": {\n    "breaker-delta": {\n      "type": "http",\n      "url": "https://ai-tech.breakerdelta.com/mcp"\n    }\n  }\n}',
+            parts: [
+              "{\n  ",
+              {
+                text: '"mcpServers"',
+                kind: "name",
+              },
+              ": {\n    ",
+              {
+                text: '"breaker-delta"',
+                kind: "name",
+              },
+              ": {\n      ",
+              {
+                text: '"type"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"http"',
+                kind: "string",
+              },
+              ",\n      ",
+              {
+                text: '"url"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"https://ai-tech.breakerdelta.com/mcp"',
+                kind: "string",
+              },
+              "\n    }\n  }\n}",
+            ],
+            lang: "json",
+          },
+          {
+            table: {
+              head: ["工具", "提供什么"],
+              rows: [
+                [
+                  [
+                    {
+                      text: "get_board",
+                      code: true,
+                    },
+                  ],
+                  "现在涨起的浪，从高到低，以及早期信号",
+                ],
+                [
+                  [
+                    {
+                      text: "get_topic",
+                      code: true,
+                    },
+                  ],
+                  "按 slug 取一个话题：它的摘要和构成它的回波",
+                ],
+                [
+                  [
+                    {
+                      text: "search",
+                      code: true,
+                    },
+                  ],
+                  "按词搜索浪、近 14 天的回波和来源组",
+                ],
+              ],
+            },
+          },
+          [
+            "每个工具都接受 ",
+            {
+              text: "language",
+              code: true,
+            },
+            "，决定标题、摘要和链接的语言。服务器支持 MCP 2026-07-28（无握手：",
+            {
+              text: "server/discover",
+              code: true,
+            },
+            "，然后任意请求），也支持以 ",
+            {
+              text: "initialize",
+              code: true,
+            },
+            " 开始的更早版本。想在连接前了解它的客户端，可以读 ",
+            {
+              text: "/mcp/server-card",
+              code: true,
+            },
+            " 上的服务器卡片。",
+          ],
+        ],
+      },
+      {
+        id: "s5",
         heading: "订阅源和其他文件",
         body: [
           {
@@ -5856,6 +6143,20 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "/openapi.json",
+                  code: true,
+                },
+                "：API 的契约，OpenAPI 3.1，由回应所通过的同一套 schema 生成。",
+              ],
+              [
+                {
+                  text: "/.well-known/ai-catalog.json",
+                  code: true,
+                },
+                "：列出这些文件的 AI Catalog，供 agent 使用。",
+              ],
+              [
+                {
                   text: "/sitemap.xml",
                   code: true,
                 },
@@ -5868,6 +6169,19 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
+          [
+            "每个页面都在 head 和 ",
+            {
+              text: "Link",
+              code: true,
+            },
+            " 响应头里写明 ",
+            {
+              text: "llms.txt",
+              code: true,
+            },
+            "、OpenAPI 文档和 AI Catalog，agent 落在任何一页都能找到它们。",
+          ],
           [
             "想在浪形成时收到通知而不去读 API，可以用邮件订阅（",
             {
@@ -6200,6 +6514,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler whoami",
             ],
+            lang: "sh",
           },
           [
             "如果想保留你的修改或从 GitHub Actions 部署，先 fork 仓库。在没有浏览器的机器上，创建一个有 Workers Admin、D1 Edit、Workers R2 Storage Edit 和 Account Settings Read 权限的账号 API 令牌，设置 ",
@@ -6279,6 +6594,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " scripts/use-database.ts",
             ],
+            lang: "sh",
           },
           [
             {
@@ -6353,6 +6669,7 @@ export const PAGES: readonly DocPage[] = [
               },
               ")",
             ],
+            lang: "sh",
           },
         ],
       },
@@ -6433,6 +6750,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "每个账号只需要放一次占位站点。流水线每 15 分钟检查一次是否该运行，所以第一次运行会在 15 分钟内开始。在 ",
@@ -6489,6 +6807,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put DESK_PASSWORD)",
             ],
+            lang: "sh",
           },
           [
             "第一个提示输入 ",
@@ -6535,6 +6854,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GEMINI_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             {
@@ -6659,6 +6979,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put ALERT_EMAIL",
             ],
+            lang: "sh",
           },
           "然后：",
           {
@@ -6793,6 +7114,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "迁移只会添加表、列和索引，所以在部署新代码之前先应用迁移，正在运行的 Worker 照常工作。如果 ",
@@ -7611,7 +7933,33 @@ export const PAGES: readonly DocPage[] = [
                   text: "更多的浪",
                   strong: true,
                 },
-                "按浪高列出接下来的浪，并有通往完整排名的链接。",
+                "按浪高列出接下来的浪。",
+              ],
+              [
+                {
+                  text: "日报、周报、月报",
+                  strong: true,
+                },
+                "是三份报告：一天、一周（从周一起）、一个月里最高的浪，按每个浪在这一期各版里的峰值排，并写明这一期有多少个浪立起过、其中多少个是新成的。报告由代码按每一版的浪高汇总，没有模型写的文字。点一格打开那份报告，在里面可以翻到上一期和下一期。导航里的",
+                {
+                  text: "报告",
+                  strong: true,
+                },
+                "也能找到这三份。",
+              ],
+              [
+                {
+                  text: "板块",
+                  strong: true,
+                },
+                "按分类把浪分组：现在有浪的分类各占一格，按各自最高的浪排序，最高的浪是标题，下面最多再列两个。没有分类的浪不在任何一格里。",
+              ],
+              [
+                {
+                  text: "海浪排名",
+                  strong: true,
+                },
+                "把最高的十个浪排成行：每行色条的长度是它的浪高和最高那个浪的比，红色数字是今天新成的浪，旁边的链接通往完整排名。",
               ],
             ],
           },
@@ -8053,6 +8401,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -8193,6 +8542,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GROQ_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             "密钥只会发往它自己提供方的地址，所以 desk 的编辑改了模型链也没法把它发到别处。要使用上面四个以外的提供方，在站点运行的地方设置 ",
@@ -8237,6 +8587,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "程序会拒绝缺少这些参数的 ",
@@ -8286,6 +8637,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n  }\n]",
             ],
+            lang: "json",
           },
           [
             "桥接调用超过 120 秒会被停止（",
@@ -8631,6 +8983,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "Windows 上的程序是 ",
@@ -8837,6 +9190,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " run local",
             ],
+            lang: "sh",
           },
           [
             "从源码运行时，数据存在启动目录下的 ",
@@ -9433,6 +9787,7 @@ export const PAGES: readonly DocPage[] = [
           "下载的程序只监听 127.0.0.1。要让别人看到站点，就在服务器上运行它，并在站点端口 8788 前面放一个 Web 服务器。不要暴露流水线的端口 8787。用 Caddy 的话，它还会自动申请证书：",
           {
             code: "news.example.com {\n\treverse_proxy 127.0.0.1:8788\n}",
+            lang: "text",
           },
           [
             "desk 的默认登录方式“仅本机”会拒绝经过 Web 服务器来的请求。启动之前先设密码：",
@@ -9529,6 +9884,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "=multi-user.target",
             ],
+            lang: "ini",
           },
           [
             "把 ",
@@ -11248,7 +11604,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "讀取 API。",
     summary: "每個站點在 /api/v1 提供的 JSON、它的訂閱源，以及讀取的限制。",
-    updated: "2026-12-18",
+    updated: "2026-12-19",
     nav: "讀取 API",
     group: "reference",
     order: 30,
@@ -11425,6 +11781,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -11465,7 +11822,115 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s4",
+        id: "mcp",
+        heading: "MCP",
+        body: [
+          [
+            "每個站點同時也是一個 MCP 伺服器，地址是 ",
+            {
+              text: "/mcp",
+              code: true,
+            },
+            "：在聊天或 IDE 裡的 agent 可以用工具讀取，不必抓取頁面。它是隻讀的，不需要金鑰，和 API 共用同一個頻率限制。",
+          ],
+          {
+            code: '{\n  "mcpServers": {\n    "breaker-delta": {\n      "type": "http",\n      "url": "https://ai-tech.breakerdelta.com/mcp"\n    }\n  }\n}',
+            parts: [
+              "{\n  ",
+              {
+                text: '"mcpServers"',
+                kind: "name",
+              },
+              ": {\n    ",
+              {
+                text: '"breaker-delta"',
+                kind: "name",
+              },
+              ": {\n      ",
+              {
+                text: '"type"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"http"',
+                kind: "string",
+              },
+              ",\n      ",
+              {
+                text: '"url"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"https://ai-tech.breakerdelta.com/mcp"',
+                kind: "string",
+              },
+              "\n    }\n  }\n}",
+            ],
+            lang: "json",
+          },
+          {
+            table: {
+              head: ["工具", "提供什麼"],
+              rows: [
+                [
+                  [
+                    {
+                      text: "get_board",
+                      code: true,
+                    },
+                  ],
+                  "現在漲起的浪，從高到低，以及早期訊號",
+                ],
+                [
+                  [
+                    {
+                      text: "get_topic",
+                      code: true,
+                    },
+                  ],
+                  "按 slug 取一個話題：它的摘要和構成它的回波",
+                ],
+                [
+                  [
+                    {
+                      text: "search",
+                      code: true,
+                    },
+                  ],
+                  "按詞搜尋浪、近 14 天的回波和來源組",
+                ],
+              ],
+            },
+          },
+          [
+            "每個工具都接受 ",
+            {
+              text: "language",
+              code: true,
+            },
+            "，決定標題、摘要和連結的語言。伺服器支援 MCP 2026-07-28（無握手：",
+            {
+              text: "server/discover",
+              code: true,
+            },
+            "，然後任意請求），也支援以 ",
+            {
+              text: "initialize",
+              code: true,
+            },
+            " 開始的更早版本。想在連線前瞭解它的客戶端，可以讀 ",
+            {
+              text: "/mcp/server-card",
+              code: true,
+            },
+            " 上的伺服器卡片。",
+          ],
+        ],
+      },
+      {
+        id: "s5",
         heading: "訂閱源和其他檔案",
         body: [
           {
@@ -11496,6 +11961,20 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "/openapi.json",
+                  code: true,
+                },
+                "：API 的契約，OpenAPI 3.1，由回應所通過的同一套 schema 生成。",
+              ],
+              [
+                {
+                  text: "/.well-known/ai-catalog.json",
+                  code: true,
+                },
+                "：列出這些檔案的 AI Catalog，供 agent 使用。",
+              ],
+              [
+                {
                   text: "/sitemap.xml",
                   code: true,
                 },
@@ -11508,6 +11987,19 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
+          [
+            "每個頁面都在 head 和 ",
+            {
+              text: "Link",
+              code: true,
+            },
+            " 響應頭裡寫明 ",
+            {
+              text: "llms.txt",
+              code: true,
+            },
+            "、OpenAPI 文件和 AI Catalog，agent 落在任何一頁都能找到它們。",
+          ],
           [
             "想在浪形成時收到通知而不去讀 API，可以用郵件訂閱（",
             {
@@ -11840,6 +12332,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler whoami",
             ],
+            lang: "sh",
           },
           [
             "如果想保留你的修改或從 GitHub Actions 部署，先 fork 倉庫。在沒有瀏覽器的機器上，建立一個有 Workers Admin、D1 Edit、Workers R2 Storage Edit 和 Account Settings Read 許可權的賬號 API 令牌，設定 ",
@@ -11919,6 +12412,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " scripts/use-database.ts",
             ],
+            lang: "sh",
           },
           [
             {
@@ -11993,6 +12487,7 @@ export const PAGES: readonly DocPage[] = [
               },
               ")",
             ],
+            lang: "sh",
           },
         ],
       },
@@ -12073,6 +12568,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "每個賬號只需要放一次佔位站點。流水線每 15 分鐘檢查一次是否該執行，所以第一次執行會在 15 分鐘內開始。在 ",
@@ -12129,6 +12625,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put DESK_PASSWORD)",
             ],
+            lang: "sh",
           },
           [
             "第一個提示輸入 ",
@@ -12175,6 +12672,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GEMINI_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             {
@@ -12299,6 +12797,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put ALERT_EMAIL",
             ],
+            lang: "sh",
           },
           "然後：",
           {
@@ -12433,6 +12932,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "遷移只會新增表、列和索引，所以在部署新程式碼之前先應用遷移，正在執行的 Worker 照常工作。如果 ",
@@ -13251,7 +13751,33 @@ export const PAGES: readonly DocPage[] = [
                   text: "更多的浪",
                   strong: true,
                 },
-                "按浪高列出接下來的浪，並有通往完整排名的連結。",
+                "按浪高列出接下來的浪。",
+              ],
+              [
+                {
+                  text: "日報、週報、月報",
+                  strong: true,
+                },
+                "是三份報告：一天、一週（從週一起）、一個月裡最高的浪，按每個浪在這一期各版裡的峰值排，並寫明這一期有多少個浪立起過、其中多少個是新成的。報告由程式碼按每一版的浪高彙總，沒有模型寫的文字。點一格開啟那份報告，在裡面可以翻到上一期和下一期。導航裡的",
+                {
+                  text: "報告",
+                  strong: true,
+                },
+                "也能找到這三份。",
+              ],
+              [
+                {
+                  text: "板塊",
+                  strong: true,
+                },
+                "按分類把浪分組：現在有浪的分類各佔一格，按各自最高的浪排序，最高的浪是標題，下面最多再列兩個。沒有分類的浪不在任何一格里。",
+              ],
+              [
+                {
+                  text: "海浪排名",
+                  strong: true,
+                },
+                "把最高的十個浪排成行：每行色條的長度是它的浪高和最高那個浪的比，紅色數字是今天新成的浪，旁邊的連結通往完整排名。",
               ],
             ],
           },
@@ -13693,6 +14219,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -13833,6 +14360,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GROQ_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             "金鑰只會發往它自己提供方的地址，所以 desk 的編輯改了模型鏈也沒法把它發到別處。要使用上面四個以外的提供方，在站點執行的地方設定 ",
@@ -13877,6 +14405,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "程式會拒絕缺少這些引數的 ",
@@ -13926,6 +14455,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n  }\n]",
             ],
+            lang: "json",
           },
           [
             "橋接呼叫超過 120 秒會被停止（",
@@ -14271,6 +14801,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "Windows 上的程式是 ",
@@ -14477,6 +15008,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " run local",
             ],
+            lang: "sh",
           },
           [
             "從原始碼執行時，資料存在啟動目錄下的 ",
@@ -15073,6 +15605,7 @@ export const PAGES: readonly DocPage[] = [
           "下載的程式只監聽 127.0.0.1。要讓別人看到站點，就在伺服器上執行它，並在站點埠 8788 前面放一個 Web 伺服器。不要暴露流水線的埠 8787。用 Caddy 的話，它還會自動申請證書：",
           {
             code: "news.example.com {\n\treverse_proxy 127.0.0.1:8788\n}",
+            lang: "text",
           },
           [
             "desk 的預設登入方式“僅本機”會拒絕經過 Web 伺服器來的請求。啟動之前先設密碼：",
@@ -15169,6 +15702,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "=multi-user.target",
             ],
+            lang: "ini",
           },
           [
             "把 ",
@@ -16888,7 +17422,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "読み取り API。",
     summary: "どのサイトも /api/v1 で出している JSON、フィード、読み取りの制限。",
-    updated: "2026-12-18",
+    updated: "2026-12-19",
     nav: "読み取り API",
     group: "reference",
     order: 30,
@@ -17065,6 +17599,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -17105,7 +17640,115 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s4",
+        id: "mcp",
+        heading: "MCP",
+        body: [
+          [
+            "どのサイトも ",
+            {
+              text: "/mcp",
+              code: true,
+            },
+            " で MCP サーバーとしても動きます。チャットや IDE のエージェントは、ページを取得する代わりにツールで読めます。読み取り専用でキーは不要、API と同じ制限に数えられます。",
+          ],
+          {
+            code: '{\n  "mcpServers": {\n    "breaker-delta": {\n      "type": "http",\n      "url": "https://ai-tech.breakerdelta.com/mcp"\n    }\n  }\n}',
+            parts: [
+              "{\n  ",
+              {
+                text: '"mcpServers"',
+                kind: "name",
+              },
+              ": {\n    ",
+              {
+                text: '"breaker-delta"',
+                kind: "name",
+              },
+              ": {\n      ",
+              {
+                text: '"type"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"http"',
+                kind: "string",
+              },
+              ",\n      ",
+              {
+                text: '"url"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"https://ai-tech.breakerdelta.com/mcp"',
+                kind: "string",
+              },
+              "\n    }\n  }\n}",
+            ],
+            lang: "json",
+          },
+          {
+            table: {
+              head: ["ツール", "返すもの"],
+              rows: [
+                [
+                  [
+                    {
+                      text: "get_board",
+                      code: true,
+                    },
+                  ],
+                  "いま立っている波（高い順）と早期シグナル",
+                ],
+                [
+                  [
+                    {
+                      text: "get_topic",
+                      code: true,
+                    },
+                  ],
+                  "slug で一つのトピック：要約と、それを作るエコー",
+                ],
+                [
+                  [
+                    {
+                      text: "search",
+                      code: true,
+                    },
+                  ],
+                  "言葉に合う波、直近 14 日のエコー、ソースグループ",
+                ],
+              ],
+            },
+          },
+          [
+            "どのツールも ",
+            {
+              text: "language",
+              code: true,
+            },
+            " を受け取り、見出し、要約、リンクの言語を決めます。サーバーは MCP 2026-07-28（ハンドシェイクなし：",
+            {
+              text: "server/discover",
+              code: true,
+            },
+            " のあと任意のリクエスト）と、",
+            {
+              text: "initialize",
+              code: true,
+            },
+            " で始まる以前の版の両方を話します。接続前に知りたいクライアント向けのサーバーカードは ",
+            {
+              text: "/mcp/server-card",
+              code: true,
+            },
+            " にあります。",
+          ],
+        ],
+      },
+      {
+        id: "s5",
         heading: "フィードとそのほかのファイル",
         body: [
           {
@@ -17136,6 +17779,20 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "/openapi.json",
+                  code: true,
+                },
+                "：API の契約。OpenAPI 3.1 で、答えが通るのと同じスキーマから作られます。",
+              ],
+              [
+                {
+                  text: "/.well-known/ai-catalog.json",
+                  code: true,
+                },
+                "：これらのファイルを並べた AI Catalog。エージェント向けです。",
+              ],
+              [
+                {
                   text: "/sitemap.xml",
                   code: true,
                 },
@@ -17148,6 +17805,19 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
+          [
+            "どのページも head と ",
+            {
+              text: "Link",
+              code: true,
+            },
+            " ヘッダーで ",
+            {
+              text: "llms.txt",
+              code: true,
+            },
+            "、OpenAPI 文書、AI Catalog を示すので、エージェントはどのページに来てもそれらを見つけられます。",
+          ],
           [
             "API を読まずに波の形成を知りたいなら、メールで購読できます（",
             {
@@ -17489,6 +18159,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler whoami",
             ],
+            lang: "sh",
           },
           [
             "変更を残したい、または GitHub Actions からデプロイしたいなら、先にリポジトリをフォークします。ブラウザーのないマシンでは、Workers Admin、D1 Edit、Workers R2 Storage Edit、Account Settings Read の権限を持つアカウント API トークンを作り、",
@@ -17568,6 +18239,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " scripts/use-database.ts",
             ],
+            lang: "sh",
           },
           [
             {
@@ -17647,6 +18319,7 @@ export const PAGES: readonly DocPage[] = [
               },
               ")",
             ],
+            lang: "sh",
           },
         ],
       },
@@ -17727,6 +18400,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "仮のサイトはアカウントごとに一度だけ必要です。パイプラインは 15 分ごとに実行の時刻かを確かめるので、最初の実行は 15 分以内に始まります。",
@@ -17783,6 +18457,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put DESK_PASSWORD)",
             ],
+            lang: "sh",
           },
           [
             "最初のプロンプトに ",
@@ -17829,6 +18504,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GEMINI_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             "チェーンとほかのキーは",
@@ -17953,6 +18629,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put ALERT_EMAIL",
             ],
+            lang: "sh",
           },
           "それから：",
           {
@@ -18087,6 +18764,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "マイグレーションはテーブル、列、インデックスを足すだけなので、新しいコードをデプロイする前に適用しても、動いている Worker はそのまま働きます。",
@@ -18905,7 +19583,33 @@ export const PAGES: readonly DocPage[] = [
                   text: "ほかの波",
                   strong: true,
                 },
-                "には、続く波が波高順に並び、すべての順位へのリンクがあります。",
+                "には、続く波が波高順に並びます。",
+              ],
+              [
+                {
+                  text: "日報・週報・月報",
+                  strong: true,
+                },
+                "は 3 つのレポートです。1 日、1 週間（月曜から）、1 か月で最も高かった波を、その期間の各版でのピーク順に並べ、立った波の数と新しくできた波の数を示します。各版の波高からコードが集計し、モデルが書いた文章はありません。タイルを開くとそのレポートになり、前後の期間へ移れます。ナビゲーションの",
+                {
+                  text: "レポート",
+                  strong: true,
+                },
+                "からも開けます。",
+              ],
+              [
+                {
+                  text: "セクション",
+                  strong: true,
+                },
+                "は波をカテゴリーごとにまとめます。いま波のあるカテゴリーが 1 つずつ、最も高い波の順に並び、最も高い波が見出し、その下に 2 件まで続きます。カテゴリーのない波はどこにも入りません。",
+              ],
+              [
+                {
+                  text: "波のランキング",
+                  strong: true,
+                },
+                "は上位 10 件を行で示します。帯の長さは最も高い波に対する波高の割合で、赤い数字は今日できた波です。横のリンクからすべての順位を見られます。",
               ],
             ],
           },
@@ -19347,6 +20051,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -19487,6 +20192,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GROQ_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             "キーは自分のプロバイダーのアドレスにしか送られないので、デスクの編集者がチェーンを変えてもほかへは送れません。上の四つ以外のプロバイダーを使うには、サイトを動かしている場所で ",
@@ -19531,6 +20237,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "これらのフラグのない ",
@@ -19580,6 +20287,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n  }\n]",
             ],
+            lang: "json",
           },
           [
             "120 秒を超えたブリッジの呼び出しは止められます（",
@@ -19925,6 +20633,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "Windows では中のプログラムは ",
@@ -20129,6 +20838,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " run local",
             ],
+            lang: "sh",
           },
           [
             "ソースから動かすと、データは起動したフォルダーの ",
@@ -20724,6 +21434,7 @@ export const PAGES: readonly DocPage[] = [
           "ダウンロードしたプログラムは 127.0.0.1 でしか待ち受けません。ほかの人にサイトを見せるには、サーバーで動かし、サイトのポート 8788 の前に Web サーバーを置きます。パイプラインのポート 8787 は公開しません。Caddy なら証明書も取ってくれます。",
           {
             code: "news.example.com {\n\treverse_proxy 127.0.0.1:8788\n}",
+            lang: "text",
           },
           [
             "デスクの既定のサインイン「このマシンだけ」は、Web サーバーを通ってきたリクエストを断ります。起動する前にパスワードを設定します：",
@@ -20820,6 +21531,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "=multi-user.target",
             ],
+            lang: "ini",
           },
           [
             {

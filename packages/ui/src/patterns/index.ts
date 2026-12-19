@@ -19,6 +19,13 @@ export {
 } from "./BeatCard/BeatCard.tsx";
 export { BeatDirectory, type BeatDirectoryProps } from "./BeatDirectory/BeatDirectory.tsx";
 export { BeatTile, type BeatTileProps } from "./BeatTile/BeatTile.tsx";
+export {
+  CATEGORY_MORE,
+  Categories,
+  type CategoriesProps,
+  type Category,
+  type CategoryWave,
+} from "./Categories/Categories.tsx";
 export { CHANGE_KINDS, ChangeRow, type ChangeRowProps } from "./ChangeRow/ChangeRow.tsx";
 export {
   ChangeRows,
@@ -166,11 +173,19 @@ export {
 } from "./NextEdition/NextEdition.island.tsx";
 export { NotFound, type NotFoundProps } from "./NotFound/NotFound.tsx";
 export { PageHero, type PageHeroProps } from "./PageHero/PageHero.tsx";
+export { Ranking, type RankingProps, type RankingRow } from "./Ranking/Ranking.tsx";
 export {
   type RelatedWave,
   RelatedWaves,
   type RelatedWavesProps,
 } from "./RelatedWaves/RelatedWaves.tsx";
+export {
+  REPORT_LINES,
+  type ReportLine,
+  Reports,
+  type ReportsProps,
+  type ReportTile,
+} from "./Reports/Reports.tsx";
 export { type RunWay, RunYourOwn, type RunYourOwnProps } from "./RunYourOwn/RunYourOwn.tsx";
 export {
   SCANS_PER_ROW,

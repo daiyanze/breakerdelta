@@ -28,12 +28,14 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
+import { categories } from "./categories.tsx";
 import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
-import { mosaic } from "./mosaic.tsx";
+import { mosaic, ranking } from "./mosaic.tsx";
 import { editionDay, editionPath } from "./newsstand.tsx";
+import { reportTiles } from "./reports.tsx";
 import { clockOf, localTime, pageStrip } from "./strip.tsx";
 
 /** The model headline in `lang` when there is one, else the source's own headline. */
@@ -216,6 +218,11 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     edition === null
       ? null
       : await mosaic(edition, meta, ctx.lang, t, ctx.queries, href, ctx.answer);
+  // The three reports: on the latest front page only.
+  const papers =
+    edition !== null && edition.slot === meta.lastSlot && edition.ranking.length > 0
+      ? await reportTiles(ctx.queries, meta, ctx.lang, t)
+      : null;
   // The mosaic's tile shows the subscribe form's answer when it is on the page; the footer's form then rests.
   const { answer: _shown, ...resting } = ctx;
   const footerCtx = tiles !== null && meta.mail.enabled ? resting : ctx;
@@ -236,6 +243,14 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
         ) : (
           <>
             {tiles}
+            {/* The reports, the categories and the ranking block: the latest edition only, as an earlier one has no ranking page. */}
+            {edition.slot === meta.lastSlot ? (
+              <>
+                {papers}
+                {categories(edition, meta, ctx.lang, t, href)}
+                {ranking(edition, meta, ctx.lang, t, href)}
+              </>
+            ) : null}
             {ctx.fixtures ? fixtureNote(t) : null}
           </>
         )}

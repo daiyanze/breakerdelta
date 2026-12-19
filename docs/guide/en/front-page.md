@@ -18,8 +18,20 @@ and how many formed today.
   neither.
 - **Two tiles are not waves**: the subscribe form (when the site sends
   email) and the earlier editions.
-- **More waves** under the tiles lists the next ones by height, with a
-  link to the whole ranking.
+- **More waves** under the tiles lists the next ones by height.
+- **Daily, weekly, monthly** are three reports: the tallest waves of the
+  day, the week (from Monday) and the month, each by the tallest it stood
+  at a run in that period, with how many waves were up and how many of
+  them formed in it. Code compiles them from each run's wave heights;
+  nothing in them is written by a model. A tile opens its report, where
+  you can move to the period before or after. All three are also under
+  **Reports** in the navigation.
+- **Sections** groups the waves by category, one item per category that
+  has a wave now, in the order of their tallest wave: the tallest as a
+  headline, up to two more under it. A wave with no category is in none.
+- **Wave ranking** shows the ten tallest waves as rows. Each bar is as
+  long as the wave's height against the tallest, and a red number formed
+  today. Its link opens the whole ranking.
 
 An earlier edition's own page shows that run in the same tiles. Its lead
 names the edition and its day, the "Earlier editions" tile has the way back
