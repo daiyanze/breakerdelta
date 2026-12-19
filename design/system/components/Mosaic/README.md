@@ -35,7 +35,10 @@ Below: one column.
 A tile is its ground; text is always `ink` (or `ink-2`), so nothing is
 light on a saturated colour:
 
-- the lead: `tint`, its wave height in `on-sun` on a quarter of the `sun`;
+- the lead: `tint`, its wave height in `on-sun` on a small block of `sun`
+  at the tile's foot, beside what the number is. The accepted mockup
+  printed it on a quarter of the sun in the tile's corner; the owner took
+  that off on 2026-12-20, as it took room and ran under the headline;
 - a wave formed today: `paper` with `MOSAIC.newTone` of `red`, its number
   and "New" in `red`;
 - a wave going out: `paper` with `MOSAIC.fadingTone` of `ink`;
@@ -52,7 +55,9 @@ and the change, with a link to the whole ranking.
 
 ## Not built yet
 
-The accepted mockup also shows a one-line summary on the wide tiles, a
+Since 2026-12-20 the lead and the wide tiles show the wave's summary under
+the headline (four lines on the lead, two on a wide tile), and every
+headline is a size smaller to make room. The accepted mockup also shows a
 category on every tile, and daily, weekly and monthly reports on the
 second tile. The reports have their own block under the mosaic
 (`Reports`); the second tile leads to the whole ranking (owner,

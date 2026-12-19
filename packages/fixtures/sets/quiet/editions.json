@@ -32,7 +32,8 @@
         ],
         "image": null,
         "event": null,
-        "category": "open-source"
+        "category": "open-source",
+        "summaries": []
       },
       {
         "slug": "super-agent-flash-model",
@@ -71,7 +72,13 @@
         ],
         "image": null,
         "event": null,
-        "category": "models"
+        "category": "models",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The lab released an agent that plans and runs tasks lasting hours, and a smaller model it says answers twice as fast. Both are available to paying users from today."
+          }
+        ]
       }
     ],
     "tideTable": [

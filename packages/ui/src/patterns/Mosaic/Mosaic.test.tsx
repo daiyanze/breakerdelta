@@ -15,7 +15,7 @@ function state(name: string): MosaicProps {
 const count = (text: string, part: string) => text.split(part).length - 1;
 
 describe("the front page's mosaic (owner, 2026-12-19)", () => {
-  test("a named section; the lead is its first heading, with the flag, the kicker and the height on the sun", () => {
+  test("a named section; the lead is its first heading, with the flag, the kicker and the height at its foot", () => {
     const out = html(state("default"));
     expect(out).toStartWith(
       '<section class="Mosaic" aria-label="Front page"><div class="Mosaic-grid" data-subscribe="true">' +
@@ -24,8 +24,8 @@ describe("the front page's mosaic (owner, 2026-12-19)", () => {
         '<h2 class="Mosaic-lead-title"><a class="Mosaic-link" href="/topic/chipmaker-ceo" lang="en">',
     );
     expect(out).toContain(
-      '<p class="Mosaic-sun"><span class="Mosaic-sun-number">196</span>' +
-        '<span class="Mosaic-sun-note">Wave height, up 63% in 24 hours</span></p>',
+      '<p class="Mosaic-height"><span class="Mosaic-height-note">Wave height, up 63% in 24 hours</span>' +
+        '<span class="Mosaic-height-number">196</span></p>',
     );
     expect(count(out, "<h2")).toBe(1);
   });
@@ -54,6 +54,16 @@ describe("the front page's mosaic (owner, 2026-12-19)", () => {
         '<span class="Mosaic-delta">Down 22%</span></p>',
     );
     expect(html(state("newLead"))).toContain('<article class="Mosaic-lead" data-tone="new">');
+  });
+
+  test("the lead and the wide tiles carry the summary in its own language; a single tile and a wave with none do not", () => {
+    const out = html(state("default"));
+    expect(out).toContain(
+      '<p class="Mosaic-summary" lang="en">The board said after a two-day meeting',
+    );
+    // The lead and three of the five wide tiles have one in this state.
+    expect(count(out, '<p class="Mosaic-summary"')).toBe(4);
+    expect(out).not.toContain("Mosaic-sun");
   });
 
   test("two tiles that are not waves: the form with Breaker, and the way to the whole ranking with Delta on a pile of papers", () => {

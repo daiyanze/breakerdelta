@@ -13,8 +13,9 @@ The lead tile names the edition.
 
 - **The tiles** are the ten tallest waves, read left to right and top to
   bottom by height. The largest is the lead, with its wave height on the
-  sun. A warm tile formed today, a grey one is going out, a blue one is
-  neither.
+  yellow block at its foot. The lead and the wide tiles show the first
+  lines of the wave's summary, when it has one in the page's language. A
+  warm tile formed today, a grey one is going out, a blue one is neither.
 - **Two tiles are not waves**: the subscribe form (when the site sends
   email) and "See all of today's waves", which opens the whole ranking.
 - **More waves** under the tiles lists the next ones by height.

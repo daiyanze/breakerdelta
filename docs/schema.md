@@ -192,6 +192,11 @@ assign model gave the topic when it created it; null when it gave none or
 one not in the list. It is set once. The read contracts carry it on a ranking
 row (`RankRow.category`), and the latest front page groups its waves by it.
 
+An edition's first ten ranking rows (`EDITION_SUMMARIES`) also carry the
+body of the topic's latest published summary per language
+(`RankRow.summaries`, read from `summary_texts.body`; withheld whenever the
+titles are), which the front page's larger tiles show under the headline.
+
 ## topic_aliases
 
 Other names a topic is known by, for the assign shortlist (#32).

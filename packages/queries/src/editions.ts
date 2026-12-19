@@ -3,6 +3,7 @@
  * `wave_points` (ADR 0015). Nothing here assumes a 60-minute interval.
  */
 import {
+  EDITION_SUMMARIES,
   type Edition,
   type EditionList,
   PLAUSIBLE_CLOUD_SCRIPT,
@@ -19,7 +20,7 @@ import { earlySignals } from "./early.ts";
 import { eventFactsAt } from "./events.ts";
 import { waveImages } from "./images.ts";
 import { addDays, clockOf, dayOf, dayRange, instant } from "./time.ts";
-import { hasEchoes, namesOf, type Wave, wavesAt } from "./waves.ts";
+import { hasEchoes, namesOf, summaryBodies, type Wave, wavesAt } from "./waves.ts";
 
 /**
  * The sea state of a run: the design's rule (`design/system/README.md`,
@@ -111,11 +112,13 @@ export async function edition(
   const time = (ms: number) => instant(ms, timeZone);
   const waves = await wavesAt(ctx, slot, "up");
   const ids = waves.map((w) => w.id);
-  const [trend, images, early, facts] = await Promise.all([
+  const [trend, images, early, facts, bodies] = await Promise.all([
     trends(ctx, slot, ids),
     waveImages(ctx, slot, ids),
     earlySignals(ctx, slot),
     eventFactsAt(ctx, slot, ids),
+    // The waves a front page shows as tiles; the rest carry none.
+    summaryBodies(ctx, slot, ids.slice(0, EDITION_SUMMARIES)),
   ]);
   const named = (w: Wave) => ({
     slug: w.slug,
@@ -136,6 +139,7 @@ export async function edition(
     image: images.get(w.id) ?? null,
     event: facts.get(w.id) ?? null,
     category: w.category,
+    summaries: bodies.get(w.id) ?? [],
   }));
   const formed = waves
     .filter((w) => dayOf(w.formedAt, timeZone) === today)
