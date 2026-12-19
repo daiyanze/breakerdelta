@@ -15,7 +15,7 @@ island itself; the form (`SubscribeForm`) inside it is.
 - `design/system/components/Mascot/README.md` for Delta (`napping`, on the
   ranking tile) and Breaker (`letter`, drawn by `SubscribeForm`'s `art`).
 - Tokens: `MOSAIC` in `src/tokens/supplement.ts` (`--mosaic-*`): the row,
-  the gap, the type sizes, the sun's radius, the two tones. Grounds are
+  the gap, the type sizes, the lines a summary is cut to, the two tones. Grounds are
   `tint`, `sun` and `paper` mixed with `red` or `ink`; numbers are the
   wave number's weight in the display face. The list's number column and
   title weight are the index's (`--index-*`).
@@ -25,9 +25,12 @@ island itself; the form (`SubscribeForm`) inside it is.
 - `name`: the section's name, read out; finished text.
 - `lead`: the tallest wave: `href`, `title` with its own `lang`, `height`,
   `tone`, `delta`, `meta`, and `flag`, `kicker` and `heightLabel` (what
-  the number is and how it moved, one finished line under the number).
+  the number is and how it moved, one finished line beside the number,
+  on a block of `sun` at the tile's foot).
 - `stories`: the waves after it by rank, at most nine are drawn: the first
-  five wide (with `meta`), the rest single. `tone` is `new`, `fading` or
+  five wide (with `meta`), the rest single. `summary` (`text` and its own
+  `lang`) is shown under the headline of the lead and of a wide tile, cut
+  to a few lines; a single tile has no room for it. `tone` is `new`, `fading` or
   `up`; `delta` may be empty.
 - `subscribe`: `SubscribeForm`'s props; left out when the site sends no
   email, and then the two tiles beside the lead reach the edge.

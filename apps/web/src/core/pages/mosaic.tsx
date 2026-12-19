@@ -64,6 +64,7 @@ export function mosaic(
   if (top === undefined) return null;
   const story = (row: RankRow): MosaicStory => {
     const is = told(row, edition, meta.timeZone);
+    const body = row.summaries.find((s) => s.lang === lang);
     return {
       href: href(row),
       title: headline(row, lang),
@@ -71,6 +72,8 @@ export function mosaic(
       tone: is.tone,
       delta: delta(is, t),
       meta: t("mosaic.meta", { sources: row.sourceCount, echoes: row.echoCount }),
+      // The summary in the page's language only: a tile never mixes languages under one headline.
+      ...(body === undefined ? {} : { summary: body }),
     };
   };
   const form = subscribeForm(lang, meta);
@@ -124,7 +127,7 @@ export function mosaic(
                 count: edition.ranking.length,
               }),
               rows: after.map((row) => {
-                const { meta: _meta, ...s } = story(row);
+                const { meta: _meta, summary: _summary, ...s } = story(row);
                 return { ...s, title: shortTitle(row, lang) };
               }),
             },

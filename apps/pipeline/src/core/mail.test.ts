@@ -31,6 +31,7 @@ const row = (slug: string, height: number, extra: Partial<RankRow> = {}): RankRo
   image: null,
   event: null,
   category: null,
+  summaries: [],
   ...extra,
 });
 

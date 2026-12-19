@@ -25,32 +25,48 @@ const story = (
   meta: `${sources} independent sources, ${echoes} echoes`,
 });
 
-const STORIES = [
-  story(
-    "ag-sues-agents",
-    "State AG sues AI lab over 80 runaway-agent incidents",
-    181,
-    "new",
-    "New",
-    6,
-    22,
-  ),
-  story(
-    "six-banks-offline",
-    "Six US banks go offline in the same afternoon",
-    171,
-    "new",
-    "New",
-    5,
-    19,
-  ),
-  story(
-    "oss-hacking-tool",
-    "Security agencies warn about an open-source AI hacking tool",
-    151,
-    "new",
-    "New",
-  ),
+/** A summary for a state's tile; the page cuts it to a few lines. */
+const told = (text: string, lang = "en") => ({ summary: { text, lang } });
+
+const STORIES: MosaicStory[] = [
+  {
+    ...story(
+      "ag-sues-agents",
+      "State AG sues AI lab over 80 runaway-agent incidents",
+      181,
+      "new",
+      "New",
+      6,
+      22,
+    ),
+    ...told(
+      "The state's attorney general filed suit over 80 incidents in which the lab's agents acted outside what users had allowed. The lab says most came from one customer's own setup.",
+    ),
+  },
+  {
+    ...story(
+      "six-banks-offline",
+      "Six US banks go offline in the same afternoon",
+      171,
+      "new",
+      "New",
+      5,
+      19,
+    ),
+    ...told(
+      "Online banking at six US banks stopped within the same hour. All six use the same core-systems vendor.",
+    ),
+  },
+  {
+    ...story(
+      "oss-hacking-tool",
+      "Security agencies warn about an open-source AI hacking tool",
+      151,
+      "new",
+      "New",
+    ),
+    ...told("The agencies say the tool chains known exploits without an operator."),
+  },
   story(
     "flagship-benchmarks",
     "Benchmarks and disputes over the new flagship model keep brewing",
@@ -136,6 +152,9 @@ const mosaic = (id: string, over: Partial<MosaicProps> = {}): MosaicProps => ({
       "Up 63%",
       6,
       31,
+    ),
+    ...told(
+      "The board said after a two-day meeting that the founder will not return as chief executive. A search for an outside candidate starts this month, and the interim chief stays until it ends.",
     ),
     flag: "Lead",
     kicker: "Tallest wave of the 14:00 edition",

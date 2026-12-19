@@ -16,7 +16,7 @@
  * its ground, and every headline is `ink` on it. A wave formed today is
  * `paper` warmed with `red`, a wave going out `paper` greyed with `ink`,
  * every other wave `tint`; the lead
- * is `tint` with the wave height on a quarter of the `sun`. The whole tile
+ * is `tint` with the wave height on a small `sun` block at its foot. The whole tile
  * is the headline's link. The markup is `Mosaic.tsx`.
  */
 @layer patterns {
@@ -147,13 +147,28 @@
     }
   }
 
+  /* The summary, cut to a few lines: the topic's page has the whole of it. */
+  .Mosaic-summary {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--mosaic-summary-lines);
+    line-clamp: var(--mosaic-summary-lines);
+  }
+
   .Mosaic-meta,
   .Mosaic-lead-meta {
     margin: 0;
-    margin-block-start: auto;
     color: var(--ink-2);
     font-size: var(--type-small-size);
     line-height: var(--type-small-line);
+  }
+
+  .Mosaic-meta {
+    margin-block-start: auto;
   }
 
   /* ------------------------------------------------------------ the lead */
@@ -161,21 +176,21 @@
   .Mosaic-lead {
     gap: var(--space-3);
     padding: var(--space-5);
-    overflow: clip;
-    /* Room for the sun under the words. */
-    padding-block-end: calc(var(--mosaic-sun-phone) * 0.62);
 
     @media (min-width: 960px) {
       grid-column: 1 / -1;
-      padding-block-end: var(--space-5);
-      /* The words keep clear of the sun at the right. */
-      padding-inline-end: calc(var(--mosaic-sun) * 0.9);
     }
 
     @media (min-width: 1200px) {
       grid-column: 1 / span 3;
       grid-row: 1 / span 2;
-      padding-inline-end: var(--space-5);
+    }
+
+    & .Mosaic-summary {
+      font-size: var(--type-body-size);
+      line-height: var(--type-body-line);
+      -webkit-line-clamp: var(--mosaic-lead-summary-lines);
+      line-clamp: var(--mosaic-lead-summary-lines);
     }
   }
 
@@ -199,8 +214,6 @@
   }
 
   .Mosaic-lead-title {
-    position: relative;
-    z-index: 1;
     margin: 0;
     font-family: var(--font-display);
     font-size: var(--mosaic-lead-title-phone);
@@ -214,62 +227,43 @@
     }
   }
 
-  .Mosaic-lead-meta {
-    position: relative;
-    z-index: 1;
-
-    @media (min-width: 1200px) {
-      /* Beside the sun, not on it. */
-      max-inline-size: calc(100% - var(--mosaic-sun) * 0.8);
-    }
+  /* The lead's foot: the sources at the left, the wave height at the right, under the words. */
+  .Mosaic-lead-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-block-start: auto;
   }
 
-  /* A quarter of the sun in the tile's corner, the wave height printed on it. */
-  .Mosaic-sun {
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline-end: 0;
+  /* The wave height on a block of the sun: the note, then the number. */
+  .Mosaic-height {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: flex-end;
-    gap: var(--space-1);
-    box-sizing: border-box;
-    inline-size: var(--mosaic-sun-phone);
-    block-size: var(--mosaic-sun-phone);
-    max-inline-size: 70%;
+    align-items: center;
+    gap: var(--space-3);
     margin: 0;
-    padding: var(--space-4);
-    border-start-start-radius: 100%;
+    margin-inline-start: auto;
+    padding: var(--space-2) var(--space-3);
     background: var(--sun);
     color: var(--on-sun);
-    /* The link covers the tile; the sun is part of it. */
-    pointer-events: none;
-
-    @media (min-width: 960px) {
-      inline-size: var(--mosaic-sun);
-      block-size: var(--mosaic-sun);
-      padding: var(--space-5);
-    }
   }
 
-  .Mosaic-sun-number {
+  .Mosaic-height-number {
     font-family: var(--font-display);
     font-size: var(--mosaic-lead-number-phone);
     font-weight: var(--type-wave-number-weight);
-    line-height: var(--type-wave-number-line);
-    letter-spacing: var(--type-wave-number-tracking);
+    line-height: 1;
 
     @media (min-width: 960px) {
       font-size: var(--mosaic-lead-number);
     }
   }
 
-  .Mosaic-sun-note {
+  .Mosaic-height-note {
     font-size: var(--type-label-size);
     font-weight: var(--type-label-weight);
     line-height: var(--type-label-line);
-    text-align: end;
   }
 
   /* ------------------------------------------------- the subscribe tile */

@@ -126,6 +126,36 @@ async function headlines(ctx: QueryContext, slot: string, ids: readonly string[]
 }
 
 /**
+ * The body of each topic's latest published summary as of `slot`, in the
+ * site's languages; none for a topic whose version is withheld, as its
+ * titles are (`headlines`).
+ */
+export async function summaryBodies(
+  ctx: QueryContext,
+  slot: string,
+  ids: readonly string[],
+): Promise<Map<string, LocalizedText[]>> {
+  if (ids.length === 0) return new Map();
+  const { languages } = await ctx.settings();
+  const rows = await ctx.db
+    .select({
+      topicId: summaries.topicId,
+      lang: summaryTexts.lang,
+      text: summaryTexts.body,
+      withheld: withheld(slot),
+    })
+    .from(summaries)
+    .innerJoin(summaryTexts, eq(summaryTexts.summaryId, summaries.id))
+    .where(and(sql`${summaries.topicId} IN ${among(ids)}`, latestVersion(slot)));
+  const byTopic = new Map<string, { lang: string; text: string }[]>();
+  for (const { topicId, lang, text, withheld } of rows) {
+    if (withheld || text === "") continue;
+    byTopic.set(topicId, [...(byTopic.get(topicId) ?? []), { lang, text }]);
+  }
+  return new Map([...byTopic].map(([id, texts]) => [id, inSite(texts, languages)]));
+}
+
+/**
  * The topics' names as of `slot`. A topic with no echo left to name it is
  * not in the result: the model's proposed name is never shown.
  */

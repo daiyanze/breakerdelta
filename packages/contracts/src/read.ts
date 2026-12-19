@@ -225,6 +225,9 @@ export type SiteMeta = z.infer<typeof SiteMetaSchema>;
 
 // ------------------------------------------------------------------- edition
 
+/** Ranks of an edition whose rows carry their summary (`RankRow.summaries`): the waves a front page shows as tiles. */
+export const EDITION_SUMMARIES = 10;
+
 export const RankRowSchema = z.object({
   ...TopicNameFields,
   rank: z.number().int().positive(),
@@ -247,6 +250,14 @@ export const RankRowSchema = z.object({
    * to null.
    */
   category: CategoryKeySchema.nullable().default(null),
+  /**
+   * The body of the topic's latest published summary as of this run, per
+   * language: the version `headlines` are the titles of, withheld when they
+   * are. Only the first `EDITION_SUMMARIES` ranks carry it, so an edition
+   * stays small; empty for the rest, for a wave with no summary, and in an
+   * edition from a site before this field.
+   */
+  summaries: z.array(LocalizedTextSchema).default([]),
 });
 export type RankRow = z.infer<typeof RankRowSchema>;
 

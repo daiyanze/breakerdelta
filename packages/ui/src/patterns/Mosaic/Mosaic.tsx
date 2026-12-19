@@ -3,9 +3,11 @@
  * The front page's mosaic (owner, 2026-12-19, design "B2";
  * `design/system/components/Mosaic`): the edition's tallest waves as square
  * tiles on one grid, read left to right and top to bottom by rank. The
- * lead tile is three columns by two rows, with its wave height printed on
- * a quarter of the sun; the next five waves are wide tiles, the four after
- * them single ones. Two tiles are not waves, and each has a job: the
+ * lead tile is three columns by two rows, with its wave height on a small
+ * `sun` block at its foot, clear of the words (owner, 2026-12-20: the
+ * quarter sun it stood on took room and ran under the headline); the next
+ * five waves are wide tiles, the four after them single ones. The lead and
+ * the wide tiles carry the wave's summary under the headline. Two tiles are not waves, and each has a job: the
  * subscribe form on `sun` with Breaker carrying a letter, and the tile on
  * `tint` that leads to the whole ranking (owner, 2026-12-20), where Delta
  * naps on a pile of papers. Under the tiles,
@@ -33,6 +35,11 @@ export interface MosaicStory {
   delta: string;
   /** One line under a wide tile's headline: "6 independent sources, 31 echoes". */
   meta: string;
+  /**
+   * The wave's summary in its own language, under the headline of the lead
+   * and of a wide tile, cut to a few lines; left out when it has none.
+   */
+  summary?: { text: string; lang: string };
 }
 
 export interface MosaicLead extends MosaicStory {
@@ -40,7 +47,7 @@ export interface MosaicLead extends MosaicStory {
   flag: string;
   /** What the lead is: "Tallest wave of the 14:00 edition". */
   kicker: string;
-  /** What the number is and how it moved, shown under it: "Wave height, up 63% in 24 hours". */
+  /** What the number is and how it moved, shown beside it: "Wave height, up 63% in 24 hours". */
   heightLabel: string;
 }
 
@@ -86,6 +93,13 @@ const number = (story: Pick<MosaicStory, "height" | "tone">, cls: string) => (
   </span>
 );
 
+const summary = (story: Pick<MosaicStory, "summary">) =>
+  story.summary === undefined ? null : (
+    <p class="Mosaic-summary" lang={story.summary.lang}>
+      {story.summary.text}
+    </p>
+  );
+
 function tile(story: MosaicStory, i: number): VNode {
   const wide = i < MOSAIC_WIDE;
   return (
@@ -105,6 +119,7 @@ function tile(story: MosaicStory, i: number): VNode {
           {story.title.text}
         </a>
       </h3>
+      {wide ? summary(story) : null}
       {wide ? <p class="Mosaic-meta">{story.meta}</p> : null}
     </article>
   );
@@ -125,11 +140,14 @@ export function Mosaic(props: MosaicProps): VNode {
               {lead.title.text}
             </a>
           </h2>
-          <p class="Mosaic-lead-meta">{lead.meta}</p>
-          <p class="Mosaic-sun">
-            {number(lead, "Mosaic-sun-number")}
-            <span class="Mosaic-sun-note">{lead.heightLabel}</span>
-          </p>
+          {summary(lead)}
+          <div class="Mosaic-lead-foot">
+            <p class="Mosaic-lead-meta">{lead.meta}</p>
+            <p class="Mosaic-height">
+              <span class="Mosaic-height-note">{lead.heightLabel}</span>
+              {number(lead, "Mosaic-height-number")}
+            </p>
+          </div>
         </article>
         {subscribe === undefined ? null : (
           <div class="Mosaic-subscribe">

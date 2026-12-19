@@ -2159,7 +2159,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "The tiles",
                   strong: true,
                 },
-                " are the ten tallest waves, read left to right and top to bottom by height. The largest is the lead, with its wave height on the sun. A warm tile formed today, a grey one is going out, a blue one is neither.",
+                " are the ten tallest waves, read left to right and top to bottom by height. The largest is the lead, with its wave height on the yellow block at its foot. The lead and the wide tiles show the first lines of the wave's summary, when it has one in the page's language. A warm tile formed today, a grey one is going out, a blue one is neither.",
               ],
               [
                 {
@@ -7911,7 +7911,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "方块",
                   strong: true,
                 },
-                "是最高的十个浪，按浪高从左到右、从上到下排。最大的一块是头条，浪高印在太阳上。暖色的方块是今天新成的浪，灰色的是正在退的浪，蓝色的两者都不是。",
+                "是最高的十个浪，按浪高从左到右、从上到下排。最大的一块是头条，浪高印在它底部的黄色块上。头条和宽的方块在标题下显示摘要的前几行（这个浪有本页语言的摘要时）。暖色的方块是今天新成的浪，灰色的是正在退的浪，蓝色的两者都不是。",
               ],
               [
                 {
@@ -13722,7 +13722,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "方塊",
                   strong: true,
                 },
-                "是最高的十個浪，按浪高從左到右、從上到下排。最大的一塊是頭條，浪高印在太陽上。暖色的方塊是今天新成的浪，灰色的是正在退的浪，藍色的兩者都不是。",
+                "是最高的十個浪，按浪高從左到右、從上到下排。最大的一塊是頭條，浪高印在它底部的黃色塊上。頭條和寬的方塊在標題下顯示摘要的前幾行（這個浪有本頁語言的摘要時）。暖色的方塊是今天新成的浪，灰色的是正在退的浪，藍色的兩者都不是。",
               ],
               [
                 {
@@ -19547,7 +19547,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "タイル",
                   strong: true,
                 },
-                "は波高の高い十の波で、左から右、上から下へ波高順に並びます。いちばん大きいタイルがトップで、波高は太陽の上に書かれています。暖色のタイルはきょうできた波、灰色は引いていく波、青はそのどちらでもない波です。",
+                "は波高の高い十の波で、左から右、上から下へ波高順に並びます。いちばん大きいタイルがトップで、波高は下端の黄色いブロックに書かれています。トップと横長のタイルには、そのページの言語の要約があれば、見出しの下に冒頭の数行が出ます。暖色のタイルはきょうできた波、灰色は引いていく波、青はそのどちらでもない波です。",
               ],
               [
                 {

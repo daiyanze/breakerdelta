@@ -49,7 +49,7 @@ describe("the latest front page is the mosaic", () => {
     expect(html).toContain(
       `<p class="Mosaic-lead-meta">${top.sourceCount} independent sources, ${top.echoCount} echoes</p>`,
     );
-    expect(html).toContain(`<span class="Mosaic-sun-number">${Math.round(top.height)}</span>`);
+    expect(html).toContain(`<span class="Mosaic-height-number">${Math.round(top.height)}</span>`);
     // The three tiers, the index and the newspaper box are on an edition's own page.
     for (const gone of ["Headline", "IndexRow", "NewsBox", "band-front"]) {
       expect(html).not.toContain(gone);
@@ -68,7 +68,9 @@ describe("the latest front page is the mosaic", () => {
     }));
     const html = main(await page(q));
     expect(tones(html).slice(0, 6)).toEqual(["up", "new", "fading", "up", "up", "up"]);
-    expect(html).toContain('<span class="Mosaic-sun-note">Wave height, up 13% in 24 hours</span>');
+    expect(html).toContain(
+      '<span class="Mosaic-height-note">Wave height, up 13% in 24 hours</span>',
+    );
     const deltas = [...html.matchAll(/<p class="Mosaic-figures">.*?<\/p>/g)].map(
       (m) => /<span class="Mosaic-delta">([^<]+)</.exec(m[0])?.[1] ?? "",
     );
@@ -116,6 +118,26 @@ describe("the latest front page is the mosaic", () => {
     } finally {
       console.error = error;
     }
+  });
+
+  test("the lead and the wide tiles show the summary in the page's language; no other language stands in", async () => {
+    const edition = await busy.edition();
+    if (edition === null) throw new Error("busy has an edition");
+    const count = (html: string) => html.split('<p class="Mosaic-summary"').length - 1;
+    const withOne = (lang: string) =>
+      edition.ranking.slice(0, 6).filter((r) => r.summaries.some((s) => s.lang === lang)).length;
+    const en = main(await page(busy));
+    expect(en).toContain(
+      '<p class="Mosaic-summary" lang="en">The board said after a two-day meeting',
+    );
+    expect(count(en)).toBe(withOne("en"));
+    const zh = main(await page(busy, "/zh-hans/"));
+    expect(zh).toContain('<p class="Mosaic-summary" lang="zh">董事会在两天的会议后表示');
+    expect(count(zh)).toBe(withOne("zh"));
+    expect(withOne("en")).toBeGreaterThan(0);
+    // The list under the tiles has none.
+    const list = en.slice(en.indexOf('class="Mosaic-more"'));
+    expect(list).not.toContain("Mosaic-summary");
   });
 
   test("in each language; a headline keeps its own", async () => {

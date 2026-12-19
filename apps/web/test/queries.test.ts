@@ -2,6 +2,7 @@ import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import {
   ArchiveSchema,
+  EDITION_SUMMARIES,
   LanguageSchema,
   SourceDetailSchema,
   SourceListSchema,
@@ -397,7 +398,7 @@ describe("the papers of an edition's page on the database", () => {
         // Each page shows its own run's heights: a wave was one lower each run.
         const at = runs.indexOf(href.slice("/edition/".length));
         const heights = [
-          ...page.matchAll(/class="Mosaic-(?:sun-)?number"(?: data-new="true")?>(\d+)</g),
+          ...page.matchAll(/class="Mosaic-(?:height-)?number"(?: data-new="true")?>(\d+)</g),
         ].map((m) => Number(m[1]));
         expect([href, heights]).toEqual([href, [190, 150, 110, 70].map((base) => base - at)]);
         // The way back is on every page but the latest edition's.
@@ -842,6 +843,33 @@ describe("a ranking row's category (#655)", () => {
       after?.ranking.map((r) => [r.slug, r.slug === "rise-slug" ? "security" : null]),
     );
     expect(after?.ranking.some((r) => r.category === "security")).toBe(true);
+  });
+});
+
+describe("a ranking row's summary (owner, 2026-12-20)", () => {
+  test("the body of the version its headlines are the titles of, in the same languages", async () => {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    await writeWorld(db, { settings: WORLD_SETTINGS });
+    const edition = await createDatabaseReadQueries({
+      db,
+      clock: { now: () => NOW },
+      writerOutsideSettings: false,
+    }).edition();
+    const rows = edition?.ranking ?? [];
+    expect(rows.some((r) => r.summaries.length > 0)).toBe(true);
+    for (const row of rows) {
+      expect([row.slug, row.summaries.map((s) => s.lang)]).toEqual([
+        row.slug,
+        row.rank <= EDITION_SUMMARIES ? row.headlines.map((h) => h.lang) : [],
+      ]);
+      for (const { text } of row.summaries) expect(text.length).toBeGreaterThan(0);
+      // The body, not the title again.
+      if (row.summaries.length > 0) {
+        expect(row.summaries.map((s) => s.text)).not.toEqual(row.headlines.map((h) => h.text));
+      }
+    }
   });
 });
 
