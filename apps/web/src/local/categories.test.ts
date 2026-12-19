@@ -46,11 +46,11 @@ describe("the latest front page groups its waves by category", () => {
     expect(firsts).toEqual([...firsts].sort((a, b) => a - b));
   });
 
-  test("the block is between the mosaic and the ranking, one item per category, the tallest wave its heading", async () => {
+  test("the block is after the mosaic, one item per category, the tallest wave its heading", async () => {
     const html = await page(busy);
     const at = (part: string) => html.indexOf(part);
     expect(at('<section class="Mosaic"')).toBeLessThan(at('<section class="Categories"'));
-    expect(at('<section class="Categories"')).toBeLessThan(at('<section class="Ranking"'));
+    expect(html).not.toContain('<section class="Ranking"');
     const out = block(html);
     expect(out.split('<li class="Categories-item">').length - 1).toBe(8);
     expect(out).toContain(

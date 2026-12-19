@@ -49,9 +49,8 @@ describe("an edition has its own URL", () => {
     expect(res.status).toBe(200);
     const page = await res.text();
     expect(page).toContain("<title>The 11:00 edition, Nov 19 · Breaker Delta</title>");
-    expect(page).toContain('<strong class="Masthead-edition-tag">11:00 edition</strong>');
     expect(page).toContain("Tallest wave of the 11:00 edition, Nov 19");
-    expect(page).toContain('<a class="Mosaic-all" href="/">Back to the latest edition</a>');
+    expect(page).toContain('<a class="Mosaic-whole-link" href="/">Back to the latest edition</a>');
     // The whole page is that edition's: its waves, not the latest ones.
     const then = (await busy.edition({ slot: OLDER }))?.ranking.map((r) => r.slug) ?? [];
     const now = (await busy.edition())?.ranking.map((r) => r.slug) ?? [];
@@ -70,12 +69,9 @@ describe("an edition has its own URL", () => {
     expect(await html(busy, `/edition/${LATEST}`)).not.toContain("Back to the latest edition");
   });
 
-  test("the tile's papers each open their own edition", async () => {
-    const papers = rack(await html(busy, `/edition/${LATEST}`));
-    expect(papers.length).toBe(3);
-    expect(new Set(papers.map((p) => p.href)).size).toBe(3);
-    for (const { href } of papers) expect(href).toMatch(/^\/edition\/\d{8}T\d{4}$/);
-    expect(papers.map((p) => p.href)).not.toContain(`/edition/${LATEST}`);
+  test("the front page names no earlier edition (owner, 2026-12-20); the archive still leads to them", async () => {
+    expect(rack(await html(busy, `/edition/${LATEST}`))).toEqual([]);
+    expect(await html(busy, "/")).not.toContain("/edition/");
   });
 
   test("the same page in the other languages, for search engines and the menu", async () => {
@@ -163,9 +159,6 @@ describe("papers are runs, not clock hours", () => {
     const { runs, queries, asked } = lists(30, 40, "2026-11-19T22:30:00Z");
     expect((await lastRuns(queries, 12)).map((r) => r.slot)).toEqual(runs.slice(-12));
     expect(asked).toEqual(["2026-11-19"]);
-    const site = await every(30, 40, "2026-11-19T22:30:00Z");
-    const papers = rack(await html(site, `/edition/${runs.at(-1)}`));
-    expect(papers.map((p) => p.time).join(" ")).toBe("22:00 21:30 21:00");
   });
 
   test("every 3 hours: the last 12 runs, over three days, an earlier day named", async () => {
@@ -173,12 +166,6 @@ describe("papers are runs, not clock hours", () => {
     expect((await lastRuns(queries, 12)).map((r) => r.slot)).toEqual(runs.slice(-12));
     // The days it takes, no more.
     expect(asked).toEqual(["2026-11-19", "2026-11-18", "2026-11-17"]);
-    // On the page of the first run of a day, the tile names the day before.
-    const site = await every(180, 30, "2026-11-19T06:00:00Z");
-    const papers = rack(await html(site, `/edition/${runs.at(-1)}`));
-    expect(papers.map((p) => p.time).join(" ")).toBe("03:00 00:00 21:00");
-    expect(papers[0]?.label).toBe("Open the 03:00 edition, 2 up");
-    expect(papers[2]?.label).toBe("Open the 21:00 edition of Nov 18, 8 up");
   });
 
   test("once a day: one paper a day, as many as the days offered", async () => {

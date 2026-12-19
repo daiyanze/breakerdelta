@@ -25,7 +25,7 @@ between tiles:
 | --- | --- |
 | 1 and 2 | the lead (3 columns, 2 rows), ranks 2 and 3 (2 columns each, one per row), the subscribe tile (1 column, 2 rows) |
 | 3 | ranks 4, 5 and 6 (2 columns each) |
-| 4 | ranks 7 to 10 (1 column each), the editions tile (2 columns) |
+| 4 | ranks 7 to 10 (1 column each), the ranking tile (2 columns) |
 
 From `TWO_COLUMNS_FROM` to there: four columns, the lead a row of its own.
 Below: one column.
@@ -41,7 +41,8 @@ light on a saturated colour:
 - a wave going out: `paper` with `MOSAIC.fadingTone` of `ink`;
 - every other wave: `tint`;
 - the subscribe tile: `sun`, the form in the light scheme in both themes;
-- the editions tile: `tint`.
+- the ranking tile: `tint`, its words the link to every wave, Delta
+  napping on a pile of papers at its foot.
 
 ## Under the tiles
 
@@ -53,5 +54,6 @@ and the change, with a link to the whole ranking.
 
 The accepted mockup also shows a one-line summary on the wide tiles, a
 category on every tile, and daily, weekly and monthly reports on the
-second tile. The read contracts hold none of them yet; the second tile
-offers the earlier editions until the reports exist.
+second tile. The reports have their own block under the mosaic
+(`Reports`); the second tile leads to the whole ranking (owner,
+2026-12-20), where it offered the earlier editions and a countdown before.

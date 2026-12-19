@@ -12,9 +12,8 @@ Each run makes an edition: the front page as it stood at that run. With the
 default schedule that is one edition an hour (setting
 `runIntervalMinutes`).
 
-The "Earlier editions" tile on the front page lists the three latest
-editions before the one shown, and an edition's own page lists three more.
-The site offers the
+The front page shows the latest edition only and no longer lists the
+earlier ones. The site offers the
 editions of the last 7 days, today included, by default (setting
 `editionDays`). Every edition has its own address, `/edition/` followed by
 its time slot.

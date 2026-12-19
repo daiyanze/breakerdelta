@@ -6,18 +6,17 @@
  * lead tile is three columns by two rows, with its wave height printed on
  * a quarter of the sun; the next five waves are wide tiles, the four after
  * them single ones. Two tiles are not waves, and each has a job: the
- * subscribe form on `sun` with Breaker carrying a letter, and the editions
- * tile on `tint`, where Delta naps on a pile of papers. Under the tiles,
+ * subscribe form on `sun` with Breaker carrying a letter, and the tile on
+ * `tint` that leads to the whole ranking (owner, 2026-12-20), where Delta
+ * naps on a pile of papers. Under the tiles,
  * the waves the mosaic has no room for are a list in columns. No rule, no
  * frame and no shadow: a tile is told from its neighbour by its ground,
  * which also says the wave's state. Styles: `Mosaic.css`.
  *
- * Everything works without JavaScript; the form and the countdown are
- * their own islands.
+ * Everything works without JavaScript; the form is its own island.
  */
 import type { VNode } from "preact";
 import { Mascot } from "../Mascot/Mascot.tsx";
-import NextEdition, { type NextEditionProps } from "../NextEdition/NextEdition.island.tsx";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
 
 /** How a wave is doing, which is its tile's ground: formed today, going out, or neither. */
@@ -45,14 +44,11 @@ export interface MosaicLead extends MosaicStory {
   heightLabel: string;
 }
 
-export interface MosaicEditions {
-  /** The tile's heading: "Earlier editions". */
-  title: string;
-  /** The last few editions, newest first: the time shown, and the link's name, "Open the 13:00 edition, 15 up". */
-  papers: readonly { href: string; time: string; label: string }[];
-  next: NextEditionProps;
-  /** A link to all of them; left out while the site has no such page. */
-  all?: { href: string; text: string };
+/** The tile that leads to every wave: its words are the link. */
+export interface MosaicAll {
+  href: string;
+  /** "See all of today's waves". */
+  text: string;
 }
 
 export interface MosaicMore {
@@ -73,8 +69,8 @@ export interface MosaicProps {
   stories: readonly MosaicStory[];
   /** The subscribe tile; left out when the site sends no email. */
   subscribe?: SubscribeFormProps;
-  /** The editions tile; left out when the site has no earlier edition to offer. */
-  editions?: MosaicEditions;
+  /** The tile that leads to the whole ranking, where Delta naps. */
+  all?: MosaicAll;
   /** The waves after the tiles; left out when there are none. */
   more?: MosaicMore;
 }
@@ -115,7 +111,7 @@ function tile(story: MosaicStory, i: number): VNode {
 }
 
 export function Mosaic(props: MosaicProps): VNode {
-  const { lead, subscribe, editions, more } = props;
+  const { lead, subscribe, all, more } = props;
   return (
     <section class="Mosaic" aria-label={props.name}>
       <div class="Mosaic-grid" {...(subscribe === undefined ? {} : { "data-subscribe": true })}>
@@ -141,26 +137,13 @@ export function Mosaic(props: MosaicProps): VNode {
           </div>
         )}
         {props.stories.slice(0, MOSAIC_TILES - 1).map(tile)}
-        {editions === undefined ? null : (
-          <div class="Mosaic-editions">
-            <h3 class="Mosaic-editions-title">{editions.title}</h3>
-            <ul class="Mosaic-papers">
-              {editions.papers.map((paper) => (
-                <li key={paper.href}>
-                  <a class="Mosaic-paper" href={paper.href} aria-label={paper.label}>
-                    {paper.time}
-                  </a>
-                </li>
-              ))}
-              {editions.all === undefined ? null : (
-                <li>
-                  <a class="Mosaic-all" href={editions.all.href}>
-                    {editions.all.text}
-                  </a>
-                </li>
-              )}
-            </ul>
-            <NextEdition {...editions.next} />
+        {all === undefined ? null : (
+          <div class="Mosaic-whole">
+            <h3 class="Mosaic-whole-title">
+              <a class="Mosaic-whole-link" href={all.href}>
+                {all.text}
+              </a>
+            </h3>
             <div class="Mosaic-cat" aria-hidden="true">
               <Mascot mascot="delta" pose="napping" />
               <span class="Mosaic-pile">

@@ -2009,7 +2009,7 @@ export const PAGES: readonly DocPage[] = [
             ").",
           ],
           [
-            'The "Earlier editions" tile on the front page lists the three latest editions before the one shown, and an edition\'s own page lists three more. The site offers the editions of the last 7 days, today included, by default (setting ',
+            "The front page shows the latest edition only and no longer lists the earlier ones. The site offers the editions of the last 7 days, today included, by default (setting ",
             {
               text: "editionDays",
               code: true,
@@ -2151,7 +2151,7 @@ export const PAGES: readonly DocPage[] = [
         id: "the-front-page",
         heading: "The front page",
         body: [
-          "The front page is the latest edition: what the site saw at its last run. The line beside the site's name gives the edition, how many waves are up and how many formed today.",
+          "The front page is the latest edition: what the site saw at its last run. The lead tile names the edition.",
           {
             list: [
               [
@@ -2166,7 +2166,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "Two tiles are not waves",
                   strong: true,
                 },
-                ": the subscribe form (when the site sends email) and the earlier editions.",
+                ': the subscribe form (when the site sends email) and "See all of today\'s waves", which opens the whole ranking.',
               ],
               [
                 {
@@ -2194,16 +2194,9 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " groups the waves by category, one item per category that has a wave now, in the order of their tallest wave: the tallest as a headline, up to two more under it. A wave with no category is in none.",
               ],
-              [
-                {
-                  text: "Wave ranking",
-                  strong: true,
-                },
-                " shows the ten tallest waves as rows. Each bar is as long as the wave's height against the tallest, and a red number formed today. Its link opens the whole ranking.",
-              ],
             ],
           },
-          'An earlier edition\'s own page shows that run in the same tiles. Its lead names the edition and its day, the "Earlier editions" tile has the way back to the latest edition, and the list under the tiles holds every other wave of that run.',
+          "An earlier edition's own page shows that run in the same tiles. Its lead names the edition and its day, the second tile has the way back to the latest edition, and the list under the tiles holds every other wave of that run.",
           [
             "The ",
             {
@@ -7768,7 +7761,7 @@ export const PAGES: readonly DocPage[] = [
             "）。",
           ],
           [
-            "头版上“更早的版”那一块列出当前这一期之前最近的三期，每一期自己的页面上也列出另外三期。默认站点提供最近 7 天（含今天）的期次（设置 ",
+            "头版只显示最新一期，不再列出更早的各期。默认站点提供最近 7 天（含今天）的期次（设置 ",
             {
               text: "editionDays",
               code: true,
@@ -7910,7 +7903,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "头版",
         body: [
-          "头版是最新一期：站点上一次运行时看到的内容。站名旁边的一行写出这一期、现在有多少个浪，以及今天新形成了多少个。",
+          "头版是最新一期：站点上一次运行时看到的内容。头条那一块写明是哪一版。",
           {
             list: [
               [
@@ -7925,7 +7918,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "有两块不是浪",
                   strong: true,
                 },
-                "：订阅表单（站点发邮件时才有）和更早的各版。",
+                "：订阅表单（站点发邮件时才有）和“看今天所有的浪”，后者通往完整排名。",
               ],
               [
                 "方块下面的",
@@ -7954,16 +7947,9 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "按分类把浪分组：现在有浪的分类各占一格，按各自最高的浪排序，最高的浪是标题，下面最多再列两个。没有分类的浪不在任何一格里。",
               ],
-              [
-                {
-                  text: "海浪排名",
-                  strong: true,
-                },
-                "把最高的十个浪排成行：每行色条的长度是它的浪高和最高那个浪的比，红色数字是今天新成的浪，旁边的链接通往完整排名。",
-              ],
             ],
           },
-          "更早某一期自己的页面用同样的方块显示那次运行：头条上写明是哪一天的哪一版，“更早的版”那一块里有回到最新一版的链接，方块下面的列表列出那次运行其余所有的浪。",
+          "更早某一期自己的页面用同样的方块显示那次运行：头条上写明是哪一天的哪一版，第二块里有回到最新一版的链接，方块下面的列表列出那次运行其余所有的浪。",
           [
             {
               text: "潮汐表",
@@ -13586,7 +13572,7 @@ export const PAGES: readonly DocPage[] = [
             "）。",
           ],
           [
-            "頭版上“更早的版”那一塊列出當前這一期之前最近的三期，每一期自己的頁面上也列出另外三期。預設站點提供最近 7 天（含今天）的期次（設定 ",
+            "頭版只顯示最新一期，不再列出更早的各期。預設站點提供最近 7 天（含今天）的期次（設定 ",
             {
               text: "editionDays",
               code: true,
@@ -13728,7 +13714,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "頭版",
         body: [
-          "頭版是最新一期：站點上一次執行時看到的內容。站名旁邊的一行寫出這一期、現在有多少個浪，以及今天新形成了多少個。",
+          "頭版是最新一期：站點上一次執行時看到的內容。頭條那一塊寫明是哪一版。",
           {
             list: [
               [
@@ -13743,7 +13729,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "有兩塊不是浪",
                   strong: true,
                 },
-                "：訂閱表單（站點發郵件時才有）和更早的各版。",
+                "：訂閱表單（站點發郵件時才有）和“看今天所有的浪”，後者通往完整排名。",
               ],
               [
                 "方塊下面的",
@@ -13772,16 +13758,9 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "按分類把浪分組：現在有浪的分類各佔一格，按各自最高的浪排序，最高的浪是標題，下面最多再列兩個。沒有分類的浪不在任何一格里。",
               ],
-              [
-                {
-                  text: "海浪排名",
-                  strong: true,
-                },
-                "把最高的十個浪排成行：每行色條的長度是它的浪高和最高那個浪的比，紅色數字是今天新成的浪，旁邊的連結通往完整排名。",
-              ],
             ],
           },
-          "更早某一期自己的頁面用同樣的方塊顯示那次執行：頭條上寫明是哪一天的哪一版，“更早的版”那一塊裡有回到最新一版的連結，方塊下面的列表列出那次執行其餘所有的浪。",
+          "更早某一期自己的頁面用同樣的方塊顯示那次執行：頭條上寫明是哪一天的哪一版，第二塊裡有回到最新一版的連結，方塊下面的列表列出那次執行其餘所有的浪。",
           [
             {
               text: "潮汐表",
@@ -19418,7 +19397,7 @@ export const PAGES: readonly DocPage[] = [
             "）。",
           ],
           [
-            "一面の「これまでの版」のタイルには、表示中の版より前の最新の三つの版が並び、各版のページにもほかの三つの版が並びます。既定では、きょうを含む直近 7 日の版を見られます（設定 ",
+            "一面は最新の版だけを示し、これまでの版は並べません。既定では、きょうを含む直近 7 日の版を見られます（設定 ",
             {
               text: "editionDays",
               code: true,
@@ -19560,7 +19539,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "一面",
         body: [
-          "一面は最新の版です。サイトが前回の実行で見たものです。サイト名の横の一行に、版、いま立っている波の数、きょうできた波の数が書かれています。",
+          "一面は最新の版です。サイトが前回の実行で見たものです。トップのタイルにどの版かが書かれています。",
           {
             list: [
               [
@@ -19575,7 +19554,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "波ではないタイルが二つ",
                   strong: true,
                 },
-                "あります。購読フォーム（サイトがメールを送る場合のみ）と、これまでの版です。",
+                "あります。購読フォーム（サイトがメールを送る場合のみ）と、「今日の波をすべて見る」です。後者はすべての順位を開きます。",
               ],
               [
                 "タイルの下の",
@@ -19604,16 +19583,9 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "は波をカテゴリーごとにまとめます。いま波のあるカテゴリーが 1 つずつ、最も高い波の順に並び、最も高い波が見出し、その下に 2 件まで続きます。カテゴリーのない波はどこにも入りません。",
               ],
-              [
-                {
-                  text: "波のランキング",
-                  strong: true,
-                },
-                "は上位 10 件を行で示します。帯の長さは最も高い波に対する波高の割合で、赤い数字は今日できた波です。横のリンクからすべての順位を見られます。",
-              ],
             ],
           },
-          "過去の版それぞれのページも、その実行を同じタイルで示します。トップのタイルにはどの日のどの版かが書かれ、「これまでの版」のタイルに最新の版へ戻るリンクがあり、タイルの下のリストにはその実行の残りの波がすべて並びます。",
+          "過去の版それぞれのページも、その実行を同じタイルで示します。トップのタイルにはどの日のどの版かが書かれ、二つ目のタイルに最新の版へ戻るリンクがあり、タイルの下のリストにはその実行の残りの波がすべて並びます。",
           [
             {
               text: "潮汐表",

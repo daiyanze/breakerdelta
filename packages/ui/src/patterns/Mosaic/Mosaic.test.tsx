@@ -56,28 +56,27 @@ describe("the front page's mosaic (owner, 2026-12-19)", () => {
     expect(html(state("newLead"))).toContain('<article class="Mosaic-lead" data-tone="new">');
   });
 
-  test("two tiles that are not waves: the form with Breaker, and the editions with Delta on a pile of papers", () => {
+  test("two tiles that are not waves: the form with Breaker, and the way to the whole ranking with Delta on a pile of papers", () => {
     const out = html(state("default"));
     expect(out).toContain('<div class="Mosaic-subscribe"><bd-island name="SubscribeForm"');
     expect(out).toContain('aria-label="Breaker the gull, carrying a letter"');
     expect(out).toContain(
-      '<div class="Mosaic-editions"><h3 class="Mosaic-editions-title">Earlier editions</h3>' +
-        '<ul class="Mosaic-papers"><li><a class="Mosaic-paper" href="/edition/20261119T0400" ' +
-        'aria-label="Open the 13:00 edition, 15 up">13:00</a></li>',
+      '<div class="Mosaic-whole"><h3 class="Mosaic-whole-title">' +
+        '<a class="Mosaic-whole-link" href="/waves">See all of today’s waves</a></h3>',
     );
-    expect(out).toContain('<bd-island name="NextEdition"');
+    expect(out).not.toContain("NextEdition");
     expect(out).toContain(
       '<div class="Mosaic-cat" aria-hidden="true"><svg class="Mascot" viewBox="',
     );
     expect(count(out, 'data-mascot="delta"')).toBe(1);
   });
 
-  test("a site that sends no email has no form; a first run has no editions tile and no list", () => {
+  test("a site that sends no email has no form; a first run has no ranking tile and no list", () => {
     const noMail = html(state("noMail"));
     expect(noMail).not.toContain("Mosaic-subscribe");
     expect(noMail).toContain('<div class="Mosaic-grid"><article');
     const first = html(state("first"));
-    expect(first).not.toContain("Mosaic-editions");
+    expect(first).not.toContain("Mosaic-whole");
     expect(first).not.toContain("Mosaic-more");
     expect(first).not.toContain("Mosaic-tile");
   });

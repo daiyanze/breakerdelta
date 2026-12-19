@@ -99,9 +99,8 @@ describe("before the first scan (boards 17 and 18)", () => {
       },
     };
     const html = await page(later);
-    // 07:45 UTC is 16:45 in Tokyo; the strip and the text agree.
+    // 07:45 UTC is 16:45 in Tokyo.
     expect(main(html)).toContain("The first scan runs at 16:45.");
-    expect(strip(html)).toContain("first scan at 16:45");
   });
 
   test("in every language: no 0, at most one button, the button in the page's language", async () => {
@@ -141,15 +140,15 @@ describe("a scan that found no wave", () => {
     };
   };
 
-  test("the front band gives way to one honest sentence, and the strip has words for the count", async () => {
+  test("the front band gives way to one honest sentence, and the header says nothing of the edition", async () => {
     const html = await page(none());
     expect(main(html)).toContain(
       '<section class="EmptyState"><div class="EmptyState-body"><h2 class="EmptyState-title">No waves yet.</h2>' +
         '<p class="EmptyState-text">No story in the 14:00 edition has enough independent sources yet to be a wave. The next scan runs at 14:30.</p></div></section>',
     );
     expect(main(html)).not.toContain('id="band-front"');
-    expect(strip(html)).toContain(">14:00 edition<");
-    expect(strip(html)).toContain("</time>, No waves up<");
+    // The header says nothing of the edition (owner, 2026-12-20).
+    expect(html).not.toContain("Masthead-edition");
     const text = visible(html);
     const at = ZERO.exec(text)?.index;
     expect(at === undefined ? null : text.slice(at - 60, at + 20)).toBeNull();
@@ -240,14 +239,11 @@ describe("a site stopped longer than it keeps editions (issue 330)", () => {
     );
   });
 
-  test("the strip is the last scan's day, with no sea state, no 0 and the last scan's time", async () => {
+  test("the header has no edition line, and the page no 0", async () => {
     const html = await page(stopped());
-    expect(strip(html)).toContain('datetime="2026-11-12"');
-    expect(strip(html)).not.toContain("Masthead-edition-tag");
-    expect(strip(html)).toContain("</time>, No new edition, last scan at 14:02<");
+    expect(html).not.toContain("Masthead-edition");
     expect(ZERO.test(visible(html))).toBe(false);
     const ja = await page(stopped(), "/ja/");
-    expect(strip(ja)).toContain("最終スキャン 14:02");
     expect(main(ja)).toContain("最後のスキャンは 11月12日 14:02 でした。");
   });
 });

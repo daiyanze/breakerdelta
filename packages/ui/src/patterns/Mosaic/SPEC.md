@@ -4,17 +4,16 @@
 
 The latest front page's first screen: the edition's ten tallest waves as
 tiles on one grid, the lead the largest, with the subscribe form and the
-earlier editions as two tiles among them, and the rest of the waves as a
-list underneath. Used by the front page (`apps/web`). Not an island
-itself; the form (`SubscribeForm`) and the countdown (`NextEdition`)
-inside it are.
+way to the whole ranking as two tiles among them, and the rest of the
+waves as a list underneath. Used by the front page (`apps/web`). Not an
+island itself; the form (`SubscribeForm`) inside it is.
 
 ## Design
 
 - `design/system/components/Mosaic/README.md`: the design the owner chose
   on 2026-12-19 ("B2"). Not on the boards.
 - `design/system/components/Mascot/README.md` for Delta (`napping`, on the
-  editions tile) and Breaker (`letter`, drawn by `SubscribeForm`'s `art`).
+  ranking tile) and Breaker (`letter`, drawn by `SubscribeForm`'s `art`).
 - Tokens: `MOSAIC` in `src/tokens/supplement.ts` (`--mosaic-*`): the row,
   the gap, the type sizes, the sun's radius, the two tones. Grounds are
   `tint`, `sun` and `paper` mixed with `red` or `ink`; numbers are the
@@ -32,8 +31,9 @@ inside it are.
   `up`; `delta` may be empty.
 - `subscribe`: `SubscribeForm`'s props; left out when the site sends no
   email, and then the two tiles beside the lead reach the edge.
-- `editions`: `title`, `papers` (the time shown and the link's name each), `next`
-  (`NextEdition`'s props) and `all`; left out with no earlier edition.
+- `all`: `href` and `text`, the tile whose words are the link to every
+  wave (owner, 2026-12-20: it replaced the earlier editions and the
+  countdown); left out when there is nowhere to lead.
 - `more`: `title`, `note`, `rows` and, when the list is cut, `all`; left
   out with no wave after the tiles.
 

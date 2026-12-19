@@ -153,7 +153,7 @@ export {
   MOSAIC_TILES,
   MOSAIC_WIDE,
   Mosaic,
-  type MosaicEditions,
+  type MosaicAll,
   type MosaicLead,
   type MosaicMore,
   type MosaicProps,
