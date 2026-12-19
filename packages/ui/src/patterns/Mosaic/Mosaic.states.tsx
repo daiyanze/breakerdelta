@@ -112,17 +112,6 @@ const MORE = [
   story("training-data-disclosure", "EU model training-data disclosures go live", 41, "new", "New"),
 ];
 
-const NEXT = {
-  name: "Next edition:",
-  at: "2026-11-19T15:00:00+09:00",
-  time: "15:00",
-  inMinutes: "in {minutes} min",
-  inHours: "in {hours} h",
-  inHoursMinutes: "in {hours} h {minutes} min",
-  due: "due now",
-  now: "2026-11-19T14:29:00+09:00",
-};
-
 const FORM = {
   action: "/subscribe",
   label: "New waves, sent to your inbox.",
@@ -134,16 +123,7 @@ const FORM = {
   privacy: { href: "/privacy", text: "Privacy" },
 };
 
-const EDITIONS = {
-  title: "Earlier editions",
-  papers: [
-    { href: "/edition/20261119T0400", time: "13:00", label: "Open the 13:00 edition, 15 up" },
-    { href: "/edition/20261119T0300", time: "12:00", label: "Open the 12:00 edition, 15 up" },
-    { href: "/edition/20261119T0200", time: "11:00", label: "Open the 11:00 edition, 14 up" },
-  ],
-  next: NEXT,
-  all: { href: "/edition/20261119T0500#newsstand", text: "All editions" },
-};
+const ALL = { href: "/waves", text: "See all of today’s waves" };
 
 const mosaic = (id: string, over: Partial<MosaicProps> = {}): MosaicProps => ({
   name: "Front page",
@@ -163,7 +143,7 @@ const mosaic = (id: string, over: Partial<MosaicProps> = {}): MosaicProps => ({
   },
   stories: STORIES,
   subscribe: { id: `mosaic-${id}`, ...FORM },
-  editions: EDITIONS,
+  all: ALL,
   more: {
     title: "8 more waves",
     note: "By height, from rank 11.",
@@ -195,7 +175,7 @@ export default states(Mosaic, {
   })(),
   // One wave and no earlier run: the lead and the form.
   first: (() => {
-    const { more: _more, editions: _editions, ...rest } = mosaic("first", { stories: [] });
+    const { more: _more, all: _all, ...rest } = mosaic("first", { stories: [] });
     return rest;
   })(),
   // After a post, the form's answer in its tile.
@@ -342,23 +322,7 @@ export default states(Mosaic, {
       art: "海鸥浪尖叼着一封信",
       privacy: { href: "/privacy", text: "隐私" },
     },
-    editions: {
-      title: "更早的版",
-      papers: [
-        { href: "/edition/20261119T0400", time: "13:00", label: "打开 13:00 版，15 浪" },
-        { href: "/edition/20261119T0300", time: "12:00", label: "打开 12:00 版，15 浪" },
-        { href: "/edition/20261119T0200", time: "11:00", label: "打开 11:00 版，14 浪" },
-      ],
-      next: {
-        ...NEXT,
-        name: "下一版：",
-        inMinutes: "{minutes}分后",
-        inHours: "{hours}小时后",
-        inHoursMinutes: "{hours}小时{minutes}分后",
-        due: "即将到点",
-      },
-      all: { href: "/edition/20261119T0500#newsstand", text: "全部各版" },
-    },
+    all: { href: "/waves", text: "看今天所有的浪" },
     more: {
       title: "还有 3 个浪",
       note: "按浪高排，从第 11 名起。",

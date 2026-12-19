@@ -9,15 +9,14 @@ order: 11
 ## The front page
 
 The front page is the latest edition: what the site saw at its last run.
-The line beside the site's name gives the edition, how many waves are up
-and how many formed today.
+The lead tile names the edition.
 
 - **The tiles** are the ten tallest waves, read left to right and top to
   bottom by height. The largest is the lead, with its wave height on the
   sun. A warm tile formed today, a grey one is going out, a blue one is
   neither.
 - **Two tiles are not waves**: the subscribe form (when the site sends
-  email) and the earlier editions.
+  email) and "See all of today's waves", which opens the whole ranking.
 - **More waves** under the tiles lists the next ones by height.
 - **Daily, weekly, monthly** are three reports: the tallest waves of the
   day, the week (from Monday) and the month, each by the tallest it stood
@@ -29,12 +28,9 @@ and how many formed today.
 - **Sections** groups the waves by category, one item per category that
   has a wave now, in the order of their tallest wave: the tallest as a
   headline, up to two more under it. A wave with no category is in none.
-- **Wave ranking** shows the ten tallest waves as rows. Each bar is as
-  long as the wave's height against the tallest, and a red number formed
-  today. Its link opens the whole ranking.
 
 An earlier edition's own page shows that run in the same tiles. Its lead
-names the edition and its day, the "Earlier editions" tile has the way back
+names the edition and its day, the second tile has the way back
 to the latest edition, and the list under the tiles holds every other wave
 of that run.
 

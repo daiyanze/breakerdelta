@@ -357,7 +357,7 @@ describe("the papers of an edition's page on the database", () => {
     },
   ];
   for (const { name, minutes, runs, intervals } of worlds) {
-    test(`${name}: the tile's three runs, each opening its own page with that run's heights`, async () => {
+    test(`${name}: the three runs before the latest, each page with that run's heights`, async () => {
       const sqlite = new SQLite(":memory:");
       migrate(sqlite);
       const db = d1Limited(sqliteDatabase(sqlite));
@@ -382,22 +382,16 @@ describe("the papers of an edition's page on the database", () => {
       const get = async (path: string) =>
         (await site.fetch(new Request(`http://site.example${path}`))).text();
       const front = await get(`/edition/${runs.at(-1)}`);
-      // The newsstand is on no page for now (owner, 2026-12-19): the papers
-      // are the mosaic's editions tile, the newest runs other than the page's.
+      // The front page names no earlier edition (owner, 2026-12-20); each
+      // run's page is still there.
       expect(front).not.toContain('class="Newsstand');
       expect(front).not.toContain("BackIssues");
-      const papers = [...front.matchAll(/<a class="Mosaic-paper" href="([^"]+)"/g)].map(
-        (m) => m[1] ?? "",
-      );
-      expect(papers).toEqual(
-        runs
-          .slice(-4, -1)
-          .reverse()
-          .map((slot) => `/edition/${slot}`),
-      );
-      const next = new Date(end + minutes * 60_000).toISOString().slice(0, 16);
-      expect(front).toContain(`<time class="NextEdition-time" datetime="${next}:00+00:00">`);
-      expect(front).not.toContain('class="Mosaic-all" href="/"');
+      expect(front).not.toContain("Mosaic-paper");
+      const papers = runs
+        .slice(-4, -1)
+        .reverse()
+        .map((slot) => `/edition/${slot}`);
+      expect(front).not.toContain('class="Mosaic-whole-link" href="/"');
       for (const href of papers) {
         const page = await get(href);
         // Each page shows its own run's heights: a wave was one lower each run.
@@ -407,7 +401,7 @@ describe("the papers of an edition's page on the database", () => {
         ].map((m) => Number(m[1]));
         expect([href, heights]).toEqual([href, [190, 150, 110, 70].map((base) => base - at)]);
         // The way back is on every page but the latest edition's.
-        expect([href, page.includes('class="Mosaic-all" href="/"')]).toEqual([href, true]);
+        expect([href, page.includes('class="Mosaic-whole-link" href="/"')]).toEqual([href, true]);
       }
     });
   }

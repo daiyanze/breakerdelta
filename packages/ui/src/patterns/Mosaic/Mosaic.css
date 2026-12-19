@@ -5,7 +5,7 @@
  *
  * Under the two-column breakpoint the tiles are one column, in the order
  * of the markup: the lead, the subscribe form, the waves by rank, the
- * editions. From it they are four columns (the lead a row of its own, the
+ * ranking tile. From it they are four columns (the lead a row of its own, the
  * wide tiles two columns, the single ones one), and from the three-column
  * breakpoint the six columns of the design: the lead three columns by two
  * rows, two wide tiles beside it and the subscribe tile at the right edge.
@@ -323,13 +323,13 @@
     }
   }
 
-  /* -------------------------------------------------- the editions tile */
+  /* ------------------------------------- the tile to the whole ranking */
 
-  .Mosaic-editions {
+  .Mosaic-whole {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    justify-content: center;
     min-width: 0;
     padding: var(--space-4);
     /* Room for the cat on its pile, at the tile's foot. */
@@ -341,7 +341,7 @@
     }
   }
 
-  .Mosaic-editions-title {
+  .Mosaic-whole-title {
     margin: 0;
     font-family: var(--font-display);
     font-size: var(--mosaic-wide-title);
@@ -349,42 +349,35 @@
     line-height: var(--type-headline-3-line);
   }
 
-  /* The editions as small papers in a row, then the link to all of them. */
-  .Mosaic-papers {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .Mosaic-paper,
-  .Mosaic-all {
-    display: inline-flex;
-    align-items: center;
+  /* The whole tile is the link's target. */
+  .Mosaic-whole-link {
     color: inherit;
-    font-size: var(--type-small-size);
-    font-weight: var(--type-label-weight);
-    line-height: var(--type-small-line);
+    text-decoration-color: var(--red);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
 
     &:hover {
       color: var(--blue);
     }
   }
 
-  .Mosaic-paper {
-    min-block-size: var(--control-min-height);
-    padding-inline: var(--space-3);
-    background: var(--paper);
-    font-family: var(--font-display);
-    text-decoration: none;
-  }
-
   .Mosaic-all {
+    display: inline-flex;
+    align-items: center;
     min-block-size: var(--control-min-height);
+    color: inherit;
+    font-size: var(--type-small-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-small-line);
     text-decoration-color: var(--red);
+
+    &:hover {
+      color: var(--blue);
+    }
   }
 
   /* Delta naps on a pile of papers that stands on the tile's bottom edge. */
