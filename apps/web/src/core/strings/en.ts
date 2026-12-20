@@ -687,9 +687,12 @@ export const en = {
   "prefs.daily.text": "Daily at {time}, with the waves that formed since the last one.",
   "prefs.weekly": "Every {day}",
   "prefs.weekly.text": "Weekly at {time}: the seven tallest waves.",
+  "prefs.monthly": "Every month",
+  "prefs.monthly.text":
+    "On the 1st at {time}: the month's report, its guide and its tallest waves.",
   "prefs.changed.both": "You now get the morning edition every day and the weekly edition.",
   "prefs.reports": "Reports",
-  "prefs.reports.hint": "Tick both to get both. Tick none to stop every email.",
+  "prefs.reports.hint": "Tick any you want. Tick none to stop every email.",
   "prefs.none": "Not at all",
   "prefs.none.text":
     "Unsubscribe. You can come back any time from the form at the bottom of any page.",

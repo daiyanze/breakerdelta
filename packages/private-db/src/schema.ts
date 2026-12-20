@@ -143,7 +143,31 @@ export const sends = sqliteTable(
   ],
 );
 
-/** One send to one subscriber. The key: the same send never reaches a person twice. */
+/**
+ * The monthly edition's sends (ADR 0040), one per month: a table of their
+ * own, so `sends` keeps its CHECKs. Its deliveries are `deliveries` rows
+ * whose `send_id` is this table's `id`.
+ */
+export const monthlySends = sqliteTable(
+  "monthly_sends",
+  {
+    id: text("id").primaryKey(),
+    /** The month, "2026-11"; each is sent once. */
+    period: text("period").notNull().unique(),
+    status: text("status", { enum: values(SEND_STATUSES) })
+      .notNull()
+      .default("sending"),
+    /** The editor who held it; "pipeline" for a month with no wave. */
+    createdBy: text("created_by"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [check("monthly_sends_status", oneOf("status", SEND_STATUSES))],
+);
+
+/**
+ * One send to one subscriber. The key: the same send never reaches a person
+ * twice. `sendId` is a `sends` id, or a `monthly_sends` id (ADR 0040).
+ */
 export const deliveries = sqliteTable(
   "deliveries",
   {

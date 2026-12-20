@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import {
   type ConfirmData,
+  type MonthlyData,
   type MorningData,
   type Rendered,
   renderConfirm,
+  renderMonthly,
   renderMorning,
   renderWeekly,
   type WeeklyData,
@@ -69,10 +71,18 @@ const weekly = (): WeeklyData => ({
   now: link(),
 });
 
+const monthly = (): MonthlyData => ({
+  ...frame(),
+  guide: { title: m(), paragraphs: [m(), m()] },
+  tallest: { title: m(), waves: Array.from({ length: 10 }, wave) },
+  report: link(),
+});
+
 const EMAILS: [string, () => Promise<Rendered>][] = [
   ["confirm", () => renderConfirm(confirm())],
   ["morning", () => renderMorning(morning())],
   ["weekly", () => renderWeekly(weekly())],
+  ["monthly", () => renderMonthly(monthly())],
 ];
 
 /** The text a reader of the HTML sees: body text and title. */
@@ -110,7 +120,9 @@ describe("the emails' templates (issues 273 and 143)", () => {
         ? renderConfirm({ ...confirm(), lang: "ja" })
         : name === "morning"
           ? renderMorning({ ...morning(), lang: "ja" })
-          : renderWeekly({ ...weekly(), lang: "ja" }));
+          : name === "monthly"
+            ? renderMonthly({ ...monthly(), lang: "ja" })
+            : renderWeekly({ ...weekly(), lang: "ja" }));
       expect(html).toContain('<html lang="ja"');
       expect(html).toContain('width="600"');
       expect(html).toContain('content="light"');

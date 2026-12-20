@@ -66,6 +66,18 @@ export interface MailStrings extends ConfirmStrings {
     footer: string;
     switch: string;
   };
+  /** The monthly edition (ADR 0040): the month's report. */
+  monthly: {
+    subject: string;
+    preview: string;
+    dateline: string;
+    tag: string;
+    tallestTitle: string;
+    peaked: string;
+    peakedFormed: string;
+    report: string;
+    footer: string;
+  };
   /** The desk's hand-written emails (#156, board 50; reviewed-tables.zh.md). */
   desk: {
     noticeTag: string;
@@ -141,6 +153,17 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       footer: "You get the weekly edition because you subscribed at {site}.",
       switch: "Switch to daily",
     },
+    monthly: {
+      subject: "The month at sea: {month}, {formed} waves formed",
+      preview: "The report for {month}.",
+      dateline: "The report for {month}.",
+      tag: "Waves up this month: {up}. New this month: {formed}.",
+      tallestTitle: "The tallest of the month",
+      peaked: "Peaked {date}.",
+      peakedFormed: "Formed this month. Peaked {date}.",
+      report: "Read the full report for {month}",
+      footer: "You get the monthly edition because you subscribed at {site}.",
+    },
     desk: {
       noticeTag: "A notice from the desk",
       correctionTag: "Correction",
@@ -211,6 +234,17 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       footer: "你在 {site} 订阅了每周版，所以收到这封信。",
       switch: "改为每天一封",
     },
+    monthly: {
+      subject: "{month}海况：起了 {formed} 道浪",
+      preview: "{month}的月报。",
+      dateline: "{month}的月报。",
+      tag: "本月涌起的浪：{up} 道。本月新起：{formed} 道。",
+      tallestTitle: "本月最高的浪",
+      peaked: "{date}达到最高。",
+      peakedFormed: "本月新起。{date}达到最高。",
+      report: "阅读{month}的完整月报",
+      footer: "你在 {site} 订阅了月报，所以收到这封信。",
+    },
     desk: {
       noticeTag: "编辑台通知",
       correctionTag: "更正",
@@ -280,6 +314,17 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       footer: "你在 {site} 訂閱了每週版，所以收到這封信。",
       switch: "改為每天一封",
     },
+    monthly: {
+      subject: "{month}海況：起了 {formed} 道浪",
+      preview: "{month}的月報。",
+      dateline: "{month}的月報。",
+      tag: "本月湧起的浪：{up} 道。本月新起：{formed} 道。",
+      tallestTitle: "本月最高的浪",
+      peaked: "{date}達到最高。",
+      peakedFormed: "本月新起。{date}達到最高。",
+      report: "閱讀{month}的完整月報",
+      footer: "你在 {site} 訂閱了月報，所以收到這封信。",
+    },
     desk: {
       noticeTag: "編輯臺通知",
       correctionTag: "更正",
@@ -348,6 +393,17 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       now: "いま立っている波を見る",
       footer: "{site} で週刊を購読されたため、このメールをお送りしています。",
       switch: "毎日の朝刊に切り替える",
+    },
+    monthly: {
+      subject: "{month}の海況：{formed} の波が立ちました",
+      preview: "{month}の月報です。",
+      dateline: "{month}の月報。",
+      tag: "今月立っていた波：{up}。今月新たに立った波：{formed}。",
+      tallestTitle: "今月いちばん高かった波",
+      peaked: "{date}に最高。",
+      peakedFormed: "今月新たに立った。{date}に最高。",
+      report: "{month}の月報をすべて読む",
+      footer: "{site} で月報を購読されたため、このメールをお送りしています。",
     },
     desk: {
       noticeTag: "デスクからのお知らせ",

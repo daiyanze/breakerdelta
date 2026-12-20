@@ -6,7 +6,8 @@
  * exists).
  *
  * Otherwise, at the first run at or after `mailSendTime` in `timeZone`, it
- * queues the day's morning edition, and on Mondays the weekly one too, for
+ * queues the day's morning edition, on Mondays the weekly one too, and on
+ * the first of a month the monthly one (ADR 0040), for
  * everyone at the same moment; then it drains the queue (`queue.ts`), which
  * also retries what an earlier run could not send. An edition is queued
  * once per day whatever the runs do (`sends_edition`).
@@ -24,6 +25,7 @@ import { createDatabaseReadQueries } from "@bd/queries";
 import { makeSubscriberToken } from "../confirm-link.ts";
 import {
   type AddedBy,
+  monthlyEmail,
   morningEmail,
   type WrittenContent,
   weeklyEmail,
@@ -38,9 +40,12 @@ import {
   type EditionKind,
   editionDecided,
   holdEmptyEdition,
+  holdEmptyMonth,
+  monthlyDecided,
   type QueuedReader,
   type QueuedSend,
   queueEdition,
+  queueMonthly,
 } from "./queue.ts";
 
 /** What the mail step needs from the adapter. */
@@ -61,11 +66,11 @@ export interface MailDeps {
 
 export type MailStepResult =
   | { skipped: "off" | "not configured" }
-  | ({ queued: Record<string, number>; held?: EditionKind[] } & DrainResult);
+  | ({ queued: Record<string, number>; held?: (EditionKind | "monthly")[] } & DrainResult);
 
 /** One edition in one language; `links` makes a reader's link from a path. */
 async function renderEdition(
-  kind: EditionKind,
+  kind: EditionKind | "monthly",
   input: {
     lang: Language;
     settings: Settings;
@@ -88,6 +93,15 @@ async function renderEdition(
     unsubscribeHref: await links("/unsubscribe"),
     ...(input.addedBy ? { addedBy: input.addedBy } : {}),
   };
+  if (kind === "monthly") {
+    if (!input.editionKey) throw new Error("a monthly send without its month");
+    return monthlyEmail({
+      ...base,
+      queries,
+      period: input.editionKey,
+      waves: settings.weeklyMailWaves,
+    });
+  }
   return kind === "weekly"
     ? weeklyEmail({
         ...base,
@@ -133,17 +147,31 @@ export function localClock(
 }
 
 /**
+ * The month before the one `day` ("2026-12-01") is in: "2026-11".
+ */
+export function previousMonth(day: string): string {
+  const year = Number(day.slice(0, 4));
+  const month = Number(day.slice(5, 7));
+  return month === 1
+    ? `${year - 1}-12`
+    : `${String(year).padStart(4, "0")}-${String(month - 1).padStart(2, "0")}`;
+}
+
+/**
  * The editions due at `now`, each with its day: none before the send time.
  * The weekly one on `mailWeeklyDay` (#156), Monday when it is not given.
+ * The monthly one (ADR 0040) on the first day of a month, keyed by the
+ * month that just ended.
  */
 export function dueEditions(
   now: number,
   settings: Pick<Settings, "timeZone" | "mailSendTime"> & Partial<Pick<Settings, "mailWeeklyDay">>,
-): { kind: EditionKind; key: string }[] {
+): { kind: EditionKind | "monthly"; key: string }[] {
   const { hhmm, weekday, day } = localClock(now, settings.timeZone);
   if (hhmm < settings.mailSendTime) return [];
-  const due: { kind: EditionKind; key: string }[] = [{ kind: "morning", key: day }];
+  const due: { kind: EditionKind | "monthly"; key: string }[] = [{ kind: "morning", key: day }];
   if (weekday === (settings.mailWeeklyDay ?? 1)) due.push({ kind: "weekly", key: day });
+  if (day.endsWith("-01")) due.push({ kind: "monthly", key: previousMonth(day) });
   return due;
 }
 
@@ -202,7 +230,7 @@ export async function drainQueue(
           ? { operator: reader.addedBy, at: now(), timeZone: settings.timeZone }
           : undefined;
       let mail: { subject: string; html: string; text: string };
-      if (send.kind === "weekly" || send.kind === "morning") {
+      if (send.kind === "weekly" || send.kind === "morning" || send.kind === "monthly") {
         mail = await renderEdition(send.kind, {
           lang,
           settings,
@@ -252,7 +280,7 @@ export function mailStep(deps: MailDeps | null): Step {
         writerOutsideSettings: deps.writerOutsideSettings,
       });
       const edition = (
-        kind: EditionKind,
+        kind: EditionKind | "monthly",
         key: string,
         lang: Language,
         links: (path: string) => Promise<string>,
@@ -273,8 +301,20 @@ export function mailStep(deps: MailDeps | null): Step {
       // wave forms later that day, so every reader gets the day's edition at
       // the same moment or not at all.
       const queued: Record<string, number> = {};
-      const held: EditionKind[] = [];
+      const held: (EditionKind | "monthly")[] = [];
       for (const { kind, key } of dueEditions(now, settings)) {
+        if (kind === "monthly") {
+          if (!(await monthlyDecided(deps.privateDb, key))) {
+            const probe = await edition(kind, key, "en", async (path) => `${deps.origin}${path}`);
+            if (probe.empty) {
+              await holdEmptyMonth(deps.privateDb, key, now);
+              held.push(kind);
+              continue;
+            }
+          }
+          queued[kind] = (await queueMonthly(deps.privateDb, key, now)).queued;
+          continue;
+        }
         if (!(await editionDecided(deps.privateDb, kind, key))) {
           const probe = await edition(kind, key, "en", async (path) => `${deps.origin}${path}`);
           if (probe.empty) {

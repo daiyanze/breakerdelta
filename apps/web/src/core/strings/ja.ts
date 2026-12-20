@@ -670,10 +670,13 @@ export const ja: Table = {
   "prefs.daily.text": "毎日 {time}。前の版から立った波を届けます。",
   "prefs.weekly": "毎週{day}曜日",
   "prefs.weekly.text": "毎週 {time}。いちばん高い七つの波を届けます。",
+  "prefs.monthly": "毎月",
+  "prefs.monthly.text":
+    "毎月 1 日 {time}。先月の月報を、ガイドといちばん高かった波とともに届けます。",
   "prefs.changed.both": "毎日の朝刊と週刊の両方を受け取る設定にしました。",
   "prefs.reports": "レポート",
   "prefs.reports.hint":
-    "両方に印を付けると両方届きます。どちらも外すと、メールはすべて止まります。",
+    "受け取りたいものに印を付けてください。すべて外すと、メールはすべて止まります。",
   "prefs.none": "受け取らない",
   "prefs.none.text": "配信を停止します。どのページの下にもあるフォームから、いつでも戻れます。",
   "prefs.language": "メールの言語",

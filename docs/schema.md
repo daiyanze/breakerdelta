@@ -682,10 +682,22 @@ pipeline holds an edition with nothing in it, `created_by` = `pipeline`,
 each language's fields, so a retry in a later run sends the same words;
 null for the editions.
 
+## monthly_sends
+
+The monthly edition's sends (migration 0006, ADR 0040), one row per month,
+in a table of their own so `sends` keeps its CHECKs. `period` is the month
+the email is about (`2026-11`), unique, so each month is sent once; it is
+queued on the first day of the next month at the send time. `status` is
+`sending`, `sent` or `held` (a month with no wave up in it is held,
+`created_by` = `pipeline`, #83). Its readers are the `confirmed` rows with
+`monthly = 1` and no `stopped_at`; their rows are in `deliveries`, whose
+`send_id` is this table's `id`.
+
 ## deliveries
 
 One send to one subscriber, keyed `(send_id, subscriber_id)`, so the same
-send can never reach a person twice (#157). `status` goes from `queued` to
+send can never reach a person twice (#157). `send_id` is a `sends` row's id,
+or a `monthly_sends` row's for the monthly edition. `status` goes from `queued` to
 `sent`, then `delivered` or `bounced`, or `failed` when the transport
 refused it; `attempts` counts tries. `error` is the transport's short
 message, never the address. A deleted subscriber's rows keep their counts

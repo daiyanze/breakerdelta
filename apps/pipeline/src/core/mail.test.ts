@@ -4,10 +4,11 @@ import type {
   EditionList,
   RankRow,
   ReadQueries,
+  Report,
   SiteMeta,
   TopicLookup,
 } from "@bd/contracts";
-import { morningEmail, weeklyEmail } from "./mail.ts";
+import { monthlyEmail, morningEmail, weeklyEmail } from "./mail.ts";
 
 // #143: what the morning and weekly editions read, and the fact gate.
 
@@ -360,5 +361,96 @@ describe("with radar's digest (ADR 0038)", () => {
   test("resonances only still make an edition; nothing carried makes none", async () => {
     expect((await run({ ids: new Set(["s1"]), slugs: new Set() })).empty).toBe(false);
     expect((await run({ ids: new Set(), slugs: new Set() })).empty).toBe(true);
+  });
+});
+
+describe("the monthly edition (ADR 0040)", () => {
+  const wave = (slug: string, peak: number, formed: boolean) => ({
+    slug,
+    headlines: [{ lang: "en" as const, text: `Model headline of ${slug}` }],
+    shortTitles: [],
+    sourceHeadline: { lang: "en" as const, text: `Source headline of ${slug}` },
+    peak,
+    peakAt: "2026-11-12T07:00:00Z",
+    formed,
+    category: null,
+    sourceCount: 4,
+    echoCount: 12,
+    summaries: [],
+  });
+  const report = (extra: Partial<Report> = {}): Report => ({
+    kind: "monthly",
+    period: "2026-11",
+    from: "2026-11-01T00:00:00Z",
+    to: "2026-12-01T00:00:00Z",
+    complete: true,
+    waveCount: 14,
+    formedCount: 9,
+    waves: [wave("a", 196, true), wave("b", 80, false)],
+    earlier: null,
+    later: null,
+    recent: [],
+    guide: {
+      texts: [
+        {
+          lang: "en",
+          title: "November in one read",
+          paragraphs: [{ text: "Guide paragraph one.", waves: ["a"] }],
+        },
+      ],
+      at: "2026-12-01T00:00:00Z",
+      final: true,
+    },
+    ...extra,
+  });
+  const queries = (r: Report | null, asked: unknown[] = []) =>
+    ({
+      ...fake({}, { a: [] }),
+      report: async (opts: unknown) => {
+        asked.push(opts);
+        return r;
+      },
+    }) as unknown as ReadQueries;
+
+  test("reads the month's report: counts, guide, tallest waves, link to its page", async () => {
+    const asked: unknown[] = [];
+    const mail = await monthlyEmail({
+      ...BASE,
+      queries: queries(report(), asked),
+      period: "2026-11",
+      waves: 7,
+    });
+    expect(asked).toEqual([{ kind: "monthly", period: "2026-11", limit: 7 }]);
+    expect(mail.empty).toBe(false);
+    expect(mail.subject).toBe("The month at sea: November 2026, 9 waves formed");
+    expect(mail.text).toContain("Waves up this month: 14. New this month: 9.");
+    expect(mail.text).toContain("November in one read");
+    expect(mail.text).toContain("Guide paragraph one.");
+    expect(mail.text).toContain("Model headline of a");
+    expect(mail.text).toContain("Formed this month. Peaked November 12.");
+    // b has no published summary: named by its first source's headline (#83 gate).
+    expect(mail.text).toContain("Source headline of b");
+    expect(mail.html).toContain("https://bd.test/reports/monthly/2026-11");
+  });
+
+  test("no guide in the reader's language: the guide is left out", async () => {
+    const mail = await monthlyEmail({
+      ...BASE,
+      lang: "ja",
+      queries: queries(report()),
+      period: "2026-11",
+    });
+    expect(mail.text).not.toContain("Guide paragraph one.");
+    expect(mail.html).toContain("https://bd.test/ja/reports/monthly/2026-11");
+  });
+
+  test("empty with no wave in the month, or no report", async () => {
+    const none = report({ waveCount: 0, formedCount: 0, waves: [], guide: null });
+    expect((await monthlyEmail({ ...BASE, queries: queries(none), period: "2026-11" })).empty).toBe(
+      true,
+    );
+    expect((await monthlyEmail({ ...BASE, queries: queries(null), period: "2026-11" })).empty).toBe(
+      true,
+    );
   });
 });
