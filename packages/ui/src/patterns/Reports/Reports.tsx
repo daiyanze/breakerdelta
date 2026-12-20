@@ -10,7 +10,7 @@ import type { VNode } from "preact";
 export interface ReportLine {
   /** The wave's title, with its own language. */
   title: { text: string; lang: string };
-  /** Its peak in the period. */
+  /** Its peak in the period; shown whole, as every wave number is. */
   height: number;
   /** Formed in the period: the number is red. */
   isNew: boolean;
@@ -46,7 +46,7 @@ export const REPORT_LINES = 3;
 
 const number = (line: ReportLine, cls: string): VNode => (
   <span class={cls} {...(line.isNew ? { "data-new": "true" } : {})}>
-    {line.height}
+    {Math.round(line.height)}
   </span>
 );
 
