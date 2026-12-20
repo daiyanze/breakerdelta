@@ -1,7 +1,13 @@
 /** `bun run images`: the caller of the pipeline's `/__images` (ADR 0031). */
 import { describe, expect, test } from "bun:test";
 import type { ImageBackfillOutput } from "../apps/pipeline/src/core/image-backfill.ts";
+import { migratedDatabase, NOW, SLOT } from "../apps/pipeline/test/helpers.ts";
 import { type Io, main } from "./backfill-images.ts";
+import type { Wrangler } from "./wrangler-d1.ts";
+
+const noWrangler: Wrangler = async () => {
+  throw new Error("wrangler was run");
+};
 
 const step = (over: Partial<ImageBackfillOutput>): ImageBackfillOutput => ({
   slot: "20261119T0500",
@@ -34,7 +40,11 @@ function io(answers: (ImageBackfillOutput | number)[], env: Io["env"] = { PROBE_
       ? new Response("", { status: answer })
       : Response.json(answer);
   }) as typeof fetch;
-  return { io: { out: (l: string) => lines.push(l), env, fetch: f }, lines, calls };
+  return {
+    io: { out: (l: string) => lines.push(l), env, fetch: f, wrangler: noWrangler, now: () => NOW },
+    lines,
+    calls,
+  };
 }
 
 describe("bun run images", () => {
@@ -108,5 +118,103 @@ describe("bun run images", () => {
     const t = io([step({ next: 0 }), step({ next: 0 })]);
     expect(await main([], t.io)).toBe(1);
     expect(t.calls.length).toBe(1);
+  });
+});
+
+/**
+ * `--d1` (ADR 0042), end to end: the backfill runs here over a wrangler
+ * stand-in that executes each command on a migrated SQLite database, and
+ * pages come from hand-written HTML on a reserved host.
+ */
+describe("bun run images --d1", () => {
+  function setup(newsImages = true) {
+    const { sqlite } = migratedDatabase();
+    sqlite.run("INSERT INTO settings (id, json, updated_at) VALUES (1, ?1, 0)", [
+      JSON.stringify({ newsImages }),
+    ]);
+    sqlite.run(
+      `INSERT INTO topics (id, slug, name, state, created_at, formed_at)
+       VALUES ('t1', 't1', 'Topic', 'up', 0, 0)`,
+    );
+    sqlite.run(
+      `INSERT INTO wave_points (slot, topic_id, state, height, rank, source_count, echo_count)
+       VALUES (?1, 't1', 'up', 10, 1, 3, 1)`,
+      [SLOT],
+    );
+    sqlite.run(
+      `INSERT INTO echoes (id, url, group_id, title, excerpt, first_seen_at, first_slot, topic_id)
+       VALUES ('e1', 'https://x.test/og/1', 'g0', 'A headline', 'An excerpt', 1, ?1, 't1')`,
+      [SLOT],
+    );
+    const commands: string[][] = [];
+    const wrangler: Wrangler = async (args) => {
+      commands.push(args);
+      const sql = args.at(-1) as string;
+      const results = sql.startsWith("select") ? sqlite.query(sql).all() : (sqlite.run(sql), []);
+      return { code: 0, stdout: JSON.stringify([{ results, success: true }]), stderr: "" };
+    };
+    const f = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (init?.method === "HEAD") {
+        return new Response(null, { headers: { "content-type": "image/jpeg" } });
+      }
+      const path = new URL(input instanceof Request ? input.url : String(input)).pathname;
+      return new Response(
+        `<html><head><meta property="og:image" content="/img${path}.jpg"></head><body><p>Invented text.</p></body></html>`,
+        { headers: { "content-type": "text/html" } },
+      );
+    }) as typeof fetch;
+    const lines: string[] = [];
+    const io: Io = { out: (l) => lines.push(l), env: {}, fetch: f, wrangler, now: () => NOW };
+    const image = () =>
+      sqlite.query("SELECT image_url AS url FROM echoes WHERE id = 'e1'").get() as {
+        url: string | null;
+      };
+    return { io, lines, commands, image, sqlite };
+  }
+
+  test("reads the board through wrangler, fetches here, writes the image columns only", async () => {
+    const t = setup();
+    expect(await main(["--d1"], t.io)).toBe(0);
+    expect(t.image().url).toBe("https://x.test/img/og/1.jpg");
+    // Every call names the deployed database by the name in wrangler.jsonc.
+    expect(
+      t.commands.every((c) => c.slice(0, 5).join(" ") === "d1 execute bd-content --remote --json"),
+    ).toBe(true);
+    const writes = t.commands.map((c) => c.at(-1) as string).filter((s) => !s.startsWith("select"));
+    expect(writes.length).toBe(1);
+    expect(writes[0]).toStartWith('update "echoes" set "image_url" = ');
+    expect(t.lines.at(-1)).toContain("done: 1 waves got an image");
+    // Counts only: no address is printed (invariant 6).
+    expect(t.lines.join("\n")).not.toContain("x.test");
+  });
+
+  test("--dry-run writes nothing; --local and --database name the copy", async () => {
+    const t = setup();
+    expect(await main(["--d1", "--dry-run", "--local", "--database", "bd-other"], t.io)).toBe(0);
+    expect(t.image().url).toBe(null);
+    expect(t.commands[0]?.slice(2, 4)).toEqual(["bd-other", "--local"]);
+    expect(t.lines[0]).toContain("dry run");
+  });
+
+  test("newsImages off: stops after reading the settings", async () => {
+    const t = setup(false);
+    expect(await main(["--d1"], t.io)).toBe(0);
+    expect(t.lines.at(-1)).toContain("newsImages is off");
+    expect(t.commands.length).toBe(1);
+  });
+
+  test("wrong combinations: exit 2, wrangler never runs", async () => {
+    const t = setup();
+    expect(await main(["--d1", "--url", "https://pipeline.example"], t.io)).toBe(2);
+    expect(await main(["--dry-run"], t.io)).toBe(2);
+    expect(await main(["--d1", "--database", "bad name"], t.io)).toBe(2);
+    expect(t.commands).toEqual([]);
+  });
+
+  test("a wrangler failure: exit 1", async () => {
+    const t = setup();
+    t.io.wrangler = async () => ({ code: 1, stdout: "", stderr: "not signed in" });
+    expect(await main(["--d1"], t.io)).toBe(1);
+    expect(t.lines.at(-1)).toContain("not signed in");
   });
 });

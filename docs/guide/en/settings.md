@@ -175,7 +175,10 @@ set where the instance runs, so that no desk editor can change them. See
   sea. Turning it on is the operator's call: read ADR 0031 first. Images
   are collected run by run from then on, so the waves already on the board
   have none at first; `PROBE_TOKEN=<token> bun run images --url <the
-  pipeline's address>` reads their pages now and fills them in.
+  pipeline's address>` reads their pages now and fills them in. On
+  Cloudflare, `bun run images --d1` does the same from your own machine:
+  it reads the pages there and writes the addresses into D1 through your
+  signed-in wrangler (ADR 0042; `--dry-run` writes nothing).
 - `newsImagesOffGroups` (default empty): fetch groups whose images are
   never used.
 - `newsImageChecksPerRun` (default `50`): image addresses checked per run
