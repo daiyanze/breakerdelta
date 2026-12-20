@@ -387,6 +387,12 @@ export const ReportPeriodSchema = z.union([DaySchema, z.string().regex(/^\d{4}-(
 /** The most waves a report lists. */
 export const REPORT_WAVES_MAX = 50;
 
+/** Waves of a report, by peak, that carry their summary (`ReportWave.summaries`): the ones its page writes out in full. */
+export const REPORT_SUMMARIES = 20;
+
+/** Periods before a report's own that it names (`Report.recent`). */
+export const REPORT_RECENT = 6;
+
 /** A wave in a report: the topic as it is named now, and its peak in the period. */
 export const ReportWaveSchema = z.object({
   ...TopicNameFields,
@@ -398,6 +404,17 @@ export const ReportWaveSchema = z.object({
   formed: z.boolean(),
   /** The topic's category (#655), as `RankRow.category`. */
   category: CategoryKeySchema.nullable(),
+  /**
+   * The topic's independent sources and echoes as of the latest run; 0 in a
+   * reply from a site before these fields.
+   */
+  sourceCount: z.number().int().nonnegative().default(0),
+  echoCount: z.number().int().nonnegative().default(0),
+  /**
+   * The body of the topic's latest published summary per language, as
+   * `RankRow.summaries`. Only the first `REPORT_SUMMARIES` waves carry it.
+   */
+  summaries: z.array(LocalizedTextSchema).default([]),
 });
 export type ReportWave = z.infer<typeof ReportWaveSchema>;
 
@@ -425,6 +442,11 @@ export const ReportSchema = z.object({
   earlier: ReportPeriodSchema.nullable(),
   /** The nearest period after with a wave up in it, as of the latest run; null when none. */
   later: ReportPeriodSchema.nullable(),
+  /**
+   * The periods before this one with a wave up in them, nearest first, at
+   * most `REPORT_RECENT`; `earlier` is the first of them.
+   */
+  recent: z.array(ReportPeriodSchema).max(REPORT_RECENT).default([]),
 });
 export type Report = z.infer<typeof ReportSchema>;
 

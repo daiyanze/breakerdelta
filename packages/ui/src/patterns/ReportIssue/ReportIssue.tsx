@@ -1,0 +1,210 @@
+/** @jsxImportSource preact */
+/**
+ * One report as a page to read (owner, 2026-12-20): the guide, the lead
+ * wave, three highlights, the waves by section, the briefs, and the
+ * earlier reports. Spec: `SPEC.md`; styles: `ReportIssue.css`.
+ */
+import type { VNode } from "preact";
+
+export interface ReportItem {
+  href: string;
+  /** The wave's title, with its own language. */
+  title: { text: string; lang: string };
+  /** The wave's summary, with its own language; left out when it has none. */
+  summary?: { text: string; lang: string };
+  /** The tallest the wave stood in the period, a whole number. */
+  height: number;
+  /** Formed in the period: the number is red. */
+  isNew: boolean;
+  /** One line under it: "Formed this week. 6 independent sources, 31 echoes". */
+  meta: string;
+}
+
+export interface ReportGuide {
+  /** The block's heading: "Guide". */
+  title: string;
+  /** The article's paragraphs, in `lang`. */
+  paragraphs: readonly string[];
+  lang: string;
+  /** Who wrote it and how it was checked, one line under it. */
+  note: string;
+}
+
+export interface ReportSection {
+  /** The anchor's id, unique on the page. */
+  id: string;
+  /** The section's name in the page's language. */
+  name: string;
+  /** "3 waves". */
+  count: string;
+  items: readonly ReportItem[];
+}
+
+export interface ReportIssueProps {
+  /** The region's name, read out, not shown: "Daily report, Thu, Nov 19". */
+  name: string;
+  /** The guide article; left out when the report has none. */
+  guide?: ReportGuide;
+  /** The tallest wave: `label` is "Lead", `heightLabel` what the number is. */
+  lead: ReportItem & { label: string; heightLabel: string };
+  /** The next waves, at most three are drawn; left out with none. */
+  highlights?: { title: string; items: readonly ReportItem[] };
+  /** The index of the sections; `label` names the list. Left out with one section or none. */
+  contents?: { title: string; label: string };
+  sections: readonly ReportSection[];
+  /** The waves after them, a title and a number each; left out with none. */
+  briefs?: {
+    id: string;
+    title: string;
+    note: string;
+    items: readonly Pick<ReportItem, "href" | "title" | "height" | "isNew">[];
+  };
+  /** The reports before and after this one; left out with none. */
+  archive?: {
+    title: string;
+    items: readonly { href: string; label: string }[];
+  };
+}
+
+/** Highlights drawn. */
+export const REPORT_HIGHLIGHTS = 3;
+
+const number = (item: Pick<ReportItem, "height" | "isNew">, cls: string): VNode => (
+  <span class={cls} {...(item.isNew ? { "data-new": "true" } : {})}>
+    {Math.round(item.height)}
+  </span>
+);
+
+const summary = (item: Pick<ReportItem, "summary">): VNode | null =>
+  item.summary === undefined ? null : (
+    <p class="ReportIssue-summary" lang={item.summary.lang}>
+      {item.summary.text}
+    </p>
+  );
+
+const item = (it: ReportItem): VNode => (
+  <li class="ReportIssue-item" key={it.href}>
+    {number(it, "ReportIssue-number")}
+    <div class="ReportIssue-body">
+      <h4 class="ReportIssue-item-title">
+        <a class="ReportIssue-link" href={it.href} lang={it.title.lang}>
+          {it.title.text}
+        </a>
+      </h4>
+      {summary(it)}
+      <p class="ReportIssue-meta">{it.meta}</p>
+    </div>
+  </li>
+);
+
+export function ReportIssue(props: ReportIssueProps): VNode {
+  const { guide, lead, highlights, contents, sections, briefs, archive } = props;
+  const index = [
+    ...sections.map((s) => ({ id: s.id, name: s.name, count: s.count })),
+    ...(briefs === undefined ? [] : [{ id: briefs.id, name: briefs.title, count: briefs.note }]),
+  ];
+  return (
+    <section class="ReportIssue" aria-label={props.name}>
+      {guide === undefined ? null : (
+        <div class="ReportIssue-guide">
+          <h2 class="ReportIssue-heading">{guide.title}</h2>
+          <div class="ReportIssue-article" lang={guide.lang}>
+            {guide.paragraphs.map((text, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: the paragraphs are an article's, in order, never reordered.
+              <p key={i}>{text}</p>
+            ))}
+          </div>
+          <p class="ReportIssue-guide-note">{guide.note}</p>
+        </div>
+      )}
+      <article class="ReportIssue-lead">
+        <p class="ReportIssue-kicker">
+          <strong class="ReportIssue-flag">{lead.label}</strong>
+        </p>
+        <h2 class="ReportIssue-lead-title">
+          <a class="ReportIssue-link" href={lead.href} lang={lead.title.lang}>
+            {lead.title.text}
+          </a>
+        </h2>
+        {summary(lead)}
+        <div class="ReportIssue-lead-foot">
+          <p class="ReportIssue-meta">{lead.meta}</p>
+          <p class="ReportIssue-height">
+            <span class="ReportIssue-height-note">{lead.heightLabel}</span>
+            {number(lead, "ReportIssue-height-number")}
+          </p>
+        </div>
+      </article>
+      {highlights === undefined || highlights.items.length === 0 ? null : (
+        <div class="ReportIssue-block">
+          <h2 class="ReportIssue-heading">{highlights.title}</h2>
+          <ul class="ReportIssue-highlights">
+            {highlights.items.slice(0, REPORT_HIGHLIGHTS).map(item)}
+          </ul>
+        </div>
+      )}
+      {contents === undefined || index.length < 2 ? null : (
+        <nav class="ReportIssue-block" aria-label={contents.label}>
+          <h2 class="ReportIssue-heading">{contents.title}</h2>
+          <ul class="ReportIssue-contents">
+            {index.map((entry) => (
+              <li key={entry.id}>
+                <a class="ReportIssue-jump" href={`#${entry.id}`}>
+                  <span class="ReportIssue-jump-name">{entry.name}</span>
+                  <span class="ReportIssue-jump-count">{entry.count}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      {sections.length === 0 ? null : (
+        <div class="ReportIssue-sections">
+          {sections.map((section) => (
+            <div class="ReportIssue-block" key={section.id}>
+              <h3 class="ReportIssue-section" id={section.id} tabIndex={-1}>
+                <span class="ReportIssue-section-name">{section.name}</span>
+                <span class="ReportIssue-section-count">{section.count}</span>
+              </h3>
+              <ul class="ReportIssue-items">{section.items.map(item)}</ul>
+            </div>
+          ))}
+        </div>
+      )}
+      {briefs === undefined || briefs.items.length === 0 ? null : (
+        <div class="ReportIssue-block">
+          <h3 class="ReportIssue-section" id={briefs.id} tabIndex={-1}>
+            <span class="ReportIssue-section-name">{briefs.title}</span>
+            <span class="ReportIssue-section-count">{briefs.note}</span>
+          </h3>
+          <ol class="ReportIssue-briefs">
+            {briefs.items.map((brief) => (
+              <li key={brief.href}>
+                <a class="ReportIssue-brief" href={brief.href}>
+                  {number(brief, "ReportIssue-brief-number")}
+                  <span class="ReportIssue-brief-title" lang={brief.title.lang}>
+                    {brief.title.text}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {archive === undefined || archive.items.length === 0 ? null : (
+        <nav class="ReportIssue-block" aria-label={archive.title}>
+          <h2 class="ReportIssue-heading">{archive.title}</h2>
+          <ul class="ReportIssue-archive">
+            {archive.items.map((entry) => (
+              <li key={entry.href}>
+                <a class="ReportIssue-past" href={entry.href}>
+                  {entry.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </section>
+  );
+}

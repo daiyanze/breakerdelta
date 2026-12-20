@@ -6,14 +6,20 @@
  * (invariant 1). A topic merged away counts as the topic it was merged
  * into, and every topic is named as it stands on the board now.
  */
-import { REPORT_WAVES_MAX, type Report, type ReportKind } from "@bd/contracts";
+import {
+  REPORT_RECENT,
+  REPORT_SUMMARIES,
+  REPORT_WAVES_MAX,
+  type Report,
+  type ReportKind,
+} from "@bd/contracts";
 import { slotId, slotStart } from "@bd/core";
 import { wavePoints } from "@bd/db";
 import { and, asc, eq, gte, lt, lte, sql } from "drizzle-orm";
 import type { QueryContext } from "./context.ts";
 import { periodDays, periodOf } from "./periods.ts";
 import { dayOf, dayStart, instant } from "./time.ts";
-import { survivors, wavesAt } from "./waves.ts";
+import { summaryBodies, survivors, wavesAt } from "./waves.ts";
 
 /** The waves a report lists when the caller names no limit. */
 const DEFAULT_LIMIT = 10;
@@ -91,6 +97,15 @@ export async function report(
     slot === null ? null : periodOf(kind, dayOf(slotStart(slot), timeZone));
   const inPeriod = (ms: number) => ms >= from && ms < to;
   const limit = Math.max(0, Math.min(REPORT_WAVES_MAX, Math.floor(opts.limit ?? DEFAULT_LIMIT)));
+  const shown = listed.slice(0, limit);
+  const [bodies, recent] = await Promise.all([
+    summaryBodies(
+      ctx,
+      board,
+      shown.slice(0, REPORT_SUMMARIES).map(({ wave }) => wave.id),
+    ),
+    earlierPeriods(ctx, kind, from, timeZone),
+  ]);
   return {
     kind,
     period,
@@ -99,7 +114,7 @@ export async function report(
     complete: to <= boardAt,
     waveCount: listed.length,
     formedCount: listed.filter(({ wave }) => inPeriod(wave.formedAt)).length,
-    waves: listed.slice(0, limit).map(({ wave, peak }) => ({
+    waves: shown.map(({ wave, peak }) => ({
       slug: wave.slug,
       headlines: wave.headlines,
       shortTitles: wave.shortTitles,
@@ -108,9 +123,45 @@ export async function report(
       peakAt: instant(slotStart(peak.slot), timeZone),
       formed: inPeriod(wave.formedAt),
       category: wave.category,
+      sourceCount: wave.sourceCount,
+      echoCount: wave.echoCount,
+      summaries: bodies.get(wave.id) ?? [],
     })),
     // The nearest period with a wave up on either side, so neither link leads nowhere.
     earlier: near(before?.slot ?? null),
     later: near(after?.slot ?? null),
+    recent,
   };
+}
+
+/**
+ * The periods before `from` with a wave up in them, nearest first: one
+ * indexed read each, the latest run before the period found so far.
+ */
+async function earlierPeriods(
+  ctx: QueryContext,
+  kind: ReportKind,
+  from: number,
+  timeZone: string,
+): Promise<string[]> {
+  const out: string[] = [];
+  let before = from;
+  while (out.length < REPORT_RECENT) {
+    const row = await ctx.db
+      .select({ slot: sql<string | null>`MAX(${wavePoints.slot})` })
+      .from(wavePoints)
+      .where(and(eq(wavePoints.state, "up"), lt(wavePoints.slot, slotId(before, 1))))
+      .get();
+    const slot = row?.slot ?? null;
+    if (slot === null) break;
+    const period = periodOf(kind, dayOf(slotStart(slot), timeZone));
+    const days = periodDays(kind, period);
+    if (days === null) break;
+    const start = dayStart(days.first, timeZone);
+    // A run can only be before the period it was asked to precede.
+    if (start >= before) break;
+    out.push(period);
+    before = start;
+  }
+  return out;
 }

@@ -53,6 +53,7 @@ import {
   PHONE,
   RECORD,
   RELATED,
+  REPORT_ISSUE,
   RIPPLE,
   SEARCH,
   SOURCE_TILE,
@@ -146,6 +147,7 @@ export {
   PHONE,
   RECORD,
   RELATED,
+  REPORT_ISSUE,
   RIPPLE,
   SEARCH,
   SEARCH_ECHOES_FIRST,
@@ -296,6 +298,9 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(FOCUS)) out.push(decl(`focus-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(TIDE)) out.push(decl(`tide-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(PAGE_HERO)) out.push(decl(`page-hero-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(REPORT_ISSUE)) {
+    out.push(decl(`report-issue-${kebab(name)}`, v));
+  }
   for (const [name, v] of Object.entries(LANDING_HERO)) {
     out.push(decl(`landing-hero-${kebab(name)}`, v));
   }

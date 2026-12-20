@@ -180,6 +180,14 @@ export {
   type RelatedWavesProps,
 } from "./RelatedWaves/RelatedWaves.tsx";
 export {
+  REPORT_HIGHLIGHTS,
+  type ReportGuide,
+  ReportIssue,
+  type ReportIssueProps,
+  type ReportItem,
+  type ReportSection,
+} from "./ReportIssue/ReportIssue.tsx";
+export {
   REPORT_LINES,
   type ReportLine,
   Reports,

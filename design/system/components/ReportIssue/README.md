@@ -1,0 +1,37 @@
+# ReportIssue
+
+A report's page: the daily, weekly and monthly reports as something to
+read (owner, 2026-12-20). Not on the boards.
+
+## What the owner asked for
+
+- The report pages "were not done": a table of waves by height is not a
+  report. The content follows the daily, weekly and monthly digests of a
+  site he named as the reference: the period and its figures, a guide, a
+  lead story, a few highlights, the items by section with a summary each,
+  the rest as briefs, and the earlier issues.
+- Our own addition: a guide article written by a model for the period.
+- The site-wide rules hold: no horizontal rule between sections, no frame
+  or shadow, text never on a saturated ground, one grid and one item style.
+
+## The page
+
+One column of blocks, told apart by space:
+
+1. **The guide**: an article of a few paragraphs at reading measure, with
+   one line under it saying a model wrote it and how it was checked. Left
+   out when the report has none.
+2. **The lead**: the period's tallest wave on `tint`: a red "Lead" flag,
+   the headline, the summary, one line of facts, and its peak on a block
+   of `sun` at the foot, as the front page's lead has it.
+3. **Highlights**: the next three waves in three columns.
+4. **In this report**: the sections and the briefs as links with counts.
+5. **Sections**: one per category, in the order of its tallest wave, two
+   sections across; a section's waves are one column. An item: the peak in a fixed left column (red
+   for a wave formed in the period), the headline, the summary, one line
+   of facts.
+6. **In brief**: the waves after those, a number and a short title each,
+   in columns.
+7. **Earlier reports**: links to the periods before and after.
+
+Under the two-column breakpoint every grid is one column.

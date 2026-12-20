@@ -43,6 +43,7 @@ const TEXT_LINKS: Readonly<Record<string, string>> = {
   "Mosaic-whole-link":
     "the ranking tile's words; the link covers the whole tile (Mosaic, 2026-12-20)",
   "Notice-link": "the topic's title in an ebb notice (Notice, issue 122)",
+  "ReportIssue-link": "a report item's headline; the title is the link (ReportIssue, 2026-12-20)",
   "SubscribeForm-privacy": "the privacy link under the subscribe form's field (issue 81)",
   "WhatHappened-link": "a link inside a sentence under the summary or its name (issue 127)",
 };
@@ -112,6 +113,9 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "NotFound-link",
       "Ranking-all",
       "Ranking-row",
+      "ReportIssue-brief",
+      "ReportIssue-jump",
+      "ReportIssue-past",
       "Reports-link",
       "RunYourOwn-link",
       "SearchBox-field",
