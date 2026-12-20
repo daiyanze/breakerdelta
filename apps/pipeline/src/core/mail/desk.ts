@@ -587,7 +587,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         createdAt: at,
         content: JSON.stringify(content),
       });
-      const edition = to === "all" ? sql`` : sql` AND edition = ${to}`;
+      const edition = to === "all" ? sql`` : sql` AND ${getsReport(to)}`;
       await p.run(sql`INSERT INTO deliveries (send_id, subscriber_id, status, attempts, updated_at)
         SELECT ${id}, id, 'queued', 0, ${at} FROM subscribers
         WHERE status = 'confirmed' AND stopped_at IS NULL${edition}`);

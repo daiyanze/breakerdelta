@@ -394,6 +394,26 @@ describe("hold, send and delete (#156)", () => {
     expect(sent.map((m) => m.to)).toEqual(["one@example.org"]);
   });
 
+  test("a hand-written email to one report's readers reaches everyone who picked it (ADR 0040)", async () => {
+    priv
+      .query(
+        `INSERT INTO subscribers (id, email, lang, edition, daily, weekly, monthly, status, added_via, added_at, confirmed_at, token_key)
+         VALUES ('both', 'both@example.org', 'en', 'morning', 1, 1, 1, 'confirmed', 'form', 0, 0, 'k'),
+                ('day', 'day@example.org', 'en', 'morning', 1, 0, 0, 'confirmed', 'form', 0, 0, 'k'),
+                ('old', 'old@example.org', 'en', 'weekly', NULL, NULL, NULL, 'confirmed', 'form', 0, 0, 'k')`,
+      )
+      .run();
+    const ok = await desk.mailSend(editor, {
+      template: "notice",
+      to: "weekly",
+      subject: "Weekly note",
+      versions: { en: { headline: "Note", message: "For weekly readers." } },
+    });
+    expect(ok.kind).toBe("ok");
+    await Promise.all(work);
+    expect(sent.map((m) => m.to).sort()).toEqual(["both@example.org", "old@example.org"]);
+  });
+
   test("a field a reader's version leaves empty takes the English words (#156 review)", async () => {
     priv
       .query(

@@ -283,6 +283,41 @@ describe("the send queue (#157)", () => {
     expect(row("SELECT status FROM sends").status).toBe("sent");
   });
 
+  test("an edition goes to every reader who picked that report, legacy rows by their edition (ADR 0040)", async () => {
+    add("legacy-daily@example.org");
+    add("legacy-weekly@example.org", "weekly");
+    const both = add("both@example.org");
+    const weeklyOnly = add("weekly-only@example.org");
+    const none = add("monthly-only@example.org");
+    sqlite
+      .query("UPDATE subscribers SET daily = 1, weekly = 1, monthly = 1 WHERE id = ?")
+      .run(both);
+    sqlite
+      .query("UPDATE subscribers SET daily = 0, weekly = 1, monthly = 0 WHERE id = ?")
+      .run(weeklyOnly);
+    sqlite
+      .query("UPDATE subscribers SET daily = 0, weekly = 0, monthly = 1 WHERE id = ?")
+      .run(none);
+    const db = sqliteDatabase(sqlite);
+    const readers = (sendKind: string) =>
+      (
+        sqlite
+          .query(
+            `SELECT s.email FROM deliveries d JOIN sends k ON k.id = d.send_id
+             JOIN subscribers s ON s.id = d.subscriber_id WHERE k.kind = ? ORDER BY s.email`,
+          )
+          .all(sendKind) as { email: string }[]
+      ).map((r) => r.email);
+    await queueEdition(db, "morning", "2026-11-23", now);
+    await queueEdition(db, "weekly", "2026-11-23", now);
+    expect(readers("morning")).toEqual(["both@example.org", "legacy-daily@example.org"]);
+    expect(readers("weekly")).toEqual([
+      "both@example.org",
+      "legacy-weekly@example.org",
+      "weekly-only@example.org",
+    ]);
+  });
+
   test("two drains at once send each message once; a claim left by a stopped drain is retried after its lease (#156 review)", async () => {
     add("a@example.org");
     const db = sqliteDatabase(sqlite);
