@@ -21,11 +21,18 @@ export interface ReportItem {
 }
 
 export interface ReportGuide {
-  /** The block's heading: "Guide". */
-  title: string;
-  /** The article's paragraphs, in `lang`. */
-  paragraphs: readonly string[];
+  /** The block's name: "Guide". */
+  label: string;
+  /** The article's headline and paragraphs, in `lang`. */
+  headline: string;
+  paragraphs: readonly {
+    text: string;
+    /** The waves the paragraph is about: links under it; none draws no line. */
+    refs: readonly { href: string; label: string; lang: string }[];
+  }[];
   lang: string;
+  /** What the links under a paragraph are, read out before them: "About". */
+  refsLabel: string;
   /** Who wrote it and how it was checked, one line under it. */
   note: string;
 }
@@ -106,16 +113,36 @@ export function ReportIssue(props: ReportIssueProps): VNode {
   return (
     <section class="ReportIssue" aria-label={props.name}>
       {guide === undefined ? null : (
-        <div class="ReportIssue-guide">
-          <h2 class="ReportIssue-heading">{guide.title}</h2>
-          <div class="ReportIssue-article" lang={guide.lang}>
-            {guide.paragraphs.map((text, i) => (
+        <article class="ReportIssue-guide">
+          <p class="ReportIssue-kicker">
+            <strong class="ReportIssue-flag" data-guide="true">
+              {guide.label}
+            </strong>
+          </p>
+          <h2 class="ReportIssue-guide-title" lang={guide.lang}>
+            {guide.headline}
+          </h2>
+          <div class="ReportIssue-article">
+            {guide.paragraphs.map((paragraph, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: the paragraphs are an article's, in order, never reordered.
-              <p key={i}>{text}</p>
+              <div class="ReportIssue-paragraph" key={i}>
+                <p lang={guide.lang}>{paragraph.text}</p>
+                {paragraph.refs.length === 0 ? null : (
+                  <ul class="ReportIssue-cites" aria-label={guide.refsLabel}>
+                    {paragraph.refs.map((ref) => (
+                      <li key={ref.href}>
+                        <a class="ReportIssue-cite" href={ref.href} lang={ref.lang}>
+                          {ref.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             ))}
           </div>
           <p class="ReportIssue-guide-note">{guide.note}</p>
-        </div>
+        </article>
       )}
       <article class="ReportIssue-lead">
         <p class="ReportIssue-kicker">

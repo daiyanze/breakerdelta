@@ -12,12 +12,20 @@ import {
   AssignResultSchema,
   type AttentionResult,
   AttentionResultSchema,
+  type GuideResult,
+  GuideResultSchema,
   type Language,
   type ModelLanguage,
   type SummarizeResult,
   SummarizeResultSchema,
 } from "@bd/contracts";
-import type { AssignInput, AttendInput, ModelDriver, SummarizeInput } from "./driver.ts";
+import type {
+  AssignInput,
+  AttendInput,
+  GuideInput,
+  ModelDriver,
+  SummarizeInput,
+} from "./driver.ts";
 import type { ChainResult } from "./index.ts";
 
 /** What a fake result names as its provider and model. */
@@ -187,10 +195,34 @@ export function fakeAttend(_input: AttendInput): AttentionResult {
   });
 }
 
+const GUIDE: Record<ModelLanguage, { title: string; text: (count: number) => string }> = {
+  en: { title: "[fake] guide", text: (n) => `[fake] guide to ${n} stories of this period.` },
+  zh: { title: "[模拟] 导读", text: (n) => `[模拟] 这一期 ${n} 条内容的导读。` },
+  "zh-Hant": { title: "[模擬] 導讀", text: (n) => `[模擬] 這一期 ${n} 則內容的導讀。` },
+  ja: { title: "[模擬] ガイド", text: (n) => `[模擬] この期間の ${n} 件のガイド。` },
+};
+
+/**
+ * The fake guide (ADR 0039): one paragraph per language that cites every
+ * wave it was given, marked as fake.
+ */
+export function fakeGuide(input: GuideInput): GuideResult {
+  const refs = [...new Set(input.waves.map((w) => w.ref))].slice(0, 12);
+  if (refs.length === 0) throw new Error("fake guide: no waves to cite");
+  return GuideResultSchema.parse({
+    texts: [...new Set(input.languages)].map((lang) => ({
+      lang,
+      title: GUIDE[lang].title,
+      paragraphs: [{ text: GUIDE[lang].text(input.waves.length), refs }],
+    })),
+  });
+}
+
 export function fakeDriver(): ModelDriver {
   return {
     assign: async (input) => result(fakeAssign(input)),
     summarize: async (input) => result(fakeSummarize(input)),
     attend: async (input) => result(fakeAttend(input)),
+    guide: async (input) => result(fakeGuide(input)),
   };
 }

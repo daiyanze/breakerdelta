@@ -288,6 +288,10 @@ export const ja: Table = {
     "順位は、その期間の各版でのピークの高さからコードが決めます。要約は各波のページにあるものです。",
   "reports.lead": "トップ",
   "reports.peak": "ピークの波高",
+  "reports.guide": "ガイド",
+  "reports.guide.refs": "この段落が扱う波",
+  "reports.guide.note":
+    "下の要約をもとにモデルが書きました（{at}）。このレポートの波だけを引用し、要約にない名前や数字を書いていないことをコードが確かめています。このページの順位と数字はコードが出したものです。",
   "reports.highlights": "注目",
   "reports.contents": "この号の紙面",
   "reports.contents.label": "この号のセクション",

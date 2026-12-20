@@ -6,7 +6,8 @@
  *
  * The assign prompt is `assign-prompt.ts` (#43, M2-02); the summarize
  * prompt is `summarize-prompt.ts` (#44, M2-03); the attend prompt is
- * `attend-prompt.ts` (#675). Each has its own file and
+ * `attend-prompt.ts` (#675); the guide prompt is `guide-prompt.ts`
+ * (ADR 0039). Each has its own file and
  * one entry here, plus eval cases in `evals/cases/<task>/`. The eval
  * (`bun scripts/eval.ts`, `evals/README.md`) runs every prompt listed here,
  * and a PR that changes one gets the result posted by
@@ -15,7 +16,8 @@
  */
 import { ASSIGN_PROMPT } from "./assign-prompt.ts";
 import { ATTEND_PROMPT } from "./attend-prompt.ts";
-import type { AssignInput, AttendInput, SummarizeInput } from "./driver.ts";
+import type { AssignInput, AttendInput, GuideInput, SummarizeInput } from "./driver.ts";
+import { GUIDE_PROMPT } from "./guide-prompt.ts";
 import type { ChatMessage } from "./index.ts";
 import { SUMMARIZE_PROMPT } from "./summarize-prompt.ts";
 
@@ -30,6 +32,8 @@ export interface Prompts {
   summarize?: Prompt<SummarizeInput>;
   /** The attention scorer (#675). */
   attend?: Prompt<AttendInput>;
+  /** The writer of a report's guide (ADR 0039). */
+  guide?: Prompt<GuideInput>;
 }
 
 /** The prompts that ship. */
@@ -37,4 +41,5 @@ export const PROMPTS: Prompts = {
   assign: ASSIGN_PROMPT,
   summarize: SUMMARIZE_PROMPT,
   attend: ATTEND_PROMPT,
+  guide: GUIDE_PROMPT,
 };

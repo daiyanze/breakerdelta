@@ -18,9 +18,11 @@ read (owner, 2026-12-20). Not on the boards.
 
 One column of blocks, told apart by space:
 
-1. **The guide**: an article of a few paragraphs at reading measure, with
-   one line under it saying a model wrote it and how it was checked. Left
-   out when the report has none.
+1. **The guide**: a blue "Guide" flag (the lead's is red), the article's
+   headline and a few paragraphs at reading measure. Under each paragraph,
+   the waves it is about as a run of small blue links. One line under the
+   article says a model wrote it and what code checked. Left out when the
+   report has none.
 2. **The lead**: the period's tallest wave on `tint`: a red "Lead" flag,
    the headline, the summary, one line of facts, and its peak on a block
    of `sun` at the foot, as the front page's lead has it.

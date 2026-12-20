@@ -301,6 +301,10 @@ export const en = {
     "Code ranks the waves by the tallest each stood at a run in the period; the summaries are the ones on each wave's page.",
   "reports.lead": "Lead",
   "reports.peak": "Peak wave height",
+  "reports.guide": "Guide",
+  "reports.guide.refs": "The waves this paragraph is about",
+  "reports.guide.note":
+    "Written by a model from the summaries below, {at}. Code checked that it cites only waves of this report and names no name or figure their summaries lack. The order and the numbers on this page are code's.",
   "reports.highlights": "Highlights",
   "reports.contents": "In this report",
   "reports.contents.label": "Sections of this report",

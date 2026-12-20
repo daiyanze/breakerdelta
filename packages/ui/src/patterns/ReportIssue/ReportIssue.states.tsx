@@ -151,13 +151,45 @@ export default states(ReportIssue, {
   guide: {
     ...base,
     guide: {
-      title: "Guide",
+      label: "Guide",
+      headline: "A founder stays out, and agents meet their first limits",
       lang: "en",
+      refsLabel: "About",
       paragraphs: [
-        "The week's tallest wave was a boardroom decision: the chipmaker's board ruled out its founder's return, and the search for an outside chief began.",
-        "Three waves formed around what agents may do without asking: a state lawsuit over 80 incidents, an airline's ban on agent bookings, and a browser's new permission prompt.",
+        {
+          text: "The chipmaker's board settled the question that had hung over it: the founder will not return as chief executive, and a search for an outside candidate starts this month.",
+          refs: [
+            {
+              href: "/topic/chipmaker-board-founder-ceo",
+              label: "Chipmaker board rules out its founder",
+              lang: "en",
+            },
+          ],
+        },
+        {
+          text: "Much of the rest was about what agents may do without asking: a state lawsuit over 80 incidents, an airline's ban on agent bookings, and a browser's new permission prompt.",
+          refs: [
+            {
+              href: "/topic/ai-lab-sued-over-agents",
+              label: "AI lab sued over agents",
+              lang: "en",
+            },
+            {
+              href: "/topic/airline-bans-booking-agents",
+              label: "Airline bans booking agents",
+              lang: "en",
+            },
+            {
+              href: "/topic/browser-agent-permissions",
+              label: "Browser asks before agents act",
+              lang: "en",
+            },
+          ],
+        },
+        // A paragraph whose waves have all left the site: no links under it.
+        { text: "Two more stories were about systems failing in public.", refs: [] },
       ],
-      note: "Written by a model from the summaries below and checked against them by code.",
+      note: "Written by a model from the summaries below, Nov 19, 14:00. Code checked that it cites only these waves and names nothing they do not.",
     },
   },
   // A quiet period: the lead alone.

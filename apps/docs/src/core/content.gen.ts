@@ -2185,7 +2185,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "Daily, weekly, monthly",
                   strong: true,
                 },
-                " are three reports: the tallest waves of the day, the week (from Monday) and the month, each by the tallest it stood at a run in that period, with how many waves were up and how many of them formed in it. A tile opens its report, a page to read: the lead wave with its summary, three highlights, the next waves grouped by category with their summaries and source counts, the rest as one-line briefs, and links to the reports before it. Code ranks the waves from each run's wave heights, and the summaries are the ones on each wave's own page. All three are also under ",
+                " are three reports: the tallest waves of the day, the week (from Monday) and the month, each by the tallest it stood at a run in that period, with how many waves were up and how many of them formed in it. A tile opens its report, a page to read: a guide a model wrote to say what the period was about (when one has been written, with links to the waves each paragraph is about), the lead wave with its summary, three highlights, the next waves grouped by category with their summaries and source counts, the rest as one-line briefs, and links to the reports before it. Code ranks the waves from each run's wave heights, and the summaries are the ones on each wave's own page. All three are also under ",
                 {
                   text: "Reports",
                   strong: true,
@@ -3074,7 +3074,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "A model writes",
                   strong: true,
                 },
-                " the topic's name, the summary and its translations.",
+                " the topic's name, the summary and its translations, and the guide that opens a report.",
               ],
               [
                 {
@@ -4628,6 +4628,52 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "): an echo at or above this percentile of its group's recent attention makes a topic an early candidate.",
+              ],
+              [
+                {
+                  text: "guideHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "daily 6, weekly 24, monthly 24",
+                  code: true,
+                },
+                "): the least hours between two versions of the guide a model writes for a report whose period is still open, per kind of report. A period that has ended gets one last version. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " for a kind turns its guide off.",
+              ],
+              [
+                {
+                  text: "guidesPerRun",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "): the most guides written in one run; the others wait for the next. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " turns guides off.",
+              ],
+              [
+                {
+                  text: "guideWaves",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "): the waves of the period, tallest first, whose summaries the guide's writer reads.",
               ],
               [
                 {
@@ -7955,7 +8001,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "日报、周报、月报",
                   strong: true,
                 },
-                "是三份报告：一天、一周（从周一起）、一个月里最高的浪，按每个浪在这一期各版里的峰值排，并写明这一期有多少个浪立起过、其中多少个是新成的。点一格打开那份报告，它是一页可以读的内容：头条和它的摘要，三条看点，后面的浪按板块分栏并带摘要和来源数，其余的浪作为一行一条的快讯，最后是往期报告的链接。名次由代码按每一版的浪高排出，摘要就是各个浪页面上的摘要。导航里的",
+                "是三份报告：一天、一周（从周一起）、一个月里最高的浪，按每个浪在这一期各版里的峰值排，并写明这一期有多少个浪立起过、其中多少个是新成的。点一格打开那份报告，它是一页可以读的内容：最上面是模型写的导读（写出来之后才有，每段下面链接到它讲的浪），说明这一期主要讲了什么，然后是头条和它的摘要，三条看点，后面的浪按板块分栏并带摘要和来源数，其余的浪作为一行一条的快讯，最后是往期报告的链接。名次由代码按每一版的浪高排出，摘要就是各个浪页面上的摘要。导航里的",
                 {
                   text: "报告",
                   strong: true,
@@ -8843,7 +8889,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "模型写的",
                   strong: true,
                 },
-                "：话题名称、摘要及其翻译。",
+                "：话题名称、摘要及其翻译，以及报告开头的导读。",
               ],
               [
                 {
@@ -10441,6 +10487,52 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：一条回波的关注度达到所在分组近期的这个百分位，话题就是早期候选。",
+              ],
+              [
+                {
+                  text: "guideHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "daily 6, weekly 24, monthly 24",
+                  code: true,
+                },
+                "）：报告的周期还没结束时，模型为它写的导读两版之间至少隔多少小时，日报、周报、月报各一个值。周期结束后再写最后一版。某一种填 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 就不给它写导读。",
+              ],
+              [
+                {
+                  text: "guidesPerRun",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：一次运行最多写多少篇导读，其余等下一次。填 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 关掉导读。",
+              ],
+              [
+                {
+                  text: "guideWaves",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：写导读的模型能读到这一期最高的多少个浪的摘要。",
               ],
               [
                 {
@@ -13783,7 +13875,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "日報、週報、月報",
                   strong: true,
                 },
-                "是三份報告：一天、一週（從週一起）、一個月裡最高的浪，按每個浪在這一期各版裡的峰值排，並寫明這一期有多少個浪立起過、其中多少個是新成的。點一格開啟那份報告，它是一頁可以讀的內容：頭條和它的摘要，三條看點，後面的浪按板塊分欄並帶摘要和來源數，其餘的浪作為一行一條的快訊，最後是往期報告的連結。名次由程式碼按每一版的浪高排出，摘要就是各個浪頁面上的摘要。導航裡的",
+                "是三份報告：一天、一週（從週一起）、一個月裡最高的浪，按每個浪在這一期各版裡的峰值排，並寫明這一期有多少個浪立起過、其中多少個是新成的。點一格開啟那份報告，它是一頁可以讀的內容：最上面是模型寫的導讀（寫出來之後才有，每段下面連結到它講的浪），說明這一期主要講了什麼，然後是頭條和它的摘要，三條看點，後面的浪按板塊分欄並帶摘要和來源數，其餘的浪作為一行一條的快訊，最後是往期報告的連結。名次由程式碼按每一版的浪高排出，摘要就是各個浪頁面上的摘要。導航裡的",
                 {
                   text: "報告",
                   strong: true,
@@ -14671,7 +14763,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "模型寫的",
                   strong: true,
                 },
-                "：話題名稱、摘要及其翻譯。",
+                "：話題名稱、摘要及其翻譯，以及報告開頭的導讀。",
               ],
               [
                 {
@@ -16269,6 +16361,52 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：一條回波的關注度達到所在分組近期的這個百分位，話題就是早期候選。",
+              ],
+              [
+                {
+                  text: "guideHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "daily 6, weekly 24, monthly 24",
+                  code: true,
+                },
+                "）：報告的週期還沒結束時，模型為它寫的導讀兩版之間至少隔多少小時，日報、週報、月報各一個值。週期結束後再寫最後一版。某一種填 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 就不給它寫導讀。",
+              ],
+              [
+                {
+                  text: "guidesPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：一次執行最多寫多少篇導讀，其餘等下一次。填 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 關掉導讀。",
+              ],
+              [
+                {
+                  text: "guideWaves",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：寫導讀的模型能讀到這一期最高的多少個浪的摘要。",
               ],
               [
                 {
@@ -19625,7 +19763,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "日報・週報・月報",
                   strong: true,
                 },
-                "は 3 つのレポートです。1 日、1 週間（月曜から）、1 か月で最も高かった波を、その期間の各版でのピーク順に並べ、立った波の数と新しくできた波の数を示します。タイルを開くとそのレポートになり、読むためのページです。トップの波とその要約、注目の 3 本、続く波はカテゴリごとに要約と情報源の数つきで並び、残りは 1 行ずつの短信、最後に過去のレポートへのリンクがあります。順位は各版の波高からコードが決め、要約はそれぞれの波のページにあるものと同じです。ナビゲーションの",
+                "は 3 つのレポートです。1 日、1 週間（月曜から）、1 か月で最も高かった波を、その期間の各版でのピーク順に並べ、立った波の数と新しくできた波の数を示します。タイルを開くとそのレポートになり、読むためのページです。最初に、その期間が何についてだったかをモデルが書いたガイド（書かれている場合。各段落の下に、扱う波へのリンクがあります）、続いてトップの波とその要約、注目の 3 本、続く波はカテゴリごとに要約と情報源の数つきで並び、残りは 1 行ずつの短信、最後に過去のレポートへのリンクがあります。順位は各版の波高からコードが決め、要約はそれぞれの波のページにあるものと同じです。ナビゲーションの",
                 {
                   text: "レポート",
                   strong: true,
@@ -20513,7 +20651,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "モデルが書くもの",
                   strong: true,
                 },
-                "：話題の名前、要約とその翻訳。",
+                "：話題の名前、要約とその翻訳、レポート冒頭のガイド。",
               ],
               [
                 {
@@ -22107,6 +22245,52 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：グループの最近の注目度のこのパーセンタイル以上のエコーがあれば、話題は早期候補になります。",
+              ],
+              [
+                {
+                  text: "guideHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "daily 6, weekly 24, monthly 24",
+                  code: true,
+                },
+                "）：期間がまだ終わっていないレポートについて、モデルが書くガイドの版と版のあいだを少なくとも何時間あけるか。日報・週報・月報ごとに決めます。期間が終わると最後の版を一度書きます。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " にした種類にはガイドを書きません。",
+              ],
+              [
+                {
+                  text: "guidesPerRun",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：一回の実行で書くガイドの上限。残りは次の実行を待ちます。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " でガイドを止めます。",
+              ],
+              [
+                {
+                  text: "guideWaves",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：ガイドを書くモデルが要約を読む、その期間で最も高い波の数。",
               ],
               [
                 {

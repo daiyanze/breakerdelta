@@ -769,6 +769,28 @@ export const SettingsSchema = z.object({
    */
   sourceRepository: SourceRepositorySchema.default(UPSTREAM_REPOSITORY),
   /**
+   * A report's guide (ADR 0039; owner, 2026-12-20): the least hours between
+   * two versions of the guide to a period that is still open, per kind of
+   * report. A period that has ended gets one last version at the first run
+   * after it. 0: no guide for that kind.
+   */
+  guideHours: z
+    .object({
+      daily: z.number().int().min(0).max(720),
+      weekly: z.number().int().min(0).max(720),
+      monthly: z.number().int().min(0).max(720),
+    })
+    .strict()
+    .default({ daily: 6, weekly: 24, monthly: 24 }),
+  /** Guide calls in one run at most; the other guides due wait for the next run. */
+  guidesPerRun: z.number().int().min(0).max(12).default(2),
+  /**
+   * Waves of a period, tallest first, the guide's writer is shown: their
+   * titles and published summaries. A period with fewer than `GUIDE_MIN_WAVES`
+   * summarised waves gets no guide.
+   */
+  guideWaves: z.number().int().min(3).max(20).default(12),
+  /**
    * The account on X the footer's "Follow" column links to (owner,
    * 2026-12-19). Empty by default, so a self-hosted instance never names
    * another operator's account; empty, the footer has no such column.
@@ -899,3 +921,40 @@ export const SummarizeResultSchema = z
   })
   .strict();
 export type SummarizeResult = z.infer<typeof SummarizeResultSchema>;
+
+/** Summarised waves a period needs before a guide to it is written (ADR 0039). */
+export const GUIDE_MIN_WAVES = 3;
+/** The paragraphs of a guide, at most. */
+export const GUIDE_PARAGRAPHS_MAX = 4;
+
+/**
+ * guide (ADR 0039): an article that leads a reader through a period's
+ * report, one text per language. Each paragraph cites the waves it is about
+ * by the refs the call gave them (`w1`, `w2`, ...), never by a title, an
+ * address or a source (invariant 2). No height, rank or order: the report's
+ * are code's (invariant 1), and the schema has no field for them.
+ */
+export const GuideResultSchema = z
+  .object({
+    texts: z.array(
+      z
+        .object({
+          lang: ModelLanguageSchema,
+          title: z.string().min(1).max(120),
+          paragraphs: z
+            .array(
+              z
+                .object({
+                  text: z.string().min(1).max(700),
+                  refs: z.array(z.string().min(1).max(8)).min(1).max(12),
+                })
+                .strict(),
+            )
+            .min(1)
+            .max(GUIDE_PARAGRAPHS_MAX),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+export type GuideResult = z.infer<typeof GuideResultSchema>;

@@ -96,7 +96,12 @@ describe("a report's page", () => {
       `<h2 class="ReportIssue-lead-title"><a class="ReportIssue-link" href="/topic/${first?.slug}"`,
     );
     for (const wave of report.waves) {
-      expect([wave.slug, count(out, `href="/topic/${wave.slug}"`)]).toEqual([wave.slug, 1]);
+      // Once as an item; the guide's links to it are apart.
+      expect([
+        wave.slug,
+        count(out, `class="ReportIssue-link" href="/topic/${wave.slug}"`) +
+          count(out, `class="ReportIssue-brief" href="/topic/${wave.slug}"`),
+      ]).toEqual([wave.slug, 1]);
     }
     expect(out).toContain(`<span class="ReportIssue-height-number">${first?.peak}</span>`);
     // The lead's summary is the one its own page shows, in the page's language.
@@ -113,6 +118,45 @@ describe("a report's page", () => {
     // A set has no period before or after.
     expect(out).not.toContain("ReportIssue-past");
     expect(html).toContain('<a class="Masthead-link" href="/reports" aria-current="page">');
+  });
+
+  test("the guide a model wrote leads the page, in the page's language, with links to the waves it cites", async () => {
+    const report = await busy.report({ kind: "daily" });
+    const guide = report?.guide;
+    if (!guide) throw new Error("busy has a guide");
+    const zh = main(await page(busy, "/zh-hans/reports/daily"));
+    const text = guide.texts.find((x) => x.lang === "zh");
+    if (text === undefined) throw new Error("busy's guide has a Chinese text");
+    expect(zh.indexOf('class="ReportIssue-guide"')).toBeLessThan(
+      zh.indexOf('class="ReportIssue-lead"'),
+    );
+    expect(zh).toContain('<strong class="ReportIssue-flag" data-guide="true">导读</strong>');
+    expect(zh).toContain(`<h2 class="ReportIssue-guide-title" lang="zh">${text.title}</h2>`);
+    expect(count(zh, '<div class="ReportIssue-paragraph">')).toBe(text.paragraphs.length);
+    // Each cited wave is a link to its page, named by the wave's own title.
+    for (const slug of text.paragraphs.flatMap((p) => p.waves)) {
+      expect(zh).toContain(`<a class="ReportIssue-cite" href="/zh-hans/topic/${slug}"`);
+    }
+    expect(zh).toContain("由模型根据下面各条摘要写成");
+    // A site with no guide for the period, or none in the page's language, shows none.
+    const none: ReadQueries = {
+      ...busy,
+      report: async (opts) => {
+        const r = await busy.report(opts);
+        return r === null ? null : { ...r, guide: null };
+      },
+    };
+    expect(main(await page(none, "/reports/daily"))).not.toContain("ReportIssue-guide");
+    const english: ReadQueries = {
+      ...busy,
+      report: async (opts) => {
+        const r = await busy.report(opts);
+        return r === null || r.guide === null
+          ? r
+          : { ...r, guide: { ...r.guide, texts: r.guide.texts.filter((x) => x.lang === "en") } };
+      },
+    };
+    expect(main(await page(english, "/ja/reports/daily"))).not.toContain("ReportIssue-guide");
   });
 
   test("the address with no period is the latest report, named so", async () => {

@@ -516,6 +516,77 @@ describe("runEval", () => {
     expect(summarize?.status === "ran" && summarize.metrics.publishable).toEqual({ n: 0, of: 1 });
   });
 
+  test("scores guide on the summarize chain with the guide step's own checks (ADR 0039)", async () => {
+    const wave = (ref: string) => ({
+      ref,
+      title: `CASE-TEXT title ${ref}`,
+      summary: `CASE-TEXT summary ${ref}`,
+      formed: false,
+    });
+    const guideCase = (id: string) => ({
+      id,
+      input: {
+        kind: "daily" as const,
+        final: false,
+        waves: [wave("w1"), wave("w2"), wave("w3")],
+        languages: ["en" as const, "zh" as const],
+      },
+    });
+    const good = (refs: string[], text = "CASE-TEXT summary") => ({
+      texts: ["en", "zh"].map((lang) => ({
+        lang,
+        title: "CASE-TEXT title",
+        paragraphs: [{ text, refs }],
+      })),
+    });
+    const seen: string[] = [];
+    const model = standInModel({
+      "a.test": [
+        () => good(["w1", "w2"]),
+        // A ref that was not offered.
+        () => good(["w9"]),
+        // A figure the summaries do not hold.
+        () => good(["w1"], "CASE-TEXT summary of 48,213 customers"),
+        // One language only.
+        () => ({ texts: good(["w1"]).texts.slice(0, 1) }),
+      ],
+    });
+    const tasks = await runEval({
+      prompts: {
+        guide: {
+          version: "stand-in-guide-1",
+          messages: (input) => {
+            seen.push(input.kind);
+            return [
+              { role: "system", content: "guide" },
+              { role: "user", content: JSON.stringify(input) },
+            ];
+          },
+        },
+      },
+      cases: {
+        assign: [],
+        summarize: [],
+        guide: [guideCase("g1"), guideCase("g2"), guideCase("g3"), guideCase("g4")],
+      },
+      providers,
+      secret,
+      providerKeyHosts: HOSTS,
+      fetch: model.fetch,
+    });
+    const guide = tasks.find((t) => t.task === "guide");
+    expect(guide?.status === "ran" && guide.prompt).toBe("stand-in-guide-1");
+    // The summarize chain's provider answered.
+    expect(guide?.status === "ran" && guide.providers).toEqual([{ name: "a", model: "m-a" }]);
+    expect(guide?.status === "ran" && guide.metrics).toMatchObject({
+      contract: { n: 4, of: 4 },
+      citations: { n: 3, of: 4 },
+      languages: { n: 3, of: 4 },
+      publishable: { n: 1, of: 4 },
+    });
+    expect(seen).toEqual(["daily", "daily", "daily", "daily"]);
+  });
+
   test("a prompt with no cases, or with no provider key, is not evaluated", async () => {
     const tasks = await runEval({
       prompts: standIn,
@@ -534,6 +605,7 @@ describe("runEval", () => {
         keys: ["A_KEY"],
       },
       { task: "attend", status: "no-prompt" },
+      { task: "guide", status: "no-prompt" },
     ]);
     expect(report({ tasks })).toContain("set `A_KEY`");
   });
@@ -1175,12 +1247,12 @@ describe("model selection (#52)", () => {
       fetch: model.fetch,
     });
     expect(candidates.map((c) => [c.name, c.tasks.map((t) => t.status)])).toEqual([
-      ["a", ["ran", "ran", "no-prompt"]],
-      ["b", ["ran", "ran", "no-prompt"]],
-      ["c", ["no-provider", "no-provider", "no-prompt"]],
+      ["a", ["ran", "ran", "no-prompt", "no-prompt"]],
+      ["b", ["ran", "ran", "no-prompt", "no-prompt"]],
+      ["c", ["no-provider", "no-provider", "no-prompt", "no-prompt"]],
     ]);
     const [a, b] = candidates;
-    // The stand-in prompts have no attend prompt (#675).
+    // The stand-in prompts have no attend prompt (#675) and no guide prompt (ADR 0039).
     const ran = (c?: (typeof candidates)[number]) =>
       (c?.tasks ?? []).filter((t) => t.status !== "no-prompt");
     for (const t of ran(a)) {

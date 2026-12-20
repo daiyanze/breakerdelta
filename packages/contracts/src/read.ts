@@ -418,11 +418,40 @@ export const ReportWaveSchema = z.object({
 });
 export type ReportWave = z.infer<typeof ReportWaveSchema>;
 
+/** One paragraph of a report's guide, and the waves it is about, by slug. */
+export const ReportGuideParagraphSchema = z.object({
+  text: z.string().min(1),
+  /** The cited waves that are still on the site, in the order cited. */
+  waves: z.array(SlugSchema),
+});
+
+/**
+ * A report's guide (ADR 0039): the article a model wrote to lead a reader
+ * through the period, from the waves' published summaries. The latest
+ * version that passed code's checks; a new version is a new row
+ * (invariant 4).
+ */
+export const ReportGuideSchema = z.object({
+  /** One text per language of the site that the version was written in. */
+  texts: z.array(
+    z.object({
+      lang: LanguageSchema,
+      title: z.string().min(1),
+      paragraphs: z.array(ReportGuideParagraphSchema).min(1),
+    }),
+  ),
+  /** When this version was written. */
+  at: InstantSchema,
+  /** Whether the period was over when it was written: the last version. */
+  final: z.boolean(),
+});
+export type ReportGuide = z.infer<typeof ReportGuideSchema>;
+
 /**
  * A report (owner, 2026-12-20, "先出规则汇总版"): what code can say of a
- * period from the runs' own records, with no model text. Every figure is
- * read from `wave_points` and `topics`; nothing is decided here
- * (invariant 1).
+ * period from the runs' own records. Every figure is read from
+ * `wave_points` and `topics`; nothing is decided here (invariant 1). The
+ * only model text is the waves' published summaries and the `guide`.
  */
 export const ReportSchema = z.object({
   kind: ReportKindSchema,
@@ -447,6 +476,8 @@ export const ReportSchema = z.object({
    * most `REPORT_RECENT`; `earlier` is the first of them.
    */
   recent: z.array(ReportPeriodSchema).max(REPORT_RECENT).default([]),
+  /** The guide to the period (ADR 0039); null when none was written or none passed. */
+  guide: ReportGuideSchema.nullable().default(null),
 });
 export type Report = z.infer<typeof ReportSchema>;
 

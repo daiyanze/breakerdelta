@@ -33,17 +33,23 @@ describe("a report's page (owner, 2026-12-20)", () => {
     );
   });
 
-  test("the guide, when there is one, is before the lead: its paragraphs in its language, and who wrote it", () => {
+  test("the guide, when there is one, is before the lead: its headline, its paragraphs with the waves each is about, and who wrote it", () => {
     const out = html(state("guide"));
     expect(out).toStartWith(
       '<section class="ReportIssue" aria-label="Weekly report, Nov 16 to Nov 22">' +
-        '<div class="ReportIssue-guide"><h2 class="ReportIssue-heading">Guide</h2>' +
-        '<div class="ReportIssue-article" lang="en"><p>The week',
+        '<article class="ReportIssue-guide"><p class="ReportIssue-kicker">' +
+        '<strong class="ReportIssue-flag" data-guide="true">Guide</strong></p>' +
+        '<h2 class="ReportIssue-guide-title" lang="en">A founder stays out, and agents meet their first limits</h2>',
     );
-    expect(count(out, "<p>")).toBe(2);
+    expect(out.indexOf("ReportIssue-guide")).toBeLessThan(out.indexOf("ReportIssue-lead"));
+    expect(count(out, '<div class="ReportIssue-paragraph">')).toBe(3);
+    // The waves a paragraph is about are links under it; a paragraph with none has no list.
+    expect(count(out, '<ul class="ReportIssue-cites" aria-label="About">')).toBe(2);
+    expect(count(out, '<a class="ReportIssue-cite"')).toBe(4);
     expect(out).toContain(
-      '<p class="ReportIssue-guide-note">Written by a model from the summaries below and checked against them by code.</p>',
+      '<a class="ReportIssue-cite" href="/topic/ai-lab-sued-over-agents" lang="en">AI lab sued over agents</a>',
     );
+    expect(out).toContain('<p class="ReportIssue-guide-note">Written by a model from');
     expect(html(state("default"))).not.toContain("ReportIssue-guide");
   });
 
