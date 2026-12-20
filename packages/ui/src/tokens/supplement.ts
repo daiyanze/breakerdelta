@@ -390,7 +390,15 @@ export const HEADLINE = {
  * mixed with `newTone` of `red` for a wave formed today, with `fadingTone`
  * of `ink` for one going out, and `tint` for the rest. `cat` is Delta's
  * width on the ranking tile, `sheet` the height of one paper of the pile
- * it lies on, `moreColumn` the least width of a column of the list under
+ * it lies on. On the subscribe tile the form's button is a newsstand
+ * (owner, 2026-12-20): `stand` is its width, `standLabel` the size of the
+ * form's heading beside it (`wideTitle`, smaller on a narrow phone so a
+ * phrase stays on one line), `standCat` and `standCatBox`
+ * the lying cat's width and height on its roof, `standRoof` the roof's
+ * thickness, `standAwning` the awning's height, of which `standOverhang`
+ * lies over the button, `standEave` how far the roof and the awning reach
+ * past the button at each side, `standFoot` the ground line under it.
+ * `moreColumn` is the least width of a column of the list under
  * the tiles. All the agent's choice from the mockups the owner accepted.
  */
 export const MOSAIC = {
@@ -415,6 +423,15 @@ export const MOSAIC = {
   fadingTone: "8%",
   cat: "120px",
   sheet: "10px",
+  stand: "clamp(112px, 33vw, 148px)",
+  standLabel: "clamp(16px, 5vw, 19px)",
+  standCat: "112px",
+  standCatBox: "46px",
+  standRoof: "6px",
+  standAwning: "22px",
+  standOverhang: "9px",
+  standEave: "8px",
+  standFoot: "5px",
   moreColumn: "280px",
 } as const;
 

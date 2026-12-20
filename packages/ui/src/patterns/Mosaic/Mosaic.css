@@ -370,12 +370,19 @@
 
   /* ------------------------------------------------- the subscribe tile */
 
-  /* On `sun`, the form in the light scheme's colours in both themes. */
+  /*
+   * On `sun`, the form in the light scheme's colours in both themes. The
+   * form's own boxes are left out of the layout, so its parts and the
+   * newsstand's drawings share one grid: the words and the field at the
+   * left, and at the right the stand, whose roof and awning end on the top
+   * edge of the form's button, with the ground line under it.
+   */
   .Mosaic-subscribe {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--mosaic-stand);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: var(--space-4);
     min-width: 0;
     padding: var(--space-4);
     background: var(--sun);
@@ -388,33 +395,60 @@
     /* Four columns: the single tiles fill a row, and the form has the next. Six: it ends their row. */
     @media (min-width: 960px) {
       grid-column: 1 / -1;
-      /* Room for the cat on its pile, at the tile's foot; smaller here, so the field keeps its width. */
-      padding-inline-end: calc(var(--mosaic-cat) * 0.75 + var(--space-5));
     }
 
     @media (min-width: 1200px) {
       grid-column: span 2;
     }
 
-    /* Under the two-column breakpoint the form has the tile's width; the cat is left out. */
-    & .Mosaic-cat {
-      display: none;
-      inline-size: calc(var(--mosaic-cat) * 0.75);
+    & .SubscribeForm,
+    & .SubscribeForm-form {
+      display: contents;
+    }
 
-      @media (min-width: 960px) {
-        display: flex;
+    & .SubscribeForm-label,
+    & .SubscribeForm-heading {
+      grid-area: 2 / 1;
+      align-self: end;
+      margin-block-end: var(--space-3);
+      font-size: var(--mosaic-stand-label);
+      line-height: var(--type-headline-3-line);
+      font-weight: var(--mosaic-title-weight);
+      text-wrap: balance;
+
+      /* Chinese breaks at its comma, not inside a word. */
+      &:lang(zh) {
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        text-wrap: wrap;
       }
     }
 
-    /* The field keeps room for an address; the button goes under it when the tile is too narrow for both. */
     & .SubscribeForm-field {
-      flex-basis: calc(var(--mosaic-cat) * 1.5);
+      grid-area: 3 / 1;
     }
 
-    & .SubscribeForm-label {
-      font-size: var(--mosaic-wide-title);
-      line-height: var(--type-headline-3-line);
-      font-weight: var(--mosaic-title-weight);
+    & .SubscribeForm-choice-label,
+    & .SubscribeForm-choice {
+      grid-column: 1;
+    }
+
+    /* The stand's body: under the awning, which overhangs its top edge. */
+    & .SubscribeForm-submit {
+      grid-area: 3 / 2;
+      inline-size: 100%;
+      padding-inline: var(--space-2);
+    }
+
+    & .SubscribeForm-privacy {
+      grid-area: 4 / 1;
+      justify-self: start;
+      margin-block-start: var(--space-3);
+    }
+
+    & .SubscribeForm-message,
+    & .SubscribeForm-resend {
+      grid-column: 1 / -1;
     }
 
     /* `ink-2` and `red` words are too close to the sun. */
@@ -423,6 +457,65 @@
     & .SubscribeForm-message[data-error] {
       color: inherit;
     }
+  }
+
+  /* The cat, the roof under it and the awning, standing on the button's top edge. */
+  .Mosaic-stand {
+    grid-area: 1 / 2 / span 2;
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    /* The cat's box is the roof's height: as tall as the lying cat. */
+    --newsstand-cat-width: min(100%, var(--mosaic-stand-cat));
+    --newsstand-roof: var(--mosaic-stand-cat-box);
+
+    & .NewsstandCat {
+      align-self: flex-end;
+      margin-inline-end: var(--space-1);
+    }
+  }
+
+  /* The cat's own colour, so it lies on the roof with no line between them. */
+  .Mosaic-stand-roof {
+    block-size: var(--mosaic-stand-roof);
+    margin-inline: calc(-1 * var(--mosaic-stand-eave));
+    background: var(--ink);
+  }
+
+  /* It hangs over the top of the button, which is the stand under it. */
+  .Mosaic-stand-awning {
+    position: relative;
+    display: block;
+    flex: none;
+    inline-size: calc(100% + 2 * var(--mosaic-stand-eave));
+    max-inline-size: none;
+    block-size: var(--mosaic-stand-awning);
+    margin-inline-start: calc(-1 * var(--mosaic-stand-eave));
+    margin-block-end: calc(-1 * var(--mosaic-stand-overhang));
+    pointer-events: none;
+  }
+
+  .Mosaic-stripe {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: var(--control-outline);
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .Mosaic-stripe-red {
+    fill: var(--red);
+  }
+
+  /* The ground the stand is on. */
+  .Mosaic-stand-foot {
+    grid-area: 4 / 2;
+    align-self: start;
+    block-size: var(--mosaic-stand-foot);
+    margin-block-start: var(--control-outline);
+    margin-inline: calc(-1 * var(--mosaic-stand-eave) / 2);
+    background: var(--ink);
   }
 
   /* ------------------------------------- the tile to the whole ranking */

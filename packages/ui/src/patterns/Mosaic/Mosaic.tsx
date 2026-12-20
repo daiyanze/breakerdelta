@@ -13,10 +13,14 @@
  * 16:9 frame and never cropped; a wave with none is a tile of words with
  * a larger headline. The lead and
  * the wide tiles carry the wave's summary under the headline. The last
- * tile is not a wave: the subscribe form on `sun`, where Delta naps on a
- * pile of papers (owner, 2026-12-20: the form stood in a column beside
- * the lead before, and that column went to the news tiles); on a site
- * that sends no email it is the way to the whole ranking, on `tint`.
+ * tile is not a wave: the subscribe form on `sun`, whose button is a
+ * small newsstand, an awning over it and Delta lying on its roof, the
+ * newsstand's own cat that wakes at a click and jumps away at a double
+ * click (owner, 2026-12-20: the form stood in a column beside the lead
+ * before, and that column went to the news tiles; then the cat moved from
+ * a pile of papers onto the button); on a site that sends no email it is
+ * the way to the whole ranking, on `tint`, where Delta naps on a pile of
+ * papers.
  * Under the tiles, the waves the mosaic has no room for are a list in
  * columns, with the link to the whole ranking. No rule, no
  * frame and no shadow: a tile is told from its neighbour by its ground,
@@ -26,6 +30,7 @@
  */
 import type { VNode } from "preact";
 import { Mascot } from "../Mascot/Mascot.tsx";
+import NewsstandCat from "../NewsstandCat/NewsstandCat.island.tsx";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
 
 /**
@@ -231,7 +236,7 @@ function small(row: MosaicMore["rows"][number]): VNode {
   );
 }
 
-/** Delta, napping on a pile of papers at the foot of the last tile. */
+/** Delta, napping on a pile of papers at the foot of the tile to the whole ranking. */
 const cat = (
   <div class="Mosaic-cat" aria-hidden="true">
     <Mascot mascot="delta" pose="napping" />
@@ -241,6 +246,40 @@ const cat = (
       <span class="Mosaic-sheet" />
     </span>
   </div>
+);
+
+/** A stripe's width and the awning's height in its drawing, and how many stripes. */
+const STRIPE = 24;
+const AWNING = 27;
+const STRIPES = 8;
+
+/**
+ * What makes the form's button a newsstand: Delta on the roof, the roof and
+ * the striped awning, which stand in the grid cell above the button, and
+ * the ground line under it. Drawings only: the button is the form's own.
+ */
+const stand = (
+  <>
+    <div class="Mosaic-stand" aria-hidden="true">
+      <NewsstandCat />
+      <span class="Mosaic-stand-roof" />
+      <svg
+        class="Mosaic-stand-awning"
+        viewBox={`0 0 ${STRIPES * STRIPE} ${AWNING}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {Array.from({ length: STRIPES }, (_, i) => (
+          <path
+            key={i}
+            class={i % 2 === 0 ? "Mosaic-stripe Mosaic-stripe-red" : "Mosaic-stripe"}
+            d={`M${i * STRIPE},0 h${STRIPE} V14 a12,12 0 0 1 -${STRIPE},0 Z`}
+          />
+        ))}
+      </svg>
+    </div>
+    <span class="Mosaic-stand-foot" aria-hidden="true" />
+  </>
 );
 
 export function Mosaic(props: MosaicProps): VNode {
@@ -281,7 +320,7 @@ export function Mosaic(props: MosaicProps): VNode {
         {subscribe !== undefined ? (
           <div class="Mosaic-subscribe">
             <SubscribeForm {...subscribe} />
-            {cat}
+            {stand}
           </div>
         ) : all === undefined ? null : (
           <div class="Mosaic-whole">

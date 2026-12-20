@@ -134,7 +134,7 @@ describe("the front page's mosaic (owner, 2026-12-19)", () => {
     expect(plain).toContain('<ol class="Mosaic-more-list"><li>');
   });
 
-  test("the last tile is not a wave: the form with Delta on a pile of papers, or the way to the whole ranking on a site with no email", () => {
+  test("the last tile is not a wave: the form, its button a newsstand with Delta on the roof, or the way to the whole ranking on a site with no email", () => {
     const out = html(state("plain"));
     expect(out).toContain('<div class="Mosaic-subscribe"><bd-island name="SubscribeForm"');
     // After the waves' tiles, and one tile only.
@@ -143,16 +143,26 @@ describe("the front page's mosaic (owner, 2026-12-19)", () => {
     );
     expect(out).not.toContain("Mosaic-whole");
     expect(out).not.toContain("NextEdition");
+    // The stand's drawings come after the form, outside it: a click on the cat submits nothing.
     expect(out).toContain(
-      '<div class="Mosaic-cat" aria-hidden="true"><svg class="Mascot" viewBox="',
+      '</bd-island><div class="Mosaic-stand" aria-hidden="true"><bd-island name="NewsstandCat" props="{}">',
     );
-    expect(count(out, 'data-mascot="delta"')).toBe(1);
+    expect(out).toContain(
+      '<span class="Mosaic-stand-roof"></span><svg class="Mosaic-stand-awning"',
+    );
+    expect(count(out, '<path class="Mosaic-stripe')).toBe(8);
+    expect(out).toContain('<span class="Mosaic-stand-foot" aria-hidden="true"></span></div>');
+    expect(out).not.toContain("Mosaic-cat");
     const noMail = html(state("noMail"));
     expect(noMail).toContain(
       '<div class="Mosaic-whole"><h3 class="Mosaic-whole-title">' +
         '<a class="Mosaic-whole-link" href="/waves">See all of today’s waves</a></h3>',
     );
+    expect(noMail).toContain(
+      '<div class="Mosaic-cat" aria-hidden="true"><svg class="Mascot" viewBox="',
+    );
     expect(count(noMail, 'data-mascot="delta"')).toBe(1);
+    expect(noMail).not.toContain("Mosaic-stand");
   });
 
   test("a site that sends no email has no form; a first run has no ranking tile and no list", () => {
