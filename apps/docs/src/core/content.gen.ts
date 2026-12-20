@@ -2110,16 +2110,23 @@ export const PAGES: readonly DocPage[] = [
                   text: "Weekly",
                   strong: true,
                 },
-                ": one email a week instead, on Mondays by default (setting ",
+                ": one email a week, on Mondays by default (setting ",
                 {
                   text: "mailWeeklyDay",
                   code: true,
                 },
                 ").",
               ],
+              [
+                {
+                  text: "Monthly",
+                  strong: true,
+                },
+                ": one email on the first day of a month, about the month that ended.",
+              ],
             ],
           },
-          "Every email links to unsubscribe, and to switch to the other kind.",
+          "The form has a checkbox for each, all ticked: untick the ones you do not want before you subscribe. Every email links to unsubscribe. The daily and weekly emails also link to switch to the other one; that link opens your preferences page, where you tick the reports you get and the categories whose new waves you want to hear of.",
         ],
       },
       {
@@ -7952,16 +7959,23 @@ export const PAGES: readonly DocPage[] = [
                   text: "每周",
                   strong: true,
                 },
-                "：改为每周一封，默认在周一（设置 ",
+                "：每周一封，默认在周一（设置 ",
                 {
                   text: "mailWeeklyDay",
                   code: true,
                 },
                 "）。",
               ],
+              [
+                {
+                  text: "每月",
+                  strong: true,
+                },
+                "：每月第一天一封，写刚结束的那个月。",
+              ],
             ],
           },
-          "每封邮件都有退订链接，以及切换到另一种的链接。",
+          "表单上三种各有一个勾选框，默认全部勾上，订阅前去掉不想收的即可。每封邮件都有退订链接。日报和周报还有切换到另一种的链接，点开后会进入你的偏好页，在那里可以勾选要收的报告，以及想收到新浪提醒的板块。",
         ],
       },
       {
@@ -13853,16 +13867,23 @@ export const PAGES: readonly DocPage[] = [
                   text: "每週",
                   strong: true,
                 },
-                "：改為每週一封，預設在週一（設定 ",
+                "：每週一封，預設在週一（設定 ",
                 {
                   text: "mailWeeklyDay",
                   code: true,
                 },
                 "）。",
               ],
+              [
+                {
+                  text: "每月",
+                  strong: true,
+                },
+                "：每月第一天一封，寫剛結束的那個月。",
+              ],
             ],
           },
-          "每封郵件都有退訂連結，以及切換到另一種的連結。",
+          "表單上三種各有一個勾選框，預設全部勾上，訂閱前去掉不想收的即可。每封郵件都有退訂連結。日報和週報還有切換到另一種的連結，點開後會進入你的偏好頁，在那裡可以勾選要收的報告，以及想收到新浪提醒的板塊。",
         ],
       },
       {
@@ -19768,16 +19789,23 @@ export const PAGES: readonly DocPage[] = [
                   text: "毎週",
                   strong: true,
                 },
-                "：かわりに週に一通。既定では月曜日です（設定 ",
+                "：週に一通。既定では月曜日です（設定 ",
                 {
                   text: "mailWeeklyDay",
                   code: true,
                 },
                 "）。",
               ],
+              [
+                {
+                  text: "毎月",
+                  strong: true,
+                },
+                "：月の最初の日に一通、終わった月についてお知らせします。",
+              ],
             ],
           },
-          "どのメールにも、購読をやめるリンクと、もう一方に切り替えるリンクがあります。",
+          "フォームにはそれぞれのチェックボックスがあり、最初はすべて選ばれています。いらないものは購読の前に外してください。どのメールにも購読をやめるリンクがあります。毎日と毎週のメールには、もう一方に切り替えるリンクもあり、開くと設定ページに進みます。そこで受け取るレポートと、新しい波を知らせてほしいカテゴリーを選べます。",
         ],
       },
       {

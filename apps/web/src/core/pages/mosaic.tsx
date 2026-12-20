@@ -17,7 +17,7 @@ import { MOSAIC_TILES, Mosaic, type MosaicStory, type MosaicTone } from "@bd/ui/
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
-import { type FooterAnswer, subscribeForm } from "./footer.tsx";
+import { answered, type FooterAnswer, subscribeForm } from "./footer.tsx";
 import { dayIn, headline, shortTitle } from "./front.tsx";
 import { editionDay } from "./newsstand.tsx";
 import { WAVES_PATH } from "./waves-path.ts";
@@ -121,12 +121,10 @@ export function mosaic(
       {...(form === undefined
         ? {}
         : {
-            subscribe: {
-              ...form,
-              id: MOSAIC_FIELD,
-              label: t("mosaic.subscribe"),
-              ...(answer === undefined ? {} : answer),
-            },
+            subscribe: answered(
+              { ...form, id: MOSAIC_FIELD, label: t("mosaic.subscribe") },
+              answer,
+            ),
           })}
       all={all}
       {...(after.length === 0

@@ -119,7 +119,7 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   labels from the two-column width only).
 - The front page ends with the footer (#111), `</main><footer
   class="Footer">`: on `busy`, which sends email, the subscribe form
-  ("One email a day, with the new waves.", posting to `/subscribe`);
+  ("The new waves, by email.", posting to `/subscribe`);
   on `?set=fresh` and `?set=quiet` no form, as the site sends no email.
   Then four links (three to `/about#height`, `#own`, `#open`, one to the
   repository), the lighthouse drawing and the bar "Breaker Delta is open

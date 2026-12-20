@@ -288,6 +288,8 @@ async function answerForm(
         });
   const meta = await ctx.queries.siteMeta();
   const front = pathIn("/", ctx.lang, meta);
+  // The ticks stay as the reader left them, like the address.
+  const kept = form?.has("reports-form") ? { reports: values(form, "reports") } : {};
   let answer: FooterAnswer;
   let status: number;
   if (result?.kind === "sent") {
@@ -305,12 +307,13 @@ async function answerForm(
     };
     status = 200;
   } else if (result?.kind === "invalid") {
-    answer = { value: email, answer: { kind: "invalid" } };
+    answer = { value: email, answer: { kind: "invalid" }, ...kept };
     status = 400;
   } else {
     answer = {
       value: email,
       answer: { kind: "failed", text: t("footer.failed"), retry: t("footer.retry") },
+      ...kept,
     };
     status = result === null ? 503 : 429;
   }

@@ -97,6 +97,19 @@ export interface SubscribeFormProps {
     /** The option chosen; the first when left out. */
     value?: string;
   };
+  /**
+   * Which report emails to get (ADR 0040): a group of checkboxes posted as
+   * `reports`, between the heading and the field, with the hidden field
+   * `reports-form` that tells the server this form offered the choice.
+   * `chosen` lists the ticked values; left out, every one is ticked. Left
+   * out, no checkboxes: the reader gets every report.
+   */
+  reports?: {
+    /** The group's name: "Send me". */
+    legend: string;
+    options: readonly { value: string; label: string }[];
+    chosen?: readonly string[];
+  };
   /** The server's answer to the last post; left out on a page that answers none. */
   answer?: SubscribeAnswer;
   /**

@@ -16,7 +16,7 @@ export const zh = {
   "theme.toDark": "切换到深色模式",
   "theme.toLight": "切换到浅色模式",
   "headline.kicker.tallest": "此刻最高的浪",
-  "footer.subscribe": "每天一封邮件，带来新成的浪。",
+  "footer.subscribe": "新成的浪，用邮件寄给你。",
   "footer.email": "you@example.com",
   "footer.submit": "订阅",
   "footer.sending": "发送中…",
