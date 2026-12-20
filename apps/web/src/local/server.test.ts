@@ -128,7 +128,8 @@ describe("before the pipeline", () => {
         String(process.pid),
         "-Fn",
       ]).stdout.toString();
-      expect(open).not.toContain("content.db");
+      // Its own file only: another test file's leftover handle is not this one's (#750).
+      expect(open).not.toContain(dir);
     }
   });
 
