@@ -1344,7 +1344,11 @@ export const BACK_ISSUES = {
  * `secondLine` (the second tier, 1.25), `thirdLine` (the fading story, 1.3)
  * and `sectionLine` (the section name 潮汐表, 1.2). `nameSize` is the
  * Chinese or Japanese name beside the wordmark: the board sets it at 26px
- * beside a 58px wordmark, so 0.45em of the wordmark's size.
+ * beside a 58px wordmark, so 0.45em of the wordmark's size. `nameRaise`
+ * lifts that name from the wordmark's baseline by the part of a Chinese
+ * character that hangs below a Latin baseline, so its foot is level with
+ * the foot of the wordmark's letters (owner, 2026-12-20: it stood lower
+ * than the wordmark; the agent's value, measured in Chromium).
  */
 export const CJK = {
   emphasisWeight: 500,
@@ -1364,6 +1368,7 @@ export const CJK = {
   thirdLine: 1.3,
   sectionLine: 1.2,
   nameSize: "0.45em",
+  nameRaise: "0.12em",
 } as const;
 
 /**
