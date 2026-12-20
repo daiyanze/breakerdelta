@@ -679,6 +679,11 @@ export const ja: Table = {
     "受け取りたいものに印を付けてください。すべて外すと、メールはすべて止まります。",
   "prefs.none": "受け取らない",
   "prefs.none.text": "配信を停止します。どのページの下にもあるフォームから、いつでも戻れます。",
+  "prefs.alerts": "波のお知らせ",
+  "prefs.alerts.hint":
+    "印を付けた分野に新しい波が立つと、メールでお知らせします。お知らせメールは一日の通数に上限があります。レポートは数えません。",
+  "prefs.alerts.waves": "フォロー中の波",
+  "prefs.alerts.none": "まだ波をフォローしていません。話題のページからフォローできます。",
   "prefs.language": "メールの言語",
   "prefs.save": "この設定を保存",
   "prefs.footnote":

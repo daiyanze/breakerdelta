@@ -637,6 +637,11 @@ export const zhHant: Table = {
   "prefs.reports.hint": "想收哪個就勾哪個。一個都不勾，就不再收任何郵件。",
   "prefs.none": "不再接收",
   "prefs.none.text": "退訂。隨時可以從任意頁面底部的表單重新訂閱。",
+  "prefs.alerts": "波浪提醒",
+  "prefs.alerts.hint":
+    "勾選的板塊起了新浪，就發郵件告訴你。提醒郵件每天有封數上限，日報、週報、月報不算在內。",
+  "prefs.alerts.waves": "你關注的浪",
+  "prefs.alerts.none": "還沒有關注任何一道浪。可以在話題頁上關注。",
   "prefs.language": "郵件語言",
   "prefs.save": "儲存我的選擇",
   "prefs.footnote":

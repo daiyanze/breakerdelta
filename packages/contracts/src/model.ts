@@ -629,6 +629,8 @@ export const SettingsSchema = z.object({
   mailWeeklyDay: z.number().int().min(0).max(6).default(1),
   /** Waves the weekly edition lists under "the week's tallest", by their peak. */
   weeklyMailWaves: z.number().int().min(1).max(20).default(7),
+  /** Wave alert emails a reader gets at most per day in `timeZone` (ADR 0041); the rest wait for the next day's first. */
+  alertMailsPerDay: z.number().int().min(1).max(24).default(3),
   /** Where replies go (a Reply-To header). Empty: replies go to the sender (#156). */
   mailReplyTo: z.union([z.literal(""), z.string().trim().email().max(254)]).default(""),
   /** The most addresses one "Add people by hand" takes (#156). */

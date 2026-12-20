@@ -19,6 +19,9 @@
  * `chosen` is a list (ADR 0040: a reader picks any reports), the options
  * are checkboxes named `reports`, and the form also posts `reports-form`
  * so that a post with none ticked can be told from an older page's.
+ * With `alerts` (ADR 0041) the form also has the wave alerts: one checkbox
+ * per category (`follow-category`), the followed waves still ticked
+ * (`follow-topic`, each a link to its page), and `follows-form`.
  * Styles: `SubscriptionPrefs.css`.
  */
 import type { VNode } from "preact";
@@ -64,6 +67,22 @@ export interface SubscriptionPrefsProps {
     options: readonly SubscriptionPrefsOption[];
     chosen: string | readonly string[];
     hint?: string;
+  };
+  /**
+   * The wave alerts (ADR 0041): the categories to tick, and the waves
+   * followed now, each ticked; unticking one unfollows it on save. Left
+   * out: the page has no alerts part.
+   */
+  alerts?: {
+    legend: string;
+    hint: string;
+    categories: readonly { value: string; title: string }[];
+    chosen: readonly string[];
+    /** The followed waves' heading, and each wave (`value` is what the form posts). */
+    topicsLegend: string;
+    topics: readonly { value: string; title: string; href: string }[];
+    /** Said in place of the list when no wave is followed. */
+    noTopics: string;
   };
   /** The emails' language: its label, each language (`value` is what the form posts, `lang` its BCP 47 tag), and the one chosen. */
   language: {
@@ -129,6 +148,7 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): VNode {
                 <p class="SubscriptionPrefs-hint">{props.editions.hint}</p>
               )}
             </fieldset>
+            {props.alerts === undefined ? null : <Alerts alerts={props.alerts} />}
             <label class="SubscriptionPrefs-label" for={languageId}>
               {props.language.label}
             </label>
@@ -152,6 +172,48 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): VNode {
         </div>
       </section>
     </div>
+  );
+}
+
+function Alerts({ alerts }: { alerts: NonNullable<SubscriptionPrefsProps["alerts"]> }): VNode {
+  return (
+    <fieldset class="SubscriptionPrefs-alerts">
+      <legend class="SubscriptionPrefs-legend">{alerts.legend}</legend>
+      <input type="hidden" name="follows-form" value="1" />
+      <p class="SubscriptionPrefs-hint">{alerts.hint}</p>
+      <div class="SubscriptionPrefs-categories">
+        {alerts.categories.map((c) => (
+          <label key={c.value} class="SubscriptionPrefs-category">
+            <input
+              type="checkbox"
+              name="follow-category"
+              value={c.value}
+              checked={alerts.chosen.includes(c.value)}
+            />
+            <span>{c.title}</span>
+          </label>
+        ))}
+      </div>
+      <p class="SubscriptionPrefs-subhead">{alerts.topicsLegend}</p>
+      {alerts.topics.length === 0 ? (
+        <p class="SubscriptionPrefs-hint">{alerts.noTopics}</p>
+      ) : (
+        <ul class="SubscriptionPrefs-topics">
+          {alerts.topics.map((w) => (
+            <li key={w.value} class="SubscriptionPrefs-topic">
+              <input
+                type="checkbox"
+                name="follow-topic"
+                value={w.value}
+                checked
+                aria-label={w.title}
+              />
+              <a href={w.href}>{w.title}</a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </fieldset>
   );
 }
 

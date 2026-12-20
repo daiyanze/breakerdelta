@@ -636,6 +636,11 @@ export const zh: Table = {
   "prefs.reports.hint": "想收哪个就勾哪个。一个都不勾，就不再收任何邮件。",
   "prefs.none": "不再接收",
   "prefs.none.text": "退订。随时可以从任意页面底部的表单重新订阅。",
+  "prefs.alerts": "波浪提醒",
+  "prefs.alerts.hint":
+    "勾选的板块起了新浪，就发邮件告诉你。提醒邮件每天有封数上限，日报、周报、月报不算在内。",
+  "prefs.alerts.waves": "你关注的浪",
+  "prefs.alerts.none": "还没有关注任何一道浪。可以在话题页上关注。",
   "prefs.language": "邮件语言",
   "prefs.save": "保存我的选择",
   "prefs.footnote":

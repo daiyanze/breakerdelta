@@ -24,7 +24,14 @@
 import type { Settings } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
 import type { Database, MailOutcome, MailTransport, OutgoingMail } from "@bd/ports";
-import { deliveries, monthlySends, readerLanguage, sends, subscribers } from "@bd/private-db";
+import {
+  alertSends,
+  deliveries,
+  monthlySends,
+  readerLanguage,
+  sends,
+  subscribers,
+} from "@bd/private-db";
 import { and, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { getsReport } from "../subscribe/subscriptions.ts";
 
@@ -61,6 +68,8 @@ export interface QueuedReader {
 
 /** The send a message belongs to. `content` is a hand-written email's words (#156). */
 export interface QueuedSend {
+  /** The send's id: an alert email reads its items by it (ADR 0041). */
+  id: string;
   kind: string;
   editionKey: string | null;
   content: string | null;
@@ -283,9 +292,27 @@ export async function drain(
     .innerJoin(monthlySends, eq(monthlySends.id, deliveries.sendId))
     .where(and(eq(monthlySends.status, "sending"), pending()))
     .all();
+  // So are the wave alerts' (ADR 0041).
+  const alerts = await db
+    .select({
+      sendId: deliveries.sendId,
+      subscriberId: deliveries.subscriberId,
+      attempts: deliveries.attempts,
+      createdAt: alertSends.createdAt,
+    })
+    .from(deliveries)
+    .innerJoin(alertSends, eq(alertSends.id, deliveries.sendId))
+    .where(and(eq(alertSends.status, "sending"), pending()))
+    .all();
   const due = [
     ...editions,
     ...months.map((m) => ({ ...m, kind: "monthly", content: null as string | null })),
+    ...alerts.map((a) => ({
+      ...a,
+      kind: "alert",
+      editionKey: null as string | null,
+      content: null as string | null,
+    })),
   ].sort(
     (a, b) =>
       a.createdAt - b.createdAt ||
@@ -381,7 +408,7 @@ export async function drain(
               addedBy: reader.addedBy,
               first: !reached.has(reader.id),
             },
-            { kind: d.kind, editionKey: d.editionKey, content: d.content },
+            { id: d.sendId, kind: d.kind, editionKey: d.editionKey, content: d.content },
           );
           outcome = await transport.send({ ...message, from: deps.from, to: reader.email });
         } catch {
@@ -448,6 +475,15 @@ export async function drain(
     .all()) {
     if ((await left(send.id)) === 0) {
       await db.update(sends).set({ status: "sent" }).where(eq(sends.id, send.id));
+    }
+  }
+  for (const send of await db
+    .select({ id: alertSends.id })
+    .from(alertSends)
+    .where(eq(alertSends.status, "sending"))
+    .all()) {
+    if ((await left(send.id)) === 0) {
+      await db.update(alertSends).set({ status: "sent" }).where(eq(alertSends.id, send.id));
     }
   }
   for (const send of await db

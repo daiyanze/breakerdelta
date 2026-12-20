@@ -39,6 +39,7 @@ import type {
 } from "@bd/ports";
 import {
   deliveries,
+  follows,
   monthlySends,
   readerLanguage,
   sends,
@@ -913,7 +914,11 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         .where(eq(subscribers.id, id))
         .get();
       // The deliveries keep their counts for Recent sends; their id no longer leads to an address.
-      if (row) await p.delete(subscribers).where(eq(subscribers.id, id));
+      if (row) {
+        await p.delete(subscribers).where(eq(subscribers.id, id));
+        // What they followed goes with them (ADR 0041).
+        await p.delete(follows).where(eq(follows.subscriberId, id));
+      }
       await audit(db, editor, "mail_delete", at, { deleted: row !== undefined });
       return { kind: row ? "deleted" : "missing" };
     },

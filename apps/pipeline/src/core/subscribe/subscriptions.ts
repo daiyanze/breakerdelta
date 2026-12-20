@@ -58,8 +58,8 @@ import type {
   SubscriptionResult,
   Subscriptions,
 } from "@bd/ports";
-import { readerLanguage, storedLanguage, subscribers } from "@bd/private-db";
-import { and, eq, isNull, or, type SQL } from "drizzle-orm";
+import { follows, readerLanguage, storedLanguage, subscribers } from "@bd/private-db";
+import { and, eq, isNull, notInArray, or, type SQL, sql } from "drizzle-orm";
 import {
   checkConfirmToken,
   checkSubscriberToken,
@@ -81,7 +81,8 @@ export type SubscribeSettings = Pick<
   | "mailDelivery"
   | "mailFromAddress"
   | "pendingDeleteHours"
->;
+> &
+  Partial<Pick<Settings, "topicCategories">>;
 
 export interface SubscriptionsDeps {
   /** The private database (bd-private), migrated. */
@@ -118,6 +119,11 @@ export interface SubscriptionsDeps {
    * which builds a flow per call, passes one that outlives the call.
    */
   limit?: SubscribeLimit;
+  /**
+   * The content database, read only: a followed wave's slug (ADR 0041).
+   * Absent: the preferences page lists no followed waves.
+   */
+  contentDb?: Database;
 }
 
 /** Counts the subscribe form's posts per client: false once over `limit`. */
@@ -311,6 +317,65 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     if (deps.background) deps.background(work);
   };
 
+  /** What the reader follows (ADR 0041): category keys, and waves by id with their slug now. */
+  const followsOf = async (id: string): Promise<SubscriberView["follows"]> => {
+    const rows = await db
+      .select({ kind: follows.kind, target: follows.target })
+      .from(follows)
+      .where(eq(follows.subscriberId, id))
+      .orderBy(follows.createdAt)
+      .all();
+    const categories = rows.filter((r) => r.kind === "category").map((r) => r.target);
+    const ids = rows.filter((r) => r.kind === "topic").map((r) => r.target);
+    if (ids.length === 0 || deps.contentDb === undefined) return { categories, topics: [] };
+    const slugs = new Map(
+      await drizzleOver(deps.contentDb).values<[string, string]>(
+        sql`SELECT id, slug FROM topics WHERE id IN (SELECT value FROM json_each(${JSON.stringify(ids)}))`,
+      ),
+    );
+    return {
+      categories,
+      topics: ids.flatMap((id) => {
+        const slug = slugs.get(id);
+        return slug === undefined ? [] : [{ id, slug }];
+      }),
+    };
+  };
+
+  /** The preferences page's follows (ADR 0041): the categories ticked, and the waves kept. */
+  const saveFollows = async (
+    id: string,
+    choice: NonNullable<SubscriptionChoice["follows"]>,
+    known: readonly string[],
+  ) => {
+    const categories = [...new Set(choice.categories)].filter((c) => known.includes(c));
+    await db
+      .delete(follows)
+      .where(
+        and(
+          eq(follows.subscriberId, id),
+          eq(follows.kind, "category"),
+          ...(categories.length > 0 ? [notInArray(follows.target, categories)] : []),
+        ),
+      );
+    for (const c of categories) {
+      await db
+        .insert(follows)
+        .values({ subscriberId: id, kind: "category", target: c, createdAt: now() })
+        .onConflictDoNothing();
+    }
+    const kept = [...new Set(choice.topics)];
+    await db
+      .delete(follows)
+      .where(
+        and(
+          eq(follows.subscriberId, id),
+          eq(follows.kind, "topic"),
+          ...(kept.length > 0 ? [notInArray(follows.target, kept)] : []),
+        ),
+      );
+  };
+
   const view = async (row: Row): Promise<SubscriberView> => {
     const s = await deps.settings();
     const reports = rowReports(row);
@@ -323,6 +388,8 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
       next: nextEdition(edition, now(), s),
       time: s.mailSendTime,
       weeklyDay: s.mailWeeklyDay,
+      follows: await followsOf(row.id),
+      categories: s.topicCategories ?? [],
       token: await makeSubscriberToken(deps.secret, row.id, await keyOf(row)),
     };
   };
@@ -490,6 +557,9 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
               ? null
               : undefined;
       if (picked === undefined) return { kind: "invalid" };
+      if (choice.follows !== undefined) {
+        await saveFollows(row.id, choice.follows, (await deps.settings()).topicCategories ?? []);
+      }
       if (picked === null) {
         return answer(
           await update(row.id, {

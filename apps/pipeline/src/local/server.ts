@@ -139,6 +139,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
   const siteOrigin = (options.siteOrigin ?? "http://localhost:8788").replace(/\/+$/, "");
   const subscriptions = createSubscriptions({
     db: sqliteDatabase(privateSqlite),
+    contentDb: sqliteDatabase(sqlite),
     settings: () => peekSettings(content),
     clock,
     secret: subscribeSecret,

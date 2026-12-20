@@ -697,11 +697,41 @@ queued on the first day of the next month at the send time. `status` is
 
 One send to one subscriber, keyed `(send_id, subscriber_id)`, so the same
 send can never reach a person twice (#157). `send_id` is a `sends` row's id,
-or a `monthly_sends` row's for the monthly edition. `status` goes from `queued` to
+a `monthly_sends` row's for the monthly edition, or an `alert_sends`
+row's for a wave alert (ADR 0041). `status` goes from `queued` to
 `sent`, then `delivered` or `bounced`, or `failed` when the transport
 refused it; `attempts` counts tries. `error` is the transport's short
 message, never the address. A deleted subscriber's rows keep their counts
 for Recent sends; the id they hold no longer leads to an address.
+
+## follows
+
+What a reader follows for wave alerts (migration 0007, ADR 0041), keyed
+`(subscriber_id, kind, target)`. `kind` is `category` (`target` a
+category key of `topicCategories`) or `topic` (`target` the content
+database's topic id). Written by the preferences page through the
+pipeline; a followed topic's row is deleted when it goes flat, and the
+reader's rows when their subscriber row is.
+
+## alert_sends
+
+One alert email to the list per run that had alerts (ADR 0041); `status`
+as `sends`. Its deliveries are `deliveries` rows whose `send_id` is this
+table's `id`.
+
+## alert_items
+
+One content event (`event_id`, the content database's `events.id`) a
+reader is told of, once: keyed `(subscriber_id, event_id)`. `trigger` is
+`category`, `rising`, `corrected` or `withdrawn`; `topic_id` the topic.
+`send_id` is null while the item waits (the reader had `alertMailsPerDay`
+alert emails that day), then the alert send that carried it.
+
+## alert_progress
+
+How far the alert step has read the content database's `events`: one row,
+`name` = `events`, `last_event_id`. Written at the step's first run with
+the newest event, so turning alerts on mails nothing from the past.
 
 ## alert_mails
 

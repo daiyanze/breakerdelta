@@ -114,6 +114,7 @@ order: 22
 - `mailSendTime`（默认 `08:00`）：早报发出的时间，按 `timeZone`。
 - `mailWeeklyDay`（默认 `1`）：周报在星期几发出，0 是星期日，6 是星期六。
 - `weeklyMailWaves`（默认 `7`）：周报列出本周最高的几道浪。范围 1 到 20。
+- `alertMailsPerDay`（默认 `3`）：每位读者一天最多收几封波浪提醒邮件，多出的留到第二天。范围 1 到 24。日报、周报、月报不算在内。
 - `mailBatchSize`（默认 `50`）：一次连接发送的邮件数。
 - `mailMaxAttempts`（默认 `3`）：每封邮件的尝试次数。
 - `mailSendingLeaseMinutes`（默认 `15`）：正在发送的邮件被其他发送流程搁置多久。
