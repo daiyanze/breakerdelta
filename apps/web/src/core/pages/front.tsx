@@ -6,7 +6,8 @@
  * (`strip.tsx`).
  *
  * The latest front page (`/`) is the mosaic (owner, 2026-12-19;
- * `mosaic.tsx`): the ten tallest waves as tiles, the subscribe form and
+ * `mosaic.tsx`): the eleven tallest waves as tiles, with their news images
+ * (owner, 2026-12-20, design "J"), the subscribe form and
  * the way to the whole ranking as two tiles among them, and the waves
  * after them as a list (owner, 2026-12-20: no ranking block, no earlier
  * editions and no edition line in the header). The tide table is on its own page (`tide-page.tsx`).

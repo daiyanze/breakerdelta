@@ -150,6 +150,7 @@ export {
   type MastheadProps,
 } from "./Masthead/Masthead.tsx";
 export {
+  MOSAIC_MORE_TILES,
   MOSAIC_TILES,
   MOSAIC_WIDE,
   Mosaic,

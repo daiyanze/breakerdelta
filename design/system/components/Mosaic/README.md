@@ -25,12 +25,33 @@ between tiles:
 
 | Row | Tiles |
 | --- | --- |
-| 1 and 2 | the lead (3 columns, 2 rows), ranks 2 and 3 (3 columns each, one per row) |
-| 3 | ranks 4, 5 and 6 (2 columns each) |
-| 4 | ranks 7 to 10 (1 column each), the subscribe tile, or the ranking tile on a site with no email (2 columns) |
+| 1 | the lead (6 columns): its news image on the left half, its words on the right |
+| 2 and 3 | ranks 2 to 7 (2 columns each, three across): the news image above the words |
+| 4 | ranks 8 to 11 (1 column each, no image), the subscribe tile, or the ranking tile on a site with no email (2 columns) |
 
-From `TWO_COLUMNS_FROM` to there: four columns, the lead a row of its own.
-Below: one column.
+From `TWO_COLUMNS_FROM` to there: four columns, the wide tiles two across,
+the last tile a row of its own. Below: one column, each image above its
+words.
+
+This is design "J" (owner, 2026-12-20). Until then the lead was three
+columns by two rows with ranks 2 and 3 beside it, and no tile had an image.
+
+## News images
+
+The owner asked for the wave's image in the news item, taken from the
+outside source and not kept by us (ADR 0031 already says so), and chose:
+the lead left and right, every other story three across with the image
+above the words, and the image always whole.
+
+- The frame is 16:9. The image is fitted inside it (`object-fit: contain`),
+  never cropped; where its shape differs, the frame's ground shows beside
+  it: the tile's ground with `MOSAIC.frameTone` of `ink`.
+- Nothing is drawn over the image. Its credit ("Image: host", a link to
+  the echo it came from) follows the line of sources.
+- A wave with no image is a tile of words: a wide tile's headline is
+  `MOSAIC.plainTitle` and its summary runs to `MOSAIC.plainSummaryLines`
+  lines; the lead keeps its words within `MOSAIC.leadMeasure`. No drawn
+  picture stands in for a missing image here.
 
 ## Colour
 
@@ -51,6 +72,12 @@ light on a saturated colour:
   napping on a pile of papers at its foot.
 
 ## Under the tiles
+
+Since 2026-12-20 (design "L3"): on a site that shows news images, the
+first eight waves after the tiles are small tiles, four across (two on a
+phone), each with its image whole in the 16:9 frame above its wave height
+and short title, on the ground of its state; the waves after them are the
+list below. When none of the eight has an image, all are the list.
 
 The waves the mosaic has no room for, from rank 11: a list in columns of
 at least `MOSAIC.moreColumn`, each row the wave height, the short title
