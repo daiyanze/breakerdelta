@@ -662,6 +662,12 @@ export const en = {
   "unsub.none.lead":
     "An unsubscribe link carries your subscription in it. This one does not: it comes from a test or preview email, or it was cut short.",
   "unsub.none.note": "To unsubscribe, use the link at the foot of an edition you received.",
+  "follow.title": "Follow this wave",
+  "follow.lead":
+    "Breaker will email you when this wave rises, is corrected or is withdrawn. Alerts stop when it goes flat.",
+  "follow.note":
+    "Alert emails are capped each day; the reports do not count. Stop following on your preferences page.",
+  "follow.button": "Follow this wave",
   "unsub.title": "You are unsubscribed.",
   "unsub.heading": "Breaker the gull has stopped delivering.",
   "unsub.lead":
@@ -700,7 +706,7 @@ export const en = {
   "prefs.alerts.hint":
     "Get an email when a new wave forms in a category you tick. Alert emails are capped each day; the reports do not count.",
   "prefs.alerts.waves": "Waves you follow",
-  "prefs.alerts.none": "You follow no wave yet. Follow one from its page.",
+  "prefs.alerts.none": 'You follow no wave yet. Use "Follow this wave" beside a wave in an email.',
   "prefs.language": "Language of the emails",
   "prefs.save": "Save my choice",
   "prefs.footnote":
@@ -1261,6 +1267,7 @@ export const en = {
   "mail.em": "The morning edition",
   "mail.ew": "The weekly edition",
   "mail.emo": "The monthly edition",
+  "mail.eal": "Wave alerts",
   "mail.s1": "Sent",
   "mail.s3": "Held by the desk",
   "mail.sb": "Subscribers",

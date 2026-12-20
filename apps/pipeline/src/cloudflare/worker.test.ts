@@ -28,10 +28,12 @@ const PORT = [
   "confirm",
   "confirmAgain",
   "daily",
+  "follow",
   "save",
   "subscribe",
   "undo",
   "unsubscribe",
+  "view",
   "weekly",
 ];
 

@@ -342,6 +342,22 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     };
   };
 
+  /** The topic a slug names now: a merged topic's slug names the one it went into. */
+  const topicOf = async (slug: string): Promise<string | null> => {
+    if (deps.contentDb === undefined || slug === "") return null;
+    const content = drizzleOver(deps.contentDb);
+    const found = await content.values<[string, string | null]>(
+      sql`SELECT id, merged_into FROM topics WHERE slug = ${slug}`,
+    );
+    const [id, mergedInto] = found[0] ?? [null, null];
+    if (id === null) return null;
+    if (mergedInto === null) return id;
+    const into = await content.values<[string]>(
+      sql`SELECT id FROM topics WHERE id = ${mergedInto}`,
+    );
+    return into[0]?.[0] ?? null;
+  };
+
   /** The preferences page's follows (ADR 0041): the categories ticked, and the waves kept. */
   const saveFollows = async (
     id: string,
@@ -576,6 +592,25 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
           ...storedLanguage(lang.data),
         }),
       );
+    },
+
+    async view(token) {
+      // A GET of the page itself: no change, whatever the reader's status.
+      return answer(await managed(token));
+    },
+
+    async follow(token, slug) {
+      const row = await managed(token);
+      if (row === null) return { kind: "invalid" };
+      // An unsubscribed reader gets no alerts: the page says so, nothing is added.
+      if (row.status !== "confirmed") return answer(row);
+      const topicId = await topicOf(slug);
+      if (topicId === null) return { kind: "invalid" };
+      await db
+        .insert(follows)
+        .values({ subscriberId: row.id, kind: "topic", target: topicId, createdAt: now() })
+        .onConflictDoNothing();
+      return answer(row);
     },
 
     async undo(token) {

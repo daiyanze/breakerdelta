@@ -55,6 +55,8 @@ function fake(overrides: Partial<Subscriptions> = {}) {
     weekly: record("weekly", prefs),
     daily: record("daily", prefs),
     save: record("save", prefs),
+    view: record("view", prefs),
+    follow: record("follow", prefs),
     undo: record("undo", prefs),
     unsubscribe: record(
       "unsubscribe",
@@ -341,5 +343,50 @@ describe("the links in the emails (issue 81)", () => {
     for (const path of ["/confirm?token=x", "/unsubscribe?token=x"]) {
       expect((await get(path, null)).res.status).toBe(404);
     }
+  });
+
+  test("an email's manage link (a GET) shows the preferences page and changes nothing", async () => {
+    const { port, calls } = fake();
+    const { res, text } = await get("/subscription?token=manage-1", port);
+    expect(res.status).toBe(200);
+    expect(main(text)).toContain('class="SubscriptionPrefs"');
+    expect(calls).toEqual([{ method: "view", args: ["manage-1"] }]);
+  });
+
+  test("the follow link shows the wave and a button; only the button's post follows (ADR 0041)", async () => {
+    const { port, calls } = fake();
+    const link = await get(
+      "/subscription/follow?token=manage-1&topic=chipmaker-board-founder-ceo",
+      port,
+    );
+    expect(link.res.status).toBe(200);
+    expect(link.res.headers.get("x-robots-tag")).toBe("noindex");
+    const body = main(link.text);
+    expect(body).toContain('MailAnswer-title">Follow this wave');
+    expect(body).toContain('name="topic" value="chipmaker-board-founder-ceo"');
+    expect(body).toContain('name="token" value="manage-1"');
+    expect(calls).toEqual([{ method: "view", args: ["manage-1"] }]);
+    const posted = await post(
+      "/subscription/follow",
+      { token: "manage-1", topic: "chipmaker-board-founder-ceo" },
+      port,
+    );
+    expect(main(posted.text)).toContain('class="SubscriptionPrefs"');
+    expect(calls.at(-1)).toEqual({
+      method: "follow",
+      args: ["manage-1", "chipmaker-board-founder-ceo"],
+    });
+    // An unknown wave or no topic: the not-found page.
+    expect((await get("/subscription/follow?token=manage-1&topic=nope", port)).res.status).toBe(
+      404,
+    );
+    expect((await get("/subscription/follow?token=manage-1", port)).res.status).toBe(404);
+    // A token the pipeline did not issue: not found, no wave asked for.
+    const bad = fake({ view: async () => ({ kind: "invalid" }) });
+    const refused = await get(
+      "/subscription/follow?token=x&topic=chipmaker-board-founder-ceo",
+      bad.port,
+    );
+    expect(refused.res.status).toBe(404);
   });
 });

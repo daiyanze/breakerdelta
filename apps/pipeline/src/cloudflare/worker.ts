@@ -395,6 +395,12 @@ export class SubscriptionsEntrypoint extends WorkerEntrypoint<Env> implements Su
   save(token: string, choice: SubscriptionChoice): Promise<SubscriptionResult> {
     return subscriptionFlow(this.env, this.ctx).save(token, choice);
   }
+  view(token: string): Promise<SubscriptionResult> {
+    return subscriptionFlow(this.env, this.ctx).view(token);
+  }
+  follow(token: string, slug: string): Promise<SubscriptionResult> {
+    return subscriptionFlow(this.env, this.ctx).follow(token, slug);
+  }
   undo(token: string): Promise<SubscriptionResult> {
     return subscriptionFlow(this.env, this.ctx).undo(token);
   }
@@ -459,6 +465,8 @@ function subscriptionFlow(env: Env, ctx: ExecutionContext): Subscriptions {
     weekly: (t, f) => flow.weekly(t, f),
     daily: (t, f) => flow.daily(t, f),
     save: (t, c) => flow.save(t, c),
+    view: (t) => flow.view(t),
+    follow: (t, slug) => flow.follow(t, slug),
     undo: (t) => flow.undo(t),
     unsubscribe: (t) => flow.unsubscribe(t),
   };
@@ -475,6 +483,8 @@ const CLOSED: Subscriptions = {
   weekly: async () => ({ kind: "invalid" }),
   daily: async () => ({ kind: "invalid" }),
   save: async () => ({ kind: "invalid" }),
+  view: async () => ({ kind: "invalid" }),
+  follow: async () => ({ kind: "invalid" }),
   undo: async () => ({ kind: "invalid" }),
   unsubscribe: async () => ({ kind: "invalid" }),
 };

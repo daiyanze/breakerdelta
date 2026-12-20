@@ -193,6 +193,25 @@ describe("the morning edition and the fact gate (issue 143)", () => {
     expect(text).not.toContain("went flat overnight");
   });
 
+  test("each wave carries the reader's follow link when there is a reader; none in a preview", async () => {
+    const withReader = await morningEmail({
+      ...BASE,
+      queries: fake(today, { top: [] }),
+      now,
+      weeklyHref: "https://bd.test/w",
+      followHref: (slug) => `https://bd.test/subscription/follow?token=t&topic=${slug}`,
+    });
+    expect(withReader.html).toContain("https://bd.test/subscription/follow?token=t&amp;topic=top");
+    expect(withReader.text).toContain("Follow this wave");
+    const preview = await morningEmail({
+      ...BASE,
+      queries: fake(today, { top: [] }),
+      now,
+      weeklyHref: "https://bd.test/w",
+    });
+    expect(preview.html).not.toContain("/subscription/follow");
+  });
+
   test("a summary labelled unverified is left out, and so is the headline written from it", async () => {
     const { html, text } = await morningEmail({
       ...BASE,
@@ -499,6 +518,22 @@ describe("the wave alert (ADR 0041)", () => {
     // b has no published summary: named by its first source's headline.
     expect(mail.text).toContain("Source headline of b");
     expect(mail.html).toContain("https://bd.test/subscription?token=t");
+  });
+
+  test("a new wave in a category gets the reader's follow link; a wave they follow does not", async () => {
+    const mail = await alertEmail({
+      ...BASE,
+      queries,
+      manageHref: "https://bd.test/subscription?token=t",
+      followHref: (slug) => `https://bd.test/subscription/follow?token=t&topic=${slug}`,
+      lines: [
+        { trigger: "category", slug: "a", category: "models" },
+        { trigger: "rising", slug: "b", category: null },
+      ],
+    });
+    expect(mail.text).toContain("Follow this wave");
+    expect(mail.html).toContain("https://bd.test/subscription/follow?token=t&amp;topic=a");
+    expect(mail.html).not.toContain("topic=b");
   });
 
   test("empty when no wave is left", async () => {

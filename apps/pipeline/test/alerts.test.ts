@@ -232,3 +232,73 @@ describe("following from the preferences page (ADR 0041)", () => {
     expect(saved.subscriber.categories).toEqual(["models", "research", "security"]);
   });
 });
+
+describe("following one wave from an email's link (ADR 0041)", () => {
+  const flowOf = () =>
+    createSubscriptions({
+      db: privDb,
+      contentDb,
+      settings: async () => ({
+        subscribeLimitPerHour: 5,
+        subscribeMinFillSeconds: 0,
+        timeZone: "UTC",
+        mailSendTime: "08:00",
+        mailWeeklyDay: 1,
+        mailDelivery: "smtp",
+        mailFromAddress: "desk@example.org",
+        pendingDeleteHours: 48,
+        topicCategories: ["models"],
+      }),
+      clock: { now: () => T },
+      secret: "s".repeat(32),
+    });
+  const tokenOf = async (id: string) => {
+    const { makeSubscriberToken } = await import("../src/core/confirm-link.ts");
+    return makeSubscriberToken("s".repeat(32), id, "k");
+  };
+  const followed = () =>
+    priv.query("SELECT subscriber_id, kind, target FROM follows ORDER BY subscriber_id").all();
+
+  test("the button follows the wave by its slug, once; a merged slug follows the topic it went into", async () => {
+    reader("a");
+    topic("w1", "models");
+    topic("w2", "models");
+    topic("old", "models");
+    content.query("UPDATE topics SET merged_into = 'w2' WHERE id = 'old'").run();
+    const flow = flowOf();
+    const token = await tokenOf("a");
+    const once = await flow.follow(token, "slug-w1");
+    expect(once.kind).toBe("prefs");
+    if (once.kind !== "prefs") return;
+    expect(once.subscriber.follows.topics).toEqual([{ id: "w1", slug: "slug-w1" }]);
+    await flow.follow(token, "slug-w1");
+    await flow.follow(token, "slug-old");
+    expect(followed()).toEqual([
+      { subscriber_id: "a", kind: "topic", target: "w1" },
+      { subscriber_id: "a", kind: "topic", target: "w2" },
+    ]);
+  });
+
+  test("an unknown slug or token changes nothing; an unsubscribed reader is shown so, nothing added", async () => {
+    reader("a");
+    reader("gone", "unsubscribed");
+    topic("w1", "models");
+    const flow = flowOf();
+    expect(await flow.follow(await tokenOf("a"), "slug-nope")).toEqual({ kind: "invalid" });
+    expect(await flow.follow("not-a-token", "slug-w1")).toEqual({ kind: "invalid" });
+    expect((await flow.follow(await tokenOf("gone"), "slug-w1")).kind).toBe("unsubscribed");
+    expect(followed()).toEqual([]);
+  });
+
+  test("view shows the page and changes nothing", async () => {
+    reader("a");
+    follow("a", "category", "models");
+    const flow = flowOf();
+    const seen = await flow.view(await tokenOf("a"));
+    expect(seen.kind).toBe("prefs");
+    if (seen.kind !== "prefs") return;
+    expect(seen.subscriber.follows.categories).toEqual(["models"]);
+    expect(await flow.view("not-a-token")).toEqual({ kind: "invalid" });
+    expect(followed()).toEqual([{ subscriber_id: "a", kind: "category", target: "models" }]);
+  });
+});

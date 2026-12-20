@@ -45,6 +45,18 @@ interface Base {
   origin: string;
   /** The subscriber's unsubscribe link. */
   unsubscribeHref: string;
+  /**
+   * The subscriber's own "follow this wave" link for a topic slug (ADR 0041);
+   * absent in an email with no reader (a desk preview or test).
+   */
+  followHref?: (slug: string) => string;
+}
+
+/** The follow link for a wave, when the email has a reader to follow it. */
+function followOf(input: Base, slug: string): { follow?: Link } {
+  return input.followHref
+    ? { follow: { label: MAIL_STRINGS[input.lang].follow, href: input.followHref(slug) } }
+    : {};
 }
 
 export interface ConfirmInput extends Base {
@@ -258,6 +270,7 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
       title: (await waveName(queries, row, lang)).title,
       meta: alsoMeta(row),
       href: href(`/topic/${row.slug}`),
+      ...followOf(input, row.slug),
     });
   }
 
@@ -296,6 +309,7 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
               .filter(Boolean)
               .join(" "),
             link: { label: s.read, href: href(`/topic/${top.slug}`) },
+            ...followOf(input, top.slug),
           }
         : null,
     also: also.length ? { title: s.alsoTitle, waves: also } : null,
@@ -380,6 +394,7 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
       title: (await waveName(queries, w.row, lang)).title,
       meta: fill(w.up ? s.peakedUp : s.peakedFlat, { day }),
       href: href(`/topic/${w.row.slug}`),
+      ...followOf(input, w.row.slug),
     });
   }
   const roughest = counts.indexOf(Math.max(...counts));
@@ -578,6 +593,7 @@ export async function monthlyEmail(input: MonthlyInput): Promise<Mail> {
       title: (await waveName(queries, w, lang)).title,
       meta: fill(w.formed ? s.peakedFormed : s.peaked, { date }),
       href: href(`/topic/${w.slug}`),
+      ...followOf(input, w.slug),
     });
   }
   const written = report?.guide?.texts.find((t) => t.lang === lang) ?? null;
@@ -663,6 +679,8 @@ export async function alertEmail(input: AlertInput): Promise<Mail> {
       title,
       meta: fill(s.meta, { height: whole(topic.height, lang) }),
       href: href(`/topic/${topic.slug}`),
+      // A wave told of for its category is not followed yet; the others are.
+      ...(line.trigger === "category" ? followOf(input, topic.slug) : {}),
     });
     groups.set(group, waves);
   }

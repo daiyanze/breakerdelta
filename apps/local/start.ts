@@ -163,6 +163,8 @@ const site = startSite({
     weekly: (token, from) => pipeline.subscriptions.weekly(token, from),
     daily: (token, from) => pipeline.subscriptions.daily(token, from),
     save: (token, choice) => pipeline.subscriptions.save(token, choice),
+    view: (token) => pipeline.subscriptions.view(token),
+    follow: (token, slug) => pipeline.subscriptions.follow(token, slug),
     undo: (token) => pipeline.subscriptions.undo(token),
     unsubscribe: (token) => pipeline.subscriptions.unsubscribe(token),
   },

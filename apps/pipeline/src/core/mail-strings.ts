@@ -16,6 +16,8 @@ import type { ConfirmStrings } from "@bd/mail";
 export interface MailStrings extends ConfirmStrings {
   /** The unsubscribe link's label, in every email's footer. */
   unsubscribe: string;
+  /** The reader's "follow this wave" link beside a wave (ADR 0041). */
+  follow: string;
   morning: {
     subject: string;
     subjectOne: string;
@@ -113,6 +115,7 @@ export interface MailStrings extends ConfirmStrings {
 export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
   en: {
     unsubscribe: "Unsubscribe",
+    follow: "Follow this wave",
     subject: "Confirm your subscription",
     preview: "One click and the morning edition is yours.",
     title: "One click and the morning edition is yours.",
@@ -217,6 +220,7 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
   },
   zh: {
     unsubscribe: "退订",
+    follow: "关注这个浪",
     subject: "请确认订阅",
     preview: "点一下，晨间版就会送到你的邮箱。",
     title: "点一下，晨间版就是你的了。",
@@ -320,6 +324,7 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
   },
   "zh-Hant": {
     unsubscribe: "退訂",
+    follow: "關注這個浪",
     subject: "請確認訂閱",
     preview: "點一下，晨間版就會送到你的郵箱。",
     title: "點一下，晨間版就是你的了。",
@@ -423,6 +428,7 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
   },
   ja: {
     unsubscribe: "配信を停止",
+    follow: "この波をフォロー",
     subject: "購読を確認してください",
     preview: "ワンクリックで朝刊があなたのもとに届きます。",
     title: "ワンクリックで、朝刊はあなたのものです。",

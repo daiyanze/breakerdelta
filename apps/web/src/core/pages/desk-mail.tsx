@@ -126,9 +126,11 @@ function sendRow(t: Translate, lang: Language, timeZone: string, s: DeskMailSend
         ? t("mail.ew")
         : s.kind === "monthly"
           ? t("mail.emo")
-          : s.kind in KIND_TEXT
-            ? t(KIND_TEXT[s.kind as keyof typeof KIND_TEXT], { subject: s.subject ?? "" })
-            : (s.subject ?? s.kind);
+          : s.kind === "alert"
+            ? t("mail.eal")
+            : s.kind in KIND_TEXT
+              ? t(KIND_TEXT[s.kind as keyof typeof KIND_TEXT], { subject: s.subject ?? "" })
+              : (s.subject ?? s.kind);
   const state =
     s.status === "held"
       ? t("mail.s3")
