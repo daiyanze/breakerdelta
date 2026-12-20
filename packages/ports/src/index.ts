@@ -893,6 +893,12 @@ export interface SubscribeRequest {
    * the field was missing or not a number.
    */
   since: number | null;
+  /**
+   * The reports the form ticked (ADR 0040): any of `daily`, `weekly`,
+   * `monthly`. Absent (a form with no choice, an older page, the landing
+   * page): every report.
+   */
+  reports?: readonly string[];
 }
 
 /**
@@ -912,7 +918,10 @@ export type SubscribeResult = { kind: "sent" } | { kind: "invalid" } | { kind: "
  */
 export interface SubscriberView {
   address: string;
+  /** The first report they get: daily when they get it, else weekly. */
   edition: "daily" | "weekly";
+  /** Every report they get (ADR 0040). */
+  reports: { daily: boolean; weekly: boolean; monthly: boolean };
   /** The emails' language. */
   language: string;
   /** When the next edition they get arrives, in the site's time zone: "weekday" is on `weeklyDay`. */
@@ -921,6 +930,10 @@ export interface SubscriberView {
   time: string;
   /** The weekly edition's day, 0 Sunday to 6 Saturday (`mailWeeklyDay`). */
   weeklyDay: number;
+  /** What they follow for alerts (ADR 0041): category keys, and waves by id with their slug now. */
+  follows: { categories: string[]; topics: { id: string; slug: string }[] };
+  /** The categories a reader may follow (`topicCategories`). */
+  categories: string[];
   token: string;
 }
 
@@ -956,10 +969,21 @@ export type SubscriptionResult =
   | { kind: "unsubscribed"; subscriber: SubscriberView }
   | { kind: "invalid" };
 
-/** The preferences form: an edition, or `none` to unsubscribe, and the emails' language. */
+/**
+ * The preferences form: the reports ticked (ADR 0040; none ticked
+ * unsubscribes), and the emails' language. `edition` is what an older page
+ * posts instead of `reports`: one edition, or `none`.
+ */
 export interface SubscriptionChoice {
   edition: string;
   language: string;
+  /** The ticked reports: `daily`, `weekly`, `monthly`. Absent: read `edition`. */
+  reports?: readonly string[];
+  /**
+   * The alerts part of the page (ADR 0041): the categories ticked, and the
+   * followed waves (topic ids) still ticked. Absent: follows unchanged.
+   */
+  follows?: { categories: readonly string[]; topics: readonly string[] };
 }
 
 /**
@@ -994,6 +1018,14 @@ export interface Subscriptions {
   daily(token: string, from: "link" | "button"): Promise<SubscriptionResult>;
   /** The preferences form; edition `none` unsubscribes. */
   save(token: string, choice: SubscriptionChoice): Promise<SubscriptionResult>;
+  /** The preferences page itself (`GET /subscription`, an email's "manage" link): no change. */
+  view(token: string): Promise<SubscriptionResult>;
+  /**
+   * Follows one wave for alerts (ADR 0041), by its slug: the follow page's
+   * button, a POST. An unsubscribed reader is shown the unsubscribed page
+   * and nothing is added; an unknown slug is `invalid`.
+   */
+  follow(token: string, slug: string): Promise<SubscriptionResult>;
   /** The notice's undo: back to the other edition, or subscribed again after unsubscribing. */
   undo(token: string): Promise<SubscriptionResult>;
   /** The unsubscribe link: unsubscribed at once, no second step; again, harmless. */

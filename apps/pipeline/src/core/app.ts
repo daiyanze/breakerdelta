@@ -19,6 +19,7 @@ import { probeAll } from "../sources/probe.ts";
 import { PROBE_TARGETS } from "../sources/probe-targets.ts";
 import { type Alert, alerts } from "./alerts.ts";
 import { isReplay } from "./fixture-sources.ts";
+import { backfillImages } from "./image-backfill.ts";
 import { jobsApi } from "./jobs-api.ts";
 import { notifyOwner } from "./mail/alert-mail.ts";
 import type { MailDeps } from "./mail/step.ts";
@@ -90,7 +91,7 @@ export const NO_SITE: SiteCache = { purge: async () => ({ purged: 0 }) };
  * (invariant 9), so a change applies at the next tick.
  */
 export interface PipelineConfig {
-  /** Guards /__probe and /__tick. Null means those routes do not exist. */
+  /** Guards /__probe, /__tick and /__images. Null means those routes do not exist. */
   probeToken: string | null;
   /**
    * Guards /__report (#53), the read-only run report. Separate from
@@ -337,6 +338,24 @@ export function createPipeline(
         promptVersion: config.prompts?.versions?.summarize ?? null,
         assignPromptVersion: config.prompts?.versions?.assign ?? null,
       });
+    }
+    if (pathname === "/__images") {
+      // The news image backfill (`image-backfill.ts`): it fetches pages and
+      // writes, so it is a POST, behind the token that can start a run.
+      if (request.method !== "POST" || !(await bearerMatches(request, config.probeToken))) {
+        return notFound();
+      }
+      const params = new URL(request.url).searchParams;
+      const number = (name: string) =>
+        /^\d{1,6}$/.test(params.get(name) ?? "") ? Number(params.get(name)) : undefined;
+      return Response.json(
+        await backfillImages(db, {
+          fetch: ports.fetch ?? fetch,
+          now: ports.clock.now(),
+          from: number("from"),
+          limit: number("limit"),
+        }),
+      );
     }
     if (pathname === "/__probe" || pathname === "/__tick") {
       // Compared in constant time, as /__report is (security review, #97).

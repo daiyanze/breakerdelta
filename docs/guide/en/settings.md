@@ -172,7 +172,10 @@ set where the instance runs, so that no desk editor can change them. See
 - `newsImages` (default `false`): news images. The publisher's own preview
   image, loaded from the publisher, on the topic page and its
   clippings (the front page's tiles show none yet); with none, a picture of the
-  sea. Turning it on is the operator's call: read ADR 0031 first.
+  sea. Turning it on is the operator's call: read ADR 0031 first. Images
+  are collected run by run from then on, so the waves already on the board
+  have none at first; `PROBE_TOKEN=<token> bun run images --url <the
+  pipeline's address>` reads their pages now and fills them in.
 - `newsImagesOffGroups` (default empty): fetch groups whose images are
   never used.
 - `newsImageChecksPerRun` (default `50`): image addresses checked per run
@@ -229,6 +232,9 @@ set where the instance runs, so that no desk editor can change them. See
   Sunday to 6 Saturday.
 - `weeklyMailWaves` (default `7`): how many of the week's tallest waves
   the weekly edition lists. 1 to 20.
+- `alertMailsPerDay` (default `3`): wave alert emails a reader gets at
+  most per day; the rest wait for the next day. 1 to 24. Reports do not
+  count.
 - `mailBatchSize` (default `50`): messages sent over one connection.
 - `mailMaxAttempts` (default `3`): tries per message.
 - `mailSendingLeaseMinutes` (default `15`): how long a message being sent

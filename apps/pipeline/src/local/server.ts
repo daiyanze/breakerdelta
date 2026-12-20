@@ -139,6 +139,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
   const siteOrigin = (options.siteOrigin ?? "http://localhost:8788").replace(/\/+$/, "");
   const subscriptions = createSubscriptions({
     db: sqliteDatabase(privateSqlite),
+    contentDb: sqliteDatabase(sqlite),
     settings: () => peekSettings(content),
     clock,
     secret: subscribeSecret,
@@ -255,6 +256,8 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
       weekly: (token, from) => subscriptions.weekly(token, from),
       daily: (token, from) => subscriptions.daily(token, from),
       save: (token, choice) => subscriptions.save(token, choice),
+      view: (token) => subscriptions.view(token),
+      follow: (token, slug) => subscriptions.follow(token, slug),
       undo: (token) => subscriptions.undo(token),
       unsubscribe: (token) => subscriptions.unsubscribe(token),
     },

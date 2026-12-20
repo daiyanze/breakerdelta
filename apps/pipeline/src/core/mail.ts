@@ -23,7 +23,9 @@ import {
   type Frame,
   type Link,
   type Rendered,
+  renderAlert,
   renderConfirm,
+  renderMonthly,
   renderMorning,
   renderWeekly,
   renderWritten,
@@ -43,6 +45,18 @@ interface Base {
   origin: string;
   /** The subscriber's unsubscribe link. */
   unsubscribeHref: string;
+  /**
+   * The subscriber's own "follow this wave" link for a topic slug (ADR 0041);
+   * absent in an email with no reader (a desk preview or test).
+   */
+  followHref?: (slug: string) => string;
+}
+
+/** The follow link for a wave, when the email has a reader to follow it. */
+function followOf(input: Base, slug: string): { follow?: Link } {
+  return input.followHref
+    ? { follow: { label: MAIL_STRINGS[input.lang].follow, href: input.followHref(slug) } }
+    : {};
 }
 
 export interface ConfirmInput extends Base {
@@ -112,6 +126,16 @@ export interface WeeklyInput extends Base {
   waves?: number;
 }
 
+export interface MonthlyInput extends Base {
+  queries: ReadQueries;
+  /** A hand-added reader's first email says who added them (#156). */
+  addedBy?: AddedBy;
+  /** The month the email is about, "2026-11": the one that just ended. */
+  period: string;
+  /** The tallest waves listed: the `weeklyMailWaves` setting. Left out, its default. */
+  waves?: number;
+}
+
 const DAY = 86_400_000;
 
 /** An edition email: what it renders, and the subject line its template shows. */
@@ -131,7 +155,14 @@ function siteLink(origin: string): Link {
 
 /** The "confirm subscription" email in the reader's language. */
 export function confirmEmail(input: ConfirmInput): Promise<Rendered> {
-  const { morning: _morning, weekly: _weekly, desk: _desk, ...s } = MAIL_STRINGS[input.lang];
+  const {
+    morning: _morning,
+    weekly: _weekly,
+    monthly: _monthly,
+    alert: _alert,
+    desk: _desk,
+    ...s
+  } = MAIL_STRINGS[input.lang];
   const top = topLine(input.lang, input);
   return renderConfirm({
     ...s,
@@ -239,6 +270,7 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
       title: (await waveName(queries, row, lang)).title,
       meta: alsoMeta(row),
       href: href(`/topic/${row.slug}`),
+      ...followOf(input, row.slug),
     });
   }
 
@@ -277,6 +309,7 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
               .filter(Boolean)
               .join(" "),
             link: { label: s.read, href: href(`/topic/${top.slug}`) },
+            ...followOf(input, top.slug),
           }
         : null,
     also: also.length ? { title: s.alsoTitle, waves: also } : null,
@@ -361,6 +394,7 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
       title: (await waveName(queries, w.row, lang)).title,
       meta: fill(w.up ? s.peakedUp : s.peakedFlat, { day }),
       href: href(`/topic/${w.row.slug}`),
+      ...followOf(input, w.row.slug),
     });
   }
   const roughest = counts.indexOf(Math.max(...counts));
@@ -521,4 +555,155 @@ export async function writtenEmail(input: WrittenInput): Promise<Mail> {
     };
   }
   return { ...(await renderWritten(email)), subject, empty: false };
+}
+
+/**
+ * The monthly edition (ADR 0040), sent on the first day of a month: the
+ * month's report, as the site's monthly report page shows it (`report`
+ * in the read contracts). Its figures are code's (invariant 1); the only
+ * model text is the guide, when one passed its checks (ADR 0039), and the
+ * waves' headlines, under the same fact gate as the other editions.
+ * Empty (#83) when no wave was up in the month.
+ */
+export async function monthlyEmail(input: MonthlyInput): Promise<Mail> {
+  const { lang, queries } = input;
+  const s = MAIL_STRINGS[lang].monthly;
+  const meta = await queries.siteMeta();
+  const tz = meta.timeZone;
+  const href = (path: string) => pageHref(input.origin, meta, lang, path);
+  const report = await queries.report({
+    kind: "monthly",
+    period: input.period,
+    limit: input.waves ?? WEEKLY_WAVES_DEFAULT,
+  });
+  const from = report ? Date.parse(report.from) : Date.parse(`${input.period}-01T12:00:00Z`);
+  const month = new Intl.DateTimeFormat(lang, {
+    year: "numeric",
+    month: "long",
+    timeZone: tz,
+  }).format(from);
+  const up = report?.waveCount ?? 0;
+  const formed = report?.formedCount ?? 0;
+
+  const tallest: WaveLine[] = [];
+  for (const w of report?.waves ?? []) {
+    const date = dateShort(Date.parse(w.peakAt), lang, tz);
+    tallest.push({
+      height: whole(w.peak, lang),
+      title: (await waveName(queries, w, lang)).title,
+      meta: fill(w.formed ? s.peakedFormed : s.peaked, { date }),
+      href: href(`/topic/${w.slug}`),
+      ...followOf(input, w.slug),
+    });
+  }
+  const written = report?.guide?.texts.find((t) => t.lang === lang) ?? null;
+
+  const subject = fill(s.subject, { month, formed: whole(formed, lang) });
+  const topOfMail = topLine(lang, input);
+  const rendered = await renderMonthly({
+    ...(topOfMail ? { top: topOfMail } : {}),
+    lang,
+    subject,
+    preview: fill(s.preview, { month }),
+    siteName: input.siteName,
+    dateline: fill(s.dateline, { month }),
+    tag: fill(s.tag, { up: whole(up, lang), formed: whole(formed, lang) }),
+    guide: written
+      ? { title: written.title, paragraphs: written.paragraphs.map((p) => p.text) }
+      : null,
+    tallest: tallest.length ? { title: s.tallestTitle, waves: tallest } : null,
+    report: {
+      label: fill(s.report, { month }),
+      href: href(`/reports/monthly/${input.period}`),
+    },
+    footer: fill(s.footer, { site: new URL(input.origin).host }),
+    links: [
+      siteLink(input.origin),
+      { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
+    ],
+  });
+  return { ...rendered, subject, empty: up === 0 };
+}
+
+/** One thing an alert email tells of (ADR 0041). */
+export interface AlertLine {
+  trigger: "category" | "rising" | "corrected" | "withdrawn";
+  /** The topic's slug now. */
+  slug: string;
+  /** The topic's category key, for a `category` line. */
+  category: string | null;
+}
+
+export interface AlertInput extends Base {
+  queries: ReadQueries;
+  addedBy?: AddedBy;
+  lines: readonly AlertLine[];
+  /** The reader's preferences page, where they change what they follow. */
+  manageHref: string;
+}
+
+/**
+ * A wave alert (ADR 0041): one block per kind of news, each wave named as
+ * in the editions (its headline when its summary may be shown, else its
+ * first source's) with its height now. A wave the site no longer has is
+ * left out. Empty when nothing is left.
+ */
+export async function alertEmail(input: AlertInput): Promise<Mail> {
+  const { lang, queries } = input;
+  const s = MAIL_STRINGS[lang].alert;
+  const meta = await queries.siteMeta();
+  const href = (path: string) => pageHref(input.origin, meta, lang, path);
+  const groups = new Map<string, WaveLine[]>();
+  const seen = new Set<string>();
+  let first: string | null = null;
+  for (const line of input.lines) {
+    let found = await queries.topic(line.slug);
+    if (found?.kind === "redirect") found = await queries.topic(found.to);
+    if (found?.kind !== "topic") continue;
+    const topic = found.topic;
+    const title =
+      shownSummary(found) === null
+        ? topic.sourceHeadline.text
+        : (topic.headlines.find((h) => h.lang === lang)?.text ?? topic.sourceHeadline.text);
+    const group =
+      line.trigger === "category"
+        ? fill(s.formedIn, { category: s.categories[line.category ?? ""] ?? line.category ?? "" })
+        : s[line.trigger];
+    const key = `${group}\u0000${topic.slug}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    first ??= title;
+    const waves = groups.get(group) ?? [];
+    waves.push({
+      height: whole(topic.height, lang),
+      title,
+      meta: fill(s.meta, { height: whole(topic.height, lang) }),
+      href: href(`/topic/${topic.slug}`),
+      // A wave told of for its category is not followed yet; the others are.
+      ...(line.trigger === "category" ? followOf(input, topic.slug) : {}),
+    });
+    groups.set(group, waves);
+  }
+  const n = [...groups.values()].reduce((a, w) => a + w.length, 0);
+  const subject =
+    n === 1
+      ? fill(s.subjectOne, { title: first ?? "" })
+      : fill(s.subject, { n: whole(n, lang), title: first ?? "" });
+  const topOfMail = topLine(lang, input);
+  const rendered = await renderAlert({
+    ...(topOfMail ? { top: topOfMail } : {}),
+    lang,
+    subject,
+    preview: fill(s.preview, { title: first ?? "" }),
+    siteName: input.siteName,
+    tag: fill(s.tag, { n: whole(n, lang) }),
+    groups: [...groups].map(([title, waves]) => ({ title, waves })),
+    manage: { label: s.manage, href: input.manageHref },
+    footer: fill(s.footer, { site: new URL(input.origin).host }),
+    links: [
+      siteLink(input.origin),
+      { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
+    ],
+  });
+  return { ...rendered, subject, empty: n === 0 };
 }

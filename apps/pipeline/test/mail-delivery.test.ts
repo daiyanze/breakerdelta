@@ -11,7 +11,15 @@ import { sqliteDatabase } from "@bd/db/bun";
 import type { MailOutcome, MailTransport, OutgoingMail } from "@bd/ports";
 import { cloudflareTransport } from "../src/core/mail/cloudflare.ts";
 import { buildMessage, headerValue } from "../src/core/mail/mime.ts";
-import { drain, editionDecided, holdEmptyEdition, queueEdition } from "../src/core/mail/queue.ts";
+import {
+  drain,
+  editionDecided,
+  holdEmptyEdition,
+  holdEmptyMonth,
+  monthlyDecided,
+  queueEdition,
+  queueMonthly,
+} from "../src/core/mail/queue.ts";
 import { smtpConfig, smtpTransport } from "../src/core/mail/smtp.ts";
 import { dueEditions } from "../src/core/mail/step.ts";
 import { transportFor } from "../src/core/mail/transport.ts";
@@ -218,6 +226,18 @@ describe("the schedule (#157)", () => {
     expect(dueEditions(tokyo(24, 9), s)).toEqual([{ kind: "morning", key: "2026-11-24" }]);
     expect(dueEditions(tokyo(24, 9), { ...s, timeZone: "UTC", mailSendTime: "10:00" })).toEqual([]);
   });
+
+  test("the monthly edition on the first of a month, for the month that ended (ADR 0040)", () => {
+    // Tuesday 1 December 2026 and Friday 1 January 2027, Tokyo.
+    expect(dueEditions(Date.UTC(2026, 11, 1, 0), s)).toEqual([
+      { kind: "morning", key: "2026-12-01" },
+      { kind: "monthly", key: "2026-11" },
+    ]);
+    expect(dueEditions(Date.UTC(2027, 0, 1, 0), s)).toEqual([
+      { kind: "morning", key: "2027-01-01" },
+      { kind: "monthly", key: "2026-12" },
+    ]);
+  });
 });
 
 describe("the send queue (#157)", () => {
@@ -281,6 +301,81 @@ describe("the send queue (#157)", () => {
     expect((await run(t.transport)).sent).toBe(0);
     expect(t.sent.sort()).toEqual(["a@example.org", "b@example.org", "c@example.org"]);
     expect(row("SELECT status FROM sends").status).toBe("sent");
+  });
+
+  test("an edition goes to every reader who picked that report, legacy rows by their edition (ADR 0040)", async () => {
+    add("legacy-daily@example.org");
+    add("legacy-weekly@example.org", "weekly");
+    const both = add("both@example.org");
+    const weeklyOnly = add("weekly-only@example.org");
+    const none = add("monthly-only@example.org");
+    sqlite
+      .query("UPDATE subscribers SET daily = 1, weekly = 1, monthly = 1 WHERE id = ?")
+      .run(both);
+    sqlite
+      .query("UPDATE subscribers SET daily = 0, weekly = 1, monthly = 0 WHERE id = ?")
+      .run(weeklyOnly);
+    sqlite
+      .query("UPDATE subscribers SET daily = 0, weekly = 0, monthly = 1 WHERE id = ?")
+      .run(none);
+    const db = sqliteDatabase(sqlite);
+    const readers = (sendKind: string) =>
+      (
+        sqlite
+          .query(
+            `SELECT s.email FROM deliveries d JOIN sends k ON k.id = d.send_id
+             JOIN subscribers s ON s.id = d.subscriber_id WHERE k.kind = ? ORDER BY s.email`,
+          )
+          .all(sendKind) as { email: string }[]
+      ).map((r) => r.email);
+    await queueEdition(db, "morning", "2026-11-23", now);
+    await queueEdition(db, "weekly", "2026-11-23", now);
+    expect(readers("morning")).toEqual(["both@example.org", "legacy-daily@example.org"]);
+    expect(readers("weekly")).toEqual([
+      "both@example.org",
+      "legacy-weekly@example.org",
+      "weekly-only@example.org",
+    ]);
+  });
+
+  test("the monthly edition: its own send row, readers who picked it, sent once (ADR 0040)", async () => {
+    add("legacy@example.org");
+    const yes = add("monthly@example.org");
+    const no = add("no-monthly@example.org");
+    sqlite.query("UPDATE subscribers SET daily = 1, weekly = 1, monthly = 1 WHERE id = ?").run(yes);
+    sqlite.query("UPDATE subscribers SET daily = 1, weekly = 1, monthly = 0 WHERE id = ?").run(no);
+    const db = sqliteDatabase(sqlite);
+    expect(await monthlyDecided(db, "2026-11")).toBe(false);
+    expect((await queueMonthly(db, "2026-11", now)).queued).toBe(1);
+    expect((await queueMonthly(db, "2026-11", now)).queued).toBe(0);
+    expect(await monthlyDecided(db, "2026-11")).toBe(true);
+    expect(row("SELECT count(*) AS n FROM sends").n).toBe(0);
+    const kinds: string[] = [];
+    const t = fake(() => ({ kind: "sent" }));
+    const result = await drain(db, {
+      transport: t.transport,
+      from: { email: "desk@example.org", name: "Desk" },
+      settings,
+      now: () => now,
+      render: async (_reader, send) => {
+        kinds.push(`${send.kind}:${send.editionKey}`);
+        return { subject: "s", html: "h", text: "t", headers: {} };
+      },
+    });
+    expect(result.sent).toBe(1);
+    expect(t.sent).toEqual(["monthly@example.org"]);
+    expect(kinds).toEqual(["monthly:2026-11"]);
+    expect(row("SELECT status FROM monthly_sends").status).toBe("sent");
+  });
+
+  test("a month with no wave is held and goes to nobody (ADR 0040, #83)", async () => {
+    const yes = add("monthly@example.org");
+    sqlite.query("UPDATE subscribers SET monthly = 1 WHERE id = ?").run(yes);
+    const db = sqliteDatabase(sqlite);
+    await holdEmptyMonth(db, "2026-10", now);
+    expect(await monthlyDecided(db, "2026-10")).toBe(true);
+    expect((await queueMonthly(db, "2026-10", now)).queued).toBe(0);
+    expect(row("SELECT count(*) AS n FROM deliveries").n).toBe(0);
   });
 
   test("two drains at once send each message once; a claim left by a stopped drain is retried after its lease (#156 review)", async () => {

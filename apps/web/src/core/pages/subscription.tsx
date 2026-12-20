@@ -15,8 +15,9 @@
  * the change first and says what the page shows; "not at all" leads to the
  * unsubscribed page (`unsubscribedPage` in `confirm.tsx`) instead. Nothing
  * here reads a token or writes anything; both forms post the `token` they
- * are given back as a hidden field, and the save form posts `edition`
- * (`daily`, `weekly` or `none`) and `language`.
+ * are given back as a hidden field, and the save form posts the ticked
+ * `reports` (`daily`, `weekly`, `monthly`; ADR 0040: any of them, none unsubscribes)
+ * with `reports-form`, and `language`.
  *
  * No search engine indexes it: it sends an `x-robots-tag: noindex` header
  * of its own, and its head has the site's robots `noindex` (`siteHead`).
@@ -29,6 +30,7 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
+import { categoryName } from "./categories.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
@@ -43,8 +45,10 @@ export const SUBSCRIPTION_UNDO_PATH = "/subscription/undo";
 export interface Preferences {
   /** The address the editions go to. */
   address: string;
-  /** The edition the subscriber gets now, after the change. */
+  /** The first report the subscriber gets now, after the change. */
   edition: "daily" | "weekly";
+  /** Every report they get now (ADR 0040). */
+  reports: { daily: boolean; weekly: boolean; monthly: boolean };
   /** When the next one arrives: today, tomorrow, or on the weekly edition's day. */
   next: "today" | "tomorrow" | "weekday";
   /** The mail send time, in the site's time zone: "08:00". */
@@ -53,6 +57,10 @@ export interface Preferences {
   weeklyDay: number;
   /** The emails' language now. */
   language: Language;
+  /** What they follow for alerts (ADR 0041): category keys, and waves by id and slug. */
+  follows: { categories: string[]; topics: { id: string; slug: string }[] };
+  /** The categories one may follow (`topicCategories`). */
+  categories: string[];
   /** What both forms post back as `token`. */
   token: string;
 }
@@ -67,6 +75,18 @@ export async function subscriptionPage(
 ): Promise<{ document: VNode; headers: Readonly<Record<string, string>> }> {
   const [meta, edition] = await Promise.all([ctx.queries.siteMeta(), ctx.queries.edition()]);
   const t = translator(ctx.lang);
+  // The waves they follow (ADR 0041), named as the site names them now.
+  const followed = await Promise.all(
+    prefs.follows.topics.map(async (f) => {
+      const found = await ctx.queries.topic(f.slug).catch(() => null);
+      const title =
+        found?.kind === "topic"
+          ? (found.topic.headlines.find((h) => h.lang === ctx.lang)?.text ??
+            found.topic.sourceHeadline.text)
+          : f.slug;
+      return { value: f.id, title, href: pathIn(`/topic/${f.slug}`, ctx.lang, meta) };
+    }),
+  );
   const fields = { token: prefs.token };
   const time = { time: prefs.time };
   const day = t(`weekday.${prefs.weeklyDay % 7}` as "weekday.1");
@@ -101,7 +121,11 @@ export async function subscriptionPage(
             notice={{
               text: t("prefs.notice", {
                 changed: t(
-                  prefs.edition === "daily" ? "prefs.changed.daily" : "prefs.changed.weekly",
+                  prefs.reports.daily && prefs.reports.weekly
+                    ? "prefs.changed.both"
+                    : prefs.edition === "daily"
+                      ? "prefs.changed.daily"
+                      : "prefs.changed.weekly",
                 ),
                 next: t(`prefs.next.${prefs.next}`, { ...time, day }),
               }),
@@ -115,7 +139,8 @@ export async function subscriptionPage(
             note={t("prefs.for", { address: prefs.address })}
             form={{ action: pathIn(SUBSCRIPTION_PATH, ctx.lang, meta), fields }}
             editions={{
-              legend: t("prefs.edition"),
+              legend: t("prefs.reports"),
+              // Checkboxes (ADR 0040).
               options: [
                 { value: "daily", title: t("prefs.daily"), text: t("prefs.daily.text", time) },
                 {
@@ -123,9 +148,26 @@ export async function subscriptionPage(
                   title: t("prefs.weekly", { day }),
                   text: t("prefs.weekly.text", time),
                 },
-                { value: "none", title: t("prefs.none"), text: t("prefs.none.text") },
+                {
+                  value: "monthly",
+                  title: t("prefs.monthly"),
+                  text: t("prefs.monthly.text", time),
+                },
               ],
-              chosen: prefs.edition,
+              chosen: (["daily", "weekly", "monthly"] as const).filter((r) => prefs.reports[r]),
+              hint: t("prefs.reports.hint"),
+            }}
+            alerts={{
+              legend: t("prefs.alerts"),
+              hint: t("prefs.alerts.hint"),
+              categories: prefs.categories.map((key) => ({
+                value: key,
+                title: categoryName(key, t),
+              })),
+              chosen: prefs.follows.categories,
+              topicsLegend: t("prefs.alerts.waves"),
+              topics: followed,
+              noTopics: t("prefs.alerts.none"),
             }}
             language={{
               label: t("prefs.language"),

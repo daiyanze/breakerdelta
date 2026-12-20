@@ -231,7 +231,7 @@ does not exist without it, for requests with
 
 | Secret | Route |
 | --- | --- |
-| `PROBE_TOKEN` | `/__tick` (start a run now) and `/__probe` (can each source be reached) |
+| `PROBE_TOKEN` | `/__tick` (start a run now), `/__probe` (can each source be reached) and `/__images` (a POST: read the pages of the waves on the board that have no news image yet, ADR 0031; `PROBE_TOKEN=<value> bun run images --url <the Worker's address>` calls it until the board is done) |
 | `REPORT_TOKEN` | `/__report` (run counts, model usage of the last days and open alerts, #84) |
 | `BD_JOBS_TOKEN` | `/__jobs` (the summarize job queue, ADR 0025): the owner's machine asks for jobs and posts answers. It reads fetched text: keep it out of the repository folder and any coding agent's environment. Also set on the machine running `bun run jobs`, with a Cloudflare Access service token allowed on `bd-pipeline` |
 | `ALERT_EMAIL` | the owner's address for alert mail (#84); needs mail on ("Email" below) |

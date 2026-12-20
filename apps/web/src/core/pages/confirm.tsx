@@ -42,6 +42,20 @@ export const CONFIRM_AGAIN_PATH = "/confirm/again";
 export const WEEKLY_PATH = "/subscription/weekly";
 /** The weekly email's "switch to daily" link (#157). */
 export const DAILY_PATH = "/subscription/daily";
+/**
+ * An email's "follow this wave" link (ADR 0041): a GET shows the wave and a
+ * button, since a link scanner opens every link; the button's POST follows.
+ */
+export const FOLLOW_PATH = "/subscription/follow";
+
+/** The follow page (ADR 0041): one wave, and what its button posts back. */
+export interface Follow {
+  token: string;
+  /** The topic's slug, posted back as `topic`. */
+  slug: string;
+  /** The wave's name in the page's language. */
+  title: string;
+}
 
 /** The link was good: the subscription is recorded (#81). */
 export interface Confirmed {
@@ -247,6 +261,29 @@ export function noTokenPage(ctx: RouteContext) {
       heading: t("unsub.none.heading"),
       lead: t("unsub.none.lead"),
       note: t("unsub.none.note"),
+      mascot: { mascot: "breaker", pose: "letter", label: t("confirm.sent.art") },
+    },
+  }));
+}
+
+/** "Follow this wave" (ADR 0041): the wave's name and one button. No board draws it. */
+export function followPage(ctx: RouteContext, follow: Follow) {
+  return landing(ctx, (meta, t) => ({
+    title: t("follow.title"),
+    answer: {
+      id: "follow",
+      title: t("follow.title"),
+      heading: follow.title,
+      lead: t("follow.lead"),
+      note: t("follow.note"),
+      actions: [
+        {
+          action: pathIn(FOLLOW_PATH, ctx.lang, meta),
+          text: t("follow.button"),
+          fields: { token: follow.token, topic: follow.slug },
+          solid: true,
+        },
+      ],
       mascot: { mascot: "breaker", pose: "letter", label: t("confirm.sent.art") },
     },
   }));

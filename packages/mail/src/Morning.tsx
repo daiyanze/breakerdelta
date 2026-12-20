@@ -18,6 +18,31 @@ export interface WaveLine {
   title: string;
   meta: string;
   href: string;
+  /** The reader's own "follow this wave" link (ADR 0041); absent when there is none to offer. */
+  follow?: Link;
+}
+
+/** The meta line, with the follow link after it when there is one. */
+export function MetaLine({
+  meta,
+  follow,
+}: {
+  meta: string;
+  follow?: Link | undefined;
+}): ReactElement {
+  return (
+    <p style={{ margin: `${SPACE.xs} 0 0`, ...font("small"), color: INK_2 }}>
+      {meta}
+      {follow ? (
+        <>
+          {" · "}
+          <a href={follow.href} style={{ color: INK }}>
+            {follow.label}
+          </a>
+        </>
+      ) : null}
+    </p>
+  );
 }
 
 export interface MorningData extends Frame {
@@ -31,6 +56,8 @@ export interface MorningData extends Frame {
     /** Sources, echoes and the change, and who wrote the summary. */
     meta: string;
     link: Link;
+    /** The reader's own "follow this wave" link (ADR 0041). */
+    follow?: Link;
   } | null;
   also: { title: string; waves: WaveLine[] } | null;
   /** Early signals (#677), at the end; null when there is none. */
@@ -93,7 +120,7 @@ export function WaveRows({ waves }: { waves: WaveLine[] }): ReactElement {
               <a href={w.href} style={{ color: INK, textDecoration: "none", ...font("label") }}>
                 {w.title}
               </a>
-              <p style={{ margin: `${SPACE.xs} 0 0`, ...font("small"), color: INK_2 }}>{w.meta}</p>
+              <MetaLine meta={w.meta} follow={w.follow} />
             </td>
           </tr>
         ))}
@@ -126,6 +153,11 @@ export function Morning({ data }: { data: MorningData }): ReactElement {
           ) : null}
           <p style={{ margin: `0 0 ${SPACE.md}`, ...font("small"), color: INK_2 }}>{lead.meta}</p>
           <Button link={lead.link} />
+          {lead.follow ? (
+            <p style={{ margin: `${SPACE.sm} 0 0`, ...font("small") }}>
+              <TextLink link={lead.follow} />
+            </p>
+          ) : null}
         </Block>
       ) : null}
       {also ? (

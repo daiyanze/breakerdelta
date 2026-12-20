@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { sqliteDatabase } from "@bd/db/bun";
 import type { Database, DeskEditor, DeskMail, MailOutcome, OutgoingMail } from "@bd/ports";
 import { createDeskMail, nextEditionDay } from "../src/core/mail/desk.ts";
-import { queueEdition } from "../src/core/mail/queue.ts";
+import { queueEdition, queueMonthly } from "../src/core/mail/queue.ts";
 import type { MailDeps } from "../src/core/mail/step.ts";
 import { migrate } from "../src/local/migrate.ts";
 import { PRIVATE_MIGRATIONS } from "../src/local/migrations.ts";
@@ -303,6 +303,29 @@ describe("hold, send and delete (#156)", () => {
       )
       .all();
 
+  test("on the first of a month, hold and release take the monthly edition too; Recent sends lists it (ADR 0040)", async () => {
+    add("reader@example.org");
+    priv.query("UPDATE subscribers SET monthly = 1").run();
+    // 1 December 2026, 07:50 in Tokyo: the next edition is today's, the first of a month.
+    clock = Date.UTC(2026, 10, 30, 22, 50);
+    await desk.mailHold(editor);
+    const months = () =>
+      priv
+        .query<{ period: string; status: string; created_by: string | null }, []>(
+          "SELECT period, status, created_by FROM monthly_sends",
+        )
+        .all();
+    expect(months()).toEqual([{ period: "2026-11", status: "held", created_by: "this-machine" }]);
+    const line = (await desk.mailView()).sends.find((x) => x.kind === "monthly");
+    expect([line?.editionKey, line?.status]).toEqual(["2026-11", "held"]);
+    expect((await queueMonthly(sqliteDatabase(priv), "2026-11", clock)).queued).toBe(0);
+    await desk.mailRelease(editor);
+    expect(months()).toEqual([]);
+    expect((await queueMonthly(sqliteDatabase(priv), "2026-11", clock)).queued).toBe(1);
+    const sent = (await desk.mailView()).sends.find((x) => x.kind === "monthly");
+    expect([sent?.status, sent?.to]).toEqual(["sending", 1]);
+  });
+
   test("release after the send time, before the run queued today, frees today's edition (#156 review)", async () => {
     add("reader@example.org");
     clock = tokyo(7, 50);
@@ -392,6 +415,26 @@ describe("hold, send and delete (#156)", () => {
     const kept = priv.query<{ content: string }, []>("SELECT content FROM sends").get();
     expect(JSON.parse(kept?.content ?? "{}").versions.en.wrote).toBe("Nine.");
     expect(sent.map((m) => m.to)).toEqual(["one@example.org"]);
+  });
+
+  test("a hand-written email to one report's readers reaches everyone who picked it (ADR 0040)", async () => {
+    priv
+      .query(
+        `INSERT INTO subscribers (id, email, lang, edition, daily, weekly, monthly, status, added_via, added_at, confirmed_at, token_key)
+         VALUES ('both', 'both@example.org', 'en', 'morning', 1, 1, 1, 'confirmed', 'form', 0, 0, 'k'),
+                ('day', 'day@example.org', 'en', 'morning', 1, 0, 0, 'confirmed', 'form', 0, 0, 'k'),
+                ('old', 'old@example.org', 'en', 'weekly', NULL, NULL, NULL, 'confirmed', 'form', 0, 0, 'k')`,
+      )
+      .run();
+    const ok = await desk.mailSend(editor, {
+      template: "notice",
+      to: "weekly",
+      subject: "Weekly note",
+      versions: { en: { headline: "Note", message: "For weekly readers." } },
+    });
+    expect(ok.kind).toBe("ok");
+    await Promise.all(work);
+    expect(sent.map((m) => m.to).sort()).toEqual(["both@example.org", "old@example.org"]);
   });
 
   test("a field a reader's version leaves empty takes the English words (#156 review)", async () => {

@@ -645,7 +645,12 @@ code that adds it. `lang` is the email language (`en`, `zh` or `ja`, a
 CHECK); `script` is `Hant` for a reader of Traditional Chinese, stored as
 `lang = 'zh'`, and null otherwise (migration 0004, ADR 0032; `readerLanguage`
 and `storedLanguage` in `@bd/private-db` convert). `edition` is `morning` or
-`weekly` (the `MailKind` names). "None" is not an edition: it is
+`weekly` (the `MailKind` names). Since migration 0005 (ADR 0040) a reader
+picks any reports: `daily`, `weekly` and `monthly` are 1 or 0 each. On a
+row made before it they are null, and `daily` and `weekly` follow
+`edition` (`morning` = daily only, `weekly` = weekly only) while `monthly`
+counts as 0. `edition` is still written, as the first report the reader
+gets. "None" is not an edition: it is
 `status = 'unsubscribed'`. `status` is `pending` until the confirmation link
 is opened. `added_via` is `form` or `desk`; `added_by` names the editor and
 is set exactly for `desk` (a CHECK). `bounces_in_a_row` counts bounces since
@@ -658,11 +663,11 @@ the `id` and `token_key`, a random value per row (migration 0001, #81; ADR
 0012 keeps tokens in this database): set when the row is made, or on first
 use for a row with `''`. Replacing one row's `token_key` revokes that
 subscriber's links only (`apps/pipeline/src/core/confirm-link.ts`). The subscribe form adds a row
-as `pending`, `edition = 'morning'`, `added_via = 'form'`, in the page's
-language; a row that unsubscribed goes back to `pending`; the confirm link
+as `pending`, with every report it offers (`daily = 1`, `weekly = 1`, or the
+ones the form posted), `added_via = 'form'`, in the page's language; a row that unsubscribed goes back to `pending`; the confirm link
 sets `confirmed` and `confirmed_at`; unsubscribing sets `unsubscribed` and
-`unsubscribed_at`. The digest's recipients are the `confirmed` rows of its
-edition with no `stopped_at`.
+`unsubscribed_at`. The digest's recipients are the `confirmed` rows that get its
+report (the column, or `edition` where it is null) with no `stopped_at`.
 
 ## sends
 
@@ -677,14 +682,56 @@ pipeline holds an edition with nothing in it, `created_by` = `pipeline`,
 each language's fields, so a retry in a later run sends the same words;
 null for the editions.
 
+## monthly_sends
+
+The monthly edition's sends (migration 0006, ADR 0040), one row per month,
+in a table of their own so `sends` keeps its CHECKs. `period` is the month
+the email is about (`2026-11`), unique, so each month is sent once; it is
+queued on the first day of the next month at the send time. `status` is
+`sending`, `sent` or `held` (a month with no wave up in it is held,
+`created_by` = `pipeline`, #83). Its readers are the `confirmed` rows with
+`monthly = 1` and no `stopped_at`; their rows are in `deliveries`, whose
+`send_id` is this table's `id`.
+
 ## deliveries
 
 One send to one subscriber, keyed `(send_id, subscriber_id)`, so the same
-send can never reach a person twice (#157). `status` goes from `queued` to
+send can never reach a person twice (#157). `send_id` is a `sends` row's id,
+a `monthly_sends` row's for the monthly edition, or an `alert_sends`
+row's for a wave alert (ADR 0041). `status` goes from `queued` to
 `sent`, then `delivered` or `bounced`, or `failed` when the transport
 refused it; `attempts` counts tries. `error` is the transport's short
 message, never the address. A deleted subscriber's rows keep their counts
 for Recent sends; the id they hold no longer leads to an address.
+
+## follows
+
+What a reader follows for wave alerts (migration 0007, ADR 0041), keyed
+`(subscriber_id, kind, target)`. `kind` is `category` (`target` a
+category key of `topicCategories`) or `topic` (`target` the content
+database's topic id). Written by the preferences page through the
+pipeline; a followed topic's row is deleted when it goes flat, and the
+reader's rows when their subscriber row is.
+
+## alert_sends
+
+One alert email to the list per run that had alerts (ADR 0041); `status`
+as `sends`. Its deliveries are `deliveries` rows whose `send_id` is this
+table's `id`.
+
+## alert_items
+
+One content event (`event_id`, the content database's `events.id`) a
+reader is told of, once: keyed `(subscriber_id, event_id)`. `trigger` is
+`category`, `rising`, `corrected` or `withdrawn`; `topic_id` the topic.
+`send_id` is null while the item waits (the reader had `alertMailsPerDay`
+alert emails that day), then the alert send that carried it.
+
+## alert_progress
+
+How far the alert step has read the content database's `events`: one row,
+`name` = `events`, `last_event_id`. Written at the step's first run with
+the newest event, so turning alerts on mails nothing from the past.
 
 ## alert_mails
 

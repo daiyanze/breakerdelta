@@ -138,22 +138,75 @@
   }
 
   .SubscriptionPrefs-form,
-  .SubscriptionPrefs-editions {
+  .SubscriptionPrefs-editions,
+  .SubscriptionPrefs-alerts {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
     min-width: 0;
   }
 
-  .SubscriptionPrefs-editions {
+  .SubscriptionPrefs-editions,
+  .SubscriptionPrefs-alerts {
     margin: 0;
     padding: 0;
     border: 0;
   }
 
+  /* The wave alerts (ADR 0041): categories two across, then the followed waves. */
+  .SubscriptionPrefs-alerts {
+    margin-top: var(--space-4);
+  }
+
+  .SubscriptionPrefs-categories {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(var(--subscription-prefs-language-width), 100%), 1fr)
+      );
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .SubscriptionPrefs-category,
+  .SubscriptionPrefs-topic {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: var(--control-min-height);
+  }
+
+  .SubscriptionPrefs-category {
+    cursor: pointer;
+  }
+
+  .SubscriptionPrefs-category > input,
+  .SubscriptionPrefs-topic > input {
+    flex: none;
+    width: var(--subscription-prefs-radio);
+    height: var(--subscription-prefs-radio);
+    margin: 0;
+    accent-color: var(--ink);
+  }
+
+  .SubscriptionPrefs-subhead {
+    margin: var(--space-3) 0 0;
+    font-weight: bold;
+  }
+
+  .SubscriptionPrefs-topics {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .SubscriptionPrefs-topic > a {
+    color: var(--ink);
+  }
+
   .SubscriptionPrefs-legend,
   .SubscriptionPrefs-label,
   .SubscriptionPrefs-footnote,
+  .SubscriptionPrefs-hint,
   .SubscriptionPrefs-option-about {
     font-size: var(--type-small-size);
     line-height: var(--type-small-line);
@@ -163,6 +216,10 @@
   .SubscriptionPrefs-legend {
     padding: 0;
     margin-bottom: var(--space-2);
+  }
+
+  .SubscriptionPrefs-hint {
+    margin: var(--space-2) 0 0;
   }
 
   .SubscriptionPrefs-option {

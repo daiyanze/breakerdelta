@@ -10,7 +10,9 @@
  * - Subscribe: the address is trimmed and lower-cased. A valid one always
  *   gets the same `sent` answer, whether it is new, pending or confirmed,
  *   so the form never tells who is on the list. A new one is stored
- *   `pending` (daily edition, the page's language); one that unsubscribed
+ *   `pending` with the reports the form ticked, every report when it
+ *   ticked none or sent no choice (ADR 0040), in the page's language; one
+ *   that unsubscribed
  *   is pending again; pending and confirmed ones are left as they are.
  * - Rate limit: `subscribeLimitPerHour` posts per client in fixed windows
  *   aligned to the clock's hour, counted in memory here and never stored.
@@ -56,8 +58,8 @@ import type {
   SubscriptionResult,
   Subscriptions,
 } from "@bd/ports";
-import { readerLanguage, storedLanguage, subscribers } from "@bd/private-db";
-import { and, eq, isNull } from "drizzle-orm";
+import { follows, readerLanguage, storedLanguage, subscribers } from "@bd/private-db";
+import { and, eq, isNull, notInArray, or, type SQL, sql } from "drizzle-orm";
 import {
   checkConfirmToken,
   checkSubscriberToken,
@@ -79,7 +81,8 @@ export type SubscribeSettings = Pick<
   | "mailDelivery"
   | "mailFromAddress"
   | "pendingDeleteHours"
->;
+> &
+  Partial<Pick<Settings, "topicCategories">>;
 
 export interface SubscriptionsDeps {
   /** The private database (bd-private), migrated. */
@@ -116,6 +119,11 @@ export interface SubscriptionsDeps {
    * which builds a flow per call, passes one that outlives the call.
    */
   limit?: SubscribeLimit;
+  /**
+   * The content database, read only: a followed wave's slug (ADR 0041).
+   * Absent: the preferences page lists no followed waves.
+   */
+  contentDb?: Database;
 }
 
 /** Counts the subscribe form's posts per client: false once over `limit`. */
@@ -144,7 +152,7 @@ export function createSubscribeLimit(now: () => number): SubscribeLimit {
   };
 }
 
-/** What the digest sends to: one edition's addresses (#83). */
+/** What the digest sends to: the addresses that get one edition's report (#83, ADR 0040). */
 export interface Recipients {
   recipients(edition: "morning" | "weekly"): Promise<string[]>;
 }
@@ -215,10 +223,52 @@ export function newTokenKey(): string {
   return base64url(crypto.getRandomValues(new Uint8Array(16)));
 }
 
-const toEdition = (stored: Row["edition"]): "daily" | "weekly" =>
-  stored === "weekly" ? "weekly" : "daily";
-const toStored = (edition: "daily" | "weekly"): Row["edition"] =>
-  edition === "weekly" ? "weekly" : "morning";
+/** The report emails a reader picks from (ADR 0040). */
+export const REPORTS = ["daily", "weekly", "monthly"] as const;
+export type Reports = Record<(typeof REPORTS)[number], boolean>;
+
+/**
+ * The reports a row gets: its columns, or, on a row from before migration
+ * 0005 (null), what its `edition` meant, and no monthly email.
+ */
+export function rowReports(row: Pick<Row, "edition" | "daily" | "weekly" | "monthly">): Reports {
+  return {
+    daily: row.daily === null ? row.edition === "morning" : row.daily === 1,
+    weekly: row.weekly === null ? row.edition === "weekly" : row.weekly === 1,
+    monthly: row.monthly === 1,
+  };
+}
+
+/** The reports a form ticked; null when it ticked none of them. */
+export function pickedReports(values: readonly string[]): Reports | null {
+  const picked = {
+    daily: values.includes("daily"),
+    weekly: values.includes("weekly"),
+    monthly: values.includes("monthly"),
+  };
+  return picked.daily || picked.weekly || picked.monthly ? picked : null;
+}
+
+/** The columns that store `reports`, with `edition` kept as the first report the reader gets. */
+export function reportColumns(
+  reports: Reports,
+): Pick<Row, "edition" | "daily" | "weekly" | "monthly"> {
+  return {
+    edition: reports.daily || !reports.weekly ? "morning" : "weekly",
+    daily: reports.daily ? 1 : 0,
+    weekly: reports.weekly ? 1 : 0,
+    monthly: reports.monthly ? 1 : 0,
+  };
+}
+
+/** Every report: what a new subscriber gets unless the form ticked fewer. */
+const ALL_REPORTS: Reports = { daily: true, weekly: true, monthly: true };
+
+/** The rows that get `edition`'s report: its column, or `edition` on an older row. */
+export function getsReport(edition: "morning" | "weekly"): SQL {
+  const column = edition === "morning" ? subscribers.daily : subscribers.weekly;
+  return or(eq(column, 1), and(isNull(column), eq(subscribers.edition, edition))) as SQL;
+}
 
 export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Recipients {
   const db = drizzleOver(deps.db);
@@ -267,16 +317,95 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     if (deps.background) deps.background(work);
   };
 
+  /** What the reader follows (ADR 0041): category keys, and waves by id with their slug now. */
+  const followsOf = async (id: string): Promise<SubscriberView["follows"]> => {
+    const rows = await db
+      .select({ kind: follows.kind, target: follows.target })
+      .from(follows)
+      .where(eq(follows.subscriberId, id))
+      .orderBy(follows.createdAt)
+      .all();
+    const categories = rows.filter((r) => r.kind === "category").map((r) => r.target);
+    const ids = rows.filter((r) => r.kind === "topic").map((r) => r.target);
+    if (ids.length === 0 || deps.contentDb === undefined) return { categories, topics: [] };
+    const slugs = new Map(
+      await drizzleOver(deps.contentDb).values<[string, string]>(
+        sql`SELECT id, slug FROM topics WHERE id IN (SELECT value FROM json_each(${JSON.stringify(ids)}))`,
+      ),
+    );
+    return {
+      categories,
+      topics: ids.flatMap((id) => {
+        const slug = slugs.get(id);
+        return slug === undefined ? [] : [{ id, slug }];
+      }),
+    };
+  };
+
+  /** The topic a slug names now: a merged topic's slug names the one it went into. */
+  const topicOf = async (slug: string): Promise<string | null> => {
+    if (deps.contentDb === undefined || slug === "") return null;
+    const content = drizzleOver(deps.contentDb);
+    const found = await content.values<[string, string | null]>(
+      sql`SELECT id, merged_into FROM topics WHERE slug = ${slug}`,
+    );
+    const [id, mergedInto] = found[0] ?? [null, null];
+    if (id === null) return null;
+    if (mergedInto === null) return id;
+    const into = await content.values<[string]>(
+      sql`SELECT id FROM topics WHERE id = ${mergedInto}`,
+    );
+    return into[0]?.[0] ?? null;
+  };
+
+  /** The preferences page's follows (ADR 0041): the categories ticked, and the waves kept. */
+  const saveFollows = async (
+    id: string,
+    choice: NonNullable<SubscriptionChoice["follows"]>,
+    known: readonly string[],
+  ) => {
+    const categories = [...new Set(choice.categories)].filter((c) => known.includes(c));
+    await db
+      .delete(follows)
+      .where(
+        and(
+          eq(follows.subscriberId, id),
+          eq(follows.kind, "category"),
+          ...(categories.length > 0 ? [notInArray(follows.target, categories)] : []),
+        ),
+      );
+    for (const c of categories) {
+      await db
+        .insert(follows)
+        .values({ subscriberId: id, kind: "category", target: c, createdAt: now() })
+        .onConflictDoNothing();
+    }
+    const kept = [...new Set(choice.topics)];
+    await db
+      .delete(follows)
+      .where(
+        and(
+          eq(follows.subscriberId, id),
+          eq(follows.kind, "topic"),
+          ...(kept.length > 0 ? [notInArray(follows.target, kept)] : []),
+        ),
+      );
+  };
+
   const view = async (row: Row): Promise<SubscriberView> => {
     const s = await deps.settings();
-    const edition = toEdition(row.edition);
+    const reports = rowReports(row);
+    const edition = reports.daily || !reports.weekly ? "daily" : "weekly";
     return {
       address: row.email,
       edition,
+      reports,
       language: readerLanguage(row),
       next: nextEdition(edition, now(), s),
       time: s.mailSendTime,
       weeklyDay: s.mailWeeklyDay,
+      follows: await followsOf(row.id),
+      categories: s.topicCategories ?? [],
       token: await makeSubscriberToken(deps.secret, row.id, await keyOf(row)),
     };
   };
@@ -335,7 +464,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
           id: crypto.randomUUID(),
           email,
           ...storedLanguage(lang.success ? lang.data : "en"),
-          edition: "morning",
+          ...reportColumns(pickedReports(request.reports ?? []) ?? ALL_REPORTS),
           status: "pending",
           addedVia: "form",
           addedAt: t,
@@ -403,21 +532,51 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
       // An email's link (a GET, maybe a link scanner's) never subscribes
       // again: an unsubscribed reader stays so, and sees the unsubscribed page.
       if (from === "link" && row.status !== "confirmed") return answer(row);
-      return answer(await update(row.id, { status: "confirmed", edition: "weekly" }));
+      // "Switch to weekly": the weekly email alone of the two; monthly as it was.
+      const r = rowReports(row);
+      return answer(
+        await update(row.id, {
+          status: "confirmed",
+          ...reportColumns({ daily: false, weekly: true, monthly: r.monthly }),
+        }),
+      );
     },
 
     async daily(token, from) {
       const row = await managed(token);
       if (row === null) return { kind: "invalid" };
       if (from === "link" && row.status !== "confirmed") return answer(row);
-      return answer(await update(row.id, { status: "confirmed", edition: "morning" }));
+      const r = rowReports(row);
+      return answer(
+        await update(row.id, {
+          status: "confirmed",
+          ...reportColumns({ daily: true, weekly: false, monthly: r.monthly }),
+        }),
+      );
     },
 
     async save(token, choice: SubscriptionChoice) {
       const row = await managed(token);
       const lang = LanguageSchema.safeParse(choice.language);
       if (row === null || !lang.success) return { kind: "invalid" };
-      if (choice.edition === "none") {
+      // The checkboxes (ADR 0040); an older page posts one edition instead.
+      const picked =
+        choice.reports !== undefined
+          ? pickedReports(choice.reports)
+          : choice.edition === "daily" || choice.edition === "weekly"
+            ? {
+                ...rowReports(row),
+                daily: choice.edition === "daily",
+                weekly: choice.edition === "weekly",
+              }
+            : choice.edition === "none"
+              ? null
+              : undefined;
+      if (picked === undefined) return { kind: "invalid" };
+      if (choice.follows !== undefined) {
+        await saveFollows(row.id, choice.follows, (await deps.settings()).topicCategories ?? []);
+      }
+      if (picked === null) {
         return answer(
           await update(row.id, {
             status: "unsubscribed",
@@ -426,14 +585,32 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
           }),
         );
       }
-      if (choice.edition !== "daily" && choice.edition !== "weekly") return { kind: "invalid" };
       return answer(
         await update(row.id, {
           status: "confirmed",
-          edition: toStored(choice.edition),
+          ...reportColumns(picked),
           ...storedLanguage(lang.data),
         }),
       );
+    },
+
+    async view(token) {
+      // A GET of the page itself: no change, whatever the reader's status.
+      return answer(await managed(token));
+    },
+
+    async follow(token, slug) {
+      const row = await managed(token);
+      if (row === null) return { kind: "invalid" };
+      // An unsubscribed reader gets no alerts: the page says so, nothing is added.
+      if (row.status !== "confirmed") return answer(row);
+      const topicId = await topicOf(slug);
+      if (topicId === null) return { kind: "invalid" };
+      await db
+        .insert(follows)
+        .values({ subscriberId: row.id, kind: "topic", target: topicId, createdAt: now() })
+        .onConflictDoNothing();
+      return answer(row);
     },
 
     async undo(token) {
@@ -442,8 +619,11 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
       // After unsubscribing: subscribed again to the edition they had.
       if (row.status === "unsubscribed")
         return answer(await update(row.id, { status: "confirmed" }));
-      const other = toEdition(row.edition) === "weekly" ? "daily" : "weekly";
-      return answer(await update(row.id, { edition: toStored(other) }));
+      // After a switch link: the daily and weekly emails trade places back.
+      const r = rowReports(row);
+      return answer(
+        await update(row.id, reportColumns({ ...r, daily: r.weekly, weekly: r.daily })),
+      );
     },
 
     async unsubscribe(token) {
@@ -460,7 +640,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
         .where(
           and(
             eq(subscribers.status, "confirmed"),
-            eq(subscribers.edition, edition),
+            getsReport(edition),
             isNull(subscribers.stoppedAt),
           ),
         )

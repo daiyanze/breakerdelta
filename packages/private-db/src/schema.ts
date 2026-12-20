@@ -52,7 +52,7 @@ export function readerLanguage(row: { lang: string; script: string | null }): La
   return row.lang === "ja" ? "ja" : "en";
 }
 
-/** The two edition emails; a subscriber gets one of them (ADR 0012). */
+/** The two edition emails of ADR 0012; a subscriber now picks any reports (ADR 0040). */
 export const EDITIONS = ["morning", "weekly"] as const;
 export const SUBSCRIBER_STATUSES = ["pending", "confirmed", "unsubscribed"] as const;
 /** The subscribe form, or an editor adding the address by hand at the desk. */
@@ -70,7 +70,18 @@ export const subscribers = sqliteTable(
     lang: text("lang", { enum: values(STORED_LANGUAGES) }).notNull(),
     /** 'Hant' for a reader of Traditional Chinese (lang 'zh'); null otherwise (ADR 0032). */
     script: text("script", { enum: values(SCRIPTS) }),
+    /**
+     * The edition this row had before readers could pick several (ADR
+     * 0040): what `daily` and `weekly` fall back to when they are null.
+     * Still written, as the first report the reader gets.
+     */
     edition: text("edition", { enum: values(EDITIONS) }).notNull(),
+    /** Gets the daily email: 1 or 0; null = follows `edition` (ADR 0040). */
+    daily: integer("daily"),
+    /** Gets the weekly email: 1 or 0; null = follows `edition` (ADR 0040). */
+    weekly: integer("weekly"),
+    /** Gets the monthly email: 1 or 0; null = no (a row from before ADR 0040). */
+    monthly: integer("monthly"),
     status: text("status", { enum: values(SUBSCRIBER_STATUSES) })
       .notNull()
       .default("pending"),
@@ -132,7 +143,91 @@ export const sends = sqliteTable(
   ],
 );
 
-/** One send to one subscriber. The key: the same send never reaches a person twice. */
+/**
+ * The monthly edition's sends (ADR 0040), one per month: a table of their
+ * own, so `sends` keeps its CHECKs. Its deliveries are `deliveries` rows
+ * whose `send_id` is this table's `id`.
+ */
+export const monthlySends = sqliteTable(
+  "monthly_sends",
+  {
+    id: text("id").primaryKey(),
+    /** The month, "2026-11"; each is sent once. */
+    period: text("period").notNull().unique(),
+    status: text("status", { enum: values(SEND_STATUSES) })
+      .notNull()
+      .default("sending"),
+    /** The editor who held it; "pipeline" for a month with no wave. */
+    createdBy: text("created_by"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [check("monthly_sends_status", oneOf("status", SEND_STATUSES))],
+);
+
+/** What a reader follows for alerts (ADR 0041): a category, or one wave by topic id. */
+export const FOLLOW_KINDS = ["category", "topic"] as const;
+/** Why a reader is told of an event (ADR 0041). */
+export const ALERT_TRIGGERS = ["category", "rising", "corrected", "withdrawn"] as const;
+
+export const follows = sqliteTable(
+  "follows",
+  {
+    subscriberId: text("subscriber_id").notNull(),
+    kind: text("kind", { enum: values(FOLLOW_KINDS) }).notNull(),
+    /** A category key, or a topic's id. */
+    target: text("target").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.subscriberId, t.kind, t.target] }),
+    index("follows_target").on(t.kind, t.target),
+    check("follows_kind", oneOf("kind", FOLLOW_KINDS)),
+  ],
+);
+
+/** One alert email to the list, per run with alerts (ADR 0041); deliveries are `deliveries` rows. */
+export const alertSends = sqliteTable(
+  "alert_sends",
+  {
+    id: text("id").primaryKey(),
+    status: text("status", { enum: values(SEND_STATUSES) })
+      .notNull()
+      .default("sending"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [check("alert_sends_status", oneOf("status", SEND_STATUSES))],
+);
+
+/** One content event a reader is told of, once; `sendId` null while it waits. */
+export const alertItems = sqliteTable(
+  "alert_items",
+  {
+    subscriberId: text("subscriber_id").notNull(),
+    /** The content database's `events.id`. */
+    eventId: integer("event_id").notNull(),
+    trigger: text("trigger", { enum: values(ALERT_TRIGGERS) }).notNull(),
+    topicId: text("topic_id").notNull(),
+    sendId: text("send_id"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.subscriberId, t.eventId] }),
+    index("alert_items_send").on(t.sendId),
+    check("alert_items_trigger", oneOf("trigger", ALERT_TRIGGERS)),
+  ],
+);
+
+/** How far the alert step has read the content database's `events`. */
+export const alertProgress = sqliteTable("alert_progress", {
+  name: text("name").primaryKey(),
+  lastEventId: integer("last_event_id").notNull(),
+});
+
+/**
+ * One send to one subscriber. The key: the same send never reaches a person
+ * twice. `sendId` is a `sends` id, a `monthly_sends` id (ADR 0040) or an
+ * `alert_sends` id (ADR 0041).
+ */
 export const deliveries = sqliteTable(
   "deliveries",
   {

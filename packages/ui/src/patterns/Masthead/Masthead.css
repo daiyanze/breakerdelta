@@ -76,9 +76,19 @@
       color: var(--blue);
     }
 
-    /* With the Chinese or Japanese name, a part that does not fit goes to the next line whole. */
+    /*
+     * With the Chinese or Japanese name, a part that does not fit goes to
+     * the next line whole, and the two names stand on one baseline
+     * (owner, 2026-12-20); the line keeps its place in the row's height.
+     */
     &:has(.Masthead-local) {
       flex-wrap: wrap;
+      align-items: baseline;
+      align-content: center;
+
+      & .Masthead-mark {
+        align-self: center;
+      }
     }
 
     @media (min-width: 960px) {
@@ -99,15 +109,17 @@
 
   /*
    * The site's Chinese or Japanese name beside the wordmark (#147, board 35):
-   * `--cjk-name-size` of the wordmark, at its foot, without the wordmark's
-   * tracking; the Japanese one with its reading above it at the smallest
-   * type size and the CJK weight in place of italic. It never shrinks: when
-   * it does not fit beside the wordmark, it goes under it.
+   * `--cjk-name-size` of the wordmark, without the wordmark's tracking, its
+   * foot level with the foot of the wordmark's letters: on the wordmark's
+   * baseline, raised by what a character hangs below it
+   * (`--cjk-name-raise`). The Japanese one has its reading above it at the
+   * smallest type size and the CJK weight in place of italic. It never
+   * shrinks: when it does not fit beside the wordmark, it goes under it.
    */
   .Masthead-local {
+    position: relative;
+    inset-block-end: var(--cjk-name-raise);
     flex: none;
-    align-self: flex-end;
-    padding-bottom: var(--space-1);
     font-size: var(--cjk-name-size);
     letter-spacing: var(--cjk-title-tracking);
     /* The name keeps its two characters together under a wider reading. */

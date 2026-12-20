@@ -68,6 +68,10 @@ export function forgetStep(privateDb: Database | null): Step {
           ),
         )
         .returning({ id: subscribers.id });
+      // What a deleted reader followed goes with them (ADR 0041).
+      await privateDb.run(
+        "DELETE FROM follows WHERE subscriber_id NOT IN (SELECT id FROM subscribers)",
+      );
       return {
         unsubscribedDeleted: unsubscribed.length,
         unconfirmedDeleted: unconfirmed.length,

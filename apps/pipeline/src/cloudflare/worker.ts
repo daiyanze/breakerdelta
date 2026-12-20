@@ -99,7 +99,7 @@ export interface Env {
    * is left out of its chain.
    */
   AI?: { run(model: string, inputs: object): Promise<unknown> };
-  /** Guards /__probe and /__tick. Unset = those routes do not exist. */
+  /** Guards /__probe, /__tick and /__images. Unset = those routes do not exist. */
   PROBE_TOKEN?: string;
   /** The owner's extra provider keys, `NAME=host,...` (#414). */
   BD_PROVIDER_KEYS?: string;
@@ -395,6 +395,12 @@ export class SubscriptionsEntrypoint extends WorkerEntrypoint<Env> implements Su
   save(token: string, choice: SubscriptionChoice): Promise<SubscriptionResult> {
     return subscriptionFlow(this.env, this.ctx).save(token, choice);
   }
+  view(token: string): Promise<SubscriptionResult> {
+    return subscriptionFlow(this.env, this.ctx).view(token);
+  }
+  follow(token: string, slug: string): Promise<SubscriptionResult> {
+    return subscriptionFlow(this.env, this.ctx).follow(token, slug);
+  }
   undo(token: string): Promise<SubscriptionResult> {
     return subscriptionFlow(this.env, this.ctx).undo(token);
   }
@@ -449,6 +455,7 @@ function subscriptionFlow(env: Env, ctx: ExecutionContext): Subscriptions {
     },
     background: (work) => ctx.waitUntil(work),
     limit: subscribeLimit(env),
+    contentDb: d1Database(env.DB),
   });
   // The port's methods only: `recipients` stays in this Worker.
   return {
@@ -458,6 +465,8 @@ function subscriptionFlow(env: Env, ctx: ExecutionContext): Subscriptions {
     weekly: (t, f) => flow.weekly(t, f),
     daily: (t, f) => flow.daily(t, f),
     save: (t, c) => flow.save(t, c),
+    view: (t) => flow.view(t),
+    follow: (t, slug) => flow.follow(t, slug),
     undo: (t) => flow.undo(t),
     unsubscribe: (t) => flow.unsubscribe(t),
   };
@@ -474,6 +483,8 @@ const CLOSED: Subscriptions = {
   weekly: async () => ({ kind: "invalid" }),
   daily: async () => ({ kind: "invalid" }),
   save: async () => ({ kind: "invalid" }),
+  view: async () => ({ kind: "invalid" }),
+  follow: async () => ({ kind: "invalid" }),
   undo: async () => ({ kind: "invalid" }),
   unsubscribe: async () => ({ kind: "invalid" }),
 };

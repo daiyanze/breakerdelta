@@ -63,6 +63,15 @@ import p0003 from "../../../../packages/private-db/migrations/0003_send_content.
 import p0004 from "../../../../packages/private-db/migrations/0004_subscriber_script.sql" with {
   type: "text",
 };
+import p0005 from "../../../../packages/private-db/migrations/0005_subscriber_reports.sql" with {
+  type: "text",
+};
+import p0006 from "../../../../packages/private-db/migrations/0006_monthly_sends.sql" with {
+  type: "text",
+};
+import p0007 from "../../../../packages/private-db/migrations/0007_follows.sql" with {
+  type: "text",
+};
 
 export interface Migration {
   name: string;
@@ -106,4 +115,7 @@ export const PRIVATE_MIGRATIONS: readonly Migration[] = [
   { name: "0002_alert_mails.sql", sql: p0002 },
   { name: "0003_send_content.sql", sql: p0003 },
   { name: "0004_subscriber_script.sql", sql: p0004 },
+  { name: "0005_subscriber_reports.sql", sql: p0005 },
+  { name: "0006_monthly_sends.sql", sql: p0006 },
+  { name: "0007_follows.sql", sql: p0007 },
 ];

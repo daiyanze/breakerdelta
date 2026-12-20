@@ -662,6 +662,12 @@ export const en = {
   "unsub.none.lead":
     "An unsubscribe link carries your subscription in it. This one does not: it comes from a test or preview email, or it was cut short.",
   "unsub.none.note": "To unsubscribe, use the link at the foot of an edition you received.",
+  "follow.title": "Follow this wave",
+  "follow.lead":
+    "Breaker will email you when this wave rises, is corrected or is withdrawn. Alerts stop when it goes flat.",
+  "follow.note":
+    "Alert emails are capped each day; the reports do not count. Stop following on your preferences page.",
+  "follow.button": "Follow this wave",
   "unsub.title": "You are unsubscribed.",
   "unsub.heading": "Breaker the gull has stopped delivering.",
   "unsub.lead":
@@ -687,9 +693,20 @@ export const en = {
   "prefs.daily.text": "Daily at {time}, with the waves that formed since the last one.",
   "prefs.weekly": "Every {day}",
   "prefs.weekly.text": "Weekly at {time}: the seven tallest waves.",
+  "prefs.monthly": "Every month",
+  "prefs.monthly.text":
+    "On the 1st at {time}: the month's report, its guide and its tallest waves.",
+  "prefs.changed.both": "You now get the morning edition every day and the weekly edition.",
+  "prefs.reports": "Reports",
+  "prefs.reports.hint": "Tick any you want. Tick none to stop every email.",
   "prefs.none": "Not at all",
   "prefs.none.text":
     "Unsubscribe. You can come back any time from the form at the bottom of any page.",
+  "prefs.alerts": "Wave alerts",
+  "prefs.alerts.hint":
+    "Get an email when a new wave forms in a category you tick. Alert emails are capped each day; the reports do not count.",
+  "prefs.alerts.waves": "Waves you follow",
+  "prefs.alerts.none": 'You follow no wave yet. Use "Follow this wave" beside a wave in an email.',
   "prefs.language": "Language of the emails",
   "prefs.save": "Save my choice",
   "prefs.footnote":
@@ -1249,6 +1266,8 @@ export const en = {
   "mail.h7": "State",
   "mail.em": "The morning edition",
   "mail.ew": "The weekly edition",
+  "mail.emo": "The monthly edition",
+  "mail.eal": "Wave alerts",
   "mail.s1": "Sent",
   "mail.s3": "Held by the desk",
   "mail.sb": "Subscribers",

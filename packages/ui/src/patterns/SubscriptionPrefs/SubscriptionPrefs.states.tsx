@@ -137,6 +137,51 @@ export default states(SubscriptionPrefs, {
     },
     note: "For someone.with.a.rather.long.address@mail.example-university.ac.jp. Changes apply from the next edition.",
   },
+  // ADR 0040: any reports, ticked as checkboxes; none ticked unsubscribes.
+  several: {
+    ...WEEKLY,
+    id: "several",
+    notice: { ...WEEKLY.notice, text: "Saved. The next email arrives tomorrow at 08:00." },
+    editions: {
+      legend: "Reports",
+      options: WEEKLY.editions.options.filter((o) => o.value !== "none"),
+      chosen: ["daily", "weekly"],
+      hint: "Tick none to stop every email.",
+    },
+  },
+  // ADR 0041: the wave alerts under the reports: two categories ticked, two waves followed.
+  alerts: {
+    ...WEEKLY,
+    id: "alerts",
+    notice: { ...WEEKLY.notice, text: "Saved. The next email arrives tomorrow at 08:00." },
+    editions: {
+      legend: "Reports",
+      options: WEEKLY.editions.options.filter((o) => o.value !== "none"),
+      chosen: ["daily", "weekly"],
+      hint: "Tick any you want. Tick none to stop every email.",
+    },
+    alerts: {
+      legend: "Wave alerts",
+      hint: "Get an email when a new wave forms in a category you tick. Alert emails are capped each day; the reports do not count.",
+      categories: [
+        { value: "models", title: "Models" },
+        { value: "agents", title: "Agents" },
+        { value: "developer-tools", title: "Developer tools" },
+        { value: "open-source", title: "Open source" },
+        { value: "research", title: "Research" },
+        { value: "infrastructure-chips", title: "Infrastructure and chips" },
+        { value: "security", title: "Security" },
+        { value: "policy-business", title: "Policy and business" },
+      ],
+      chosen: ["models", "security"],
+      topicsLegend: "Waves you follow",
+      topics: [
+        { value: "t1", title: "A lab ships a new open-weight model", href: "/topic/example-one" },
+        { value: "t2", title: "Chip export rules change again", href: "/topic/example-two" },
+      ],
+      noTopics: "You follow no wave yet. Follow one from its page.",
+    },
+  },
   zh: ZH,
   "daily-zh": {
     ...ZH,

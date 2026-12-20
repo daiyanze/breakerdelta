@@ -208,7 +208,7 @@ export function enrichStep(deps: EnrichDeps): Step {
  * `og:image` (or `twitter:image`) that passes `check` replaces it, with its
  * declared size. A page with neither leaves the feed's image as it is.
  */
-async function keepImage(
+export async function keepImage(
   db: Parameters<Step["run"]>[0]["db"],
   echoId: string,
   head: PageHead,

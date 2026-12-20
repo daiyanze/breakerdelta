@@ -646,6 +646,12 @@ export const ja: Table = {
   "unsub.none.lead":
     "配信停止のリンクには購読の情報が入っています。このリンクにはありません。テストやプレビューのメールのものか、途中で切れています。",
   "unsub.none.note": "配信を停止するには、届いたメールの末尾にあるリンクを使ってください。",
+  "follow.title": "この波をフォロー",
+  "follow.lead":
+    "この波が高まったとき、訂正・撤回されたときに Breaker がメールで知らせます。波が引いたら通知は止まります。",
+  "follow.note":
+    "通知メールは 1 日の上限があり、日報・週報・月報は数えません。フォローの解除は設定ページからできます。",
+  "follow.button": "この波をフォロー",
   "unsub.title": "購読を解除しました。",
   "unsub.heading": "カモメの Breaker は配達をやめました。",
   "unsub.lead": "{address} には、今からどの版も届きません。確認の操作は要りません。",
@@ -670,8 +676,21 @@ export const ja: Table = {
   "prefs.daily.text": "毎日 {time}。前の版から立った波を届けます。",
   "prefs.weekly": "毎週{day}曜日",
   "prefs.weekly.text": "毎週 {time}。いちばん高い七つの波を届けます。",
+  "prefs.monthly": "毎月",
+  "prefs.monthly.text":
+    "毎月 1 日 {time}。先月の月報を、ガイドといちばん高かった波とともに届けます。",
+  "prefs.changed.both": "毎日の朝刊と週刊の両方を受け取る設定にしました。",
+  "prefs.reports": "レポート",
+  "prefs.reports.hint":
+    "受け取りたいものに印を付けてください。すべて外すと、メールはすべて止まります。",
   "prefs.none": "受け取らない",
   "prefs.none.text": "配信を停止します。どのページの下にもあるフォームから、いつでも戻れます。",
+  "prefs.alerts": "波のお知らせ",
+  "prefs.alerts.hint":
+    "印を付けた分野に新しい波が立つと、メールでお知らせします。お知らせメールは一日の通数に上限があります。レポートは数えません。",
+  "prefs.alerts.waves": "フォロー中の波",
+  "prefs.alerts.none":
+    "まだ波をフォローしていません。メールの各波の横にある「この波をフォロー」から追加できます。",
   "prefs.language": "メールの言語",
   "prefs.save": "この設定を保存",
   "prefs.footnote":
@@ -1232,6 +1251,8 @@ export const ja: Table = {
   "mail.h7": "状態",
   "mail.em": "朝刊",
   "mail.ew": "週刊",
+  "mail.emo": "月報",
+  "mail.eal": "波の通知",
   "mail.s1": "送信済み",
   "mail.s3": "デスクが保留",
   "mail.sb": "購読者",

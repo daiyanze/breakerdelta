@@ -75,11 +75,30 @@ describe("the subscription preferences page's content", () => {
     expect(html).toContain('value="&quot;>&lt;i>"');
   });
 
-  test("every state renders, with exactly one edition chosen", () => {
+  test("every state renders, with one edition chosen, or each report ticked (ADR 0040)", () => {
     for (const props of Object.values(prefsStates.states)) {
       const html = body(props);
       expect(html).toStartWith('<div class="SubscriptionPrefs">');
-      expect(html.match(/ checked\/>/g)).toHaveLength(1);
+      const { chosen } = props.editions;
+      // Ticked: the chosen editions, and with alerts (ADR 0041) the chosen categories and every followed wave.
+      const alerts = props.alerts ? props.alerts.chosen.length + props.alerts.topics.length : 0;
+      expect(html.match(/ checked[ /]/g)).toHaveLength(
+        (typeof chosen === "string" ? 1 : chosen.length) + alerts,
+      );
     }
+  });
+
+  test("the alerts post follow-category and follow-topic with follows-form (ADR 0041)", () => {
+    const props = prefsStates.states.alerts;
+    const part = props?.alerts;
+    if (props === undefined || part === undefined) throw new Error("no alerts state");
+    const html = body(props);
+    expect(html).toContain('<input type="hidden" name="follows-form" value="1"/>');
+    expect(html.match(/name="follow-category"/g)).toHaveLength(8);
+    expect(html.match(/name="follow-topic"/g)).toHaveLength(2);
+    expect(html).toContain('href="/topic/example-one"');
+    expect(body({ ...props, alerts: { ...part, topics: [] } })).toContain(
+      "You follow no wave yet.",
+    );
   });
 });

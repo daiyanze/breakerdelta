@@ -15,7 +15,13 @@
  * the save form post to the addresses the page passes, with the hidden
  * fields it passes (the link's token), to the subscription backend (#81),
  * which serves the route, reads the token and makes the change. The save
- * form posts `edition` (one of the options' values) and `language`.
+ * form posts `edition` (one of the options' values) and `language`; when
+ * `chosen` is a list (ADR 0040: a reader picks any reports), the options
+ * are checkboxes named `reports`, and the form also posts `reports-form`
+ * so that a post with none ticked can be told from an older page's.
+ * With `alerts` (ADR 0041) the form also has the wave alerts: one checkbox
+ * per category (`follow-category`), the followed waves still ticked
+ * (`follow-topic`, each a link to its page), and `follows-form`.
  * Styles: `SubscriptionPrefs.css`.
  */
 import type { VNode } from "preact";
@@ -30,7 +36,7 @@ export interface SubscriptionPrefsForm {
 
 /** One of the three editions. */
 export interface SubscriptionPrefsOption {
-  /** What the form posts as `edition`: `daily`, `weekly` or `none`. */
+  /** What the form posts as `edition` (`daily`, `weekly` or `none`), or as `reports` when several may be picked. */
   value: string;
   /** Its name, in bold: "Every Monday". */
   title: string;
@@ -51,8 +57,33 @@ export interface SubscriptionPrefsProps {
   note: string;
   /** Where the save form posts, and its hidden fields. */
   form: SubscriptionPrefsForm;
-  /** The three editions under their group's name ("Edition"), and the value chosen now. */
-  editions: { legend: string; options: readonly SubscriptionPrefsOption[]; chosen: string };
+  /**
+   * The editions under their group's name ("Edition"), and the value chosen
+   * now: one value (radios), or the values ticked now (checkboxes, ADR 0040).
+   * `hint`, under the checkboxes: what ticking none does.
+   */
+  editions: {
+    legend: string;
+    options: readonly SubscriptionPrefsOption[];
+    chosen: string | readonly string[];
+    hint?: string;
+  };
+  /**
+   * The wave alerts (ADR 0041): the categories to tick, and the waves
+   * followed now, each ticked; unticking one unfollows it on save. Left
+   * out: the page has no alerts part.
+   */
+  alerts?: {
+    legend: string;
+    hint: string;
+    categories: readonly { value: string; title: string }[];
+    chosen: readonly string[];
+    /** The followed waves' heading, and each wave (`value` is what the form posts). */
+    topicsLegend: string;
+    topics: readonly { value: string; title: string; href: string }[];
+    /** Said in place of the list when no wave is followed. */
+    noTopics: string;
+  };
   /** The emails' language: its label, each language (`value` is what the form posts, `lang` its BCP 47 tag), and the one chosen. */
   language: {
     label: string;
@@ -71,6 +102,8 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): VNode {
   const headingId = `subscription-prefs-${props.id}`;
   const languageId = `${headingId}-language`;
   const { undo } = props.notice;
+  const { chosen } = props.editions;
+  const several = typeof chosen !== "string";
   return (
     <div class="SubscriptionPrefs">
       <h1 class="SubscriptionPrefs-title">{props.title}</h1>
@@ -94,15 +127,16 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): VNode {
           <p class="SubscriptionPrefs-note">{props.note}</p>
           <form class="SubscriptionPrefs-form" method="post" action={props.form.action}>
             {hidden(props.form.fields)}
+            {several ? <input type="hidden" name="reports-form" value="1" /> : null}
             <fieldset class="SubscriptionPrefs-editions">
               <legend class="SubscriptionPrefs-legend">{props.editions.legend}</legend>
               {props.editions.options.map((o) => (
                 <label key={o.value} class="SubscriptionPrefs-option">
                   <input
-                    type="radio"
-                    name="edition"
+                    type={several ? "checkbox" : "radio"}
+                    name={several ? "reports" : "edition"}
                     value={o.value}
-                    checked={o.value === props.editions.chosen}
+                    checked={several ? chosen.includes(o.value) : o.value === chosen}
                   />
                   <span class="SubscriptionPrefs-option-text">
                     <strong class="SubscriptionPrefs-option-title">{o.title}</strong>
@@ -110,7 +144,11 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): VNode {
                   </span>
                 </label>
               ))}
+              {props.editions.hint === undefined ? null : (
+                <p class="SubscriptionPrefs-hint">{props.editions.hint}</p>
+              )}
             </fieldset>
+            {props.alerts === undefined ? null : <Alerts alerts={props.alerts} />}
             <label class="SubscriptionPrefs-label" for={languageId}>
               {props.language.label}
             </label>
@@ -134,6 +172,48 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): VNode {
         </div>
       </section>
     </div>
+  );
+}
+
+function Alerts({ alerts }: { alerts: NonNullable<SubscriptionPrefsProps["alerts"]> }): VNode {
+  return (
+    <fieldset class="SubscriptionPrefs-alerts">
+      <legend class="SubscriptionPrefs-legend">{alerts.legend}</legend>
+      <input type="hidden" name="follows-form" value="1" />
+      <p class="SubscriptionPrefs-hint">{alerts.hint}</p>
+      <div class="SubscriptionPrefs-categories">
+        {alerts.categories.map((c) => (
+          <label key={c.value} class="SubscriptionPrefs-category">
+            <input
+              type="checkbox"
+              name="follow-category"
+              value={c.value}
+              checked={alerts.chosen.includes(c.value)}
+            />
+            <span>{c.title}</span>
+          </label>
+        ))}
+      </div>
+      <p class="SubscriptionPrefs-subhead">{alerts.topicsLegend}</p>
+      {alerts.topics.length === 0 ? (
+        <p class="SubscriptionPrefs-hint">{alerts.noTopics}</p>
+      ) : (
+        <ul class="SubscriptionPrefs-topics">
+          {alerts.topics.map((w) => (
+            <li key={w.value} class="SubscriptionPrefs-topic">
+              <input
+                type="checkbox"
+                name="follow-topic"
+                value={w.value}
+                checked
+                aria-label={w.title}
+              />
+              <a href={w.href}>{w.title}</a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </fieldset>
   );
 }
 

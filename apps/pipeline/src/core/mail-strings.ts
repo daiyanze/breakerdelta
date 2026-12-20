@@ -16,6 +16,8 @@ import type { ConfirmStrings } from "@bd/mail";
 export interface MailStrings extends ConfirmStrings {
   /** The unsubscribe link's label, in every email's footer. */
   unsubscribe: string;
+  /** The reader's "follow this wave" link beside a wave (ADR 0041). */
+  follow: string;
   morning: {
     subject: string;
     subjectOne: string;
@@ -66,6 +68,34 @@ export interface MailStrings extends ConfirmStrings {
     footer: string;
     switch: string;
   };
+  /** The monthly edition (ADR 0040): the month's report. */
+  monthly: {
+    subject: string;
+    preview: string;
+    dateline: string;
+    tag: string;
+    tallestTitle: string;
+    peaked: string;
+    peakedFormed: string;
+    report: string;
+    footer: string;
+  };
+  /** A wave alert (ADR 0041). `category` names a category key's block. */
+  alert: {
+    subject: string;
+    subjectOne: string;
+    preview: string;
+    tag: string;
+    formedIn: string;
+    rising: string;
+    corrected: string;
+    withdrawn: string;
+    meta: string;
+    manage: string;
+    footer: string;
+    /** The categories' names by key, as the site shows them. */
+    categories: Record<string, string>;
+  };
   /** The desk's hand-written emails (#156, board 50; reviewed-tables.zh.md). */
   desk: {
     noticeTag: string;
@@ -85,6 +115,7 @@ export interface MailStrings extends ConfirmStrings {
 export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
   en: {
     unsubscribe: "Unsubscribe",
+    follow: "Follow this wave",
     subject: "Confirm your subscription",
     preview: "One click and the morning edition is yours.",
     title: "One click and the morning edition is yours.",
@@ -141,6 +172,40 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       footer: "You get the weekly edition because you subscribed at {site}.",
       switch: "Switch to daily",
     },
+    monthly: {
+      subject: "The month at sea: {month}, {formed} waves formed",
+      preview: "The report for {month}.",
+      dateline: "The report for {month}.",
+      tag: "Waves up this month: {up}. New this month: {formed}.",
+      tallestTitle: "The tallest of the month",
+      peaked: "Peaked {date}.",
+      peakedFormed: "Formed this month. Peaked {date}.",
+      report: "Read the full report for {month}",
+      footer: "You get the monthly edition because you subscribed at {site}.",
+    },
+    alert: {
+      subject: "{n} updates on waves you follow: {title}",
+      subjectOne: "A wave you follow: {title}",
+      preview: "{title}",
+      tag: "Updates on what you follow: {n}",
+      formedIn: "New waves in {category}",
+      rising: "Waves you follow are rising",
+      corrected: "Corrected",
+      withdrawn: "Summary withdrawn",
+      meta: "Height {height}.",
+      manage: "Change what you follow",
+      footer: "You get this because you follow waves or categories at {site}.",
+      categories: {
+        models: "Models",
+        agents: "Agents",
+        "developer-tools": "Developer tools",
+        "open-source": "Open source",
+        research: "Research",
+        "infrastructure-chips": "Infrastructure and chips",
+        security: "Security",
+        "policy-business": "Policy and business",
+      },
+    },
     desk: {
       noticeTag: "A notice from the desk",
       correctionTag: "Correction",
@@ -155,6 +220,7 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
   },
   zh: {
     unsubscribe: "退订",
+    follow: "关注这个浪",
     subject: "请确认订阅",
     preview: "点一下，晨间版就会送到你的邮箱。",
     title: "点一下，晨间版就是你的了。",
@@ -211,6 +277,40 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       footer: "你在 {site} 订阅了每周版，所以收到这封信。",
       switch: "改为每天一封",
     },
+    monthly: {
+      subject: "{month}海况：起了 {formed} 道浪",
+      preview: "{month}的月报。",
+      dateline: "{month}的月报。",
+      tag: "本月涌起的浪：{up} 道。本月新起：{formed} 道。",
+      tallestTitle: "本月最高的浪",
+      peaked: "{date}达到最高。",
+      peakedFormed: "本月新起。{date}达到最高。",
+      report: "阅读{month}的完整月报",
+      footer: "你在 {site} 订阅了月报，所以收到这封信。",
+    },
+    alert: {
+      subject: "你关注的浪有 {n} 条新动静：{title}",
+      subjectOne: "你关注的浪有新动静：{title}",
+      preview: "{title}",
+      tag: "你关注的内容有 {n} 条新动静",
+      formedIn: "{category}板块起了新浪",
+      rising: "你关注的浪在上涨",
+      corrected: "有更正",
+      withdrawn: "摘要已撤回",
+      meta: "浪高 {height}。",
+      manage: "修改我关注的内容",
+      footer: "你在 {site} 关注了浪或板块，所以收到这封信。",
+      categories: {
+        models: "模型",
+        agents: "智能体",
+        "developer-tools": "开发工具",
+        "open-source": "开源",
+        research: "研究",
+        "infrastructure-chips": "算力与芯片",
+        security: "安全",
+        "policy-business": "政策与商业",
+      },
+    },
     desk: {
       noticeTag: "编辑台通知",
       correctionTag: "更正",
@@ -224,6 +324,7 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
   },
   "zh-Hant": {
     unsubscribe: "退訂",
+    follow: "關注這個浪",
     subject: "請確認訂閱",
     preview: "點一下，晨間版就會送到你的郵箱。",
     title: "點一下，晨間版就是你的了。",
@@ -280,6 +381,40 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       footer: "你在 {site} 訂閱了每週版，所以收到這封信。",
       switch: "改為每天一封",
     },
+    monthly: {
+      subject: "{month}海況：起了 {formed} 道浪",
+      preview: "{month}的月報。",
+      dateline: "{month}的月報。",
+      tag: "本月湧起的浪：{up} 道。本月新起：{formed} 道。",
+      tallestTitle: "本月最高的浪",
+      peaked: "{date}達到最高。",
+      peakedFormed: "本月新起。{date}達到最高。",
+      report: "閱讀{month}的完整月報",
+      footer: "你在 {site} 訂閱了月報，所以收到這封信。",
+    },
+    alert: {
+      subject: "你關注的浪有 {n} 條新動靜：{title}",
+      subjectOne: "你關注的浪有新動靜：{title}",
+      preview: "{title}",
+      tag: "你關注的內容有 {n} 條新動靜",
+      formedIn: "{category}板塊起了新浪",
+      rising: "你關注的浪在上漲",
+      corrected: "有更正",
+      withdrawn: "摘要已撤回",
+      meta: "浪高 {height}。",
+      manage: "修改我關注的內容",
+      footer: "你在 {site} 關注了浪或板塊，所以收到這封信。",
+      categories: {
+        models: "模型",
+        agents: "智慧體",
+        "developer-tools": "開發工具",
+        "open-source": "開源",
+        research: "研究",
+        "infrastructure-chips": "算力與晶片",
+        security: "安全",
+        "policy-business": "政策與商業",
+      },
+    },
     desk: {
       noticeTag: "編輯臺通知",
       correctionTag: "更正",
@@ -293,6 +428,7 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
   },
   ja: {
     unsubscribe: "配信を停止",
+    follow: "この波をフォロー",
     subject: "購読を確認してください",
     preview: "ワンクリックで朝刊があなたのもとに届きます。",
     title: "ワンクリックで、朝刊はあなたのものです。",
@@ -348,6 +484,40 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       now: "いま立っている波を見る",
       footer: "{site} で週刊を購読されたため、このメールをお送りしています。",
       switch: "毎日の朝刊に切り替える",
+    },
+    monthly: {
+      subject: "{month}の海況：{formed} の波が立ちました",
+      preview: "{month}の月報です。",
+      dateline: "{month}の月報。",
+      tag: "今月立っていた波：{up}。今月新たに立った波：{formed}。",
+      tallestTitle: "今月いちばん高かった波",
+      peaked: "{date}に最高。",
+      peakedFormed: "今月新たに立った。{date}に最高。",
+      report: "{month}の月報をすべて読む",
+      footer: "{site} で月報を購読されたため、このメールをお送りしています。",
+    },
+    alert: {
+      subject: "フォロー中の波に {n} 件の動き：{title}",
+      subjectOne: "フォロー中の波に動き：{title}",
+      preview: "{title}",
+      tag: "フォロー中の動き：{n} 件",
+      formedIn: "{category}に新しい波",
+      rising: "フォロー中の波が高くなっています",
+      corrected: "訂正があります",
+      withdrawn: "要約を取り下げました",
+      meta: "波高 {height}。",
+      manage: "フォローを変更する",
+      footer: "{site} で波や分野をフォローされたため、このメールをお送りしています。",
+      categories: {
+        models: "モデル",
+        agents: "エージェント",
+        "developer-tools": "開発ツール",
+        "open-source": "オープンソース",
+        research: "研究",
+        "infrastructure-chips": "インフラと半導体",
+        security: "セキュリティ",
+        "policy-business": "政策とビジネス",
+      },
     },
     desk: {
       noticeTag: "デスクからのお知らせ",

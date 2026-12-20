@@ -15,6 +15,11 @@
  *   there is no pipeline to ask (503).
  * - `GET /confirm?token=`: confirmed, expired or not found.
  *   `POST /confirm/again`: the expired page's button.
+ * - `GET /subscription?token=`: the preferences page, no change (an
+ *   email's "manage" link, ADR 0041).
+ * - `GET /subscription/follow?token=&topic=`: an email's "follow this wave"
+ *   link: the wave and a button, nothing changed; `POST` (the button)
+ *   follows it (ADR 0041).
  * - `GET /subscription/daily?token=`: the weekly email's link, as weekly's.
  * - `GET /subscription/weekly?token=` (an email's link, which only
  *   switches a subscription that is on now: a link scanner's GET must not
@@ -41,6 +46,8 @@ import {
   confirmedPage,
   DAILY_PATH,
   expiredPage,
+  FOLLOW_PATH,
+  followPage,
   noTokenPage,
   sentPage,
   unsubscribedPage,
@@ -67,6 +74,7 @@ const PATHS: ReadonlySet<string> = new Set([
   CONFIRM_AGAIN_PATH,
   WEEKLY_PATH,
   DAILY_PATH,
+  FOLLOW_PATH,
   SUBSCRIPTION_PATH,
   SUBSCRIPTION_UNDO_PATH,
   UNSUBSCRIBE_PATH,
@@ -88,6 +96,10 @@ const field = (form: FormData | null, name: string): string => {
   const value = form?.get(name);
   return typeof value === "string" ? value : "";
 };
+
+/** Every text value of a field a form may repeat (the ticked `reports`, ADR 0040). */
+const values = (form: FormData | null, name: string): string[] =>
+  (form?.getAll(name) ?? []).filter((v): v is string => typeof v === "string");
 
 /**
  * The client a post counts against for the rate limit: the socket's address
@@ -161,9 +173,12 @@ async function route({
       await subscriptionPage(ctx, {
         address: s.address,
         edition: s.edition,
+        reports: s.reports,
         next: s.next,
         time: s.time,
         weeklyDay: s.weeklyDay,
+        follows: s.follows,
+        categories: s.categories,
         language: language.success ? language.data : ctx.lang,
         token: s.token,
       }),
@@ -203,12 +218,40 @@ async function route({
       return page(await subscriptions.weekly(token, posting ? "button" : "link"));
     case DAILY_PATH:
       return page(await subscriptions.daily(token, posting ? "button" : "link"));
+    case FOLLOW_PATH: {
+      const slug = posting ? field(form, "topic") : (url.searchParams.get("topic") ?? "");
+      if (slug === "") return missing();
+      if (posting) return page(await subscriptions.follow(token, slug));
+      // The link: the wave and its button, for a token the pipeline issued.
+      const reader = await subscriptions.view(token);
+      if (reader.kind !== "prefs") return page(reader);
+      let found = await ctx.queries.topic(slug);
+      if (found?.kind === "redirect") found = await ctx.queries.topic(found.to);
+      if (found?.kind !== "topic") return missing();
+      const topic = found.topic;
+      const title =
+        topic.headlines.find((h) => h.lang === ctx.lang)?.text ?? topic.sourceHeadline.text;
+      return respond(
+        await followPage(ctx, { token: reader.subscriber.token, slug: topic.slug, title }),
+      );
+    }
     case SUBSCRIPTION_PATH:
-      if (!posting) return missing();
+      if (!posting) return page(await subscriptions.view(token));
       return page(
         await subscriptions.save(token, {
           edition: field(form, "edition"),
           language: field(form, "language"),
+          // The checkboxes' page (ADR 0040): none ticked posts no `reports`.
+          ...(form?.has("reports-form") ? { reports: values(form, "reports") } : {}),
+          // The alerts part (ADR 0041): ticked categories, followed waves still ticked.
+          ...(form?.has("follows-form")
+            ? {
+                follows: {
+                  categories: values(form, "follow-category"),
+                  topics: values(form, "follow-topic"),
+                },
+              }
+            : {}),
         }),
       );
     case SUBSCRIPTION_UNDO_PATH:
@@ -240,6 +283,8 @@ async function answerForm(
           client,
           trap: field(form, "website"),
           since: Number.isFinite(since) ? since : null,
+          // A form that offers the reports (ADR 0040) posts `reports-form`; none ticked = every report.
+          ...(form?.has("reports-form") ? { reports: values(form, "reports") } : {}),
         });
   const meta = await ctx.queries.siteMeta();
   const front = pathIn("/", ctx.lang, meta);

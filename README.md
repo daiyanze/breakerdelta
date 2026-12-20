@@ -79,7 +79,7 @@ laptop with no cloud account.
 
 Also in the box:
 
-- **Follow it your way.** An Atom feed per language, a daily or weekly email,
+- **Follow it your way.** An Atom feed per language, daily and weekly emails (pick either or both),
   search across waves, echoes and sources, and a read-only JSON API at
   `/api/v1` with no key.
 - **A desk for the editor.** Set up sources, models and email at `/admin`,

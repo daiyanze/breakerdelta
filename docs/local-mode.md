@@ -268,7 +268,7 @@ Read once, at start. All are optional.
 | `MODEL_DRIVER` | unset | Unset: the chains in the settings. `fake`: the fake model |
 | `READ_SOURCE` | unset | `fixtures`: the site shows the sample data |
 | `FIXTURE_SET` | `busy` | The sample set when the page names none |
-| `PROBE_TOKEN` | unset | Turns on `/__tick` (start a run now) and `/__probe` (can each source be reached) on the pipeline, for requests with `Authorization: Bearer <token>` |
+| `PROBE_TOKEN` | unset | Turns on `/__tick` (start a run now), `/__probe` (can each source be reached) and `/__images` (fill in the board's news images now, a POST: `bun run images` calls it) on the pipeline, for requests with `Authorization: Bearer <token>` |
 | `BD_JOBS_TOKEN` | unset | Turns on `/__jobs`, the summarize job queue's API (ADR 0025), the same way; `bun run jobs` reads its own variables (`docs/providers.md`, "Job queue") |
 | `REPORT_TOKEN` | unset | Turns on `/__report`, run counts, model usage of the last days and open alerts (#84), the same way |
 | `BD_BRIDGE_COMMAND` | unset | The agent CLI the bridge runs, as a JSON array; unset, no bridge |

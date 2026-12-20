@@ -14,7 +14,9 @@
  * now is retried by the next run's mail step, from the words the send keeps
  * (`sends.content`). Holding the next edition writes its `sends` row as
  * `held`, so the run's `queueEdition` skips that day; releasing removes the
- * row before the edition is queued.
+ * row before the edition is queued. On the first of a month the monthly
+ * edition (ADR 0040, `monthly_sends`) is held and released with it, and
+ * Recent sends lists its sends beside the others.
  */
 import { type Language, LanguageSchema, type Settings } from "@bd/contracts";
 import { type Db, deskAudit, drizzleOver } from "@bd/db";
@@ -35,7 +37,16 @@ import type {
   DeskMailView,
   SiteCache,
 } from "@bd/ports";
-import { deliveries, readerLanguage, sends, storedLanguage, subscribers } from "@bd/private-db";
+import {
+  alertSends,
+  deliveries,
+  follows,
+  monthlySends,
+  readerLanguage,
+  sends,
+  storedLanguage,
+  subscribers,
+} from "@bd/private-db";
 import { createDatabaseReadQueries } from "@bd/queries";
 import { and, desc, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { makeConfirmToken } from "../confirm-link.ts";
@@ -49,9 +60,22 @@ import {
 } from "../mail.ts";
 import { MAIL_STRINGS } from "../mail-strings.ts";
 import { peekSettings, settingsVersion } from "../settings.ts";
-import { isAddress, newTokenKey, normalise } from "../subscribe/subscriptions.ts";
+import {
+  getsReport,
+  isAddress,
+  newTokenKey,
+  normalise,
+  reportColumns,
+} from "../subscribe/subscriptions.ts";
 import { smtpConfig } from "./smtp.ts";
-import { drainQueue, localClock, type MailDeps, mailHeaders, readerLink } from "./step.ts";
+import {
+  drainQueue,
+  localClock,
+  type MailDeps,
+  mailHeaders,
+  previousMonth,
+  readerLink,
+} from "./step.ts";
 
 /** What the Mail tab needs besides the mail step's dependencies. */
 export interface DeskMailDeps {
@@ -214,12 +238,12 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
     return result;
   }
 
-  /** Confirmed readers who get mail: not stopped; one edition, or both. */
+  /** Confirmed readers who get mail: not stopped; those who get one edition's report, or all. */
   const audienceWhere = (to: "all" | "morning" | "weekly") =>
     and(
       eq(subscribers.status, "confirmed"),
       isNull(subscribers.stoppedAt),
-      ...(to === "all" ? [] : [eq(subscribers.edition, to)]),
+      ...(to === "all" ? [] : [getsReport(to)]),
     );
 
   const transportFor = (settings: Settings) =>
@@ -290,7 +314,14 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
     const p = priv();
     if (p === null) return [];
     const max = (await settingsNow()).mailMaxAttempts;
-    const rows = await p
+    let rows: {
+      id: string;
+      kind: string;
+      subject: string | null;
+      editionKey: string | null;
+      status: "sending" | "sent" | "held";
+      at: number;
+    }[] = await p
       .select({
         id: sends.id,
         kind: sends.kind,
@@ -303,6 +334,32 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       .orderBy(desc(sends.createdAt))
       .limit(RECENT)
       .all();
+    // The monthly edition's sends are a table of their own (ADR 0040).
+    const months = await p
+      .select({
+        id: monthlySends.id,
+        editionKey: monthlySends.period,
+        status: monthlySends.status,
+        at: monthlySends.createdAt,
+      })
+      .from(monthlySends)
+      .orderBy(desc(monthlySends.createdAt))
+      .limit(RECENT)
+      .all();
+    // And the wave alerts' (ADR 0041): one per run that queued any.
+    const alerts = await p
+      .select({ id: alertSends.id, status: alertSends.status, at: alertSends.createdAt })
+      .from(alertSends)
+      .orderBy(desc(alertSends.createdAt))
+      .limit(RECENT)
+      .all();
+    rows = [
+      ...rows,
+      ...months.map((m) => ({ ...m, kind: "monthly", subject: null })),
+      ...alerts.map((a) => ({ ...a, kind: "alert", subject: null, editionKey: null })),
+    ]
+      .sort((a, b) => b.at - a.at)
+      .slice(0, RECENT);
     if (rows.length === 0) return [];
     const counts = await p
       .select({
@@ -414,19 +471,21 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           addLimit: settings.mailAddLimit,
         };
       }
-      const groups = await p
-        .select({
-          edition: subscribers.edition,
-          lang: subscribers.lang,
-          script: subscribers.script,
-          n: sql<number>`count(*)`,
-        })
-        .from(subscribers)
-        .where(audienceWhere("all"))
-        .groupBy(subscribers.edition, subscribers.lang, subscribers.script)
-        .all();
+      // A reader may get both reports (ADR 0040), and then counts in both.
       const audience: DeskMailView["audience"] = { morning: {}, weekly: {} };
-      for (const g of groups) audience[g.edition][readerLanguage(g)] = Number(g.n);
+      for (const edition of ["morning", "weekly"] as const) {
+        const groups = await p
+          .select({
+            lang: subscribers.lang,
+            script: subscribers.script,
+            n: sql<number>`count(*)`,
+          })
+          .from(subscribers)
+          .where(audienceWhere(edition))
+          .groupBy(subscribers.lang, subscribers.script)
+          .all();
+        for (const g of groups) audience[edition][readerLanguage(g)] = Number(g.n);
+      }
       const total = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
       const pending = await p
         .select({ n: sql<number>`count(*)` })
@@ -537,7 +596,30 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           next.day,
         );
       }
-      await audit(db, editor, "mail_hold", at, { day: next.day, kinds });
+      // On the first of a month the monthly edition of the month before is held too (ADR 0040).
+      const month = next.day.endsWith("-01") ? previousMonth(next.day) : null;
+      if (month !== null) {
+        await p
+          .insert(monthlySends)
+          .values({
+            id: crypto.randomUUID(),
+            period: month,
+            status: "held",
+            createdBy: editor.id,
+            createdAt: at,
+          })
+          .onConflictDoNothing();
+        await deps.mail?.privateDb.run(
+          `UPDATE monthly_sends SET status = 'held', created_by = ? WHERE period = ?
+           AND status = 'sending' AND NOT EXISTS (SELECT 1 FROM deliveries WHERE send_id = monthly_sends.id)`,
+          editor.id,
+          month,
+        );
+      }
+      await audit(db, editor, "mail_hold", at, {
+        day: next.day,
+        kinds: month === null ? kinds : [...kinds, "monthly"],
+      });
       return { kind: "ok" };
     },
 
@@ -553,6 +635,17 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         .where(
           and(inArray(sends.kind, ["morning", "weekly"]), eq(sends.editionKey, next.day), deskHeld),
         );
+      if (next.day.endsWith("-01")) {
+        await p
+          .delete(monthlySends)
+          .where(
+            and(
+              eq(monthlySends.period, previousMonth(next.day)),
+              eq(monthlySends.status, "held"),
+              ne(monthlySends.createdBy, "pipeline"),
+            ),
+          );
+      }
       await audit(db, editor, "mail_release", at, { day: next.day });
       return { kind: "ok" };
     },
@@ -579,7 +672,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         createdAt: at,
         content: JSON.stringify(content),
       });
-      const edition = to === "all" ? sql`` : sql` AND edition = ${to}`;
+      const edition = to === "all" ? sql`` : sql` AND ${getsReport(to)}`;
       await p.run(sql`INSERT INTO deliveries (send_id, subscriber_id, status, attempts, updated_at)
         SELECT ${id}, id, 'queued', 0, ${at} FROM subscribers
         WHERE status = 'confirmed' AND stopped_at IS NULL${edition}`);
@@ -640,7 +733,12 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         id: crypto.randomUUID(),
         email,
         ...storedLanguage(lang),
-        edition: edition as "morning" | "weekly",
+        // The edition the editor picked, alone (ADR 0040).
+        ...reportColumns({
+          daily: edition === "morning",
+          weekly: edition === "weekly",
+          monthly: false,
+        }),
         status,
         addedVia: "desk" as const,
         addedBy: editor.id,
@@ -648,11 +746,11 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         confirmedAt: status === "confirmed" ? at : null,
         tokenKey: newTokenKey(),
       }));
-      // D1 binds at most 100 values a statement: eight rows of twelve values.
-      for (let i = 0; i < rows.length; i += 8) {
+      // D1 binds at most 100 values a statement: six rows of fifteen values.
+      for (let i = 0; i < rows.length; i += 6) {
         await p
           .insert(subscribers)
-          .values(rows.slice(i, i + 8))
+          .values(rows.slice(i, i + 6))
           .onConflictDoNothing();
       }
       await audit(db, editor, "mail_add", at, {
@@ -828,7 +926,11 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         .where(eq(subscribers.id, id))
         .get();
       // The deliveries keep their counts for Recent sends; their id no longer leads to an address.
-      if (row) await p.delete(subscribers).where(eq(subscribers.id, id));
+      if (row) {
+        await p.delete(subscribers).where(eq(subscribers.id, id));
+        // What they followed goes with them (ADR 0041).
+        await p.delete(follows).where(eq(follows.subscriberId, id));
+      }
       await audit(db, editor, "mail_delete", at, { deleted: row !== undefined });
       return { kind: row ? "deleted" : "missing" };
     },

@@ -113,6 +113,7 @@
     "mailReplyTo": "",
     "mailWeeklyDay": 1,
     "weeklyMailWaves": 7,
+    "alertMailsPerDay": 3,
     "mailBouncesToStop": 3,
     "stepMaxAttempts": 3,
     "runLeaseMinutes": 30,
