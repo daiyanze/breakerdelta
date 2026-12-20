@@ -3,10 +3,15 @@
  * The front page's mosaic (owner, 2026-12-19, design "B2";
  * `design/system/components/Mosaic`): the edition's tallest waves as square
  * tiles on one grid, read left to right and top to bottom by rank. The
- * lead tile is three columns by two rows, with its wave height on a small
- * `sun` block at its foot, clear of the words (owner, 2026-12-20: the
- * quarter sun it stood on took room and ran under the headline); the next
- * five waves are wide tiles, the four after them single ones. The lead and
+ * lead tile is a row of its own, its news image at the left and its words
+ * at the right, with its wave height on a small `sun` block at its foot,
+ * clear of the words (owner, 2026-12-20: the quarter sun it stood on took
+ * room and ran under the headline); the next six waves are wide tiles,
+ * three across, each with its news image above its words, and the four
+ * after them single ones with no image (owner, 2026-12-20, design "J").
+ * A news image (ADR 0031) is the publisher's, hotlinked, shown whole in a
+ * 16:9 frame and never cropped; a wave with none is a tile of words with
+ * a larger headline. The lead and
  * the wide tiles carry the wave's summary under the headline. The last
  * tile is not a wave: the subscribe form on `sun`, where Delta naps on a
  * pile of papers (owner, 2026-12-20: the form stood in a column beside
@@ -22,6 +27,19 @@
 import type { VNode } from "preact";
 import { Mascot } from "../Mascot/Mascot.tsx";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
+
+/**
+ * A wave's news image (ADR 0031): the publisher's preview image, an
+ * `https:` address the pipeline checked, and the line that credits it.
+ */
+export interface MosaicImage {
+  src: string;
+  /** Its size when the publisher gave it; the frame holds its place either way. */
+  width: number | null;
+  height: number | null;
+  /** Finished text, "Image: example.com", and the echo it came from. */
+  credit: { text: string; href: string };
+}
 
 /** How a wave is doing, which is its tile's ground: formed today, going out, or neither. */
 export type MosaicTone = "new" | "fading" | "up";
@@ -42,6 +60,11 @@ export interface MosaicStory {
    * and of a wide tile, cut to a few lines; left out when it has none.
    */
   summary?: { text: string; lang: string };
+  /**
+   * The wave's news image, in the lead and in a wide tile; left out when
+   * the wave has none or the site shows none. A single tile draws none.
+   */
+  image?: MosaicImage;
 }
 
 export interface MosaicLead extends MosaicStory {
@@ -65,7 +88,7 @@ export interface MosaicMore {
   title: string;
   /** "By height, from rank 11." */
   note: string;
-  rows: readonly Omit<MosaicStory, "meta">[];
+  rows: readonly Omit<MosaicStory, "meta" | "image">[];
   /** The link to the whole ranking; left out when the list holds every wave. */
   all?: { href: string; text: string };
 }
@@ -74,7 +97,7 @@ export interface MosaicProps {
   /** The section's name, "Front page"; read out, not shown. */
   name: string;
   lead: MosaicLead;
-  /** The waves after the lead, by rank: the first five are wide tiles, the next four single ones. */
+  /** The waves after the lead, by rank: the first six are wide tiles, the next four single ones. */
   stories: readonly MosaicStory[];
   /**
    * The subscribe form, in the last tile, where Delta naps (owner,
@@ -90,9 +113,9 @@ export interface MosaicProps {
 }
 
 /** Wide tiles after the lead; the tiles after them are single. */
-export const MOSAIC_WIDE = 5;
+export const MOSAIC_WIDE = 6;
 /** Waves the mosaic holds as tiles, the lead included. */
-export const MOSAIC_TILES = 10;
+export const MOSAIC_TILES = 11;
 
 const number = (story: Pick<MosaicStory, "height" | "tone">, cls: string) => (
   <span class={cls} {...(story.tone === "new" ? { "data-new": true } : {})}>
@@ -107,16 +130,50 @@ const summary = (story: Pick<MosaicStory, "summary">) =>
     </p>
   );
 
+/**
+ * The image in its frame: whole, with no filter, tint or text over it
+ * (ADR 0031, section 4), loaded from the publisher with no referrer.
+ */
+const picture = (image: MosaicImage, eager: boolean) => (
+  <div class="Mosaic-picture">
+    <img
+      class="Mosaic-image"
+      src={image.src}
+      alt=""
+      {...(image.width === null ? {} : { width: image.width })}
+      {...(image.height === null ? {} : { height: image.height })}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      referrerpolicy="no-referrer"
+    />
+  </div>
+);
+
+/** The line of sources, and after it the image's credit, a link to the echo it came from. */
+const sources = (story: MosaicStory, cls: string, image: MosaicImage | undefined) =>
+  image === undefined ? (
+    <p class={cls}>{story.meta}</p>
+  ) : (
+    <p class={cls}>
+      <span>{story.meta}</span>
+      <a class="Mosaic-credit" href={image.credit.href}>
+        {image.credit.text}
+      </a>
+    </p>
+  );
+
 function tile(story: MosaicStory, i: number): VNode {
   const wide = i < MOSAIC_WIDE;
+  const image = wide ? story.image : undefined;
   return (
     <article
       key={story.href}
       class="Mosaic-tile"
       data-size={wide ? "wide" : "single"}
       data-tone={story.tone}
-      {...(i < 2 ? { "data-top": true } : {})}
+      {...(image === undefined ? {} : { "data-picture": true })}
     >
+      {image === undefined ? null : picture(image, false)}
       <p class="Mosaic-figures">
         {number(story, "Mosaic-number")}
         {story.delta === "" ? null : <span class="Mosaic-delta">{story.delta}</span>}
@@ -127,7 +184,7 @@ function tile(story: MosaicStory, i: number): VNode {
         </a>
       </h3>
       {wide ? summary(story) : null}
-      {wide ? <p class="Mosaic-meta">{story.meta}</p> : null}
+      {wide ? sources(story, "Mosaic-meta", image) : null}
     </article>
   );
 }
@@ -149,23 +206,30 @@ export function Mosaic(props: MosaicProps): VNode {
   return (
     <section class="Mosaic" aria-label={props.name}>
       <div class="Mosaic-grid">
-        <article class="Mosaic-lead" data-tone={lead.tone}>
-          <p class="Mosaic-kicker">
-            <strong class="Mosaic-flag">{lead.flag}</strong>
-            <span>{lead.kicker}</span>
-          </p>
-          <h2 class="Mosaic-lead-title">
-            <a class="Mosaic-link" href={lead.href} lang={lead.title.lang}>
-              {lead.title.text}
-            </a>
-          </h2>
-          {summary(lead)}
-          <div class="Mosaic-lead-foot">
-            <p class="Mosaic-lead-meta">{lead.meta}</p>
-            <p class="Mosaic-height">
-              <span class="Mosaic-height-note">{lead.heightLabel}</span>
-              {number(lead, "Mosaic-height-number")}
+        <article
+          class="Mosaic-lead"
+          data-tone={lead.tone}
+          {...(lead.image === undefined ? {} : { "data-picture": true })}
+        >
+          {lead.image === undefined ? null : picture(lead.image, true)}
+          <div class="Mosaic-lead-words">
+            <p class="Mosaic-kicker">
+              <strong class="Mosaic-flag">{lead.flag}</strong>
+              <span>{lead.kicker}</span>
             </p>
+            <h2 class="Mosaic-lead-title">
+              <a class="Mosaic-link" href={lead.href} lang={lead.title.lang}>
+                {lead.title.text}
+              </a>
+            </h2>
+            {summary(lead)}
+            <div class="Mosaic-lead-foot">
+              {sources(lead, "Mosaic-lead-meta", lead.image)}
+              <p class="Mosaic-height">
+                <span class="Mosaic-height-note">{lead.heightLabel}</span>
+                {number(lead, "Mosaic-height-number")}
+              </p>
+            </div>
           </div>
         </article>
         {props.stories.slice(0, MOSAIC_TILES - 1).map(tile)}

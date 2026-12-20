@@ -2,8 +2,9 @@
 
 ## Purpose
 
-The latest front page's first screen: the edition's ten tallest waves as
-tiles on one grid, the lead the largest, with the subscribe form as the
+The latest front page's first screen: the edition's eleven tallest waves as
+tiles on one grid, the lead the largest, the lead and the six after it
+with the wave's news image (ADR 0031), with the subscribe form as the
 last tile (the way to the whole ranking on a site with no email), and the rest of the
 waves as a list underneath. Used by the front page (`apps/web`). Not an
 island itself; the form (`SubscribeForm`) inside it is.
@@ -27,11 +28,17 @@ island itself; the form (`SubscribeForm`) inside it is.
   `tone`, `delta`, `meta`, and `flag`, `kicker` and `heightLabel` (what
   the number is and how it moved, one finished line beside the number,
   on a block of `sun` at the tile's foot).
-- `stories`: the waves after it by rank, at most nine are drawn: the first
-  five wide (with `meta`), the rest single. `summary` (`text` and its own
+- `stories`: the waves after it by rank, at most ten are drawn: the first
+  six wide (with `meta`), the rest single. `summary` (`text` and its own
   `lang`) is shown under the headline of the lead and of a wide tile, cut
   to a few lines; a single tile has no room for it. `tone` is `new`, `fading` or
   `up`; `delta` may be empty.
+- `image` on the lead or a story: the wave's news image (`src`, `width`,
+  `height`, and `credit` with finished `text` and the `href` of the echo
+  it came from); left out when the wave has none. The lead draws it at
+  its left, a wide tile above its words, whole in a 16:9 frame and never
+  cropped; the credit is a link after the line of sources. A single tile
+  draws none. A wide tile with none has a larger headline.
 - `subscribe`: `SubscribeForm`'s props without `art`, drawn in the last
   tile on `sun` with Delta (owner, 2026-12-20: it stood in a column beside
   the lead before; the two tiles beside the lead now reach the edge);
@@ -47,7 +54,9 @@ Every text is finished text in the page's language, rendered as text.
 
 ## States
 
-- `default`: ten waves, both tiles, eight more waves.
+- `default`: eleven waves with news images (one wide tile with none, one
+  square image, one wider than the frame), the form, eight more waves.
+- `plain`: the same with no news image.
 - `noMail`: no subscribe tile.
 - `newLead`: the lead formed today.
 - `few`: three waves, nothing after the tiles.
@@ -58,6 +67,7 @@ Every text is finished text in the page's language, rendered as text.
 
 ## Do not
 
+- Crop a news image, or put a filter, a tint or text over it.
 - Draw a rule, a frame, a top bar or a shadow on a tile: a tile is its
   ground.
 - Add a third tile that is not a wave, or a picture tile with no job.

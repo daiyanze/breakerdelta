@@ -66,15 +66,37 @@ describe("news images and the front page (ADR 0031, section 4)", () => {
     expect(res.headers.get("content-security-policy")).not.toContain("https:;");
   });
 
-  // The mosaic (2026-12-19) has no design for a picture yet: the latest
-  // front page and an edition's own page show none, on or off.
-  test("on: the mosaic has none, on the latest front page or an edition's", async () => {
-    for (const path of ["/", EDITION, `/zh-hans${EDITION}`]) {
-      expect({ path, frames: frames(await page(withImages(busy), path)) }).toEqual({
-        path,
-        frames: 0,
-      });
+  // The mosaic (owner, 2026-12-20, design "J"): the lead and the six wide
+  // tiles after it show the wave's image, on the latest front page and on
+  // an edition's own page; the four single tiles show none.
+  test("on: the lead and the wide tiles carry the wave's image, hotlinked and credited; a wave with none is a tile of words", async () => {
+    const edition = await busy.edition();
+    if (edition === null) throw new Error("busy has an edition");
+    const [lead, second, third] = edition.ranking;
+    if (lead === undefined || second === undefined || third === undefined) {
+      throw new Error("busy has three waves");
     }
+    for (const path of ["/", EDITION, `/zh-hans${EDITION}`]) {
+      const html = await page(withImages(busy), path);
+      // No `NewsImage` frame with a drawn picture under it: the mosaic has its own.
+      expect({ path, frames: frames(html) }).toEqual({ path, frames: 0 });
+      expect(html).not.toContain("WaveArt");
+    }
+    const res = await fetchPage(withImages(busy));
+    const html = await res.text();
+    // Seven tiles can; the third wave has no image.
+    expect(html.match(/<img class="Mosaic-image"/g)?.length).toBe(6);
+    expect(html).toContain(
+      `<article class="Mosaic-lead" data-tone="up" data-picture="true"><div class="Mosaic-picture">` +
+        `<img class="Mosaic-image" src="https://img.example.com/${lead.slug}.jpg" alt width="1200" height="675" ` +
+        `loading="eager" decoding="async" referrerpolicy="no-referrer"/></div>`,
+    );
+    expect(html).toContain(
+      `<a class="Mosaic-credit" href="https://press.example.com/${second.slug}">Image: press.example.com</a>`,
+    );
+    expect(html).not.toContain(`https://img.example.com/${third.slug}.jpg`);
+    // The site lets the publishers' images load.
+    expect(res.headers.get("content-security-policy")).toContain("https:;");
   });
 });
 

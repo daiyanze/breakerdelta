@@ -11,10 +11,15 @@ order: 11
 The front page is the latest edition: what the site saw at its last run.
 The lead tile names the edition.
 
-- **The tiles** are the ten tallest waves, read left to right and top to
-  bottom by height. The largest is the lead, with its wave height on the
-  yellow block at its foot. The lead and the wide tiles show the first
-  lines of the wave's summary, when it has one in the page's language. A
+- **The tiles** are the eleven tallest waves, read left to right and top to
+  bottom by height. The largest is the lead, a row of its own, with its
+  wave height on the yellow block at its foot. The lead and the six wide
+  tiles after it show the first lines of the wave's summary, when it has
+  one in the page's language. On a site that shows news images (setting
+  `newsImages`), the lead has the wave's image at its left and a wide
+  tile has it above its words: the publisher's own image, loaded from the
+  publisher, shown whole, with a link to where it came from. A wave with
+  no image is a tile of words. A
   warm tile formed today, a grey one is going out, a blue one is neither.
 - **The last tile is not a wave**: it is the subscribe form when the site
   sends email.
