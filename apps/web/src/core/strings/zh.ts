@@ -1157,6 +1157,7 @@ export const zh: Table = {
   "mail.h7": "状态",
   "mail.em": "晨间版",
   "mail.ew": "每周版",
+  "mail.emo": "月报",
   "mail.s1": "已发送",
   "mail.s3": "被编辑台扣住",
   "mail.sb": "订阅者",

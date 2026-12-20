@@ -1157,6 +1157,7 @@ export const zhHant: Table = {
   "mail.h7": "狀態",
   "mail.em": "晨間版",
   "mail.ew": "每週版",
+  "mail.emo": "月報",
   "mail.s1": "已傳送",
   "mail.s3": "被編輯臺扣住",
   "mail.sb": "訂閱者",
