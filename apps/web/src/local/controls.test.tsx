@@ -46,6 +46,8 @@ const TEXT_LINKS: Readonly<Record<string, string>> = {
   "ReportIssue-cite":
     "a wave a guide's paragraph is about, in a run of titles under it (ReportIssue, ADR 0039)",
   "ReportIssue-link": "a report item's headline; the title is the link (ReportIssue, 2026-12-20)",
+  "SectionNav-lead-link":
+    "the headline of a panel's tallest wave; the title is the link (SectionNav, 2026-12-20)",
   "SubscribeForm-privacy": "the privacy link under the subscribe form's field (issue 81)",
   "WhatHappened-link": "a link inside a sentence under the summary or its name (issue 127)",
 };
@@ -126,6 +128,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "SearchResults-row",
       "SectionNav-all",
       "SectionNav-link",
+      "SectionNav-toggle",
       "SectionNav-wave",
       "SourceEchoes-row",
       "SourceHeader-home",
