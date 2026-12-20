@@ -313,6 +313,7 @@ export const ja: Table = {
   "categories.note.one": "いま波のあるセクションは 1 つです。",
   "categories.count": "波 {count} 件",
   "categories.count.one": "波 1 件",
+  "categories.all": "このセクションを見る",
   "category.models": "モデル",
   "category.agents": "エージェント",
   "category.developer-tools": "開発ツール",

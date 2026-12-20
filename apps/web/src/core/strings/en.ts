@@ -327,6 +327,7 @@ export const en = {
   "categories.note.one": "One section has a wave now.",
   "categories.count": "{count} waves",
   "categories.count.one": "1 wave",
+  "categories.all": "See this section",
   "category.models": "Models",
   "category.agents": "Agents",
   "category.developer-tools": "Developer tools",

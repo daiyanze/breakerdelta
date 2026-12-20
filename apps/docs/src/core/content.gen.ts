@@ -2194,6 +2194,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "The section bar",
+                  strong: true,
+                },
+                " under the masthead names the categories that have a wave now, always in the same order. A name jumps to that category under ",
+                {
+                  text: "Sections",
+                  strong: true,
+                },
+                " lower on the page. On a screen with a pointer, resting on a name opens a panel with the category's tallest waves, six at most.",
+              ],
+              [
+                {
                   text: "Sections",
                   strong: true,
                 },
@@ -7995,6 +8007,18 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "也能找到这三份。",
+              ],
+              [
+                {
+                  text: "板块导航条",
+                  strong: true,
+                },
+                "在报头下面，列出现在有浪的分类，顺序固定不变。点一个名字会跳到页面下方",
+                {
+                  text: "板块",
+                  strong: true,
+                },
+                "里的那一格。用鼠标时，停在名字上会展开一块下拉面板，列出这个分类里最高的浪，最多六个。",
               ],
               [
                 {
@@ -13857,6 +13881,18 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "也能找到這三份。",
+              ],
+              [
+                {
+                  text: "板塊導航條",
+                  strong: true,
+                },
+                "在報頭下面，列出現在有浪的分類，順序固定不變。點一個名字會跳到頁面下方",
+                {
+                  text: "板塊",
+                  strong: true,
+                },
+                "裡的那一格。用滑鼠時，停在名字上會展開一塊下拉麵板，列出這個分類裡最高的浪，最多六個。",
               ],
               [
                 {
@@ -19733,6 +19769,18 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "からも開けます。",
+              ],
+              [
+                {
+                  text: "セクションバー",
+                  strong: true,
+                },
+                "は題字の下にあり、いま波のあるカテゴリーをいつも同じ順で並べます。名前を選ぶと、ページ下の",
+                {
+                  text: "セクション",
+                  strong: true,
+                },
+                "のその項目へ移動します。マウスでは、名前に重ねるとそのカテゴリーの高い波を 6 件まで示すパネルが開きます。",
               ],
               [
                 {
