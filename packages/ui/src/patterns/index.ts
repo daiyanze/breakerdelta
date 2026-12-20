@@ -217,7 +217,7 @@ export {
   type SearchWaveRow,
 } from "./SearchResults/SearchResults.tsx";
 export {
-  SECTION_NAV_WAVES,
+  SECTION_NAV_MORE,
   SectionNav,
   type SectionNavItem,
   type SectionNavProps,

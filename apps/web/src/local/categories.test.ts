@@ -117,7 +117,7 @@ describe("the latest front page's section bar (owner, 2026-12-20)", () => {
     expect(bar(await page(own))).toContain(">space launch<");
   });
 
-  test("a panel: the category's name and count, and its waves by height with their whole headlines", async () => {
+  test("a panel: the category's name and count, its tallest wave with its summary, the next by height", async () => {
     const zh = bar(await page(busy, "/zh-hans/"));
     expect(zh).toContain('aria-label="板块"');
     expect(zh).toContain(
@@ -125,9 +125,20 @@ describe("the latest front page's section bar (owner, 2026-12-20)", () => {
         '<a class="SectionNav-all" href="#section-infrastructure-chips">看这个板块</a>',
     );
     expect(zh).toContain(
-      '<a class="SectionNav-wave" href="/zh-hans/topic/chipmaker-board-founder-ceo">' +
-        '<span class="SectionNav-number">196</span>' +
-        '<span class="SectionNav-title" lang="zh">芯片厂董事会排除创始人回归 CEO 的可能</span>',
+      '<summary class="SectionNav-toggle" aria-label="算力与芯片：展开这个板块的浪">',
+    );
+    expect(zh).toContain(
+      '<p class="SectionNav-label">最高的浪</p><p class="SectionNav-lead-title">' +
+        '<a class="SectionNav-lead-link" href="/zh-hans/topic/chipmaker-board-founder-ceo" lang="zh">' +
+        "芯片厂董事会排除创始人回归 CEO 的可能</a></p>" +
+        '<p class="SectionNav-summary" lang="zh">董事会在两天的会议后表示',
+    );
+    expect(zh).toContain(
+      '<span class="SectionNav-height-note">浪高</span><span class="SectionNav-height-number">196</span>',
+    );
+    expect(zh).toContain(
+      '<p class="SectionNav-label">这个板块还有</p><ul class="SectionNav-waves"><li>' +
+        '<a class="SectionNav-wave" href="/zh-hans/topic/cloud-outage-postmortem"><span class="SectionNav-number">68</span>',
     );
     expect(zh).not.toContain("robotaxi-permit-expands");
   });

@@ -84,7 +84,8 @@ export function categories(
  * The section bar over the latest front page's news (owner, 2026-12-20;
  * `SectionNav` in `@bd/ui`): the categories that have a wave in the
  * edition, each a link to its item in the categories block
- * (`sectionId`), with its tallest waves in the panel. Unlike the block,
+ * (`sectionId`), with its tallest wave, that wave's summary and its next
+ * waves in the panel. Unlike the block,
  * the bar keeps one order from edition to edition, so a name stays where
  * a reader found it: the default categories in their own order (`NAMES`),
  * then an owner's other keys by name.
@@ -107,23 +108,32 @@ export function sectionNav(
   return (
     <SectionNav
       label={t("categories.title")}
+      leadLabel={t("categories.lead")}
+      moreLabel={t("categories.more")}
+      heightLabel={t("mosaic.height")}
       sections={keys.map((key) => {
         const rows = groups.get(key) ?? [];
         return {
           key,
           name: categoryName(key, t),
           href: `#${sectionId(key)}`,
+          toggle: t("categories.open", { name: categoryName(key, t) }),
           count: t(rows.length === 1 ? "categories.count.one" : "categories.count", {
             count: rows.length,
           }),
           all: t("categories.all"),
-          waves: rows.map((row) => ({
-            href: href(row),
-            // The panel has the room for the whole headline.
-            title: headline(row, lang),
-            height: row.height,
-            isNew: dayIn(row.formedAt, meta.timeZone) === today,
-          })),
+          waves: rows.map((row) => {
+            // In the page's language only, as on a tile (`mosaic.tsx`).
+            const summary = row.summaries.find((s) => s.lang === lang);
+            return {
+              href: href(row),
+              // The panel has the room for the whole headline.
+              title: headline(row, lang),
+              height: row.height,
+              isNew: dayIn(row.formedAt, meta.timeZone) === today,
+              ...(summary === undefined ? {} : { summary }),
+            };
+          }),
         };
       })}
     />

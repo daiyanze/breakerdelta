@@ -39,8 +39,11 @@ The lead tile names the edition.
   own page. All three are also under **Reports** in the navigation.
 - **The section bar** under the masthead names the categories that have a
   wave now, always in the same order. A name jumps to that category under
-  **Sections** lower on the page. On a screen with a pointer, resting on a
-  name opens a panel with the category's tallest waves, six at most.
+  **Sections** lower on the page. Resting the pointer on a name, or
+  pressing the arrow beside it (also with a tap or the keyboard), opens a
+  panel: the category's tallest wave with its summary and height, and up
+  to five more of its waves. Esc or a click elsewhere closes it. On a
+  phone the bar is the row of names alone.
 - **Sections** groups the waves by category, one item per category that
   has a wave now, in the order of their tallest wave: the tallest as a
   headline, up to two more under it. A wave with no category is in none.

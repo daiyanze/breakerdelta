@@ -2202,7 +2202,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "Sections",
                   strong: true,
                 },
-                " lower on the page. On a screen with a pointer, resting on a name opens a panel with the category's tallest waves, six at most.",
+                " lower on the page. Resting the pointer on a name, or pressing the arrow beside it (also with a tap or the keyboard), opens a panel: the category's tallest wave with its summary and height, and up to five more of its waves. Esc or a click elsewhere closes it. On a phone the bar is the row of names alone.",
               ],
               [
                 {
@@ -8018,7 +8018,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "板块",
                   strong: true,
                 },
-                "里的那一格。用鼠标时，停在名字上会展开一块下拉面板，列出这个分类里最高的浪，最多六个。",
+                "里的那一格。把鼠标停在名字上，或者按名字旁边的箭头（触屏点按、键盘都可以），会展开一块面板：这个分类里最高的浪和它的摘要、浪高，以及最多五个其他的浪。按 Esc 或点别处收起。手机上只有一行名字。",
               ],
               [
                 {
@@ -13892,7 +13892,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "板塊",
                   strong: true,
                 },
-                "裡的那一格。用滑鼠時，停在名字上會展開一塊下拉麵板，列出這個分類裡最高的浪，最多六個。",
+                "裡的那一格。把滑鼠停在名字上，或者按名字旁邊的箭頭（觸屏點按、鍵盤都可以），會展開一塊麵板：這個分類裡最高的浪和它的摘要、浪高，以及最多五個其他的浪。按 Esc 或點別處收起。手機上只有一行名字。",
               ],
               [
                 {
@@ -19780,7 +19780,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "セクション",
                   strong: true,
                 },
-                "のその項目へ移動します。マウスでは、名前に重ねるとそのカテゴリーの高い波を 6 件まで示すパネルが開きます。",
+                "のその項目へ移動します。名前にマウスを重ねるか、横の矢印を押す（タップやキーボードでも可）とパネルが開き、そのカテゴリーで最も高い波とその要約・高さ、ほかの波を 5 件まで示します。Esc かほかの場所のクリックで閉じます。スマートフォンでは名前の行だけです。",
               ],
               [
                 {

@@ -419,6 +419,24 @@ export const MOSAIC = {
 } as const;
 
 /**
+ * The front page's section bar (`SectionNav`,
+ * `design/system/components/SectionNav`; owner, 2026-12-20): a panel waits
+ * `wait` under the pointer before it opens, so a pointer on its way across
+ * the row opens none, and stays as long after the pointer left, so one on
+ * its way down into the panel does not lose it. It fades in over `move`,
+ * sliding `rise` down into place. `leadMeasure` is the widest the panel's
+ * lead wave runs, `summaryLines` where its summary is cut. The agent's
+ * choice.
+ */
+export const SECTION_NAV = {
+  wait: "0.1s",
+  move: "0.16s",
+  rise: "6px",
+  leadMeasure: "400px",
+  summaryLines: "3",
+} as const;
+
+/**
  * A report's page (`ReportIssue`, `design/system/components/ReportIssue`;
  * owner, 2026-12-20): `measure` is the widest a line of the guide, the
  * lead's headline and its summary runs, `numberColumn` the fixed column
