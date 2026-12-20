@@ -58,6 +58,7 @@ import notFound from "../patterns/NotFound/NotFound.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import ranking from "../patterns/Ranking/Ranking.css" with { type: "text" };
 import relatedWaves from "../patterns/RelatedWaves/RelatedWaves.css" with { type: "text" };
+import reportIssue from "../patterns/ReportIssue/ReportIssue.css" with { type: "text" };
 import reports from "../patterns/Reports/Reports.css" with { type: "text" };
 import runYourOwn from "../patterns/RunYourOwn/RunYourOwn.css" with { type: "text" };
 import scanHistory from "../patterns/ScanHistory/ScanHistory.css" with { type: "text" };
@@ -156,6 +157,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   // After the Mascot's, the papers' and the next edition's: the box sets them in its rack.
   { path: "patterns/Mosaic/Mosaic.css", layer: "patterns", text: mosaic },
   { path: "patterns/Categories/Categories.css", layer: "patterns", text: categories },
+  { path: "patterns/ReportIssue/ReportIssue.css", layer: "patterns", text: reportIssue },
   { path: "patterns/Ranking/Ranking.css", layer: "patterns", text: ranking },
   { path: "patterns/Reports/Reports.css", layer: "patterns", text: reports },
   { path: "patterns/NewsBox/NewsBox.css", layer: "patterns", text: newsBox },

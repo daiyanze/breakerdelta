@@ -7,6 +7,7 @@
 import {
   type Edition,
   type RankRow,
+  REPORT_SUMMARIES,
   REPORT_WAVES_MAX,
   type Report,
   type ReportKind,
@@ -77,7 +78,7 @@ export function fixtureReport(
     complete: dayOfInstant(latest.startsAt) >= days.next,
     waveCount: listed.length,
     formedCount: listed.filter(({ row }) => inPeriod(row.formedAt)).length,
-    waves: listed.slice(0, limit).map(({ row, at }) => ({
+    waves: listed.slice(0, limit).map(({ row, at }, i) => ({
       slug: row.slug,
       headlines: row.headlines,
       shortTitles: row.shortTitles,
@@ -86,8 +87,12 @@ export function fixtureReport(
       peakAt: at,
       formed: inPeriod(row.formedAt),
       category: row.category,
+      sourceCount: row.sourceCount,
+      echoCount: row.echoCount,
+      summaries: i < REPORT_SUMMARIES ? row.summaries : [],
     })),
     earlier: null,
     later: null,
+    recent: [],
   };
 }

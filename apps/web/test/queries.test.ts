@@ -904,6 +904,23 @@ describe("a period's report (owner, 2026-12-20)", () => {
     );
     expect(daily.waveCount).toBe(daily.waves.length);
     expect(daily.formedCount).toBe(daily.waves.filter((w) => w.formed).length);
+    // Each wave carries what its row on the board does: its sources, its
+    // echoes and the summary its own page shows.
+    const board = new Map(edition.ranking.map((r) => [r.slug, r]));
+    expect(daily.waves.some((w) => w.summaries.length > 0)).toBe(true);
+    for (const wave of daily.waves) {
+      const row = board.get(wave.slug);
+      if (row === undefined) continue;
+      expect([wave.slug, wave.sourceCount, wave.echoCount]).toEqual([
+        wave.slug,
+        row.sourceCount,
+        row.echoCount,
+      ]);
+      if (row.summaries.length > 0) expect(wave.summaries).toEqual(row.summaries);
+    }
+    // The periods before it that have a report, nearest first: the first is `earlier`.
+    expect(daily.recent[0] ?? null).toBe(daily.earlier);
+    expect(daily.recent).toEqual([...daily.recent].sort().reverse());
   });
 
   test("a week is from its Monday, a month from its 1st; the limit cuts the list, not the counts", async () => {
@@ -943,6 +960,7 @@ describe("a period's report (owner, 2026-12-20)", () => {
     const again = await queries().report({ kind: "monthly" });
     expect(again?.waves[0]?.peak).toBe(top.peak);
     expect(again?.earlier).toBe(before);
+    expect(again?.recent).toEqual([before]);
     const earlier = await queries().report({ kind: "monthly", period: before });
     expect(earlier?.waves.map((w) => [w.slug, w.peak])).toEqual([[top.slug, top.peak + 40]]);
     expect(earlier?.complete).toBe(true);

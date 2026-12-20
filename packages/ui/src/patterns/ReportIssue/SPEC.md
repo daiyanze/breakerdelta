@@ -1,0 +1,51 @@
+# ReportIssue
+
+## Purpose
+
+One report as a page to read: the guide article, the period's tallest wave
+as the lead, three highlights, the waves by section with their summaries,
+the rest as briefs, and the earlier reports. Used by the daily, weekly and
+monthly report pages (`apps/web`). Not an island.
+
+## Design
+
+- `design/system/components/ReportIssue/README.md`: what the owner asked
+  for on 2026-12-20. Not on the boards.
+- Tokens: `REPORT_ISSUE` in `src/tokens/supplement.ts` (`--report-issue-*`):
+  the measure of running text and an item's number column. Type sizes,
+  the lead's block of `sun` and the briefs' columns are the mosaic's
+  (`--mosaic-*`) and the index's (`--index-*`).
+
+## Props
+
+- `name`: the section's name, read out; finished text.
+- `guide`: `title`, `paragraphs` in `lang`, and `note` (who wrote it and
+  how it was checked); left out when the report has none.
+- `lead`: the tallest wave: `href`, `title` and `summary` with their own
+  `lang`, `height` (its peak), `isNew`, `meta`, and `label` ("Lead") and
+  `heightLabel`.
+- `highlights`: `title` and `items`; at most `REPORT_HIGHLIGHTS` are drawn.
+- `contents`: `title` and `label` of the index of sections; drawn only
+  when there are two entries or more (the briefs count as one).
+- `sections`: `id`, `name`, `count` and `items`, in the order given, two
+  sections across on a wide page.
+- `briefs`: `id`, `title`, `note` and `items` (title and number only).
+- `archive`: `title` and `items` (`href`, `label`).
+
+Every text is finished text in the page's language, rendered as text.
+
+## States
+
+- `default`: no guide; lead, three highlights, two sections, briefs,
+  earlier reports.
+- `guide`: with the guide article.
+- `one`: the lead alone, with no summary.
+- `few`: one section and no briefs, so no index.
+- `zh`: Chinese text.
+
+## Do not
+
+- Draw a rule, a frame or a shadow, or give an item a ground: only the
+  lead has one.
+- Order, group or cut waves here: the page gives each list in order.
+- Write a word of the guide here, or show one without its note.

@@ -58,6 +58,7 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "CopyLink",
   "DocsPage",
   "Categories",
+  "ReportIssue",
   "DataLinks",
   "DateStrip",
   "DeskBar",

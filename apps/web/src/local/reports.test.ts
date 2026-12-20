@@ -84,19 +84,34 @@ describe("a report's page", () => {
     expect(out).toContain(
       `Nov 16 to Nov 22: ${report.waveCount} waves up so far, ${report.formedCount} of them new.`,
     );
-    expect(out).toContain("nothing here is written by a model");
     // The page's own kind keeps its period; the others open their latest.
     expect(out).toContain(
       '<a class="Filters-item" href="/reports/daily">Daily</a>' +
         '<a class="Filters-item" href="/reports/weekly/2026-11-16" aria-current="page">Weekly</a>' +
         '<a class="Filters-item" href="/reports/monthly">Monthly</a>',
     );
-    expect(count(out, '<a class="Ranking-row"')).toBe(report.waves.length);
+    // Every wave of the report is on the page once, the tallest as the lead.
     const first = report.waves[0];
-    expect(out).toContain(`<a class="Ranking-row" href="/topic/${first?.slug}">`);
-    expect(out).toContain('<rect width="100" height="1">');
+    expect(out).toContain(
+      `<h2 class="ReportIssue-lead-title"><a class="ReportIssue-link" href="/topic/${first?.slug}"`,
+    );
+    for (const wave of report.waves) {
+      expect([wave.slug, count(out, `href="/topic/${wave.slug}"`)]).toEqual([wave.slug, 1]);
+    }
+    expect(out).toContain(`<span class="ReportIssue-height-number">${first?.peak}</span>`);
+    // The lead's summary is the one its own page shows, in the page's language.
+    const body = first?.summaries.find((s) => s.lang === "en");
+    if (body === undefined) throw new Error("busy's tallest wave has a summary");
+    expect(out).toContain(body.text.slice(0, 40));
+    // The sections are the index's anchors.
+    const jumps = [...out.matchAll(/<a class="ReportIssue-jump" href="#([^"]+)"/g)].map(
+      (m) => m[1],
+    );
+    expect(jumps.length).toBeGreaterThan(0);
+    for (const id of jumps) expect(out).toContain(`id="${id}"`);
+    expect(out).not.toContain("Ranking-row");
     // A set has no period before or after.
-    expect(out).not.toContain("Ranking-all");
+    expect(out).not.toContain("ReportIssue-past");
     expect(html).toContain('<a class="Masthead-link" href="/reports" aria-current="page">');
   });
 
@@ -106,21 +121,28 @@ describe("a report's page", () => {
     expect(main(latest)).toBe(main(await page(busy, "/reports/monthly/2026-11")));
   });
 
-  test("the earlier and the later period are links when the report names them", async () => {
+  test("the later period and the earlier ones are links when the report names them", async () => {
     const report = await busy.report({ kind: "daily" });
     if (report === null) throw new Error("busy has a daily report");
     const around: ReadQueries = {
       ...busy,
-      report: async () => ({ ...report, earlier: "2026-11-17", later: "2026-11-20" }),
+      report: async () => ({
+        ...report,
+        earlier: "2026-11-17",
+        later: "2026-11-20",
+        recent: ["2026-11-17", "2026-11-12"],
+      }),
     };
     const out = main(await page(around, "/ja/reports/daily/2026-11-19"));
-    const links = [...out.matchAll(/<a class="Ranking-all" href="([^"]+)">([^<]+)<\/a>/g)];
+    const links = [...out.matchAll(/<a class="ReportIssue-past" href="([^"]+)">([^<]+)<\/a>/g)];
+    // The report after this one, then the ones before it, nearest first.
     expect(links.map((m) => m[1])).toEqual([
-      "/ja/reports/daily/2026-11-17",
       "/ja/reports/daily/2026-11-20",
+      "/ja/reports/daily/2026-11-17",
+      "/ja/reports/daily/2026-11-12",
     ]);
-    expect(links[0]?.[2]).toStartWith("前へ：");
-    expect(links[1]?.[2]).toStartWith("次へ：");
+    expect(links[0]?.[2]).toStartWith("次へ：");
+    expect(links[1]?.[2]).not.toContain("：");
   });
 
   test("not found: a kind that is none, a period that is none of its kind, a period with no wave", async () => {

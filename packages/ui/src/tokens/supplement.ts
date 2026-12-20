@@ -411,6 +411,17 @@ export const MOSAIC = {
 } as const;
 
 /**
+ * A report's page (`ReportIssue`, `design/system/components/ReportIssue`;
+ * owner, 2026-12-20): `measure` is the widest a line of the guide, the
+ * lead's headline and its summary runs, `numberColumn` the fixed column
+ * an item's peak height stands in. The agent's choice.
+ */
+export const REPORT_ISSUE = {
+  measure: "760px",
+  numberColumn: "56px",
+} as const;
+
+/**
  * The index beside the headlines (#120,
  * `design/system/components/IndexRow/README.md`): "短标题 600 字重" (the
  * short title at weight 600), "2px `hair` 点线" (a 2px dotted leader) and

@@ -23,10 +23,12 @@ The lead tile names the edition.
 - **Daily, weekly, monthly** are three reports: the tallest waves of the
   day, the week (from Monday) and the month, each by the tallest it stood
   at a run in that period, with how many waves were up and how many of
-  them formed in it. Code compiles them from each run's wave heights;
-  nothing in them is written by a model. A tile opens its report, where
-  you can move to the period before or after. All three are also under
-  **Reports** in the navigation.
+  them formed in it. A tile opens its report, a page to read: the lead
+  wave with its summary, three highlights, the next waves grouped by
+  category with their summaries and source counts, the rest as one-line
+  briefs, and links to the reports before it. Code ranks the waves from
+  each run's wave heights, and the summaries are the ones on each wave's
+  own page. All three are also under **Reports** in the navigation.
 - **Sections** groups the waves by category, one item per category that
   has a wave now, in the order of their tallest wave: the tallest as a
   headline, up to two more under it. A wave with no category is in none.
