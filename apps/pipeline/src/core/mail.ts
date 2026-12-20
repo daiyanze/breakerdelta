@@ -46,6 +46,12 @@ interface Base {
   /** The subscriber's unsubscribe link. */
   unsubscribeHref: string;
   /**
+   * The subscriber's preferences page (`/subscription`, ADR 0040): which
+   * reports and categories they get, changing nothing by itself. Absent in an
+   * email with no reader (a desk preview or test).
+   */
+  manageHref?: string;
+  /**
    * The subscriber's own "follow this wave" link for a topic slug (ADR 0041);
    * absent in an email with no reader (a desk preview or test).
    */
@@ -53,6 +59,13 @@ interface Base {
 }
 
 /** The follow link for a wave, when the email has a reader to follow it. */
+/** The footer's link to the preferences page, before unsubscribe; none without a reader. */
+function manageOf(input: Base): Link[] {
+  return input.manageHref
+    ? [{ label: MAIL_STRINGS[input.lang].manage, href: input.manageHref }]
+    : [];
+}
+
 function followOf(input: Base, slug: string): { follow?: Link } {
   return input.followHref
     ? { follow: { label: MAIL_STRINGS[input.lang].follow, href: input.followHref(slug) } }
@@ -340,6 +353,7 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
     links: [
       siteLink(input.origin),
       { label: s.switch, href: input.weeklyHref },
+      ...manageOf(input),
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
@@ -432,6 +446,7 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
     links: [
       siteLink(input.origin),
       { label: s.switch, href: input.dailyHref },
+      ...manageOf(input),
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
@@ -619,6 +634,7 @@ export async function monthlyEmail(input: MonthlyInput): Promise<Mail> {
     footer: fill(s.footer, { site: new URL(input.origin).host }),
     links: [
       siteLink(input.origin),
+      ...manageOf(input),
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });

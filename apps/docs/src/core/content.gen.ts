@@ -2126,7 +2126,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "The form has a checkbox for each, all ticked: untick the ones you do not want before you subscribe. Every email links to unsubscribe. The daily and weekly emails also link to switch to the other one; that link opens your preferences page, where you tick the reports you get and the categories whose new waves you want to hear of.",
+          'The form has a checkbox for each, all ticked: untick the ones you do not want before you subscribe. Every email links to unsubscribe. The daily, weekly and monthly emails also link to "Manage subscription": your preferences page, where you tick the reports you get and the categories whose new waves you want to hear of. Opening it changes nothing. The daily and weekly emails\' link to switch to the other one makes that the only report you get.',
         ],
       },
       {
@@ -7992,7 +7992,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "表单上三种各有一个勾选框，默认全部勾上，订阅前去掉不想收的即可。每封邮件都有退订链接。日报和周报还有切换到另一种的链接，点开后会进入你的偏好页，在那里可以勾选要收的报告，以及想收到新浪提醒的板块。",
+          "表单上三种各有一个勾选框，默认全部勾上，订阅前去掉不想收的即可。每封邮件都有退订链接。日报、周报和月报的底部还有“管理订阅”，点开是你的偏好页，在那里可以勾选要收的报告，以及想收到新浪提醒的板块，只打开不会改动任何设置。日报和周报里切换到另一种的链接则会把订阅改成只收那一种。",
         ],
       },
       {
@@ -13917,7 +13917,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "表單上三種各有一個勾選框，預設全部勾上，訂閱前去掉不想收的即可。每封郵件都有退訂連結。日報和週報還有切換到另一種的連結，點開後會進入你的偏好頁，在那裡可以勾選要收的報告，以及想收到新浪提醒的板塊。",
+          "表單上三種各有一個勾選框，預設全部勾上，訂閱前去掉不想收的即可。每封郵件都有退訂連結。日報、週報和月報的底部還有“管理訂閱”，點開是你的偏好頁，在那裡可以勾選要收的報告，以及想收到新浪提醒的板塊，只打開不會改動任何設定。日報和週報裡切換到另一種的連結則會把訂閱改成只收那一種。",
         ],
       },
       {
@@ -19856,7 +19856,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "フォームにはそれぞれのチェックボックスがあり、最初はすべて選ばれています。いらないものは購読の前に外してください。どのメールにも購読をやめるリンクがあります。毎日と毎週のメールには、もう一方に切り替えるリンクもあり、開くと設定ページに進みます。そこで受け取るレポートと、新しい波を知らせてほしいカテゴリーを選べます。",
+          "フォームにはそれぞれのチェックボックスがあり、最初はすべて選ばれています。いらないものは購読の前に外してください。どのメールにも購読をやめるリンクがあります。毎日・毎週・毎月のメールの末尾には「配信設定」もあり、開くと設定ページに進みます。そこで受け取るレポートと、新しい波を知らせてほしいカテゴリーを選べます。開くだけでは何も変わりません。毎日と毎週のメールにある、もう一方に切り替えるリンクを開くと、そのレポートだけを受け取るようになります。",
         ],
       },
       {
