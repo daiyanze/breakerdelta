@@ -59,4 +59,14 @@ describe("the front page's reports block (owner, 2026-12-19)", () => {
     expect(out).toContain("&lt;b>x&lt;/b>");
     expect(out).not.toContain("style=");
   });
+
+  test("a height with a fraction is shown whole, as every wave number is", () => {
+    const base = state("default");
+    const out = html({
+      ...base,
+      tiles: base.tiles.map((t) => ({ ...t, waves: t.waves.map((w) => ({ ...w, height: 53.4 })) })),
+    });
+    expect(out).toContain(">53</span>");
+    expect(out).not.toContain("53.4");
+  });
 });

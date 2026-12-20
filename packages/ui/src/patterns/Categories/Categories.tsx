@@ -10,6 +10,7 @@ export interface CategoryWave {
   href: string;
   /** The wave's title, with its own language. */
   title: { text: string; lang: string };
+  /** The wave's height; shown whole, as every wave number is. */
   height: number;
   /** Formed today: the number is red. */
   isNew: boolean;
@@ -39,7 +40,7 @@ export const CATEGORY_MORE = 2;
 
 const number = (wave: CategoryWave, cls: string): VNode => (
   <span class={cls} {...(wave.isNew ? { "data-new": "true" } : {})}>
-    {wave.height}
+    {Math.round(wave.height)}
   </span>
 );
 

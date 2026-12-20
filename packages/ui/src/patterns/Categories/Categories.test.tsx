@@ -65,4 +65,17 @@ describe("the front page's categories block (owner, 2026-12-19)", () => {
     expect(out).toContain("&lt;b>x&lt;/b>");
     expect(out).not.toContain("style=");
   });
+
+  test("a height with a fraction is shown whole, as every wave number is", () => {
+    const base = state("default");
+    const out = html({
+      ...base,
+      categories: base.categories.map((c) => ({
+        ...c,
+        waves: c.waves.map((w) => ({ ...w, height: 112.5 })),
+      })),
+    });
+    expect(out).toContain(">113</span>");
+    expect(out).not.toContain("112.5");
+  });
 });
