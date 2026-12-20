@@ -1239,6 +1239,7 @@ export const ja: Table = {
   "mail.h7": "状態",
   "mail.em": "朝刊",
   "mail.ew": "週刊",
+  "mail.emo": "月報",
   "mail.s1": "送信済み",
   "mail.s3": "デスクが保留",
   "mail.sb": "購読者",

@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { sqliteDatabase } from "@bd/db/bun";
 import type { Database, DeskEditor, DeskMail, MailOutcome, OutgoingMail } from "@bd/ports";
 import { createDeskMail, nextEditionDay } from "../src/core/mail/desk.ts";
-import { queueEdition } from "../src/core/mail/queue.ts";
+import { queueEdition, queueMonthly } from "../src/core/mail/queue.ts";
 import type { MailDeps } from "../src/core/mail/step.ts";
 import { migrate } from "../src/local/migrate.ts";
 import { PRIVATE_MIGRATIONS } from "../src/local/migrations.ts";
@@ -302,6 +302,29 @@ describe("hold, send and delete (#156)", () => {
         "SELECT kind, edition_key, status, created_by FROM sends ORDER BY edition_key, kind",
       )
       .all();
+
+  test("on the first of a month, hold and release take the monthly edition too; Recent sends lists it (ADR 0040)", async () => {
+    add("reader@example.org");
+    priv.query("UPDATE subscribers SET monthly = 1").run();
+    // 1 December 2026, 07:50 in Tokyo: the next edition is today's, the first of a month.
+    clock = Date.UTC(2026, 10, 30, 22, 50);
+    await desk.mailHold(editor);
+    const months = () =>
+      priv
+        .query<{ period: string; status: string; created_by: string | null }, []>(
+          "SELECT period, status, created_by FROM monthly_sends",
+        )
+        .all();
+    expect(months()).toEqual([{ period: "2026-11", status: "held", created_by: "this-machine" }]);
+    const line = (await desk.mailView()).sends.find((x) => x.kind === "monthly");
+    expect([line?.editionKey, line?.status]).toEqual(["2026-11", "held"]);
+    expect((await queueMonthly(sqliteDatabase(priv), "2026-11", clock)).queued).toBe(0);
+    await desk.mailRelease(editor);
+    expect(months()).toEqual([]);
+    expect((await queueMonthly(sqliteDatabase(priv), "2026-11", clock)).queued).toBe(1);
+    const sent = (await desk.mailView()).sends.find((x) => x.kind === "monthly");
+    expect([sent?.status, sent?.to]).toEqual(["sending", 1]);
+  });
 
   test("release after the send time, before the run queued today, frees today's edition (#156 review)", async () => {
     add("reader@example.org");

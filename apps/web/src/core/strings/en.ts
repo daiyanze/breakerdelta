@@ -1255,6 +1255,7 @@ export const en = {
   "mail.h7": "State",
   "mail.em": "The morning edition",
   "mail.ew": "The weekly edition",
+  "mail.emo": "The monthly edition",
   "mail.s1": "Sent",
   "mail.s3": "Held by the desk",
   "mail.sb": "Subscribers",

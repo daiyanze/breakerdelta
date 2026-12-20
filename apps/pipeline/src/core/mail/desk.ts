@@ -14,7 +14,9 @@
  * now is retried by the next run's mail step, from the words the send keeps
  * (`sends.content`). Holding the next edition writes its `sends` row as
  * `held`, so the run's `queueEdition` skips that day; releasing removes the
- * row before the edition is queued.
+ * row before the edition is queued. On the first of a month the monthly
+ * edition (ADR 0040, `monthly_sends`) is held and released with it, and
+ * Recent sends lists its sends beside the others.
  */
 import { type Language, LanguageSchema, type Settings } from "@bd/contracts";
 import { type Db, deskAudit, drizzleOver } from "@bd/db";
@@ -35,7 +37,14 @@ import type {
   DeskMailView,
   SiteCache,
 } from "@bd/ports";
-import { deliveries, readerLanguage, sends, storedLanguage, subscribers } from "@bd/private-db";
+import {
+  deliveries,
+  monthlySends,
+  readerLanguage,
+  sends,
+  storedLanguage,
+  subscribers,
+} from "@bd/private-db";
 import { createDatabaseReadQueries } from "@bd/queries";
 import { and, desc, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { makeConfirmToken } from "../confirm-link.ts";
@@ -57,7 +66,14 @@ import {
   reportColumns,
 } from "../subscribe/subscriptions.ts";
 import { smtpConfig } from "./smtp.ts";
-import { drainQueue, localClock, type MailDeps, mailHeaders, readerLink } from "./step.ts";
+import {
+  drainQueue,
+  localClock,
+  type MailDeps,
+  mailHeaders,
+  previousMonth,
+  readerLink,
+} from "./step.ts";
 
 /** What the Mail tab needs besides the mail step's dependencies. */
 export interface DeskMailDeps {
@@ -296,7 +312,14 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
     const p = priv();
     if (p === null) return [];
     const max = (await settingsNow()).mailMaxAttempts;
-    const rows = await p
+    let rows: {
+      id: string;
+      kind: string;
+      subject: string | null;
+      editionKey: string | null;
+      status: "sending" | "sent" | "held";
+      at: number;
+    }[] = await p
       .select({
         id: sends.id,
         kind: sends.kind,
@@ -309,6 +332,21 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       .orderBy(desc(sends.createdAt))
       .limit(RECENT)
       .all();
+    // The monthly edition's sends are a table of their own (ADR 0040).
+    const months = await p
+      .select({
+        id: monthlySends.id,
+        editionKey: monthlySends.period,
+        status: monthlySends.status,
+        at: monthlySends.createdAt,
+      })
+      .from(monthlySends)
+      .orderBy(desc(monthlySends.createdAt))
+      .limit(RECENT)
+      .all();
+    rows = [...rows, ...months.map((m) => ({ ...m, kind: "monthly", subject: null }))]
+      .sort((a, b) => b.at - a.at)
+      .slice(0, RECENT);
     if (rows.length === 0) return [];
     const counts = await p
       .select({
@@ -545,7 +583,30 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           next.day,
         );
       }
-      await audit(db, editor, "mail_hold", at, { day: next.day, kinds });
+      // On the first of a month the monthly edition of the month before is held too (ADR 0040).
+      const month = next.day.endsWith("-01") ? previousMonth(next.day) : null;
+      if (month !== null) {
+        await p
+          .insert(monthlySends)
+          .values({
+            id: crypto.randomUUID(),
+            period: month,
+            status: "held",
+            createdBy: editor.id,
+            createdAt: at,
+          })
+          .onConflictDoNothing();
+        await deps.mail?.privateDb.run(
+          `UPDATE monthly_sends SET status = 'held', created_by = ? WHERE period = ?
+           AND status = 'sending' AND NOT EXISTS (SELECT 1 FROM deliveries WHERE send_id = monthly_sends.id)`,
+          editor.id,
+          month,
+        );
+      }
+      await audit(db, editor, "mail_hold", at, {
+        day: next.day,
+        kinds: month === null ? kinds : [...kinds, "monthly"],
+      });
       return { kind: "ok" };
     },
 
@@ -561,6 +622,17 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         .where(
           and(inArray(sends.kind, ["morning", "weekly"]), eq(sends.editionKey, next.day), deskHeld),
         );
+      if (next.day.endsWith("-01")) {
+        await p
+          .delete(monthlySends)
+          .where(
+            and(
+              eq(monthlySends.period, previousMonth(next.day)),
+              eq(monthlySends.status, "held"),
+              ne(monthlySends.createdBy, "pipeline"),
+            ),
+          );
+      }
       await audit(db, editor, "mail_release", at, { day: next.day });
       return { kind: "ok" };
     },
