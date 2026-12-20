@@ -99,7 +99,7 @@ export interface Env {
    * is left out of its chain.
    */
   AI?: { run(model: string, inputs: object): Promise<unknown> };
-  /** Guards /__probe and /__tick. Unset = those routes do not exist. */
+  /** Guards /__probe, /__tick and /__images. Unset = those routes do not exist. */
   PROBE_TOKEN?: string;
   /** The owner's extra provider keys, `NAME=host,...` (#414). */
   BD_PROVIDER_KEYS?: string;
