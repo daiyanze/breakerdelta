@@ -4452,9 +4452,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "stackexchange",
                   code: true,
                 },
-                " and ",
+                ", ",
                 {
                   text: "app_store",
+                  code: true,
+                },
+                " and ",
+                {
+                  text: "tech_blogs",
                   code: true,
                 },
                 " are ",
@@ -10333,6 +10338,11 @@ export const PAGES: readonly DocPage[] = [
                 "、",
                 {
                   text: "app_store",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "tech_blogs",
                   code: true,
                 },
                 " 为 ",
@@ -16236,6 +16246,11 @@ export const PAGES: readonly DocPage[] = [
                 "、",
                 {
                   text: "app_store",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "tech_blogs",
                   code: true,
                 },
                 " 為 ",
@@ -22149,6 +22164,11 @@ export const PAGES: readonly DocPage[] = [
                 "、",
                 {
                   text: "app_store",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "tech_blogs",
                   code: true,
                 },
                 " は ",

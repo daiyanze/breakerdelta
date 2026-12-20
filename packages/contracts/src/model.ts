@@ -502,6 +502,7 @@ export const SettingsSchema = z.object({
     mastodon: "signal",
     stackexchange: "signal",
     app_store: "signal",
+    tech_blogs: "signal",
     google_news: "relay",
   }),
   /**

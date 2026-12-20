@@ -10,6 +10,8 @@
  * A JSON file imported as text is typed as its parsed value, so each import
  * is `unknown` here and `text()` checks that Bun gave a string.
  */
+
+import aiMediaXml from "../sources/fixtures/ai_media.xml" with { type: "text" };
 import appStoreJson from "../sources/fixtures/app_store.json" with { type: "text" };
 import arxivXml from "../sources/fixtures/arxiv.xml" with { type: "text" };
 import blueskyXml from "../sources/fixtures/bluesky.xml" with { type: "text" };
@@ -28,6 +30,7 @@ import officialBlogsXml from "../sources/fixtures/official_blogs.xml" with { typ
 import openrouterJson from "../sources/fixtures/openrouter.json" with { type: "text" };
 import producthuntXml from "../sources/fixtures/producthunt.xml" with { type: "text" };
 import stackexchangeXml from "../sources/fixtures/stackexchange.xml" with { type: "text" };
+import techBlogsXml from "../sources/fixtures/tech_blogs.xml" with { type: "text" };
 import techMediaXml from "../sources/fixtures/tech_media.xml" with { type: "text" };
 import wikipediaJson from "../sources/fixtures/wikipedia.json" with { type: "text" };
 import wikipediaPageviewsJson from "../sources/fixtures/wikipedia_pageviews.json" with {
@@ -59,6 +62,8 @@ const EMBEDDED: [string, unknown][] = [
   ["producthunt.xml", producthuntXml],
   ["stackexchange.xml", stackexchangeXml],
   ["tech_media.xml", techMediaXml],
+  ["ai_media.xml", aiMediaXml],
+  ["tech_blogs.xml", techBlogsXml],
   ["wikipedia.json", wikipediaJson],
   ["wikipedia_pageviews.json", wikipediaPageviewsJson],
 ];

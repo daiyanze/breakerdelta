@@ -6,7 +6,7 @@ import { bluesky } from "./bluesky.ts";
 import { dailyPapers } from "./daily-papers.ts";
 import { devto } from "./devto.ts";
 import { federalRegister } from "./federal-register.ts";
-import { googleNews, officialBlogs, techMedia } from "./feeds.ts";
+import { aiMedia, googleNews, officialBlogs, techBlogs, techMedia } from "./feeds.ts";
 import { github } from "./github.ts";
 import { githubReleases } from "./github-releases.ts";
 import { hackernews } from "./hackernews.ts";
@@ -38,6 +38,8 @@ const ALL: readonly Adapter[] = [
   productHunt,
   stackExchange,
   techMedia,
+  aiMedia,
+  techBlogs,
   wikipedia,
 ];
 
