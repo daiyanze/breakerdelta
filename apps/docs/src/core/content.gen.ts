@@ -5187,7 +5187,17 @@ export const PAGES: readonly DocPage[] = [
                   text: "PROBE_TOKEN=<token> bun run images --url <the\npipeline's address>",
                   code: true,
                 },
-                " reads their pages now and fills them in.",
+                " reads their pages now and fills them in. On Cloudflare, ",
+                {
+                  text: "bun run images --d1",
+                  code: true,
+                },
+                " does the same from your own machine: it reads the pages there and writes the addresses into D1 through your signed-in wrangler (ADR 0042; ",
+                {
+                  text: "--dry-run",
+                  code: true,
+                },
+                " writes nothing).",
               ],
               [
                 {
@@ -11078,7 +11088,17 @@ export const PAGES: readonly DocPage[] = [
                   text: "PROBE_TOKEN=<token> bun run images --url <流水线地址>",
                   code: true,
                 },
-                " 可以立即读取它们的页面，把图片补上。",
+                " 可以立即读取它们的页面，把图片补上。部署在 Cloudflare 上时，也可以在自己电脑上运行 ",
+                {
+                  text: "bun run images --d1",
+                  code: true,
+                },
+                "：在本机读取页面，再通过已登录的 wrangler 把图片地址写进 D1（ADR 0042；加 ",
+                {
+                  text: "--dry-run",
+                  code: true,
+                },
+                " 只读不写）。",
               ],
               [
                 {
@@ -16969,7 +16989,17 @@ export const PAGES: readonly DocPage[] = [
                   text: "PROBE_TOKEN=<token> bun run images --url <流水線地址>",
                   code: true,
                 },
-                " 可以立即讀取它們的頁面，把圖片補上。",
+                " 可以立即讀取它們的頁面，把圖片補上。部署在 Cloudflare 上時，也可以在自己電腦上執行 ",
+                {
+                  text: "bun run images --d1",
+                  code: true,
+                },
+                "：在本機讀取頁面，再通過已登入的 wrangler 把圖片地址寫進 D1（ADR 0042；加 ",
+                {
+                  text: "--dry-run",
+                  code: true,
+                },
+                " 只讀不寫）。",
               ],
               [
                 {
@@ -22870,7 +22900,17 @@ export const PAGES: readonly DocPage[] = [
                   text: "PROBE_TOKEN=<token> bun run images --url <パイプラインのアドレス>",
                   code: true,
                 },
-                " を実行すると、それらのページをすぐに読んで画像を補います。",
+                " を実行すると、それらのページをすぐに読んで画像を補います。Cloudflare で動かしている場合は、自分のパソコンで ",
+                {
+                  text: "bun run images --d1",
+                  code: true,
+                },
+                " を実行しても同じことができます。ページはそのパソコンから読み、画像のアドレスはログイン済みの wrangler で D1 に書き込みます（ADR 0042。",
+                {
+                  text: "--dry-run",
+                  code: true,
+                },
+                " は書き込みません）。",
               ],
               [
                 {

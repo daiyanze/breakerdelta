@@ -28,7 +28,9 @@
  *
  * It does nothing while `newsImages` is off. It writes the image columns of
  * `echoes` only, as enrich does, and it is part of the pipeline (invariant
- * 7). Fetched content is data (invariant 6): a page's text is read and
+ * 7). `bun run images --d1` also runs it outside the pipeline's runtime, on
+ * the operator's machine against D1, through a handle that refuses any
+ * other write (ADR 0042). Fetched content is data (invariant 6): a page's text is read and
  * dropped, and the answer holds the slot, positions and counts, never a
  * URL, a title or a fetch error.
  */
