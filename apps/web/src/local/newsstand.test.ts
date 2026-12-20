@@ -24,7 +24,8 @@ const rack = (page: string) =>
     ([, href, label, time]) => ({ href, label, time }),
   );
 
-describe("the newsstand is on no page (owner, 2026-12-19)", () => {
+// The stand of editions is gone; the cat alone is back, on the subscribe button's small newsstand (owner, 2026-12-20).
+describe("the newsstand of editions is on no page (owner, 2026-12-19)", () => {
   test("not on the latest front page, an edition's page or the tide page, nor with a day in the URL", async () => {
     for (const path of [
       "/",
@@ -36,7 +37,10 @@ describe("the newsstand is on no page (owner, 2026-12-19)", () => {
       `/ja/edition/${OLDER}`,
     ]) {
       const page = await html(busy, path);
-      expect({ path, stand: page.includes('class="Newsstand') }).toEqual({ path, stand: false });
+      expect({
+        path,
+        stand: page.includes('class="Newsstand"') || page.includes('class="Newsstand-'),
+      }).toEqual({ path, stand: false });
       expect({ path, drawer: page.includes("BackIssues") }).toEqual({ path, drawer: false });
       expect({ path, anchor: page.includes("#newsstand") }).toEqual({ path, anchor: false });
     }

@@ -14,8 +14,11 @@ with the index and the newspaper box beside them on the latest front page.
 - At most two tiles that are not waves, and each must be useful. Since
   2026-12-20 there is one: the subscribe form (the way to the whole
   ranking on a site that sends no email).
-- Illustrations must make physical sense, and the mascots stay: Delta
-  naps on a pile of papers on the last tile. Breaker carried the letter
+- Illustrations must make physical sense, and the mascots stay: on the
+  subscribe tile the button is a small newsstand and Delta lies on its
+  roof, flush on it with no gap (owner, 2026-12-20: "猫需要完全贴在报亭上，
+  不能有缝隙"), and can be clicked and double-clicked as on the old
+  newsstand; on the ranking tile Delta naps on a pile of papers. Breaker carried the letter
   on the subscribe tile while it stood beside the lead; the footer has it.
 
 ## The grid
@@ -66,8 +69,10 @@ light on a saturated colour:
   and "New" in `red`;
 - a wave going out: `paper` with `MOSAIC.fadingTone` of `ink`;
 - every other wave: `tint`;
-- the subscribe tile: `sun`, the form in the light scheme in both themes,
-  Delta napping on a pile of papers at its foot;
+- the subscribe tile: `sun`, the form in the light scheme in both themes;
+  its button is the body of a newsstand, `ink`, under an awning of `red`
+  and `paper` stripes and a roof of `ink`, the cat's own colour, where
+  Delta lies;
 - the ranking tile: `tint`, its words the link to every wave, Delta
   napping on a pile of papers at its foot.
 

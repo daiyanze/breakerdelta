@@ -69,6 +69,8 @@ None: it has no text, and every state is reached by clicks.
   decoration, and nothing on the page is reached only through it.
 - Draw the cat here: change the Mascot's poses.
 - Move it outside `prefers-reduced-motion: no-preference`.
-- Put it anywhere but a newsstand's roof: the front page's `Newsstand`,
-  and the newspaper box on the landing page's island (`LandingHero`, which
-  gives `--newsstand-cat-*` in shares of the island's width).
+- Put it anywhere but a newsstand's roof: the `Newsstand`, the newspaper
+  box on the landing page's island (`LandingHero`, which gives
+  `--newsstand-cat-*` in shares of the island's width), and the small
+  newsstand that is the subscribe button of the front page's `Mosaic`
+  (owner, 2026-12-20).
