@@ -24,6 +24,7 @@ import {
   type Link,
   type Rendered,
   renderConfirm,
+  renderMonthly,
   renderMorning,
   renderWeekly,
   renderWritten,
@@ -112,6 +113,16 @@ export interface WeeklyInput extends Base {
   waves?: number;
 }
 
+export interface MonthlyInput extends Base {
+  queries: ReadQueries;
+  /** A hand-added reader's first email says who added them (#156). */
+  addedBy?: AddedBy;
+  /** The month the email is about, "2026-11": the one that just ended. */
+  period: string;
+  /** The tallest waves listed: the `weeklyMailWaves` setting. Left out, its default. */
+  waves?: number;
+}
+
 const DAY = 86_400_000;
 
 /** An edition email: what it renders, and the subject line its template shows. */
@@ -131,7 +142,13 @@ function siteLink(origin: string): Link {
 
 /** The "confirm subscription" email in the reader's language. */
 export function confirmEmail(input: ConfirmInput): Promise<Rendered> {
-  const { morning: _morning, weekly: _weekly, desk: _desk, ...s } = MAIL_STRINGS[input.lang];
+  const {
+    morning: _morning,
+    weekly: _weekly,
+    monthly: _monthly,
+    desk: _desk,
+    ...s
+  } = MAIL_STRINGS[input.lang];
   const top = topLine(input.lang, input);
   return renderConfirm({
     ...s,
@@ -521,4 +538,71 @@ export async function writtenEmail(input: WrittenInput): Promise<Mail> {
     };
   }
   return { ...(await renderWritten(email)), subject, empty: false };
+}
+
+/**
+ * The monthly edition (ADR 0040), sent on the first day of a month: the
+ * month's report, as the site's monthly report page shows it (`report`
+ * in the read contracts). Its figures are code's (invariant 1); the only
+ * model text is the guide, when one passed its checks (ADR 0039), and the
+ * waves' headlines, under the same fact gate as the other editions.
+ * Empty (#83) when no wave was up in the month.
+ */
+export async function monthlyEmail(input: MonthlyInput): Promise<Mail> {
+  const { lang, queries } = input;
+  const s = MAIL_STRINGS[lang].monthly;
+  const meta = await queries.siteMeta();
+  const tz = meta.timeZone;
+  const href = (path: string) => pageHref(input.origin, meta, lang, path);
+  const report = await queries.report({
+    kind: "monthly",
+    period: input.period,
+    limit: input.waves ?? WEEKLY_WAVES_DEFAULT,
+  });
+  const from = report ? Date.parse(report.from) : Date.parse(`${input.period}-01T12:00:00Z`);
+  const month = new Intl.DateTimeFormat(lang, {
+    year: "numeric",
+    month: "long",
+    timeZone: tz,
+  }).format(from);
+  const up = report?.waveCount ?? 0;
+  const formed = report?.formedCount ?? 0;
+
+  const tallest: WaveLine[] = [];
+  for (const w of report?.waves ?? []) {
+    const date = dateShort(Date.parse(w.peakAt), lang, tz);
+    tallest.push({
+      height: whole(w.peak, lang),
+      title: (await waveName(queries, w, lang)).title,
+      meta: fill(w.formed ? s.peakedFormed : s.peaked, { date }),
+      href: href(`/topic/${w.slug}`),
+    });
+  }
+  const written = report?.guide?.texts.find((t) => t.lang === lang) ?? null;
+
+  const subject = fill(s.subject, { month, formed: whole(formed, lang) });
+  const topOfMail = topLine(lang, input);
+  const rendered = await renderMonthly({
+    ...(topOfMail ? { top: topOfMail } : {}),
+    lang,
+    subject,
+    preview: fill(s.preview, { month }),
+    siteName: input.siteName,
+    dateline: fill(s.dateline, { month }),
+    tag: fill(s.tag, { up: whole(up, lang), formed: whole(formed, lang) }),
+    guide: written
+      ? { title: written.title, paragraphs: written.paragraphs.map((p) => p.text) }
+      : null,
+    tallest: tallest.length ? { title: s.tallestTitle, waves: tallest } : null,
+    report: {
+      label: fill(s.report, { month }),
+      href: href(`/reports/monthly/${input.period}`),
+    },
+    footer: fill(s.footer, { site: new URL(input.origin).host }),
+    links: [
+      siteLink(input.origin),
+      { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
+    ],
+  });
+  return { ...rendered, subject, empty: up === 0 };
 }

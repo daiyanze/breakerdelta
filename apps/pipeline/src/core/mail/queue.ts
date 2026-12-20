@@ -24,7 +24,7 @@
 import type { Settings } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
 import type { Database, MailOutcome, MailTransport, OutgoingMail } from "@bd/ports";
-import { deliveries, readerLanguage, sends, subscribers } from "@bd/private-db";
+import { deliveries, monthlySends, readerLanguage, sends, subscribers } from "@bd/private-db";
 import { and, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { getsReport } from "../subscribe/subscriptions.ts";
 
@@ -123,6 +123,74 @@ export async function queueEdition(
   return { sendId: send.id, queued: after?.n ?? 0 };
 }
 
+/**
+ * Queues the monthly edition of `period` ("2026-11", ADR 0040) for the
+ * readers who picked it: as `queueEdition`, on `monthly_sends`, its own
+ * table. A second call for the same month adds nobody.
+ */
+export async function queueMonthly(
+  database: Database,
+  period: string,
+  now: number,
+): Promise<{ sendId: string; queued: number }> {
+  const db = drizzleOver(database);
+  await db
+    .insert(monthlySends)
+    .values({ id: crypto.randomUUID(), period, status: "sending", createdAt: now })
+    .onConflictDoNothing();
+  const send = await db
+    .select({ id: monthlySends.id, status: monthlySends.status })
+    .from(monthlySends)
+    .where(eq(monthlySends.period, period))
+    .get();
+  if (!send) throw new Error("monthly send row missing after insert");
+  if (send.status !== "sending") return { sendId: send.id, queued: 0 };
+  const count = async () =>
+    (
+      await db
+        .select({ n: sql<number>`count(*)` })
+        .from(deliveries)
+        .where(eq(deliveries.sendId, send.id))
+        .get()
+    )?.n ?? 0;
+  if ((await count()) > 0) return { sendId: send.id, queued: 0 };
+  await db.run(sql`INSERT INTO deliveries (send_id, subscriber_id, status, attempts, updated_at)
+    SELECT ${send.id}, id, 'queued', 0, ${now} FROM subscribers
+    WHERE status = 'confirmed' AND monthly = 1 AND stopped_at IS NULL
+    ON CONFLICT DO NOTHING`);
+  return { sendId: send.id, queued: await count() };
+}
+
+/** Whether the month's monthly edition is decided: queued, sent or held. */
+export async function monthlyDecided(database: Database, period: string): Promise<boolean> {
+  const db = drizzleOver(database);
+  const row = await db
+    .select({ id: monthlySends.id })
+    .from(monthlySends)
+    .where(eq(monthlySends.period, period))
+    .get();
+  return row !== undefined;
+}
+
+/** Records a month with no wave in it as held (#83): it goes to nobody. */
+export async function holdEmptyMonth(
+  database: Database,
+  period: string,
+  now: number,
+): Promise<void> {
+  const db = drizzleOver(database);
+  await db
+    .insert(monthlySends)
+    .values({
+      id: crypto.randomUUID(),
+      period,
+      status: "held",
+      createdBy: "pipeline",
+      createdAt: now,
+    })
+    .onConflictDoNothing();
+}
+
 /** Whether the edition of that day already has its send row (queued, sent or held). */
 export async function editionDecided(
   database: Database,
@@ -177,7 +245,18 @@ export async function drain(
   const { settings } = deps;
   const result: DrainResult = { sent: 0, bounced: 0, failed: 0, stopped: 0 };
   const leaseEnds = deps.now() - (settings.mailSendingLeaseMinutes ?? 15) * 60_000;
-  const due = await db
+  // A message still to send: queued, or failed with tries left and not one
+  // another drain is sending now.
+  const pending = () =>
+    or(
+      eq(deliveries.status, "queued"),
+      and(
+        eq(deliveries.status, "failed"),
+        lt(deliveries.attempts, settings.mailMaxAttempts),
+        sql`NOT (coalesce(${deliveries.error}, '') = ${SENDING} AND ${deliveries.updatedAt} > ${leaseEnds})`,
+      ),
+    );
+  const editions = await db
     .select({
       sendId: deliveries.sendId,
       subscriberId: deliveries.subscriberId,
@@ -185,25 +264,33 @@ export async function drain(
       kind: sends.kind,
       editionKey: sends.editionKey,
       content: sends.content,
+      createdAt: sends.createdAt,
     })
     .from(deliveries)
     .innerJoin(sends, eq(sends.id, deliveries.sendId))
-    .where(
-      and(
-        eq(sends.status, "sending"),
-        or(
-          eq(deliveries.status, "queued"),
-          and(
-            eq(deliveries.status, "failed"),
-            lt(deliveries.attempts, settings.mailMaxAttempts),
-            // Not one another drain is sending now.
-            sql`NOT (coalesce(${deliveries.error}, '') = ${SENDING} AND ${deliveries.updatedAt} > ${leaseEnds})`,
-          ),
-        ),
-      ),
-    )
-    .orderBy(sends.createdAt, deliveries.subscriberId)
+    .where(and(eq(sends.status, "sending"), pending()))
     .all();
+  // The monthly edition's sends are a table of their own (ADR 0040).
+  const months = await db
+    .select({
+      sendId: deliveries.sendId,
+      subscriberId: deliveries.subscriberId,
+      attempts: deliveries.attempts,
+      editionKey: monthlySends.period,
+      createdAt: monthlySends.createdAt,
+    })
+    .from(deliveries)
+    .innerJoin(monthlySends, eq(monthlySends.id, deliveries.sendId))
+    .where(and(eq(monthlySends.status, "sending"), pending()))
+    .all();
+  const due = [
+    ...editions,
+    ...months.map((m) => ({ ...m, kind: "monthly", content: null as string | null })),
+  ].sort(
+    (a, b) =>
+      a.createdAt - b.createdAt ||
+      (a.subscriberId < b.subscriberId ? -1 : a.subscriberId > b.subscriberId ? 1 : 0),
+  );
 
   const settle = async (
     d: (typeof due)[number],
@@ -335,27 +422,41 @@ export async function drain(
   }
 
   // A send with nothing left to try is done.
-  const open = await db
+  const left = async (sendId: string) =>
+    (
+      await db
+        .select({ n: sql<number>`count(*)` })
+        .from(deliveries)
+        .where(
+          and(
+            eq(deliveries.sendId, sendId),
+            or(
+              eq(deliveries.status, "queued"),
+              and(
+                eq(deliveries.status, "failed"),
+                lt(deliveries.attempts, settings.mailMaxAttempts),
+              ),
+            ),
+          ),
+        )
+        .get()
+    )?.n ?? 0;
+  for (const send of await db
     .select({ id: sends.id })
     .from(sends)
     .where(eq(sends.status, "sending"))
-    .all();
-  for (const send of open) {
-    const left = await db
-      .select({ n: sql<number>`count(*)` })
-      .from(deliveries)
-      .where(
-        and(
-          eq(deliveries.sendId, send.id),
-          or(
-            eq(deliveries.status, "queued"),
-            and(eq(deliveries.status, "failed"), lt(deliveries.attempts, settings.mailMaxAttempts)),
-          ),
-        ),
-      )
-      .get();
-    if ((left?.n ?? 0) === 0) {
+    .all()) {
+    if ((await left(send.id)) === 0) {
       await db.update(sends).set({ status: "sent" }).where(eq(sends.id, send.id));
+    }
+  }
+  for (const send of await db
+    .select({ id: monthlySends.id })
+    .from(monthlySends)
+    .where(eq(monthlySends.status, "sending"))
+    .all()) {
+    if ((await left(send.id)) === 0) {
+      await db.update(monthlySends).set({ status: "sent" }).where(eq(monthlySends.id, send.id));
     }
   }
   return result;

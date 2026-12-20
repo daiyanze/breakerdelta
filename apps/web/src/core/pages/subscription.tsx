@@ -16,7 +16,7 @@
  * unsubscribed page (`unsubscribedPage` in `confirm.tsx`) instead. Nothing
  * here reads a token or writes anything; both forms post the `token` they
  * are given back as a hidden field, and the save form posts the ticked
- * `reports` (`daily`, `weekly`; ADR 0040: any of them, none unsubscribes)
+ * `reports` (`daily`, `weekly`, `monthly`; ADR 0040: any of them, none unsubscribes)
  * with `reports-form`, and `language`.
  *
  * No search engine indexes it: it sends an `x-robots-tag: noindex` header
@@ -123,7 +123,7 @@ export async function subscriptionPage(
             form={{ action: pathIn(SUBSCRIPTION_PATH, ctx.lang, meta), fields }}
             editions={{
               legend: t("prefs.reports"),
-              // Checkboxes (ADR 0040); the monthly report joins them when its email is sent.
+              // Checkboxes (ADR 0040).
               options: [
                 { value: "daily", title: t("prefs.daily"), text: t("prefs.daily.text", time) },
                 {
@@ -131,8 +131,13 @@ export async function subscriptionPage(
                   title: t("prefs.weekly", { day }),
                   text: t("prefs.weekly.text", time),
                 },
+                {
+                  value: "monthly",
+                  title: t("prefs.monthly"),
+                  text: t("prefs.monthly.text", time),
+                },
               ],
-              chosen: (["daily", "weekly"] as const).filter((r) => prefs.reports[r]),
+              chosen: (["daily", "weekly", "monthly"] as const).filter((r) => prefs.reports[r]),
               hint: t("prefs.reports.hint"),
             }}
             language={{
