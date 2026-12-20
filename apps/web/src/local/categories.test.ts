@@ -52,7 +52,7 @@ describe("the latest front page groups its waves by category", () => {
     expect(at('<section class="Mosaic"')).toBeLessThan(at('<section class="Categories"'));
     expect(html).not.toContain('<section class="Ranking"');
     const out = block(html);
-    expect(out.split('<li class="Categories-item">').length - 1).toBe(8);
+    expect(out.split('<li class="Categories-item" id="section-').length - 1).toBe(8);
     expect(out).toContain(
       '<strong class="Categories-name">Infrastructure and chips</strong>' +
         '<span class="Categories-count">2 waves</span></p><h3 class="Categories-lead">' +
@@ -77,5 +77,64 @@ describe("the latest front page groups its waves by category", () => {
     const older = await page(busy, "/edition/20261119T0200");
     expect(older).toContain('<section class="Mosaic"');
     expect(older).not.toContain('class="Categories"');
+  });
+});
+
+describe("the latest front page's section bar (owner, 2026-12-20)", () => {
+  const bar = (html: string) => {
+    const from = html.indexOf('<nav class="SectionNav"');
+    return from < 0 ? "" : html.slice(from, html.indexOf("</nav>", from));
+  };
+
+  test("between the masthead and the news: the categories in their own fixed order", async () => {
+    const html = await page(busy);
+    const at = (part: string) => html.indexOf(part);
+    expect(at("</header>")).toBeLessThan(at('<nav class="SectionNav"'));
+    expect(at('<nav class="SectionNav"')).toBeLessThan(at('<section class="Mosaic"'));
+    const names = [...bar(html).matchAll(/class="SectionNav-link" href="#section-([a-z-]+)"/g)];
+    expect(names.map((m) => m[1])).toEqual([
+      "models",
+      "agents",
+      "developer-tools",
+      "open-source",
+      "research",
+      "infrastructure-chips",
+      "security",
+      "policy-business",
+    ]);
+  });
+
+  test("a name's link leads to its category's item in the block; an owner's own key comes last", async () => {
+    const html = await page(busy);
+    for (const m of bar(html).matchAll(/class="SectionNav-link" href="#([a-z-]+)"/g)) {
+      expect(html).toContain(`<li class="Categories-item" id="${m[1]}">`);
+    }
+    const own = await ranked((row, i) => (i === 0 ? { ...row, category: "space-launch" } : row));
+    const keys = [
+      ...bar(await page(own)).matchAll(/class="SectionNav-link" href="#section-([a-z-]+)"/g),
+    ];
+    expect(keys.at(-1)?.[1]).toBe("space-launch");
+    expect(bar(await page(own))).toContain(">space launch<");
+  });
+
+  test("a panel: the category's name and count, and its waves by height with their whole headlines", async () => {
+    const zh = bar(await page(busy, "/zh-hans/"));
+    expect(zh).toContain('aria-label="板块"');
+    expect(zh).toContain(
+      '<p class="SectionNav-name">算力与芯片</p><p class="SectionNav-count">2 个浪</p>' +
+        '<a class="SectionNav-all" href="#section-infrastructure-chips">看这个板块</a>',
+    );
+    expect(zh).toContain(
+      '<a class="SectionNav-wave" href="/zh-hans/topic/chipmaker-board-founder-ceo">' +
+        '<span class="SectionNav-number">196</span>' +
+        '<span class="SectionNav-title" lang="zh">芯片厂董事会排除创始人回归 CEO 的可能</span>',
+    );
+    expect(zh).not.toContain("robotaxi-permit-expands");
+  });
+
+  test("no wave has a category: no bar; an earlier edition's page has none either", async () => {
+    const plain = await ranked((row) => ({ ...row, category: null }));
+    expect(await page(plain)).not.toContain('class="SectionNav"');
+    expect(await page(busy, "/edition/20261119T0200")).not.toContain('class="SectionNav"');
   });
 });

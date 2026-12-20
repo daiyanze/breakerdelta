@@ -29,7 +29,7 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
-import { categories } from "./categories.tsx";
+import { categories, sectionNav } from "./categories.tsx";
 import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
@@ -240,6 +240,8 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           />
         ) : (
           <>
+            {/* The section bar: over the latest edition's news, where the categories block is. */}
+            {edition.slot === meta.lastSlot ? sectionNav(edition, meta, ctx.lang, t, href) : null}
             {tiles}
             {/* The reports and the categories: the latest edition only. */}
             {edition.slot === meta.lastSlot ? (

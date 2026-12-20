@@ -36,7 +36,8 @@ describe("the latest front page is the mosaic", () => {
     const edition = await busy.edition();
     const top = edition?.ranking[0];
     if (top === undefined) throw new Error("busy has waves");
-    const html = main(await page(busy));
+    // After the section bar (`categories.test.ts`).
+    const html = main(await page(busy)).replace(/<nav class="SectionNav"[\s\S]*?<\/nav>/, "");
     expect(html).toStartWith(
       '<main class="page" id="main" tabindex="-1"><section class="Mosaic" aria-label="Front page">',
     );

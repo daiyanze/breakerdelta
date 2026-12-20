@@ -295,6 +295,7 @@ export const zhHant: Table = {
   "categories.note.one": "現在只有一個板塊有浪。",
   "categories.count": "{count} 個浪",
   "categories.count.one": "1 個浪",
+  "categories.all": "看這個板塊",
   "category.models": "模型",
   "category.agents": "智慧體",
   "category.developer-tools": "開發工具",

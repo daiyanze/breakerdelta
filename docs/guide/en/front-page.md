@@ -29,6 +29,10 @@ The lead tile names the edition.
   briefs, and links to the reports before it. Code ranks the waves from
   each run's wave heights, and the summaries are the ones on each wave's
   own page. All three are also under **Reports** in the navigation.
+- **The section bar** under the masthead names the categories that have a
+  wave now, always in the same order. A name jumps to that category under
+  **Sections** lower on the page. On a screen with a pointer, resting on a
+  name opens a panel with the category's tallest waves, six at most.
 - **Sections** groups the waves by category, one item per category that
   has a wave now, in the order of their tallest wave: the tallest as a
   headline, up to two more under it. A wave with no category is in none.
