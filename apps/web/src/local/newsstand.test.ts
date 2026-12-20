@@ -50,7 +50,7 @@ describe("an edition has its own URL", () => {
     const page = await res.text();
     expect(page).toContain("<title>The 11:00 edition, Nov 19 · Breaker Delta</title>");
     expect(page).toContain("Tallest wave of the 11:00 edition, Nov 19");
-    expect(page).toContain('<a class="Mosaic-whole-link" href="/">Back to the latest edition</a>');
+    expect(page).toContain('<a class="Mosaic-all" href="/">Back to the latest edition</a>');
     // The whole page is that edition's: its waves, not the latest ones.
     const then = (await busy.edition({ slot: OLDER }))?.ranking.map((r) => r.slug) ?? [];
     const now = (await busy.edition())?.ranking.map((r) => r.slug) ?? [];

@@ -16,9 +16,10 @@ The lead tile names the edition.
   yellow block at its foot. The lead and the wide tiles show the first
   lines of the wave's summary, when it has one in the page's language. A
   warm tile formed today, a grey one is going out, a blue one is neither.
-- **Two tiles are not waves**: the subscribe form (when the site sends
-  email) and "See all of today's waves", which opens the whole ranking.
-- **More waves** under the tiles lists the next ones by height.
+- **The last tile is not a wave**: it is the subscribe form when the site
+  sends email.
+- **More waves** under the tiles lists the next ones by height, with "See
+  all of today's waves", which opens the whole ranking.
 - **Daily, weekly, monthly** are three reports: the tallest waves of the
   day, the week (from Monday) and the month, each by the tallest it stood
   at a run in that period, with how many waves were up and how many of
@@ -31,7 +32,7 @@ The lead tile names the edition.
   headline, up to two more under it. A wave with no category is in none.
 
 An earlier edition's own page shows that run in the same tiles. Its lead
-names the edition and its day, the second tile has the way back
+names the edition and its day, the list under the tiles has the way back
 to the latest edition, and the list under the tiles holds every other wave
 of that run.
 

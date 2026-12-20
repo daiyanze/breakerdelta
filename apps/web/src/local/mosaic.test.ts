@@ -95,29 +95,33 @@ describe("the latest front page is the mosaic", () => {
     expect(none).not.toContain('<form class="SubscribeForm-form"');
   });
 
-  test("the second tile leads to every wave of today; no earlier editions, no countdown", async () => {
+  test("the last tile is the subscribe form with Delta; the list has the link to every wave of today", async () => {
     const html = main(await page(busy));
-    expect(html).toContain(
+    // The form is after the waves' tiles, and Breaker is not drawn on it.
+    expect(html.indexOf('<div class="Mosaic-subscribe">')).toBeGreaterThan(
+      html.lastIndexOf('<article class="Mosaic-tile"'),
+    );
+    const tile = html.slice(
+      html.indexOf('<div class="Mosaic-subscribe">'),
+      html.indexOf('class="Mosaic-more"'),
+    );
+    expect(tile).toContain('<div class="Mosaic-cat" aria-hidden="true">');
+    expect(tile).not.toContain('data-mascot="breaker"');
+    expect(html).toContain('<a class="Mosaic-all" href="/waves">See all of today’s waves</a>');
+    for (const gone of ["Mosaic-whole", "Mosaic-paper", "NextEdition", "/edition/", "Ranking"]) {
+      expect({ gone, there: html.includes(gone) }).toEqual({ gone, there: false });
+    }
+    // A site that sends no email: the tile is the way to the ranking.
+    const off: ReadQueries = {
+      ...busy,
+      siteMeta: async () => ({ ...(await busy.siteMeta()), mail: { enabled: false } }),
+    };
+    const none = main(await page(off));
+    expect(none).toContain(
       '<div class="Mosaic-whole"><h3 class="Mosaic-whole-title">' +
         '<a class="Mosaic-whole-link" href="/waves">See all of today’s waves</a></h3>',
     );
-    for (const gone of ["Mosaic-paper", "NextEdition", "/edition/", "#newsstand", "Ranking"]) {
-      expect({ gone, there: html.includes(gone) }).toEqual({ gone, there: false });
-    }
-    // The tile does not wait on the list of runs.
-    const failing: ReadQueries = {
-      ...busy,
-      editionList: async () => {
-        throw new Error("no list");
-      },
-    };
-    const error = console.error;
-    console.error = () => {};
-    try {
-      expect(main(await page(failing))).toContain('class="Mosaic-whole"');
-    } finally {
-      console.error = error;
-    }
+    expect(none.split('href="/waves"').length - 1).toBe(1);
   });
 
   test("the lead and the wide tiles show the summary in the page's language; no other language stands in", async () => {
@@ -146,7 +150,7 @@ describe("the latest front page is the mosaic", () => {
     expect(zh).toContain(
       '<strong class="Mosaic-flag">头条</strong><span>14:00 版此刻最高的浪</span>',
     );
-    expect(zh).toContain('<a class="Mosaic-whole-link" href="/zh-hans/waves">看今天所有的浪</a>');
+    expect(zh).toContain('<a class="Mosaic-all" href="/zh-hans/waves">看今天所有的浪</a>');
     const ja = main(await page(busy, "/ja/"));
     expect(ja).toContain('<strong class="Mosaic-flag">トップ</strong>');
     expect(ja).toContain('href="/ja/topic/');
@@ -167,7 +171,7 @@ describe("the latest front page is the mosaic", () => {
       expect({ gone, there: older.includes(gone) }).toEqual({ gone, there: false });
     }
     expect(older).toContain("Tallest wave of the 11:00 edition, Nov 19");
-    expect(older).toContain('<a class="Mosaic-whole-link" href="/">Back to the latest edition</a>');
+    expect(older).toContain('<a class="Mosaic-all" href="/">Back to the latest edition</a>');
     // The tiles and the list hold that run's waves, all of them, and no link to the ranking of the latest.
     const slugs = [...older.matchAll(/href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
     expect(slugs).toEqual(then.ranking.map((r) => r.slug));
@@ -175,7 +179,7 @@ describe("the latest front page is the mosaic", () => {
     // In its language, the way back stays in it.
     const zh = main(await page(busy, `/zh-hans/edition/${slot}`));
     expect(zh).toContain("11月19日 11:00 版最高的浪");
-    expect(zh).toContain('<a class="Mosaic-whole-link" href="/zh-hans/">回到最新一版</a>');
+    expect(zh).toContain('<a class="Mosaic-all" href="/zh-hans/">回到最新一版</a>');
     // The latest edition's own page has no way back and links to the ranking.
     const latest = main(await page(busy, "/edition/20261119T0500"));
     expect(latest).not.toContain("Back to the latest edition");

@@ -3,8 +3,8 @@
 ## Purpose
 
 The latest front page's first screen: the edition's ten tallest waves as
-tiles on one grid, the lead the largest, with the subscribe form and the
-way to the whole ranking as two tiles among them, and the rest of the
+tiles on one grid, the lead the largest, with the subscribe form as the
+last tile (the way to the whole ranking on a site with no email), and the rest of the
 waves as a list underneath. Used by the front page (`apps/web`). Not an
 island itself; the form (`SubscribeForm`) inside it is.
 
@@ -13,7 +13,7 @@ island itself; the form (`SubscribeForm`) inside it is.
 - `design/system/components/Mosaic/README.md`: the design the owner chose
   on 2026-12-19 ("B2"). Not on the boards.
 - `design/system/components/Mascot/README.md` for Delta (`napping`, on the
-  ranking tile) and Breaker (`letter`, drawn by `SubscribeForm`'s `art`).
+  last tile). Breaker is not on the mosaic since 2026-12-20; the footer has it.
 - Tokens: `MOSAIC` in `src/tokens/supplement.ts` (`--mosaic-*`): the row,
   the gap, the type sizes, the lines a summary is cut to, the two tones. Grounds are
   `tint`, `sun` and `paper` mixed with `red` or `ink`; numbers are the
@@ -32,10 +32,13 @@ island itself; the form (`SubscribeForm`) inside it is.
   `lang`) is shown under the headline of the lead and of a wide tile, cut
   to a few lines; a single tile has no room for it. `tone` is `new`, `fading` or
   `up`; `delta` may be empty.
-- `subscribe`: `SubscribeForm`'s props; left out when the site sends no
-  email, and then the two tiles beside the lead reach the edge.
-- `all`: `href` and `text`, the tile whose words are the link to every
-  wave (owner, 2026-12-20: it replaced the earlier editions and the
+- `subscribe`: `SubscribeForm`'s props without `art`, drawn in the last
+  tile on `sun` with Delta (owner, 2026-12-20: it stood in a column beside
+  the lead before; the two tiles beside the lead now reach the edge);
+  left out when the site sends no email.
+- `all`: `href` and `text`, the last tile when there is no form, whose
+  words are the link to every wave; with a form the page passes the link
+  as `more.all` (owner, 2026-12-20: it replaced the earlier editions and the
   countdown); left out when there is nowhere to lead.
 - `more`: `title`, `note`, `rows` and, when the list is cut, `all`; left
   out with no wave after the tiles.

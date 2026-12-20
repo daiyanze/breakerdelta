@@ -7,11 +7,13 @@
  * `sun` block at its foot, clear of the words (owner, 2026-12-20: the
  * quarter sun it stood on took room and ran under the headline); the next
  * five waves are wide tiles, the four after them single ones. The lead and
- * the wide tiles carry the wave's summary under the headline. Two tiles are not waves, and each has a job: the
- * subscribe form on `sun` with Breaker carrying a letter, and the tile on
- * `tint` that leads to the whole ranking (owner, 2026-12-20), where Delta
- * naps on a pile of papers. Under the tiles,
- * the waves the mosaic has no room for are a list in columns. No rule, no
+ * the wide tiles carry the wave's summary under the headline. The last
+ * tile is not a wave: the subscribe form on `sun`, where Delta naps on a
+ * pile of papers (owner, 2026-12-20: the form stood in a column beside
+ * the lead before, and that column went to the news tiles); on a site
+ * that sends no email it is the way to the whole ranking, on `tint`.
+ * Under the tiles, the waves the mosaic has no room for are a list in
+ * columns, with the link to the whole ranking. No rule, no
  * frame and no shadow: a tile is told from its neighbour by its ground,
  * which also says the wave's state. Styles: `Mosaic.css`.
  *
@@ -74,9 +76,14 @@ export interface MosaicProps {
   lead: MosaicLead;
   /** The waves after the lead, by rank: the first five are wide tiles, the next four single ones. */
   stories: readonly MosaicStory[];
-  /** The subscribe tile; left out when the site sends no email. */
+  /**
+   * The subscribe form, in the last tile, where Delta naps (owner,
+   * 2026-12-20: it stood beside the lead before, and its column went to
+   * the news tiles). Left out when the site sends no email. Pass it
+   * without `art`: the tile has Delta.
+   */
   subscribe?: SubscribeFormProps;
-  /** The tile that leads to the whole ranking, where Delta naps. */
+  /** The last tile when there is no form: the way to the whole ranking. With a form, pass the link as `more.all`. */
   all?: MosaicAll;
   /** The waves after the tiles; left out when there are none. */
   more?: MosaicMore;
@@ -125,11 +132,23 @@ function tile(story: MosaicStory, i: number): VNode {
   );
 }
 
+/** Delta, napping on a pile of papers at the foot of the last tile. */
+const cat = (
+  <div class="Mosaic-cat" aria-hidden="true">
+    <Mascot mascot="delta" pose="napping" />
+    <span class="Mosaic-pile">
+      <span class="Mosaic-sheet" />
+      <span class="Mosaic-sheet" />
+      <span class="Mosaic-sheet" />
+    </span>
+  </div>
+);
+
 export function Mosaic(props: MosaicProps): VNode {
   const { lead, subscribe, all, more } = props;
   return (
     <section class="Mosaic" aria-label={props.name}>
-      <div class="Mosaic-grid" {...(subscribe === undefined ? {} : { "data-subscribe": true })}>
+      <div class="Mosaic-grid">
         <article class="Mosaic-lead" data-tone={lead.tone}>
           <p class="Mosaic-kicker">
             <strong class="Mosaic-flag">{lead.flag}</strong>
@@ -149,27 +168,20 @@ export function Mosaic(props: MosaicProps): VNode {
             </p>
           </div>
         </article>
-        {subscribe === undefined ? null : (
+        {props.stories.slice(0, MOSAIC_TILES - 1).map(tile)}
+        {subscribe !== undefined ? (
           <div class="Mosaic-subscribe">
             <SubscribeForm {...subscribe} />
+            {cat}
           </div>
-        )}
-        {props.stories.slice(0, MOSAIC_TILES - 1).map(tile)}
-        {all === undefined ? null : (
+        ) : all === undefined ? null : (
           <div class="Mosaic-whole">
             <h3 class="Mosaic-whole-title">
               <a class="Mosaic-whole-link" href={all.href}>
                 {all.text}
               </a>
             </h3>
-            <div class="Mosaic-cat" aria-hidden="true">
-              <Mascot mascot="delta" pose="napping" />
-              <span class="Mosaic-pile">
-                <span class="Mosaic-sheet" />
-                <span class="Mosaic-sheet" />
-                <span class="Mosaic-sheet" />
-              </span>
-            </div>
+            {cat}
           </div>
         )}
       </div>

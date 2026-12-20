@@ -2163,17 +2163,17 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "Two tiles are not waves",
+                  text: "The last tile is not a wave",
                   strong: true,
                 },
-                ': the subscribe form (when the site sends email) and "See all of today\'s waves", which opens the whole ranking.',
+                ": it is the subscribe form when the site sends email.",
               ],
               [
                 {
                   text: "More waves",
                   strong: true,
                 },
-                " under the tiles lists the next ones by height.",
+                ' under the tiles lists the next ones by height, with "See all of today\'s waves", which opens the whole ranking.',
               ],
               [
                 {
@@ -2196,7 +2196,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "An earlier edition's own page shows that run in the same tiles. Its lead names the edition and its day, the second tile has the way back to the latest edition, and the list under the tiles holds every other wave of that run.",
+          "An earlier edition's own page shows that run in the same tiles. Its lead names the edition and its day, the list under the tiles has the way back to the latest edition, and the list under the tiles holds every other wave of that run.",
           [
             "The ",
             {
@@ -7915,10 +7915,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "有两块不是浪",
+                  text: "最后一块不是浪",
                   strong: true,
                 },
-                "：订阅表单（站点发邮件时才有）和“看今天所有的浪”，后者通往完整排名。",
+                "：站点发邮件时，它是订阅表单。",
               ],
               [
                 "方块下面的",
@@ -7926,7 +7926,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "更多的浪",
                   strong: true,
                 },
-                "按浪高列出接下来的浪。",
+                "按浪高列出接下来的浪，旁边的“看今天所有的浪”通往完整排名。",
               ],
               [
                 {
@@ -7949,7 +7949,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "更早某一期自己的页面用同样的方块显示那次运行：头条上写明是哪一天的哪一版，第二块里有回到最新一版的链接，方块下面的列表列出那次运行其余所有的浪。",
+          "更早某一期自己的页面用同样的方块显示那次运行：头条上写明是哪一天的哪一版，方块下面的列表旁有回到最新一版的链接，方块下面的列表列出那次运行其余所有的浪。",
           [
             {
               text: "潮汐表",
@@ -13726,10 +13726,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "有兩塊不是浪",
+                  text: "最後一塊不是浪",
                   strong: true,
                 },
-                "：訂閱表單（站點發郵件時才有）和“看今天所有的浪”，後者通往完整排名。",
+                "：站點發郵件時，它是訂閱表單。",
               ],
               [
                 "方塊下面的",
@@ -13737,7 +13737,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "更多的浪",
                   strong: true,
                 },
-                "按浪高列出接下來的浪。",
+                "按浪高列出接下來的浪，旁邊的“看今天所有的浪”通往完整排名。",
               ],
               [
                 {
@@ -13760,7 +13760,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "更早某一期自己的頁面用同樣的方塊顯示那次執行：頭條上寫明是哪一天的哪一版，第二塊裡有回到最新一版的連結，方塊下面的列表列出那次執行其餘所有的浪。",
+          "更早某一期自己的頁面用同樣的方塊顯示那次執行：頭條上寫明是哪一天的哪一版，方塊下面的列表旁有回到最新一版的連結，方塊下面的列表列出那次執行其餘所有的浪。",
           [
             {
               text: "潮汐表",
@@ -19551,10 +19551,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "波ではないタイルが二つ",
+                  text: "最後のタイルは波ではありません",
                   strong: true,
                 },
-                "あります。購読フォーム（サイトがメールを送る場合のみ）と、「今日の波をすべて見る」です。後者はすべての順位を開きます。",
+                "。サイトがメールを送る場合は購読フォームです。",
               ],
               [
                 "タイルの下の",
@@ -19562,7 +19562,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "ほかの波",
                   strong: true,
                 },
-                "には、続く波が波高順に並びます。",
+                "には、続く波が波高順に並びます。横の「今日の波をすべて見る」からすべての順位を開けます。",
               ],
               [
                 {
@@ -19585,7 +19585,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "過去の版それぞれのページも、その実行を同じタイルで示します。トップのタイルにはどの日のどの版かが書かれ、二つ目のタイルに最新の版へ戻るリンクがあり、タイルの下のリストにはその実行の残りの波がすべて並びます。",
+          "過去の版それぞれのページも、その実行を同じタイルで示します。トップのタイルにはどの日のどの版かが書かれ、タイルの下のリストの横に最新の版へ戻るリンクがあり、タイルの下のリストにはその実行の残りの波がすべて並びます。",
           [
             {
               text: "潮汐表",

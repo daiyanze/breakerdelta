@@ -18,7 +18,7 @@ describe("the front page's mosaic (owner, 2026-12-19)", () => {
   test("a named section; the lead is its first heading, with the flag, the kicker and the height at its foot", () => {
     const out = html(state("default"));
     expect(out).toStartWith(
-      '<section class="Mosaic" aria-label="Front page"><div class="Mosaic-grid" data-subscribe="true">' +
+      '<section class="Mosaic" aria-label="Front page"><div class="Mosaic-grid">' +
         '<article class="Mosaic-lead" data-tone="up"><p class="Mosaic-kicker">' +
         '<strong class="Mosaic-flag">Lead</strong><span>Tallest wave of the 14:00 edition</span></p>' +
         '<h2 class="Mosaic-lead-title"><a class="Mosaic-link" href="/topic/chipmaker-ceo" lang="en">',
@@ -66,19 +66,25 @@ describe("the front page's mosaic (owner, 2026-12-19)", () => {
     expect(out).not.toContain("Mosaic-sun");
   });
 
-  test("two tiles that are not waves: the form with Breaker, and the way to the whole ranking with Delta on a pile of papers", () => {
+  test("the last tile is not a wave: the form with Delta on a pile of papers, or the way to the whole ranking on a site with no email", () => {
     const out = html(state("default"));
     expect(out).toContain('<div class="Mosaic-subscribe"><bd-island name="SubscribeForm"');
-    expect(out).toContain('aria-label="Breaker the gull, carrying a letter"');
-    expect(out).toContain(
-      '<div class="Mosaic-whole"><h3 class="Mosaic-whole-title">' +
-        '<a class="Mosaic-whole-link" href="/waves">See all of today’s waves</a></h3>',
+    // After the waves' tiles, and one tile only.
+    expect(out.indexOf('<div class="Mosaic-subscribe">')).toBeGreaterThan(
+      out.lastIndexOf('<article class="Mosaic-tile"'),
     );
+    expect(out).not.toContain("Mosaic-whole");
     expect(out).not.toContain("NextEdition");
     expect(out).toContain(
       '<div class="Mosaic-cat" aria-hidden="true"><svg class="Mascot" viewBox="',
     );
     expect(count(out, 'data-mascot="delta"')).toBe(1);
+    const noMail = html(state("noMail"));
+    expect(noMail).toContain(
+      '<div class="Mosaic-whole"><h3 class="Mosaic-whole-title">' +
+        '<a class="Mosaic-whole-link" href="/waves">See all of today’s waves</a></h3>',
+    );
+    expect(count(noMail, 'data-mascot="delta"')).toBe(1);
   });
 
   test("a site that sends no email has no form; a first run has no ranking tile and no list", () => {
