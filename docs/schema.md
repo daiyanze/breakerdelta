@@ -645,7 +645,12 @@ code that adds it. `lang` is the email language (`en`, `zh` or `ja`, a
 CHECK); `script` is `Hant` for a reader of Traditional Chinese, stored as
 `lang = 'zh'`, and null otherwise (migration 0004, ADR 0032; `readerLanguage`
 and `storedLanguage` in `@bd/private-db` convert). `edition` is `morning` or
-`weekly` (the `MailKind` names). "None" is not an edition: it is
+`weekly` (the `MailKind` names). Since migration 0005 (ADR 0040) a reader
+picks any reports: `daily`, `weekly` and `monthly` are 1 or 0 each. On a
+row made before it they are null, and `daily` and `weekly` follow
+`edition` (`morning` = daily only, `weekly` = weekly only) while `monthly`
+counts as 0. `edition` is still written, as the first report the reader
+gets. "None" is not an edition: it is
 `status = 'unsubscribed'`. `status` is `pending` until the confirmation link
 is opened. `added_via` is `form` or `desk`; `added_by` names the editor and
 is set exactly for `desk` (a CHECK). `bounces_in_a_row` counts bounces since
@@ -658,11 +663,11 @@ the `id` and `token_key`, a random value per row (migration 0001, #81; ADR
 0012 keeps tokens in this database): set when the row is made, or on first
 use for a row with `''`. Replacing one row's `token_key` revokes that
 subscriber's links only (`apps/pipeline/src/core/confirm-link.ts`). The subscribe form adds a row
-as `pending`, `edition = 'morning'`, `added_via = 'form'`, in the page's
-language; a row that unsubscribed goes back to `pending`; the confirm link
+as `pending`, with every report it offers (`daily = 1`, `weekly = 1`, or the
+ones the form posted), `added_via = 'form'`, in the page's language; a row that unsubscribed goes back to `pending`; the confirm link
 sets `confirmed` and `confirmed_at`; unsubscribing sets `unsubscribed` and
-`unsubscribed_at`. The digest's recipients are the `confirmed` rows of its
-edition with no `stopped_at`.
+`unsubscribed_at`. The digest's recipients are the `confirmed` rows that get its
+report (the column, or `edition` where it is null) with no `stopped_at`.
 
 ## sends
 

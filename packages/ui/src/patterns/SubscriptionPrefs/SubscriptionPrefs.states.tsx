@@ -137,6 +137,18 @@ export default states(SubscriptionPrefs, {
     },
     note: "For someone.with.a.rather.long.address@mail.example-university.ac.jp. Changes apply from the next edition.",
   },
+  // ADR 0040: any reports, ticked as checkboxes; none ticked unsubscribes.
+  several: {
+    ...WEEKLY,
+    id: "several",
+    notice: { ...WEEKLY.notice, text: "Saved. The next email arrives tomorrow at 08:00." },
+    editions: {
+      legend: "Reports",
+      options: WEEKLY.editions.options.filter((o) => o.value !== "none"),
+      chosen: ["daily", "weekly"],
+      hint: "Tick none to stop every email.",
+    },
+  },
   zh: ZH,
   "daily-zh": {
     ...ZH,

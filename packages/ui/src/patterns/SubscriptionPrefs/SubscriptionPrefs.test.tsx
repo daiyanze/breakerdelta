@@ -75,11 +75,14 @@ describe("the subscription preferences page's content", () => {
     expect(html).toContain('value="&quot;>&lt;i>"');
   });
 
-  test("every state renders, with exactly one edition chosen", () => {
+  test("every state renders, with one edition chosen, or each report ticked (ADR 0040)", () => {
     for (const props of Object.values(prefsStates.states)) {
       const html = body(props);
       expect(html).toStartWith('<div class="SubscriptionPrefs">');
-      expect(html.match(/ checked\/>/g)).toHaveLength(1);
+      const { chosen } = props.editions;
+      expect(html.match(/ checked\/>/g)).toHaveLength(
+        typeof chosen === "string" ? 1 : chosen.length,
+      );
     }
   });
 });

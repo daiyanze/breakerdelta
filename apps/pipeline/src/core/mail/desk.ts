@@ -49,7 +49,13 @@ import {
 } from "../mail.ts";
 import { MAIL_STRINGS } from "../mail-strings.ts";
 import { peekSettings, settingsVersion } from "../settings.ts";
-import { isAddress, newTokenKey, normalise } from "../subscribe/subscriptions.ts";
+import {
+  getsReport,
+  isAddress,
+  newTokenKey,
+  normalise,
+  reportColumns,
+} from "../subscribe/subscriptions.ts";
 import { smtpConfig } from "./smtp.ts";
 import { drainQueue, localClock, type MailDeps, mailHeaders, readerLink } from "./step.ts";
 
@@ -214,12 +220,12 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
     return result;
   }
 
-  /** Confirmed readers who get mail: not stopped; one edition, or both. */
+  /** Confirmed readers who get mail: not stopped; those who get one edition's report, or all. */
   const audienceWhere = (to: "all" | "morning" | "weekly") =>
     and(
       eq(subscribers.status, "confirmed"),
       isNull(subscribers.stoppedAt),
-      ...(to === "all" ? [] : [eq(subscribers.edition, to)]),
+      ...(to === "all" ? [] : [getsReport(to)]),
     );
 
   const transportFor = (settings: Settings) =>
@@ -414,19 +420,21 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           addLimit: settings.mailAddLimit,
         };
       }
-      const groups = await p
-        .select({
-          edition: subscribers.edition,
-          lang: subscribers.lang,
-          script: subscribers.script,
-          n: sql<number>`count(*)`,
-        })
-        .from(subscribers)
-        .where(audienceWhere("all"))
-        .groupBy(subscribers.edition, subscribers.lang, subscribers.script)
-        .all();
+      // A reader may get both reports (ADR 0040), and then counts in both.
       const audience: DeskMailView["audience"] = { morning: {}, weekly: {} };
-      for (const g of groups) audience[g.edition][readerLanguage(g)] = Number(g.n);
+      for (const edition of ["morning", "weekly"] as const) {
+        const groups = await p
+          .select({
+            lang: subscribers.lang,
+            script: subscribers.script,
+            n: sql<number>`count(*)`,
+          })
+          .from(subscribers)
+          .where(audienceWhere(edition))
+          .groupBy(subscribers.lang, subscribers.script)
+          .all();
+        for (const g of groups) audience[edition][readerLanguage(g)] = Number(g.n);
+      }
       const total = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
       const pending = await p
         .select({ n: sql<number>`count(*)` })
@@ -640,7 +648,12 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         id: crypto.randomUUID(),
         email,
         ...storedLanguage(lang),
-        edition: edition as "morning" | "weekly",
+        // The edition the editor picked, alone (ADR 0040).
+        ...reportColumns({
+          daily: edition === "morning",
+          weekly: edition === "weekly",
+          monthly: false,
+        }),
         status,
         addedVia: "desk" as const,
         addedBy: editor.id,
@@ -648,11 +661,11 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         confirmedAt: status === "confirmed" ? at : null,
         tokenKey: newTokenKey(),
       }));
-      // D1 binds at most 100 values a statement: eight rows of twelve values.
-      for (let i = 0; i < rows.length; i += 8) {
+      // D1 binds at most 100 values a statement: six rows of fifteen values.
+      for (let i = 0; i < rows.length; i += 6) {
         await p
           .insert(subscribers)
-          .values(rows.slice(i, i + 8))
+          .values(rows.slice(i, i + 6))
           .onConflictDoNothing();
       }
       await audit(db, editor, "mail_add", at, {
