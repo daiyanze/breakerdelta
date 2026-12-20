@@ -30,10 +30,14 @@ const section = (
   count: string,
   waves: SectionNavWave[],
   all = "See this section",
-): SectionNavItem => ({ key, name, href: `#section-${key}`, count, all, waves });
+  toggle = `${name}: show its waves`,
+): SectionNavItem => ({ key, name, href: `#section-${key}`, toggle, count, all, waves });
 
 const base: SectionNavProps = {
   label: "Sections",
+  leadLabel: "Tallest wave",
+  moreLabel: "Also in this section",
+  heightLabel: "Wave height",
   sections: [
     section("models", "Models", "3 waves", [
       wave("flagship-benchmarks", "Benchmarks and disputes over the new flagship model", 144),
@@ -85,6 +89,28 @@ const base: SectionNavProps = {
 
 export default states(SectionNav, {
   default: base,
+  open: {
+    ...base,
+    open: "models",
+    sections: base.sections.map((s, i) =>
+      i === 0
+        ? {
+            ...s,
+            waves: s.waves.map((w, j) =>
+              j === 0
+                ? {
+                    ...w,
+                    summary: {
+                      text: "Independent benchmark runs put the new model ahead on coding and behind on long documents. Developers also object to the higher price and to the older model being retired early.",
+                      lang: "en",
+                    },
+                  }
+                : w,
+            ),
+          }
+        : s,
+    ),
+  },
   few: { ...base, sections: base.sections.slice(5, 7) },
   one: { ...base, sections: base.sections.slice(4, 5) },
   many: {
@@ -128,6 +154,10 @@ export default states(SectionNav, {
   },
   zh: {
     label: "板块",
+    leadLabel: "最高的浪",
+    moreLabel: "这个板块还有",
+    heightLabel: "浪高",
+    open: "security",
     sections: [
       section(
         "security",
@@ -138,6 +168,7 @@ export default states(SectionNav, {
           wave("oss-hacking-tool", "安全机构就一款开源 AI 黑客工具发出警告", 151, true, "zh-Hans"),
         ],
         "看这个板块",
+        "安全：展开这个板块的浪",
       ),
       section(
         "models",
@@ -145,11 +176,16 @@ export default states(SectionNav, {
         "1 个浪",
         [wave("flagship-benchmarks", "新旗舰模型的跑分与争议持续发酵", 144, false, "zh-Hans")],
         "看这个板块",
+        "模型：展开这个板块的浪",
       ),
     ],
   },
   ja: {
     label: "セクション",
+    leadLabel: "最も高い波",
+    moreLabel: "このセクションのほかの波",
+    heightLabel: "波の高さ",
+    open: "security",
     sections: [
       section(
         "security",
@@ -160,6 +196,7 @@ export default states(SectionNav, {
           wave("oss-hacking-tool", "オープンソースの AI ハッキングツールに警告", 151, true, "ja"),
         ],
         "このセクションを見る",
+        "セキュリティ：このセクションの波を表示",
       ),
       section(
         "models",
@@ -167,6 +204,7 @@ export default states(SectionNav, {
         "波 1 件",
         [wave("flagship-benchmarks", "新フラッグシップモデルのベンチマーク論争", 144, false, "ja")],
         "このセクションを見る",
+        "モデル：このセクションの波を表示",
       ),
     ],
   },

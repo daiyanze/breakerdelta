@@ -56,6 +56,7 @@ import {
   REPORT_ISSUE,
   RIPPLE,
   SEARCH,
+  SECTION_NAV,
   SOURCE_TILE,
   SOURCES,
   STAMP,
@@ -151,6 +152,7 @@ export {
   RIPPLE,
   SEARCH,
   SEARCH_ECHOES_FIRST,
+  SECTION_NAV,
   SHARE_CARD,
   SITE_CARD,
   SOURCE_TILE,
@@ -288,6 +290,9 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(HEADLINE)) out.push(decl(`headline-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(INDEX)) out.push(decl(`index-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(MOSAIC)) out.push(decl(`mosaic-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(SECTION_NAV)) {
+    out.push(decl(`section-nav-${kebab(name)}`, v));
+  }
   for (const [name, v] of Object.entries(CLASSIFIED)) {
     out.push(decl(`classified-${kebab(name)}`, v));
   }

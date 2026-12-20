@@ -1,16 +1,26 @@
 /*
  * The front page's section bar (owner, 2026-12-20;
- * `design/system/components/SectionNav`). One row of category names
- * between the masthead and the news. Under the two-column breakpoint the
- * row scrolls sideways and there is no panel. From it the names are
- * spread over the page's width, each with a chevron, and a pointer on a
- * name opens that category's panel under the row, as wide as the page:
- * the name and its count at the left, its tallest waves in columns
- * beside them.
+ * `design/system/components/SectionNav`; the values are the
+ * `--section-nav-*` variables, `src/tokens/supplement.ts`).
  *
- * No rule under the row (owner, 2026-12-13). The panel lies over the
- * news, so it is `paper` in a thin `ink` frame, as the language menu's
- * list is. The markup is `SectionNav.tsx`.
+ * One row of category names between the masthead and the news. Under the
+ * two-column breakpoint the row scrolls sideways: names only, no chevron
+ * and no panel. From it the names are spread over the page's width, each
+ * with its chevron button, and a category's panel opens under the row, as
+ * wide as the page, from a pointer on the item or from the button (a tap,
+ * Enter or Space). The item whose panel is open is `paper` on `ink`, as
+ * the masthead's current section is, and the panel's frame starts at its
+ * foot, so the two read as one tab.
+ *
+ * A panel under a pointer waits `--section-nav-wait` before it opens and
+ * as long before it goes, so crossing the row opens nothing and the way
+ * down into a panel does not lose it. It fades in over
+ * `--section-nav-move`, sliding down `--section-nav-rise`; with reduced
+ * motion it does not slide or fade.
+ *
+ * No rule under the row and no shadow (owner, 2026-12-13). The panel lies
+ * over the news, so it is `paper` in a thin `ink` frame, as the language
+ * menu's list is. The markup is `SectionNav.tsx`.
  */
 @layer patterns {
   .SectionNav {
@@ -37,27 +47,53 @@
   }
 
   .SectionNav-item {
+    display: flex;
     flex: none;
   }
 
   .SectionNav-link {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
     min-block-size: var(--control-min-height);
     padding-inline: var(--space-2);
     color: var(--ink);
     font-weight: var(--type-button-weight);
     text-decoration: none;
     white-space: nowrap;
+
+    @media (min-width: 960px) {
+      padding-inline: var(--space-3) var(--space-1);
+    }
   }
 
-  .SectionNav-item:hover > .SectionNav-link {
-    background: var(--tint);
+  /* ------------------------------------------------ the chevron's button */
+
+  .SectionNav-menu {
+    display: none;
+
+    @media (min-width: 960px) {
+      display: flex;
+    }
+  }
+
+  .SectionNav-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--control-min-height);
+    /* Narrower than a control is tall, and never under the 24px a pointer's target needs. */
+    min-inline-size: var(--space-6);
+    padding-inline: var(--space-1) var(--space-2);
+    color: var(--ink);
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
   }
 
   .SectionNav-chevron {
-    display: none;
     flex: none;
     width: var(--space-3);
     height: var(--space-2);
@@ -67,46 +103,109 @@
     stroke-linecap: round;
     stroke-linejoin: round;
 
-    @media (min-width: 960px) {
-      display: block;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform var(--section-nav-move) ease;
     }
   }
 
   /* ----------------------------------------------------------- the panel */
 
   .SectionNav-panel {
-    display: none;
-
-    @media (min-width: 960px) {
-      position: absolute;
-      inset-inline: 0;
-      top: 100%;
-      z-index: 2;
-      display: flex;
-      gap: var(--space-7);
-      padding: var(--space-6);
-      background: var(--paper);
-      border: var(--rule-thin) solid var(--ink);
-      visibility: hidden;
-    }
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: calc(var(--rail) / 2) minmax(0, var(--section-nav-lead-measure)) minmax(
+        0,
+        1fr
+      );
+    gap: var(--space-7);
+    padding: var(--space-6);
+    background: var(--paper);
+    border: var(--rule-thin) solid var(--ink);
+    visibility: hidden;
+    opacity: 0;
+    /* On its way out: it stays `wait`, then goes at once. */
+    transition:
+      visibility 0s linear var(--section-nav-wait),
+      opacity 0s linear var(--section-nav-wait),
+      transform 0s linear var(--section-nav-wait);
   }
 
-  /* Open under a pointer only: a touch screen's tap follows the name's link. */
   @media (min-width: 960px) {
+    /*
+     * A closed `<details>` hides its content itself. The panel's own
+     * `visibility` does it here instead, so a pointer can open the panel
+     * too; hidden so, it is out of the tab order and unread.
+     */
+    .SectionNav-menu::details-content {
+      content-visibility: visible;
+    }
+
+    .SectionNav-menu[open] > .SectionNav-panel {
+      visibility: visible;
+      opacity: 1;
+      transition: none;
+    }
+
     @media (hover: hover) {
-      .SectionNav-item:hover > .SectionNav-panel {
+      .SectionNav-item:hover .SectionNav-panel {
+        /* Over a panel still on its way out. */
+        z-index: 3;
         visibility: visible;
+        opacity: 1;
+        transition:
+          visibility 0s linear var(--section-nav-wait),
+          opacity 0s linear var(--section-nav-wait);
       }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .SectionNav-item:hover .SectionNav-panel {
+          transition:
+            visibility 0s linear var(--section-nav-wait),
+            opacity var(--section-nav-move) ease-out var(--section-nav-wait),
+            transform var(--section-nav-move) ease-out var(--section-nav-wait);
+        }
+
+        .SectionNav-menu:not([open]) > .SectionNav-panel {
+          transform: translateY(calc(-1 * var(--section-nav-rise)));
+        }
+
+        .SectionNav-item:hover .SectionNav-menu > .SectionNav-panel {
+          transform: none;
+        }
+      }
+
+      /* The item under the pointer: the tab its panel hangs from. */
+      .SectionNav-item:hover > .SectionNav-link,
+      .SectionNav-item:hover .SectionNav-toggle {
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      .SectionNav-item:hover .SectionNav-chevron {
+        transform: rotate(180deg);
+      }
+    }
+
+    .SectionNav-item:has(> .SectionNav-menu[open]) > .SectionNav-link,
+    .SectionNav-menu[open] > .SectionNav-toggle {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .SectionNav-menu[open] .SectionNav-chevron {
+      transform: rotate(180deg);
     }
   }
 
   .SectionNav-about {
     display: flex;
-    flex: none;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-1);
-    inline-size: calc(var(--rail) / 2);
+    min-width: 0;
   }
 
   .SectionNav-name {
@@ -115,7 +214,8 @@
     font-size: var(--type-headline-3-size);
     font-weight: var(--mosaic-title-weight);
     line-height: var(--type-headline-3-line);
-    overflow-wrap: anywhere;
+    /* A long name breaks between its words, inside one only when it must. */
+    overflow-wrap: break-word;
   }
 
   .SectionNav-count {
@@ -131,13 +231,91 @@
     font-weight: var(--type-button-weight);
   }
 
+  /* The words over a column, as a newspaper's index has them. */
+  .SectionNav-label {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line);
+  }
+
+  /* --------------------------------------------------------- the lead */
+
+  .SectionNav-lead {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .SectionNav-lead-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--mosaic-wide-title);
+    font-weight: var(--mosaic-title-weight);
+    line-height: var(--type-headline-3-line);
+  }
+
+  .SectionNav-lead-link {
+    color: var(--ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  /* Cut to a few lines: the topic's page has the whole of it. */
+  .SectionNav-summary {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--section-nav-summary-lines);
+    line-clamp: var(--section-nav-summary-lines);
+  }
+
+  /* The lead tile's block of `sun`, smaller. */
+  .SectionNav-height {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    margin-block-start: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    background: var(--sun);
+    color: var(--on-sun);
+  }
+
+  .SectionNav-height-note {
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line);
+  }
+
+  .SectionNav-height-number {
+    font-family: var(--font-display);
+    font-size: var(--mosaic-wide-number);
+    font-weight: var(--type-wave-number-weight);
+    line-height: 1;
+  }
+
+  /* ---------------------------------------------------------- the rows */
+
+  .SectionNav-more {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
   .SectionNav-waves {
     display: grid;
-    flex: 1;
     grid-template-columns: repeat(auto-fill, minmax(var(--mosaic-more-column), 1fr));
-    align-content: start;
     gap: 0 var(--space-6);
-    min-width: 0;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -149,7 +327,6 @@
     align-items: center;
     gap: var(--space-3);
     min-block-size: var(--control-min-height);
-    padding-block: var(--space-1);
     color: var(--ink);
     text-decoration: none;
 
