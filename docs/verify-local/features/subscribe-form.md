@@ -23,8 +23,12 @@ The states: `/_catalog?theme=light|dark&lang=en&shot=SubscribeForm/<state>`
 **Correct looks like:**
 
 - `get /`: the footer holds `<bd-island name="SubscribeForm"`, a form that
-  posts to `/subscribe`, its label "One email a day, with the new waves.",
+  posts to `/subscribe`, its label "The new waves, by email.",
   and an empty `<p class="SubscribeForm-message" ... role="status"></p>`.
+  Before the field, a group "Send me" of three ticked checkboxes named
+  `reports` (daily, weekly, monthly) and a hidden `reports-form` (ADR 0040).
+  Unticking one and posting sends only the ticked ones; a page that answers
+  with an error keeps the ticks.
 - In a browser, with scripts: once the island runs the form has
   `novalidate`. Typing "reader@example" shows nothing. Pressing Subscribe
   stays on the page, posts nothing, keeps "reader@example" in the field,
@@ -32,7 +36,7 @@ The states: `/_catalog?theme=light|dark&lang=en&shot=SubscribeForm/<state>`
   the focus to it, and puts the warning icon and "That is not a complete
   email address. Check the part after the @." in the status region, which
   the field names with `aria-describedby`. The accessibility tree reads
-  `textbox "One email a day, with the new waves." [invalid]` and `status:
+  `textbox "The new waves, by email." [invalid]` and `status:
   That is not a complete email address. …`. Typing a whole address does not
   clear the message; the next press does.
 - Pressing Subscribe with "reader@example.com": the button turns grey,

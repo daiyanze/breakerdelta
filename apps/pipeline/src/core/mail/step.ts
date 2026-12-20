@@ -97,6 +97,7 @@ async function renderEdition(
     origin,
     unsubscribeHref: await links("/unsubscribe"),
     followHref: followLinks(await links(FOLLOW_PATH)),
+    manageHref: await links("/subscription"),
     ...(input.addedBy ? { addedBy: input.addedBy } : {}),
   };
   if (kind === "monthly") {

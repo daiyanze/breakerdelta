@@ -160,6 +160,37 @@ describe("the subscribe form's post (issue 81)", () => {
     expect(none.text).toContain('data-state="failed"');
   });
 
+  test("the form's ticked reports are passed, and stay ticked on the page that answers (ADR 0040)", async () => {
+    const { port, calls } = fake({ subscribe: async () => ({ kind: "invalid" }) });
+    const asked: unknown[] = [];
+    const { text } = await post(
+      "/subscribe",
+      { email: "reader@example", since: "1", "reports-form": "1", reports: "weekly" },
+      {
+        ...port,
+        subscribe: async (request) => {
+          asked.push(request.reports);
+          return { kind: "invalid" };
+        },
+      },
+    );
+    expect(calls).toEqual([]);
+    expect(asked).toEqual([["weekly"]]);
+    // The tile's form, which shows the answer, keeps the one tick; the footer's rests with all three.
+    const tile = text.slice(text.indexOf('class="Mosaic-subscribe"'), text.indexOf("<footer"));
+    expect(tile.match(/name="reports" value="[a-z]+" checked/g)).toEqual([
+      'name="reports" value="weekly" checked',
+    ]);
+    expect(text.match(/name="reports" value="[a-z]+" checked/g)?.length).toBe(4);
+    // A page nobody posted to has every report ticked.
+    const front = await handle(new Request(`${SITE}/`), VARS, undefined, {
+      cards: null,
+      desk: null,
+      subscriptions: port,
+    });
+    expect((await front.text()).match(/name="reports" value="[a-z]+" checked/g)?.length).toBe(6);
+  });
+
   test("a post from another site's page is refused and reaches nothing", async () => {
     const { port, calls } = fake();
     const { res } = await post("/subscribe", { email: "reader@example.org" }, port, "http://evil");

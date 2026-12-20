@@ -502,6 +502,7 @@ export const SettingsSchema = z.object({
     mastodon: "signal",
     stackexchange: "signal",
     app_store: "signal",
+    tech_blogs: "signal",
     google_news: "relay",
   }),
   /**
@@ -643,6 +644,12 @@ export const SettingsSchema = z.object({
   fetchTimeoutSeconds: z.number().int().min(1).max(120).default(20),
   /** Attempts after the first for a source URL that may answer next time (network error, 429, 5xx). */
   fetchRetries: z.number().int().min(0).max(5).default(2),
+  /**
+   * Most source URLs on one host the scan step fetches at a time. A bundle
+   * can hold many feeds on one host (a hundred blogs on zenn.dev), which
+   * draw 429s when fetched all at once. Other hosts are not held back.
+   */
+  fetchPerHost: z.number().int().min(1).max(32).default(2),
   /** Wait before a source URL's first retry; doubled before each next one. */
   fetchRetryDelaySeconds: z.number().min(0).max(60).default(2),
   /** New echoes per assign model call. */

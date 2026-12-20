@@ -45,10 +45,18 @@ link by email first; the subscription starts only when you open it, within
 
 - **Daily**: one email each morning with the new waves, at 08:00 in the
   site's time zone by default (settings `mailSendTime` and `timeZone`).
-- **Weekly**: one email a week instead, on Mondays by default (setting
+- **Weekly**: one email a week, on Mondays by default (setting
   `mailWeeklyDay`).
+- **Monthly**: one email on the first day of a month, about the month that
+  ended.
 
-Every email links to unsubscribe, and to switch to the other kind.
+The form has a checkbox for each, all ticked: untick the ones you do not
+want before you subscribe. Every email links to unsubscribe. The daily,
+weekly and monthly emails also link to "Manage subscription": your
+preferences page, where you tick the reports you get and the categories
+whose new waves you want to hear of. Opening it changes nothing. The daily
+and weekly emails' link to switch to the other one makes that the only
+report you get.
 
 ## Languages
 

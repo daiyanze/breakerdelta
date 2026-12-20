@@ -53,6 +53,10 @@ function SubscribeForm(props: SubscribeFieldProps): VNode {
     props.start === "sending" ? "sending" : (answer?.kind ?? "resting"),
   );
   const [value, setValue] = useState(props.value ?? "");
+  // The ticked reports are state: a render after a key press must not tick them again.
+  const [reports, setReports] = useState<readonly string[]>(
+    props.reports?.chosen ?? props.reports?.options.map((o) => o.value) ?? [],
+  );
   // Set once the island runs: the browser's own check gives way to `onSubmit`.
   const [scripted, setScripted] = useState(false);
 
@@ -134,6 +138,34 @@ function SubscribeForm(props: SubscribeFieldProps): VNode {
               ))}
             </select>
           </>
+        )}
+        {props.reports === undefined ? null : (
+          // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot be a flex row in every browser.
+          <div class="SubscribeForm-reports" role="group" aria-labelledby={`${props.id}-reports`}>
+            <span class="SubscribeForm-reports-legend" id={`${props.id}-reports`}>
+              {props.reports.legend}
+            </span>
+            {props.reports.options.map((o) => (
+              <label key={o.value} class="SubscribeForm-report">
+                <input
+                  type="checkbox"
+                  name="reports"
+                  value={o.value}
+                  checked={reports.includes(o.value)}
+                  onChange={(e) => {
+                    const ticked = e.currentTarget.checked;
+                    setReports((now) =>
+                      ticked
+                        ? [...now.filter((v) => v !== o.value), o.value]
+                        : now.filter((v) => v !== o.value),
+                    );
+                  }}
+                />
+                <span>{o.label}</span>
+              </label>
+            ))}
+            <input type="hidden" name="reports-form" value="1" />
+          </div>
         )}
         <input
           class="SubscribeForm-field"

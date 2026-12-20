@@ -381,7 +381,7 @@
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--mosaic-stand);
-    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-rows: 1fr auto auto auto auto 1fr;
     column-gap: var(--space-4);
     min-width: 0;
     padding: var(--space-4);
@@ -410,7 +410,7 @@
     & .SubscribeForm-heading {
       grid-area: 2 / 1;
       align-self: end;
-      margin-block-end: var(--space-3);
+      margin-block-end: var(--space-2);
       font-size: var(--mosaic-stand-label);
       line-height: var(--type-headline-3-line);
       font-weight: var(--mosaic-title-weight);
@@ -424,8 +424,26 @@
       }
     }
 
-    & .SubscribeForm-field {
+    /* The reports to get, between the heading and the field; the heading says what they are. */
+    & .SubscribeForm-reports {
       grid-area: 3 / 1;
+      margin-block-end: var(--space-2);
+      column-gap: var(--space-2);
+    }
+
+    & .SubscribeForm-report {
+      gap: var(--space-1);
+    }
+
+    & .SubscribeForm-reports-legend {
+      position: absolute;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    & .SubscribeForm-field {
+      grid-area: 4 / 1;
     }
 
     & .SubscribeForm-choice-label,
@@ -435,15 +453,15 @@
 
     /* The stand's body: under the awning, which overhangs its top edge. */
     & .SubscribeForm-submit {
-      grid-area: 3 / 2;
+      grid-area: 4 / 2;
       inline-size: 100%;
       padding-inline: var(--space-2);
     }
 
     & .SubscribeForm-privacy {
-      grid-area: 4 / 1;
+      grid-area: 5 / 1;
       justify-self: start;
-      margin-block-start: var(--space-3);
+      margin-block-start: var(--space-2);
     }
 
     & .SubscribeForm-message,
@@ -454,6 +472,7 @@
     /* `ink-2` and `red` words are too close to the sun. */
     & .SubscribeForm-privacy,
     & .SubscribeForm-choice-label,
+    & .SubscribeForm-reports-legend,
     & .SubscribeForm-message[data-error] {
       color: inherit;
     }
@@ -461,7 +480,7 @@
 
   /* The cat, the roof under it and the awning, standing on the button's top edge. */
   .Mosaic-stand {
-    grid-area: 1 / 2 / span 2;
+    grid-area: 1 / 2 / span 3;
     align-self: end;
     display: flex;
     flex-direction: column;
@@ -510,7 +529,7 @@
 
   /* The ground the stand is on. */
   .Mosaic-stand-foot {
-    grid-area: 4 / 2;
+    grid-area: 5 / 2;
     align-self: start;
     block-size: var(--mosaic-stand-foot);
     margin-block-start: var(--control-outline);

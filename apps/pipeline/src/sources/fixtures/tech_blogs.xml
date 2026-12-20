@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<!-- Invented: its items reuse tech_media's fixture links, the same stories reported again, so the fixture runs add heat and no new topics. -->
+  <channel>
+    <title>text 1</title>
+    <link>https://example.com/tech_blogs/</link>
+    <description>text 2</description>
+    <item>
+      <title>text 11</title>
+      <link>https://example.com/item/12</link>
+      <pubDate>Mon, 23 Nov 2026 01:10:00 +0000</pubDate>
+      <guid isPermaLink="false">https://example.com/item/12</guid>
+      <description>text 5</description>
+    </item>
+    <item>
+      <title>text 21</title>
+      <link>https://example.com/item/22</link>
+      <pubDate>Sun, 22 Nov 2026 22:40:00 +0000</pubDate>
+      <guid isPermaLink="false">https://example.com/item/22</guid>
+      <description>text 8</description>
+    </item>
+  </channel>
+</rss>

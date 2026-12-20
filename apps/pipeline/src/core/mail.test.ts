@@ -159,6 +159,18 @@ describe("the weekly edition (issue 143)", () => {
     expect(text).toContain("Peaked Monday. Went flat.");
   });
 
+  test("the footer links to the reader's preferences page (ADR 0040)", async () => {
+    const mail = await weeklyEmail({
+      ...BASE,
+      queries: fake(week),
+      now: MONDAY,
+      dailyHref: "https://bd.test/d",
+      manageHref: "https://bd.test/subscription?token=t",
+    });
+    expect(mail.html).toContain('href="https://bd.test/subscription?token=t"');
+    expect(mail.text).toContain("Manage subscription");
+  });
+
   test("lists as many of the tallest as weeklyMailWaves says", async () => {
     const { text } = await weeklyEmail({
       ...BASE,
@@ -210,6 +222,26 @@ describe("the morning edition and the fact gate (issue 143)", () => {
       weeklyHref: "https://bd.test/w",
     });
     expect(preview.html).not.toContain("/subscription/follow");
+  });
+
+  test("the footer links to the reader's preferences page before unsubscribe; none in a preview (ADR 0040)", async () => {
+    const mail = await morningEmail({
+      ...BASE,
+      queries: fake(today, { top: [] }),
+      now,
+      weeklyHref: "https://bd.test/w",
+      manageHref: "https://bd.test/subscription?token=t",
+    });
+    expect(mail.html).toContain('href="https://bd.test/subscription?token=t"');
+    expect(mail.text).toContain("Manage subscription");
+    expect(mail.html.indexOf("Manage subscription")).toBeLessThan(mail.html.indexOf("Unsubscribe"));
+    const preview = await morningEmail({
+      ...BASE,
+      queries: fake(today, { top: [] }),
+      now,
+      weeklyHref: "https://bd.test/w",
+    });
+    expect(preview.html).not.toContain("Manage subscription");
   });
 
   test("a summary labelled unverified is left out, and so is the headline written from it", async () => {
@@ -461,6 +493,19 @@ describe("the monthly edition (ADR 0040)", () => {
     });
     expect(mail.text).not.toContain("Guide paragraph one.");
     expect(mail.html).toContain("https://bd.test/ja/reports/monthly/2026-11");
+  });
+
+  test("the footer links to the reader's preferences page; none in a preview", async () => {
+    const mail = await monthlyEmail({
+      ...BASE,
+      queries: queries(report()),
+      period: "2026-11",
+      manageHref: "https://bd.test/subscription?token=t",
+    });
+    expect(mail.html).toContain('href="https://bd.test/subscription?token=t"');
+    expect(mail.text).toContain("Manage subscription");
+    const preview = await monthlyEmail({ ...BASE, queries: queries(report()), period: "2026-11" });
+    expect(preview.html).not.toContain("Manage subscription");
   });
 
   test("empty with no wave in the month, or no report", async () => {

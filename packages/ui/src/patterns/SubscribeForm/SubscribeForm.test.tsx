@@ -216,6 +216,34 @@ describe("the six states", () => {
     expect(html).not.toContain("disabled");
   });
 
+  test("with reports, a named group of checkboxes before the field, ticked as chosen, and the mark that the form offered them (ADR 0040)", () => {
+    const html = body(state("reports"));
+    const group = html.indexOf(
+      '<div class="SubscribeForm-reports" role="group" aria-labelledby="subscribe-reports-reports">',
+    );
+    expect(group).toBeGreaterThan(-1);
+    expect(group).toBeLessThan(html.indexOf('class="SubscribeForm-field"'));
+    expect(html).toContain(
+      '<span class="SubscribeForm-reports-legend" id="subscribe-reports-reports">Send me</span>',
+    );
+    for (const [value, label] of [
+      ["daily", "Daily"],
+      ["weekly", "Weekly"],
+      ["monthly", "Monthly"],
+    ]) {
+      expect(html).toContain(
+        `<label class="SubscribeForm-report"><input type="checkbox" name="reports" value="${value}" checked/><span>${label}</span></label>`,
+      );
+    }
+    expect(html).toContain('<input type="hidden" name="reports-form" value="1"/>');
+    // Only the chosen ones are ticked.
+    const zh = body(state("reports-zh"));
+    expect(zh.match(/name="reports" value="[a-z]+" checked/g)?.length).toBe(2);
+    expect(zh).toContain('<input type="checkbox" name="reports" value="monthly"/>');
+    // Left out, no group and no mark.
+    expect(body(state("resting"))).not.toContain("reports");
+  });
+
   test("with art, Breaker carrying a letter at the end of the heading line; the sent state keeps one gull", () => {
     const html = body(state("landing"));
     expect(html).toContain('<div class="SubscribeForm-heading"><label class="SubscribeForm-label"');

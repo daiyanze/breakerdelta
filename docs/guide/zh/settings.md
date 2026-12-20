@@ -22,10 +22,11 @@ order: 22
 - `fetchTimeoutSeconds`（默认 `20`）：抓取一个来源地址，或在补充步骤里抓取一个页面的时限。
 - `fetchRetries`（默认 `2`）：遇到网络错误、429 或 5xx 时的重试次数。
 - `fetchRetryDelaySeconds`（默认 `2`）：第一次重试前的等待，之后每次加倍。
+- `fetchPerHost`（默认 `2`）：同一主机上同时抓取的信源地址数上限，避免订阅源很多的主机被一次抓爆。
 - `keywordsInclude`（默认为空）：设置后，只保留标题包含其中某个词的回波。
 - `keywordsExclude`（默认为空）：标题包含其中某个词的回波会被丢弃。
 - `topicCategories`（默认 `models`、`agents`、`developer-tools`、`open-source`、`research`、`infrastructure-chips`、`security`、`policy-business`）：归类模型可以给新话题的分类。同一次调用还会判断每条回波是否在本站范围内；被判为明显无关的回波不计入浪的形成。
-- `groupRoles`（默认：`wikipedia`、`mastodon`、`stackexchange`、`app_store` 为 `signal`，`google_news` 为 `relay`）：抓取分组的角色。`signal` 分组的回波只增加热度，既不让浪形成，也不让浪维持。`relay` 目前和其他分组一样计数。
+- `groupRoles`（默认：`wikipedia`、`mastodon`、`stackexchange`、`app_store`、`tech_blogs` 为 `signal`，`google_news` 为 `relay`）：抓取分组的角色。`signal` 分组的回波只增加热度，既不让浪形成，也不让浪维持。`relay` 目前和其他分组一样计数。
 - `staleHours`（默认 `48`）：来源日期比首次发现早超过这么多小时的回波，只增加热度，既不让浪形成，也不让浪维持。设为 `0` 关闭。
 
 ## 浪和浪高
@@ -85,7 +86,7 @@ order: 22
 - `tideMinWaves`（默认 `2`）：一天的新浪少于这个数时，潮汐表页面不画今天的图。
 - `indexShown`（默认 `10`）：头版至少显示多少个浪。头版的方块固定放前十个，所以只有大于 10 时才会在“更多的浪”里多列几行；完整排名在“全部的浪”页面。
 - `indexFillRows`（默认 `30`）：头版最多显示多少个浪：前十个是方块，其余列在“更多的浪”里；`0` 表示不超过 `indexShown`。
-- `newsImages`（默认 `false`）：新闻图片。热链原站自己提供的预览图，显示在话题页和剪报上（头版的方块暂时不显示图片）；没有图时显示一张海浪插图。是否打开由站点运营者决定，请先读 ADR 0031。打开之后图片随每次运行逐步采集，所以榜上已有的浪一开始没有图；运行 `PROBE_TOKEN=<token> bun run images --url <流水线地址>` 可以立即读取它们的页面，把图片补上。
+- `newsImages`（默认 `false`）：新闻图片。热链原站自己提供的预览图，显示在话题页和剪报上（头版的方块暂时不显示图片）；没有图时显示一张海浪插图。是否打开由站点运营者决定，请先读 ADR 0031。打开之后图片随每次运行逐步采集，所以榜上已有的浪一开始没有图；运行 `PROBE_TOKEN=<token> bun run images --url <流水线地址>` 可以立即读取它们的页面，把图片补上。部署在 Cloudflare 上时，也可以在自己电脑上运行 `bun run images --d1`：在本机读取页面，再通过已登录的 wrangler 把图片地址写进 D1（ADR 0042；加 `--dry-run` 只读不写）。
 - `newsImagesOffGroups`（默认空）：不使用图片的订阅组。
 - `newsImageChecksPerRun`（默认 `50`）：每次运行保留图片地址前检查的数量；`0` 表示不检查。
 - `trendRuns`（默认 `8`）：浪的趋势线显示的运行次数。

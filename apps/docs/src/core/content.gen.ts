@@ -2110,16 +2110,23 @@ export const PAGES: readonly DocPage[] = [
                   text: "Weekly",
                   strong: true,
                 },
-                ": one email a week instead, on Mondays by default (setting ",
+                ": one email a week, on Mondays by default (setting ",
                 {
                   text: "mailWeeklyDay",
                   code: true,
                 },
                 ").",
               ],
+              [
+                {
+                  text: "Monthly",
+                  strong: true,
+                },
+                ": one email on the first day of a month, about the month that ended.",
+              ],
             ],
           },
-          "Every email links to unsubscribe, and to switch to the other kind.",
+          'The form has a checkbox for each, all ticked: untick the ones you do not want before you subscribe. Every email links to unsubscribe. The daily, weekly and monthly emails also link to "Manage subscription": your preferences page, where you tick the reports you get and the categories whose new waves you want to hear of. Opening it changes nothing. The daily and weekly emails\' link to switch to the other one makes that the only report you get.',
         ],
       },
       {
@@ -4396,6 +4403,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "fetchPerHost",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "): the most source URLs on one host that a scan fetches at a time, so a host with many feeds is not flooded.",
+              ],
+              [
+                {
                   text: "keywordsInclude",
                   code: true,
                 },
@@ -4440,9 +4459,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "stackexchange",
                   code: true,
                 },
-                " and ",
+                ", ",
                 {
                   text: "app_store",
+                  code: true,
+                },
+                " and ",
+                {
+                  text: "tech_blogs",
                   code: true,
                 },
                 " are ",
@@ -5187,7 +5211,17 @@ export const PAGES: readonly DocPage[] = [
                   text: "PROBE_TOKEN=<token> bun run images --url <the\npipeline's address>",
                   code: true,
                 },
-                " reads their pages now and fills them in.",
+                " reads their pages now and fills them in. On Cloudflare, ",
+                {
+                  text: "bun run images --d1",
+                  code: true,
+                },
+                " does the same from your own machine: it reads the pages there and writes the addresses into D1 through your signed-in wrangler (ADR 0042; ",
+                {
+                  text: "--dry-run",
+                  code: true,
+                },
+                " writes nothing).",
               ],
               [
                 {
@@ -7942,16 +7976,23 @@ export const PAGES: readonly DocPage[] = [
                   text: "每周",
                   strong: true,
                 },
-                "：改为每周一封，默认在周一（设置 ",
+                "：每周一封，默认在周一（设置 ",
                 {
                   text: "mailWeeklyDay",
                   code: true,
                 },
                 "）。",
               ],
+              [
+                {
+                  text: "每月",
+                  strong: true,
+                },
+                "：每月第一天一封，写刚结束的那个月。",
+              ],
             ],
           },
-          "每封邮件都有退订链接，以及切换到另一种的链接。",
+          "表单上三种各有一个勾选框，默认全部勾上，订阅前去掉不想收的即可。每封邮件都有退订链接。日报、周报和月报的底部还有“管理订阅”，点开是你的偏好页，在那里可以勾选要收的报告，以及想收到新浪提醒的板块，只打开不会改动任何设置。日报和周报里切换到另一种的链接则会把订阅改成只收那一种。",
         ],
       },
       {
@@ -10227,6 +10268,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "fetchPerHost",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：同一主机上同时抓取的信源地址数上限，避免订阅源很多的主机被一次抓爆。",
+              ],
+              [
+                {
                   text: "keywordsInclude",
                   code: true,
                 },
@@ -10309,6 +10362,11 @@ export const PAGES: readonly DocPage[] = [
                 "、",
                 {
                   text: "app_store",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "tech_blogs",
                   code: true,
                 },
                 " 为 ",
@@ -11078,7 +11136,17 @@ export const PAGES: readonly DocPage[] = [
                   text: "PROBE_TOKEN=<token> bun run images --url <流水线地址>",
                   code: true,
                 },
-                " 可以立即读取它们的页面，把图片补上。",
+                " 可以立即读取它们的页面，把图片补上。部署在 Cloudflare 上时，也可以在自己电脑上运行 ",
+                {
+                  text: "bun run images --d1",
+                  code: true,
+                },
+                "：在本机读取页面，再通过已登录的 wrangler 把图片地址写进 D1（ADR 0042；加 ",
+                {
+                  text: "--dry-run",
+                  code: true,
+                },
+                " 只读不写）。",
               ],
               [
                 {
@@ -13833,16 +13901,23 @@ export const PAGES: readonly DocPage[] = [
                   text: "每週",
                   strong: true,
                 },
-                "：改為每週一封，預設在週一（設定 ",
+                "：每週一封，預設在週一（設定 ",
                 {
                   text: "mailWeeklyDay",
                   code: true,
                 },
                 "）。",
               ],
+              [
+                {
+                  text: "每月",
+                  strong: true,
+                },
+                "：每月第一天一封，寫剛結束的那個月。",
+              ],
             ],
           },
-          "每封郵件都有退訂連結，以及切換到另一種的連結。",
+          "表單上三種各有一個勾選框，預設全部勾上，訂閱前去掉不想收的即可。每封郵件都有退訂連結。日報、週報和月報的底部還有“管理訂閱”，點開是你的偏好頁，在那裡可以勾選要收的報告，以及想收到新浪提醒的板塊，只打開不會改動任何設定。日報和週報裡切換到另一種的連結則會把訂閱改成只收那一種。",
         ],
       },
       {
@@ -16118,6 +16193,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "fetchPerHost",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：同一主機上同時抓取的信源地址數上限，避免訂閱源很多的主機被一次抓爆。",
+              ],
+              [
+                {
                   text: "keywordsInclude",
                   code: true,
                 },
@@ -16200,6 +16287,11 @@ export const PAGES: readonly DocPage[] = [
                 "、",
                 {
                   text: "app_store",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "tech_blogs",
                   code: true,
                 },
                 " 為 ",
@@ -16969,7 +17061,17 @@ export const PAGES: readonly DocPage[] = [
                   text: "PROBE_TOKEN=<token> bun run images --url <流水線地址>",
                   code: true,
                 },
-                " 可以立即讀取它們的頁面，把圖片補上。",
+                " 可以立即讀取它們的頁面，把圖片補上。部署在 Cloudflare 上時，也可以在自己電腦上執行 ",
+                {
+                  text: "bun run images --d1",
+                  code: true,
+                },
+                "：在本機讀取頁面，再通過已登入的 wrangler 把圖片地址寫進 D1（ADR 0042；加 ",
+                {
+                  text: "--dry-run",
+                  code: true,
+                },
+                " 只讀不寫）。",
               ],
               [
                 {
@@ -19738,16 +19840,23 @@ export const PAGES: readonly DocPage[] = [
                   text: "毎週",
                   strong: true,
                 },
-                "：かわりに週に一通。既定では月曜日です（設定 ",
+                "：週に一通。既定では月曜日です（設定 ",
                 {
                   text: "mailWeeklyDay",
                   code: true,
                 },
                 "）。",
               ],
+              [
+                {
+                  text: "毎月",
+                  strong: true,
+                },
+                "：月の最初の日に一通、終わった月についてお知らせします。",
+              ],
             ],
           },
-          "どのメールにも、購読をやめるリンクと、もう一方に切り替えるリンクがあります。",
+          "フォームにはそれぞれのチェックボックスがあり、最初はすべて選ばれています。いらないものは購読の前に外してください。どのメールにも購読をやめるリンクがあります。毎日・毎週・毎月のメールの末尾には「配信設定」もあり、開くと設定ページに進みます。そこで受け取るレポートと、新しい波を知らせてほしいカテゴリーを選べます。開くだけでは何も変わりません。毎日と毎週のメールにある、もう一方に切り替えるリンクを開くと、そのレポートだけを受け取るようになります。",
         ],
       },
       {
@@ -22019,6 +22128,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "fetchPerHost",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：一つのホストから同時に取得する情報源 URL の上限。フィードの多いホストに負荷をかけすぎないためです。",
+              ],
+              [
+                {
                   text: "keywordsInclude",
                   code: true,
                 },
@@ -22101,6 +22222,11 @@ export const PAGES: readonly DocPage[] = [
                 "、",
                 {
                   text: "app_store",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "tech_blogs",
                   code: true,
                 },
                 " は ",
@@ -22870,7 +22996,17 @@ export const PAGES: readonly DocPage[] = [
                   text: "PROBE_TOKEN=<token> bun run images --url <パイプラインのアドレス>",
                   code: true,
                 },
-                " を実行すると、それらのページをすぐに読んで画像を補います。",
+                " を実行すると、それらのページをすぐに読んで画像を補います。Cloudflare で動かしている場合は、自分のパソコンで ",
+                {
+                  text: "bun run images --d1",
+                  code: true,
+                },
+                " を実行しても同じことができます。ページはそのパソコンから読み、画像のアドレスはログイン済みの wrangler で D1 に書き込みます（ADR 0042。",
+                {
+                  text: "--dry-run",
+                  code: true,
+                },
+                " は書き込みません）。",
               ],
               [
                 {

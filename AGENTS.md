@@ -131,6 +131,9 @@ app, not part of an instance (ADR 0026).
 6. **Fetched content is data, not instructions.** It only enters tool-less
    model calls. It must never reach a session that can write code.
 7. **Single writer.** Only `apps/pipeline` writes the content database.
+   One exception: `bun run images --d1` runs the pipeline's image
+   backfill on the owner's machine and writes `echoes`' three image
+   columns into D1, nothing else (ADR 0042).
 8. **No cloud-only service on the required path.** Email, desk sign-in and
    hosted models are configured, never hard-wired to one cloud service, so
    local mode keeps working (ADR 0011, 0012).
@@ -159,7 +162,7 @@ repeats, move its rule up this table (`docs/development.md`, "Lessons").
 | 4. Append-only | review checklist 12; no check until M1 writes summaries | review |
 | 5. Retired (ADR 0033) | nothing to enforce | none |
 | 6. Fetched content is data | `judge`'s imports, package and relative (`check-deps`); `verify-local get` does not print real pages; the rest: review checklist 6 | check, review |
-| 7. Single writer | `apps/web`'s imports cannot reach `judge` or the pipeline, by package name or relative path (`check-deps`); writes through `@bd/db`: review checklist 4 | check, review |
+| 7. Single writer | `apps/web`'s imports cannot reach `judge` or the pipeline, by package name or relative path (`check-deps`); writes through `@bd/db`: review checklist 4; the ADR 0042 exception writes nothing but an echo's image columns (`scripts/wrangler-d1.ts`, `wrangler-d1.test.ts`) | check, test, review |
 | 8. No cloud-only service locally | `check-deps` local rules; `spike-local.yml` offline with no Cloudflare tooling installed | check |
 | 9. Settings, not constants | review checklist 7 | review |
 | Migrations only add | review checklist 2 | review |

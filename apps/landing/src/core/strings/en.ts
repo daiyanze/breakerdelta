@@ -13,7 +13,7 @@ export const en = {
   "theme.toDark": "Switch to dark mode",
   "theme.toLight": "Switch to light mode",
   "headline.kicker.tallest": "Tallest wave right now",
-  "footer.subscribe": "One email a day, with the new waves.",
+  "footer.subscribe": "The new waves, by email.",
   "footer.email": "you@example.com",
   "footer.submit": "Subscribe",
   "footer.sending": "Sending…",
