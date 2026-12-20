@@ -106,7 +106,11 @@ describe("the latest front page is the mosaic", () => {
       html.indexOf('<div class="Mosaic-subscribe">'),
       html.indexOf('class="Mosaic-more"'),
     );
-    expect(tile).toContain('<div class="Mosaic-cat" aria-hidden="true">');
+    // Its button is a small newsstand: the cat of the old stand on its roof, beside the form.
+    expect(tile).toContain(
+      '</bd-island><div class="Mosaic-stand" aria-hidden="true"><bd-island name="NewsstandCat"',
+    );
+    expect(tile).not.toContain("Mosaic-cat");
     expect(tile).not.toContain('data-mascot="breaker"');
     expect(html).toContain('<a class="Mosaic-all" href="/waves">See all of today’s waves</a>');
     for (const gone of ["Mosaic-whole", "Mosaic-paper", "NextEdition", "/edition/", "Ranking"]) {

@@ -40,9 +40,14 @@ island itself; the form (`SubscribeForm`) inside it is.
   cropped; the credit is a link after the line of sources. A single tile
   draws none. A wide tile with none has a larger headline.
 - `subscribe`: `SubscribeForm`'s props without `art`, drawn in the last
-  tile on `sun` with Delta (owner, 2026-12-20: it stood in a column beside
-  the lead before; the two tiles beside the lead now reach the edge);
-  left out when the site sends no email.
+  tile on `sun` (owner, 2026-12-20: it stood in a column beside the lead
+  before; the two tiles beside the lead now reach the edge). Its button
+  is a small newsstand (owner, 2026-12-20): a roof and a striped awning
+  over it, a ground line under it, and on the roof `NewsstandCat`, which
+  wakes at a click and jumps behind the stand at a double click. The
+  drawings stand beside the form, not in it, on one grid with its parts
+  (`MOSAIC.stand…`); a click on the cat submits nothing. Left out when
+  the site sends no email.
 - `all`: `href` and `text`, the last tile when there is no form, whose
   words are the link to every wave; with a form the page passes the link
   as `more.all` (owner, 2026-12-20: it replaced the earlier editions and the
