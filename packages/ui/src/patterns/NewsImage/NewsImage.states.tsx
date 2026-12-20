@@ -9,7 +9,8 @@ import { NewsImage, type NewsImageProps } from "./NewsImage.tsx";
 
 const c = (name: ColorToken): string => colorOf(name, "light");
 
-const photo = (w: number, h: number): string => {
+/** A drawn "photo" of `w` by `h`, for any state that shows a news image. */
+export const photo = (w: number, h: number): string => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${c("sky")}"/><circle cx="${w * 0.78}" cy="${h * 0.24}" r="${h * 0.1}" fill="${c("sun")}"/><path d="M0 ${h * 0.62}h${w * 0.12}v-${h * 0.2}h${w * 0.08}v${h * 0.12}h${w * 0.1}v-${h * 0.3}h${w * 0.07}v${h * 0.26}h${w * 0.13}v-${h * 0.14}h${w * 0.1}v${h * 0.26}H0Z" fill="${c("ink-2")}"/><rect y="${h * 0.62}" width="${w}" height="${h * 0.38}" fill="${c("blue")}"/><path d="M${w * 0.55} ${h * 0.7}h${w * 0.22}l-${w * 0.03} ${h * 0.07}h-${w * 0.16}Z" fill="${c("red")}"/><path d="M${w * 0.66} ${h * 0.7}v-${h * 0.2}l${w * 0.08} ${h * 0.18}Z" fill="${c("paper")}"/></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 };
