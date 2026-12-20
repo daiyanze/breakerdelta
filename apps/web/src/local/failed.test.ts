@@ -151,7 +151,11 @@ describe("a section whose own read fails (issue 138)", () => {
       const res = await quiet(() => get(failing("editionList"), path));
       expect(res.status).toBe(200);
       const bad = main(await res.text());
-      for (const kept of ['class="Mosaic-lead"', 'class="Mosaic-whole"', 'class="Mosaic-more"']) {
+      for (const kept of [
+        'class="Mosaic-lead"',
+        'class="Mosaic-subscribe"',
+        'class="Mosaic-more"',
+      ]) {
         expect(good).toContain(kept);
         expect(bad).toContain(kept);
       }

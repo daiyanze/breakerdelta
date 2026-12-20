@@ -11,10 +11,12 @@ with the index and the newspaper box beside them on the latest front page.
   no card narrower than a sixth of the page.
 - No line on a card's top, no rule between sections, no wave edges and no
   tint strips on this page: sections are cream, told apart by space.
-- At most two tiles that are not waves, and each must be useful: the
-  subscribe form, and one more.
-- Illustrations must make physical sense, and the mascots stay: Breaker
-  carries the letter on the subscribe tile, Delta naps on a pile of papers.
+- At most two tiles that are not waves, and each must be useful. Since
+  2026-12-20 there is one: the subscribe form (the way to the whole
+  ranking on a site that sends no email).
+- Illustrations must make physical sense, and the mascots stay: Delta
+  naps on a pile of papers on the last tile. Breaker carried the letter
+  on the subscribe tile while it stood beside the lead; the footer has it.
 
 ## The grid
 
@@ -23,9 +25,9 @@ between tiles:
 
 | Row | Tiles |
 | --- | --- |
-| 1 and 2 | the lead (3 columns, 2 rows), ranks 2 and 3 (2 columns each, one per row), the subscribe tile (1 column, 2 rows) |
+| 1 and 2 | the lead (3 columns, 2 rows), ranks 2 and 3 (3 columns each, one per row) |
 | 3 | ranks 4, 5 and 6 (2 columns each) |
-| 4 | ranks 7 to 10 (1 column each), the ranking tile (2 columns) |
+| 4 | ranks 7 to 10 (1 column each), the subscribe tile, or the ranking tile on a site with no email (2 columns) |
 
 From `TWO_COLUMNS_FROM` to there: four columns, the lead a row of its own.
 Below: one column.
@@ -43,7 +45,8 @@ light on a saturated colour:
   and "New" in `red`;
 - a wave going out: `paper` with `MOSAIC.fadingTone` of `ink`;
 - every other wave: `tint`;
-- the subscribe tile: `sun`, the form in the light scheme in both themes;
+- the subscribe tile: `sun`, the form in the light scheme in both themes,
+  Delta napping on a pile of papers at its foot;
 - the ranking tile: `tint`, its words the link to every wave, Delta
   napping on a pile of papers at its foot.
 

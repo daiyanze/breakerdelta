@@ -111,7 +111,6 @@ export function mosaic(
               ...form,
               id: MOSAIC_FIELD,
               label: t("mosaic.subscribe"),
-              art: t("newsbox.art"),
               ...(answer === undefined ? {} : answer),
             },
           })}
@@ -130,6 +129,8 @@ export function mosaic(
                 const { meta: _meta, summary: _summary, ...s } = story(row);
                 return { ...s, title: shortTitle(row, lang) };
               }),
+              // With the form in the last tile, the list has the link the tile would.
+              ...(form === undefined ? {} : { all }),
             },
           })}
     />

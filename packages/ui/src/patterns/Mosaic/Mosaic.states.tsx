@@ -135,7 +135,6 @@ const FORM = {
   button: "Subscribe",
   sending: "Sending…",
   invalid: "That is not a complete email address. Check the part after the @.",
-  art: "Breaker the gull, carrying a letter",
   privacy: { href: "/privacy", text: "Privacy" },
 };
 
@@ -338,7 +337,6 @@ export default states(Mosaic, {
       ...FORM,
       label: "新成的浪，寄到你的邮箱",
       button: "订阅",
-      art: "海鸥浪尖叼着一封信",
       privacy: { href: "/privacy", text: "隐私" },
     },
     all: { href: "/waves", text: "看今天所有的浪" },

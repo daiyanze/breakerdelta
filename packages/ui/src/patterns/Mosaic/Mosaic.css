@@ -4,11 +4,11 @@
  * are the `--mosaic-*` variables (`src/tokens/supplement.ts`).
  *
  * Under the two-column breakpoint the tiles are one column, in the order
- * of the markup: the lead, the subscribe form, the waves by rank, the
- * ranking tile. From it they are four columns (the lead a row of its own, the
+ * of the markup: the lead, the waves by rank, the subscribe form (or the
+ * ranking tile). From it they are four columns (the lead a row of its own, the
  * wide tiles two columns, the single ones one), and from the three-column
  * breakpoint the six columns of the design: the lead three columns by two
- * rows, two wide tiles beside it and the subscribe tile at the right edge.
+ * rows and two wide tiles beside it, to the right edge.
  * A row is at least `--mosaic-row` high and grows with a long headline;
  * nothing is cut.
  *
@@ -75,9 +75,9 @@
     }
   }
 
-  /* With no subscribe tile, the two wide tiles beside the lead reach the edge. */
+  /* The two wide tiles beside the lead reach the edge. */
   @media (min-width: 1200px) {
-    .Mosaic-grid:not([data-subscribe]) > .Mosaic-tile[data-top] {
+    .Mosaic-tile[data-top] {
       grid-column: span 3;
     }
   }
@@ -270,9 +270,10 @@
 
   /* On `sun`, the form in the light scheme's colours in both themes. */
   .Mosaic-subscribe {
+    position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: center;
     min-width: 0;
     padding: var(--space-4);
     background: var(--sun);
@@ -284,29 +285,29 @@
 
     @media (min-width: 960px) {
       grid-column: span 2;
+      /* Room for the cat on its pile, at the tile's foot; smaller here, so the field keeps its width. */
+      padding-inline-end: calc(var(--mosaic-cat) * 0.75 + var(--space-5));
     }
 
-    @media (min-width: 1200px) {
-      grid-column: 6;
-      grid-row: 1 / span 2;
+    /* Under the two-column breakpoint the form has the tile's width; the cat is left out. */
+    & .Mosaic-cat {
+      display: none;
+      inline-size: calc(var(--mosaic-cat) * 0.75);
+
+      @media (min-width: 960px) {
+        display: flex;
+      }
     }
 
-    /* The tile is narrow: the field and the button each take a row. */
-    & .SubscribeForm-field,
-    & .SubscribeForm-submit {
-      flex: 1 1 100%;
-    }
-
-    /* Breaker flies above the heading line, not beside it. */
-    & .SubscribeForm-heading {
-      flex-direction: column-reverse;
-      align-items: flex-start;
+    /* The field keeps room for an address; the button goes under it when the tile is too narrow for both. */
+    & .SubscribeForm-field {
+      flex-basis: calc(var(--mosaic-cat) * 1.5);
     }
 
     & .SubscribeForm-label {
-      font-size: var(--type-clip-headline-size);
-      line-height: var(--type-clip-headline-line);
-      font-weight: var(--type-clip-headline-weight);
+      font-size: var(--mosaic-wide-title);
+      line-height: var(--type-headline-3-line);
+      font-weight: var(--mosaic-title-weight);
     }
 
     /* `ink-2` and `red` words are too close to the sun. */
