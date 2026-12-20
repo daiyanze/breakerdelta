@@ -107,6 +107,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "Masthead-item",
       "Masthead-link",
       "Mosaic-all",
+      "Mosaic-credit",
       "Mosaic-row",
       "NewsBox-back",
       "NewsBox-earlier",

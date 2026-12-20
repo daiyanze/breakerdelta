@@ -1,7 +1,9 @@
 /** @jsxImportSource preact */
 /**
  * The latest front page's mosaic (owner, 2026-12-19, design "B2"; `Mosaic`
- * in `@bd/ui`): the edition's ten tallest waves as tiles, the subscribe
+ * in `@bd/ui`): the edition's eleven tallest waves as tiles, the lead and
+ * the six after it with the wave's news image when the site shows them
+ * (ADR 0031; owner, 2026-12-20, design "J"), the subscribe
  * form and the way to every wave of today as two tiles among them
  * (owner, 2026-12-20: where the earlier editions and the countdown were),
  * and the waves after them as a list. Every figure is the edition's own (`RankRow`): a
@@ -65,6 +67,8 @@ export function mosaic(
   const story = (row: RankRow): MosaicStory => {
     const is = told(row, edition, meta.timeZone);
     const body = row.summaries.find((s) => s.lang === lang);
+    // The wave's image (ADR 0031): null when it has none, it is hidden, or `newsImages` is off.
+    const image = row.image;
     return {
       href: href(row),
       title: headline(row, lang),
@@ -74,6 +78,16 @@ export function mosaic(
       meta: t("mosaic.meta", { sources: row.sourceCount, echoes: row.echoCount }),
       // The summary in the page's language only: a tile never mixes languages under one headline.
       ...(body === undefined ? {} : { summary: body }),
+      ...(image === null
+        ? {}
+        : {
+            image: {
+              src: image.url,
+              width: image.width,
+              height: image.height,
+              credit: { text: t("newsImage.credit", { host: image.host }), href: image.echoUrl },
+            },
+          }),
     };
   };
   const form = subscribeForm(lang, meta);
@@ -126,6 +140,7 @@ export function mosaic(
                 count: edition.ranking.length,
               }),
               rows: after.map((row) => {
+                // A row keeps its image: the first after the tiles are small tiles with it.
                 const { meta: _meta, summary: _summary, ...s } = story(row);
                 return { ...s, title: shortTitle(row, lang) };
               }),

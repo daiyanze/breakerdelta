@@ -2159,7 +2159,12 @@ export const PAGES: readonly DocPage[] = [
                   text: "The tiles",
                   strong: true,
                 },
-                " are the ten tallest waves, read left to right and top to bottom by height. The largest is the lead, with its wave height on the yellow block at its foot. The lead and the wide tiles show the first lines of the wave's summary, when it has one in the page's language. A warm tile formed today, a grey one is going out, a blue one is neither.",
+                " are the eleven tallest waves, read left to right and top to bottom by height. The largest is the lead, a row of its own, with its wave height on the yellow block at its foot. The lead and the six wide tiles after it show the first lines of the wave's summary, when it has one in the page's language. On a site that shows news images (setting ",
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "), the lead has the wave's image at its left and a wide tile has it above its words: the publisher's own image, loaded from the publisher, shown whole, with a link to where it came from. A wave with no image is a tile of words. A warm tile formed today, a grey one is going out, a blue one is neither.",
               ],
               [
                 {
@@ -2173,7 +2178,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "More waves",
                   strong: true,
                 },
-                ' under the tiles lists the next ones by height, with "See all of today\'s waves", which opens the whole ranking.',
+                ' under the tiles lists the next ones by height (on a site that shows news images, the first eight as small tiles with their image), with "See all of today\'s waves", which opens the whole ranking.',
               ],
               [
                 {
@@ -7957,7 +7962,12 @@ export const PAGES: readonly DocPage[] = [
                   text: "方块",
                   strong: true,
                 },
-                "是最高的十个浪，按浪高从左到右、从上到下排。最大的一块是头条，浪高印在它底部的黄色块上。头条和宽的方块在标题下显示摘要的前几行（这个浪有本页语言的摘要时）。暖色的方块是今天新成的浪，灰色的是正在退的浪，蓝色的两者都不是。",
+                "是最高的十一个浪，按浪高从左到右、从上到下排。最大的一块是头条，独占一行，浪高印在它底部的黄色块上。头条和它后面六个宽的方块在标题下显示摘要的前几行（这个浪有本页语言的摘要时）。站点显示新闻图片时（设置 ",
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "），头条的图片在左、文字在右，宽的方块图片在上、文字在下：图片是发布方自己的图，直接从发布方加载，完整显示不裁切，并附有来源链接。没有图片的浪是一块纯文字。暖色的方块是今天新成的浪，灰色的是正在退的浪，蓝色的两者都不是。",
               ],
               [
                 {
@@ -7972,7 +7982,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "更多的浪",
                   strong: true,
                 },
-                "按浪高列出接下来的浪，旁边的“看今天所有的浪”通往完整排名。",
+                "按浪高列出接下来的浪（站点显示新闻图片时，前八个是带图片的小方块），旁边的“看今天所有的浪”通往完整排名。",
               ],
               [
                 {
@@ -13814,7 +13824,12 @@ export const PAGES: readonly DocPage[] = [
                   text: "方塊",
                   strong: true,
                 },
-                "是最高的十個浪，按浪高從左到右、從上到下排。最大的一塊是頭條，浪高印在它底部的黃色塊上。頭條和寬的方塊在標題下顯示摘要的前幾行（這個浪有本頁語言的摘要時）。暖色的方塊是今天新成的浪，灰色的是正在退的浪，藍色的兩者都不是。",
+                "是最高的十一個浪，按浪高從左到右、從上到下排。最大的一塊是頭條，獨佔一行，浪高印在它底部的黃色塊上。頭條和它後面六個寬的方塊在標題下顯示摘要的前幾行（這個浪有本頁語言的摘要時）。站點顯示新聞圖片時（設定 ",
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "），頭條的圖片在左、文字在右，寬的方塊圖片在上、文字在下：圖片是發布方自己的圖，直接從發布方載入，完整顯示不裁切，並附有來源連結。沒有圖片的浪是一塊純文字。暖色的方塊是今天新成的浪，灰色的是正在退的浪，藍色的兩者都不是。",
               ],
               [
                 {
@@ -13829,7 +13844,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "更多的浪",
                   strong: true,
                 },
-                "按浪高列出接下來的浪，旁邊的“看今天所有的浪”通往完整排名。",
+                "按浪高列出接下來的浪（站點顯示新聞圖片時，前八個是帶圖片的小方塊），旁邊的“看今天所有的浪”通往完整排名。",
               ],
               [
                 {
@@ -19685,7 +19700,12 @@ export const PAGES: readonly DocPage[] = [
                   text: "タイル",
                   strong: true,
                 },
-                "は波高の高い十の波で、左から右、上から下へ波高順に並びます。いちばん大きいタイルがトップで、波高は下端の黄色いブロックに書かれています。トップと横長のタイルには、そのページの言語の要約があれば、見出しの下に冒頭の数行が出ます。暖色のタイルはきょうできた波、灰色は引いていく波、青はそのどちらでもない波です。",
+                "は波高の高い十一の波で、左から右、上から下へ波高順に並びます。いちばん大きいタイルがトップで、1 行を占め、波高は下端の黄色いブロックに書かれています。トップとそれに続く 6 つの横長のタイルには、そのページの言語の要約があれば、見出しの下に冒頭の数行が出ます。サイトがニュース画像を表示する場合（設定 ",
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "）、トップは画像が左で文章が右、横長のタイルは画像が上で文章が下です。画像は配信元のもので、配信元から直接読み込み、切り抜かずに全体を表示し、出典へのリンクが付きます。画像のない波は文章だけのタイルです。暖色のタイルはきょうできた波、灰色は引いていく波、青はそのどちらでもない波です。",
               ],
               [
                 {
@@ -19700,7 +19720,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "ほかの波",
                   strong: true,
                 },
-                "には、続く波が波高順に並びます。横の「今日の波をすべて見る」からすべての順位を開けます。",
+                "には、続く波が波高順に並びます（サイトがニュース画像を表示する場合、最初の 8 つは画像つきの小さなタイルです）。横の「今日の波をすべて見る」からすべての順位を開けます。",
               ],
               [
                 {

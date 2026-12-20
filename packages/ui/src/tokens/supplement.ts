@@ -382,7 +382,11 @@ export const HEADLINE = {
  * number are `wideTitle` and `wideNumber`, a single tile's `smallTitle`
  * and `smallNumber` (all smaller since 2026-12-20, when the owner asked
  * for room for a summary). A summary is cut after `summaryLines` lines,
- * the lead's after `leadSummaryLines`. A tile's ground says its state without a line: `paper`
+ * the lead's after `leadSummaryLines`. A wide tile with no news image has
+ * its headline at `plainTitle` and its summary cut after
+ * `plainSummaryLines`; the lead with none keeps its headline and summary
+ * within `leadMeasure`; an image's frame is its tile's ground with
+ * `frameTone` of `ink` (owner, 2026-12-20, design "J"). A tile's ground says its state without a line: `paper`
  * mixed with `newTone` of `red` for a wave formed today, with `fadingTone`
  * of `ink` for one going out, and `tint` for the rest. `cat` is Delta's
  * width on the ranking tile, `sheet` the height of one paper of the pile
@@ -402,6 +406,10 @@ export const MOSAIC = {
   smallNumber: "24px",
   leadSummaryLines: "4",
   summaryLines: "2",
+  plainTitle: "26px",
+  plainSummaryLines: "6",
+  leadMeasure: "760px",
+  frameTone: "9%",
   titleWeight: "800",
   newTone: "14%",
   fadingTone: "8%",
