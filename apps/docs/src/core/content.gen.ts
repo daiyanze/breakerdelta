@@ -4403,6 +4403,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "fetchPerHost",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "): the most source URLs on one host that a scan fetches at a time, so a host with many feeds is not flooded.",
+              ],
+              [
+                {
                   text: "keywordsInclude",
                   code: true,
                 },
@@ -4447,9 +4459,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "stackexchange",
                   code: true,
                 },
-                " and ",
+                ", ",
                 {
                   text: "app_store",
+                  code: true,
+                },
+                " and ",
+                {
+                  text: "tech_blogs",
                   code: true,
                 },
                 " are ",
@@ -10251,6 +10268,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "fetchPerHost",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：同一主机上同时抓取的信源地址数上限，避免订阅源很多的主机被一次抓爆。",
+              ],
+              [
+                {
                   text: "keywordsInclude",
                   code: true,
                 },
@@ -10333,6 +10362,11 @@ export const PAGES: readonly DocPage[] = [
                 "、",
                 {
                   text: "app_store",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "tech_blogs",
                   code: true,
                 },
                 " 为 ",
@@ -16159,6 +16193,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "fetchPerHost",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：同一主機上同時抓取的信源地址數上限，避免訂閱源很多的主機被一次抓爆。",
+              ],
+              [
+                {
                   text: "keywordsInclude",
                   code: true,
                 },
@@ -16241,6 +16287,11 @@ export const PAGES: readonly DocPage[] = [
                 "、",
                 {
                   text: "app_store",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "tech_blogs",
                   code: true,
                 },
                 " 為 ",
@@ -22077,6 +22128,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "fetchPerHost",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：一つのホストから同時に取得する情報源 URL の上限。フィードの多いホストに負荷をかけすぎないためです。",
+              ],
+              [
+                {
                   text: "keywordsInclude",
                   code: true,
                 },
@@ -22159,6 +22222,11 @@ export const PAGES: readonly DocPage[] = [
                 "、",
                 {
                   text: "app_store",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "tech_blogs",
                   code: true,
                 },
                 " は ",

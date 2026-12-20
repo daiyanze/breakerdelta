@@ -244,9 +244,10 @@ describe("two consecutive runs on fixtures (acceptance: the second processes onl
       t.purges.length = 0;
       expect(await t.tick()).toMatchObject({ slot: SLOT_2, status: "done" });
 
-      // Fetches: daily groups fetched well in run 1 are not due; the rest are,
-      // and only their URLs are requested.
-      const daily = LAUNCH_GROUPS.filter((g) => g.minIntervalMinutes >= 1440).map((g) => g.id);
+      // Fetches: groups fetched well in run 1 whose interval is longer than the
+      // hour since (daily ones, tech_blogs every 3 hours) are not due; the rest
+      // are, and only their URLs are requested.
+      const daily = LAUNCH_GROUPS.filter((g) => g.minIntervalMinutes > 60).map((g) => g.id);
       expect(daily.length).toBeGreaterThan(0);
       const scan2 = t.output<ScanOutput>(SLOT_2, "scan");
       expect(sorted(scan2.notDue)).toEqual(sorted(daily));

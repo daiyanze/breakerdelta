@@ -33,6 +33,8 @@ set where the instance runs, so that no desk editor can change them. See
   5xx.
 - `fetchRetryDelaySeconds` (default `2`): the wait before the first retry,
   doubled before each next one.
+- `fetchPerHost` (default `2`): the most source URLs on one host that a
+  scan fetches at a time, so a host with many feeds is not flooded.
 - `keywordsInclude` (default empty): when set, only echoes whose titles
   match one of these words are kept.
 - `keywordsExclude` (default empty): echoes whose titles match one of these
@@ -41,8 +43,8 @@ set where the instance runs, so that no desk editor can change them. See
   the categories the assign model may give a new topic.
   The same call also says whether each echo is within the site's scope; an
   echo it finds plainly unrelated never counts toward forming a wave.
-- `groupRoles` (default: `wikipedia`, `mastodon`, `stackexchange` and
-  `app_store` are `signal`, `google_news` is `relay`): a fetch group's role.
+- `groupRoles` (default: `wikipedia`, `mastodon`, `stackexchange`,
+  `app_store` and `tech_blogs` are `signal`, `google_news` is `relay`): a fetch group's role.
   A `signal` group's echoes add heat but never form a wave or keep one up;
   `relay` counts like the rest for now.
 - `staleHours` (default `48`): an echo its source dated more than this many

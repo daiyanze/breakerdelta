@@ -22,10 +22,11 @@ order: 22
 - `fetchTimeoutSeconds`（默认 `20`）：抓取一个来源地址，或在补充步骤里抓取一个页面的时限。
 - `fetchRetries`（默认 `2`）：遇到网络错误、429 或 5xx 时的重试次数。
 - `fetchRetryDelaySeconds`（默认 `2`）：第一次重试前的等待，之后每次加倍。
+- `fetchPerHost`（默认 `2`）：同一主机上同时抓取的信源地址数上限，避免订阅源很多的主机被一次抓爆。
 - `keywordsInclude`（默认为空）：设置后，只保留标题包含其中某个词的回波。
 - `keywordsExclude`（默认为空）：标题包含其中某个词的回波会被丢弃。
 - `topicCategories`（默认 `models`、`agents`、`developer-tools`、`open-source`、`research`、`infrastructure-chips`、`security`、`policy-business`）：归类模型可以给新话题的分类。同一次调用还会判断每条回波是否在本站范围内；被判为明显无关的回波不计入浪的形成。
-- `groupRoles`（默认：`wikipedia`、`mastodon`、`stackexchange`、`app_store` 为 `signal`，`google_news` 为 `relay`）：抓取分组的角色。`signal` 分组的回波只增加热度，既不让浪形成，也不让浪维持。`relay` 目前和其他分组一样计数。
+- `groupRoles`（默认：`wikipedia`、`mastodon`、`stackexchange`、`app_store`、`tech_blogs` 为 `signal`，`google_news` 为 `relay`）：抓取分组的角色。`signal` 分组的回波只增加热度，既不让浪形成，也不让浪维持。`relay` 目前和其他分组一样计数。
 - `staleHours`（默认 `48`）：来源日期比首次发现早超过这么多小时的回波，只增加热度，既不让浪形成，也不让浪维持。设为 `0` 关闭。
 
 ## 浪和浪高
