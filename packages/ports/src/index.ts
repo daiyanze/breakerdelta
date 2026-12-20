@@ -893,6 +893,12 @@ export interface SubscribeRequest {
    * the field was missing or not a number.
    */
   since: number | null;
+  /**
+   * The reports the form ticked (ADR 0040): any of `daily`, `weekly`,
+   * `monthly`. Absent (a form with no choice, an older page, the landing
+   * page): every report.
+   */
+  reports?: readonly string[];
 }
 
 /**
@@ -912,7 +918,10 @@ export type SubscribeResult = { kind: "sent" } | { kind: "invalid" } | { kind: "
  */
 export interface SubscriberView {
   address: string;
+  /** The first report they get: daily when they get it, else weekly. */
   edition: "daily" | "weekly";
+  /** Every report they get (ADR 0040). */
+  reports: { daily: boolean; weekly: boolean; monthly: boolean };
   /** The emails' language. */
   language: string;
   /** When the next edition they get arrives, in the site's time zone: "weekday" is on `weeklyDay`. */
@@ -956,10 +965,16 @@ export type SubscriptionResult =
   | { kind: "unsubscribed"; subscriber: SubscriberView }
   | { kind: "invalid" };
 
-/** The preferences form: an edition, or `none` to unsubscribe, and the emails' language. */
+/**
+ * The preferences form: the reports ticked (ADR 0040; none ticked
+ * unsubscribes), and the emails' language. `edition` is what an older page
+ * posts instead of `reports`: one edition, or `none`.
+ */
 export interface SubscriptionChoice {
   edition: string;
   language: string;
+  /** The ticked reports: `daily`, `weekly`, `monthly`. Absent: read `edition`. */
+  reports?: readonly string[];
 }
 
 /**

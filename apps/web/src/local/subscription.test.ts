@@ -29,6 +29,7 @@ function ctx(lang: Language = "en"): RouteContext {
 const WEEKLY: Preferences = {
   address: "reader@example.com",
   edition: "weekly",
+  reports: { daily: false, weekly: true, monthly: false },
   next: "weekday",
   weeklyDay: 1,
   time: "08:00",
@@ -56,7 +57,9 @@ describe("the subscription preferences page, issue 149", () => {
     expect(body).toContain(
       '<form class="SubscriptionPrefs-form" method="post" action="/subscription"><input type="hidden" name="token" value="tok-1"/>',
     );
-    expect(body).toContain('type="radio" name="edition" value="weekly" checked/>');
+    expect(body).toContain('type="checkbox" name="reports" value="weekly" checked/>');
+    expect(body).toContain('type="checkbox" name="reports" value="daily"/>');
+    expect(body).toContain('<input type="hidden" name="reports-form" value="1"/>');
     expect(body).toContain("For reader@example.com.");
     expect(body).toContain("Weekly at 08:00: the seven tallest waves");
     expect(body).toContain('<option value="en" lang="en" selected>English</option>');
@@ -72,6 +75,7 @@ describe("the subscription preferences page, issue 149", () => {
           subscriptionPage(ctx("zh"), {
             ...WEEKLY,
             edition: "daily",
+            reports: { daily: true, weekly: false, monthly: false },
             next: "tomorrow",
             language: "zh",
           }),
@@ -79,7 +83,7 @@ describe("the subscription preferences page, issue 149", () => {
       ).text,
     );
     expect(body).toContain("你现在每天早上收晨间版。下一封明天 08:00 送到。");
-    expect(body).toContain('type="radio" name="edition" value="daily" checked/>');
+    expect(body).toContain('type="checkbox" name="reports" value="daily" checked/>');
     expect(body).toContain('action="/zh-hans/subscription/undo"');
     expect(body).toContain('action="/zh-hans/subscription"');
     expect(body).toContain('<option value="zh" lang="zh" selected>简体中文</option>');

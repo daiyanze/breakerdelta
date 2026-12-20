@@ -52,7 +52,7 @@ export function readerLanguage(row: { lang: string; script: string | null }): La
   return row.lang === "ja" ? "ja" : "en";
 }
 
-/** The two edition emails; a subscriber gets one of them (ADR 0012). */
+/** The two edition emails of ADR 0012; a subscriber now picks any reports (ADR 0040). */
 export const EDITIONS = ["morning", "weekly"] as const;
 export const SUBSCRIBER_STATUSES = ["pending", "confirmed", "unsubscribed"] as const;
 /** The subscribe form, or an editor adding the address by hand at the desk. */
@@ -70,7 +70,18 @@ export const subscribers = sqliteTable(
     lang: text("lang", { enum: values(STORED_LANGUAGES) }).notNull(),
     /** 'Hant' for a reader of Traditional Chinese (lang 'zh'); null otherwise (ADR 0032). */
     script: text("script", { enum: values(SCRIPTS) }),
+    /**
+     * The edition this row had before readers could pick several (ADR
+     * 0040): what `daily` and `weekly` fall back to when they are null.
+     * Still written, as the first report the reader gets.
+     */
     edition: text("edition", { enum: values(EDITIONS) }).notNull(),
+    /** Gets the daily email: 1 or 0; null = follows `edition` (ADR 0040). */
+    daily: integer("daily"),
+    /** Gets the weekly email: 1 or 0; null = follows `edition` (ADR 0040). */
+    weekly: integer("weekly"),
+    /** Gets the monthly email: 1 or 0; null = no (a row from before ADR 0040). */
+    monthly: integer("monthly"),
     status: text("status", { enum: values(SUBSCRIBER_STATUSES) })
       .notNull()
       .default("pending"),

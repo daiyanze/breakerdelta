@@ -89,6 +89,10 @@ const field = (form: FormData | null, name: string): string => {
   return typeof value === "string" ? value : "";
 };
 
+/** Every text value of a field a form may repeat (the ticked `reports`, ADR 0040). */
+const values = (form: FormData | null, name: string): string[] =>
+  (form?.getAll(name) ?? []).filter((v): v is string => typeof v === "string");
+
 /**
  * The client a post counts against for the rate limit: the socket's address
  * locally, `CF-Connecting-IP` on Cloudflare (a client cannot set it there).
@@ -161,6 +165,7 @@ async function route({
       await subscriptionPage(ctx, {
         address: s.address,
         edition: s.edition,
+        reports: s.reports,
         next: s.next,
         time: s.time,
         weeklyDay: s.weeklyDay,
@@ -209,6 +214,8 @@ async function route({
         await subscriptions.save(token, {
           edition: field(form, "edition"),
           language: field(form, "language"),
+          // The checkboxes' page (ADR 0040): none ticked posts no `reports`.
+          ...(form?.has("reports-form") ? { reports: values(form, "reports") } : {}),
         }),
       );
     case SUBSCRIPTION_UNDO_PATH:
@@ -240,6 +247,8 @@ async function answerForm(
           client,
           trap: field(form, "website"),
           since: Number.isFinite(since) ? since : null,
+          // A form that offers the reports (ADR 0040) posts `reports-form`; none ticked = every report.
+          ...(form?.has("reports-form") ? { reports: values(form, "reports") } : {}),
         });
   const meta = await ctx.queries.siteMeta();
   const front = pathIn("/", ctx.lang, meta);

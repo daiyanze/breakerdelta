@@ -15,8 +15,9 @@
  * the change first and says what the page shows; "not at all" leads to the
  * unsubscribed page (`unsubscribedPage` in `confirm.tsx`) instead. Nothing
  * here reads a token or writes anything; both forms post the `token` they
- * are given back as a hidden field, and the save form posts `edition`
- * (`daily`, `weekly` or `none`) and `language`.
+ * are given back as a hidden field, and the save form posts the ticked
+ * `reports` (`daily`, `weekly`; ADR 0040: any of them, none unsubscribes)
+ * with `reports-form`, and `language`.
  *
  * No search engine indexes it: it sends an `x-robots-tag: noindex` header
  * of its own, and its head has the site's robots `noindex` (`siteHead`).
@@ -43,8 +44,10 @@ export const SUBSCRIPTION_UNDO_PATH = "/subscription/undo";
 export interface Preferences {
   /** The address the editions go to. */
   address: string;
-  /** The edition the subscriber gets now, after the change. */
+  /** The first report the subscriber gets now, after the change. */
   edition: "daily" | "weekly";
+  /** Every report they get now (ADR 0040). */
+  reports: { daily: boolean; weekly: boolean; monthly: boolean };
   /** When the next one arrives: today, tomorrow, or on the weekly edition's day. */
   next: "today" | "tomorrow" | "weekday";
   /** The mail send time, in the site's time zone: "08:00". */
@@ -101,7 +104,11 @@ export async function subscriptionPage(
             notice={{
               text: t("prefs.notice", {
                 changed: t(
-                  prefs.edition === "daily" ? "prefs.changed.daily" : "prefs.changed.weekly",
+                  prefs.reports.daily && prefs.reports.weekly
+                    ? "prefs.changed.both"
+                    : prefs.edition === "daily"
+                      ? "prefs.changed.daily"
+                      : "prefs.changed.weekly",
                 ),
                 next: t(`prefs.next.${prefs.next}`, { ...time, day }),
               }),
@@ -115,7 +122,8 @@ export async function subscriptionPage(
             note={t("prefs.for", { address: prefs.address })}
             form={{ action: pathIn(SUBSCRIPTION_PATH, ctx.lang, meta), fields }}
             editions={{
-              legend: t("prefs.edition"),
+              legend: t("prefs.reports"),
+              // Checkboxes (ADR 0040); the monthly report joins them when its email is sent.
               options: [
                 { value: "daily", title: t("prefs.daily"), text: t("prefs.daily.text", time) },
                 {
@@ -123,9 +131,9 @@ export async function subscriptionPage(
                   title: t("prefs.weekly", { day }),
                   text: t("prefs.weekly.text", time),
                 },
-                { value: "none", title: t("prefs.none"), text: t("prefs.none.text") },
               ],
-              chosen: prefs.edition,
+              chosen: (["daily", "weekly"] as const).filter((r) => prefs.reports[r]),
+              hint: t("prefs.reports.hint"),
             }}
             language={{
               label: t("prefs.language"),

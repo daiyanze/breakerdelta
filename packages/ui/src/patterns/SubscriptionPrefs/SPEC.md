@@ -63,8 +63,11 @@ for #81's route; no route serves it until then.
 - `note`: who the page is for. It holds the reader's address: whether the
   page shows it is the backend's call (#81).
 - `form`: the save form's `action` and hidden `fields`.
-- `editions`: the group's name (`legend`), the three `options` (`value`,
-  `title`, `text`) and the `chosen` value.
+- `editions`: the group's name (`legend`), the `options` (`value`,
+  `title`, `text`) and the `chosen` value. A list as `chosen` (ADR 0040:
+  a reader picks any reports) makes the options native checkboxes named
+  `reports`, adds a hidden `reports-form` field, and shows `hint` under
+  them (what ticking none does).
 - `language`: the list's `label`, its `options` (`value`, `text`, `lang`)
   and the `chosen` value.
 - `save`: the save button's text.
@@ -80,6 +83,8 @@ All text is finished text in the page's language.
 - `daily`: after "Switch to daily", every morning chosen, the next one
   tomorrow.
 - `long`: a long notice and a long address, so the wrapping is in the shot.
+- `several`: the checkboxes of ADR 0040, daily and weekly ticked, with the
+  hint.
 - `zh`, `daily-zh`, `ja`, `daily-ja`: each language's own text after each
   link; the heading is upright in weight 500, not italic, on a page in
   that language.
@@ -89,7 +94,7 @@ All text is finished text in the page's language.
 - Render it before the backend has made the change the notice states
   (#81), or with "not at all" chosen: choosing it unsubscribes and leads
   to the unsubscribed page (`MailAnswer`).
-- Replace the native radios or the list with scripted controls: the arrow
+- Replace the native radios, checkboxes or the list with scripted controls: the arrow
   keys, Space and Tab work because they are native.
 - Ask for a password or a second confirmation: the link's token is enough.
 - Put a second mascot, a second band or a script in it.

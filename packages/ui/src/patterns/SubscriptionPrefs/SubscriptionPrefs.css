@@ -154,6 +154,7 @@
   .SubscriptionPrefs-legend,
   .SubscriptionPrefs-label,
   .SubscriptionPrefs-footnote,
+  .SubscriptionPrefs-hint,
   .SubscriptionPrefs-option-about {
     font-size: var(--type-small-size);
     line-height: var(--type-small-line);
@@ -163,6 +164,10 @@
   .SubscriptionPrefs-legend {
     padding: 0;
     margin-bottom: var(--space-2);
+  }
+
+  .SubscriptionPrefs-hint {
+    margin: var(--space-2) 0 0;
   }
 
   .SubscriptionPrefs-option {

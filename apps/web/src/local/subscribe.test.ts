@@ -19,6 +19,7 @@ const VARS = { READ_SOURCE: "fixtures", FIXTURE_SET: "busy" };
 const READER: SubscriberView = {
   address: "reader@example.org",
   edition: "weekly",
+  reports: { daily: false, weekly: true, monthly: false },
   language: "ja",
   next: "weekday",
   weeklyDay: 1,

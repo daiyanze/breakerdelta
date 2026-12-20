@@ -607,6 +607,65 @@ describe("recipients (issue 81: unconfirmed addresses receive no digest)", () =>
     await confirmed("stopped@example.org");
     sqlite.run("UPDATE subscribers SET stopped_at = 1 WHERE email = 'stopped@example.org'");
     expect(await flow.recipients("morning")).toEqual(["daily@example.org"]);
-    expect(await flow.recipients("weekly")).toEqual(["weekly@example.org"]);
+    // A new reader gets every report (ADR 0040), so the daily one is on the weekly list too.
+    expect(await flow.recipients("weekly")).toEqual(["daily@example.org", "weekly@example.org"]);
+  });
+});
+
+describe("reports a reader picks (ADR 0040)", () => {
+  const reportsOf = (email: string) =>
+    sqlite
+      .query("SELECT edition, daily, weekly, monthly FROM subscribers WHERE email = ?")
+      .get(email);
+
+  test("a new reader gets every report unless the form ticked fewer", async () => {
+    await post("all@example.org");
+    await post("weekly-only@example.org", { reports: ["weekly"] });
+    await post("none-ticked@example.org", { reports: [] });
+    expect(reportsOf("all@example.org")).toEqual({
+      edition: "morning",
+      daily: 1,
+      weekly: 1,
+      monthly: 1,
+    });
+    expect(reportsOf("weekly-only@example.org")).toEqual({
+      edition: "weekly",
+      daily: 0,
+      weekly: 1,
+      monthly: 0,
+    });
+    expect(reportsOf("none-ticked@example.org")).toMatchObject({ daily: 1, weekly: 1 });
+  });
+
+  test("the checkboxes save any reports; none ticked unsubscribes", async () => {
+    const token = await confirmed("reader@example.org");
+    const weekly = await flow.save(token, { edition: "", language: "en", reports: ["weekly"] });
+    expect(weekly.kind === "prefs" && weekly.subscriber.reports).toEqual({
+      daily: false,
+      weekly: true,
+      monthly: false,
+    });
+    expect(await flow.recipients("morning")).toEqual([]);
+    expect(await flow.recipients("weekly")).toEqual(["reader@example.org"]);
+    const none = await flow.save(token, { edition: "", language: "en", reports: [] });
+    expect(none.kind).toBe("unsubscribed");
+    expect(await flow.recipients("weekly")).toEqual([]);
+  });
+
+  test("a row from before migration 0005 keeps its one edition", async () => {
+    await confirmed("old@example.org");
+    sqlite.run(
+      "UPDATE subscribers SET edition = 'weekly', daily = NULL, weekly = NULL, monthly = NULL WHERE email = 'old@example.org'",
+    );
+    expect(await flow.recipients("morning")).toEqual([]);
+    expect(await flow.recipients("weekly")).toEqual(["old@example.org"]);
+  });
+
+  test("the switch links leave one of the two, and undo trades them back", async () => {
+    const token = await confirmed("switch@example.org");
+    await flow.weekly(token, "link");
+    expect(reportsOf("switch@example.org")).toMatchObject({ daily: 0, weekly: 1, monthly: 1 });
+    await flow.undo(token);
+    expect(reportsOf("switch@example.org")).toMatchObject({ daily: 1, weekly: 0, monthly: 1 });
   });
 });
