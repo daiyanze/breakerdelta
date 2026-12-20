@@ -106,6 +106,7 @@
     "firstSummaryWaitHours": 3,
     "fetchRetries": 2,
     "fetchRetryDelaySeconds": 2,
+    "fetchPerHost": 2,
     "assignBatchSize": 20,
     "assignShortlistSize": 30,
     "beatsDirectory": "",

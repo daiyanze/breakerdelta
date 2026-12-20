@@ -33,6 +33,8 @@ set where the instance runs, so that no desk editor can change them. See
   5xx.
 - `fetchRetryDelaySeconds` (default `2`): the wait before the first retry,
   doubled before each next one.
+- `fetchPerHost` (default `2`): the most source URLs on one host that a
+  scan fetches at a time, so a host with many feeds is not flooded.
 - `keywordsInclude` (default empty): when set, only echoes whose titles
   match one of these words are kept.
 - `keywordsExclude` (default empty): echoes whose titles match one of these

@@ -1,0 +1,48 @@
+import { describe, expect, test } from "bun:test";
+import { perHost } from "./host-limit.ts";
+
+/** Runs every URL, recording the most requests open at once per host. */
+async function peaks(limit: number, urls: readonly string[]): Promise<Map<string, number>> {
+  const open = new Map<string, number>();
+  const peak = new Map<string, number>();
+  const fetchOne = perHost(limit, async (url) => {
+    const host = new URL(url).hostname;
+    const now = (open.get(host) ?? 0) + 1;
+    open.set(host, now);
+    peak.set(host, Math.max(peak.get(host) ?? 0, now));
+    await new Promise((r) => setTimeout(r, 2));
+    open.set(host, (open.get(host) ?? 1) - 1);
+    return url;
+  });
+  const answers = await Promise.all(urls.map(fetchOne));
+  expect(answers).toEqual([...urls]);
+  return peak;
+}
+
+describe("perHost", () => {
+  const many = (host: string, n: number) =>
+    Array.from({ length: n }, (_, i) => `https://${host}/p/${i}/feed`);
+
+  test("holds one host to the limit and answers every URL in order", async () => {
+    const peak = await peaks(2, many("blogs.test", 10));
+    expect(peak.get("blogs.test")).toBe(2);
+  });
+
+  test("does not hold back other hosts", async () => {
+    const peak = await peaks(1, [...many("a.test", 4), ...many("b.test", 4)]);
+    expect(peak.get("a.test")).toBe(1);
+    expect(peak.get("b.test")).toBe(1);
+  });
+
+  test("a limit below 1 still lets one through; a failure frees its place", async () => {
+    let calls = 0;
+    const fetchOne = perHost(0, async (url) => {
+      calls++;
+      if (url.endsWith("/0")) throw new Error("down");
+      return url;
+    });
+    const results = await Promise.allSettled([0, 1, 2].map((i) => fetchOne(`https://x.test/${i}`)));
+    expect(results.map((r) => r.status)).toEqual(["rejected", "fulfilled", "fulfilled"]);
+    expect(calls).toBe(3);
+  });
+});

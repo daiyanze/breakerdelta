@@ -4396,6 +4396,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "fetchPerHost",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "): the most source URLs on one host that a scan fetches at a time, so a host with many feeds is not flooded.",
+              ],
+              [
+                {
                   text: "keywordsInclude",
                   code: true,
                 },
@@ -10224,6 +10236,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：第一次重试前的等待，之后每次加倍。",
+              ],
+              [
+                {
+                  text: "fetchPerHost",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：同一主机上同时抓取的信源地址数上限，避免订阅源很多的主机被一次抓爆。",
               ],
               [
                 {
@@ -16115,6 +16139,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：第一次重試前的等待，之後每次加倍。",
+              ],
+              [
+                {
+                  text: "fetchPerHost",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：同一主機上同時抓取的信源地址數上限，避免訂閱源很多的主機被一次抓爆。",
               ],
               [
                 {
@@ -22016,6 +22052,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：最初のやり直しまでの待ち時間。以後は毎回倍にします。",
+              ],
+              [
+                {
+                  text: "fetchPerHost",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：一つのホストから同時に取得する情報源 URL の上限。フィードの多いホストに負荷をかけすぎないためです。",
               ],
               [
                 {

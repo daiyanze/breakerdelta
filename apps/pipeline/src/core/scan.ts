@@ -42,6 +42,7 @@ import { and, eq, lt, max } from "drizzle-orm";
 import { type Adapter, ParseError } from "../sources/adapter.ts";
 import { type FetchResult, fetchSource, userAgent } from "../sources/http.ts";
 import type { LaunchGroup } from "../sources/launch-groups.ts";
+import { perHost } from "./host-limit.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 
@@ -197,7 +198,7 @@ export function scanStep(deps: ScanDeps): Step {
     async run(ctx): Promise<ScanOutput> {
       const nowMs = ctx.now();
       const { settings } = await readSettings(ctx.db, nowMs);
-      const fetchOne = (url: string) =>
+      const fetchOne = perHost(settings.fetchPerHost, (url: string) =>
         fetchSource(url, {
           timeoutMs: settings.fetchTimeoutSeconds * 1000,
           userAgent: userAgent(settings.canonicalOrigin),
@@ -205,7 +206,8 @@ export function scanStep(deps: ScanDeps): Step {
           retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
           fetch: deps.fetch,
           ...(deps.sleep ? { sleep: deps.sleep } : {}),
-        });
+        }),
+      );
 
       const last = await lastGoodScans(ctx.db, ctx.slot);
       const desk = await switches(ctx.db);
