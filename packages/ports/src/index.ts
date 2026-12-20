@@ -1018,6 +1018,14 @@ export interface Subscriptions {
   daily(token: string, from: "link" | "button"): Promise<SubscriptionResult>;
   /** The preferences form; edition `none` unsubscribes. */
   save(token: string, choice: SubscriptionChoice): Promise<SubscriptionResult>;
+  /** The preferences page itself (`GET /subscription`, an email's "manage" link): no change. */
+  view(token: string): Promise<SubscriptionResult>;
+  /**
+   * Follows one wave for alerts (ADR 0041), by its slug: the follow page's
+   * button, a POST. An unsubscribed reader is shown the unsubscribed page
+   * and nothing is added; an unknown slug is `invalid`.
+   */
+  follow(token: string, slug: string): Promise<SubscriptionResult>;
   /** The notice's undo: back to the other edition, or subscribed again after unsubscribing. */
   undo(token: string): Promise<SubscriptionResult>;
   /** The unsubscribe link: unsubscribed at once, no second step; again, harmless. */

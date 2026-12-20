@@ -96,6 +96,7 @@ async function renderEdition(
     siteName: settings.siteName,
     origin,
     unsubscribeHref: await links("/unsubscribe"),
+    followHref: followLinks(await links(FOLLOW_PATH)),
     ...(input.addedBy ? { addedBy: input.addedBy } : {}),
   };
   if (kind === "monthly") {
@@ -193,6 +194,14 @@ export async function readerLink(
   )}`;
 }
 
+/** Where an email's "follow this wave" link goes (ADR 0041): a page with a button, not the change. */
+export const FOLLOW_PATH = "/subscription/follow";
+
+/** A reader's follow link for each slug, from their own `FOLLOW_PATH` link. */
+export function followLinks(readerFollow: string): (slug: string) => string {
+  return (slug) => `${readerFollow}&topic=${encodeURIComponent(slug)}`;
+}
+
 /** What one alert email to one reader tells of, with each topic's slug and category now. */
 async function alertLines(
   deps: Pick<MailDeps, "privateDb" | "contentDb">,
@@ -266,6 +275,7 @@ export async function drainQueue(
           ...(addedBy ? { addedBy } : {}),
           queries,
           lines: await alertLines(deps, send.id, reader.id),
+          followHref: followLinks(await readerLink(deps, FOLLOW_PATH, reader)),
           manageHref: await readerLink(deps, "/subscription", reader),
         });
       } else if (send.kind === "weekly" || send.kind === "morning" || send.kind === "monthly") {

@@ -607,6 +607,10 @@ export const zhHant: Table = {
   "unsub.none.lead":
     "退訂連結裡帶著你的訂閱資訊，這個連結沒有：它來自測試或預覽郵件，或者被截斷了。",
   "unsub.none.note": "要退訂，請點你收到的任意一期郵件底部的連結。",
+  "follow.title": "關注這個浪",
+  "follow.lead": "這道浪升高、被更正或撤回時，Breaker 會發郵件告訴你。浪退潮後就不再提醒。",
+  "follow.note": "提醒郵件每天有上限，日報、週報、月報不算在內。隨時可以在訂閱設定裡取消關注。",
+  "follow.button": "關注這個浪",
   "unsub.title": "你已退訂。",
   "unsub.heading": "海鷗 Breaker 不再送信了。",
   "unsub.lead": "從現在起，{address} 不會再收到任何一版。不需要再確認什麼。",
@@ -641,7 +645,7 @@ export const zhHant: Table = {
   "prefs.alerts.hint":
     "勾選的板塊起了新浪，就發郵件告訴你。提醒郵件每天有封數上限，日報、週報、月報不算在內。",
   "prefs.alerts.waves": "你關注的浪",
-  "prefs.alerts.none": "還沒有關注任何一道浪。可以在話題頁上關注。",
+  "prefs.alerts.none": "還沒有關注任何一道浪。郵件裡每道浪旁邊都有“關注這個浪”。",
   "prefs.language": "郵件語言",
   "prefs.save": "儲存我的選擇",
   "prefs.footnote":
@@ -1163,6 +1167,7 @@ export const zhHant: Table = {
   "mail.em": "晨間版",
   "mail.ew": "每週版",
   "mail.emo": "月報",
+  "mail.eal": "浪提醒",
   "mail.s1": "已傳送",
   "mail.s3": "被編輯臺扣住",
   "mail.sb": "訂閱者",

@@ -53,4 +53,13 @@ in code, only a reader for it.
 New private tables `follows`, `alert_sends`, `alert_items` and
 `alert_progress` (migration 0007, additive). A new setting
 `alertMailsPerDay`. The preferences page gains a wave alerts part.
-Following one wave from its page or from an email is a follow-up.
+
+Amendment (2026-12-20, second PR): a reader follows one wave from an
+email. Every wave in the daily, weekly and monthly emails, and every new
+wave in a category alert, carries the reader's own link
+`/subscription/follow?token=&topic=<slug>`. A link scanner opens every
+link in an email, so that GET only shows the wave and a button; the
+button's POST follows it. `GET /subscription?token=` shows the
+preferences page with no change (the alert email's "manage" link). The
+site has no sign-in, so a topic page offers no follow button: it would not
+know the reader. The desk's Recent sends lists the alert sends.

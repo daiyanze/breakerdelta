@@ -38,6 +38,7 @@ import type {
   SiteCache,
 } from "@bd/ports";
 import {
+  alertSends,
   deliveries,
   follows,
   monthlySends,
@@ -345,7 +346,18 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       .orderBy(desc(monthlySends.createdAt))
       .limit(RECENT)
       .all();
-    rows = [...rows, ...months.map((m) => ({ ...m, kind: "monthly", subject: null }))]
+    // And the wave alerts' (ADR 0041): one per run that queued any.
+    const alerts = await p
+      .select({ id: alertSends.id, status: alertSends.status, at: alertSends.createdAt })
+      .from(alertSends)
+      .orderBy(desc(alertSends.createdAt))
+      .limit(RECENT)
+      .all();
+    rows = [
+      ...rows,
+      ...months.map((m) => ({ ...m, kind: "monthly", subject: null })),
+      ...alerts.map((a) => ({ ...a, kind: "alert", subject: null, editionKey: null })),
+    ]
       .sort((a, b) => b.at - a.at)
       .slice(0, RECENT);
     if (rows.length === 0) return [];

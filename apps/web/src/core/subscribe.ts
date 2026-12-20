@@ -15,6 +15,11 @@
  *   there is no pipeline to ask (503).
  * - `GET /confirm?token=`: confirmed, expired or not found.
  *   `POST /confirm/again`: the expired page's button.
+ * - `GET /subscription?token=`: the preferences page, no change (an
+ *   email's "manage" link, ADR 0041).
+ * - `GET /subscription/follow?token=&topic=`: an email's "follow this wave"
+ *   link: the wave and a button, nothing changed; `POST` (the button)
+ *   follows it (ADR 0041).
  * - `GET /subscription/daily?token=`: the weekly email's link, as weekly's.
  * - `GET /subscription/weekly?token=` (an email's link, which only
  *   switches a subscription that is on now: a link scanner's GET must not
@@ -41,6 +46,8 @@ import {
   confirmedPage,
   DAILY_PATH,
   expiredPage,
+  FOLLOW_PATH,
+  followPage,
   noTokenPage,
   sentPage,
   unsubscribedPage,
@@ -67,6 +74,7 @@ const PATHS: ReadonlySet<string> = new Set([
   CONFIRM_AGAIN_PATH,
   WEEKLY_PATH,
   DAILY_PATH,
+  FOLLOW_PATH,
   SUBSCRIPTION_PATH,
   SUBSCRIPTION_UNDO_PATH,
   UNSUBSCRIBE_PATH,
@@ -210,8 +218,25 @@ async function route({
       return page(await subscriptions.weekly(token, posting ? "button" : "link"));
     case DAILY_PATH:
       return page(await subscriptions.daily(token, posting ? "button" : "link"));
+    case FOLLOW_PATH: {
+      const slug = posting ? field(form, "topic") : (url.searchParams.get("topic") ?? "");
+      if (slug === "") return missing();
+      if (posting) return page(await subscriptions.follow(token, slug));
+      // The link: the wave and its button, for a token the pipeline issued.
+      const reader = await subscriptions.view(token);
+      if (reader.kind !== "prefs") return page(reader);
+      let found = await ctx.queries.topic(slug);
+      if (found?.kind === "redirect") found = await ctx.queries.topic(found.to);
+      if (found?.kind !== "topic") return missing();
+      const topic = found.topic;
+      const title =
+        topic.headlines.find((h) => h.lang === ctx.lang)?.text ?? topic.sourceHeadline.text;
+      return respond(
+        await followPage(ctx, { token: reader.subscriber.token, slug: topic.slug, title }),
+      );
+    }
     case SUBSCRIPTION_PATH:
-      if (!posting) return missing();
+      if (!posting) return page(await subscriptions.view(token));
       return page(
         await subscriptions.save(token, {
           edition: field(form, "edition"),
