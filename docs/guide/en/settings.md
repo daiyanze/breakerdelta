@@ -172,7 +172,10 @@ set where the instance runs, so that no desk editor can change them. See
 - `newsImages` (default `false`): news images. The publisher's own preview
   image, loaded from the publisher, on the topic page and its
   clippings (the front page's tiles show none yet); with none, a picture of the
-  sea. Turning it on is the operator's call: read ADR 0031 first.
+  sea. Turning it on is the operator's call: read ADR 0031 first. Images
+  are collected run by run from then on, so the waves already on the board
+  have none at first; `PROBE_TOKEN=<token> bun run images --url <the
+  pipeline's address>` reads their pages now and fills them in.
 - `newsImagesOffGroups` (default empty): fetch groups whose images are
   never used.
 - `newsImageChecksPerRun` (default `50`): image addresses checked per run

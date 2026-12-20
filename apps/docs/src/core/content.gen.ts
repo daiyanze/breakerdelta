@@ -5182,7 +5182,12 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "): news images. The publisher's own preview image, loaded from the publisher, on the topic page and its clippings (the front page's tiles show none yet); with none, a picture of the sea. Turning it on is the operator's call: read ADR 0031 first.",
+                "): news images. The publisher's own preview image, loaded from the publisher, on the topic page and its clippings (the front page's tiles show none yet); with none, a picture of the sea. Turning it on is the operator's call: read ADR 0031 first. Images are collected run by run from then on, so the waves already on the board have none at first; ",
+                {
+                  text: "PROBE_TOKEN=<token> bun run images --url <the\npipeline's address>",
+                  code: true,
+                },
+                " reads their pages now and fills them in.",
               ],
               [
                 {
@@ -11068,7 +11073,12 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "）：新闻图片。热链原站自己提供的预览图，显示在话题页和剪报上（头版的方块暂时不显示图片）；没有图时显示一张海浪插图。是否打开由站点运营者决定，请先读 ADR 0031。",
+                "）：新闻图片。热链原站自己提供的预览图，显示在话题页和剪报上（头版的方块暂时不显示图片）；没有图时显示一张海浪插图。是否打开由站点运营者决定，请先读 ADR 0031。打开之后图片随每次运行逐步采集，所以榜上已有的浪一开始没有图；运行 ",
+                {
+                  text: "PROBE_TOKEN=<token> bun run images --url <流水线地址>",
+                  code: true,
+                },
+                " 可以立即读取它们的页面，把图片补上。",
               ],
               [
                 {
@@ -16954,7 +16964,12 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "）：新聞圖片。熱鏈原站自己提供的預覽圖，顯示在話題頁和剪報上（頭版的方塊暫時不顯示圖片）；沒有圖時顯示一張海浪插圖。是否開啟由站點運營者決定，請先讀 ADR 0031。",
+                "）：新聞圖片。熱鏈原站自己提供的預覽圖，顯示在話題頁和剪報上（頭版的方塊暫時不顯示圖片）；沒有圖時顯示一張海浪插圖。是否開啟由站點運營者決定，請先讀 ADR 0031。開啟之後圖片隨每次執行逐步採集，所以榜上已有的浪一開始沒有圖；執行 ",
+                {
+                  text: "PROBE_TOKEN=<token> bun run images --url <流水線地址>",
+                  code: true,
+                },
+                " 可以立即讀取它們的頁面，把圖片補上。",
               ],
               [
                 {
@@ -22850,7 +22865,12 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "）：ニュース画像。配信元が用意したプレビュー画像を配信元から直接読み込み、話題ページと切り抜きに出します（一面のタイルにはまだ出ません）。画像がないときは海の絵を出します。オンにするかは運営者が決めます。先に ADR 0031 を読んでください。",
+                "）：ニュース画像。配信元が用意したプレビュー画像を配信元から直接読み込み、話題ページと切り抜きに出します（一面のタイルにはまだ出ません）。画像がないときは海の絵を出します。オンにするかは運営者が決めます。先に ADR 0031 を読んでください。オンにしたあと画像は実行のたびに少しずつ集まるので、すでにボードにある波には最初は画像がありません。",
+                {
+                  text: "PROBE_TOKEN=<token> bun run images --url <パイプラインのアドレス>",
+                  code: true,
+                },
+                " を実行すると、それらのページをすぐに読んで画像を補います。",
               ],
               [
                 {
