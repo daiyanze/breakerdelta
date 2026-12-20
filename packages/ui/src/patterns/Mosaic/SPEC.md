@@ -48,14 +48,18 @@ island itself; the form (`SubscribeForm`) inside it is.
   as `more.all` (owner, 2026-12-20: it replaced the earlier editions and the
   countdown); left out when there is nowhere to lead.
 - `more`: `title`, `note`, `rows` and, when the list is cut, `all`; left
-  out with no wave after the tiles.
+  out with no wave after the tiles. A row may carry `image`: when one of
+  the first eight does, those eight are small tiles, four across, the
+  image above the number and the title, and the rows after them are the
+  list; with no image among them every row is in the list.
 
 Every text is finished text in the page's language, rendered as text.
 
 ## States
 
 - `default`: eleven waves with news images (one wide tile with none, one
-  square image, one wider than the frame), the form, eight more waves.
+  square image, one wider than the frame), the form, eleven more waves:
+  eight small tiles (one with no image) and a list of three.
 - `plain`: the same with no news image.
 - `noMail`: no subscribe tile.
 - `newLead`: the lead formed today.

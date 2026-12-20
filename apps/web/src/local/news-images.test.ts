@@ -84,8 +84,10 @@ describe("news images and the front page (ADR 0031, section 4)", () => {
     }
     const res = await fetchPage(withImages(busy));
     const html = await res.text();
-    // Seven tiles can; the third wave has no image.
-    expect(html.match(/<img class="Mosaic-image"/g)?.length).toBe(6);
+    // Seven tiles can; the third wave has no image. The five waves after the tiles are small tiles with theirs.
+    expect(html.match(/<img class="Mosaic-image"/g)?.length).toBe(11);
+    expect(html.match(/<article class="Mosaic-small"/g)?.length).toBe(5);
+    expect(html).not.toContain('<a class="Mosaic-row"');
     expect(html).toContain(
       `<article class="Mosaic-lead" data-tone="up" data-picture="true"><div class="Mosaic-picture">` +
         `<img class="Mosaic-image" src="https://img.example.com/${lead.slug}.jpg" alt width="1200" height="675" ` +

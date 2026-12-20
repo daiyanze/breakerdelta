@@ -2178,7 +2178,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "More waves",
                   strong: true,
                 },
-                ' under the tiles lists the next ones by height, with "See all of today\'s waves", which opens the whole ranking.',
+                ' under the tiles lists the next ones by height (on a site that shows news images, the first eight as small tiles with their image), with "See all of today\'s waves", which opens the whole ranking.',
               ],
               [
                 {
@@ -7936,7 +7936,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "更多的浪",
                   strong: true,
                 },
-                "按浪高列出接下来的浪，旁边的“看今天所有的浪”通往完整排名。",
+                "按浪高列出接下来的浪（站点显示新闻图片时，前八个是带图片的小方块），旁边的“看今天所有的浪”通往完整排名。",
               ],
               [
                 {
@@ -13752,7 +13752,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "更多的浪",
                   strong: true,
                 },
-                "按浪高列出接下來的浪，旁邊的“看今天所有的浪”通往完整排名。",
+                "按浪高列出接下來的浪（站點顯示新聞圖片時，前八個是帶圖片的小方塊），旁邊的“看今天所有的浪”通往完整排名。",
               ],
               [
                 {
@@ -19582,7 +19582,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "ほかの波",
                   strong: true,
                 },
-                "には、続く波が波高順に並びます。横の「今日の波をすべて見る」からすべての順位を開けます。",
+                "には、続く波が波高順に並びます（サイトがニュース画像を表示する場合、最初の 8 つは画像つきの小さなタイルです）。横の「今日の波をすべて見る」からすべての順位を開けます。",
               ],
               [
                 {

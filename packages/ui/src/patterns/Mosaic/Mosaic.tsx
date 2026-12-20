@@ -88,7 +88,13 @@ export interface MosaicMore {
   title: string;
   /** "By height, from rank 11." */
   note: string;
-  rows: readonly Omit<MosaicStory, "meta" | "image">[];
+  /**
+   * By rank. When one of the first `MOSAIC_MORE_TILES` has a news image,
+   * those are small tiles, four across, each image above its number and
+   * title (owner, 2026-12-20, design "L3"), and the rows after them the
+   * list; with no image among them every row is in the list.
+   */
+  rows: readonly Omit<MosaicStory, "meta">[];
   /** The link to the whole ranking; left out when the list holds every wave. */
   all?: { href: string; text: string };
 }
@@ -116,6 +122,8 @@ export interface MosaicProps {
 export const MOSAIC_WIDE = 6;
 /** Waves the mosaic holds as tiles, the lead included. */
 export const MOSAIC_TILES = 11;
+/** The first waves after the tiles that are small tiles with their news image, when one of them has one. */
+export const MOSAIC_MORE_TILES = 8;
 
 const number = (story: Pick<MosaicStory, "height" | "tone">, cls: string) => (
   <span class={cls} {...(story.tone === "new" ? { "data-new": true } : {})}>
@@ -189,6 +197,40 @@ function tile(story: MosaicStory, i: number): VNode {
   );
 }
 
+/** A wave after the tiles as a small tile: its news image, or none, above its number and title. */
+function small(row: MosaicMore["rows"][number]): VNode {
+  const image = row.image;
+  return (
+    <li key={row.href}>
+      <article
+        class="Mosaic-small"
+        data-tone={row.tone}
+        {...(image === undefined ? {} : { "data-picture": true })}
+      >
+        {image === undefined ? null : picture(image, false)}
+        <div class="Mosaic-small-words">
+          <p class="Mosaic-figures">
+            {number(row, "Mosaic-row-number")}
+            {row.delta === "" ? null : <span class="Mosaic-delta">{row.delta}</span>}
+          </p>
+          <h4 class="Mosaic-small-title">
+            <a class="Mosaic-link" href={row.href} lang={row.title.lang}>
+              {row.title.text}
+            </a>
+          </h4>
+          {image === undefined ? null : (
+            <p class="Mosaic-small-credit">
+              <a class="Mosaic-credit" href={image.credit.href}>
+                {image.credit.text}
+              </a>
+            </p>
+          )}
+        </div>
+      </article>
+    </li>
+  );
+}
+
 /** Delta, napping on a pile of papers at the foot of the last tile. */
 const cat = (
   <div class="Mosaic-cat" aria-hidden="true">
@@ -203,6 +245,9 @@ const cat = (
 
 export function Mosaic(props: MosaicProps): VNode {
   const { lead, subscribe, all, more } = props;
+  const first = more?.rows.slice(0, MOSAIC_MORE_TILES) ?? [];
+  const tiles = first.some((row) => row.image !== undefined) ? first : [];
+  const listed = more?.rows.slice(tiles.length) ?? [];
   return (
     <section class="Mosaic" aria-label={props.name}>
       <div class="Mosaic-grid">
@@ -260,8 +305,9 @@ export function Mosaic(props: MosaicProps): VNode {
               </a>
             )}
           </div>
-          <ol class="Mosaic-more-list">
-            {more.rows.map((row) => (
+          {tiles.length === 0 ? null : <ol class="Mosaic-small-list">{tiles.map(small)}</ol>}
+          <ol class="Mosaic-more-list" {...(tiles.length === 0 ? {} : { start: tiles.length + 1 })}>
+            {listed.map((row) => (
               <li key={row.href}>
                 <a class="Mosaic-row" href={row.href}>
                   {number(row, "Mosaic-row-number")}

@@ -73,6 +73,12 @@ light on a saturated colour:
 
 ## Under the tiles
 
+Since 2026-12-20 (design "L3"): on a site that shows news images, the
+first eight waves after the tiles are small tiles, four across (two on a
+phone), each with its image whole in the 16:9 frame above its wave height
+and short title, on the ground of its state; the waves after them are the
+list below. When none of the eight has an image, all are the list.
+
 The waves the mosaic has no room for, from rank 11: a list in columns of
 at least `MOSAIC.moreColumn`, each row the wave height, the short title
 and the change, with a link to the whole ranking.

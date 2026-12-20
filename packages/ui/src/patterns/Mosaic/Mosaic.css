@@ -54,7 +54,8 @@
   /* ------------------------------------------------------------ a tile */
 
   .Mosaic-lead,
-  .Mosaic-tile {
+  .Mosaic-tile,
+  .Mosaic-small {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -547,6 +548,68 @@
     color: var(--ink-2);
     font-size: var(--type-small-size);
     line-height: var(--type-small-line);
+  }
+
+  /*
+   * The first waves after the tiles, when they have news images (owner,
+   * 2026-12-20, design "L3"): small tiles, two across and four from the
+   * two-column breakpoint, the image above the number and the title.
+   */
+  .Mosaic-small-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--mosaic-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .Mosaic-small {
+    block-size: 100%;
+    box-sizing: border-box;
+    padding: 0;
+    gap: 0;
+  }
+
+  .Mosaic-small-words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .Mosaic-small-title {
+    margin: 0;
+    font-size: var(--type-small-size);
+    font-weight: var(--index-title-weight);
+    line-height: var(--type-small-line);
+    overflow-wrap: anywhere;
+  }
+
+  /* With no image, the headline is a wide tile's. */
+  .Mosaic-small:not([data-picture]) .Mosaic-small-title {
+    font-family: var(--font-display);
+    font-size: var(--mosaic-wide-title);
+    font-weight: var(--mosaic-title-weight);
+    line-height: var(--type-headline-3-line);
+  }
+
+  .Mosaic-small-credit {
+    margin: 0;
+    margin-block-start: auto;
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line);
+  }
+
+  .Mosaic-small[data-tone="new"] .Mosaic-delta {
+    color: var(--red);
   }
 
   .Mosaic-more-list {

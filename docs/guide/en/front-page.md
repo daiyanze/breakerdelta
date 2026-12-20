@@ -23,7 +23,8 @@ The lead tile names the edition.
   warm tile formed today, a grey one is going out, a blue one is neither.
 - **The last tile is not a wave**: it is the subscribe form when the site
   sends email.
-- **More waves** under the tiles lists the next ones by height, with "See
+- **More waves** under the tiles lists the next ones by height (on a site
+  that shows news images, the first eight as small tiles with their image), with "See
   all of today's waves", which opens the whole ranking.
 - **Daily, weekly, monthly** are three reports: the tallest waves of the
   day, the week (from Monday) and the month, each by the tallest it stood

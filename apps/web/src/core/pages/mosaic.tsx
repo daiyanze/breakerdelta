@@ -140,7 +140,8 @@ export function mosaic(
                 count: edition.ranking.length,
               }),
               rows: after.map((row) => {
-                const { meta: _meta, summary: _summary, image: _image, ...s } = story(row);
+                // A row keeps its image: the first after the tiles are small tiles with it.
+                const { meta: _meta, summary: _summary, ...s } = story(row);
                 return { ...s, title: shortTitle(row, lang) };
               }),
               // With the form in the last tile, the list has the link the tile would.

@@ -157,6 +157,13 @@ const MORE = [
   story("training-data-disclosure", "EU model training-data disclosures go live", 41, "new", "New"),
 ];
 
+// More waves for the state with images, where the first eight are small tiles.
+const LATER = [
+  story("chip-export-bill", "Congress moves to close a chip export gap", 38, "up", "Up 4%"),
+  story("bank-agents", "Banks bring in agents and meet their regulators", 36, "fading", "Down 3%"),
+  story("market-risk-study", "Study warns of market risk in AI shares", 33, "new", "New"),
+];
+
 const FORM = {
   action: "/subscribe",
   label: "New waves, sent to your inbox.",
@@ -219,6 +226,18 @@ const pictured = (id: string): MosaicProps => {
     ...base,
     lead: { ...base.lead, ...image("techwire.example") },
     stories: STORIES.map((s, i) => ({ ...s, ...PICTURES[i] })),
+    // After the tiles: the third wave has no image; all eight are small tiles.
+    ...(base.more === undefined
+      ? {}
+      : {
+          more: {
+            ...base.more,
+            title: "11 more waves",
+            rows: [...MORE, ...LATER].map((s, i) =>
+              i >= MORE.length || i === 2 ? s : { ...s, ...image("wire.example") },
+            ),
+          },
+        }),
   };
 };
 
