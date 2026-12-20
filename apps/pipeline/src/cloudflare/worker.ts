@@ -449,6 +449,7 @@ function subscriptionFlow(env: Env, ctx: ExecutionContext): Subscriptions {
     },
     background: (work) => ctx.waitUntil(work),
     limit: subscribeLimit(env),
+    contentDb: d1Database(env.DB),
   });
   // The port's methods only: `recipients` stays in this Worker.
   return {

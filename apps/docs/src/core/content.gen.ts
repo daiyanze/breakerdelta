@@ -5481,6 +5481,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "alertMailsPerDay",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "): wave alert emails a reader gets at most per day; the rest wait for the next day. 1 to 24. Reports do not count.",
+              ],
+              [
+                {
                   text: "mailBatchSize",
                   code: true,
                 },
@@ -11355,6 +11367,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "alertMailsPerDay",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：每位读者一天最多收几封波浪提醒邮件，多出的留到第二天。范围 1 到 24。日报、周报、月报不算在内。",
+              ],
+              [
+                {
                   text: "mailBatchSize",
                   code: true,
                 },
@@ -17226,6 +17250,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：週報列出本週最高的幾道浪。範圍 1 到 20。",
+              ],
+              [
+                {
+                  text: "alertMailsPerDay",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：每位讀者一天最多收幾封波浪提醒郵件，多出的留到第二天。範圍 1 到 24。日報、週報、月報不算在內。",
               ],
               [
                 {
@@ -23110,6 +23146,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：週の版に載せる、その週いちばん高かった波の数。1 から 20。",
+              ],
+              [
+                {
+                  text: "alertMailsPerDay",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：読者一人が一日に受け取る波のお知らせメールの上限。超えた分は翌日に回します。1 から 24。日刊・週刊・月刊のレポートは数えません。",
               ],
               [
                 {

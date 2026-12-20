@@ -23,6 +23,8 @@ const READER: SubscriberView = {
   language: "ja",
   next: "weekday",
   weeklyDay: 1,
+  follows: { categories: [], topics: [] },
+  categories: [],
   time: "08:00",
   token: "manage-1",
 };
@@ -282,6 +284,31 @@ describe("the links in the emails (issue 81)", () => {
     );
     expect(main(none.text)).toContain('class="MailAnswer"');
     expect(main(none.text)).not.toContain('class="SubscriptionPrefs"');
+  });
+
+  test("the alerts part of the page posts its follows (ADR 0041); without it, none are sent", async () => {
+    const { port, calls } = fake();
+    await post(
+      "/subscription",
+      {
+        token: "manage-1",
+        language: "en",
+        "reports-form": "1",
+        reports: "daily",
+        "follows-form": "1",
+        "follow-category": "models",
+        "follow-topic": "t1",
+      },
+      port,
+    );
+    expect(calls.map((c) => c.args[1])).toEqual([
+      {
+        edition: "",
+        language: "en",
+        reports: ["daily"],
+        follows: { categories: ["models"], topics: ["t1"] },
+      },
+    ]);
   });
 
   test("unsubscribe: one GET, the unsubscribed page with no form to send; the one-click POST too", async () => {

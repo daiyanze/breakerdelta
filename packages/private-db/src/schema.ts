@@ -164,9 +164,69 @@ export const monthlySends = sqliteTable(
   (t) => [check("monthly_sends_status", oneOf("status", SEND_STATUSES))],
 );
 
+/** What a reader follows for alerts (ADR 0041): a category, or one wave by topic id. */
+export const FOLLOW_KINDS = ["category", "topic"] as const;
+/** Why a reader is told of an event (ADR 0041). */
+export const ALERT_TRIGGERS = ["category", "rising", "corrected", "withdrawn"] as const;
+
+export const follows = sqliteTable(
+  "follows",
+  {
+    subscriberId: text("subscriber_id").notNull(),
+    kind: text("kind", { enum: values(FOLLOW_KINDS) }).notNull(),
+    /** A category key, or a topic's id. */
+    target: text("target").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.subscriberId, t.kind, t.target] }),
+    index("follows_target").on(t.kind, t.target),
+    check("follows_kind", oneOf("kind", FOLLOW_KINDS)),
+  ],
+);
+
+/** One alert email to the list, per run with alerts (ADR 0041); deliveries are `deliveries` rows. */
+export const alertSends = sqliteTable(
+  "alert_sends",
+  {
+    id: text("id").primaryKey(),
+    status: text("status", { enum: values(SEND_STATUSES) })
+      .notNull()
+      .default("sending"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [check("alert_sends_status", oneOf("status", SEND_STATUSES))],
+);
+
+/** One content event a reader is told of, once; `sendId` null while it waits. */
+export const alertItems = sqliteTable(
+  "alert_items",
+  {
+    subscriberId: text("subscriber_id").notNull(),
+    /** The content database's `events.id`. */
+    eventId: integer("event_id").notNull(),
+    trigger: text("trigger", { enum: values(ALERT_TRIGGERS) }).notNull(),
+    topicId: text("topic_id").notNull(),
+    sendId: text("send_id"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.subscriberId, t.eventId] }),
+    index("alert_items_send").on(t.sendId),
+    check("alert_items_trigger", oneOf("trigger", ALERT_TRIGGERS)),
+  ],
+);
+
+/** How far the alert step has read the content database's `events`. */
+export const alertProgress = sqliteTable("alert_progress", {
+  name: text("name").primaryKey(),
+  lastEventId: integer("last_event_id").notNull(),
+});
+
 /**
  * One send to one subscriber. The key: the same send never reaches a person
- * twice. `sendId` is a `sends` id, or a `monthly_sends` id (ADR 0040).
+ * twice. `sendId` is a `sends` id, a `monthly_sends` id (ADR 0040) or an
+ * `alert_sends` id (ADR 0041).
  */
 export const deliveries = sqliteTable(
   "deliveries",

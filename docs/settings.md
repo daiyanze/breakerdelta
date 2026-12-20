@@ -84,6 +84,7 @@ agent's proposal for `summariesPerRun`.
 | `unsubscribedDeleteDays` | 30 | owner, #150 (privacy page) | Days after unsubscribing that an address is deleted from the private database (the forget step). 1 to 365. The privacy page states this value (#467); a change moves its "Last updated" to that day, and the desk's Settings tab shows it under "Data kept". |
 | `mailWeeklyDay` | 1 | agent's proposal (#156), not reviewed | The weekday the weekly edition goes out in `timeZone`, 0 Sunday to 6 Saturday; Monday as #157 had it. The desk's "Weekly edition on". |
 | `weeklyMailWaves` | 7 | owner, 2026-12-11, that it is a setting (hard-coded settings review, A5); 7 is the value the weekly email had in code; the bounds 1 to 20 are the agent's proposal, not reviewed | How many of the week's tallest waves the weekly edition lists, by their peak over the seven days. |
+| `alertMailsPerDay` | 3 | owner, 2026-12-20 (ADR 0041) | Wave alert emails a reader gets at most per day in `timeZone`. Alerts past it wait and go in the reader's first alert email of the next day. 1 to 24. The reports (daily, weekly, monthly) do not count. |
 | `mailReplyTo` | (empty) | agent's proposal (#156), not reviewed | The Reply-To of every email. Empty: replies go to the sender. The desk's "Replies go to". |
 | `mailAddLimit` | 200 | owner (#156) | The most addresses one "Add people by hand" takes; the lines past it are not added and the page says so. 1 to 1000. The desk's Settings tab shows it under "Subscriptions and mail queue" (#467). |
 | `stepMaxAttempts` | 3 | owner, 2026-11-23 | |

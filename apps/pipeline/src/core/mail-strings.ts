@@ -78,6 +78,22 @@ export interface MailStrings extends ConfirmStrings {
     report: string;
     footer: string;
   };
+  /** A wave alert (ADR 0041). `category` names a category key's block. */
+  alert: {
+    subject: string;
+    subjectOne: string;
+    preview: string;
+    tag: string;
+    formedIn: string;
+    rising: string;
+    corrected: string;
+    withdrawn: string;
+    meta: string;
+    manage: string;
+    footer: string;
+    /** The categories' names by key, as the site shows them. */
+    categories: Record<string, string>;
+  };
   /** The desk's hand-written emails (#156, board 50; reviewed-tables.zh.md). */
   desk: {
     noticeTag: string;
@@ -164,6 +180,29 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       report: "Read the full report for {month}",
       footer: "You get the monthly edition because you subscribed at {site}.",
     },
+    alert: {
+      subject: "{n} updates on waves you follow: {title}",
+      subjectOne: "A wave you follow: {title}",
+      preview: "{title}",
+      tag: "Updates on what you follow: {n}",
+      formedIn: "New waves in {category}",
+      rising: "Waves you follow are rising",
+      corrected: "Corrected",
+      withdrawn: "Summary withdrawn",
+      meta: "Height {height}.",
+      manage: "Change what you follow",
+      footer: "You get this because you follow waves or categories at {site}.",
+      categories: {
+        models: "Models",
+        agents: "Agents",
+        "developer-tools": "Developer tools",
+        "open-source": "Open source",
+        research: "Research",
+        "infrastructure-chips": "Infrastructure and chips",
+        security: "Security",
+        "policy-business": "Policy and business",
+      },
+    },
     desk: {
       noticeTag: "A notice from the desk",
       correctionTag: "Correction",
@@ -245,6 +284,29 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       report: "阅读{month}的完整月报",
       footer: "你在 {site} 订阅了月报，所以收到这封信。",
     },
+    alert: {
+      subject: "你关注的浪有 {n} 条新动静：{title}",
+      subjectOne: "你关注的浪有新动静：{title}",
+      preview: "{title}",
+      tag: "你关注的内容有 {n} 条新动静",
+      formedIn: "{category}板块起了新浪",
+      rising: "你关注的浪在上涨",
+      corrected: "有更正",
+      withdrawn: "摘要已撤回",
+      meta: "浪高 {height}。",
+      manage: "修改我关注的内容",
+      footer: "你在 {site} 关注了浪或板块，所以收到这封信。",
+      categories: {
+        models: "模型",
+        agents: "智能体",
+        "developer-tools": "开发工具",
+        "open-source": "开源",
+        research: "研究",
+        "infrastructure-chips": "算力与芯片",
+        security: "安全",
+        "policy-business": "政策与商业",
+      },
+    },
     desk: {
       noticeTag: "编辑台通知",
       correctionTag: "更正",
@@ -325,6 +387,29 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       report: "閱讀{month}的完整月報",
       footer: "你在 {site} 訂閱了月報，所以收到這封信。",
     },
+    alert: {
+      subject: "你關注的浪有 {n} 條新動靜：{title}",
+      subjectOne: "你關注的浪有新動靜：{title}",
+      preview: "{title}",
+      tag: "你關注的內容有 {n} 條新動靜",
+      formedIn: "{category}板塊起了新浪",
+      rising: "你關注的浪在上漲",
+      corrected: "有更正",
+      withdrawn: "摘要已撤回",
+      meta: "浪高 {height}。",
+      manage: "修改我關注的內容",
+      footer: "你在 {site} 關注了浪或板塊，所以收到這封信。",
+      categories: {
+        models: "模型",
+        agents: "智慧體",
+        "developer-tools": "開發工具",
+        "open-source": "開源",
+        research: "研究",
+        "infrastructure-chips": "算力與晶片",
+        security: "安全",
+        "policy-business": "政策與商業",
+      },
+    },
     desk: {
       noticeTag: "編輯臺通知",
       correctionTag: "更正",
@@ -404,6 +489,29 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       peakedFormed: "今月新たに立った。{date}に最高。",
       report: "{month}の月報をすべて読む",
       footer: "{site} で月報を購読されたため、このメールをお送りしています。",
+    },
+    alert: {
+      subject: "フォロー中の波に {n} 件の動き：{title}",
+      subjectOne: "フォロー中の波に動き：{title}",
+      preview: "{title}",
+      tag: "フォロー中の動き：{n} 件",
+      formedIn: "{category}に新しい波",
+      rising: "フォロー中の波が高くなっています",
+      corrected: "訂正があります",
+      withdrawn: "要約を取り下げました",
+      meta: "波高 {height}。",
+      manage: "フォローを変更する",
+      footer: "{site} で波や分野をフォローされたため、このメールをお送りしています。",
+      categories: {
+        models: "モデル",
+        agents: "エージェント",
+        "developer-tools": "開発ツール",
+        "open-source": "オープンソース",
+        research: "研究",
+        "infrastructure-chips": "インフラと半導体",
+        security: "セキュリティ",
+        "policy-business": "政策とビジネス",
+      },
     },
     desk: {
       noticeTag: "デスクからのお知らせ",

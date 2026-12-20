@@ -20,11 +20,15 @@
  */
 import type { Language, Settings } from "@bd/contracts";
 import { LanguageSchema } from "@bd/contracts";
+import { drizzleOver } from "@bd/db";
 import type { Database, MailTransport } from "@bd/ports";
 import { createDatabaseReadQueries } from "@bd/queries";
+import { sql } from "drizzle-orm";
 import { makeSubscriberToken } from "../confirm-link.ts";
 import {
   type AddedBy,
+  type AlertLine,
+  alertEmail,
   monthlyEmail,
   morningEmail,
   type WrittenContent,
@@ -33,6 +37,7 @@ import {
 } from "../mail.ts";
 import type { Step, StepContext } from "../runner.ts";
 import { readSettings } from "../settings.ts";
+import { alertItemsFor, collectAlerts, queueAlerts } from "./alerts.ts";
 import { morningDigest } from "./digest.ts";
 import {
   type DrainResult,
@@ -188,6 +193,28 @@ export async function readerLink(
   )}`;
 }
 
+/** What one alert email to one reader tells of, with each topic's slug and category now. */
+async function alertLines(
+  deps: Pick<MailDeps, "privateDb" | "contentDb">,
+  sendId: string,
+  subscriberId: string,
+): Promise<AlertLine[]> {
+  const items = await alertItemsFor(deps.privateDb, sendId, subscriberId);
+  if (items.length === 0) return [];
+  const ids = [...new Set(items.map((i) => i.topicId))];
+  const content = drizzleOver(deps.contentDb);
+  const rows = await content.values<[string, string, string | null]>(
+    sql`SELECT id, slug, category FROM topics WHERE id IN (SELECT value FROM json_each(${JSON.stringify(ids)}))`,
+  );
+  const byId = new Map(rows.map((r) => [r[0], { slug: r[1], category: r[2] }]));
+  return items.flatMap((i) => {
+    const t = byId.get(i.topicId);
+    return t
+      ? [{ trigger: i.trigger as AlertLine["trigger"], slug: t.slug, category: t.category }]
+      : [];
+  });
+}
+
 /** The headers every message carries: one-click unsubscribe, and Reply-To when set (#156). */
 export function mailHeaders(unsubscribeHref: string, settings: Settings): Record<string, string> {
   const headers: Record<string, string> = { "List-Unsubscribe": `<${unsubscribeHref}>` };
@@ -230,7 +257,18 @@ export async function drainQueue(
           ? { operator: reader.addedBy, at: now(), timeZone: settings.timeZone }
           : undefined;
       let mail: { subject: string; html: string; text: string };
-      if (send.kind === "weekly" || send.kind === "morning" || send.kind === "monthly") {
+      if (send.kind === "alert") {
+        mail = await alertEmail({
+          lang,
+          siteName: settings.siteName,
+          origin: deps.origin,
+          unsubscribeHref,
+          ...(addedBy ? { addedBy } : {}),
+          queries,
+          lines: await alertLines(deps, send.id, reader.id),
+          manageHref: await readerLink(deps, "/subscription", reader),
+        });
+      } else if (send.kind === "weekly" || send.kind === "morning" || send.kind === "monthly") {
         mail = await renderEdition(send.kind, {
           lang,
           settings,
@@ -325,6 +363,10 @@ export function mailStep(deps: MailDeps | null): Step {
         }
         queued[kind] = (await queueEdition(deps.privateDb, kind, key, now)).queued;
       }
+      // Wave alerts (ADR 0041): the events since the last run, then one send for them.
+      await collectAlerts(deps.privateDb, deps.contentDb, now);
+      const alerts = await queueAlerts(deps.privateDb, settings, now);
+      if (alerts.queued > 0) queued.alert = alerts.queued;
       const drained = await drainQueue(deps, settings, ctx.now);
       return { queued, ...(held.length > 0 ? { held } : {}), ...drained };
     },

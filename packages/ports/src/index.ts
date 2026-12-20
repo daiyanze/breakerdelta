@@ -930,6 +930,10 @@ export interface SubscriberView {
   time: string;
   /** The weekly edition's day, 0 Sunday to 6 Saturday (`mailWeeklyDay`). */
   weeklyDay: number;
+  /** What they follow for alerts (ADR 0041): category keys, and waves by id with their slug now. */
+  follows: { categories: string[]; topics: { id: string; slug: string }[] };
+  /** The categories a reader may follow (`topicCategories`). */
+  categories: string[];
   token: string;
 }
 
@@ -975,6 +979,11 @@ export interface SubscriptionChoice {
   language: string;
   /** The ticked reports: `daily`, `weekly`, `monthly`. Absent: read `edition`. */
   reports?: readonly string[];
+  /**
+   * The alerts part of the page (ADR 0041): the categories ticked, and the
+   * followed waves (topic ids) still ticked. Absent: follows unchanged.
+   */
+  follows?: { categories: readonly string[]; topics: readonly string[] };
 }
 
 /**

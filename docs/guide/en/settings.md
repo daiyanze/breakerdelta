@@ -229,6 +229,9 @@ set where the instance runs, so that no desk editor can change them. See
   Sunday to 6 Saturday.
 - `weeklyMailWaves` (default `7`): how many of the week's tallest waves
   the weekly edition lists. 1 to 20.
+- `alertMailsPerDay` (default `3`): wave alert emails a reader gets at
+  most per day; the rest wait for the next day. 1 to 24. Reports do not
+  count.
 - `mailBatchSize` (default `50`): messages sent over one connection.
 - `mailMaxAttempts` (default `3`): tries per message.
 - `mailSendingLeaseMinutes` (default `15`): how long a message being sent

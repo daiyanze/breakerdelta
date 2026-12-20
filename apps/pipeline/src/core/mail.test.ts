@@ -8,7 +8,7 @@ import type {
   SiteMeta,
   TopicLookup,
 } from "@bd/contracts";
-import { monthlyEmail, morningEmail, weeklyEmail } from "./mail.ts";
+import { alertEmail, monthlyEmail, morningEmail, weeklyEmail } from "./mail.ts";
 
 // #143: what the morning and weekly editions read, and the fact gate.
 
@@ -452,5 +452,62 @@ describe("the monthly edition (ADR 0040)", () => {
     expect((await monthlyEmail({ ...BASE, queries: queries(null), period: "2026-11" })).empty).toBe(
       true,
     );
+  });
+});
+
+describe("the wave alert (ADR 0041)", () => {
+  const page = (slug: string, published: boolean) =>
+    ({
+      kind: "topic",
+      topic: {
+        slug,
+        height: 120,
+        headlines: [{ lang: "en", text: `Model headline of ${slug}` }],
+        sourceHeadline: { lang: "en", text: `Source headline of ${slug}` },
+        summary: published
+          ? { status: "published", labels: [], texts: [] }
+          : { status: "none", reason: "pending", expectedAt: null },
+      },
+    }) as unknown as TopicLookup;
+  const queries = {
+    siteMeta: async () => ({ timeZone: TZ, defaultLanguage: "en", languages: ["en"] }),
+    topic: async (slug: string) =>
+      slug === "old"
+        ? ({ kind: "redirect", to: "a" } as TopicLookup)
+        : slug === "gone"
+          ? null
+          : page(slug, slug === "a"),
+  } as unknown as ReadQueries;
+
+  test("one block per kind of news; redirects followed, missing waves left out", async () => {
+    const mail = await alertEmail({
+      ...BASE,
+      queries,
+      manageHref: "https://bd.test/subscription?token=t",
+      lines: [
+        { trigger: "category", slug: "a", category: "models" },
+        { trigger: "category", slug: "b", category: "models" },
+        { trigger: "rising", slug: "old", category: null },
+        { trigger: "corrected", slug: "gone", category: null },
+      ],
+    });
+    expect(mail.empty).toBe(false);
+    expect(mail.subject).toBe("3 updates on waves you follow: Model headline of a");
+    expect(mail.text).toContain("New waves in Models");
+    expect(mail.text).toContain("Waves you follow are rising");
+    expect(mail.text).not.toContain("Corrected");
+    // b has no published summary: named by its first source's headline.
+    expect(mail.text).toContain("Source headline of b");
+    expect(mail.html).toContain("https://bd.test/subscription?token=t");
+  });
+
+  test("empty when no wave is left", async () => {
+    const mail = await alertEmail({
+      ...BASE,
+      queries,
+      manageHref: "https://bd.test/subscription",
+      lines: [{ trigger: "withdrawn", slug: "gone", category: null }],
+    });
+    expect(mail.empty).toBe(true);
   });
 });

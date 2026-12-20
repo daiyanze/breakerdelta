@@ -169,6 +169,8 @@ async function route({
         next: s.next,
         time: s.time,
         weeklyDay: s.weeklyDay,
+        follows: s.follows,
+        categories: s.categories,
         language: language.success ? language.data : ctx.lang,
         token: s.token,
       }),
@@ -216,6 +218,15 @@ async function route({
           language: field(form, "language"),
           // The checkboxes' page (ADR 0040): none ticked posts no `reports`.
           ...(form?.has("reports-form") ? { reports: values(form, "reports") } : {}),
+          // The alerts part (ADR 0041): ticked categories, followed waves still ticked.
+          ...(form?.has("follows-form")
+            ? {
+                follows: {
+                  categories: values(form, "follow-category"),
+                  topics: values(form, "follow-topic"),
+                },
+              }
+            : {}),
         }),
       );
     case SUBSCRIPTION_UNDO_PATH:

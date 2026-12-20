@@ -696,6 +696,11 @@ export const en = {
   "prefs.none": "Not at all",
   "prefs.none.text":
     "Unsubscribe. You can come back any time from the form at the bottom of any page.",
+  "prefs.alerts": "Wave alerts",
+  "prefs.alerts.hint":
+    "Get an email when a new wave forms in a category you tick. Alert emails are capped each day; the reports do not count.",
+  "prefs.alerts.waves": "Waves you follow",
+  "prefs.alerts.none": "You follow no wave yet. Follow one from its page.",
   "prefs.language": "Language of the emails",
   "prefs.save": "Save my choice",
   "prefs.footnote":

@@ -68,6 +68,13 @@ for #81's route; no route serves it until then.
   a reader picks any reports) makes the options native checkboxes named
   `reports`, adds a hidden `reports-form` field, and shows `hint` under
   them (what ticking none does).
+- `alerts` (optional, ADR 0041): the wave alerts inside the same form:
+  `legend`, `hint`, the `categories` (`value`, `title`) as native
+  checkboxes named `follow-category` with the `chosen` ones ticked, then
+  `topicsLegend` and the followed waves (`topics`: `value`, `title`,
+  `href`), each a ticked checkbox named `follow-topic` beside a link to its
+  page, or `noTopics` when there are none; a hidden `follows-form` field
+  tells the backend the part was on the page.
 - `language`: the list's `label`, its `options` (`value`, `text`, `lang`)
   and the `chosen` value.
 - `save`: the save button's text.
@@ -85,6 +92,8 @@ All text is finished text in the page's language.
 - `long`: a long notice and a long address, so the wrapping is in the shot.
 - `several`: the checkboxes of ADR 0040, daily and weekly ticked, with the
   hint.
+- `alerts`: the wave alerts (ADR 0041), two of eight categories ticked
+  and two followed waves.
 - `zh`, `daily-zh`, `ja`, `daily-ja`: each language's own text after each
   link; the heading is upright in weight 500, not italic, on a page in
   that language.

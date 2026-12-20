@@ -32,6 +32,8 @@ const WEEKLY: Preferences = {
   reports: { daily: false, weekly: true, monthly: false },
   next: "weekday",
   weeklyDay: 1,
+  follows: { categories: [], topics: [] },
+  categories: [],
   time: "08:00",
   language: "en",
   token: "tok-1",
@@ -91,6 +93,25 @@ describe("the subscription preferences page, issue 149", () => {
     expect(body).not.toContain('value="zh-Hant"');
     const ja = main((await html(subscriptionPage(ctx("ja"), { ...WEEKLY, next: "today" }))).text);
     expect(ja).toContain("週刊に切り替えました。次の一通は今日 08:00 に届きます。");
+  });
+
+  test("the wave alerts (ADR 0041): the categories ticked as followed, the followed waves listed", async () => {
+    const body = main(
+      (
+        await html(
+          subscriptionPage(ctx(), {
+            ...WEEKLY,
+            categories: ["models", "security"],
+            follows: { categories: ["security"], topics: [] },
+          }),
+        )
+      ).text,
+    );
+    expect(body).toContain('<input type="hidden" name="follows-form" value="1"/>');
+    expect(body).toContain('name="follow-category" value="models"/>');
+    expect(body).toContain('name="follow-category" value="security" checked/>');
+    expect(body).toContain("Security");
+    expect(body).toContain("You follow no wave yet.");
   });
 
   test("never indexed or cached", async () => {
