@@ -18,7 +18,8 @@ first. Used by the latest front page (`apps/web`). Not an island.
 
 - `title`: the heading, also the section's name; finished text.
 - `note`: one line beside it.
-- `categories`: `key`, `name` (in the page's language), `count` ("3
+- `categories`: `key`, `id` (the item's id, when the page links to it;
+  optional), `name` (in the page's language), `count` ("3
   waves") and `waves`, tallest first: `href`, `title` with its own `lang`,
   `height`, `isNew`. The first wave is the item's heading; at most
   `CATEGORY_MORE` more are drawn as rows. A category with no wave is not

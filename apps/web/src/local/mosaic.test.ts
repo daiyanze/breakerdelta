@@ -36,7 +36,8 @@ describe("the latest front page is the mosaic", () => {
     const edition = await busy.edition();
     const top = edition?.ranking[0];
     if (top === undefined) throw new Error("busy has waves");
-    const html = main(await page(busy));
+    // After the section bar (`categories.test.ts`).
+    const html = main(await page(busy)).replace(/<nav class="SectionNav"[\s\S]*?<\/nav>/, "");
     expect(html).toStartWith(
       '<main class="page" id="main" tabindex="-1"><section class="Mosaic" aria-label="Front page">',
     );
@@ -49,7 +50,7 @@ describe("the latest front page is the mosaic", () => {
     expect(html).toContain(
       `<p class="Mosaic-lead-meta">${top.sourceCount} independent sources, ${top.echoCount} echoes</p>`,
     );
-    expect(html).toContain(`<span class="Mosaic-sun-number">${Math.round(top.height)}</span>`);
+    expect(html).toContain(`<span class="Mosaic-height-number">${Math.round(top.height)}</span>`);
     // The three tiers, the index and the newspaper box are on an edition's own page.
     for (const gone of ["Headline", "IndexRow", "NewsBox", "band-front"]) {
       expect(html).not.toContain(gone);
@@ -68,7 +69,9 @@ describe("the latest front page is the mosaic", () => {
     }));
     const html = main(await page(q));
     expect(tones(html).slice(0, 6)).toEqual(["up", "new", "fading", "up", "up", "up"]);
-    expect(html).toContain('<span class="Mosaic-sun-note">Wave height, up 13% in 24 hours</span>');
+    expect(html).toContain(
+      '<span class="Mosaic-height-note">Wave height, up 13% in 24 hours</span>',
+    );
     const deltas = [...html.matchAll(/<p class="Mosaic-figures">.*?<\/p>/g)].map(
       (m) => /<span class="Mosaic-delta">([^<]+)</.exec(m[0])?.[1] ?? "",
     );
@@ -93,35 +96,53 @@ describe("the latest front page is the mosaic", () => {
     expect(none).not.toContain('<form class="SubscribeForm-form"');
   });
 
-  test("the editions tile: the three newest runs other than this one", async () => {
+  test("the last tile is the subscribe form with Delta; the list has the link to every wave of today", async () => {
     const html = main(await page(busy));
-    const papers = [
-      ...html.matchAll(/<a class="Mosaic-paper" href="([^"]+)" aria-label="([^"]+)">([^<]+)</g),
-    ];
-    expect(papers.map((m) => m[1])).toEqual([
-      "/edition/20261119T0400",
-      "/edition/20261119T0300",
-      "/edition/20261119T0200",
-    ]);
-    expect(papers[0]?.slice(2)).toEqual(["Open the 13:00 edition, 15 up", "13:00"]);
-    // The newsstand is on no page for now (owner, 2026-12-19): no link to it.
-    expect(html).not.toContain("#newsstand");
-    // When the list of runs cannot be read the tile is left out and the page still answers.
-    const failing: ReadQueries = {
-      ...busy,
-      editionList: async () => {
-        throw new Error("no list");
-      },
-    };
-    const error = console.error;
-    console.error = () => {};
-    try {
-      const without = main(await page(failing));
-      expect(without).not.toContain("Mosaic-editions");
-      expect(without).toContain("Mosaic-lead");
-    } finally {
-      console.error = error;
+    // The form is after the waves' tiles, and Breaker is not drawn on it.
+    expect(html.indexOf('<div class="Mosaic-subscribe">')).toBeGreaterThan(
+      html.lastIndexOf('<article class="Mosaic-tile"'),
+    );
+    const tile = html.slice(
+      html.indexOf('<div class="Mosaic-subscribe">'),
+      html.indexOf('class="Mosaic-more"'),
+    );
+    expect(tile).toContain('<div class="Mosaic-cat" aria-hidden="true">');
+    expect(tile).not.toContain('data-mascot="breaker"');
+    expect(html).toContain('<a class="Mosaic-all" href="/waves">See all of today’s waves</a>');
+    for (const gone of ["Mosaic-whole", "Mosaic-paper", "NextEdition", "/edition/", "Ranking"]) {
+      expect({ gone, there: html.includes(gone) }).toEqual({ gone, there: false });
     }
+    // A site that sends no email: the tile is the way to the ranking.
+    const off: ReadQueries = {
+      ...busy,
+      siteMeta: async () => ({ ...(await busy.siteMeta()), mail: { enabled: false } }),
+    };
+    const none = main(await page(off));
+    expect(none).toContain(
+      '<div class="Mosaic-whole"><h3 class="Mosaic-whole-title">' +
+        '<a class="Mosaic-whole-link" href="/waves">See all of today’s waves</a></h3>',
+    );
+    expect(none.split('href="/waves"').length - 1).toBe(1);
+  });
+
+  test("the lead and the wide tiles show the summary in the page's language; no other language stands in", async () => {
+    const edition = await busy.edition();
+    if (edition === null) throw new Error("busy has an edition");
+    const count = (html: string) => html.split('<p class="Mosaic-summary"').length - 1;
+    const withOne = (lang: string) =>
+      edition.ranking.slice(0, 6).filter((r) => r.summaries.some((s) => s.lang === lang)).length;
+    const en = main(await page(busy));
+    expect(en).toContain(
+      '<p class="Mosaic-summary" lang="en">The board said after a two-day meeting',
+    );
+    expect(count(en)).toBe(withOne("en"));
+    const zh = main(await page(busy, "/zh-hans/"));
+    expect(zh).toContain('<p class="Mosaic-summary" lang="zh">董事会在两天的会议后表示');
+    expect(count(zh)).toBe(withOne("zh"));
+    expect(withOne("en")).toBeGreaterThan(0);
+    // The list under the tiles has none.
+    const list = en.slice(en.indexOf('class="Mosaic-more"'));
+    expect(list).not.toContain("Mosaic-summary");
   });
 
   test("in each language; a headline keeps its own", async () => {
@@ -130,7 +151,7 @@ describe("the latest front page is the mosaic", () => {
     expect(zh).toContain(
       '<strong class="Mosaic-flag">头条</strong><span>14:00 版此刻最高的浪</span>',
     );
-    expect(zh).toContain('<a class="Ranking-all" href="/zh-hans/waves">看完整排名</a>');
+    expect(zh).toContain('<a class="Mosaic-all" href="/zh-hans/waves">看今天所有的浪</a>');
     const ja = main(await page(busy, "/ja/"));
     expect(ja).toContain('<strong class="Mosaic-flag">トップ</strong>');
     expect(ja).toContain('href="/ja/topic/');

@@ -1,35 +1,29 @@
 /** @jsxImportSource preact */
 /**
  * The latest front page's mosaic (owner, 2026-12-19, design "B2"; `Mosaic`
- * in `@bd/ui`): the edition's ten tallest waves as tiles, the subscribe
- * form and the earlier editions as two tiles among them, and the waves
- * after them as a list. Every figure is the edition's own (`RankRow`): a
+ * in `@bd/ui`): the edition's eleven tallest waves as tiles, the lead and
+ * the six after it with the wave's news image when the site shows them
+ * (ADR 0031; owner, 2026-12-20, design "J"), the subscribe
+ * form and the way to every wave of today as two tiles among them
+ * (owner, 2026-12-20: where the earlier editions and the countdown were),
+ * and the waves after them as a list. Every figure is the edition's own (`RankRow`): a
  * tile's ground follows `formedAt` and `change24h`, nothing is decided
  * here. The form is the footer's, with the tile's own heading and Breaker
  * carrying the letter; it shows the answer to a post (#81), and the
  * footer's form then rests.
  */
-import type { Edition, Language, RankRow, ReadQueries, SiteMeta } from "@bd/contracts";
-import {
-  MOSAIC_TILES,
-  Mosaic,
-  type MosaicEditions,
-  type MosaicStory,
-  type MosaicTone,
-  Ranking,
-} from "@bd/ui/patterns";
+import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
+import { MOSAIC_TILES, Mosaic, type MosaicStory, type MosaicTone } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
 import { type FooterAnswer, subscribeForm } from "./footer.tsx";
 import { dayIn, headline, shortTitle } from "./front.tsx";
-import { editionDay, lastRuns, nextEdition, paperOf } from "./newsstand.tsx";
+import { editionDay } from "./newsstand.tsx";
 import { WAVES_PATH } from "./waves-path.ts";
 
 /** The subscribe tile's field. */
 export const MOSAIC_FIELD = "mosaic-email";
-/** Earlier editions the editions tile names. */
-export const MOSAIC_PAPERS = 3;
 
 interface Told {
   tone: MosaicTone;
@@ -60,49 +54,21 @@ function heightLabel({ tone, percent }: Told, t: Translate): string {
     : t("mosaic.height.down", { percent: -percent });
 }
 
-/** The tile's earlier editions; undefined when there is none, or the list cannot be read. */
-async function editions(
+export function mosaic(
   edition: Edition,
   meta: SiteMeta,
   lang: Language,
   t: Translate,
-  queries: Pick<ReadQueries, "editionList">,
-): Promise<MosaicEditions | undefined> {
-  // One more than the tile names: the page's own edition is left out.
-  const runs = await lastRuns(queries, MOSAIC_PAPERS + 1);
-  const newest = runs.at(-1);
-  if (newest === undefined) return undefined;
-  const papers = runs
-    .filter((run) => run.slot !== edition.slot)
-    .slice(-MOSAIC_PAPERS)
-    .reverse()
-    .map((run) => paperOf(run, newest, edition.slot, meta, lang, t))
-    .map((paper) => ({ href: paper.href, time: paper.time, label: paper.label }));
-  if (papers.length === 0) return undefined;
-  return {
-    title: t("mosaic.editions"),
-    papers,
-    next: nextEdition(meta, t),
-    // On an earlier edition's page: the way back to the latest one.
-    ...(edition.slot === meta.lastSlot
-      ? {}
-      : { all: { href: pathIn("/", lang, meta), text: t("newsstand.back") } }),
-  };
-}
-
-export async function mosaic(
-  edition: Edition,
-  meta: SiteMeta,
-  lang: Language,
-  t: Translate,
-  queries: Pick<ReadQueries, "editionList">,
   href: (row: RankRow) => string,
   answer?: FooterAnswer,
-): Promise<VNode | null> {
+): VNode | null {
   const [top, ...rest] = edition.ranking;
   if (top === undefined) return null;
   const story = (row: RankRow): MosaicStory => {
     const is = told(row, edition, meta.timeZone);
+    const body = row.summaries.find((s) => s.lang === lang);
+    // The wave's image (ADR 0031): null when it has none, it is hidden, or `newsImages` is off.
+    const image = row.image;
     return {
       href: href(row),
       title: headline(row, lang),
@@ -110,13 +76,21 @@ export async function mosaic(
       tone: is.tone,
       delta: delta(is, t),
       meta: t("mosaic.meta", { sources: row.sourceCount, echoes: row.echoCount }),
+      // The summary in the page's language only: a tile never mixes languages under one headline.
+      ...(body === undefined ? {} : { summary: body }),
+      ...(image === null
+        ? {}
+        : {
+            image: {
+              src: image.url,
+              width: image.width,
+              height: image.height,
+              credit: { text: t("newsImage.credit", { host: image.host }), href: image.echoUrl },
+            },
+          }),
     };
   };
   const form = subscribeForm(lang, meta);
-  const papers = await editions(edition, meta, lang, t, queries).catch((error: unknown) => {
-    console.error("the front page's editions tile did not load", error);
-    return undefined;
-  });
   const latest = edition.slot === meta.lastSlot;
   // After the tiles: up to the rows the index setting allows, by rank. An
   // earlier edition has no ranking page, so its list holds every other wave.
@@ -124,6 +98,11 @@ export async function mosaic(
     ? Math.max(meta.indexShown, meta.indexFillRows, MOSAIC_TILES)
     : edition.ranking.length;
   const after = edition.ranking.slice(MOSAIC_TILES, shown);
+  // The second tile: every wave of today on the ranking page; on an
+  // earlier edition's page, the way back to the latest one.
+  const all = latest
+    ? { href: pathIn(WAVES_PATH, lang, meta), text: t("mosaic.all") }
+    : { href: pathIn("/", lang, meta), text: t("newsstand.back") };
   return (
     <Mosaic
       name={t("front.name")}
@@ -146,11 +125,10 @@ export async function mosaic(
               ...form,
               id: MOSAIC_FIELD,
               label: t("mosaic.subscribe"),
-              art: t("newsbox.art"),
               ...(answer === undefined ? {} : answer),
             },
           })}
-      {...(papers === undefined ? {} : { editions: papers })}
+      all={all}
       {...(after.length === 0
         ? {}
         : {
@@ -162,51 +140,14 @@ export async function mosaic(
                 count: edition.ranking.length,
               }),
               rows: after.map((row) => {
-                const { meta: _meta, ...s } = story(row);
+                // A row keeps its image: the first after the tiles are small tiles with it.
+                const { meta: _meta, summary: _summary, ...s } = story(row);
                 return { ...s, title: shortTitle(row, lang) };
               }),
+              // With the form in the last tile, the list has the link the tile would.
+              ...(form === undefined ? {} : { all }),
             },
           })}
-    />
-  );
-}
-
-/** Rows the front page's ranking block shows. */
-export const RANKING_ROWS = 10;
-
-/**
- * The latest front page's ranking block (owner, 2026-12-20; `Ranking` in
- * `@bd/ui`): the edition's tallest waves by rank, each bar the wave's
- * height against the tallest's. The order and the heights are the
- * edition's own; null with no wave.
- */
-export function ranking(
-  edition: Edition,
-  meta: SiteMeta,
-  lang: Language,
-  t: Translate,
-  href: (row: RankRow) => string,
-): VNode | null {
-  const rows = edition.ranking.slice(0, RANKING_ROWS);
-  const top = rows[0];
-  if (top === undefined) return null;
-  const count = edition.ranking.length;
-  return (
-    <Ranking
-      title={t("ranking.title")}
-      note={
-        count > rows.length
-          ? t("ranking.note.top", { shown: rows.length, count })
-          : t(count === 1 ? "ranking.note.one" : "ranking.note.all", { count })
-      }
-      rows={rows.map((row) => ({
-        href: href(row),
-        title: shortTitle(row, lang),
-        height: row.height,
-        isNew: told(row, edition, meta.timeZone).tone === "new",
-        share: top.height > 0 ? Math.round((row.height / top.height) * 100) : 0,
-      }))}
-      all={{ href: pathIn(WAVES_PATH, lang, meta), text: t("mosaic.more.all") }}
     />
   );
 }

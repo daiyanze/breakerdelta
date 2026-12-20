@@ -75,30 +75,30 @@ describe("the latest front page shows the first of each list", () => {
   const tiles = (html: string) =>
     [...html.matchAll(/<a class="Mosaic-link" href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
 
-  test("the mosaic: ten tiles by rank, then the waves after them up to indexFillRows, and a link to the waves page", async () => {
+  test("the mosaic: eleven tiles by rank, then the waves after them up to indexFillRows, and a link to the waves page", async () => {
     const edition = await busy.edition();
     if (edition === null) throw new Error("busy has an edition");
     const slugs = edition.ranking.map((r) => r.slug);
-    // The default: ten tiles, and the ranking's other 6 are under the limit of 30.
+    // The default: eleven tiles, and the ranking's other 5 are under the limit of 30.
     const front = await page(busy, "/");
-    expect(tiles(front)).toEqual(slugs.slice(0, 10));
-    expect(more(front)).toEqual(slugs.slice(10));
-    expect(front).toContain('<p class="Mosaic-more-note">Ranks 11 to 16 of 16, by height.</p>');
-    expect(front).toContain('<a class="Ranking-all" href="/waves">The whole ranking</a>');
+    expect(tiles(front)).toEqual(slugs.slice(0, 11));
+    expect(more(front)).toEqual(slugs.slice(11));
+    expect(front).toContain('<p class="Mosaic-more-note">Ranks 12 to 16 of 16, by height.</p>');
+    expect(front).toContain('<a class="Mosaic-all" href="/waves">');
     // The limit cuts them.
     const twelve = await page(showing(busy, { indexFillRows: 12 }), "/");
-    expect(more(twelve)).toEqual(slugs.slice(10, 12));
+    expect(more(twelve)).toEqual(slugs.slice(11, 12));
     // The larger of the two settings counts.
     const fourteen = await page(showing(busy, { indexShown: 14, indexFillRows: 0 }), "/");
-    expect(more(fourteen)).toEqual(slugs.slice(10, 14));
-    // Neither above the ten tiles: no list, and the tiles stay ten.
-    for (const indexFillRows of [0, 10]) {
+    expect(more(fourteen)).toEqual(slugs.slice(11, 14));
+    // Neither above the eleven tiles: no list, and the tiles stay eleven.
+    for (const indexFillRows of [0, 11]) {
       const none = await page(showing(busy, { indexFillRows }), "/");
-      expect(tiles(none)).toEqual(slugs.slice(0, 10));
+      expect(tiles(none)).toEqual(slugs.slice(0, 11));
       expect(more(none)).toEqual([]);
       expect(none).not.toContain("Mosaic-more");
     }
-    expect(tiles(await page(showing(busy, { indexShown: 3 }), "/"))).toHaveLength(10);
+    expect(tiles(await page(showing(busy, { indexShown: 3 }), "/"))).toHaveLength(11);
   });
 
   test("no fading notices on the front page (taken off in 2026-12)", async () => {

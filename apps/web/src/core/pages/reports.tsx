@@ -1,9 +1,12 @@
 /** @jsxImportSource preact */
 /**
- * The daily, weekly and monthly reports (owner, 2026-12-20, "先出规则汇总
- * 版"): what code compiles from the runs' records, with no model text.
- * The read contracts' `report` gives each period's waves by their peak;
- * this file only writes them out.
+ * The daily, weekly and monthly reports (owner, 2026-12-20): what code
+ * compiles from the runs' records. The read contracts' `report` gives
+ * each period's waves by their peak, with the summary each wave's own
+ * page shows; this file lays them out as a page to read (`ReportIssue`):
+ * the guide a model wrote for the period when there is one (ADR 0039),
+ * the lead, the highlights, the waves by category, the briefs and the
+ * other reports.
  *
  * `/reports` shows the three current reports as tiles (the front page's
  * block). `/reports/<kind>` is that kind's report of the latest run's
@@ -13,6 +16,8 @@
  */
 import {
   type Language,
+  REPORT_SUMMARIES,
+  REPORT_WAVES_MAX,
   type ReadQueries,
   type Report,
   type ReportKind,
@@ -20,12 +25,21 @@ import {
   ReportPeriodSchema,
   type SiteMeta,
 } from "@bd/contracts";
-import { EmptyState, PageHero, Ranking, REPORT_LINES, Reports } from "@bd/ui/patterns";
+import {
+  EmptyState,
+  PageHero,
+  REPORT_HIGHLIGHTS,
+  REPORT_LINES,
+  ReportIssue,
+  type ReportItem,
+  Reports,
+} from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
+import { categoryName } from "./categories.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
@@ -87,6 +101,38 @@ function titleOf(wave: Report["waves"][number], lang: Language): { text: string;
     wave.headlines.find((h) => h.lang === lang) ??
     wave.sourceHeadline
   );
+}
+
+const FORMED = {
+  daily: "reports.formed.daily",
+  weekly: "reports.formed.weekly",
+  monthly: "reports.formed.monthly",
+} as const;
+
+/** A section's id on the page: the anchor the index of sections links to. */
+const sectionId = (key: string) => `section-${key}`;
+/** The key of the section for waves with no category. */
+const OTHER = "other";
+const BRIEFS = "briefs";
+
+/**
+ * A report's waves laid out as the page reads (owner, 2026-12-20): the
+ * tallest is the lead, the next `REPORT_HIGHLIGHTS` the highlights, the
+ * rest of those that carry a summary are grouped by category in the
+ * order of each category's tallest wave, and the waves after them are
+ * the briefs. The order is the report's own, by peak; nothing is ranked
+ * here.
+ */
+export function layout(waves: Report["waves"]) {
+  const [lead, ...rest] = waves;
+  const highlights = rest.slice(0, REPORT_HIGHLIGHTS);
+  const full = Math.max(REPORT_SUMMARIES, 1 + REPORT_HIGHLIGHTS);
+  const sections = new Map<string, Report["waves"]>();
+  for (const wave of waves.slice(1 + REPORT_HIGHLIGHTS, full)) {
+    const key = wave.category ?? OTHER;
+    sections.set(key, [...(sections.get(key) ?? []), wave]);
+  }
+  return { lead, highlights, sections, briefs: waves.slice(full) };
 }
 
 /** The current report of each kind; a kind with none is left out. */
@@ -189,7 +235,7 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
     ctx.queries.report({
       kind: kind.data,
       ...(asked === undefined ? {} : { period: asked }),
-      limit: Math.max(meta.indexShown, 1),
+      limit: REPORT_WAVES_MAX,
     }),
   ]);
   if (report === null) return notFound();
@@ -212,11 +258,85 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
         : t("meta.report", { site: meta.siteName, name, period }),
     node: { "@type": "CollectionPage" },
   });
-  const top = report.waves[0]?.peak ?? 0;
-  const link = (key: "reports.earlier" | "reports.later", to: string | null) =>
-    to === null
+  const parts = layout(report.waves);
+  if (parts.lead === undefined) return notFound();
+  const item = (wave: Report["waves"][number]): ReportItem => {
+    const body = wave.summaries.find((s) => s.lang === ctx.lang);
+    const counts =
+      wave.sourceCount > 0
+        ? t("mosaic.meta", { sources: wave.sourceCount, echoes: wave.echoCount })
+        : "";
+    const formed = wave.formed ? t(FORMED[report.kind]) : "";
+    return {
+      href: pathIn(topicPath(wave.slug), ctx.lang, meta),
+      title: wave.headlines.find((h) => h.lang === ctx.lang) ?? titleOf(wave, ctx.lang),
+      height: wave.peak,
+      isNew: wave.formed,
+      meta:
+        formed !== "" && counts !== ""
+          ? t("reports.item.formed", { formed, meta: counts })
+          : formed || counts,
+      // The summary in the page's language only.
+      ...(body === undefined ? {} : { summary: body }),
+    };
+  };
+  const counted = (n: number) =>
+    t(n === 1 ? "categories.count.one" : "categories.count", { count: n });
+  // The guide in the page's language only, each paragraph with the waves it cites.
+  const written = report.guide?.texts.find((x) => x.lang === ctx.lang);
+  const bySlug = new Map(report.waves.map((w) => [w.slug, w]));
+  const guide =
+    report.guide === null || written === undefined
+      ? null
+      : {
+          label: t("reports.guide"),
+          headline: written.title,
+          lang: written.lang,
+          refsLabel: t("reports.guide.refs"),
+          paragraphs: written.paragraphs.map((p) => ({
+            text: p.text,
+            // A cited wave the report no longer lists has no link.
+            refs: p.waves.flatMap((slug) => {
+              const wave = bySlug.get(slug);
+              if (wave === undefined) return [];
+              const title = titleOf(wave, ctx.lang);
+              return [
+                {
+                  href: pathIn(topicPath(slug), ctx.lang, meta),
+                  label: title.text,
+                  lang: title.lang,
+                },
+              ];
+            }),
+          })),
+          note: t("reports.guide.note", {
+            at: new Intl.DateTimeFormat(ctx.lang, {
+              month: "short",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+              hourCycle: "h23",
+              timeZone: meta.timeZone,
+            }).format(Date.parse(report.guide.at)),
+          }),
+        };
+  // The report after this one, then the ones before it, nearest first.
+  const others = [
+    ...(report.later === null
       ? []
-      : [{ href: at(to), text: t(key, { period: periodLabel(report.kind, to, ctx.lang, t) }) }];
+      : [
+          {
+            href: at(report.later),
+            label: t("reports.later", {
+              period: periodLabel(report.kind, report.later, ctx.lang, t),
+            }),
+          },
+        ]),
+    ...report.recent.map((p) => ({
+      href: at(p),
+      label: periodLabel(report.kind, p, ctx.lang, t),
+    })),
+  ];
   return {
     document: (
       <Document
@@ -248,26 +368,46 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
               })),
             }}
           />
-          <Ranking
-            title={t("reports.waves")}
-            note={
-              report.waveCount > report.waves.length
-                ? t("reports.waves.top", { shown: report.waves.length, count: report.waveCount })
-                : t(report.waveCount === 1 ? "reports.waves.one" : "reports.waves.all", {
-                    count: report.waveCount,
-                  })
-            }
-            rows={report.waves.map((wave) => ({
-              href: pathIn(topicPath(wave.slug), ctx.lang, meta),
-              title: titleOf(wave, ctx.lang),
-              height: wave.peak,
-              isNew: wave.formed,
-              share: top > 0 ? Math.round((wave.peak / top) * 100) : 0,
+          <ReportIssue
+            name={t("reports.issue", { name, period })}
+            {...(guide === null ? {} : { guide })}
+            lead={{ ...item(parts.lead), label: t("reports.lead"), heightLabel: t("reports.peak") }}
+            {...(parts.highlights.length === 0
+              ? {}
+              : {
+                  highlights: {
+                    title: t("reports.highlights"),
+                    items: parts.highlights.map(item),
+                  },
+                })}
+            contents={{ title: t("reports.contents"), label: t("reports.contents.label") }}
+            sections={[...parts.sections].map(([key, waves]) => ({
+              id: sectionId(key),
+              name: key === OTHER ? t("reports.other") : categoryName(key, t),
+              count: counted(waves.length),
+              items: waves.map(item),
             }))}
-            links={[
-              ...link("reports.earlier", report.earlier),
-              ...link("reports.later", report.later),
-            ]}
+            {...(parts.briefs.length === 0
+              ? {}
+              : {
+                  briefs: {
+                    id: sectionId(BRIEFS),
+                    title: t("reports.briefs"),
+                    note:
+                      parts.briefs.length === 1
+                        ? t("reports.briefs.note.one")
+                        : t("reports.briefs.note", { count: parts.briefs.length }),
+                    items: parts.briefs.map((wave) => ({
+                      href: pathIn(topicPath(wave.slug), ctx.lang, meta),
+                      title: titleOf(wave, ctx.lang),
+                      height: wave.peak,
+                      isNew: wave.formed,
+                    })),
+                  },
+                })}
+            {...(others.length === 0
+              ? {}
+              : { archive: { title: t("reports.archive"), items: others } })}
           />
         </main>
         {siteFooter(ctx, meta)}

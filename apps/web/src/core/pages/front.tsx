@@ -6,9 +6,11 @@
  * (`strip.tsx`).
  *
  * The latest front page (`/`) is the mosaic (owner, 2026-12-19;
- * `mosaic.tsx`): the ten tallest waves as tiles, the subscribe form and
- * the earlier editions as two tiles among them, and the waves after them
- * as a list. The tide table is on its own page (`tide-page.tsx`).
+ * `mosaic.tsx`): the eleven tallest waves as tiles, with their news images
+ * (owner, 2026-12-20, design "J"), the subscribe form and
+ * the way to the whole ranking as two tiles among them, and the waves
+ * after them as a list (owner, 2026-12-20: no ranking block, no earlier
+ * editions and no edition line in the header). The tide table is on its own page (`tide-page.tsx`).
  *
  * The same page at `/edition/<slot>` shows that run's edition in the same
  * layout (owner, 2026-12-19): its lead names the edition and its day, its
@@ -28,12 +30,12 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
-import { categories } from "./categories.tsx";
+import { categories, sectionNav } from "./categories.tsx";
 import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
-import { mosaic, ranking } from "./mosaic.tsx";
+import { mosaic } from "./mosaic.tsx";
 import { editionDay, editionPath } from "./newsstand.tsx";
 import { reportTiles } from "./reports.tsx";
 import { clockOf, localTime, pageStrip } from "./strip.tsx";
@@ -214,10 +216,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     ...(slot === undefined ? {} : { node: { "@type": "CollectionPage" } }),
   });
   const href = (row: RankRow) => pathIn(`/topic/${row.slug}`, ctx.lang, meta);
-  const tiles =
-    edition === null
-      ? null
-      : await mosaic(edition, meta, ctx.lang, t, ctx.queries, href, ctx.answer);
+  const tiles = edition === null ? null : mosaic(edition, meta, ctx.lang, t, href, ctx.answer);
   // The three reports: on the latest front page only.
   const papers =
     edition !== null && edition.slot === meta.lastSlot && edition.ranking.length > 0
@@ -242,13 +241,14 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           />
         ) : (
           <>
+            {/* The section bar: over the latest edition's news, where the categories block is. */}
+            {edition.slot === meta.lastSlot ? sectionNav(edition, meta, ctx.lang, t, href) : null}
             {tiles}
-            {/* The reports, the categories and the ranking block: the latest edition only, as an earlier one has no ranking page. */}
+            {/* The reports and the categories: the latest edition only. */}
             {edition.slot === meta.lastSlot ? (
               <>
                 {papers}
                 {categories(edition, meta, ctx.lang, t, href)}
-                {ranking(edition, meta, ctx.lang, t, href)}
               </>
             ) : null}
             {ctx.fixtures ? fixtureNote(t) : null}

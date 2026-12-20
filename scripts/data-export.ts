@@ -61,6 +61,9 @@ export const TABLES = [
   "summaries",
   "summary_texts",
   "summary_evidence",
+  // ADR 0039: the guides to the reports, published text and the topics they cite.
+  "report_guides",
+  "report_guide_texts",
   "events",
   "predictions",
   "verdicts",

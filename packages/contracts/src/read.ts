@@ -225,6 +225,9 @@ export type SiteMeta = z.infer<typeof SiteMetaSchema>;
 
 // ------------------------------------------------------------------- edition
 
+/** Ranks of an edition whose rows carry their summary (`RankRow.summaries`): the waves a front page shows as tiles. */
+export const EDITION_SUMMARIES = 10;
+
 export const RankRowSchema = z.object({
   ...TopicNameFields,
   rank: z.number().int().positive(),
@@ -247,6 +250,14 @@ export const RankRowSchema = z.object({
    * to null.
    */
   category: CategoryKeySchema.nullable().default(null),
+  /**
+   * The body of the topic's latest published summary as of this run, per
+   * language: the version `headlines` are the titles of, withheld when they
+   * are. Only the first `EDITION_SUMMARIES` ranks carry it, so an edition
+   * stays small; empty for the rest, for a wave with no summary, and in an
+   * edition from a site before this field.
+   */
+  summaries: z.array(LocalizedTextSchema).default([]),
 });
 export type RankRow = z.infer<typeof RankRowSchema>;
 
@@ -376,6 +387,12 @@ export const ReportPeriodSchema = z.union([DaySchema, z.string().regex(/^\d{4}-(
 /** The most waves a report lists. */
 export const REPORT_WAVES_MAX = 50;
 
+/** Waves of a report, by peak, that carry their summary (`ReportWave.summaries`): the ones its page writes out in full. */
+export const REPORT_SUMMARIES = 20;
+
+/** Periods before a report's own that it names (`Report.recent`). */
+export const REPORT_RECENT = 6;
+
 /** A wave in a report: the topic as it is named now, and its peak in the period. */
 export const ReportWaveSchema = z.object({
   ...TopicNameFields,
@@ -387,14 +404,54 @@ export const ReportWaveSchema = z.object({
   formed: z.boolean(),
   /** The topic's category (#655), as `RankRow.category`. */
   category: CategoryKeySchema.nullable(),
+  /**
+   * The topic's independent sources and echoes as of the latest run; 0 in a
+   * reply from a site before these fields.
+   */
+  sourceCount: z.number().int().nonnegative().default(0),
+  echoCount: z.number().int().nonnegative().default(0),
+  /**
+   * The body of the topic's latest published summary per language, as
+   * `RankRow.summaries`. Only the first `REPORT_SUMMARIES` waves carry it.
+   */
+  summaries: z.array(LocalizedTextSchema).default([]),
 });
 export type ReportWave = z.infer<typeof ReportWaveSchema>;
 
+/** One paragraph of a report's guide, and the waves it is about, by slug. */
+export const ReportGuideParagraphSchema = z.object({
+  text: z.string().min(1),
+  /** The cited waves that are still on the site, in the order cited. */
+  waves: z.array(SlugSchema),
+});
+
+/**
+ * A report's guide (ADR 0039): the article a model wrote to lead a reader
+ * through the period, from the waves' published summaries. The latest
+ * version that passed code's checks; a new version is a new row
+ * (invariant 4).
+ */
+export const ReportGuideSchema = z.object({
+  /** One text per language of the site that the version was written in. */
+  texts: z.array(
+    z.object({
+      lang: LanguageSchema,
+      title: z.string().min(1),
+      paragraphs: z.array(ReportGuideParagraphSchema).min(1),
+    }),
+  ),
+  /** When this version was written. */
+  at: InstantSchema,
+  /** Whether the period was over when it was written: the last version. */
+  final: z.boolean(),
+});
+export type ReportGuide = z.infer<typeof ReportGuideSchema>;
+
 /**
  * A report (owner, 2026-12-20, "先出规则汇总版"): what code can say of a
- * period from the runs' own records, with no model text. Every figure is
- * read from `wave_points` and `topics`; nothing is decided here
- * (invariant 1).
+ * period from the runs' own records. Every figure is read from
+ * `wave_points` and `topics`; nothing is decided here (invariant 1). The
+ * only model text is the waves' published summaries and the `guide`.
  */
 export const ReportSchema = z.object({
   kind: ReportKindSchema,
@@ -414,6 +471,13 @@ export const ReportSchema = z.object({
   earlier: ReportPeriodSchema.nullable(),
   /** The nearest period after with a wave up in it, as of the latest run; null when none. */
   later: ReportPeriodSchema.nullable(),
+  /**
+   * The periods before this one with a wave up in them, nearest first, at
+   * most `REPORT_RECENT`; `earlier` is the first of them.
+   */
+  recent: z.array(ReportPeriodSchema).max(REPORT_RECENT).default([]),
+  /** The guide to the period (ADR 0039); null when none was written or none passed. */
+  guide: ReportGuideSchema.nullable().default(null),
 });
 export type Report = z.infer<typeof ReportSchema>;
 

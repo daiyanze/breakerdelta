@@ -2,7 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
 import mosaicStates from "./Mosaic.states.tsx";
-import { MOSAIC_TILES, Mosaic, type MosaicProps } from "./Mosaic.tsx";
+import { MOSAIC_MORE_TILES, MOSAIC_TILES, Mosaic, type MosaicProps } from "./Mosaic.tsx";
 
 const html = (p: MosaicProps) => renderDocument(<Mosaic {...p} />).replace("<!doctype html>", "");
 
@@ -15,37 +15,37 @@ function state(name: string): MosaicProps {
 const count = (text: string, part: string) => text.split(part).length - 1;
 
 describe("the front page's mosaic (owner, 2026-12-19)", () => {
-  test("a named section; the lead is its first heading, with the flag, the kicker and the height on the sun", () => {
-    const out = html(state("default"));
+  test("a named section; the lead is its first heading, with the flag, the kicker and the height at its foot", () => {
+    const out = html(state("plain"));
     expect(out).toStartWith(
-      '<section class="Mosaic" aria-label="Front page"><div class="Mosaic-grid" data-subscribe="true">' +
-        '<article class="Mosaic-lead" data-tone="up"><p class="Mosaic-kicker">' +
+      '<section class="Mosaic" aria-label="Front page"><div class="Mosaic-grid">' +
+        '<article class="Mosaic-lead" data-tone="up"><div class="Mosaic-lead-words"><p class="Mosaic-kicker">' +
         '<strong class="Mosaic-flag">Lead</strong><span>Tallest wave of the 14:00 edition</span></p>' +
         '<h2 class="Mosaic-lead-title"><a class="Mosaic-link" href="/topic/chipmaker-ceo" lang="en">',
     );
     expect(out).toContain(
-      '<p class="Mosaic-sun"><span class="Mosaic-sun-number">196</span>' +
-        '<span class="Mosaic-sun-note">Wave height, up 63% in 24 hours</span></p>',
+      '<p class="Mosaic-height"><span class="Mosaic-height-note">Wave height, up 63% in 24 hours</span>' +
+        '<span class="Mosaic-height-number">196</span></p>',
     );
     expect(count(out, "<h2")).toBe(1);
   });
 
-  test("ten tiles at most, in the order given: five wide with their line of sources, then single ones", () => {
-    const base = state("default");
+  test("eleven tiles at most, in the order given: six wide with their line of sources, then single ones", () => {
+    const base = state("plain");
     const extra = { ...base, stories: [...base.stories, ...base.stories] };
     const out = html(extra);
     expect(count(out, '<a class="Mosaic-link"')).toBe(MOSAIC_TILES);
-    expect(count(out, 'data-size="wide"')).toBe(5);
+    expect(count(out, 'data-size="wide"')).toBe(6);
     expect(count(out, 'data-size="single"')).toBe(4);
-    expect(count(out, '<p class="Mosaic-meta">')).toBe(5);
+    expect(count(out, '<p class="Mosaic-meta">')).toBe(6);
     const hrefs = [...out.matchAll(/<a class="Mosaic-link" href="([^"]+)"/g)].map((m) => m[1]);
     expect(hrefs.slice(1)).toEqual(base.stories.map((s) => s.href));
   });
 
   test("a tile's ground is its tone; a wave formed today has a red number", () => {
-    const out = html(state("default"));
+    const out = html(state("plain"));
     expect(out).toContain(
-      '<article class="Mosaic-tile" data-size="wide" data-tone="new" data-top="true">' +
+      '<article class="Mosaic-tile" data-size="wide" data-tone="new">' +
         '<p class="Mosaic-figures"><span class="Mosaic-number" data-new="true">181</span>' +
         '<span class="Mosaic-delta">New</span></p>',
     );
@@ -56,34 +56,117 @@ describe("the front page's mosaic (owner, 2026-12-19)", () => {
     expect(html(state("newLead"))).toContain('<article class="Mosaic-lead" data-tone="new">');
   });
 
-  test("two tiles that are not waves: the form with Breaker, and the editions with Delta on a pile of papers", () => {
+  test("the lead and the wide tiles carry the summary in its own language; a single tile and a wave with none do not", () => {
     const out = html(state("default"));
-    expect(out).toContain('<div class="Mosaic-subscribe"><bd-island name="SubscribeForm"');
-    expect(out).toContain('aria-label="Breaker the gull, carrying a letter"');
     expect(out).toContain(
-      '<div class="Mosaic-editions"><h3 class="Mosaic-editions-title">Earlier editions</h3>' +
-        '<ul class="Mosaic-papers"><li><a class="Mosaic-paper" href="/edition/20261119T0400" ' +
-        'aria-label="Open the 13:00 edition, 15 up">13:00</a></li>',
+      '<p class="Mosaic-summary" lang="en">The board said after a two-day meeting',
     );
-    expect(out).toContain('<bd-island name="NextEdition"');
+    // The lead and three of the six wide tiles have one in this state; the seventh story's tile is single.
+    expect(count(out, '<p class="Mosaic-summary"')).toBe(4);
+    expect(out).not.toContain("Mosaic-sun");
+  });
+
+  test("a news image (ADR 0031): the lead's before its words, a wide tile's before its figures, hotlinked with no referrer, credited after the sources", () => {
+    const out = html(state("default"));
+    expect(out).toContain(
+      '<article class="Mosaic-lead" data-tone="up" data-picture="true"><div class="Mosaic-picture">' +
+        '<img class="Mosaic-image" src="data:image/svg+xml,',
+    );
+    expect(out).toContain(
+      'alt width="1200" height="675" loading="eager" decoding="async" referrerpolicy="no-referrer"/></div>' +
+        '<div class="Mosaic-lead-words">',
+    );
+    expect(out).toContain(
+      '<p class="Mosaic-lead-meta"><span>6 independent sources, 31 echoes</span>' +
+        '<a class="Mosaic-credit" href="https://techwire.example/story">Image: techwire.example</a></p>',
+    );
+    expect(out).toContain(
+      '<article class="Mosaic-tile" data-size="wide" data-tone="new" data-picture="true">' +
+        '<div class="Mosaic-picture"><img class="Mosaic-image"',
+    );
+    // The lead's loads at once; the five tiles' lazily. The fourth wide tile's wave has none.
+    expect(count(out, 'loading="eager"')).toBe(1);
+    const grid = out.slice(0, out.indexOf('<div class="Mosaic-more">'));
+    expect(count(grid, 'loading="lazy"')).toBe(5);
+    expect(count(grid, '<a class="Mosaic-credit"')).toBe(6);
+    expect(out).toContain(
+      '<article class="Mosaic-tile" data-size="wide" data-tone="up"><p class="Mosaic-figures">',
+    );
+  });
+
+  test("a single tile draws no image, and a page that passes none has none", () => {
+    const base = state("default");
+    const lead = base.lead.image;
+    if (lead === undefined) throw new Error("the default state's lead has an image");
+    const out = html({ ...base, stories: base.stories.map((s) => ({ ...s, image: lead })) });
+    // The lead and the six wide tiles; the four single tiles have none.
+    const grid = out.slice(0, out.indexOf('<div class="Mosaic-more">'));
+    expect(count(grid, '<img class="Mosaic-image"')).toBe(7);
+    const plain = html(state("plain"));
+    expect(plain).not.toContain("Mosaic-picture");
+    expect(plain).not.toContain("<img");
+    expect(plain).not.toContain("Mosaic-credit");
+  });
+
+  test("after the tiles, the first eight waves are small tiles when one has a news image, and the rest the list (owner, 2026-12-20)", () => {
+    const out = html(state("default"));
+    expect(count(out, '<article class="Mosaic-small"')).toBe(MOSAIC_MORE_TILES);
+    expect(out).toContain(
+      '<ol class="Mosaic-small-list"><li><article class="Mosaic-small" data-tone="fading" data-picture="true">' +
+        '<div class="Mosaic-picture"><img class="Mosaic-image"',
+    );
+    expect(out).toContain(
+      '<div class="Mosaic-small-words"><p class="Mosaic-figures"><span class="Mosaic-row-number">68</span>' +
+        '<span class="Mosaic-delta">Down 9%</span></p><h4 class="Mosaic-small-title">' +
+        '<a class="Mosaic-link" href="/topic/inference-outage" lang="en">Upstream inference outage: the post-mortem</a></h4>' +
+        '<p class="Mosaic-small-credit"><a class="Mosaic-credit" href="https://wire.example/story">Image: wire.example</a></p>',
+    );
+    // The third has no image: a small tile of words.
+    expect(out).toContain(
+      '<article class="Mosaic-small" data-tone="up"><div class="Mosaic-small-words">',
+    );
+    // The waves after the eight are the list, numbered on from them.
+    expect(out).toContain('<ol class="Mosaic-more-list" start="9">');
+    expect(count(out, '<a class="Mosaic-row"')).toBe(3);
+    // No image among the first eight: every row is in the list.
+    const plain = html(state("plain"));
+    expect(plain).not.toContain("Mosaic-small");
+    expect(plain).toContain('<ol class="Mosaic-more-list"><li>');
+  });
+
+  test("the last tile is not a wave: the form with Delta on a pile of papers, or the way to the whole ranking on a site with no email", () => {
+    const out = html(state("plain"));
+    expect(out).toContain('<div class="Mosaic-subscribe"><bd-island name="SubscribeForm"');
+    // After the waves' tiles, and one tile only.
+    expect(out.indexOf('<div class="Mosaic-subscribe">')).toBeGreaterThan(
+      out.lastIndexOf('<article class="Mosaic-tile"'),
+    );
+    expect(out).not.toContain("Mosaic-whole");
+    expect(out).not.toContain("NextEdition");
     expect(out).toContain(
       '<div class="Mosaic-cat" aria-hidden="true"><svg class="Mascot" viewBox="',
     );
     expect(count(out, 'data-mascot="delta"')).toBe(1);
+    const noMail = html(state("noMail"));
+    expect(noMail).toContain(
+      '<div class="Mosaic-whole"><h3 class="Mosaic-whole-title">' +
+        '<a class="Mosaic-whole-link" href="/waves">See all of today’s waves</a></h3>',
+    );
+    expect(count(noMail, 'data-mascot="delta"')).toBe(1);
   });
 
-  test("a site that sends no email has no form; a first run has no editions tile and no list", () => {
+  test("a site that sends no email has no form; a first run has no ranking tile and no list", () => {
     const noMail = html(state("noMail"));
     expect(noMail).not.toContain("Mosaic-subscribe");
     expect(noMail).toContain('<div class="Mosaic-grid"><article');
     const first = html(state("first"));
-    expect(first).not.toContain("Mosaic-editions");
+    expect(first).not.toContain("Mosaic-whole");
     expect(first).not.toContain("Mosaic-more");
     expect(first).not.toContain("Mosaic-tile");
   });
 
   test("the waves after the tiles: a list whose rows are links, with the link to the whole ranking", () => {
-    const out = html(state("default"));
+    const out = html(state("plain"));
     expect(out).toContain(
       '<div class="Mosaic-more"><div class="Mosaic-more-head"><h3 class="Mosaic-more-title">8 more waves</h3>' +
         '<p class="Mosaic-more-note">By height, from rank 11.</p>' +
@@ -96,7 +179,7 @@ describe("the front page's mosaic (owner, 2026-12-19)", () => {
   });
 
   test("text is text: markup in a headline is escaped", () => {
-    const base = state("default");
+    const base = state("plain");
     const out = html({
       ...base,
       lead: { ...base.lead, title: { text: "<img src=x onerror=alert(1)>", lang: "en" } },

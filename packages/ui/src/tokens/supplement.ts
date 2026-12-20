@@ -377,35 +377,56 @@ export const HEADLINE = {
  * owner, 2026-12-19, design "B2"): square tiles on one grid, no board.
  * `row` is a tile's height on the six-column grid, `gap` the space between
  * tiles. The lead tile's headline is `leadTitle` (`leadTitlePhone` under
- * the two-column breakpoint), its wave height `leadNumber` on a quarter of
- * a `sun` disc of radius `sun` (`sunPhone`); a wide tile's headline and
+ * the two-column breakpoint), its wave height `leadNumber`
+ * (`leadNumberPhone`) on a block of `sun`; a wide tile's headline and
  * number are `wideTitle` and `wideNumber`, a single tile's `smallTitle`
- * and `smallNumber`. A tile's ground says its state without a line: `paper`
+ * and `smallNumber` (all smaller since 2026-12-20, when the owner asked
+ * for room for a summary). A summary is cut after `summaryLines` lines,
+ * the lead's after `leadSummaryLines`. A wide tile with no news image has
+ * its headline at `plainTitle` and its summary cut after
+ * `plainSummaryLines`; the lead with none keeps its headline and summary
+ * within `leadMeasure`; an image's frame is its tile's ground with
+ * `frameTone` of `ink` (owner, 2026-12-20, design "J"). A tile's ground says its state without a line: `paper`
  * mixed with `newTone` of `red` for a wave formed today, with `fadingTone`
  * of `ink` for one going out, and `tint` for the rest. `cat` is Delta's
- * width on the editions tile, `sheet` the height of one paper of the pile
+ * width on the ranking tile, `sheet` the height of one paper of the pile
  * it lies on, `moreColumn` the least width of a column of the list under
  * the tiles. All the agent's choice from the mockups the owner accepted.
  */
 export const MOSAIC = {
   row: "192px",
   gap: "8px",
-  leadTitle: "48px",
-  leadTitlePhone: "30px",
-  leadNumber: "104px",
-  leadNumberPhone: "72px",
-  sun: "300px",
-  sunPhone: "200px",
-  wideTitle: "22px",
-  wideNumber: "34px",
-  smallTitle: "17px",
-  smallNumber: "26px",
+  leadTitle: "36px",
+  leadTitlePhone: "26px",
+  leadNumber: "44px",
+  leadNumberPhone: "36px",
+  wideTitle: "19px",
+  wideNumber: "30px",
+  smallTitle: "16px",
+  smallNumber: "24px",
+  leadSummaryLines: "4",
+  summaryLines: "2",
+  plainTitle: "26px",
+  plainSummaryLines: "6",
+  leadMeasure: "760px",
+  frameTone: "9%",
   titleWeight: "800",
   newTone: "14%",
   fadingTone: "8%",
   cat: "120px",
   sheet: "10px",
   moreColumn: "280px",
+} as const;
+
+/**
+ * A report's page (`ReportIssue`, `design/system/components/ReportIssue`;
+ * owner, 2026-12-20): `measure` is the widest a line of the guide, the
+ * lead's headline and its summary runs, `numberColumn` the fixed column
+ * an item's peak height stands in. The agent's choice.
+ */
+export const REPORT_ISSUE = {
+  measure: "760px",
+  numberColumn: "56px",
 } as const;
 
 /**

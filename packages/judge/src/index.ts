@@ -8,10 +8,18 @@ import {
   AssignResultSchema,
   type AttentionResult,
   AttentionResultSchema,
+  type GuideResult,
+  GuideResultSchema,
   type SummarizeResult,
   SummarizeResultSchema,
 } from "@bd/contracts";
-import type { AssignInput, AttendInput, ModelDriver, SummarizeInput } from "./driver.ts";
+import type {
+  AssignInput,
+  AttendInput,
+  GuideInput,
+  ModelDriver,
+  SummarizeInput,
+} from "./driver.ts";
 import type { Prompts } from "./prompts.ts";
 
 export interface ResolvedProvider {
@@ -318,11 +326,12 @@ export interface DriverPrompts {
   assign?(input: AssignInput): ChatMessage[];
   summarize?(input: SummarizeInput): ChatMessage[];
   attend?(input: AttendInput): ChatMessage[];
+  guide?(input: GuideInput): ChatMessage[];
   /**
    * Each task's prompt version, recorded with every call and summary (ADR
    * 0005, #48). A task without one is recorded as unversioned (null).
    */
-  versions?: { assign?: string; summarize?: string; attend?: string };
+  versions?: { assign?: string; summarize?: string; attend?: string; guide?: string };
 }
 
 /** A `Validate` from a zod schema's `safeParse`; the error lists each issue's path. */
@@ -353,6 +362,7 @@ const validSummarize: Validate<SummarizeResult> = contract((raw) =>
 const validAttend: Validate<AttentionResult> = contract((raw) =>
   AttentionResultSchema.safeParse(raw),
 );
+const validGuide: Validate<GuideResult> = contract((raw) => GuideResultSchema.safeParse(raw));
 
 /**
  * The chain as a `ModelDriver` (#42): every call goes through `callChain`
@@ -371,6 +381,7 @@ export function chainDriver(
     version === undefined ? options : { ...options, promptVersion: version };
   const missing = (task: string) => Promise.reject(new Error(`no ${task} prompt`));
   const attend = prompts.attend;
+  const guide = prompts.guide;
   return {
     assign: (input) =>
       prompts.assign
@@ -398,6 +409,14 @@ export function chainDriver(
             callChain(providers, attend(input), validAttend, versioned(prompts.versions?.attend)),
         }
       : {}),
+    // A report's guide (ADR 0039) goes over the summarize chain: the
+    // pipeline builds this driver from it.
+    ...(guide
+      ? {
+          guide: (input: GuideInput) =>
+            callChain(providers, guide(input), validGuide, versioned(prompts.versions?.guide)),
+        }
+      : {}),
   };
 }
 
@@ -420,6 +439,11 @@ export function driverPrompts(prompts: Prompts): DriverPrompts {
     out.attend = (input) => p.messages(input);
     versions.attend = p.version;
   }
+  if (prompts.guide) {
+    const p = prompts.guide;
+    out.guide = (input) => p.messages(input);
+    versions.guide = p.version;
+  }
   return out;
 }
 
@@ -436,5 +460,6 @@ export function parseJson(text: string): unknown {
 
 export * from "./driver.ts";
 export * from "./fake.ts";
+export * from "./guide-prompt.ts";
 export * from "./prompts.ts";
 export * from "./summarize-prompt.ts";

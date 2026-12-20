@@ -9,6 +9,7 @@ import busyDeskScanLog from "../sets/busy/desk-scan-log.json" with { type: "json
 import busyDeskSettings from "../sets/busy/desk-settings.json" with { type: "json" };
 import busyEditionLists from "../sets/busy/edition-lists.json" with { type: "json" };
 import busyEditions from "../sets/busy/editions.json" with { type: "json" };
+import busyReportGuide from "../sets/busy/report-guide.json" with { type: "json" };
 import busySearch from "../sets/busy/search.json" with { type: "json" };
 import busyShareCards from "../sets/busy/share-cards.json" with { type: "json" };
 import busySiteMeta from "../sets/busy/site-meta.json" with { type: "json" };
@@ -61,6 +62,7 @@ export const RAW_SETS = {
     sourceDetails: busySourceDetails,
     sources: busySources,
     topics: busyTopics,
+    reportGuide: busyReportGuide,
     wavesFormed: busyWavesFormed,
   },
   fresh: {
@@ -77,6 +79,7 @@ export const RAW_SETS = {
     sourceDetails: freshSourceDetails,
     sources: freshSources,
     topics: freshTopics,
+    reportGuide: null,
     wavesFormed: freshWavesFormed,
   },
   quiet: {
@@ -93,6 +96,7 @@ export const RAW_SETS = {
     sourceDetails: quietSourceDetails,
     sources: quietSources,
     topics: quietTopics,
+    reportGuide: null,
     wavesFormed: quietWavesFormed,
   },
 } as const;

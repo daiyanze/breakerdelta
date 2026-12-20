@@ -10,6 +10,7 @@ export interface CategoryWave {
   href: string;
   /** The wave's title, with its own language. */
   title: { text: string; lang: string };
+  /** The wave's height; shown whole, as every wave number is. */
   height: number;
   /** Formed today: the number is red. */
   isNew: boolean;
@@ -18,6 +19,8 @@ export interface CategoryWave {
 export interface Category {
   /** The category's key: the list's key, never shown. */
   key: string;
+  /** The item's id, when something on the page links to it (the section bar). */
+  id?: string;
   /** Its name in the page's language. */
   name: string;
   /** "3 waves". */
@@ -39,7 +42,7 @@ export const CATEGORY_MORE = 2;
 
 const number = (wave: CategoryWave, cls: string): VNode => (
   <span class={cls} {...(wave.isNew ? { "data-new": "true" } : {})}>
-    {wave.height}
+    {Math.round(wave.height)}
   </span>
 );
 
@@ -55,7 +58,11 @@ export function Categories(props: CategoriesProps): VNode {
           const [lead, ...rest] = category.waves;
           if (lead === undefined) return null;
           return (
-            <li class="Categories-item" key={category.key}>
+            <li
+              class="Categories-item"
+              key={category.key}
+              {...(category.id === undefined ? {} : { id: category.id })}
+            >
               <p class="Categories-label">
                 <strong class="Categories-name">{category.name}</strong>
                 <span class="Categories-count">{category.count}</span>

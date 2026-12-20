@@ -2,6 +2,7 @@ import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import {
   ArchiveSchema,
+  EDITION_SUMMARIES,
   LanguageSchema,
   SourceDetailSchema,
   SourceListSchema,
@@ -357,7 +358,7 @@ describe("the papers of an edition's page on the database", () => {
     },
   ];
   for (const { name, minutes, runs, intervals } of worlds) {
-    test(`${name}: the tile's three runs, each opening its own page with that run's heights`, async () => {
+    test(`${name}: the three runs before the latest, each page with that run's heights`, async () => {
       const sqlite = new SQLite(":memory:");
       migrate(sqlite);
       const db = d1Limited(sqliteDatabase(sqlite));
@@ -382,32 +383,26 @@ describe("the papers of an edition's page on the database", () => {
       const get = async (path: string) =>
         (await site.fetch(new Request(`http://site.example${path}`))).text();
       const front = await get(`/edition/${runs.at(-1)}`);
-      // The newsstand is on no page for now (owner, 2026-12-19): the papers
-      // are the mosaic's editions tile, the newest runs other than the page's.
+      // The front page names no earlier edition (owner, 2026-12-20); each
+      // run's page is still there.
       expect(front).not.toContain('class="Newsstand');
       expect(front).not.toContain("BackIssues");
-      const papers = [...front.matchAll(/<a class="Mosaic-paper" href="([^"]+)"/g)].map(
-        (m) => m[1] ?? "",
-      );
-      expect(papers).toEqual(
-        runs
-          .slice(-4, -1)
-          .reverse()
-          .map((slot) => `/edition/${slot}`),
-      );
-      const next = new Date(end + minutes * 60_000).toISOString().slice(0, 16);
-      expect(front).toContain(`<time class="NextEdition-time" datetime="${next}:00+00:00">`);
-      expect(front).not.toContain('class="Mosaic-all" href="/"');
+      expect(front).not.toContain("Mosaic-paper");
+      const papers = runs
+        .slice(-4, -1)
+        .reverse()
+        .map((slot) => `/edition/${slot}`);
+      expect(front).not.toContain('class="Mosaic-whole-link" href="/"');
       for (const href of papers) {
         const page = await get(href);
         // Each page shows its own run's heights: a wave was one lower each run.
         const at = runs.indexOf(href.slice("/edition/".length));
         const heights = [
-          ...page.matchAll(/class="Mosaic-(?:sun-)?number"(?: data-new="true")?>(\d+)</g),
+          ...page.matchAll(/class="Mosaic-(?:height-)?number"(?: data-new="true")?>(\d+)</g),
         ].map((m) => Number(m[1]));
         expect([href, heights]).toEqual([href, [190, 150, 110, 70].map((base) => base - at)]);
         // The way back is on every page but the latest edition's.
-        expect([href, page.includes('class="Mosaic-all" href="/"')]).toEqual([href, true]);
+        expect([href, page.includes('class="Mosaic-whole-link" href="/"')]).toEqual([href, true]);
       }
     });
   }
@@ -851,6 +846,33 @@ describe("a ranking row's category (#655)", () => {
   });
 });
 
+describe("a ranking row's summary (owner, 2026-12-20)", () => {
+  test("the body of the version its headlines are the titles of, in the same languages", async () => {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    await writeWorld(db, { settings: WORLD_SETTINGS });
+    const edition = await createDatabaseReadQueries({
+      db,
+      clock: { now: () => NOW },
+      writerOutsideSettings: false,
+    }).edition();
+    const rows = edition?.ranking ?? [];
+    expect(rows.some((r) => r.summaries.length > 0)).toBe(true);
+    for (const row of rows) {
+      expect([row.slug, row.summaries.map((s) => s.lang)]).toEqual([
+        row.slug,
+        row.rank <= EDITION_SUMMARIES ? row.headlines.map((h) => h.lang) : [],
+      ]);
+      for (const { text } of row.summaries) expect(text.length).toBeGreaterThan(0);
+      // The body, not the title again.
+      if (row.summaries.length > 0) {
+        expect(row.summaries.map((s) => s.text)).not.toEqual(row.headlines.map((h) => h.text));
+      }
+    }
+  });
+});
+
 describe("a period's report (owner, 2026-12-20)", () => {
   async function world() {
     const sqlite = new SQLite(":memory:");
@@ -882,6 +904,23 @@ describe("a period's report (owner, 2026-12-20)", () => {
     );
     expect(daily.waveCount).toBe(daily.waves.length);
     expect(daily.formedCount).toBe(daily.waves.filter((w) => w.formed).length);
+    // Each wave carries what its row on the board does: its sources, its
+    // echoes and the summary its own page shows.
+    const board = new Map(edition.ranking.map((r) => [r.slug, r]));
+    expect(daily.waves.some((w) => w.summaries.length > 0)).toBe(true);
+    for (const wave of daily.waves) {
+      const row = board.get(wave.slug);
+      if (row === undefined) continue;
+      expect([wave.slug, wave.sourceCount, wave.echoCount]).toEqual([
+        wave.slug,
+        row.sourceCount,
+        row.echoCount,
+      ]);
+      if (row.summaries.length > 0) expect(wave.summaries).toEqual(row.summaries);
+    }
+    // The periods before it that have a report, nearest first: the first is `earlier`.
+    expect(daily.recent[0] ?? null).toBe(daily.earlier);
+    expect(daily.recent).toEqual([...daily.recent].sort().reverse());
   });
 
   test("a week is from its Monday, a month from its 1st; the limit cuts the list, not the counts", async () => {
@@ -921,6 +960,7 @@ describe("a period's report (owner, 2026-12-20)", () => {
     const again = await queries().report({ kind: "monthly" });
     expect(again?.waves[0]?.peak).toBe(top.peak);
     expect(again?.earlier).toBe(before);
+    expect(again?.recent).toEqual([before]);
     const earlier = await queries().report({ kind: "monthly", period: before });
     expect(earlier?.waves.map((w) => [w.slug, w.peak])).toEqual([[top.slug, top.peak + 40]]);
     expect(earlier?.complete).toBe(true);

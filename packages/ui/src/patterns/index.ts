@@ -150,10 +150,11 @@ export {
   type MastheadProps,
 } from "./Masthead/Masthead.tsx";
 export {
+  MOSAIC_MORE_TILES,
   MOSAIC_TILES,
   MOSAIC_WIDE,
   Mosaic,
-  type MosaicEditions,
+  type MosaicAll,
   type MosaicLead,
   type MosaicMore,
   type MosaicProps,
@@ -179,6 +180,14 @@ export {
   RelatedWaves,
   type RelatedWavesProps,
 } from "./RelatedWaves/RelatedWaves.tsx";
+export {
+  REPORT_HIGHLIGHTS,
+  type ReportGuide,
+  ReportIssue,
+  type ReportIssueProps,
+  type ReportItem,
+  type ReportSection,
+} from "./ReportIssue/ReportIssue.tsx";
 export {
   REPORT_LINES,
   type ReportLine,
@@ -207,6 +216,13 @@ export {
   type SearchSourceRow,
   type SearchWaveRow,
 } from "./SearchResults/SearchResults.tsx";
+export {
+  SECTION_NAV_WAVES,
+  SectionNav,
+  type SectionNavItem,
+  type SectionNavProps,
+  type SectionNavWave,
+} from "./SectionNav/SectionNav.tsx";
 export {
   type SourceEcho,
   SourceEchoes,

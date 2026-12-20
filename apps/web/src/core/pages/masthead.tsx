@@ -68,8 +68,8 @@ export interface MastheadOptions {
    */
   tools?: ComponentChildren;
   /**
-   * The edition and the tools (`pageStrip`): in the masthead's row since
-   * 2026-12-19, where the date strip (#109) stood above it before.
+   * The tools (`pageStrip`), in the masthead's row. The edition stood
+   * there too until the owner took it off the header (2026-12-20).
    */
   strip?: PageStrip;
 }
@@ -100,7 +100,6 @@ export function pageMasthead(o: MastheadOptions): VNode {
           }))}
           heading={o.heading === true}
           tools={o.strip?.tools ?? o.tools}
-          {...(o.strip === undefined ? {} : { edition: o.strip.edition })}
           bar
           {...(o.site?.mail?.enabled === true
             ? { action: { href: `#${SUBSCRIBE_ANCHOR}`, label: t("masthead.subscribe") } }

@@ -60,12 +60,14 @@ import notFoundStates from "../patterns/NotFound/NotFound.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
 import rankingStates from "../patterns/Ranking/Ranking.states.tsx";
 import relatedWavesStates from "../patterns/RelatedWaves/RelatedWaves.states.tsx";
+import reportIssueStates from "../patterns/ReportIssue/ReportIssue.states.tsx";
 import reportsStates from "../patterns/Reports/Reports.states.tsx";
 import runYourOwnStates from "../patterns/RunYourOwn/RunYourOwn.states.tsx";
 import scanHistoryStates from "../patterns/ScanHistory/ScanHistory.states.tsx";
 import searchBoxStates from "../patterns/SearchBox/SearchBox.states.tsx";
 import searchNoneStates from "../patterns/SearchNone/SearchNone.states.tsx";
 import searchResultsStates from "../patterns/SearchResults/SearchResults.states.tsx";
+import sectionNavStates from "../patterns/SectionNav/SectionNav.states.tsx";
 import sourceEchoesStates from "../patterns/SourceEchoes/SourceEchoes.states.tsx";
 import sourceHeaderStates from "../patterns/SourceHeader/SourceHeader.states.tsx";
 import sourceListStates from "../patterns/SourceList/SourceList.states.tsx";
@@ -162,6 +164,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("WaveArt", "patterns", waveArtStates),
   entry("Mosaic", "patterns", mosaicStates),
   entry("Categories", "patterns", categoriesStates),
+  entry("SectionNav", "patterns", sectionNavStates),
+  entry("ReportIssue", "patterns", reportIssueStates),
   entry("Ranking", "patterns", rankingStates),
   entry("Reports", "patterns", reportsStates),
   entry("NewsBox", "patterns", newsBoxStates),

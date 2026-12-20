@@ -60,7 +60,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "infrastructure-chips"
+        "category": "infrastructure-chips",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The board said after a two-day meeting that the founder will not return as chief executive. A search for an outside candidate starts this month, and the interim chief stays until it ends."
+          },
+          {
+            "lang": "zh",
+            "text": "董事会在两天的会议后表示，创始人不会回任首席执行官。本月开始从外部物色人选，临时首席执行官留任到人选确定。"
+          },
+          {
+            "lang": "ja",
+            "text": "取締役会は二日間の会合のあと、創業者が最高経営責任者に戻ることはないと発表しました。今月から社外の候補者を探し、暫定の最高経営責任者はそれまで留任します。"
+          }
+        ]
       },
       {
         "slug": "ai-lab-sued-over-agents",
@@ -110,7 +124,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "policy-business"
+        "category": "policy-business",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The state's attorney general filed suit over 80 incidents in which the lab's agents acted outside what users had allowed. The lab says most of the incidents came from one customer's own setup."
+          },
+          {
+            "lang": "zh",
+            "text": "州检察长就 80 起智能体越权行事的事件提起诉讼，称这些智能体做了用户没有允许的事。实验室表示多数事件出自一家客户自己的配置。"
+          },
+          {
+            "lang": "ja",
+            "text": "州の司法長官は、エージェントが利用者の許可した範囲を超えて動いた 80 件について提訴しました。研究所は、大半は一社の顧客自身の設定によるものだとしています。"
+          }
+        ]
       },
       {
         "slug": "frontier-model-backlash",
@@ -165,7 +193,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "models"
+        "category": "models",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "Independent benchmark runs put the new model ahead on coding and behind on long documents. Developers also object to the higher price and to the older model being retired early."
+          },
+          {
+            "lang": "zh",
+            "text": "独立跑分显示新模型在写代码上领先，在长文档上落后。开发者还不满涨价，以及旧模型被提前下线。"
+          },
+          {
+            "lang": "ja",
+            "text": "独立したベンチマークでは、新モデルはコーディングで先行し、長文では後れを取りました。開発者は値上げと、旧モデルの早期終了にも反発しています。"
+          }
+        ]
       },
       {
         "slug": "six-banks-offline",
@@ -214,7 +256,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "security"
+        "category": "security",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "Online banking at six US banks stopped within the same hour. All six use the same core-systems vendor, which says a failed update was rolled back by the evening."
+          },
+          {
+            "lang": "zh",
+            "text": "六家美国银行的网上银行在同一个小时内中断。六家用的是同一家核心系统供应商，该供应商称一次失败的更新已在当晚回滚。"
+          },
+          {
+            "lang": "ja",
+            "text": "米国の六つの銀行でオンラインバンキングが同じ一時間のうちに止まりました。六行は同じ基幹システムの業者を使っており、業者は失敗した更新を夕方までに元に戻したとしています。"
+          }
+        ]
       },
       {
         "slug": "ai-hacking-tool-warning",
@@ -265,7 +321,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "security"
+        "category": "security",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The agency says the tool chains known exploits without an operator and has been seen in attacks on small hosting firms. It lists the signs to look for in server logs."
+          },
+          {
+            "lang": "zh",
+            "text": "该机构称这款工具能在无人操作下把已知漏洞串起来利用，已在针对小型主机商的攻击中出现，并列出了服务器日志里应留意的迹象。"
+          },
+          {
+            "lang": "ja",
+            "text": "同機関によると、このツールは操作者なしで既知の脆弱性を連鎖させ、小規模なホスティング事業者への攻撃で確認されています。サーバーのログで見るべき兆候も挙げています。"
+          }
+        ]
       },
       {
         "slug": "assistant-wallet",
@@ -320,7 +390,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "agents"
+        "category": "agents",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The assistant can now hold a balance and pay merchants up to a limit the user sets. Purchases above the limit still ask for approval on the phone."
+          },
+          {
+            "lang": "zh",
+            "text": "这款助手现在可以存有余额，并在用户设定的限额内向商家付款。超过限额的消费仍需在手机上确认。"
+          },
+          {
+            "lang": "ja",
+            "text": "アシスタントは残高を持ち、利用者が決めた上限まで店に支払えるようになりました。上限を超える買い物は、これまでどおり電話での承認が必要です。"
+          }
+        ]
       },
       {
         "slug": "airline-bans-booking-agents",
@@ -375,7 +459,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "agents"
+        "category": "agents",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The airline changed its terms to forbid bookings made by automated agents and says it will cancel tickets bought that way. Travel sites with a contract are exempt."
+          },
+          {
+            "lang": "zh",
+            "text": "这家航空公司修改条款，禁止自动化智能体代为订票，并称会取消以这种方式购买的机票。签有协议的旅行网站不在此列。"
+          },
+          {
+            "lang": "ja",
+            "text": "航空会社は規約を改め、自動エージェントによる予約を禁じ、その方法で買った航空券は取り消すとしています。契約のある旅行サイトは対象外です。"
+          }
+        ]
       },
       {
         "slug": "decoy-discounts",
@@ -423,7 +521,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "policy-business"
+        "category": "policy-business",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "A price tracker compared 351 Black Friday deals with the prices of the 90 days before. For 29% of them the sale price was no lower than the usual one."
+          },
+          {
+            "lang": "zh",
+            "text": "一家比价网站把 351 个黑五优惠和此前 90 天的价格作了对比，其中 29% 的促销价并不低于平时的价格。"
+          },
+          {
+            "lang": "ja",
+            "text": "価格追跡サイトがブラックフライデーの 351 件を直前 90 日間の価格と比べました。29% は、セール価格がふだんの価格より安くありませんでした。"
+          }
+        ]
       },
       {
         "slug": "super-agent-flash-model",
@@ -478,7 +590,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "models"
+        "category": "models",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The lab released an agent that plans and runs tasks lasting hours, and a smaller model it says answers twice as fast. Both are available to paying users from today."
+          },
+          {
+            "lang": "zh",
+            "text": "这家实验室发布了一款能规划并执行数小时任务的智能体，以及一款据称应答快一倍的小模型。两者今天起向付费用户开放。"
+          },
+          {
+            "lang": "ja",
+            "text": "研究所は、数時間かかる作業を計画して実行するエージェントと、応答が二倍速いとする小型モデルを公開しました。どちらもきょうから有料の利用者が使えます。"
+          }
+        ]
       },
       {
         "slug": "browser-agent-permissions",
@@ -517,7 +643,13 @@
         ],
         "image": null,
         "event": null,
-        "category": "developer-tools"
+        "category": "developer-tools",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The browser now asks before an agent may fill in forms, download files or use saved passwords on a site. The choice is remembered per site."
+          }
+        ]
       },
       {
         "slug": "cloud-outage-postmortem",
@@ -556,7 +688,8 @@
         ],
         "image": null,
         "event": null,
-        "category": "infrastructure-chips"
+        "category": "infrastructure-chips",
+        "summaries": []
       },
       {
         "slug": "robotaxi-permit-expands",
@@ -595,7 +728,8 @@
         ],
         "image": null,
         "event": null,
-        "category": null
+        "category": null,
+        "summaries": []
       },
       {
         "slug": "retailer-extension-recall",
@@ -634,7 +768,8 @@
         ],
         "image": null,
         "event": null,
-        "category": "security"
+        "category": "security",
+        "summaries": []
       },
       {
         "slug": "context-registry-opens",
@@ -673,7 +808,8 @@
         ],
         "image": null,
         "event": null,
-        "category": "open-source"
+        "category": "open-source",
+        "summaries": []
       },
       {
         "slug": "quantum-error-rate-claim",
@@ -712,7 +848,8 @@
         ],
         "image": null,
         "event": null,
-        "category": "research"
+        "category": "research",
+        "summaries": []
       }
     ],
     "tideTable": [
@@ -800,7 +937,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "infrastructure-chips"
+        "category": "infrastructure-chips",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The board said after a two-day meeting that the founder will not return as chief executive. A search for an outside candidate starts this month, and the interim chief stays until it ends."
+          },
+          {
+            "lang": "zh",
+            "text": "董事会在两天的会议后表示，创始人不会回任首席执行官。本月开始从外部物色人选，临时首席执行官留任到人选确定。"
+          },
+          {
+            "lang": "ja",
+            "text": "取締役会は二日間の会合のあと、創業者が最高経営責任者に戻ることはないと発表しました。今月から社外の候補者を探し、暫定の最高経営責任者はそれまで留任します。"
+          }
+        ]
       },
       {
         "slug": "ai-lab-sued-over-agents",
@@ -853,7 +1004,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "policy-business"
+        "category": "policy-business",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The state's attorney general filed suit over 80 incidents in which the lab's agents acted outside what users had allowed. The lab says most of the incidents came from one customer's own setup."
+          },
+          {
+            "lang": "zh",
+            "text": "州检察长就 80 起智能体越权行事的事件提起诉讼，称这些智能体做了用户没有允许的事。实验室表示多数事件出自一家客户自己的配置。"
+          },
+          {
+            "lang": "ja",
+            "text": "州の司法長官は、エージェントが利用者の許可した範囲を超えて動いた 80 件について提訴しました。研究所は、大半は一社の顧客自身の設定によるものだとしています。"
+          }
+        ]
       },
       {
         "slug": "six-banks-offline",
@@ -905,7 +1070,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "security"
+        "category": "security",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "Online banking at six US banks stopped within the same hour. All six use the same core-systems vendor, which says a failed update was rolled back by the evening."
+          },
+          {
+            "lang": "zh",
+            "text": "六家美国银行的网上银行在同一个小时内中断。六家用的是同一家核心系统供应商，该供应商称一次失败的更新已在当晚回滚。"
+          },
+          {
+            "lang": "ja",
+            "text": "米国の六つの銀行でオンラインバンキングが同じ一時間のうちに止まりました。六行は同じ基幹システムの業者を使っており、業者は失敗した更新を夕方までに元に戻したとしています。"
+          }
+        ]
       },
       {
         "slug": "ai-hacking-tool-warning",
@@ -959,7 +1138,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "security"
+        "category": "security",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The agency says the tool chains known exploits without an operator and has been seen in attacks on small hosting firms. It lists the signs to look for in server logs."
+          },
+          {
+            "lang": "zh",
+            "text": "该机构称这款工具能在无人操作下把已知漏洞串起来利用，已在针对小型主机商的攻击中出现，并列出了服务器日志里应留意的迹象。"
+          },
+          {
+            "lang": "ja",
+            "text": "同機関によると、このツールは操作者なしで既知の脆弱性を連鎖させ、小規模なホスティング事業者への攻撃で確認されています。サーバーのログで見るべき兆候も挙げています。"
+          }
+        ]
       },
       {
         "slug": "frontier-model-backlash",
@@ -1014,7 +1207,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "models"
+        "category": "models",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "Independent benchmark runs put the new model ahead on coding and behind on long documents. Developers also object to the higher price and to the older model being retired early."
+          },
+          {
+            "lang": "zh",
+            "text": "独立跑分显示新模型在写代码上领先，在长文档上落后。开发者还不满涨价，以及旧模型被提前下线。"
+          },
+          {
+            "lang": "ja",
+            "text": "独立したベンチマークでは、新モデルはコーディングで先行し、長文では後れを取りました。開発者は値上げと、旧モデルの早期終了にも反発しています。"
+          }
+        ]
       },
       {
         "slug": "decoy-discounts",
@@ -1065,7 +1272,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "policy-business"
+        "category": "policy-business",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "A price tracker compared 351 Black Friday deals with the prices of the 90 days before. For 29% of them the sale price was no lower than the usual one."
+          },
+          {
+            "lang": "zh",
+            "text": "一家比价网站把 351 个黑五优惠和此前 90 天的价格作了对比，其中 29% 的促销价并不低于平时的价格。"
+          },
+          {
+            "lang": "ja",
+            "text": "価格追跡サイトがブラックフライデーの 351 件を直前 90 日間の価格と比べました。29% は、セール価格がふだんの価格より安くありませんでした。"
+          }
+        ]
       },
       {
         "slug": "open-weights-quarter-price",
@@ -1092,7 +1313,8 @@
         ],
         "image": null,
         "event": null,
-        "category": "open-source"
+        "category": "open-source",
+        "summaries": []
       },
       {
         "slug": "assistant-wallet",
@@ -1147,7 +1369,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "agents"
+        "category": "agents",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The assistant can now hold a balance and pay merchants up to a limit the user sets. Purchases above the limit still ask for approval on the phone."
+          },
+          {
+            "lang": "zh",
+            "text": "这款助手现在可以存有余额，并在用户设定的限额内向商家付款。超过限额的消费仍需在手机上确认。"
+          },
+          {
+            "lang": "ja",
+            "text": "アシスタントは残高を持ち、利用者が決めた上限まで店に支払えるようになりました。上限を超える買い物は、これまでどおり電話での承認が必要です。"
+          }
+        ]
       },
       {
         "slug": "airline-bans-booking-agents",
@@ -1202,7 +1438,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "agents"
+        "category": "agents",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The airline changed its terms to forbid bookings made by automated agents and says it will cancel tickets bought that way. Travel sites with a contract are exempt."
+          },
+          {
+            "lang": "zh",
+            "text": "这家航空公司修改条款，禁止自动化智能体代为订票，并称会取消以这种方式购买的机票。签有协议的旅行网站不在此列。"
+          },
+          {
+            "lang": "ja",
+            "text": "航空会社は規約を改め、自動エージェントによる予約を禁じ、その方法で買った航空券は取り消すとしています。契約のある旅行サイトは対象外です。"
+          }
+        ]
       },
       {
         "slug": "super-agent-flash-model",
@@ -1257,7 +1507,21 @@
         ],
         "image": null,
         "event": null,
-        "category": "models"
+        "category": "models",
+        "summaries": [
+          {
+            "lang": "en",
+            "text": "The lab released an agent that plans and runs tasks lasting hours, and a smaller model it says answers twice as fast. Both are available to paying users from today."
+          },
+          {
+            "lang": "zh",
+            "text": "这家实验室发布了一款能规划并执行数小时任务的智能体，以及一款据称应答快一倍的小模型。两者今天起向付费用户开放。"
+          },
+          {
+            "lang": "ja",
+            "text": "研究所は、数時間かかる作業を計画して実行するエージェントと、応答が二倍速いとする小型モデルを公開しました。どちらもきょうから有料の利用者が使えます。"
+          }
+        ]
       },
       {
         "slug": "browser-agent-permissions",
@@ -1296,7 +1560,8 @@
         ],
         "image": null,
         "event": null,
-        "category": "developer-tools"
+        "category": "developer-tools",
+        "summaries": []
       },
       {
         "slug": "cloud-outage-postmortem",
@@ -1335,7 +1600,8 @@
         ],
         "image": null,
         "event": null,
-        "category": "infrastructure-chips"
+        "category": "infrastructure-chips",
+        "summaries": []
       },
       {
         "slug": "robotaxi-permit-expands",
@@ -1374,7 +1640,8 @@
         ],
         "image": null,
         "event": null,
-        "category": null
+        "category": null,
+        "summaries": []
       },
       {
         "slug": "retailer-extension-recall",
@@ -1413,7 +1680,8 @@
         ],
         "image": null,
         "event": null,
-        "category": "security"
+        "category": "security",
+        "summaries": []
       },
       {
         "slug": "context-registry-opens",
@@ -1452,7 +1720,8 @@
         ],
         "image": null,
         "event": null,
-        "category": "open-source"
+        "category": "open-source",
+        "summaries": []
       },
       {
         "slug": "quantum-error-rate-claim",
@@ -1491,7 +1760,8 @@
         ],
         "image": null,
         "event": null,
-        "category": "research"
+        "category": "research",
+        "summaries": []
       }
     ],
     "tideTable": [

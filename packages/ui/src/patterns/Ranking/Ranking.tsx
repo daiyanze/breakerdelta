@@ -10,6 +10,7 @@ export interface RankingRow {
   href: string;
   /** The wave's title, with its own language. */
   title: { text: string; lang: string };
+  /** The wave's height, as code computed it; shown whole, as every wave number is. */
   height: number;
   /** Formed today: the number is red. */
   isNew: boolean;
@@ -70,7 +71,7 @@ export function Ranking(props: RankingProps): VNode {
                 </span>
               </span>
               <span class="Ranking-number" {...(row.isNew ? { "data-new": "true" } : {})}>
-                {row.height}
+                {Math.round(row.height)}
               </span>
             </a>
           </li>

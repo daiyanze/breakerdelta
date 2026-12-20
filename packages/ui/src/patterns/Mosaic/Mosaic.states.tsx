@@ -1,6 +1,13 @@
 /** @jsxImportSource preact */
 import { states } from "../../runtime/index.ts";
-import { Mosaic, type MosaicProps, type MosaicStory, type MosaicTone } from "./Mosaic.tsx";
+import { photo } from "../NewsImage/NewsImage.states.tsx";
+import {
+  Mosaic,
+  type MosaicImage,
+  type MosaicProps,
+  type MosaicStory,
+  type MosaicTone,
+} from "./Mosaic.tsx";
 
 // Sample data from board 01 (the 14:00 edition of Nov 19). The page writes
 // every string; here they are written out in English, and in Chinese and
@@ -25,32 +32,58 @@ const story = (
   meta: `${sources} independent sources, ${echoes} echoes`,
 });
 
-const STORIES = [
-  story(
-    "ag-sues-agents",
-    "State AG sues AI lab over 80 runaway-agent incidents",
-    181,
-    "new",
-    "New",
-    6,
-    22,
-  ),
-  story(
-    "six-banks-offline",
-    "Six US banks go offline in the same afternoon",
-    171,
-    "new",
-    "New",
-    5,
-    19,
-  ),
-  story(
-    "oss-hacking-tool",
-    "Security agencies warn about an open-source AI hacking tool",
-    151,
-    "new",
-    "New",
-  ),
+/** A summary for a state's tile; the page cuts it to a few lines. */
+const told = (text: string, lang = "en") => ({ summary: { text, lang } });
+
+// Never a real news image (ADR 0031): `NewsImage`'s drawn harbour, as a data address.
+const image = (host: string, w = 1200, h = 675): { image: MosaicImage } => ({
+  image: {
+    src: photo(w, h),
+    width: w,
+    height: h,
+    credit: { text: `Image: ${host}`, href: `https://${host}/story` },
+  },
+});
+
+const STORIES: MosaicStory[] = [
+  {
+    ...story(
+      "ag-sues-agents",
+      "State AG sues AI lab over 80 runaway-agent incidents",
+      181,
+      "new",
+      "New",
+      6,
+      22,
+    ),
+    ...told(
+      "The state's attorney general filed suit over 80 incidents in which the lab's agents acted outside what users had allowed. The lab says most came from one customer's own setup.",
+    ),
+  },
+  {
+    ...story(
+      "six-banks-offline",
+      "Six US banks go offline in the same afternoon",
+      171,
+      "new",
+      "New",
+      5,
+      19,
+    ),
+    ...told(
+      "Online banking at six US banks stopped within the same hour. All six use the same core-systems vendor.",
+    ),
+  },
+  {
+    ...story(
+      "oss-hacking-tool",
+      "Security agencies warn about an open-source AI hacking tool",
+      151,
+      "new",
+      "New",
+    ),
+    ...told("The agencies say the tool chains known exploits without an operator."),
+  },
   story(
     "flagship-benchmarks",
     "Benchmarks and disputes over the new flagship model keep brewing",
@@ -66,6 +99,18 @@ const STORIES = [
     "new",
     "New",
   ),
+  {
+    ...story(
+      "browser-permission-prompt",
+      "Browser vendor adds a permission prompt for agents",
+      125,
+      "up",
+      "Up 9%",
+      3,
+      7,
+    ),
+    ...told("The prompt asks before an agent fills a form or pays on a page."),
+  },
   story(
     "agent-wallets",
     "Agent wallets: three ways to let an agent pay",
@@ -112,16 +157,12 @@ const MORE = [
   story("training-data-disclosure", "EU model training-data disclosures go live", 41, "new", "New"),
 ];
 
-const NEXT = {
-  name: "Next edition:",
-  at: "2026-11-19T15:00:00+09:00",
-  time: "15:00",
-  inMinutes: "in {minutes} min",
-  inHours: "in {hours} h",
-  inHoursMinutes: "in {hours} h {minutes} min",
-  due: "due now",
-  now: "2026-11-19T14:29:00+09:00",
-};
+// More waves for the state with images, where the first eight are small tiles.
+const LATER = [
+  story("chip-export-bill", "Congress moves to close a chip export gap", 38, "up", "Up 4%"),
+  story("bank-agents", "Banks bring in agents and meet their regulators", 36, "fading", "Down 3%"),
+  story("market-risk-study", "Study warns of market risk in AI shares", 33, "new", "New"),
+];
 
 const FORM = {
   action: "/subscribe",
@@ -130,20 +171,10 @@ const FORM = {
   button: "Subscribe",
   sending: "Sending…",
   invalid: "That is not a complete email address. Check the part after the @.",
-  art: "Breaker the gull, carrying a letter",
   privacy: { href: "/privacy", text: "Privacy" },
 };
 
-const EDITIONS = {
-  title: "Earlier editions",
-  papers: [
-    { href: "/edition/20261119T0400", time: "13:00", label: "Open the 13:00 edition, 15 up" },
-    { href: "/edition/20261119T0300", time: "12:00", label: "Open the 12:00 edition, 15 up" },
-    { href: "/edition/20261119T0200", time: "11:00", label: "Open the 11:00 edition, 14 up" },
-  ],
-  next: NEXT,
-  all: { href: "/edition/20261119T0500#newsstand", text: "All editions" },
-};
+const ALL = { href: "/waves", text: "See all of today’s waves" };
 
 const mosaic = (id: string, over: Partial<MosaicProps> = {}): MosaicProps => ({
   name: "Front page",
@@ -157,13 +188,16 @@ const mosaic = (id: string, over: Partial<MosaicProps> = {}): MosaicProps => ({
       6,
       31,
     ),
+    ...told(
+      "The board said after a two-day meeting that the founder will not return as chief executive. A search for an outside candidate starts this month, and the interim chief stays until it ends.",
+    ),
     flag: "Lead",
     kicker: "Tallest wave of the 14:00 edition",
     heightLabel: "Wave height, up 63% in 24 hours",
   },
   stories: STORIES,
   subscribe: { id: `mosaic-${id}`, ...FORM },
-  editions: EDITIONS,
+  all: ALL,
   more: {
     title: "8 more waves",
     note: "By height, from rank 11.",
@@ -175,8 +209,43 @@ const mosaic = (id: string, over: Partial<MosaicProps> = {}): MosaicProps => ({
 
 const { subscribe: _form, ...noMail } = mosaic("noMail");
 
+// Which waves have a news image: the lead and five of the six wide tiles,
+// one a square image and one wider than the frame, shown whole.
+const PICTURES: readonly (ReturnType<typeof image> | undefined)[] = [
+  image("courtnews.example"),
+  image("bankingday.example"),
+  image("securityweek.example", 1200, 628),
+  undefined,
+  image("retaildaily.example", 800, 800),
+  image("ainews.example"),
+];
+
+const pictured = (id: string): MosaicProps => {
+  const base = mosaic(id);
+  return {
+    ...base,
+    lead: { ...base.lead, ...image("techwire.example") },
+    stories: STORIES.map((s, i) => ({ ...s, ...PICTURES[i] })),
+    // After the tiles: the third wave has no image; all eight are small tiles.
+    ...(base.more === undefined
+      ? {}
+      : {
+          more: {
+            ...base.more,
+            title: "11 more waves",
+            rows: [...MORE, ...LATER].map((s, i) =>
+              i >= MORE.length || i === 2 ? s : { ...s, ...image("wire.example") },
+            ),
+          },
+        }),
+  };
+};
+
 export default states(Mosaic, {
-  default: mosaic("default"),
+  // News images on (ADR 0031): the lead's at its left, a wide tile's above its words.
+  default: pictured("default"),
+  // A site that shows no news images, or an edition whose waves have none.
+  plain: mosaic("plain"),
   // A site that sends no email: the two tiles beside the lead reach the edge.
   noMail,
   // The lead formed today: its number is red and its ground the new waves'.
@@ -195,7 +264,7 @@ export default states(Mosaic, {
   })(),
   // One wave and no earlier run: the lead and the form.
   first: (() => {
-    const { more: _more, editions: _editions, ...rest } = mosaic("first", { stories: [] });
+    const { more: _more, all: _all, ...rest } = mosaic("first", { stories: [] });
     return rest;
   })(),
   // After a post, the form's answer in its tile.
@@ -339,26 +408,9 @@ export default states(Mosaic, {
       ...FORM,
       label: "新成的浪，寄到你的邮箱",
       button: "订阅",
-      art: "海鸥浪尖叼着一封信",
       privacy: { href: "/privacy", text: "隐私" },
     },
-    editions: {
-      title: "更早的版",
-      papers: [
-        { href: "/edition/20261119T0400", time: "13:00", label: "打开 13:00 版，15 浪" },
-        { href: "/edition/20261119T0300", time: "12:00", label: "打开 12:00 版，15 浪" },
-        { href: "/edition/20261119T0200", time: "11:00", label: "打开 11:00 版，14 浪" },
-      ],
-      next: {
-        ...NEXT,
-        name: "下一版：",
-        inMinutes: "{minutes}分后",
-        inHours: "{hours}小时后",
-        inHoursMinutes: "{hours}小时{minutes}分后",
-        due: "即将到点",
-      },
-      all: { href: "/edition/20261119T0500#newsstand", text: "全部各版" },
-    },
+    all: { href: "/waves", text: "看今天所有的浪" },
     more: {
       title: "还有 3 个浪",
       note: "按浪高排，从第 11 名起。",

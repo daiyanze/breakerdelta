@@ -82,4 +82,11 @@ describe("the front page's ranking block (owner, 2026-12-19)", () => {
     });
     expect(out).toContain("&lt;b>x&lt;/b>");
   });
+
+  test("a height with a fraction is shown whole, as every wave number is", () => {
+    const one = state("one");
+    const out = html({ ...one, rows: one.rows.map((r) => ({ ...r, height: 46.6 })) });
+    expect(out).toContain(">47</span>");
+    expect(out).not.toContain("46.6");
+  });
 });

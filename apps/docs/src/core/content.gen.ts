@@ -2009,7 +2009,7 @@ export const PAGES: readonly DocPage[] = [
             ").",
           ],
           [
-            'The "Earlier editions" tile on the front page lists the three latest editions before the one shown, and an edition\'s own page lists three more. The site offers the editions of the last 7 days, today included, by default (setting ',
+            "The front page shows the latest edition only and no longer lists the earlier ones. The site offers the editions of the last 7 days, today included, by default (setting ",
             {
               text: "editionDays",
               code: true,
@@ -2151,7 +2151,7 @@ export const PAGES: readonly DocPage[] = [
         id: "the-front-page",
         heading: "The front page",
         body: [
-          "The front page is the latest edition: what the site saw at its last run. The line beside the site's name gives the edition, how many waves are up and how many formed today.",
+          "The front page is the latest edition: what the site saw at its last run. The lead tile names the edition.",
           {
             list: [
               [
@@ -2159,28 +2159,33 @@ export const PAGES: readonly DocPage[] = [
                   text: "The tiles",
                   strong: true,
                 },
-                " are the ten tallest waves, read left to right and top to bottom by height. The largest is the lead, with its wave height on the sun. A warm tile formed today, a grey one is going out, a blue one is neither.",
+                " are the eleven tallest waves, read left to right and top to bottom by height. The largest is the lead, a row of its own, with its wave height on the yellow block at its foot. The lead and the six wide tiles after it show the first lines of the wave's summary, when it has one in the page's language. On a site that shows news images (setting ",
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "), the lead has the wave's image at its left and a wide tile has it above its words: the publisher's own image, loaded from the publisher, shown whole, with a link to where it came from. A wave with no image is a tile of words. A warm tile formed today, a grey one is going out, a blue one is neither.",
               ],
               [
                 {
-                  text: "Two tiles are not waves",
+                  text: "The last tile is not a wave",
                   strong: true,
                 },
-                ": the subscribe form (when the site sends email) and the earlier editions.",
+                ": it is the subscribe form when the site sends email.",
               ],
               [
                 {
                   text: "More waves",
                   strong: true,
                 },
-                " under the tiles lists the next ones by height.",
+                ' under the tiles lists the next ones by height (on a site that shows news images, the first eight as small tiles with their image), with "See all of today\'s waves", which opens the whole ranking.',
               ],
               [
                 {
                   text: "Daily, weekly, monthly",
                   strong: true,
                 },
-                " are three reports: the tallest waves of the day, the week (from Monday) and the month, each by the tallest it stood at a run in that period, with how many waves were up and how many of them formed in it. Code compiles them from each run's wave heights; nothing in them is written by a model. A tile opens its report, where you can move to the period before or after. All three are also under ",
+                " are three reports: the tallest waves of the day, the week (from Monday) and the month, each by the tallest it stood at a run in that period, with how many waves were up and how many of them formed in it. A tile opens its report, a page to read: a guide a model wrote to say what the period was about (when one has been written, with links to the waves each paragraph is about), the lead wave with its summary, three highlights, the next waves grouped by category with their summaries and source counts, the rest as one-line briefs, and links to the reports before it. Code ranks the waves from each run's wave heights, and the summaries are the ones on each wave's own page. All three are also under ",
                 {
                   text: "Reports",
                   strong: true,
@@ -2189,21 +2194,26 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "The section bar",
+                  strong: true,
+                },
+                " under the masthead names the categories that have a wave now, always in the same order. A name jumps to that category under ",
+                {
+                  text: "Sections",
+                  strong: true,
+                },
+                " lower on the page. On a screen with a pointer, resting on a name opens a panel with the category's tallest waves, six at most.",
+              ],
+              [
+                {
                   text: "Sections",
                   strong: true,
                 },
                 " groups the waves by category, one item per category that has a wave now, in the order of their tallest wave: the tallest as a headline, up to two more under it. A wave with no category is in none.",
               ],
-              [
-                {
-                  text: "Wave ranking",
-                  strong: true,
-                },
-                " shows the ten tallest waves as rows. Each bar is as long as the wave's height against the tallest, and a red number formed today. Its link opens the whole ranking.",
-              ],
             ],
           },
-          'An earlier edition\'s own page shows that run in the same tiles. Its lead names the edition and its day, the "Earlier editions" tile has the way back to the latest edition, and the list under the tiles holds every other wave of that run.',
+          "An earlier edition's own page shows that run in the same tiles. Its lead names the edition and its day, the list under the tiles has the way back to the latest edition, and the list under the tiles holds every other wave of that run.",
           [
             "The ",
             {
@@ -3064,7 +3074,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "A model writes",
                   strong: true,
                 },
-                " the topic's name, the summary and its translations.",
+                " the topic's name, the summary and its translations, and the guide that opens a report.",
               ],
               [
                 {
@@ -4618,6 +4628,52 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "): an echo at or above this percentile of its group's recent attention makes a topic an early candidate.",
+              ],
+              [
+                {
+                  text: "guideHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "daily 6, weekly 24, monthly 24",
+                  code: true,
+                },
+                "): the least hours between two versions of the guide a model writes for a report whose period is still open, per kind of report. A period that has ended gets one last version. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " for a kind turns its guide off.",
+              ],
+              [
+                {
+                  text: "guidesPerRun",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "): the most guides written in one run; the others wait for the next. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " turns guides off.",
+              ],
+              [
+                {
+                  text: "guideWaves",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "): the waves of the period, tallest first, whose summaries the guide's writer reads.",
               ],
               [
                 {
@@ -7768,7 +7824,7 @@ export const PAGES: readonly DocPage[] = [
             "）。",
           ],
           [
-            "头版上“更早的版”那一块列出当前这一期之前最近的三期，每一期自己的页面上也列出另外三期。默认站点提供最近 7 天（含今天）的期次（设置 ",
+            "头版只显示最新一期，不再列出更早的各期。默认站点提供最近 7 天（含今天）的期次（设置 ",
             {
               text: "editionDays",
               code: true,
@@ -7910,7 +7966,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "头版",
         body: [
-          "头版是最新一期：站点上一次运行时看到的内容。站名旁边的一行写出这一期、现在有多少个浪，以及今天新形成了多少个。",
+          "头版是最新一期：站点上一次运行时看到的内容。头条那一块写明是哪一版。",
           {
             list: [
               [
@@ -7918,14 +7974,19 @@ export const PAGES: readonly DocPage[] = [
                   text: "方块",
                   strong: true,
                 },
-                "是最高的十个浪，按浪高从左到右、从上到下排。最大的一块是头条，浪高印在太阳上。暖色的方块是今天新成的浪，灰色的是正在退的浪，蓝色的两者都不是。",
+                "是最高的十一个浪，按浪高从左到右、从上到下排。最大的一块是头条，独占一行，浪高印在它底部的黄色块上。头条和它后面六个宽的方块在标题下显示摘要的前几行（这个浪有本页语言的摘要时）。站点显示新闻图片时（设置 ",
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "），头条的图片在左、文字在右，宽的方块图片在上、文字在下：图片是发布方自己的图，直接从发布方加载，完整显示不裁切，并附有来源链接。没有图片的浪是一块纯文字。暖色的方块是今天新成的浪，灰色的是正在退的浪，蓝色的两者都不是。",
               ],
               [
                 {
-                  text: "有两块不是浪",
+                  text: "最后一块不是浪",
                   strong: true,
                 },
-                "：订阅表单（站点发邮件时才有）和更早的各版。",
+                "：站点发邮件时，它是订阅表单。",
               ],
               [
                 "方块下面的",
@@ -7933,14 +7994,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "更多的浪",
                   strong: true,
                 },
-                "按浪高列出接下来的浪。",
+                "按浪高列出接下来的浪（站点显示新闻图片时，前八个是带图片的小方块），旁边的“看今天所有的浪”通往完整排名。",
               ],
               [
                 {
                   text: "日报、周报、月报",
                   strong: true,
                 },
-                "是三份报告：一天、一周（从周一起）、一个月里最高的浪，按每个浪在这一期各版里的峰值排，并写明这一期有多少个浪立起过、其中多少个是新成的。报告由代码按每一版的浪高汇总，没有模型写的文字。点一格打开那份报告，在里面可以翻到上一期和下一期。导航里的",
+                "是三份报告：一天、一周（从周一起）、一个月里最高的浪，按每个浪在这一期各版里的峰值排，并写明这一期有多少个浪立起过、其中多少个是新成的。点一格打开那份报告，它是一页可以读的内容：最上面是模型写的导读（写出来之后才有，每段下面链接到它讲的浪），说明这一期主要讲了什么，然后是头条和它的摘要，三条看点，后面的浪按板块分栏并带摘要和来源数，其余的浪作为一行一条的快讯，最后是往期报告的链接。名次由代码按每一版的浪高排出，摘要就是各个浪页面上的摘要。导航里的",
                 {
                   text: "报告",
                   strong: true,
@@ -7949,21 +8010,26 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "板块导航条",
+                  strong: true,
+                },
+                "在报头下面，列出现在有浪的分类，顺序固定不变。点一个名字会跳到页面下方",
+                {
+                  text: "板块",
+                  strong: true,
+                },
+                "里的那一格。用鼠标时，停在名字上会展开一块下拉面板，列出这个分类里最高的浪，最多六个。",
+              ],
+              [
+                {
                   text: "板块",
                   strong: true,
                 },
                 "按分类把浪分组：现在有浪的分类各占一格，按各自最高的浪排序，最高的浪是标题，下面最多再列两个。没有分类的浪不在任何一格里。",
               ],
-              [
-                {
-                  text: "海浪排名",
-                  strong: true,
-                },
-                "把最高的十个浪排成行：每行色条的长度是它的浪高和最高那个浪的比，红色数字是今天新成的浪，旁边的链接通往完整排名。",
-              ],
             ],
           },
-          "更早某一期自己的页面用同样的方块显示那次运行：头条上写明是哪一天的哪一版，“更早的版”那一块里有回到最新一版的链接，方块下面的列表列出那次运行其余所有的浪。",
+          "更早某一期自己的页面用同样的方块显示那次运行：头条上写明是哪一天的哪一版，方块下面的列表旁有回到最新一版的链接，方块下面的列表列出那次运行其余所有的浪。",
           [
             {
               text: "潮汐表",
@@ -8823,7 +8889,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "模型写的",
                   strong: true,
                 },
-                "：话题名称、摘要及其翻译。",
+                "：话题名称、摘要及其翻译，以及报告开头的导读。",
               ],
               [
                 {
@@ -10421,6 +10487,52 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：一条回波的关注度达到所在分组近期的这个百分位，话题就是早期候选。",
+              ],
+              [
+                {
+                  text: "guideHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "daily 6, weekly 24, monthly 24",
+                  code: true,
+                },
+                "）：报告的周期还没结束时，模型为它写的导读两版之间至少隔多少小时，日报、周报、月报各一个值。周期结束后再写最后一版。某一种填 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 就不给它写导读。",
+              ],
+              [
+                {
+                  text: "guidesPerRun",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：一次运行最多写多少篇导读，其余等下一次。填 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 关掉导读。",
+              ],
+              [
+                {
+                  text: "guideWaves",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：写导读的模型能读到这一期最高的多少个浪的摘要。",
               ],
               [
                 {
@@ -13586,7 +13698,7 @@ export const PAGES: readonly DocPage[] = [
             "）。",
           ],
           [
-            "頭版上“更早的版”那一塊列出當前這一期之前最近的三期，每一期自己的頁面上也列出另外三期。預設站點提供最近 7 天（含今天）的期次（設定 ",
+            "頭版只顯示最新一期，不再列出更早的各期。預設站點提供最近 7 天（含今天）的期次（設定 ",
             {
               text: "editionDays",
               code: true,
@@ -13728,7 +13840,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "頭版",
         body: [
-          "頭版是最新一期：站點上一次執行時看到的內容。站名旁邊的一行寫出這一期、現在有多少個浪，以及今天新形成了多少個。",
+          "頭版是最新一期：站點上一次執行時看到的內容。頭條那一塊寫明是哪一版。",
           {
             list: [
               [
@@ -13736,14 +13848,19 @@ export const PAGES: readonly DocPage[] = [
                   text: "方塊",
                   strong: true,
                 },
-                "是最高的十個浪，按浪高從左到右、從上到下排。最大的一塊是頭條，浪高印在太陽上。暖色的方塊是今天新成的浪，灰色的是正在退的浪，藍色的兩者都不是。",
+                "是最高的十一個浪，按浪高從左到右、從上到下排。最大的一塊是頭條，獨佔一行，浪高印在它底部的黃色塊上。頭條和它後面六個寬的方塊在標題下顯示摘要的前幾行（這個浪有本頁語言的摘要時）。站點顯示新聞圖片時（設定 ",
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "），頭條的圖片在左、文字在右，寬的方塊圖片在上、文字在下：圖片是發布方自己的圖，直接從發布方載入，完整顯示不裁切，並附有來源連結。沒有圖片的浪是一塊純文字。暖色的方塊是今天新成的浪，灰色的是正在退的浪，藍色的兩者都不是。",
               ],
               [
                 {
-                  text: "有兩塊不是浪",
+                  text: "最後一塊不是浪",
                   strong: true,
                 },
-                "：訂閱表單（站點發郵件時才有）和更早的各版。",
+                "：站點發郵件時，它是訂閱表單。",
               ],
               [
                 "方塊下面的",
@@ -13751,14 +13868,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "更多的浪",
                   strong: true,
                 },
-                "按浪高列出接下來的浪。",
+                "按浪高列出接下來的浪（站點顯示新聞圖片時，前八個是帶圖片的小方塊），旁邊的“看今天所有的浪”通往完整排名。",
               ],
               [
                 {
                   text: "日報、週報、月報",
                   strong: true,
                 },
-                "是三份報告：一天、一週（從週一起）、一個月裡最高的浪，按每個浪在這一期各版裡的峰值排，並寫明這一期有多少個浪立起過、其中多少個是新成的。報告由程式碼按每一版的浪高彙總，沒有模型寫的文字。點一格開啟那份報告，在裡面可以翻到上一期和下一期。導航裡的",
+                "是三份報告：一天、一週（從週一起）、一個月裡最高的浪，按每個浪在這一期各版裡的峰值排，並寫明這一期有多少個浪立起過、其中多少個是新成的。點一格開啟那份報告，它是一頁可以讀的內容：最上面是模型寫的導讀（寫出來之後才有，每段下面連結到它講的浪），說明這一期主要講了什麼，然後是頭條和它的摘要，三條看點，後面的浪按板塊分欄並帶摘要和來源數，其餘的浪作為一行一條的快訊，最後是往期報告的連結。名次由程式碼按每一版的浪高排出，摘要就是各個浪頁面上的摘要。導航裡的",
                 {
                   text: "報告",
                   strong: true,
@@ -13767,21 +13884,26 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "板塊導航條",
+                  strong: true,
+                },
+                "在報頭下面，列出現在有浪的分類，順序固定不變。點一個名字會跳到頁面下方",
+                {
+                  text: "板塊",
+                  strong: true,
+                },
+                "裡的那一格。用滑鼠時，停在名字上會展開一塊下拉麵板，列出這個分類裡最高的浪，最多六個。",
+              ],
+              [
+                {
                   text: "板塊",
                   strong: true,
                 },
                 "按分類把浪分組：現在有浪的分類各佔一格，按各自最高的浪排序，最高的浪是標題，下面最多再列兩個。沒有分類的浪不在任何一格里。",
               ],
-              [
-                {
-                  text: "海浪排名",
-                  strong: true,
-                },
-                "把最高的十個浪排成行：每行色條的長度是它的浪高和最高那個浪的比，紅色數字是今天新成的浪，旁邊的連結通往完整排名。",
-              ],
             ],
           },
-          "更早某一期自己的頁面用同樣的方塊顯示那次執行：頭條上寫明是哪一天的哪一版，“更早的版”那一塊裡有回到最新一版的連結，方塊下面的列表列出那次執行其餘所有的浪。",
+          "更早某一期自己的頁面用同樣的方塊顯示那次執行：頭條上寫明是哪一天的哪一版，方塊下面的列表旁有回到最新一版的連結，方塊下面的列表列出那次執行其餘所有的浪。",
           [
             {
               text: "潮汐表",
@@ -14641,7 +14763,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "模型寫的",
                   strong: true,
                 },
-                "：話題名稱、摘要及其翻譯。",
+                "：話題名稱、摘要及其翻譯，以及報告開頭的導讀。",
               ],
               [
                 {
@@ -16239,6 +16361,52 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：一條回波的關注度達到所在分組近期的這個百分位，話題就是早期候選。",
+              ],
+              [
+                {
+                  text: "guideHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "daily 6, weekly 24, monthly 24",
+                  code: true,
+                },
+                "）：報告的週期還沒結束時，模型為它寫的導讀兩版之間至少隔多少小時，日報、週報、月報各一個值。週期結束後再寫最後一版。某一種填 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 就不給它寫導讀。",
+              ],
+              [
+                {
+                  text: "guidesPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：一次執行最多寫多少篇導讀，其餘等下一次。填 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 關掉導讀。",
+              ],
+              [
+                {
+                  text: "guideWaves",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：寫導讀的模型能讀到這一期最高的多少個浪的摘要。",
               ],
               [
                 {
@@ -19418,7 +19586,7 @@ export const PAGES: readonly DocPage[] = [
             "）。",
           ],
           [
-            "一面の「これまでの版」のタイルには、表示中の版より前の最新の三つの版が並び、各版のページにもほかの三つの版が並びます。既定では、きょうを含む直近 7 日の版を見られます（設定 ",
+            "一面は最新の版だけを示し、これまでの版は並べません。既定では、きょうを含む直近 7 日の版を見られます（設定 ",
             {
               text: "editionDays",
               code: true,
@@ -19560,7 +19728,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "一面",
         body: [
-          "一面は最新の版です。サイトが前回の実行で見たものです。サイト名の横の一行に、版、いま立っている波の数、きょうできた波の数が書かれています。",
+          "一面は最新の版です。サイトが前回の実行で見たものです。トップのタイルにどの版かが書かれています。",
           {
             list: [
               [
@@ -19568,14 +19736,19 @@ export const PAGES: readonly DocPage[] = [
                   text: "タイル",
                   strong: true,
                 },
-                "は波高の高い十の波で、左から右、上から下へ波高順に並びます。いちばん大きいタイルがトップで、波高は太陽の上に書かれています。暖色のタイルはきょうできた波、灰色は引いていく波、青はそのどちらでもない波です。",
+                "は波高の高い十一の波で、左から右、上から下へ波高順に並びます。いちばん大きいタイルがトップで、1 行を占め、波高は下端の黄色いブロックに書かれています。トップとそれに続く 6 つの横長のタイルには、そのページの言語の要約があれば、見出しの下に冒頭の数行が出ます。サイトがニュース画像を表示する場合（設定 ",
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "）、トップは画像が左で文章が右、横長のタイルは画像が上で文章が下です。画像は配信元のもので、配信元から直接読み込み、切り抜かずに全体を表示し、出典へのリンクが付きます。画像のない波は文章だけのタイルです。暖色のタイルはきょうできた波、灰色は引いていく波、青はそのどちらでもない波です。",
               ],
               [
                 {
-                  text: "波ではないタイルが二つ",
+                  text: "最後のタイルは波ではありません",
                   strong: true,
                 },
-                "あります。購読フォーム（サイトがメールを送る場合のみ）と、これまでの版です。",
+                "。サイトがメールを送る場合は購読フォームです。",
               ],
               [
                 "タイルの下の",
@@ -19583,14 +19756,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "ほかの波",
                   strong: true,
                 },
-                "には、続く波が波高順に並びます。",
+                "には、続く波が波高順に並びます（サイトがニュース画像を表示する場合、最初の 8 つは画像つきの小さなタイルです）。横の「今日の波をすべて見る」からすべての順位を開けます。",
               ],
               [
                 {
                   text: "日報・週報・月報",
                   strong: true,
                 },
-                "は 3 つのレポートです。1 日、1 週間（月曜から）、1 か月で最も高かった波を、その期間の各版でのピーク順に並べ、立った波の数と新しくできた波の数を示します。各版の波高からコードが集計し、モデルが書いた文章はありません。タイルを開くとそのレポートになり、前後の期間へ移れます。ナビゲーションの",
+                "は 3 つのレポートです。1 日、1 週間（月曜から）、1 か月で最も高かった波を、その期間の各版でのピーク順に並べ、立った波の数と新しくできた波の数を示します。タイルを開くとそのレポートになり、読むためのページです。最初に、その期間が何についてだったかをモデルが書いたガイド（書かれている場合。各段落の下に、扱う波へのリンクがあります）、続いてトップの波とその要約、注目の 3 本、続く波はカテゴリごとに要約と情報源の数つきで並び、残りは 1 行ずつの短信、最後に過去のレポートへのリンクがあります。順位は各版の波高からコードが決め、要約はそれぞれの波のページにあるものと同じです。ナビゲーションの",
                 {
                   text: "レポート",
                   strong: true,
@@ -19599,21 +19772,26 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "セクションバー",
+                  strong: true,
+                },
+                "は題字の下にあり、いま波のあるカテゴリーをいつも同じ順で並べます。名前を選ぶと、ページ下の",
+                {
+                  text: "セクション",
+                  strong: true,
+                },
+                "のその項目へ移動します。マウスでは、名前に重ねるとそのカテゴリーの高い波を 6 件まで示すパネルが開きます。",
+              ],
+              [
+                {
                   text: "セクション",
                   strong: true,
                 },
                 "は波をカテゴリーごとにまとめます。いま波のあるカテゴリーが 1 つずつ、最も高い波の順に並び、最も高い波が見出し、その下に 2 件まで続きます。カテゴリーのない波はどこにも入りません。",
               ],
-              [
-                {
-                  text: "波のランキング",
-                  strong: true,
-                },
-                "は上位 10 件を行で示します。帯の長さは最も高い波に対する波高の割合で、赤い数字は今日できた波です。横のリンクからすべての順位を見られます。",
-              ],
             ],
           },
-          "過去の版それぞれのページも、その実行を同じタイルで示します。トップのタイルにはどの日のどの版かが書かれ、「これまでの版」のタイルに最新の版へ戻るリンクがあり、タイルの下のリストにはその実行の残りの波がすべて並びます。",
+          "過去の版それぞれのページも、その実行を同じタイルで示します。トップのタイルにはどの日のどの版かが書かれ、タイルの下のリストの横に最新の版へ戻るリンクがあり、タイルの下のリストにはその実行の残りの波がすべて並びます。",
           [
             {
               text: "潮汐表",
@@ -20473,7 +20651,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "モデルが書くもの",
                   strong: true,
                 },
-                "：話題の名前、要約とその翻訳。",
+                "：話題の名前、要約とその翻訳、レポート冒頭のガイド。",
               ],
               [
                 {
@@ -22067,6 +22245,52 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：グループの最近の注目度のこのパーセンタイル以上のエコーがあれば、話題は早期候補になります。",
+              ],
+              [
+                {
+                  text: "guideHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "daily 6, weekly 24, monthly 24",
+                  code: true,
+                },
+                "）：期間がまだ終わっていないレポートについて、モデルが書くガイドの版と版のあいだを少なくとも何時間あけるか。日報・週報・月報ごとに決めます。期間が終わると最後の版を一度書きます。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " にした種類にはガイドを書きません。",
+              ],
+              [
+                {
+                  text: "guidesPerRun",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：一回の実行で書くガイドの上限。残りは次の実行を待ちます。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " でガイドを止めます。",
+              ],
+              [
+                {
+                  text: "guideWaves",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：ガイドを書くモデルが要約を読む、その期間で最も高い波の数。",
               ],
               [
                 {

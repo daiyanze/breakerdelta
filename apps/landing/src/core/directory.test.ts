@@ -29,6 +29,7 @@ function row(
     image: null,
     event: null,
     category: null,
+    summaries: [],
   };
 }
 

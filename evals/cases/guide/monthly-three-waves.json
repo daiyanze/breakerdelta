@@ -1,0 +1,31 @@
+{
+  "synthetic": true,
+  "input": {
+    "kind": "monthly",
+    "final": false,
+    "languages": ["en", "ja"],
+    "waves": [
+      {
+        "ref": "w1",
+        "title": "Court dismisses most of the authors' claims against Lumen Press AI",
+        "summary": "A court dismissed most claims in the authors' suit over training data but let the claim about copied passages in outputs go ahead. Both sides say they will appeal parts of the ruling.",
+        "category": "policy-business",
+        "formed": false
+      },
+      {
+        "ref": "w2",
+        "title": "Datacentre builder Corvane delays two sites over power supply",
+        "summary": "Corvane said two planned sites will open a year late because the local grid cannot supply them yet. It expects no change to sites already under construction.",
+        "category": "infrastructure-chips",
+        "formed": true
+      },
+      {
+        "ref": "w3",
+        "title": "Sparrow speech model runs on a phone without a connection",
+        "summary": "The Sparrow team showed its speech model transcribing on a mid-range phone with no network. It is claimed to be within a few points of the server version's accuracy; no outside test has checked that.",
+        "category": "models",
+        "formed": true
+      }
+    ]
+  }
+}

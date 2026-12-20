@@ -483,7 +483,8 @@ describe("freeze-cases", () => {
         contract: { n: cases.summarize.length, of: cases.summarize.length },
         publishable: { n: cases.summarize.length, of: cases.summarize.length },
       }),
-      // No attend prompt here (#675).
+      // No attend prompt here (#675), and no guide prompt (ADR 0039).
+      false,
       false,
     ]);
   });

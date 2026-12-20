@@ -40,6 +40,9 @@ order: 22
 - `earlyScoresPerRun`（默认 `20`）：一次运行最多为早期候选做多少次关注度调用。
 - `earlyGroups`（默认 `official_blogs`、`gh_releases`、`openrouter`）：只要有一条来自这些分组的回波，话题就是早期候选。
 - `earlyHeatPercentile`（默认 `80`）：一条回波的关注度达到所在分组近期的这个百分位，话题就是早期候选。
+- `guideHours`（默认 `daily 6, weekly 24, monthly 24`）：报告的周期还没结束时，模型为它写的导读两版之间至少隔多少小时，日报、周报、月报各一个值。周期结束后再写最后一版。某一种填 `0` 就不给它写导读。
+- `guidesPerRun`（默认 `2`）：一次运行最多写多少篇导读，其余等下一次。填 `0` 关掉导读。
+- `guideWaves`（默认 `12`）：写导读的模型能读到这一期最高的多少个浪的摘要。
 - `mediaGroups`（默认 `tech_media`、`google_news`）：计算领先时间时代表“媒体已报道”的分组。
 - `earlyShown`（默认 `5`）：全部的浪页面和早报最多显示几条早期信号，分数高的在前。`0` 不显示。
 - `halfLifeHours`（默认 `24`）：回波分量减半所需的小时数。

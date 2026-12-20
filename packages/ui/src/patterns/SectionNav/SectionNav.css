@@ -1,0 +1,179 @@
+/*
+ * The front page's section bar (owner, 2026-12-20;
+ * `design/system/components/SectionNav`). One row of category names
+ * between the masthead and the news. Under the two-column breakpoint the
+ * row scrolls sideways and there is no panel. From it the names are
+ * spread over the page's width, each with a chevron, and a pointer on a
+ * name opens that category's panel under the row, as wide as the page:
+ * the name and its count at the left, its tallest waves in columns
+ * beside them.
+ *
+ * No rule under the row (owner, 2026-12-13). The panel lies over the
+ * news, so it is `paper` in a thin `ink` frame, as the language menu's
+ * list is. The markup is `SectionNav.tsx`.
+ */
+@layer patterns {
+  .SectionNav {
+    position: relative;
+    min-width: 0;
+    margin-block-end: var(--space-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .SectionNav-list {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+
+    @media (min-width: 960px) {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      /* A panel reaches out of the row. */
+      overflow-x: visible;
+    }
+  }
+
+  .SectionNav-item {
+    flex: none;
+  }
+
+  .SectionNav-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--control-min-height);
+    padding-inline: var(--space-2);
+    color: var(--ink);
+    font-weight: var(--type-button-weight);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .SectionNav-item:hover > .SectionNav-link {
+    background: var(--tint);
+  }
+
+  .SectionNav-chevron {
+    display: none;
+    flex: none;
+    width: var(--space-3);
+    height: var(--space-2);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: var(--icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    @media (min-width: 960px) {
+      display: block;
+    }
+  }
+
+  /* ----------------------------------------------------------- the panel */
+
+  .SectionNav-panel {
+    display: none;
+
+    @media (min-width: 960px) {
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      z-index: 2;
+      display: flex;
+      gap: var(--space-7);
+      padding: var(--space-6);
+      background: var(--paper);
+      border: var(--rule-thin) solid var(--ink);
+      visibility: hidden;
+    }
+  }
+
+  /* Open under a pointer only: a touch screen's tap follows the name's link. */
+  @media (min-width: 960px) {
+    @media (hover: hover) {
+      .SectionNav-item:hover > .SectionNav-panel {
+        visibility: visible;
+      }
+    }
+  }
+
+  .SectionNav-about {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    inline-size: calc(var(--rail) / 2);
+  }
+
+  .SectionNav-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-headline-3-size);
+    font-weight: var(--mosaic-title-weight);
+    line-height: var(--type-headline-3-line);
+    overflow-wrap: anywhere;
+  }
+
+  .SectionNav-count {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .SectionNav-all {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--control-min-height);
+    color: var(--blue);
+    font-weight: var(--type-button-weight);
+  }
+
+  .SectionNav-waves {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(auto-fill, minmax(var(--mosaic-more-column), 1fr));
+    align-content: start;
+    gap: 0 var(--space-6);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The whole row is the link. */
+  .SectionNav-wave {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: var(--control-min-height);
+    padding-block: var(--space-1);
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  .SectionNav-number {
+    flex: none;
+    min-inline-size: var(--space-7);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--mosaic-small-number);
+    font-weight: var(--type-wave-number-weight);
+    line-height: 1;
+
+    &[data-new] {
+      color: var(--red);
+    }
+  }
+
+  .SectionNav-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

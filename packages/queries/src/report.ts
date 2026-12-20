@@ -6,14 +6,21 @@
  * (invariant 1). A topic merged away counts as the topic it was merged
  * into, and every topic is named as it stands on the board now.
  */
-import { REPORT_WAVES_MAX, type Report, type ReportKind } from "@bd/contracts";
+import {
+  REPORT_RECENT,
+  REPORT_SUMMARIES,
+  REPORT_WAVES_MAX,
+  type Report,
+  type ReportGuide,
+  type ReportKind,
+} from "@bd/contracts";
 import { slotId, slotStart } from "@bd/core";
-import { wavePoints } from "@bd/db";
-import { and, asc, eq, gte, lt, lte, sql } from "drizzle-orm";
+import { reportGuides, reportGuideTexts, topics, wavePoints } from "@bd/db";
+import { and, asc, desc, eq, gte, lt, lte, sql } from "drizzle-orm";
 import type { QueryContext } from "./context.ts";
 import { periodDays, periodOf } from "./periods.ts";
 import { dayOf, dayStart, instant } from "./time.ts";
-import { survivors, wavesAt } from "./waves.ts";
+import { summaryBodies, survivors, wavesAt } from "./waves.ts";
 
 /** The waves a report lists when the caller names no limit. */
 const DEFAULT_LIMIT = 10;
@@ -91,6 +98,16 @@ export async function report(
     slot === null ? null : periodOf(kind, dayOf(slotStart(slot), timeZone));
   const inPeriod = (ms: number) => ms >= from && ms < to;
   const limit = Math.max(0, Math.min(REPORT_WAVES_MAX, Math.floor(opts.limit ?? DEFAULT_LIMIT)));
+  const shown = listed.slice(0, limit);
+  const [bodies, recent, guide] = await Promise.all([
+    summaryBodies(
+      ctx,
+      board,
+      shown.slice(0, REPORT_SUMMARIES).map(({ wave }) => wave.id),
+    ),
+    earlierPeriods(ctx, kind, from, timeZone),
+    guideOf(ctx, kind, period, board, survivor, timeZone),
+  ]);
   return {
     kind,
     period,
@@ -99,7 +116,7 @@ export async function report(
     complete: to <= boardAt,
     waveCount: listed.length,
     formedCount: listed.filter(({ wave }) => inPeriod(wave.formedAt)).length,
-    waves: listed.slice(0, limit).map(({ wave, peak }) => ({
+    waves: shown.map(({ wave, peak }) => ({
       slug: wave.slug,
       headlines: wave.headlines,
       shortTitles: wave.shortTitles,
@@ -108,9 +125,162 @@ export async function report(
       peakAt: instant(slotStart(peak.slot), timeZone),
       formed: inPeriod(wave.formedAt),
       category: wave.category,
+      sourceCount: wave.sourceCount,
+      echoCount: wave.echoCount,
+      summaries: bodies.get(wave.id) ?? [],
     })),
     // The nearest period with a wave up on either side, so neither link leads nowhere.
     earlier: near(before?.slot ?? null),
     later: near(after?.slot ?? null),
+    recent,
+    guide,
   };
+}
+
+/**
+ * A period's guide (ADR 0039): its latest published version written at or
+ * before the board's run, in the site's languages. Each paragraph names the
+ * waves it cites that are still on the site, by slug; a topic merged away
+ * counts as the one it was merged into.
+ */
+async function guideOf(
+  ctx: QueryContext,
+  kind: ReportKind,
+  period: string,
+  board: string,
+  survivor: ReadonlyMap<string, string>,
+  timeZone: string,
+): Promise<ReportGuide | null> {
+  const row = await ctx.db
+    .select({ id: reportGuides.id, at: reportGuides.createdAt, final: reportGuides.final })
+    .from(reportGuides)
+    .where(
+      and(
+        eq(reportGuides.kind, kind),
+        eq(reportGuides.period, period),
+        eq(reportGuides.status, "published"),
+        lte(reportGuides.slot, board),
+      ),
+    )
+    .orderBy(desc(reportGuides.version))
+    .limit(1)
+    .get();
+  if (row === undefined) return null;
+  const [texts, { languages }] = await Promise.all([
+    ctx.db
+      .select({
+        lang: reportGuideTexts.lang,
+        title: reportGuideTexts.title,
+        paragraphs: reportGuideTexts.paragraphs,
+      })
+      .from(reportGuideTexts)
+      .where(eq(reportGuideTexts.guideId, row.id)),
+    ctx.settings(),
+  ]);
+  const parsed = texts.flatMap((t) => {
+    const lang = languages.find((l) => l === t.lang);
+    if (lang === undefined) return [];
+    const paragraphs = paragraphsOf(t.paragraphs);
+    return paragraphs.length === 0 ? [] : [{ lang, title: t.title, paragraphs }];
+  });
+  if (parsed.length === 0) return null;
+  const cited = [
+    ...new Set(
+      parsed.flatMap((t) =>
+        t.paragraphs.flatMap((p) => p.topics.map((id) => survivor.get(id) ?? id)),
+      ),
+    ),
+  ];
+  const slugs = new Map(
+    cited.length === 0
+      ? []
+      : (
+          await ctx.db
+            .select({ id: topics.id, slug: topics.slug })
+            .from(topics)
+            .where(
+              sql`${topics.id} IN (SELECT value FROM json_each(${JSON.stringify(cited)})) AND ${topics.formedAt} IS NOT NULL`,
+            )
+        ).map((r) => [r.id, r.slug] as const),
+  );
+  return {
+    // In the order of the site's languages.
+    texts: languages.flatMap((lang) => {
+      const t = parsed.find((x) => x.lang === lang);
+      if (t === undefined) return [];
+      return [
+        {
+          lang,
+          title: t.title,
+          paragraphs: t.paragraphs.map((p) => ({
+            text: p.text,
+            waves: [
+              ...new Set(
+                p.topics.flatMap((id) => {
+                  const slug = slugs.get(survivor.get(id) ?? id);
+                  return slug === undefined ? [] : [slug];
+                }),
+              ),
+            ],
+          })),
+        },
+      ];
+    }),
+    at: instant(row.at, timeZone),
+    final: row.final,
+  };
+}
+
+/** A stored guide text's paragraphs; a row that does not read as them has none. */
+function paragraphsOf(json: string): { text: string; topics: string[] }[] {
+  let value: unknown;
+  try {
+    value = JSON.parse(json);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((p: unknown) => {
+    if (typeof p !== "object" || p === null) return [];
+    const { text, topics: ids } = p as { text?: unknown; topics?: unknown };
+    if (typeof text !== "string" || text === "") return [];
+    return [
+      {
+        text,
+        topics: Array.isArray(ids) ? ids.filter((i): i is string => typeof i === "string") : [],
+      },
+    ];
+  });
+}
+
+/**
+ * The periods before `from` with a wave up in them, nearest first: one
+ * indexed read each, the latest run before the period found so far.
+ */
+async function earlierPeriods(
+  ctx: QueryContext,
+  kind: ReportKind,
+  from: number,
+  timeZone: string,
+): Promise<string[]> {
+  const out: string[] = [];
+  let before = from;
+  while (out.length < REPORT_RECENT) {
+    const row = await ctx.db
+      .select({ slot: sql<string | null>`MAX(${wavePoints.slot})` })
+      .from(wavePoints)
+      .where(and(eq(wavePoints.state, "up"), lt(wavePoints.slot, slotId(before, 1))))
+      .get();
+    const slot = row?.slot ?? null;
+    if (slot === null) break;
+    const period = periodOf(kind, dayOf(slotStart(slot), timeZone));
+    const days = periodDays(kind, period);
+    if (days === null) break;
+    const start = dayStart(days.first, timeZone);
+    // A run can only be before the period it was asked to precede.
+    if (start >= before) break;
+    out.push(period);
+    before = start;
+  }
+  return out;
 }

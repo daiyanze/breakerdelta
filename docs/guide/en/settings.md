@@ -77,6 +77,14 @@ set where the instance runs, so that no desk editor can change them. See
 - `earlyHeatPercentile` (default `80`): an echo at or above this
   percentile of its group's recent attention makes a topic an early
   candidate.
+- `guideHours` (default `daily 6, weekly 24, monthly 24`): the least hours
+  between two versions of the guide a model writes for a report whose
+  period is still open, per kind of report. A period that has ended gets
+  one last version. `0` for a kind turns its guide off.
+- `guidesPerRun` (default `2`): the most guides written in one run; the
+  others wait for the next. `0` turns guides off.
+- `guideWaves` (default `12`): the waves of the period, tallest first,
+  whose summaries the guide's writer reads.
 - `mediaGroups` (default `tech_media, google_news`): the groups that stand
   for "the media had it", for a wave's lead time.
 - `earlyShown` (default `5`): how many early signals the waves page and the

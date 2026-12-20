@@ -10,7 +10,7 @@ PR. This directory is a protected path.
 | Piece | Where |
 | --- | --- |
 | Prompts, one per task, each with a version | `PROMPTS` in `packages/judge/src/prompts.ts` |
-| Committed cases, synthetic only | `evals/cases/assign/`, `evals/cases/summarize/` |
+| Committed cases, synthetic only | `evals/cases/assign/`, `evals/cases/summarize/`, `evals/cases/attend/`, `evals/cases/guide/` |
 | Cases frozen from real runs, local only | `.bd-data/eval-cases/` (git-ignored) |
 | The chains the eval calls | `evals/providers.json` |
 | Case format | `scripts/eval-cases.ts` |
@@ -27,6 +27,13 @@ the pipeline, with its cases in `evals/cases/attend/`: one topic's echoes
 each, and `expect` (`pass` or `hold`), the owner's answer. The committed
 attend cases are a smoke test of the contract and of the obvious cases;
 the threshold is tuned on labelled real topics in the E6 replay (#678).
+The guide to a report, `guide-v1` (ADR 0039,
+`packages/judge/src/guide-prompt.ts`), runs on the summarize chain, as in
+the pipeline, with its cases in `evals/cases/guide/`: one period's waves
+each (`GuideInput`: `kind`, `final`, `waves` by ref with title and summary,
+`languages`). Its `citations` are answers that cite only offered refs, and
+its `publishable` the answers the guide step would publish
+(`validateGuide`), with the case's titles and summaries as the reference.
 `pipelineConfig` hands every prompt in `PROMPTS`
 to the pipeline (`driverPrompts`), so an entry there is all the wiring a
 prompt needs.

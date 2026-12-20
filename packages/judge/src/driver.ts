@@ -11,6 +11,7 @@
 import type {
   AssignResult,
   AttentionResult,
+  GuideResult,
   Language,
   ModelLanguage,
   SummarizeResult,
@@ -66,6 +67,32 @@ export interface SummarizeInput {
   languages: readonly ModelLanguage[];
 }
 
+/** One wave of a period as the guide's writer sees it (ADR 0039). */
+export interface GuideWave {
+  /** The ref the answer cites it by: `w1`, `w2`, ... in the report's order. */
+  ref: string;
+  /** Its title and its published summary, in one language of the site. */
+  title: string;
+  summary: string;
+  /** The category's key, when it has one. */
+  category?: string;
+  /** True when it formed in the period. */
+  formed: boolean;
+}
+
+/**
+ * guide (ADR 0039): a period's waves, tallest first, by ref, title and
+ * published summary. No height, rank, count, source or address.
+ */
+export interface GuideInput {
+  kind: "daily" | "weekly" | "monthly";
+  /** True when the period is over: the guide looks back on all of it. */
+  final: boolean;
+  waves: readonly GuideWave[];
+  /** One text per language, in this order. */
+  languages: readonly ModelLanguage[];
+}
+
 /**
  * The result says which provider and model answered, so a summary can record
  * its writer (ADR 0005).
@@ -78,4 +105,9 @@ export interface ModelDriver {
    * attend model, and the pipeline skips the attend step.
    */
   attend?(input: AttendInput): Promise<ChainResult<AttentionResult>>;
+  /**
+   * The writer of a report's guide (ADR 0039). Optional: a driver without
+   * it has no guide model, and the pipeline skips the guide step.
+   */
+  guide?(input: GuideInput): Promise<ChainResult<GuideResult>>;
 }

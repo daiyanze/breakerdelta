@@ -63,7 +63,7 @@ describe("every page uses the band", () => {
           "",
         )
         .replace(
-          /^<main class="page" id="main" tabindex="-1">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState|Mosaic)"[\s\S]*?<\/section>|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
+          /^<main class="page" id="main" tabindex="-1">(?:<nav class="SectionNav"[\s\S]*?<\/nav>)?(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState|Mosaic)"[\s\S]*?<\/section>|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
           "",
         );
       expect({ name, outside }).toEqual({ name, outside: "" });
@@ -86,7 +86,6 @@ describe("every page uses the band", () => {
       '<h2 id="band-tide" class="Band-name">Tide table</h2>',
     );
     expect(busy).toContain("Tallest wave of the 14:00 edition");
-    expect(busy).toContain("16 waves up");
     // Before the first scan the page's content is the empty state (#137),
     // and, as the fresh set writes no summaries, the one band that says so (#90).
     expect(fresh).toContain('<h2 class="EmptyState-title">No waves yet.</h2>');
@@ -135,55 +134,16 @@ describe("every page uses the band", () => {
   });
 });
 
-// #109: the date strip, from the edition's fields in the site's time zone.
-// The date strip (#109) stood above the masthead until 2026-12-19; since
-// then the masthead's row says the edition (`Masthead`'s `edition`).
-describe("the edition in the masthead's row", () => {
-  /** The edition's paragraph. */
-  const when = (html: string) => {
-    const at = html.indexOf('<p class="Masthead-edition">');
-    return at === -1 ? "" : html.slice(at, html.indexOf("</p>", at) + 4);
-  };
-
-  test("the busy edition: its time on the tag, its day and its counts", async () => {
-    const html = await front(createFixtureReadQueries("busy"));
-    expect(when(html)).toBe(
-      '<p class="Masthead-edition"><strong class="Masthead-edition-tag">14:00 edition</strong><span class="Masthead-edition-text"><time datetime="2026-11-19">Thursday, Nov 19</time>, 16 waves up, 5 new today</span></p>',
-    );
-    expect(html).not.toContain("DateStrip");
-  });
-
-  test("the counts come from the edition", async () => {
-    const base = createFixtureReadQueries("quiet");
-    const plain = await base.edition();
-    if (plain === null) throw new Error("quiet has an edition");
-    const html = await front(base);
-    expect(when(html)).toContain("</time>, 2 waves up, 1 new today<");
-    const one = { ...plain, waveCount: 1, formedToday: 3 };
-    const changed = await front({ ...base, edition: async () => one });
-    expect(when(changed)).toContain("</time>, 1 wave up, 3 new today<");
-    // None formed today: the count alone, the tag has the time.
-    const none = await front({ ...base, edition: async () => ({ ...plain, formedToday: 0 }) });
-    expect(when(none)).toContain("</time>, 2 waves up<");
-  });
-
-  test("before the first scan: the next run's day, no tag, no waves, the first scan's time", async () => {
-    const html = await front(createFixtureReadQueries("fresh"), "zh");
-    expect(when(html)).not.toContain("Masthead-edition-tag");
-    // Words, not a 0 (#137).
-    expect(when(html)).toContain(
-      '<time datetime="2026-11-19">11月19日 星期四</time>，还没有浪，15:00 首次扫描<',
-    );
-  });
-
-  test("the day is the site's: a run just after midnight in Tokyo is the next day", async () => {
-    const base = createFixtureReadQueries("busy");
-    const plain = await base.edition();
-    if (plain === null) throw new Error("busy has an edition");
-    const late = { ...plain, startsAt: "2026-12-31T15:30:00Z", label: "00:30" };
-    const html = await front({ ...base, edition: async () => late }, "ja");
-    expect(when(html)).toContain('<strong class="Masthead-edition-tag">00:30 版</strong>');
-    expect(when(html)).toContain('<time datetime="2027-01-01">1月1日（金）</time>');
+// The date strip (#109) stood above the masthead until 2026-12-19, and the
+// edition in the masthead's row until 2026-12-20, when the owner took it off
+// the header. The row keeps its tools.
+describe("the masthead's row", () => {
+  test("says nothing of the edition, on a busy site and before the first scan", async () => {
+    for (const set of ["busy", "quiet", "fresh"] as const) {
+      const html = await front(createFixtureReadQueries(set));
+      expect({ set, there: html.includes("Masthead-edition") }).toEqual({ set, there: false });
+      expect(html).not.toContain("DateStrip");
+    }
   });
 
   test("the row's tools are the language menu, the theme switch and the search link in the page's language", async () => {
@@ -418,7 +378,7 @@ describe("model text renders as text", () => {
     // track record (#123), the echoes and the site's own ad (#124), and the
     // box's editions (#116).
     expect(main).not.toMatch(
-      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}(?:#newsstand)?"|https:\/\/|\/changes\?type=went_flat"|\/changes"|\/record"|\/echoes"|\/reports\/(?:daily|weekly|monthly)\/[\d-]+"|\/waves"|\/privacy"|\/about#own")/,
+      /href="(?!\/topic\/|#section-[a-z-]+"|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}(?:#newsstand)?"|https:\/\/|\/changes\?type=went_flat"|\/changes"|\/record"|\/echoes"|\/reports\/(?:daily|weekly|monthly)\/[\d-]+"|\/waves"|\/privacy"|\/about#own")/,
     );
     expect(html).not.toContain('" onmouseover');
     expect(html).toContain("&lt;img src=x onerror=alert(1)>");

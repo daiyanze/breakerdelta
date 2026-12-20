@@ -28,6 +28,9 @@ agent's proposal for `summariesPerRun`.
 | `earlyScoresPerRun` | 20 | owner, 2026-12-15 (#677) | The most attend calls a run spends on early candidates, apart from `attentionPerRun`. Most participants first. |
 | `earlyGroups` | `official_blogs`, `gh_releases`, `openrouter` | owner, 2026-12-15 (#677) | First-hand announcement groups: one echo from them makes a topic an early candidate. |
 | `earlyHeatPercentile` | 80 | owner, 2026-12-15 (#677) | An echo at or above this percentile of its group's heat over the compute window makes a topic an early candidate. |
+| `guideHours` | daily 6, weekly 24, monthly 24 | agent's proposal, 2026-12-20 (ADR 0039) | The least hours between two versions of the guide to a period that is still open, per kind of report. A period that has ended gets one last version at the first run after it. 0 for a kind: no guide for it. At the defaults a day's guide is written up to four times, and a week's and a month's once a day. |
+| `guidesPerRun` | 2 | agent's proposal, 2026-12-20 (ADR 0039) | The most guide calls in one run; last versions of ended periods go first, the rest wait for the next run. 0: no guides. Bounds the run's model cost. |
+| `guideWaves` | 12 | agent's proposal, 2026-12-20 (ADR 0039) | The waves of a period, tallest first, whose titles and published summaries the guide's writer is shown. A period with fewer than 3 summarised waves gets no guide. |
 | `mediaGroups` | `tech_media`, `google_news` | owner, 2026-12-15 (#677) | Lead time L2 (`leadTimes` in `packages/core`): from a topic's first echo to its first echo from one of these groups. |
 | `earlyShown` | 5 | agent, 2026-12-17 (#677) | Early signals the waves page and the morning email show at most (`Edition.early`), highest score first. 0 shows none; scoring goes on. |
 | `halfLifeHours` | 24 | owner, 2026-11-22 | The site is read as one edition a day, so an echo's weight halves over a day. |
