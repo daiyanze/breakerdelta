@@ -26,6 +26,7 @@ import { drizzleOver } from "@bd/db";
 import type { Database, MailOutcome, MailTransport, OutgoingMail } from "@bd/ports";
 import { deliveries, readerLanguage, sends, subscribers } from "@bd/private-db";
 import { and, eq, inArray, lt, or, sql } from "drizzle-orm";
+import { getsReport } from "../subscribe/subscriptions.ts";
 
 export type EditionKind = "morning" | "weekly";
 
@@ -79,8 +80,9 @@ export interface DrainResult {
 }
 
 /**
- * Queues one edition for its readers: confirmed, not stopped, on that
- * edition. A second call for the same edition and day adds nobody, unless
+ * Queues one edition for its readers: confirmed, not stopped, who get that
+ * report (`getsReport`: the reader's own pick, or their old `edition` on a
+ * row from before ADR 0040). A second call for the same edition and day adds nobody, unless
  * the first stopped before it wrote any reader.
  */
 export async function queueEdition(
@@ -111,7 +113,7 @@ export async function queueEdition(
   // next one sees rows (and adds nobody) or none (and writes them all).
   await db.run(sql`INSERT INTO deliveries (send_id, subscriber_id, status, attempts, updated_at)
     SELECT ${send.id}, id, 'queued', 0, ${now} FROM subscribers
-    WHERE status = 'confirmed' AND edition = ${kind} AND stopped_at IS NULL
+    WHERE status = 'confirmed' AND ${getsReport(kind)} AND stopped_at IS NULL
     ON CONFLICT DO NOTHING`);
   const after = await db
     .select({ n: sql<number>`count(*)` })
