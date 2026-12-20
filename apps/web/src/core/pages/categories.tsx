@@ -9,10 +9,10 @@
  * block.
  */
 import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
-import { Categories } from "@bd/ui/patterns";
+import { Categories, SectionNav } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import type { StringKey, Translate } from "../strings/index.ts";
-import { dayIn, shortTitle } from "./front.tsx";
+import { dayIn, headline, shortTitle } from "./front.tsx";
 
 /** The names of the categories the settings offer by default (`topicCategories`). */
 const NAMES: Readonly<Record<string, StringKey>> = {
@@ -25,6 +25,9 @@ const NAMES: Readonly<Record<string, StringKey>> = {
   security: "category.security",
   "policy-business": "category.policy-business",
 };
+
+/** The id of a category's item in the block: where the section bar's link leads. */
+export const sectionId = (key: string) => `section-${key}`;
 
 /** A category's name: the page's string for a default key, else the owner's key as words. */
 export function categoryName(key: string, t: Translate): string {
@@ -61,6 +64,7 @@ export function categories(
       })}
       categories={[...groups].map(([key, rows]) => ({
         key,
+        id: sectionId(key),
         name: categoryName(key, t),
         count: t(rows.length === 1 ? "categories.count.one" : "categories.count", {
           count: rows.length,
@@ -72,6 +76,56 @@ export function categories(
           isNew: dayIn(row.formedAt, meta.timeZone) === today,
         })),
       }))}
+    />
+  );
+}
+
+/**
+ * The section bar over the latest front page's news (owner, 2026-12-20;
+ * `SectionNav` in `@bd/ui`): the categories that have a wave in the
+ * edition, each a link to its item in the categories block
+ * (`sectionId`), with its tallest waves in the panel. Unlike the block,
+ * the bar keeps one order from edition to edition, so a name stays where
+ * a reader found it: the default categories in their own order (`NAMES`),
+ * then an owner's other keys by name.
+ */
+export function sectionNav(
+  edition: Edition,
+  meta: SiteMeta,
+  lang: Language,
+  t: Translate,
+  href: (row: RankRow) => string,
+): VNode | null {
+  const groups = byCategory(edition.ranking);
+  if (groups.size === 0) return null;
+  const order = Object.keys(NAMES);
+  const place = (key: string) => (order.includes(key) ? order.indexOf(key) : order.length);
+  const keys = [...groups.keys()].sort(
+    (a, b) => place(a) - place(b) || (a < b ? -1 : a > b ? 1 : 0),
+  );
+  const today = dayIn(edition.startsAt, meta.timeZone);
+  return (
+    <SectionNav
+      label={t("categories.title")}
+      sections={keys.map((key) => {
+        const rows = groups.get(key) ?? [];
+        return {
+          key,
+          name: categoryName(key, t),
+          href: `#${sectionId(key)}`,
+          count: t(rows.length === 1 ? "categories.count.one" : "categories.count", {
+            count: rows.length,
+          }),
+          all: t("categories.all"),
+          waves: rows.map((row) => ({
+            href: href(row),
+            // The panel has the room for the whole headline.
+            title: headline(row, lang),
+            height: row.height,
+            isNew: dayIn(row.formedAt, meta.timeZone) === today,
+          })),
+        };
+      })}
     />
   );
 }

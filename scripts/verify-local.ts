@@ -262,8 +262,9 @@ async function get(args: string[]) {
  * limit on their own; other bodies from the start. The site's masthead
  * (#110), the same on every page and mostly drawings, is shortened to
  * `MASTHEAD_SHOWN` for the same reason, whatever attributes it carries;
- * anything before it in the same header is printed. The full response is
- * in the saved file.
+ * anything before it in the same header is printed. The front page's
+ * section bar, which repeats the waves under it, is shortened to
+ * `SECTION_NAV_SHOWN`. The full response is in the saved file.
  */
 export function preview(body: string, limit = 2000): string {
   const at = body.search(/<body[\s>]/i);
@@ -273,12 +274,17 @@ export function preview(body: string, limit = 2000): string {
     .replace(
       /<header class="page">((?:(?!<\/header>)[\s\S])*?)<div class="Masthead"[\s>][\s\S]*?<\/header>/,
       (_, before: string) => MASTHEAD_SHOWN.replace("<!--", `${before}<!--`),
-    );
+    )
+    // The front page's section bar: every category's panel, before the news.
+    .replace(/<nav class="SectionNav"[\s>][\s\S]*?<\/nav>/, SECTION_NAV_SHOWN);
   return page.slice(0, limit);
 }
 
 /** What `preview` prints in place of the site's masthead. */
 export const MASTHEAD_SHOWN = '<header class="page"><!-- masthead --></header>';
+
+/** What `preview` prints in place of the front page's section bar. */
+export const SECTION_NAV_SHOWN = '<nav class="SectionNav"><!-- section bar --></nav>';
 
 async function sql(args: string[]) {
   const state = need();

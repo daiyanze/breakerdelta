@@ -295,6 +295,7 @@ export const zh: Table = {
   "categories.note.one": "现在只有一个板块有浪。",
   "categories.count": "{count} 个浪",
   "categories.count.one": "1 个浪",
+  "categories.all": "看这个板块",
   "category.models": "模型",
   "category.agents": "智能体",
   "category.developer-tools": "开发工具",

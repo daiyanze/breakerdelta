@@ -5,6 +5,7 @@ import {
   MASTHEAD_SHOWN,
   parseStartLine,
   preview,
+  SECTION_NAV_SHOWN,
 } from "./verify-local.ts";
 
 test("reads both URLs from the launcher's start-up line", () => {
@@ -62,4 +63,12 @@ test("a page is printed with its masthead shortened, however long the masthead i
   // A header that is not the masthead, the catalog's, is printed as it is.
   const catalog = `<body><header class="page"><h1>Catalog</h1></header><main></main></body>`;
   expect(preview(catalog)).toBe(catalog);
+});
+
+test("the preview shortens the front page's section bar, so the news under it is shown", () => {
+  const bar = `<nav class="SectionNav" aria-label="Sections"><ul>${"<li>x</li>".repeat(400)}</ul></nav>`;
+  const page = `<html><head></head><body><main class="page">${bar}<section class="Mosaic">lead</section></main></body></html>`;
+  expect(preview(page)).toBe(
+    `<body><main class="page">${SECTION_NAV_SHOWN}<section class="Mosaic">lead</section></main></body></html>`,
+  );
 });

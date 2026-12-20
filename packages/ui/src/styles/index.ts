@@ -65,6 +65,7 @@ import scanHistory from "../patterns/ScanHistory/ScanHistory.css" with { type: "
 import searchBox from "../patterns/SearchBox/SearchBox.css" with { type: "text" };
 import searchNone from "../patterns/SearchNone/SearchNone.css" with { type: "text" };
 import searchResults from "../patterns/SearchResults/SearchResults.css" with { type: "text" };
+import sectionNav from "../patterns/SectionNav/SectionNav.css" with { type: "text" };
 import sourceEchoes from "../patterns/SourceEchoes/SourceEchoes.css" with { type: "text" };
 import sourceHeader from "../patterns/SourceHeader/SourceHeader.css" with { type: "text" };
 import sourceList from "../patterns/SourceList/SourceList.css" with { type: "text" };
@@ -157,6 +158,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   // After the Mascot's, the papers' and the next edition's: the box sets them in its rack.
   { path: "patterns/Mosaic/Mosaic.css", layer: "patterns", text: mosaic },
   { path: "patterns/Categories/Categories.css", layer: "patterns", text: categories },
+  { path: "patterns/SectionNav/SectionNav.css", layer: "patterns", text: sectionNav },
   { path: "patterns/ReportIssue/ReportIssue.css", layer: "patterns", text: reportIssue },
   { path: "patterns/Ranking/Ranking.css", layer: "patterns", text: ranking },
   { path: "patterns/Reports/Reports.css", layer: "patterns", text: reports },
