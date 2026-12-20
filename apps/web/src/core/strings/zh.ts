@@ -274,6 +274,10 @@ export const zh: Table = {
   "reports.rule": "名次由代码按每个浪在这一期各版里的峰值排出，摘要就是各个浪页面上的摘要。",
   "reports.lead": "头条",
   "reports.peak": "浪高峰值",
+  "reports.guide": "导读",
+  "reports.guide.refs": "这一段讲的浪",
+  "reports.guide.note":
+    "由模型根据下面各条摘要写成，{at}。代码核对过：它只引用这份报告里的浪，没有写出摘要里没有的名称和数字。本页的名次和数字都由代码算出。",
   "reports.highlights": "看点",
   "reports.contents": "本期版面",
   "reports.contents.label": "本期各版",

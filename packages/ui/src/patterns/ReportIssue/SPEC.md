@@ -19,8 +19,11 @@ monthly report pages (`apps/web`). Not an island.
 ## Props
 
 - `name`: the section's name, read out; finished text.
-- `guide`: `title`, `paragraphs` in `lang`, and `note` (who wrote it and
-  how it was checked); left out when the report has none.
+- `guide`: `label` ("Guide"), the article's `headline` and `paragraphs`
+  in `lang`, each paragraph with `refs` (the waves it is about, as links
+  under it; none draws no list), `refsLabel` (the list's name, read out)
+  and `note` (who wrote it and how it was checked); left out when the
+  report has none.
 - `lead`: the tallest wave: `href`, `title` and `summary` with their own
   `lang`, `height` (its peak), `isNew`, `meta`, and `label` ("Lead") and
   `heightLabel`.

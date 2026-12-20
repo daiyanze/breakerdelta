@@ -2,7 +2,8 @@
  * A set's report (the read contracts' `report`): each wave's tallest row
  * in the set's editions of the period. A set holds a few editions of one
  * day, so its daily, weekly and monthly reports read the same rows, and it
- * has no period before or after.
+ * has no period before or after. A set's guide (`report-guide.json`,
+ * invented text) is the guide of each of them.
  */
 import {
   type Edition,
@@ -10,6 +11,7 @@ import {
   REPORT_SUMMARIES,
   REPORT_WAVES_MAX,
   type Report,
+  type ReportGuide,
   type ReportKind,
 } from "@bd/contracts";
 
@@ -42,6 +44,7 @@ export function fixtureReport(
   editions: readonly Edition[],
   latest: Edition | null,
   opts: { kind: ReportKind; period?: string; limit?: number },
+  guide: ReportGuide | null = null,
 ): Report | null {
   if (latest === null) return null;
   const { kind } = opts;
@@ -94,5 +97,7 @@ export function fixtureReport(
     earlier: null,
     later: null,
     recent: [],
+    // The set's one guide stands for each of its reports, which read the same rows.
+    guide,
   };
 }

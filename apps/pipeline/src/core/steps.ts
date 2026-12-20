@@ -1,8 +1,9 @@
 /**
  * The steps of one run, in order (#36): sources -> scan -> ingest -> assign
  * -> compute -> publish-board -> changes -> select -> enrich -> summarize ->
- * validate -> commit -> publish -> mail -> forget -> retention -> legacy-import
- * -> traditional. Traditional (ADR 0032) adds the Traditional Chinese text of
+ * validate -> commit -> guide -> publish -> mail -> forget -> retention ->
+ * legacy-import -> traditional. Guide (ADR 0039) writes the article that leads
+ * a period's report, from the summaries commit published (`guide.ts`). Traditional (ADR 0032) adds the Traditional Chinese text of
  * summaries and notes written before it was written with them (`traditional.ts`).
  * Legacy-import (ADR 0029) imports the pre-1.0 export while it is in the blob
  * store, a batch a run, and reads one key otherwise (`legacy-import.ts`). Mail (#157)
@@ -36,6 +37,7 @@ import { changesStep } from "./changes.ts";
 import { commitStep } from "./commit.ts";
 import { computeStep } from "./compute.ts";
 import { enrichStep } from "./enrich.ts";
+import { guideStep } from "./guide.ts";
 import { ingestStep } from "./ingest.ts";
 import { legacyImportStep } from "./legacy-import.ts";
 import { type MailDeps, mailStep } from "./mail/step.ts";
@@ -66,6 +68,7 @@ export const STEP_NAMES = [
   "summarize",
   "validate",
   "commit",
+  "guide",
   "publish",
   "mail",
   "forget",
@@ -85,6 +88,11 @@ export interface StepDeps {
   adapters: Readonly<Record<string, Adapter>>;
   /** The mail step's ports; null where there is no private database (it does nothing). */
   mail: MailDeps | null;
+  /**
+   * The content database as the read queries take it, for the guide step
+   * (ADR 0039); absent or null: no guide is written.
+   */
+  contentDb?: Database | null;
   /** The private database, for the forget step; absent or null where there is none (it does nothing). */
   privateDb?: Database | null;
   /**
@@ -121,6 +129,7 @@ export function buildSteps(deps: StepDeps): Step[] {
     }),
     validateStep({ blobs }),
     commitStep({ blobs, groups: deps.groups }),
+    guideStep({ driver: deps.model.guide ?? null, db: deps.contentDb ?? null }),
     publishStep({ site: deps.site }),
     mailStep(deps.mail),
     forgetStep(deps.privateDb ?? null),

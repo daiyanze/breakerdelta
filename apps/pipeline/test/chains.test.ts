@@ -218,6 +218,7 @@ describe("runModel", () => {
     expect(m).toEqual({
       assign: null,
       attend: null,
+      guide: null,
       summarize: null,
       summarizeQueue: null,
       assignQueue: null,
@@ -229,6 +230,7 @@ describe("runModel", () => {
     expect(runModel(null, chains, none, fetch)).toEqual({
       assign: null,
       attend: null,
+      guide: null,
       summarize: null,
       summarizeQueue: null,
       assignQueue: null,

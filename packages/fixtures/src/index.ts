@@ -14,6 +14,7 @@ import {
   EditionListSchema,
   EditionSchema,
   type ReadQueries,
+  ReportGuideSchema,
   ScanLogSchema,
   SearchResultSchema,
   ShareCardDataSchema,
@@ -115,6 +116,7 @@ export function createFixtureReadQueries(name: FixtureSetName = DEFAULT_FIXTURE_
         Object.values(editions).map((raw) => EditionSchema.parse(raw)),
         latest === undefined ? null : EditionSchema.parse(latest),
         opts,
+        ReportGuideSchema.nullable().parse(set.reportGuide),
       );
     },
   };

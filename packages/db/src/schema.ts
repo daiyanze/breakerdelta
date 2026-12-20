@@ -509,6 +509,61 @@ export const summaryEvidence = sqliteTable(
   ],
 );
 
+/** A report's kind, as the read contracts name it. */
+export const REPORT_KINDS = ["daily", "weekly", "monthly"] as const;
+
+/**
+ * One version of a period's guide (ADR 0039, migration `0026`): the
+ * article a model wrote to lead a reader through a report. Rows are only
+ * added (invariant 4): a new version is a new row, and the site shows the
+ * latest published one. A discarded row keeps the name of the check it
+ * failed and has no texts.
+ */
+export const reportGuides = sqliteTable(
+  "report_guides",
+  {
+    id: text("id").primaryKey(),
+    kind: text("kind", { enum: REPORT_KINDS }).notNull(),
+    /** The period as the read contracts write it: a day, a week's Monday or a month. */
+    period: text("period").notNull(),
+    /** 1, 2, ... per kind and period for published versions; null when discarded. */
+    version: integer("version"),
+    status: text("status", { enum: ["published", "discarded"] }).notNull(),
+    /** The first check a discarded version failed; null when published. */
+    failed: text("failed"),
+    /** Whether the period was over at this run: its last version. */
+    final: integer("final", { mode: "boolean" }).notNull().default(false),
+    slot: text("slot").notNull(),
+    /** The provider name from settings that wrote it, and its model. */
+    writer: text("writer").notNull(),
+    model: text("model"),
+    promptVersion: text("prompt_version"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [
+    index("report_guides_period").on(t.kind, t.period, t.createdAt),
+    check("report_guides_kind", oneOf("kind", REPORT_KINDS)),
+    check("report_guides_status", sql`status IN ('published', 'discarded')`),
+    check("report_guides_final", sql`final IN (0, 1)`),
+  ],
+);
+
+/**
+ * A guide's text in one language. `paragraphs` is a JSON array of
+ * `{ text, topics }`: the paragraph and the ids of the topics it cites,
+ * which code mapped from the refs the model was given (invariant 2).
+ */
+export const reportGuideTexts = sqliteTable(
+  "report_guide_texts",
+  {
+    guideId: text("guide_id").notNull(),
+    lang: text("lang").notNull(),
+    title: text("title").notNull(),
+    paragraphs: text("paragraphs").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.guideId, t.lang] })],
+);
+
 /** The change feed: seven types (ADR 0014). */
 export const events = sqliteTable(
   "events",

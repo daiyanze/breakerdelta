@@ -77,6 +77,12 @@ export interface RunModel {
   /** The summarize chain without its queue entry; null: no chain this run. */
   summarize: ModelDriver | null;
   /**
+   * The writer of a report's guide (ADR 0039): the summarize chain without
+   * its queue entry, with the guide prompt. Null or left out: no guide
+   * model this run.
+   */
+  guide?: ModelDriver | null;
+  /**
    * The summarize job queue (ADR 0025): set when `summarizeProviders` starts
    * with `QUEUE_URL` and the summarize prompt ships. Null or left out: no
    * queue. Whether it is on for a run (a recent valid poll) is the step's to
@@ -106,7 +112,7 @@ export function noModelDriver(): ModelDriver {
   const fail = async (): Promise<never> => {
     throw new Error("no model");
   };
-  return { assign: fail, attend: fail, summarize: fail };
+  return { assign: fail, attend: fail, summarize: fail, guide: fail };
 }
 
 /**
@@ -245,6 +251,7 @@ export function runModel(
       assign: fake,
       attend: fake,
       summarize: fake,
+      guide: fake,
       summarizeQueue: null,
       assignQueue: null,
     };
@@ -279,5 +286,6 @@ export function runModel(
     assign: chain(settings.assignProviders, prompts?.assign !== undefined),
     attend: chain(settings.assignProviders, prompts?.attend !== undefined),
     summarize: chain(settings.summarizeProviders, prompts?.summarize !== undefined),
+    guide: chain(settings.summarizeProviders, prompts?.guide !== undefined),
   };
 }

@@ -195,6 +195,7 @@ export function createPipeline(
       groups: LAUNCH_GROUPS,
       adapters: ADAPTERS,
       mail: ports.mail ?? null,
+      contentDb: ports.db,
       privateDb: ports.privateDb ?? ports.mail?.privateDb ?? null,
     });
   function modelFor(settings: Settings) {

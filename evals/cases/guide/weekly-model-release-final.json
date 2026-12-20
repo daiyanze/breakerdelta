@@ -1,0 +1,52 @@
+{
+  "synthetic": true,
+  "input": {
+    "kind": "weekly",
+    "final": true,
+    "languages": ["en", "zh", "zh-Hant", "ja"],
+    "waves": [
+      {
+        "ref": "w1",
+        "title": "Kestrel Labs releases Finch 3 with a longer context window",
+        "summary": "Kestrel Labs released Finch 3, which it says reads documents four times as long as Finch 2 at the same price. Independent testers confirm the longer window but find it slower on short prompts.",
+        "category": "models",
+        "formed": true
+      },
+      {
+        "ref": "w2",
+        "title": "Finch 2 to be retired in 90 days",
+        "summary": "Kestrel Labs said Finch 2 will stop answering in 90 days. Developers with fine-tuned versions object that the notice is too short to move their work.",
+        "category": "models",
+        "formed": true
+      },
+      {
+        "ref": "w3",
+        "title": "Open-weights model Marrow matches last year's leaders on coding tests",
+        "summary": "The Marrow team published weights and test results that put the model level with last year's leading closed models on two coding benchmarks. The results have not been reproduced by others yet.",
+        "category": "open-source",
+        "formed": true
+      },
+      {
+        "ref": "w4",
+        "title": "Regulator opens a consultation on labelling synthetic media",
+        "summary": "The regulator asked for comments on a rule that would require a visible label on synthetic images and audio in advertising. The consultation closes in six weeks.",
+        "category": "policy-business",
+        "formed": false
+      },
+      {
+        "ref": "w5",
+        "title": "Study finds agents fail one multi-step task in three",
+        "summary": "Researchers gave five agent products the same 120 multi-step office tasks. The best finished two thirds of them; most failures came from losing track of an earlier step.",
+        "category": "research",
+        "formed": true
+      },
+      {
+        "ref": "w6",
+        "title": "Quillfeather raises prices for its coding assistant",
+        "summary": "Quillfeather raised the monthly price of its coding assistant and removed the cheapest plan. It says the cost of running larger models made the old price impossible to keep.",
+        "category": "developer-tools",
+        "formed": false
+      }
+    ]
+  }
+}

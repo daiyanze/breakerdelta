@@ -225,6 +225,27 @@ rebuild of an old slot reads the round that slot had. Rows are never
 edited (invariant 4). No text: the data export publishes it. Migration
 0022.
 
+
+## report_guides, report_guide_texts
+
+A report's guide (ADR 0039, migration 0026): the article a model wrote to
+lead a reader through a period's report. `report_guides` has one row per
+version: the report's `kind` (`daily`, `weekly`, `monthly`) and `period`
+(a day, a week's Monday or a month, as the read contracts write it), the
+`version` (1, 2, ... per kind and period; null when discarded), `status`
+(`published` or `discarded`), `failed` (the first check a discarded version
+failed: `contract`, `languages`, `ref`, `address`, `markup` or `facts`),
+`final` (the period was over when it was written: its last version), the
+run's `slot`, and the `writer`, `model` and `prompt_version` that answered.
+`report_guide_texts` has one row per language of a published version: its
+`title` and its `paragraphs`, a JSON array of `{ text, topics }` where
+`topics` are the ids of the topics the paragraph cites. Code mapped them
+from the refs the model was given; the model never writes an id, a slug or
+an address (invariant 2). A discarded version has no texts. The site shows
+a period's latest published version whose `slot` is at or before the
+board. Rows are never edited (invariant 4). The data export publishes both
+tables.
+
 ## topic_edits
 
 The audit trail of topic corrections: `merge`, `split`, `rename`,

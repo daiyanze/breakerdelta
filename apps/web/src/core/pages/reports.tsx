@@ -4,6 +4,7 @@
  * compiles from the runs' records. The read contracts' `report` gives
  * each period's waves by their peak, with the summary each wave's own
  * page shows; this file lays them out as a page to read (`ReportIssue`):
+ * the guide a model wrote for the period when there is one (ADR 0039),
  * the lead, the highlights, the waves by category, the briefs and the
  * other reports.
  *
@@ -281,6 +282,44 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
   };
   const counted = (n: number) =>
     t(n === 1 ? "categories.count.one" : "categories.count", { count: n });
+  // The guide in the page's language only, each paragraph with the waves it cites.
+  const written = report.guide?.texts.find((x) => x.lang === ctx.lang);
+  const bySlug = new Map(report.waves.map((w) => [w.slug, w]));
+  const guide =
+    report.guide === null || written === undefined
+      ? null
+      : {
+          label: t("reports.guide"),
+          headline: written.title,
+          lang: written.lang,
+          refsLabel: t("reports.guide.refs"),
+          paragraphs: written.paragraphs.map((p) => ({
+            text: p.text,
+            // A cited wave the report no longer lists has no link.
+            refs: p.waves.flatMap((slug) => {
+              const wave = bySlug.get(slug);
+              if (wave === undefined) return [];
+              const title = titleOf(wave, ctx.lang);
+              return [
+                {
+                  href: pathIn(topicPath(slug), ctx.lang, meta),
+                  label: title.text,
+                  lang: title.lang,
+                },
+              ];
+            }),
+          })),
+          note: t("reports.guide.note", {
+            at: new Intl.DateTimeFormat(ctx.lang, {
+              month: "short",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+              hourCycle: "h23",
+              timeZone: meta.timeZone,
+            }).format(Date.parse(report.guide.at)),
+          }),
+        };
   // The report after this one, then the ones before it, nearest first.
   const others = [
     ...(report.later === null
@@ -331,6 +370,7 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
           />
           <ReportIssue
             name={t("reports.issue", { name, period })}
+            {...(guide === null ? {} : { guide })}
             lead={{ ...item(parts.lead), label: t("reports.lead"), heightLabel: t("reports.peak") }}
             {...(parts.highlights.length === 0
               ? {}

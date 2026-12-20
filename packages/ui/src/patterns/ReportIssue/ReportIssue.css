@@ -40,15 +40,52 @@
     max-inline-size: var(--report-issue-measure);
   }
 
+  .ReportIssue-guide-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-headline-2-size);
+    font-weight: var(--type-headline-2-weight);
+    line-height: var(--type-headline-2-line);
+    letter-spacing: var(--type-headline-2-tracking);
+    overflow-wrap: anywhere;
+  }
+
   .ReportIssue-article {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    font-size: var(--type-lead-body-size);
-    line-height: var(--type-lead-body-line);
+    gap: var(--space-5);
+  }
+
+  .ReportIssue-paragraph {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
 
     & p {
       margin: 0;
+      font-size: var(--type-lead-body-size);
+      line-height: var(--type-lead-body-line);
+    }
+  }
+
+  /* The waves a paragraph is about: a run of small links under it. */
+  .ReportIssue-cites {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .ReportIssue-cite {
+    color: var(--blue);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
     }
   }
 
@@ -87,6 +124,11 @@
     color: var(--paper);
     font-size: var(--type-label-size);
     line-height: var(--type-label-line);
+  }
+
+  /* The guide's flag is the model's, apart from the lead's red. */
+  .ReportIssue-flag[data-guide] {
+    background: var(--blue);
   }
 
   .ReportIssue-lead-title {

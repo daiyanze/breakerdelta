@@ -2,7 +2,8 @@
  * The eval (#50): run every shipped prompt (`PROMPTS` in `@bd/judge`) over
  * its cases in `evals/cases/<task>/` through the provider chain, and score
  * the answers with the pipeline's own checks. See `evals/README.md`.
- * The attend prompt (#675) runs on the assign chain, as in the pipeline.
+ * The attend prompt (#675) runs on the assign chain, as in the pipeline, and
+ * the guide prompt (ADR 0039) on the summarize chain.
  *
  *   bun scripts/eval.ts [--cases evals/cases] [--providers evals/providers.json]
  *                       [--report report.md] [--json result.json] [--sha <commit>]
@@ -53,6 +54,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { validateAssignments } from "../apps/pipeline/src/core/assign.ts";
+import { validateGuide } from "../apps/pipeline/src/core/guide.ts";
 import {
   type ProviderKeyHosts,
   parseProviderKeyHosts,
@@ -63,6 +65,7 @@ import { validateDraft } from "../apps/pipeline/src/core/validate.ts";
 import {
   type AssignResult,
   type AttentionResult,
+  type GuideResult,
   type Provider,
   ProviderSchema,
   SettingsSchema,
@@ -92,6 +95,7 @@ import {
   CaseError,
   type Cases,
   COMMITTED_CASES,
+  type GuideCase,
   loadCases,
   type SummarizeCase,
   TASKS,
@@ -117,12 +121,16 @@ export interface Metrics {
   /**
    * assign: echoes the pipeline would place (`validateAssignments`), of the
    * echoes in all cases. summarize: answers that cite only offered echoes.
-   * attend has none: its answer cites nothing.
+   * guide: answers that cite only offered refs. attend has none: its answer
+   * cites nothing.
    */
   citations?: Ratio;
-  /** summarize only: answers with exactly one text per language asked for. */
+  /** summarize and guide: answers with exactly one text per language asked for. */
   languages?: Ratio;
-  /** summarize only: answers the validate step would publish (`validateDraft`). */
+  /**
+   * summarize: answers the validate step would publish (`validateDraft`).
+   * guide: answers the guide step would publish (`validateGuide`).
+   */
   publishable?: Ratio;
   /** Answers that needed the chain's one repair, of the answers. */
   repaired: Ratio;
@@ -472,6 +480,71 @@ async function evalAttend(
   return metrics;
 }
 
+/**
+ * The guide's writer (ADR 0039) over its cases, with the guide step's own
+ * verdict (`validateGuide`): the reference is the titles and summaries the
+ * case offers, as the step's is.
+ */
+async function evalGuide(
+  cases: readonly GuideCase[],
+  chain: ResolvedProvider[],
+  prompt: NonNullable<Prompts["guide"]>,
+  fetchImpl?: typeof fetch,
+): Promise<Metrics> {
+  const driver = chainDriver(
+    chain,
+    {
+      assign: unused,
+      summarize: unused,
+      guide: (i) => prompt.messages(i),
+      versions: { guide: prompt.version },
+    },
+    fetchImpl ? { fetch: fetchImpl } : {},
+  );
+  const answers: (ChainResult<GuideResult> | null)[] = [];
+  const misses = noMisses();
+  let cited = 0;
+  let complete = 0;
+  let publishable = 0;
+  for (const c of cases) {
+    const guide = driver.guide;
+    if (!guide) throw new Error("no guide driver");
+    const answer = await ask(c.id, misses, () => guide(c.input));
+    answers.push(answer);
+    if (!answer) continue;
+    const offered = c.input.waves.map((w) => w.ref);
+    const asked = [...new Set(c.input.languages)];
+    const langs = answer.value.texts.map((t) => t.lang);
+    if (
+      answer.value.texts.every((t) =>
+        t.paragraphs.every((p) => p.refs.every((r) => offered.includes(r))),
+      )
+    )
+      cited++;
+    if (langs.length === asked.length && asked.every((l) => langs.includes(l))) complete++;
+    const verdict = validateGuide(
+      answer.value,
+      offered,
+      asked,
+      c.input.waves.flatMap((w) => [w.title, w.summary]).join("\n"),
+    );
+    if (verdict.ok) publishable++;
+  }
+  const counts = chainCounts(
+    answers,
+    cases.map((c) => c.id),
+    chain,
+    misses,
+  );
+  const n = counts.contract.n;
+  return {
+    ...counts,
+    citations: ratio(cited, n),
+    languages: ratio(complete, n),
+    publishable: ratio(publishable, n),
+  };
+}
+
 async function evalSummarize(
   cases: readonly SummarizeCase[],
   chain: ResolvedProvider[],
@@ -598,7 +671,9 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
       continue;
     }
     // The attend prompt uses the assign chain, as the pipeline does (#675).
-    const configured = options.providers[task === "attend" ? "assign" : task];
+    // The guide prompt uses the summarize chain (ADR 0039).
+    const configured =
+      options.providers[task === "attend" ? "assign" : task === "guide" ? "summarize" : task];
     const chain = resolveProviders(configured, options.secret, options.providerKeyHosts);
     if (chain.length === 0) {
       const keys = [...new Set(configured.flatMap((p) => (p.apiKeyRef ? [p.apiKeyRef] : [])))];
@@ -620,17 +695,24 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
               options.prompts.attend as NonNullable<Prompts["attend"]>,
               options.fetch,
             )
-          : await evalSummarize(
-              options.cases.summarize,
-              chain,
-              options.prompts.summarize as NonNullable<Prompts["summarize"]>,
-              options.fetch,
-              resolveProviders(
-                options.providers.review ?? [],
-                options.secret,
-                options.providerKeyHosts,
-              ),
-            );
+          : task === "guide"
+            ? await evalGuide(
+                options.cases.guide ?? [],
+                chain,
+                options.prompts.guide as NonNullable<Prompts["guide"]>,
+                options.fetch,
+              )
+            : await evalSummarize(
+                options.cases.summarize,
+                chain,
+                options.prompts.summarize as NonNullable<Prompts["summarize"]>,
+                options.fetch,
+                resolveProviders(
+                  options.providers.review ?? [],
+                  options.secret,
+                  options.providerKeyHosts,
+                ),
+              );
     out.push({
       task,
       status: "ran",

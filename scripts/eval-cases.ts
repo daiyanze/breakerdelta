@@ -41,11 +41,12 @@ import type {
   AttendInput,
   DriverEcho,
   DriverTopic,
+  GuideInput,
   SummarizeInput,
 } from "../packages/judge/src/index.ts";
 
 /** The attention gate (#675) last, so a result lists the older tasks where it did. */
-export const TASKS = ["assign", "summarize", "attend"] as const;
+export const TASKS = ["assign", "summarize", "attend", "guide"] as const;
 export type Task = (typeof TASKS)[number];
 
 export interface AssignCase {
@@ -84,14 +85,24 @@ export interface SummarizeCase {
   input: SummarizeInput;
 }
 
+/** One period's waves for the guide's writer (ADR 0039). */
+export interface GuideCase {
+  id: string;
+  synthetic?: true;
+  frozenFrom?: string;
+  input: GuideInput;
+}
+
 export interface Cases {
   assign: AssignCase[];
   /** Left out: none (#675). */
   attend?: AttendCase[];
   summarize: SummarizeCase[];
+  /** Left out: none (ADR 0039). */
+  guide?: GuideCase[];
 }
 
-export type AnyCase = AssignCase | AttendCase | SummarizeCase;
+export type AnyCase = AssignCase | AttendCase | SummarizeCase | GuideCase;
 
 /** A case file that does not fit the format. The message names the file and the path. */
 export class CaseError extends Error {
@@ -196,6 +207,7 @@ function unique(ids: readonly string[], path: string, fail: Fail) {
 /** One case of `task` from its parsed JSON; throws `CaseError`. */
 export function parseCase(task: "assign", id: string, json: unknown, file?: string): AssignCase;
 export function parseCase(task: "attend", id: string, json: unknown, file?: string): AttendCase;
+export function parseCase(task: "guide", id: string, json: unknown, file?: string): GuideCase;
 export function parseCase(
   task: "summarize",
   id: string,
@@ -317,6 +329,54 @@ function parseBody(
     return out;
   }
   if (root.expect !== undefined) fail("expect", "only attend cases have expect");
+  const languagesOf = (v: unknown) => {
+    const languages = list(v, "input.languages", fail).map((l, i) => {
+      const parsed = LanguageSchema.safeParse(l);
+      if (!parsed.success) fail(`input.languages.${i}`, `must be one of ${LanguageSchema.options}`);
+      return parsed.data as SummarizeInput["languages"][number];
+    });
+    if (languages.length === 0) fail("input.languages", "must have at least one language");
+    return languages;
+  };
+  if (task === "guide") {
+    const g = record(root.input, "input", ["kind", "final", "waves", "languages"], fail);
+    const kind = text(g.kind, "input.kind", fail);
+    if (kind !== "daily" && kind !== "weekly" && kind !== "monthly")
+      fail("input.kind", "must be daily, weekly or monthly");
+    if (typeof g.final !== "boolean") fail("input.final", "must be true or false");
+    const waves = list(g.waves, "input.waves", fail).map((w, i) => {
+      const path = `input.waves.${i}`;
+      const o = record(w, path, ["ref", "title", "summary", "category", "formed"], fail);
+      const ref = text(o.ref, `${path}.ref`, fail);
+      if (!/^w\d{1,2}$/.test(ref)) fail(`${path}.ref`, "must be w1, w2, ...");
+      if (typeof o.formed !== "boolean") fail(`${path}.formed`, "must be true or false");
+      return {
+        ref,
+        title: text(o.title, `${path}.title`, fail),
+        summary: text(o.summary, `${path}.summary`, fail),
+        ...(o.category === undefined
+          ? {}
+          : { category: text(o.category, `${path}.category`, fail) }),
+        formed: o.formed as boolean,
+      };
+    });
+    if (waves.length === 0) fail("input.waves", "must have at least one wave");
+    unique(
+      waves.map((w) => w.ref),
+      "input.waves",
+      fail,
+    );
+    return {
+      id,
+      ...frozenFrom,
+      input: {
+        kind: kind as GuideInput["kind"],
+        final: g.final as boolean,
+        waves,
+        languages: languagesOf(g.languages),
+      },
+    };
+  }
   const o = record(root.input, "input", ["name", "echoes", "languages"], fail);
   const echoes = list(o.echoes, "input.echoes", fail).map((e, i) =>
     echo(e, `input.echoes.${i}`, fail, true),
@@ -327,16 +387,10 @@ function parseBody(
     "input.echoes",
     fail,
   );
-  const languages = list(o.languages, "input.languages", fail).map((l, i) => {
-    const parsed = LanguageSchema.safeParse(l);
-    if (!parsed.success) fail(`input.languages.${i}`, `must be one of ${LanguageSchema.options}`);
-    return parsed.data as SummarizeInput["languages"][number];
-  });
-  if (languages.length === 0) fail("input.languages", "must have at least one language");
   return {
     id,
     ...frozenFrom,
-    input: { name: text(o.name, "input.name", fail), echoes, languages },
+    input: { name: text(o.name, "input.name", fail), echoes, languages: languagesOf(o.languages) },
   };
 }
 
@@ -348,6 +402,7 @@ export interface LoadOptions {
 /** Every case of `task` under `dir/<task>/`, by file name. A missing folder has none. */
 export function loadTaskCases(dir: string, task: "assign", options?: LoadOptions): AssignCase[];
 export function loadTaskCases(dir: string, task: "attend", options?: LoadOptions): AttendCase[];
+export function loadTaskCases(dir: string, task: "guide", options?: LoadOptions): GuideCase[];
 export function loadTaskCases(
   dir: string,
   task: "summarize",
@@ -412,5 +467,6 @@ export function loadCases(dir: string, options: LoadOptions = {}): Cases {
     assign: loadTaskCases(dir, "assign", options),
     attend: loadTaskCases(dir, "attend", options),
     summarize: loadTaskCases(dir, "summarize", options),
+    guide: loadTaskCases(dir, "guide", options),
   };
 }

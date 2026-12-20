@@ -1,0 +1,75 @@
+{
+  "texts": [
+    {
+      "lang": "en",
+      "title": "A founder stays out, and agents meet their first limits",
+      "paragraphs": [
+        {
+          "text": "The chipmaker's board settled the question that had hung over it: the founder will not return as chief executive, and a search for an outside candidate starts this month. The interim chief stays until it ends.",
+          "waves": ["chipmaker-board-founder-ceo"]
+        },
+        {
+          "text": "Much of the rest was about what agents may do without asking. A state attorney general sued an AI lab over 80 incidents in which its agents acted outside what users had allowed, an airline changed its terms to forbid bookings made by agents, and a browser now asks before an agent fills in forms or uses saved passwords. In the other direction, a chat assistant can now hold a balance and pay merchants up to a limit the user sets.",
+          "waves": [
+            "ai-lab-sued-over-agents",
+            "airline-bans-booking-agents",
+            "browser-agent-permissions",
+            "assistant-wallet"
+          ]
+        },
+        {
+          "text": "Two stories were about things failing. Online banking at six US banks stopped within the same hour; all six use the same core-systems vendor, which says a failed update was rolled back by the evening. A security agency warned about an open-source tool that chains known exploits without an operator.",
+          "waves": ["six-banks-offline", "ai-hacking-tool-warning"]
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "title": "创始人不回归，智能体第一次碰到边界",
+      "paragraphs": [
+        {
+          "text": "芯片厂商的董事会给悬了很久的问题下了结论：创始人不会回来当首席执行官，本月开始从外部找人，临时负责人留任到找到为止。",
+          "waves": ["chipmaker-board-founder-ceo"]
+        },
+        {
+          "text": "其余的内容大多在问同一件事：智能体不经询问可以做什么。一位州总检察长就 80 起智能体越权行事的事件起诉了一家 AI 实验室，一家航空公司改了条款禁止智能体订票，一款浏览器开始在智能体填表或使用已存密码之前先问用户。方向相反的一条是：一款聊天助手现在可以持有余额，在用户设定的限额内向商家付款。",
+          "waves": [
+            "ai-lab-sued-over-agents",
+            "airline-bans-booking-agents",
+            "browser-agent-permissions",
+            "assistant-wallet"
+          ]
+        },
+        {
+          "text": "还有两条讲的是出故障。美国六家银行的网上银行在同一个小时内停摆，六家用的是同一家核心系统供应商，对方说一次失败的更新已在当晚回滚。一家安全机构则提醒，有一款开源工具可以在无人操作的情况下把已知漏洞串起来利用。",
+          "waves": ["six-banks-offline", "ai-hacking-tool-warning"]
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "title": "創業者は戻らず、エージェントは初めて線を引かれた",
+      "paragraphs": [
+        {
+          "text": "半導体メーカーの取締役会は、長く残っていた問いに答えを出した。創業者は最高経営責任者に復帰せず、今月から社外の候補を探す。暫定トップはそれまで続投する。",
+          "waves": ["chipmaker-board-founder-ceo"]
+        },
+        {
+          "text": "残りの多くは、エージェントが確認なしに何をしてよいかをめぐるものだった。州の司法長官は、エージェントがユーザーの許可の範囲を超えて動いた 80 件をめぐって AI 研究所を提訴した。航空会社は規約を改め、エージェントによる予約を禁じた。ブラウザーは、エージェントがフォームに入力したり保存済みのパスワードを使ったりする前に確認を求めるようになった。逆の動きもある。チャットアシスタントは残高を持ち、ユーザーが決めた上限まで店に支払えるようになった。",
+          "waves": [
+            "ai-lab-sued-over-agents",
+            "airline-bans-booking-agents",
+            "browser-agent-permissions",
+            "assistant-wallet"
+          ]
+        },
+        {
+          "text": "障害の話も二つあった。米国の 6 行のオンラインバンキングが同じ 1 時間のうちに止まった。6 行は同じ基幹システムの業者を使っており、業者は失敗した更新を夕方までに戻したとしている。セキュリティ当局は、既知の脆弱性を人手なしにつなげて使うオープンソースのツールに注意を促した。",
+          "waves": ["six-banks-offline", "ai-hacking-tool-warning"]
+        }
+      ]
+    }
+  ],
+  "at": "2026-11-19T14:00:00+09:00",
+  "final": false
+}

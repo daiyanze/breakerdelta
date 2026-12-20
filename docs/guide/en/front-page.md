@@ -23,7 +23,9 @@ The lead tile names the edition.
 - **Daily, weekly, monthly** are three reports: the tallest waves of the
   day, the week (from Monday) and the month, each by the tallest it stood
   at a run in that period, with how many waves were up and how many of
-  them formed in it. A tile opens its report, a page to read: the lead
+  them formed in it. A tile opens its report, a page to read: a guide
+  a model wrote to say what the period was about (when one has been
+  written, with links to the waves each paragraph is about), the lead
   wave with its summary, three highlights, the next waves grouped by
   category with their summaries and source counts, the rest as one-line
   briefs, and links to the reports before it. Code ranks the waves from
