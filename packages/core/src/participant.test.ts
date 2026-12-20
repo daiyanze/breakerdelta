@@ -112,6 +112,20 @@ describe("participants (invariant 3, #658)", () => {
     ).toBe("group:bluesky");
   });
 
+  test("blogs on a shared platform count per author, not per platform (radar 0.6.0)", () => {
+    const key = (url: string) =>
+      participantOf({ groupId: "tech_blogs", url, title: "Post" }, "domain");
+    expect(key("https://zenn.dev/alice/articles/a1")).not.toBe(
+      key("https://zenn.dev/bob/articles/b1"),
+    );
+    expect(key("https://zenn.dev/alice/articles/a1")).toBe(
+      key("https://zenn.dev/alice/articles/a2"),
+    );
+    expect(key("https://alice.hatenablog.com/entry/1")).not.toBe(
+      key("https://bob.hatenablog.com/entry/1"),
+    );
+  });
+
   test("main labels: country second levels and brand domains", () => {
     expect(mainLabel("www.bbc.co.uk")).toBe("bbc");
     expect(mainLabel("news.ycombinator.com")).toBe("ycombinator");
