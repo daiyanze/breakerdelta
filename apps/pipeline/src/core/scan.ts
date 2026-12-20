@@ -42,9 +42,26 @@ import { and, eq, lt, max } from "drizzle-orm";
 import { type Adapter, ParseError } from "../sources/adapter.ts";
 import { type FetchResult, fetchSource, userAgent } from "../sources/http.ts";
 import type { LaunchGroup } from "../sources/launch-groups.ts";
-import { perHost } from "./host-limit.ts";
+import { type GiveUp, perHost } from "./host-limit.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
+
+/**
+ * A host that could not be reached at all (no status: DNS, refused, timed
+ * out) or still said 429 after the retries is not asked again in this scan:
+ * its other feeds fail at once with the same cause. A 404 is one feed's
+ * problem and stops nothing.
+ */
+const HOST_DOWN: GiveUp<FetchResult> = {
+  when: (r) => !r.ok && (r.status === null || r.status === 429),
+  skipped: (url, cause) => ({
+    ok: false,
+    url,
+    status: cause.status,
+    error: `host skipped: ${cause.ok ? "" : cause.error}`,
+    attempts: 0,
+  }),
+};
 
 export interface ScanDeps {
   blobs: Blobs;
@@ -198,15 +215,18 @@ export function scanStep(deps: ScanDeps): Step {
     async run(ctx): Promise<ScanOutput> {
       const nowMs = ctx.now();
       const { settings } = await readSettings(ctx.db, nowMs);
-      const fetchOne = perHost(settings.fetchPerHost, (url: string) =>
-        fetchSource(url, {
-          timeoutMs: settings.fetchTimeoutSeconds * 1000,
-          userAgent: userAgent(settings.canonicalOrigin),
-          retries: settings.fetchRetries,
-          retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
-          fetch: deps.fetch,
-          ...(deps.sleep ? { sleep: deps.sleep } : {}),
-        }),
+      const fetchOne = perHost(
+        settings.fetchPerHost,
+        (url: string) =>
+          fetchSource(url, {
+            timeoutMs: settings.fetchTimeoutSeconds * 1000,
+            userAgent: userAgent(settings.canonicalOrigin),
+            retries: settings.fetchRetries,
+            retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
+            fetch: deps.fetch,
+            ...(deps.sleep ? { sleep: deps.sleep } : {}),
+          }),
+        HOST_DOWN,
       );
 
       const last = await lastGoodScans(ctx.db, ctx.slot);

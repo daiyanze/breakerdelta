@@ -5,13 +5,27 @@
  * zenn.dev): fetched all at once they draw 429s, as the source check of
  * 2026-12-20 saw. Requests to other hosts are not held back. A URL that does
  * not parse is keyed by itself, so it waits for nothing.
+ *
+ * With `giveUp`, a host whose answer says it is unreachable is not asked
+ * again in this run: every later URL on it gets `skipped(url, answer)` at
+ * once. Without it a dead host with a hundred feeds would hold the run for
+ * fifty rounds of timeouts and retries.
  */
+export interface GiveUp<T> {
+  /** True when this answer means the host is not worth asking again now. */
+  when(answer: T): boolean;
+  /** The answer for a URL on a host that was given up. */
+  skipped(url: string, cause: T): T;
+}
+
 export function perHost<T>(
   limit: number,
   run: (url: string) => Promise<T>,
+  giveUp?: GiveUp<T>,
 ): (url: string) => Promise<T> {
   const max = Math.max(1, Math.floor(limit));
   const lanes = new Map<string, { active: number; waiting: (() => void)[] }>();
+  const down = new Map<string, T>();
 
   const hostOf = (url: string): string => {
     try {
@@ -32,7 +46,11 @@ export function perHost<T>(
     if (mine.active >= max) await new Promise<void>((resolve) => mine.waiting.push(resolve));
     mine.active++;
     try {
-      return await run(url);
+      const cause = down.get(host);
+      if (giveUp && cause !== undefined) return giveUp.skipped(url, cause);
+      const answer = await run(url);
+      if (giveUp?.when(answer) && !down.has(host)) down.set(host, answer);
+      return answer;
     } finally {
       mine.active--;
       const next = mine.waiting.shift();

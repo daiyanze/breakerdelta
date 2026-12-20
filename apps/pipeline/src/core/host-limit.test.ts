@@ -45,4 +45,50 @@ describe("perHost", () => {
     expect(results.map((r) => r.status)).toEqual(["rejected", "fulfilled", "fulfilled"]);
     expect(calls).toBe(3);
   });
+
+  test("giveUp: a host that is down is asked once; its other URLs get skipped at once", async () => {
+    const asked: string[] = [];
+    const fetchOne = perHost(
+      1,
+      async (url: string): Promise<string> => {
+        asked.push(url);
+        return url.includes("down.test") ? "unreachable" : "ok";
+      },
+      { when: (a) => a === "unreachable", skipped: (url, cause) => `skipped ${url} (${cause})` },
+    );
+    const answers = await Promise.all(
+      [...many("down.test", 3), ...many("up.test", 2)].map(fetchOne),
+    );
+    expect(answers).toEqual([
+      "unreachable",
+      "skipped https://down.test/p/1/feed (unreachable)",
+      "skipped https://down.test/p/2/feed (unreachable)",
+      "ok",
+      "ok",
+    ]);
+    expect(asked).toEqual([
+      "https://down.test/p/0/feed",
+      "https://up.test/p/0/feed",
+      "https://up.test/p/1/feed",
+    ]);
+  });
+
+  test("giveUp: an answer it does not name stops nothing", async () => {
+    let calls = 0;
+    const fetchOne = perHost(
+      2,
+      async (): Promise<string> => {
+        calls++;
+        return "404";
+      },
+      { when: (a) => a === "unreachable", skipped: () => "skipped" },
+    );
+    expect(await Promise.all(many("one.test", 4).map(fetchOne))).toEqual([
+      "404",
+      "404",
+      "404",
+      "404",
+    ]);
+    expect(calls).toBe(4);
+  });
 });
