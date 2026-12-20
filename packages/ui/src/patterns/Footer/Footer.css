@@ -304,6 +304,7 @@
 
     & .SubscribeForm-privacy,
     & .SubscribeForm-choice-label,
+    & .SubscribeForm-reports-legend,
     & .SubscribeForm-message[data-error] {
       color: inherit;
     }

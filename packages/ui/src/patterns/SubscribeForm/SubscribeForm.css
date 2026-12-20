@@ -96,6 +96,47 @@
     color: var(--ink);
   }
 
+  /*
+   * Which reports to get (ADR 0040): the group's name and a checkbox per
+   * report on one row, wrapping when there is no room. A report's label is
+   * a line of small text; its hit area is `control-min-height` high.
+   */
+  .SubscribeForm-reports {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    min-width: 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .SubscribeForm-reports-legend {
+    color: var(--ink-2);
+  }
+
+  .SubscribeForm-report {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    cursor: pointer;
+
+    & > input {
+      flex: none;
+      margin: 0;
+      accent-color: var(--ink);
+    }
+  }
+
+  /* The hit area, at least `control-min-height` high (#141, `CONTROL.hitInset`). */
+  .SubscribeForm-report::after {
+    content: "";
+    position: absolute;
+    inset: var(--control-hit-inset) 0;
+  }
+
   /* The solid button (Button README: ink ground, paper text, only for subscribing). */
   .SubscribeForm-submit {
     flex: none;

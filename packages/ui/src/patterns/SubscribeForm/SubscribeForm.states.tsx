@@ -102,6 +102,34 @@ export default states(SubscribeForm, {
     trap: "この欄は空のままにしてください",
     privacy: { href: "/ja/privacy", text: "アドレスの扱いについて" },
   }),
+  // With the reports to get (ADR 0040): a checkbox each, every one ticked,
+  // and in Chinese with the monthly one left out.
+  reports: at("reports", {
+    ...EN,
+    since: "1795000000000",
+    trap: "Leave this field empty",
+    privacy: { href: "/privacy", text: "How we use your address" },
+    reports: {
+      legend: "Send me",
+      options: [
+        { value: "daily", label: "Daily" },
+        { value: "weekly", label: "Weekly" },
+        { value: "monthly", label: "Monthly" },
+      ],
+    },
+  }),
+  "reports-zh": at("reports-zh", {
+    ...ZH,
+    reports: {
+      legend: "我要收",
+      options: [
+        { value: "daily", label: "日报" },
+        { value: "weekly", label: "周报" },
+        { value: "monthly", label: "月报" },
+      ],
+      chosen: ["daily", "weekly"],
+    },
+  }),
   // The landing page with two or more live beats (ADR 0026, section 5): what
   // to subscribe to, before the field. One live beat today, so a sample.
   // The landing page's form (ADR 0026, section 12): Breaker carrying a letter

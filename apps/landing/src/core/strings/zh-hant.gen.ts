@@ -12,7 +12,7 @@ export const zhHant: Table = {
   "theme.toDark": "切換到深色模式",
   "theme.toLight": "切換到淺色模式",
   "headline.kicker.tallest": "此刻最高的浪",
-  "footer.subscribe": "每天一封郵件，帶來新成的浪。",
+  "footer.subscribe": "新成的浪，用郵件寄給你。",
   "footer.email": "you@example.com",
   "footer.submit": "訂閱",
   "footer.sending": "傳送中…",

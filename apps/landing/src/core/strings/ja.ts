@@ -16,7 +16,7 @@ export const ja = {
   "theme.toDark": "ダークモードに切り替える",
   "theme.toLight": "ライトモードに切り替える",
   "headline.kicker.tallest": "いまいちばん高い波",
-  "footer.subscribe": "新しい波を、毎日一通のメールで。",
+  "footer.subscribe": "新しい波を、メールでお届けします。",
   "footer.email": "you@example.com",
   "footer.submit": "購読する",
   "footer.sending": "送信中…",

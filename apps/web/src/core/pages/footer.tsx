@@ -54,6 +54,24 @@ export const TERMS_PATH = "/terms";
 export interface FooterAnswer {
   answer: SubscribeAnswer;
   value: string;
+  /** The reports the post had ticked (ADR 0040), kept as the address is; left out, every one. */
+  reports?: readonly string[];
+}
+
+/** The form with the answer to its post: the address and the ticked reports stay as the reader left them. */
+export function answered<F extends Pick<SubscribeFormProps, "reports">>(
+  form: F,
+  answer: FooterAnswer | undefined,
+): F & Partial<Pick<SubscribeFormProps, "answer" | "value">> {
+  if (answer === undefined) return form;
+  const { reports, ...rest } = answer;
+  return {
+    ...form,
+    ...rest,
+    ...(form.reports === undefined || reports === undefined
+      ? {}
+      : { reports: { ...form.reports, chosen: reports } }),
+  };
 }
 
 /**
@@ -88,6 +106,14 @@ export function subscribeForm(
     // The bot check (#81): when the page was made (unsigned, so it stops
     // only naive bots; set to now on a page from a cache, #554), and a
     // field a person leaves empty.
+    // Which reports to get (ADR 0040): every one ticked.
+    reports: {
+      legend: t("footer.reports"),
+      options: (["daily", "weekly", "monthly"] as const).map((kind) => ({
+        value: kind,
+        label: t(`reports.name.${kind}`),
+      })),
+    },
     since: String(Date.now()),
     trap: t("footer.trap"),
     privacy: {
@@ -115,7 +141,7 @@ export function siteFooter(
         ? {}
         : {
             anchor: SUBSCRIBE_ANCHOR,
-            subscribe: { ...form, ...(ctx.answer === undefined ? {} : ctx.answer) },
+            subscribe: answered(form, ctx.answer),
           })}
       navLabel={t("footer.nav")}
       brand={{ name: BRAND, line: t("masthead.tagline") }}

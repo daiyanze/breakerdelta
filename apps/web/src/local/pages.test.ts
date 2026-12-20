@@ -231,7 +231,7 @@ describe("the footer", () => {
       '<div class="Footer-top" id="subscribe"><bd-island name="SubscribeForm"',
     );
     expect(busy).toContain('<form class="SubscribeForm-form" method="post" action="/subscribe">');
-    expect(busy).toContain(">One email a day, with the new waves.</label>");
+    expect(busy).toContain(">The new waves, by email.</label>");
     for (const set of ["fresh", "quiet"] as const) {
       const html = await front(createFixtureReadQueries(set));
       expect(html).toContain('</main><footer class="Footer"><div class="Footer-sea">');
@@ -243,7 +243,7 @@ describe("the footer", () => {
   test("its text and links follow the page's language", async () => {
     const zh = await front(createFixtureReadQueries("busy"), "zh");
     expect(zh).toContain('action="/zh-hans/subscribe"');
-    expect(zh).toContain(">每天一封邮件，带来新成的浪。</label>");
+    expect(zh).toContain(">新成的浪，用邮件寄给你。</label>");
     expect(zh).toContain('<nav class="Footer-nav" aria-label="页脚">');
     expect(zh).toContain('<a class="Footer-link" href="/zh-hans/about#height">浪高是怎么算的</a>');
     // The columns' titles, in order (owner, 2026-12-19).

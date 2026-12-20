@@ -89,6 +89,14 @@ posted by the browser as the form would be without scripts.
   field's height and frame, with `options` and the chosen `value` (the first when
   left out). It is never disabled while sending, since a disabled field is
   not posted. Left out, no select.
+- `reports`: which report emails to get (ADR 0040): a group named by
+  `legend` (`small`, `ink-2`) with one checkbox per option on a row of its
+  own before the field, posted as `reports`, and a hidden field
+  `reports-form` that tells the server the form offered the choice. Every
+  option is ticked unless `chosen` lists the ticked ones. A label's hit
+  area is as tall as a control (`CONTROL.hitInset`). Posting with none
+  ticked is the server's to answer (the site subscribes to every report).
+  Left out (the landing page), no checkboxes.
 
 All text is finished text in the page's language.
 
@@ -107,6 +115,8 @@ All text is finished text in the page's language.
   with the most text.
 - `page`, `page-ja`: the form as the footer renders it (#81): the privacy
   link under the field, and the bot check's two fields, which do not show.
+- `reports`, `reports-zh`: the footer's form with the three reports to
+  get, all ticked; Chinese with the monthly one left out.
 - `landing`: the landing page's form, with Breaker carrying a letter.
 - `choice`, `choice-zh`, `choice-ja`: the landing page's form with two live
   beats, a sample, since there is one today; Chinese with the second
