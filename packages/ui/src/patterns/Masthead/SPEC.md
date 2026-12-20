@@ -52,7 +52,9 @@ starts higher (front page redesign, owner, 2026-12-12).
   wordmark, in the same link (#147, board 35): `{ text: "浪尖" }` on Chinese
   pages, `{ text: "波頭", reading: "なみがしら" }` on Japanese ones, where the
   reading is set above it as ruby. At `--cjk-name-size` (0.45em) of the
-  wordmark, at its foot; the reading at `label` size (the 13px minimum,
+  wordmark, on the wordmark's baseline and raised by `--cjk-name-raise`
+  so its foot is level with the foot of the wordmark's letters (owner,
+  2026-12-20); the reading at `label` size (the 13px minimum,
   where the board draws 11px) and weight 500. Where it does not fit beside
   the wordmark (the Japanese one on a 390px phone, its reading being wider
   than the name) it goes to the next line whole. English pages leave it out.
