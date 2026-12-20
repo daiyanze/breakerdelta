@@ -51,10 +51,12 @@ link by email first; the subscription starts only when you open it, within
   ended.
 
 The form has a checkbox for each, all ticked: untick the ones you do not
-want before you subscribe. Every email links to unsubscribe. The daily and
-weekly emails also link to switch to the other one; that link opens your
+want before you subscribe. Every email links to unsubscribe. The daily,
+weekly and monthly emails also link to "Manage subscription": your
 preferences page, where you tick the reports you get and the categories
-whose new waves you want to hear of.
+whose new waves you want to hear of. Opening it changes nothing. The daily
+and weekly emails' link to switch to the other one makes that the only
+report you get.
 
 ## Languages
 
