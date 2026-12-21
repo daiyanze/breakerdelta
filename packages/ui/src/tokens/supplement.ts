@@ -126,8 +126,9 @@ export const FOOTER = {
  * - `beamFarUp`, `beamFarDown`, `beamReach`: the short beam on the other
  *   side: how far above and below the lamp it ends, and how far past the
  *   window's edge it is drawn, so its end never shows while it turns.
- * - `beamLowLift`, `beamHighLift`: on phones the beam fills the sky above
- *   two rays; how far above the lamp each meets the window's edge.
+ * - `beamPhoneUp`, `beamPhoneDown`: on phones, how far above and below the
+ *   lamp the wedge's two rays meet the window's left edge; the wedge passes
+ *   under the form (owner, 2026-12-21).
  * - `gull`, `gullPhone`, `gullEnd`, `gullRise`: Breaker with the letter:
  *   its width, its distance from the window's right edge (a share of the
  *   width), and on phones its height above the water.
@@ -162,8 +163,8 @@ export const FOOTER_SCENE = {
   beamFarUp: "30px",
   beamFarDown: "22px",
   beamReach: "240px",
-  beamLowLift: "50px",
-  beamHighLift: "30px",
+  beamPhoneUp: "90px",
+  beamPhoneDown: "50px",
   gull: "128px",
   gullPhone: "96px",
   gullEnd: "34%",

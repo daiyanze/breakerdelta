@@ -918,8 +918,7 @@ describe("the footer", () => {
   test("the wedge and the short beam turn together about the lamp, by the supplement's one pair of angles", () => {
     // Owner, 2026-12-18: both sides of the light move by the same amount.
     const wide = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
-    expect(cssValue(footer(".Footer-beam", [MOTION]), "animation")).toBeUndefined();
-    expect(cssValue(footer(".Footer-beam", [wide, MOTION]), "animation")).toBe(
+    expect(cssValue(footer(".Footer-beam", [MOTION]), "animation")).toBe(
       "Footer-sweep var(--footer-beam-sweep) ease-in-out infinite",
     );
     expect(cssValue(footer(".Footer-beam-far", [MOTION]), "animation")).toBe(
@@ -927,7 +926,10 @@ describe("the footer", () => {
     );
     // Painted past the left edge, so the turned wedge still reaches it; its content box is
     // the sky's width, and the wedge and the point it turns about are read against it.
-    const box = footer(".Footer-beam", [wide]);
+    const box = footer(".Footer-beam");
+    expect(cssValue(footer(".Footer-beam", [wide]), "--footer-wedge-top")).toBe(
+      "var(--footer-scene-beam-top)",
+    );
     expect(cssValue(box, "inset-inline-start")).toBe(normalize("calc(-1 * var(--space-5))"));
     expect(cssValue(box, "padding-inline-start")).toBe("var(--space-5)");
     expect(cssValue(box, "clip-path")).toEndWith("content-box");
@@ -948,14 +950,16 @@ describe("the footer", () => {
     );
     const wide = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
     expect(cssValue(footer(".Footer-beam"), "background")).toBe("var(--footer-beam)");
-    expect(cssValue(footer(".Footer-beam-far", [wide]), "background")).toBe("var(--footer-beam)");
-    expect(cssValue(footer(".Footer-top"), "background")).toBe("var(--footer-beam)");
+    expect(cssValue(footer(".Footer-beam-far"), "background")).toBe("var(--footer-beam)");
+    // On phones the form lies on the sky; from the breakpoint on the beam (owner, 2026-12-21).
+    expect(cssValue(footer(".Footer-top"), "background")).toBeUndefined();
+    expect(cssValue(footer(".Footer-top", [wide]), "background")).toBe("var(--footer-beam)");
   });
 
   test("the short beam's box starts at the lamp, and it turns about the point it starts from", () => {
     // A share of the width in `--footer-lamp-end` is read against the sky only in an inset:
     // in the beam's own clip-path or origin it would be a share of the wider box (v1.7.0).
-    const far = footer(".Footer-beam-far", [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)]);
+    const far = footer(".Footer-beam-far");
     expect(cssValue(far, "inset-inline")).toBe(
       normalize("calc(100% - var(--footer-lamp-end)) calc(-1 * var(--footer-scene-beam-reach))"),
     );
@@ -998,18 +1002,19 @@ describe("the footer", () => {
     ).toEqual(["opacity: 0.55", "7s", "-4deg"]);
   });
 
-  test("on phones the beam fills the sky above two rays; from the breakpoint it is the wedge to the left edge", () => {
-    const phone = cssValue(footer(".Footer-beam"), "clip-path") ?? "";
-    expect(phone).toContain("0 0,");
-    expect(phone).toContain("var(--footer-scene-beam-low-lift)");
+  test("the beam is the wedge to the left edge on phones too, under the form there; wide from the breakpoint", () => {
+    // Owner, 2026-12-21: on phones a yellow block fading in over the form looked unnatural.
+    const wedge = normalize(cssValue(footer(".Footer-beam"), "clip-path") ?? "");
+    expect(wedge).toContain(normalize("calc(-1 * var(--space-5)) var(--footer-wedge-top)"));
+    expect(wedge).toContain(normalize("calc(-1 * var(--space-5)) var(--footer-wedge-bottom)"));
+    expect(cssValue(footer(".Footer-beam"), "--footer-wedge-top")).toContain(
+      "var(--footer-scene-beam-phone-up)",
+    );
     const wide = footer(".Footer-beam", [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)]);
-    const wedge = cssValue(wide, "clip-path") ?? "";
-    expect(wedge).toContain(normalize("calc(-1 * var(--space-5)) var(--footer-scene-beam-top)"));
-    expect(wedge).toContain(normalize("calc(-1 * var(--space-5)) var(--footer-scene-beam-bottom)"));
-    // No wave is cut into the beam's top edge on phones: the footer's top is
-    // a straight edge, like every band's (owner, 2026-12-19).
+    expect(cssValue(wide, "--footer-wedge-bottom")).toBe("var(--footer-scene-beam-bottom)");
+    expect(cssValue(wide, "clip-path")).toBeUndefined();
     expect(cssValue(footer(".Footer-beam"), "mask")).toBeUndefined();
-    expect(cssValue(wide, "mask")).toBeUndefined();
+    expect(cssValue(footer(".Footer-beam"), "mask-image")).toBeUndefined();
   });
 
   test("each of the footer's animations waits for motion to be allowed, so at rest nothing moves", () => {
@@ -1018,8 +1023,8 @@ describe("the footer", () => {
         r.selector.startsWith(".Footer") && r.declarations.some(([p]) => p.startsWith("animation")),
     );
     expect(animated.map((r) => [r.selector, r.media])).toEqual([
-      [".Footer-beam", [normalize(`(min-width: ${TWO_COLUMNS_FROM})`), MOTION]],
       ...[
+        ".Footer-beam",
         ".Footer-beam-far",
         ".Footer-wave-back",
         ".Footer-wave-mid",
