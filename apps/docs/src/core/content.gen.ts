@@ -4745,6 +4745,23 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "categorizePerRun",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                '): how many recent waves with no category the model is asked to place, in one call a run, so the reports do not put them under "Other". A category already given is never changed. ',
+                {
+                  text: "0",
+                  code: true,
+                },
+                " turns it off.",
+              ],
+              [
+                {
                   text: "mediaGroups",
                   code: true,
                 },
@@ -10696,6 +10713,23 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：写导读的模型能读到这一期最高的多少个浪的摘要。",
+              ],
+              [
+                {
+                  text: "categorizePerRun",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：每次运行用一次调用，让模型给多少个最近没有分类的浪补上分类，免得报告把它们都放进“其他”。已有的分类不会被改。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 关掉。",
               ],
               [
                 {
@@ -16665,6 +16699,23 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：寫導讀的模型能讀到這一期最高的多少個浪的摘要。",
+              ],
+              [
+                {
+                  text: "categorizePerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：每次執行用一次呼叫，讓模型給多少個最近沒有分類的浪補上分類，免得報告把它們都放進“其他”。已有的分類不會被改。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 關掉。",
               ],
               [
                 {
@@ -22644,6 +22695,23 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：ガイドを書くモデルが要約を読む、その期間で最も高い波の数。",
+              ],
+              [
+                {
+                  text: "categorizePerRun",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：一回の実行で一度の呼び出しにより、カテゴリのない最近の波をいくつモデルに分類させるか。レポートで「その他」に入らないようにします。すでにあるカテゴリは変えません。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " で止めます。",
               ],
               [
                 {

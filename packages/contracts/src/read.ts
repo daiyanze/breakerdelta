@@ -245,7 +245,8 @@ export const RankRowSchema = z.object({
   event: EventField,
   /**
    * The topic's category (#655): the key the assign model gave it when the
-   * topic was made, one of `topicCategories` then; null when it has none.
+   * topic was made, or the categorize step later (ADR 0044), one of
+   * `topicCategories` then; null when it has none.
    * Missing in an edition from a site before this field, so it defaults
    * to null.
    */

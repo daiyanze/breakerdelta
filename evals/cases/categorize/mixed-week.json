@@ -1,0 +1,63 @@
+{
+  "synthetic": true,
+  "input": {
+    "categories": [
+      "models",
+      "agents",
+      "developer-tools",
+      "open-source",
+      "research",
+      "infrastructure-chips",
+      "security",
+      "policy-business"
+    ],
+    "topics": [
+      {
+        "ref": "t1",
+        "title": "Three states sue Harrowgate Labs to pause frontier model work",
+        "summary": "The attorneys general of three states asked a federal court to pause the testing of Harrowgate's most capable models until an independent body can check their safety."
+      },
+      {
+        "ref": "t2",
+        "title": "Quillstone ships Kestrel 2, a smaller model for coding agents",
+        "summary": "Quillstone released Kestrel 2, which it says matches its larger model on coding tasks at a quarter of the cost."
+      },
+      {
+        "ref": "t3",
+        "title": "Insurer says an outage last month came from an AI-driven intrusion",
+        "summary": "Nordbank Insurance said in a filing that the outage that took its app offline was caused by an intrusion it believes was driven by AI tools."
+      },
+      {
+        "ref": "t4",
+        "title": "Osprey Cloud opens a data centre campus ahead of schedule",
+        "summary": "Osprey Cloud said its new data centre campus opened three months early and that its building plans are fully funded."
+      },
+      {
+        "ref": "t5",
+        "title": "Tern browser asks before an agent fills in forms",
+        "summary": "The Tern browser now asks before an agent may fill in forms, download files or use saved passwords on a site."
+      },
+      {
+        "ref": "t6",
+        "title": "Study finds code reviewers miss more bugs in generated code"
+      },
+      {
+        "ref": "t7",
+        "title": "Plover releases its 30B model under the Apache licence",
+        "summary": "Plover published the weights of its 30-billion-parameter model under the Apache 2.0 licence, with support in the main libraries on day one."
+      },
+      {
+        "ref": "t8",
+        "title": "Is learning to code still worth it? Engineers debate",
+        "summary": "Engineers and commentators argue over whether writing code by hand is still a skill worth learning as assistants take on more of the work."
+      }
+    ]
+  },
+  "expect": {
+    "t1": "policy-business",
+    "t3": "security",
+    "t4": "infrastructure-chips",
+    "t5": "agents",
+    "t7": "open-source"
+  }
+}

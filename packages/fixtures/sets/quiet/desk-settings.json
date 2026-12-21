@@ -9,6 +9,7 @@
     "guideHours": { "daily": 6, "weekly": 24, "monthly": 24 },
     "guidesPerRun": 2,
     "guideWaves": 12,
+    "categorizePerRun": 30,
     "halfLifeHours": 48,
     "heightScale": 10,
     "sourceBonus": 0.5,

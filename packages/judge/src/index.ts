@@ -8,6 +8,8 @@ import {
   AssignResultSchema,
   type AttentionResult,
   AttentionResultSchema,
+  type CategorizeResult,
+  CategorizeResultSchema,
   type GuideResult,
   GuideResultSchema,
   type SummarizeResult,
@@ -16,6 +18,7 @@ import {
 import type {
   AssignInput,
   AttendInput,
+  CategorizeInput,
   GuideInput,
   ModelDriver,
   SummarizeInput,
@@ -327,11 +330,18 @@ export interface DriverPrompts {
   summarize?(input: SummarizeInput): ChatMessage[];
   attend?(input: AttendInput): ChatMessage[];
   guide?(input: GuideInput): ChatMessage[];
+  categorize?(input: CategorizeInput): ChatMessage[];
   /**
    * Each task's prompt version, recorded with every call and summary (ADR
    * 0005, #48). A task without one is recorded as unversioned (null).
    */
-  versions?: { assign?: string; summarize?: string; attend?: string; guide?: string };
+  versions?: {
+    assign?: string;
+    summarize?: string;
+    attend?: string;
+    guide?: string;
+    categorize?: string;
+  };
 }
 
 /** A `Validate` from a zod schema's `safeParse`; the error lists each issue's path. */
@@ -363,6 +373,9 @@ const validAttend: Validate<AttentionResult> = contract((raw) =>
   AttentionResultSchema.safeParse(raw),
 );
 const validGuide: Validate<GuideResult> = contract((raw) => GuideResultSchema.safeParse(raw));
+const validCategorize: Validate<CategorizeResult> = contract((raw) =>
+  CategorizeResultSchema.safeParse(raw),
+);
 
 /**
  * The chain as a `ModelDriver` (#42): every call goes through `callChain`
@@ -382,6 +395,7 @@ export function chainDriver(
   const missing = (task: string) => Promise.reject(new Error(`no ${task} prompt`));
   const attend = prompts.attend;
   const guide = prompts.guide;
+  const categorize = prompts.categorize;
   return {
     assign: (input) =>
       prompts.assign
@@ -417,6 +431,19 @@ export function chainDriver(
             callChain(providers, guide(input), validGuide, versioned(prompts.versions?.guide)),
         }
       : {}),
+    // Categories for topics with none (owner, 2026-12-21) go over the
+    // summarize chain, as the guide does.
+    ...(categorize
+      ? {
+          categorize: (input: CategorizeInput) =>
+            callChain(
+              providers,
+              categorize(input),
+              validCategorize,
+              versioned(prompts.versions?.categorize),
+            ),
+        }
+      : {}),
   };
 }
 
@@ -444,6 +471,11 @@ export function driverPrompts(prompts: Prompts): DriverPrompts {
     out.guide = (input) => p.messages(input);
     versions.guide = p.version;
   }
+  if (prompts.categorize) {
+    const p = prompts.categorize;
+    out.categorize = (input) => p.messages(input);
+    versions.categorize = p.version;
+  }
   return out;
 }
 
@@ -458,6 +490,7 @@ export function parseJson(text: string): unknown {
   }
 }
 
+export * from "./categorize-prompt.ts";
 export * from "./driver.ts";
 export * from "./fake.ts";
 export * from "./guide-prompt.ts";

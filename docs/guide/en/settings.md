@@ -89,6 +89,10 @@ set where the instance runs, so that no desk editor can change them. See
   others wait for the next. `0` turns guides off.
 - `guideWaves` (default `12`): the waves of the period, tallest first,
   whose summaries the guide's writer reads.
+- `categorizePerRun` (default `30`): how many recent waves with no
+  category the model is asked to place, in one call a run, so the reports
+  do not put them under "Other". A category already given is never
+  changed. `0` turns it off.
 - `mediaGroups` (default `tech_media, google_news`): the groups that stand
   for "the media had it", for a wave's lead time.
 - `earlyShown` (default `5`): how many early signals the waves page and the
