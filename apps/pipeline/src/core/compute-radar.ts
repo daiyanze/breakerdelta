@@ -23,7 +23,7 @@
  * writes the same rows: radar's inputs are stored rows (`events.ts`).
  */
 import type { Settings } from "@bd/contracts";
-import { rankWaves, slotStart, v2State } from "@bd/core";
+import { HOUR, rankByRise, rankWaves, riseScores, slotId, slotStart, v2State } from "@bd/core";
 import { type Db, topics } from "@bd/db";
 import { eq, sql } from "drizzle-orm";
 import type { ComputeOutput } from "./compute.ts";
@@ -61,6 +61,33 @@ async function strandedWaves(db: Db, slot: string, evaluated: ReadonlySet<string
   return rows.filter(([id]) => !evaluated.has(id));
 }
 
+/**
+ * Each wave's rise score at `now` (`riseScores`, owner 2026-12-21), from
+ * the stored `event_points` of the runs back to twice `riseHours` (and one
+ * run older, for the comparison of the window's first run). This slot's
+ * points are written already (`writeEvents`).
+ */
+async function risesAt(db: Db, now: number, riseHours: number): Promise<Map<string, number>> {
+  const from = now - 3 * riseHours * HOUR;
+  // Slot ids sort as their times do (minute ids, "20261220T0500").
+  const lo = slotId(from, 1);
+  const hi = slotId(now, 1);
+  const rows = await db.values<[string, string | null, number | null]>(sql`
+    SELECT r.slot, p.topic_id, p.heat
+    FROM (SELECT DISTINCT slot FROM event_points WHERE slot >= ${lo} AND slot <= ${hi}) r
+    LEFT JOIN event_points p ON p.slot = r.slot AND p.state IN ('wave', 'ebb')
+    ORDER BY r.slot, p.topic_id`);
+  const runs: number[] = [];
+  const points: { at: number; topicId: string; heat: number }[] = [];
+  for (const [slot, topicId, heat] of rows) {
+    const at = slotStart(slot);
+    if (at < from || at > now) continue;
+    runs.push(at);
+    if (topicId !== null && heat !== null) points.push({ at, topicId, heat });
+  }
+  return riseScores(points, runs, now, riseHours);
+}
+
 export async function computeRadar(
   db: Db,
   slot: string,
@@ -82,9 +109,15 @@ export async function computeRadar(
       before.set(id, { state, formedAt, wentFlatAt });
   }
 
-  const ranked = rankWaves(
-    results.map((r) => ({ event: r.row.topicId, state: r.row.state, heat: r.row.heat })),
-  );
+  const events = results.map((r) => ({
+    event: r.row.topicId,
+    state: r.row.state,
+    heat: r.row.heat,
+  }));
+  const ranked =
+    settings.waveRankOrder === "rise"
+      ? rankByRise(events, await risesAt(db, nowMs, settings.riseHours))
+      : rankWaves(events);
   const rank = new Map(ranked.map((e, i) => [e.event, i + 1]));
   const points: Point[] = results
     .filter((r) => written.has(r.row.topicId))

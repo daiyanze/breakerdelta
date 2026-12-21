@@ -4326,6 +4326,50 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "waveRankOrder",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                "): the board's order. ",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " ranks waves by their largest heat gain over ",
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                ", so a wave that is climbing comes before one that is tall but settled; ",
+                {
+                  text: "heat",
+                  code: true,
+                },
+                " ranks by heat now.",
+              ],
+              [
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "24",
+                  code: true,
+                },
+                "): the window for ",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                ", in hours. 1 to 168.",
+              ],
+              [
+                {
                   text: "radarParams",
                   code: true,
                 },
@@ -10188,6 +10232,50 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "：站点以前的话题规则，radar 的事件模型在旁边并行计算（影子模式），下一个版本删除。",
+              ],
+              [
+                {
+                  text: "waveRankOrder",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                "）：榜单的排法。",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " 按浪在 ",
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                " 内最大的 heat 涨幅排，正在涨的浪排在虽然高但已经平稳的浪前面；",
+                {
+                  text: "heat",
+                  code: true,
+                },
+                " 按当前 heat 排。",
+              ],
+              [
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "24",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " 的时间窗口，单位小时，范围 1 到 168。",
               ],
               [
                 {
@@ -16113,6 +16201,50 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "：站點以前的話題規則，radar 的事件模型在旁邊平行計算（影子模式），下一個版本刪除。",
+              ],
+              [
+                {
+                  text: "waveRankOrder",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                "）：榜單的排法。",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " 按浪在 ",
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                " 內最大的 heat 漲幅排，正在漲的浪排在雖然高但已經平穩的浪前面；",
+                {
+                  text: "heat",
+                  code: true,
+                },
+                " 按當前 heat 排。",
+              ],
+              [
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "24",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " 的時間視窗，單位小時，範圍 1 到 168。",
               ],
               [
                 {
@@ -22048,6 +22180,50 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " はサイトの以前の話題ルールで、radar のイベントモデルは並行して計算だけされる（シャドー）。次のリリースで削除する。",
+              ],
+              [
+                {
+                  text: "waveRankOrder",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                "）：ボードの並び順。",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " は ",
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                " 内での heat の最大の上がり幅で並べ、伸びている波を、高いが落ち着いた波より前に出す。",
+                {
+                  text: "heat",
+                  code: true,
+                },
+                " は今の heat で並べる。",
+              ],
+              [
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "24",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " の時間窓（時間）。1 から 168。",
               ],
               [
                 {

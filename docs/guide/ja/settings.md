@@ -16,6 +16,8 @@ order: 22
 
 - `runIntervalMinutes`（既定 `60`）：実行の間隔（分）。15 以上。
 - `waveAlgorithm`（既定 `radar`）：ボードを決めるルール。`radar` では `@breakerdelta/radar` のイベントモデルが状態、スコア、順位、メールを決める（ADR 0038）。`v2` はサイトの以前の話題ルールで、radar のイベントモデルは並行して計算だけされる（シャドー）。次のリリースで削除する。
+- `waveRankOrder`（既定 `rise`）：ボードの並び順。`rise` は `riseHours` 内での heat の最大の上がり幅で並べ、伸びている波を、高いが落ち着いた波より前に出す。`heat` は今の heat で並べる。
+- `riseHours`（既定 `24`）：`rise` の時間窓（時間）。1 から 168。
 - `radarParams`（既定 `{}`）：radar の既定値を上書きするパラメータ名と値。例：`{ "ebbHours": 72 }`。radar が知らない名前があると、その実行の compute ステップが radar のメッセージで止まる。
 - `stepMaxAttempts`（既定 `3`）：ステップを何回試したら実行を失敗とするか。
 - `runLeaseMinutes`（既定 `30`）：途中で止まった実行が時間枠を押さえておく時間。過ぎるとほかの実行が続きを引き継げます。

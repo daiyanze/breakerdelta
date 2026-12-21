@@ -22,6 +22,8 @@ set where the instance runs, so that no desk editor can change them. See
 
 - `runIntervalMinutes` (default `60`): minutes between runs, at least 15.
 - `waveAlgorithm` (default `radar`): which rules decide the board. `radar`: `@breakerdelta/radar`'s event model decides states, scores, rank and the mail (ADR 0038). `v2`: the site's earlier topic rules, with radar's event model computed beside them in shadow; removed in the next release.
+- `waveRankOrder` (default `rise`): the board's order. `rise` ranks waves by their largest heat gain over `riseHours`, so a wave that is climbing comes before one that is tall but settled; `heat` ranks by heat now.
+- `riseHours` (default `24`): the window for `rise`, in hours. 1 to 168.
 - `radarParams` (default `{}`): radar parameter names and values that override radar's defaults, for example `{ "ebbHours": 72 }`. A name radar does not know stops the run's compute step with radar's message.
 - `stepMaxAttempts` (default `3`): tries of a step before the run is left
   failed.

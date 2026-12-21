@@ -2,6 +2,8 @@
   "current": {
     "runIntervalMinutes": 60,
     "waveAlgorithm": "radar",
+    "waveRankOrder": "rise",
+    "riseHours": 24,
     "radarParams": {},
     "waveThreshold": 2,
     "guideHours": { "daily": 6, "weekly": 24, "monthly": 24 },
