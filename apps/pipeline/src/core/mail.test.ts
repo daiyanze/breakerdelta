@@ -442,6 +442,7 @@ describe("the monthly edition (ADR 0040)", () => {
     earlier: null,
     later: null,
     recent: [],
+    archive: [],
     guide: {
       texts: [
         {

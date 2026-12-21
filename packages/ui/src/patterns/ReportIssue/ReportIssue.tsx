@@ -1,8 +1,10 @@
 /** @jsxImportSource preact */
 /**
  * One report as a page to read (owner, 2026-12-20): the guide, the lead
- * wave, three highlights, the waves by section, the briefs, and the
- * earlier reports. Spec: `SPEC.md`; styles: `ReportIssue.css`.
+ * wave, three highlights, the waves by section and the briefs; beside
+ * them the past issues to pick from, and above them the issues before and
+ * after (owner, 2026-12-21, "A + C"). Spec: `SPEC.md`; styles:
+ * `ReportIssue.css`.
  */
 import type { VNode } from "preact";
 import { NewsImage, type NewsImageProps } from "../NewsImage/NewsImage.tsx";
@@ -77,11 +79,44 @@ export interface ReportIssueProps {
     note: string;
     items: readonly Pick<ReportItem, "href" | "title" | "height" | "isNew">[];
   };
-  /** The reports before and after this one; left out with none. */
+  /**
+   * The issues near this one to pick from, newest first, in groups (a
+   * month of days, a year of months): a column beside the report on a
+   * wide page, a list to open above it on a phone. Left out with none.
+   */
   archive?: {
+    /** The list's name: "Past issues". */
     title: string;
-    items: readonly { href: string; label: string }[];
+    /** What the phone's closed list reads: "Past issues · Thu, Nov 19". */
+    toggle: string;
+    groups: readonly {
+      /** "November 2026". */
+      label: string;
+      /** "19 issues". */
+      count: string;
+      items: readonly ReportArchiveItem[];
+    }[];
   };
+  /** The issues just before and after this one; left out with neither. */
+  pager?: {
+    /** The bar's name, read out: "Other issues". */
+    label: string;
+    earlier?: { href: string; label: string };
+    later?: { href: string; label: string };
+  };
+}
+
+/** A past issue in the archive. */
+export interface ReportArchiveItem {
+  href: string;
+  /** Its day or month as a number: "19". */
+  number: string;
+  /** Under the number: "Thu", "Wk 47". */
+  note: string;
+  /** Its lead wave's title; left out when that wave is gone. */
+  title?: { text: string; lang: string };
+  /** This report's own issue: marked, and named the current page. */
+  current: boolean;
 }
 
 /** Highlights drawn. */
@@ -134,14 +169,94 @@ const highlight = (it: ReportItem): VNode => (
   </li>
 );
 
+/** The archive's groups as a list: kept apart from where it is drawn. */
+const shelf = (archive: NonNullable<ReportIssueProps["archive"]>): VNode => (
+  <div class="ReportIssue-shelf-groups">
+    {archive.groups.map((group) => (
+      <div class="ReportIssue-shelf-group" key={group.label}>
+        <h3 class="ReportIssue-shelf-month">
+          <span>{group.label}</span>
+          <span class="ReportIssue-shelf-count">{group.count}</span>
+        </h3>
+        <ul class="ReportIssue-shelf-list">
+          {group.items.map((entry) => (
+            <li key={entry.href}>
+              <a
+                class="ReportIssue-issue"
+                href={entry.href}
+                {...(entry.current ? { "aria-current": "page" } : {})}
+              >
+                <span class="ReportIssue-issue-day">
+                  {entry.number}
+                  <small class="ReportIssue-issue-note">{entry.note}</small>
+                </span>
+                <span
+                  class="ReportIssue-issue-title"
+                  {...(entry.title === undefined ? {} : { lang: entry.title.lang })}
+                >
+                  {entry.title?.text ?? ""}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+);
+
+/** The bar above the report: the issue before at the start, the one after at the end. */
+const pagerBar = (pager: NonNullable<ReportIssueProps["pager"]>): VNode => (
+  <nav class="ReportIssue-pager" aria-label={pager.label}>
+    {pager.earlier === undefined ? null : (
+      <a class="ReportIssue-step" href={pager.earlier.href} rel="prev">
+        <span aria-hidden="true">‹</span> {pager.earlier.label}
+      </a>
+    )}
+    {pager.later === undefined ? null : (
+      <a class="ReportIssue-step" href={pager.later.href} rel="next" data-later="true">
+        {pager.later.label} <span aria-hidden="true">›</span>
+      </a>
+    )}
+  </nav>
+);
+
 export function ReportIssue(props: ReportIssueProps): VNode {
-  const { guide, lead, highlights, contents, sections, briefs, archive } = props;
+  const { archive, pager } = props;
+  const hasArchive = archive !== undefined && archive.groups.length > 0;
+  const hasPager = pager !== undefined && (pager.earlier ?? pager.later) !== undefined;
+  const issue = issueBody(props, hasArchive ? archive : undefined, hasPager ? pager : undefined);
+  if (!hasArchive) return issue;
+  return (
+    <div class="ReportIssue-desk">
+      <nav class="ReportIssue-shelf" aria-label={archive.title}>
+        <h2 class="ReportIssue-shelf-title">{archive.title}</h2>
+        {shelf(archive)}
+      </nav>
+      {issue}
+    </div>
+  );
+}
+
+function issueBody(
+  props: ReportIssueProps,
+  archive: ReportIssueProps["archive"],
+  pager: ReportIssueProps["pager"],
+): VNode {
+  const { guide, lead, highlights, contents, sections, briefs } = props;
   const index = [
     ...sections.map((s) => ({ id: s.id, name: s.name, count: s.count })),
     ...(briefs === undefined ? [] : [{ id: briefs.id, name: briefs.title, count: briefs.note }]),
   ];
   return (
     <section class="ReportIssue" aria-label={props.name}>
+      {archive === undefined ? null : (
+        <details class="ReportIssue-drawer">
+          <summary class="ReportIssue-toggle">{archive.toggle}</summary>
+          {shelf(archive)}
+        </details>
+      )}
+      {pager === undefined ? null : pagerBar(pager)}
       {guide === undefined ? null : (
         <article class="ReportIssue-guide">
           <p class="ReportIssue-kicker">
@@ -270,20 +385,6 @@ export function ReportIssue(props: ReportIssueProps): VNode {
             ))}
           </ol>
         </div>
-      )}
-      {archive === undefined || archive.items.length === 0 ? null : (
-        <nav class="ReportIssue-block" aria-label={archive.title}>
-          <h2 class="ReportIssue-heading">{archive.title}</h2>
-          <ul class="ReportIssue-archive">
-            {archive.items.map((entry) => (
-              <li key={entry.href}>
-                <a class="ReportIssue-past" href={entry.href}>
-                  {entry.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
       )}
     </section>
   );

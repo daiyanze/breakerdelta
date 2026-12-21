@@ -4,15 +4,17 @@
 
 One report as a page to read: the guide article, the period's tallest wave
 as the lead, three highlights, the waves by section with their summaries,
-the rest as briefs, and the earlier reports. Used by the daily, weekly and
-monthly report pages (`apps/web`). Not an island.
+the rest as briefs; beside it the past issues to pick from, and above it
+the issues before and after (owner, 2026-12-21, "A + C"). Used by the
+daily, weekly and monthly report pages (`apps/web`). Not an island.
 
 ## Design
 
 - `design/system/components/ReportIssue/README.md`: what the owner asked
   for on 2026-12-20. Not on the boards.
 - Tokens: `REPORT_ISSUE` in `src/tokens/supplement.ts` (`--report-issue-*`):
-  the measure of running text and an item's number column. Type sizes,
+  the measure of running text, an item's number column, and the past
+  issues' column (`shelf`), its day column and size. Type sizes,
   the lead's block of `sun` and the briefs' columns are the mosaic's
   (`--mosaic-*`) and the index's (`--index-*`).
 
@@ -39,14 +41,23 @@ monthly report pages (`apps/web`). Not an island.
   a wide page (owner, 2026-12-21: a short section beside a long one left a
   hole). A section's items draw no image.
 - `briefs`: `id`, `title`, `note` and `items` (title and number only).
-- `archive`: `title` and `items` (`href`, `label`).
+- `archive`: `title`, `toggle` (what the phone's closed list reads) and
+  `groups` (`label`, `count`, `items`: `href`, `number`, `note`, an
+  optional lead `title` with its `lang`, and `current`), newest first. On
+  a wide page a column at the report's start that stays in view as the
+  page scrolls; on a phone a `details` list, closed, at the top of the
+  report. The current issue is marked (`aria-current="page"`, its number
+  red). Left out, or with no group, the report stands alone.
+- `pager`: `label` (read out), and `earlier` and `later` (`href`,
+  `label`): links at the two ends of a bar above the report; with
+  neither, no bar.
 
 Every text is finished text in the page's language, rendered as text.
 
 ## States
 
-- `default`: no guide; lead, three highlights, two sections, briefs,
-  earlier reports.
+- `default`: no guide; past issues and the bar, lead, three highlights,
+  two sections, briefs.
 - `guide`: with the guide article.
 - `images`: the guide, the lead and the highlights with news images; one
   highlight and one paragraph with the wave's own picture, the last

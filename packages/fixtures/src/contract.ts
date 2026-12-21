@@ -74,8 +74,9 @@ const NotOlderThanOffered = {
 /**
  * The report of the latest run's period, or none: its waves are tallest
  * first, no more than it counts; the latest edition's tallest wave is in
- * it, so it peaks at least that high; a limit is kept; and asking for its
- * period by name gives the same report.
+ * it, so it peaks at least that high; a limit is kept; its archive is
+ * newest first and names its own period with its own lead; and asking for
+ * its period by name gives the same report.
  */
 const ReportOfLatest = {
   parse(value: unknown): unknown {
@@ -108,6 +109,13 @@ const ReportOfLatest = {
       fail("peaks lower than the latest edition's tallest wave");
     }
     if ((one?.waves.length ?? 0) > 1) fail("lists more than the limit of 1");
+    const periods = r.archive.map((e) => e.period);
+    if (periods.some((p, i) => i > 0 && (periods[i - 1] ?? "") <= p))
+      fail("archive is not newest first, once each");
+    const own = r.archive.find((e) => e.period === r.period);
+    if (own === undefined) fail("archive leaves out its own period");
+    else if (own.lead !== null && own.lead.slug !== r.waves[0]?.slug)
+      fail("archive names another lead for its own period");
     if (JSON.stringify(ReportSchema.nullable().parse(named)) !== JSON.stringify(r)) {
       fail("differs when its period is named");
     }

@@ -13,11 +13,17 @@ function state(name: string): ReportIssueProps {
   return props;
 }
 
+/** A state without the past issues and the bar above: the report alone. */
+function alone(name: string): ReportIssueProps {
+  const { archive: _archive, pager: _pager, ...rest } = state(name);
+  return rest;
+}
+
 const count = (text: string, part: string) => text.split(part).length - 1;
 
 describe("a report's page (owner, 2026-12-20)", () => {
   test("a named section; with no guide the lead comes first: its flag, headline, summary and peak", () => {
-    const out = html(state("default"));
+    const out = html(alone("default"));
     expect(out).toStartWith(
       '<section class="ReportIssue" aria-label="Weekly report, Nov 16 to Nov 22">' +
         '<article class="ReportIssue-lead"><div class="ReportIssue-lead-words"><p class="ReportIssue-kicker">' +
@@ -34,7 +40,7 @@ describe("a report's page (owner, 2026-12-20)", () => {
   });
 
   test("the guide, when there is one, is before the lead: its headline, its paragraphs with the waves each is about, and who wrote it", () => {
-    const out = html(state("guide"));
+    const out = html(alone("guide"));
     expect(out).toStartWith(
       '<section class="ReportIssue" aria-label="Weekly report, Nov 16 to Nov 22">' +
         '<article class="ReportIssue-guide"><p class="ReportIssue-kicker">' +
@@ -114,17 +120,57 @@ describe("a report's page (owner, 2026-12-20)", () => {
     expect(html(state("few"))).not.toContain("ReportIssue-contents");
   });
 
-  test("the briefs are rows that are links; the earlier reports are links", () => {
+  test("the briefs are rows that are links", () => {
     const out = html(state("default"));
     expect(count(out, '<a class="ReportIssue-brief"')).toBe(4);
     expect(out).toContain(
       '<a class="ReportIssue-brief" href="/topic/robotaxi-two-cities">' +
         '<span class="ReportIssue-brief-number" data-new="true">63</span>',
     );
-    expect(out).toContain(
-      '<nav class="ReportIssue-block" aria-label="Earlier reports"><h2 class="ReportIssue-heading">Earlier reports</h2>' +
-        '<ul class="ReportIssue-archive"><li><a class="ReportIssue-past" href="/reports/weekly/2026-11-09">Nov 9 to Nov 15</a></li>',
+  });
+
+  test("the past issues (owner, 2026-12-21): a column beside the report and a list to open above it, by month, this one marked", () => {
+    const out = html(state("default"));
+    expect(out).toStartWith(
+      '<div class="ReportIssue-desk"><nav class="ReportIssue-shelf" aria-label="Past issues">' +
+        '<h2 class="ReportIssue-shelf-title">Past issues</h2><div class="ReportIssue-shelf-groups">' +
+        '<div class="ReportIssue-shelf-group"><h3 class="ReportIssue-shelf-month"><span>November 2026</span>' +
+        '<span class="ReportIssue-shelf-count">3 issues</span></h3><ul class="ReportIssue-shelf-list">' +
+        '<li><a class="ReportIssue-issue" href="/reports/weekly/2026-11-16" aria-current="page">' +
+        '<span class="ReportIssue-issue-day">16<small class="ReportIssue-issue-note">to Nov 22</small></span>' +
+        '<span class="ReportIssue-issue-title" lang="en">Chip maker\'s board',
     );
+    // The same list, closed, at the top of the report for a phone.
+    expect(out).toContain(
+      '<section class="ReportIssue" aria-label="Weekly report, Nov 16 to Nov 22">' +
+        '<details class="ReportIssue-drawer"><summary class="ReportIssue-toggle">Past issues · Nov 16 to Nov 22</summary>',
+    );
+    expect(count(out, 'href="/reports/weekly/2026-10-26"')).toBe(2);
+    expect(count(out, 'aria-current="page"')).toBe(2);
+  });
+
+  test("the bar above the report links the issue before and the one after, each at its end", () => {
+    const out = html(state("default"));
+    expect(out).toContain(
+      '<nav class="ReportIssue-pager" aria-label="The issues before and after">' +
+        '<a class="ReportIssue-step" href="/reports/weekly/2026-11-09" rel="prev">' +
+        '<span aria-hidden="true">‹</span> Previous: Nov 9 to Nov 15</a></nav>',
+    );
+    const later = html({
+      ...alone("default"),
+      pager: {
+        label: "Around",
+        later: { href: "/reports/weekly/2026-11-23", label: "Next: Nov 23 to Nov 29" },
+      },
+    });
+    expect(later).toContain(
+      '<nav class="ReportIssue-pager" aria-label="Around"><a class="ReportIssue-step" href="/reports/weekly/2026-11-23" rel="next" data-later="true">',
+    );
+    // Neither: no bar, and with no past issues no column.
+    expect(html({ ...alone("default"), pager: { label: "Around" } })).not.toContain(
+      "ReportIssue-pager",
+    );
+    expect(html(alone("default"))).toStartWith('<section class="ReportIssue"');
   });
 
   test("a quiet period is the lead alone", () => {

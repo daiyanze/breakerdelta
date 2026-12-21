@@ -182,6 +182,7 @@ export {
 } from "./RelatedWaves/RelatedWaves.tsx";
 export {
   REPORT_HIGHLIGHTS,
+  type ReportArchiveItem,
   type ReportGuide,
   ReportIssue,
   type ReportIssueProps,
