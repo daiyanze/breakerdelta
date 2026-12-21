@@ -4,6 +4,23 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L46 A step holds one item at a time, not the whole fetch
+
+- **Date:** 2026-12-21. **Status:** active.
+- **What happened:** #750 added a group of 471 feeds. The scan step kept
+  every body of a group in memory until the group was done, then wrote
+  them as one blob, and ingest read that blob back whole. From the first
+  run after the release every cron invocation ended `exceededMemory`
+  (Workers allow 128 MB) and no edition was published for 18 hours; news
+  images, which runs collect, stayed empty with them.
+- **Rule:** A pipeline step that reads fetched bodies stores or parses
+  each one as it arrives and lets it go; it keeps only ids, counts and
+  parsed items. A source list that grows by an order of magnitude is run
+  once on the plan production uses before release (L41).
+- **Scope:** `apps/pipeline/src/core` steps that fetch or read raw blobs.
+- **Check:** `scan.test.ts` ("stores each response as it arrives").
+- **Evidence:** bd-pipeline logs of 2026-12-21, the fix PR.
+
 ## L45 No Babel-family tooling
 
 - **Date:** 2026-12-10. **Status:** active.

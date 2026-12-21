@@ -10,7 +10,7 @@ import {
   passesKeywords,
 } from "../src/core/ingest.ts";
 import { runSlot, type StepContext } from "../src/core/runner.ts";
-import { type RawScan, rawKey, type ScanOutput } from "../src/core/scan.ts";
+import { type RawScan, rawKey, rawPartKey, type ScanOutput } from "../src/core/scan.ts";
 import { changeSettings } from "../src/core/settings.ts";
 import { type Adapter, ParseError, type SourceItem } from "../src/sources/adapter.ts";
 import { migratedDatabase, NOW, SLOT } from "./helpers.ts";
@@ -368,6 +368,36 @@ describe("ingest step", () => {
     expect(out.unreadable).toEqual(["b", "gone", "c"]);
     expect(out.newEchoes).toBe(1);
     expect(echoes()).toHaveLength(1);
+  });
+
+  test("reads a scan stored in parts, in URL order, as it read one stored inline", async () => {
+    const { store, run, echoes } = setup();
+    // Scans since 2026-12-21: an index naming the parts, each response in its own blob.
+    store.set(
+      rawKey(SLOT, "a"),
+      JSON.stringify({ groupId: "a", slot: SLOT, fetchedAt: NOW, responses: [], parts: [0, 2, 3] }),
+    );
+    const part = (i: number, items: SourceItem[]) =>
+      store.set(
+        rawPartKey(SLOT, "a", i),
+        JSON.stringify({
+          url: `https://a.test/feed/${i}`,
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(items),
+        }),
+      );
+    part(0, [item("https://a.test/1", "One")]);
+    part(2, [item("https://a.test/2", "Two"), item("https://a.test/1", "One again")]);
+    // Part 3 is listed but gone: skipped, the others still read.
+    const out = await run(SLOT, NOW, ["a"]);
+    expect(out.unreadable).toEqual([]);
+    expect(out.newEchoes).toBe(2);
+    expect(out.dropped.duplicate).toBe(1);
+    expect(echoes().map((e) => [e.url, e.title])).toEqual([
+      ["https://a.test/1", "One"],
+      ["https://a.test/2", "Two"],
+    ]);
   });
 
   test("writes thousands of items in one batch of a few statements", async () => {

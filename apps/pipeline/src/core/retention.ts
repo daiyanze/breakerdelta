@@ -57,8 +57,9 @@
  *   its misses.
  * - `model_calls`: nothing kept past the cutoff.
  *
- * **Raw responses.** A blob `raw/<slot>/<group>.json` (`rawKey`) is removed
- * once its slot started longer ago than `rawRetentionDays`. Keys under
+ * **Raw responses.** Every blob under `raw/<slot>/` (a group's index
+ * `rawKey`, its parts under `raw/<slot>/scan/`, enrich and job blobs) is
+ * removed once its slot started longer ago than `rawRetentionDays`. Keys under
  * `raw/` whose second part is not a slot id are left alone.
  *
  * The cutoffs come from the step's clock (`ctx.now()`). Both removals are
