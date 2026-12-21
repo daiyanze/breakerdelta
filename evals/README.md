@@ -27,7 +27,7 @@ the pipeline, with its cases in `evals/cases/attend/`: one topic's echoes
 each, and `expect` (`pass` or `hold`), the owner's answer. The committed
 attend cases are a smoke test of the contract and of the obvious cases;
 the threshold is tuned on labelled real topics in the E6 replay (#678).
-The guide to a report, `guide-v1` (ADR 0039,
+The guide to a report, `guide-v2` (ADR 0039,
 `packages/judge/src/guide-prompt.ts`), runs on the summarize chain, as in
 the pipeline, with its cases in `evals/cases/guide/`: one period's waves
 each (`GuideInput`: `kind`, `final`, `waves` by ref with title and summary,
