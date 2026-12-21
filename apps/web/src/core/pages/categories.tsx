@@ -98,7 +98,31 @@ export function sectionNav(
   href: (row: RankRow) => string,
 ): VNode | null {
   const groups = byCategory(edition.ranking);
-  if (groups.size === 0) return null;
+  // The 新品 section first (owner, 2026-12-21): launches, not waves, so no numbers.
+  const launches = edition.launches;
+  const launchSection =
+    launches.length === 0
+      ? []
+      : [
+          {
+            key: "launches",
+            name: t("launches.name"),
+            href: "#band-launches",
+            toggle: t("launches.toggle"),
+            count: t(launches.length === 1 ? "launches.count.one" : "launches.count", {
+              count: launches.length,
+            }),
+            all: t("launches.all"),
+            leadLabel: t("launches.lead"),
+            moreLabel: t("launches.more"),
+            waves: launches.map((l) => ({
+              href: l.url,
+              title: { text: l.sourceHeadline.text, lang: l.sourceHeadline.lang },
+              isNew: false,
+            })),
+          },
+        ];
+  if (groups.size === 0 && launchSection.length === 0) return null;
   const order = Object.keys(NAMES);
   const place = (key: string) => (order.includes(key) ? order.indexOf(key) : order.length);
   const keys = [...groups.keys()].sort(
@@ -111,31 +135,34 @@ export function sectionNav(
       leadLabel={t("categories.lead")}
       moreLabel={t("categories.more")}
       heightLabel={t("mosaic.height")}
-      sections={keys.map((key) => {
-        const rows = groups.get(key) ?? [];
-        return {
-          key,
-          name: categoryName(key, t),
-          href: `#${sectionId(key)}`,
-          toggle: t("categories.open", { name: categoryName(key, t) }),
-          count: t(rows.length === 1 ? "categories.count.one" : "categories.count", {
-            count: rows.length,
-          }),
-          all: t("categories.all"),
-          waves: rows.map((row) => {
-            // In the page's language only, as on a tile (`mosaic.tsx`).
-            const summary = row.summaries.find((s) => s.lang === lang);
-            return {
-              href: href(row),
-              // The panel has the room for the whole headline.
-              title: headline(row, lang),
-              height: row.height,
-              isNew: dayIn(row.formedAt, meta.timeZone) === today,
-              ...(summary === undefined ? {} : { summary }),
-            };
-          }),
-        };
-      })}
+      sections={[
+        ...launchSection,
+        ...keys.map((key) => {
+          const rows = groups.get(key) ?? [];
+          return {
+            key,
+            name: categoryName(key, t),
+            href: `#${sectionId(key)}`,
+            toggle: t("categories.open", { name: categoryName(key, t) }),
+            count: t(rows.length === 1 ? "categories.count.one" : "categories.count", {
+              count: rows.length,
+            }),
+            all: t("categories.all"),
+            waves: rows.map((row) => {
+              // In the page's language only, as on a tile (`mosaic.tsx`).
+              const summary = row.summaries.find((s) => s.lang === lang);
+              return {
+                href: href(row),
+                // The panel has the room for the whole headline.
+                title: headline(row, lang),
+                height: row.height,
+                isNew: dayIn(row.formedAt, meta.timeZone) === today,
+                ...(summary === undefined ? {} : { summary }),
+              };
+            }),
+          };
+        }),
+      ]}
     />
   );
 }

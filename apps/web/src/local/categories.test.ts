@@ -106,7 +106,7 @@ describe("the latest front page's section bar (owner, 2026-12-20)", () => {
 
   test("a name's link leads to its category's item in the block; an owner's own key comes last", async () => {
     const html = await page(busy);
-    for (const m of bar(html).matchAll(/class="SectionNav-link" href="#([a-z-]+)"/g)) {
+    for (const m of bar(html).matchAll(/class="SectionNav-link" href="#(section-[a-z-]+)"/g)) {
       expect(html).toContain(`<li class="Categories-item" id="${m[1]}">`);
     }
     const own = await ranked((row, i) => (i === 0 ? { ...row, category: "space-launch" } : row));
@@ -115,6 +115,22 @@ describe("the latest front page's section bar (owner, 2026-12-20)", () => {
     ];
     expect(keys.at(-1)?.[1]).toBe("space-launch");
     expect(bar(await page(own))).toContain(">space launch<");
+  });
+
+  test("新品 comes first: its launches, no numbers, its own labels, leading to its band", async () => {
+    const html = await page(busy, "/zh-hans/");
+    const first = bar(html).match(/class="SectionNav-link" href="#([a-z-]+)">([^<]+)</);
+    expect(first?.slice(1)).toEqual(["band-launches", "新品"]);
+    expect(html).toContain('id="band-launches"');
+    const zh = bar(html);
+    expect(zh).toContain('<p class="SectionNav-count">5 个新品</p>');
+    expect(zh).toContain('<p class="SectionNav-label">排在最前的新品</p>');
+    expect(zh).toContain(
+      '<a class="SectionNav-lead-link" href="https://example.com/launch/l1" lang="en">',
+    );
+    const panel = zh.slice(0, zh.indexOf("#section-"));
+    expect(panel).not.toContain("SectionNav-height");
+    expect(panel).not.toContain("SectionNav-number");
   });
 
   test("a panel: the category's name and count, its tallest wave with its summary, the next by height", async () => {
@@ -143,9 +159,21 @@ describe("the latest front page's section bar (owner, 2026-12-20)", () => {
     expect(zh).not.toContain("robotaxi-permit-expands");
   });
 
-  test("no wave has a category: no bar; an earlier edition's page has none either", async () => {
+  test("no wave has a category: only 新品, or no bar; an earlier edition's page has none either", async () => {
     const plain = await ranked((row) => ({ ...row, category: null }));
-    expect(await page(plain)).not.toContain('class="SectionNav"');
+    const only = [...bar(await page(plain)).matchAll(/class="SectionNav-link" href="#([a-z-]+)"/g)];
+    expect(only.map((m) => m[1])).toEqual(["band-launches"]);
+    const none = await createFixtureReadQueries("busy").edition();
+    if (none === null) throw new Error("busy has an edition");
+    const bare = {
+      ...busy,
+      edition: async () => ({
+        ...none,
+        launches: [],
+        ranking: none.ranking.map((row) => ({ ...row, category: null })),
+      }),
+    };
+    expect(await page(bare)).not.toContain('class="SectionNav"');
     expect(await page(busy, "/edition/20261119T0200")).not.toContain('class="SectionNav"');
   });
 });
