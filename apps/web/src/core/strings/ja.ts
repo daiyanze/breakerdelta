@@ -348,6 +348,11 @@ export const ja: Table = {
     "まだ波ではありません。独立した一次ソースどうしは呼応していますが、広く伝える媒体はまだ取り上げておらず、要約もありません。各行は最初に見つけた記事へのリンクです。",
   "resonance.row.one": "{group}・ソース 1・早期スコア {score}",
   "resonance.row.other": "{group}・ソース {sources}・早期スコア {score}",
+  "launches.name": "新着プロダクト",
+  "launches.note":
+    "いま試せる新しいプロダクト、ツール、モデル。作り手が公開する場から集めています。波ではないので、情報源は一つで足ります。各行は公開された場所へのリンクです。",
+  "launches.row.one": "{group}",
+  "launches.row.other": "{group}・ローンチ先 {sources} か所",
   "topic.ebb": "引き潮",
   "topic.closed": "終了",
   "life.event.ebbed": "引き潮になる",

@@ -874,7 +874,8 @@
         "height": 96
       }
     ],
-    "early": []
+    "early": [],
+    "launches": []
   },
   "20261119T0500": {
     "slot": "20261119T0500",
@@ -1819,6 +1820,73 @@
         "echoCount": 3,
         "score": 72,
         "event": null
+      }
+    ],
+    "launches": [
+      {
+        "id": "echo-l1",
+        "sourceHeadline": {
+          "lang": "en",
+          "text": "Tinkerpad — a notebook that runs your prompts side by side"
+        },
+        "url": "https://example.com/launch/l1",
+        "groupName": "Product Hunt public feed",
+        "firstSeenAt": "2026-11-19T13:40:00+09:00",
+        "heat": null,
+        "launchSources": 2,
+        "waveSlug": null
+      },
+      {
+        "id": "echo-l2",
+        "sourceHeadline": {
+          "lang": "en",
+          "text": "Show HN: Sloop, a local agent that reads your shell history"
+        },
+        "url": "https://example.com/launch/l2",
+        "groupName": "Hacker News front page and Show HN",
+        "firstSeenAt": "2026-11-19T12:05:00+09:00",
+        "heat": 412,
+        "launchSources": 2,
+        "waveSlug": null
+      },
+      {
+        "id": "echo-l3",
+        "sourceHeadline": {
+          "lang": "en",
+          "text": "example-org/tiny-vision: a 300M vision model that runs in the browser"
+        },
+        "url": "https://example.com/launch/l3",
+        "groupName": "GitHub breakout repositories",
+        "firstSeenAt": "2026-11-19T09:30:00+09:00",
+        "heat": 2180,
+        "launchSources": 1,
+        "waveSlug": null
+      },
+      {
+        "id": "echo-l4",
+        "sourceHeadline": {
+          "lang": "en",
+          "text": "example-lab/Whisperlite-ASR"
+        },
+        "url": "https://example.com/launch/l4",
+        "groupName": "Hugging Face trending models",
+        "firstSeenAt": "2026-11-19T08:10:00+09:00",
+        "heat": 340,
+        "launchSources": 1,
+        "waveSlug": null
+      },
+      {
+        "id": "echo-l5",
+        "sourceHeadline": {
+          "lang": "en",
+          "text": "Quillmark: write a changelog from your commits"
+        },
+        "url": "https://example.com/launch/l5",
+        "groupName": "Product Hunt public feed",
+        "firstSeenAt": "2026-11-18T22:15:00+09:00",
+        "heat": null,
+        "launchSources": 1,
+        "waveSlug": null
       }
     ]
   }

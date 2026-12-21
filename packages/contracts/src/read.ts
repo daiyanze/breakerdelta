@@ -295,6 +295,30 @@ export const EarlySignalSchema = z.object({
 export type EarlySignal = z.infer<typeof EarlySignalSchema>;
 
 /**
+ * A launch (the new launches lane (新品), owner 2026-12-21): something new to try, seen in
+ * a first-hand launch group (`launchGroups`). Not a wave: one source is
+ * enough. Code picks and ranks it (`launchesAt` in `@bd/queries`); it shows
+ * the echo's own title and links to the echo's URL (invariant 2).
+ */
+export const LaunchSchema = z.object({
+  /** The echo's id. */
+  id: IdSchema,
+  /** The echo's own title, as `RankRow.sourceHeadline`. */
+  sourceHeadline: OriginalTextSchema,
+  url: z.url({ protocol: /^https?$/ }),
+  /** The fetch group it came from. */
+  groupName: z.string().min(1),
+  firstSeenAt: InstantSchema,
+  /** The source's own count (points, stars, likes) at this run; null when it gives none. */
+  heat: z.number().nonnegative().nullable(),
+  /** Launch groups that carry its topic by this run, 1 when it has no topic yet. */
+  launchSources: z.number().int().positive(),
+  /** Its topic's slug when the topic is a wave by this run, else null. */
+  waveSlug: z.string().min(1).nullable(),
+});
+export type Launch = z.infer<typeof LaunchSchema>;
+
+/**
  * One run as the UI shows it: an "edition" is a display name for a run's time
  * slot (ADR 0015). Nothing here assumes a 60-minute interval.
  */
@@ -318,6 +342,11 @@ export const EditionSchema = z.object({
    * so it defaults to none.
    */
   early: z.array(EarlySignalSchema).max(20).default([]),
+  /**
+   * Launches as of this run (the new launches lane (新品)), at most `launchShown`. Missing
+   * in an edition from a site before it, so it defaults to none.
+   */
+  launches: z.array(LaunchSchema).max(30).default([]),
 });
 export type Edition = z.infer<typeof EditionSchema>;
 

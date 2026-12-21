@@ -49,6 +49,10 @@ order: 22
 - `categorizePerRun`（既定 `30`）：一回の実行で一度の呼び出しにより、カテゴリのない最近の波をいくつモデルに分類させるか。レポートで「その他」に入らないようにします。すでにあるカテゴリは変えません。`0` で止めます。
 - `mediaGroups`（既定 `tech_media`、`google_news`）：リードタイムで「メディアが報じた」とみなすグループ。
 - `earlyShown`（既定 `5`）：すべての波のページと朝のメールに出す早期シグナルの上限。スコアの高い順。`0` で出さない。
+- `launchGroups`（既定 `producthunt`、`hackernews`、`github`、`hf_spaces`、`huggingface`、`openrouter`、`gh_releases`、`makers`）：「新着プロダクト」欄の候補になるローンチ系グループ。情報源は一つで足ります。
+- `launchHours`（既定 `48`）：エコーが初めて見えてから候補であり続ける時間。
+- `launchShown`（既定 `12`）：欄に出す上限。`0` で出さない。
+- `launchPerGroup`（既定 `3`）：一つのグループから欄に出す上限。
 - `halfLifeHours`（既定 `24`）：エコーの重みが半分になるまでの時間。
 - `heightScale`（既定 `10`）：すべての波高に掛ける数。
 - `sourceBonus`（既定 `0.5`）：一つ目より後の独立したソース一つごとに加わる重み。

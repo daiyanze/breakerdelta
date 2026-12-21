@@ -49,6 +49,10 @@ order: 22
 - `categorizePerRun`（默认 `30`）：每次运行用一次调用，让模型给多少个最近没有分类的浪补上分类，免得报告把它们都放进“其他”。已有的分类不会被改。`0` 关掉。
 - `mediaGroups`（默认 `tech_media`、`google_news`）：计算领先时间时代表“媒体已报道”的分组。
 - `earlyShown`（默认 `5`）：全部的浪页面和早报最多显示几条早期信号，分数高的在前。`0` 不显示。
+- `launchGroups`（默认 `producthunt`、`hackernews`、`github`、`hf_spaces`、`huggingface`、`openrouter`、`gh_releases`、`makers`）：哪些发布类分组的回波可以进入「新品」栏。一个来源就够，不必成浪。
+- `launchHours`（默认 `48`）：回波首次出现后，多少小时内仍是新品候选。
+- `launchShown`（默认 `12`）：新品栏最多显示几条。`0` 不显示。
+- `launchPerGroup`（默认 `3`）：同一个分组最多占几条，免得一个渠道占满。
 - `halfLifeHours`（默认 `24`）：回波分量减半所需的小时数。
 - `heightScale`（默认 `10`）：所有浪高乘以这个数。
 - `sourceBonus`（默认 `0.5`）：第一个之后每多一个独立来源增加的权重。

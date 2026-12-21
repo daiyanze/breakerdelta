@@ -580,6 +580,29 @@ export const SettingsSchema = z.object({
    * show at most, highest score first. 0 shows none (scoring goes on).
    */
   earlyShown: z.number().int().min(0).max(20).default(5),
+  /**
+   * Launches, the new launches lane (新品) (owner, 2026-12-21): new things to try, picked
+   * from these first-hand launch groups' echoes. Not waves: one source is
+   * enough, and code ranks them (`Edition.launches`).
+   */
+  launchGroups: z
+    .array(z.string().min(1))
+    .default([
+      "producthunt",
+      "hackernews",
+      "github",
+      "hf_spaces",
+      "huggingface",
+      "openrouter",
+      "gh_releases",
+      "makers",
+    ]),
+  /** Launches: hours an echo stays a candidate after it was first seen. */
+  launchHours: z.number().int().min(1).max(336).default(48),
+  /** Launches: how many the lane shows at most. 0 shows none. */
+  launchShown: z.number().int().min(0).max(30).default(12),
+  /** Launches: how many of one fetch group the lane shows at most, so one channel cannot fill it. */
+  launchPerGroup: z.number().int().min(1).max(30).default(3),
   assignProviders: z
     .array(ProviderSchema)
     .superRefine(queueFirstOnly)

@@ -19,9 +19,9 @@ import { type Translate, translator } from "../strings/index.ts";
 import { siteFooter } from "./footer.tsx";
 import { indexRow, noEdition, type Tiers } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
+import { launches, seenAt } from "./launches.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
-import { stripTime } from "./topic.tsx";
 
 /**
  * The early signals of `edition` (#677), at the top of the page: topics not
@@ -32,17 +32,7 @@ import { stripTime } from "./topic.tsx";
  */
 export function earlySignals(edition: Edition, timeZone: string, t: Translate): VNode | null {
   if (edition.early.length === 0) return null;
-  // The clock alone on the edition's own day, as the rows' narrow column fits; else the date too.
-  const day = (at: string) => {
-    const { year, month, day } = localTime(new Date(at), timeZone);
-    return `${year}-${month}-${day}`;
-  };
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const seen = (at: string) => {
-    if (day(at) !== day(edition.startsAt)) return stripTime(at, timeZone, t);
-    const { hour, minute } = localTime(new Date(at), timeZone);
-    return `${pad(hour)}:${pad(minute)}`;
-  };
+  const seen = seenAt(edition, timeZone, t);
   const radar = edition.early.some((s) => s.event !== null);
   return (
     <SourceEchoes
@@ -111,6 +101,7 @@ export async function wavesPage(ctx: RouteContext): Promise<{ document: VNode }>
           }
         />
         {early}
+        {launches(edition, meta.timeZone, t)}
         <Index
           id="index"
           name={t("waves.ranking")}

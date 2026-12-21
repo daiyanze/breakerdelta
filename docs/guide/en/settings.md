@@ -97,6 +97,14 @@ set where the instance runs, so that no desk editor can change them. See
   for "the media had it", for a wave's lead time.
 - `earlyShown` (default `5`): how many early signals the waves page and the
   morning email show at most, highest score first. `0` shows none.
+- `launchGroups` (default `producthunt, hackernews, github, hf_spaces, huggingface, openrouter, gh_releases, makers`):
+  the launch groups
+  whose echoes can enter the new launches lane. One source is enough.
+- `launchHours` (default `48`): hours an echo stays a launch candidate.
+- `launchShown` (default `12`): how many launches the lane shows at most.
+  `0` shows none.
+- `launchPerGroup` (default `3`): how many launches of one group the lane
+  shows at most.
 - `halfLifeHours` (default `24`): hours for an echo's weight to halve.
 - `heightScale` (default `10`): multiplies every height.
 - `sourceBonus` (default `0.5`): extra weight per independent source after
