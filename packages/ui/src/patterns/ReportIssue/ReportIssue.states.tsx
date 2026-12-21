@@ -123,13 +123,49 @@ const BRIEFS = {
   ],
 };
 
-const ARCHIVE = {
-  title: "Earlier reports",
-  items: [
-    { href: "/reports/weekly/2026-11-09", label: "Nov 9 to Nov 15" },
-    { href: "/reports/weekly/2026-11-02", label: "Nov 2 to Nov 8" },
-    { href: "/reports/weekly/2026-10-26", label: "Oct 26 to Nov 1" },
+const week = (monday: string, number: string, note: string, title: string, current = false) => ({
+  href: `/reports/weekly/${monday}`,
+  number,
+  note,
+  title: { text: title, lang: "en" },
+  current,
+});
+
+const ARCHIVE: NonNullable<ReportIssueProps["archive"]> = {
+  title: "Past issues",
+  toggle: "Past issues · Nov 16 to Nov 22",
+  groups: [
+    {
+      label: "November 2026",
+      count: "3 issues",
+      items: [
+        week(
+          "2026-11-16",
+          "16",
+          "to Nov 22",
+          "Chip maker's board rules out the founder's return",
+          true,
+        ),
+        week("2026-11-09", "9", "to Nov 15", "Six banks go down on the same afternoon"),
+        week(
+          "2026-11-02",
+          "2",
+          "to Nov 8",
+          "Open-weight model ships at a quarter of the flagship's price",
+        ),
+      ],
+    },
+    {
+      label: "October 2026",
+      count: "1 issue",
+      items: [week("2026-10-26", "26", "to Nov 1", "Airline bans AI agents from booking")],
+    },
   ],
+};
+
+const PAGER: NonNullable<ReportIssueProps["pager"]> = {
+  label: "The issues before and after",
+  earlier: { href: "/reports/weekly/2026-11-09", label: "Previous: Nov 9 to Nov 15" },
 };
 
 const base: ReportIssueProps = {
@@ -140,6 +176,7 @@ const base: ReportIssueProps = {
   sections: SECTIONS,
   briefs: BRIEFS,
   archive: ARCHIVE,
+  pager: PAGER,
 };
 
 /** A news image in its frame: a drawn "photo", or with none the wave's own picture. */
@@ -302,7 +339,33 @@ export default states(ReportIssue, {
     },
     archive: {
       title: "往期",
-      items: [{ href: "/zh-hans/reports/weekly/2026-11-09", label: "11月9日至11月15日" }],
+      toggle: "往期 · 11月16日至11月22日",
+      groups: [
+        {
+          label: "2026年11月",
+          count: "2 期",
+          items: [
+            {
+              href: "/zh-hans/reports/weekly/2026-11-16",
+              number: "16",
+              note: "至 11月22日",
+              title: { text: "芯片厂董事会排除创始人回归", lang: "zh" },
+              current: true,
+            },
+            {
+              href: "/zh-hans/reports/weekly/2026-11-09",
+              number: "9",
+              note: "至 11月15日",
+              title: { text: "六家银行同一个下午宕机", lang: "zh" },
+              current: false,
+            },
+          ],
+        },
+      ],
+    },
+    pager: {
+      label: "前后各期",
+      earlier: { href: "/zh-hans/reports/weekly/2026-11-09", label: "上一期：11月9日至11月15日" },
     },
   },
 });

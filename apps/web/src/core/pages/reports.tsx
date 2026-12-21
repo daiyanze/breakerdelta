@@ -5,8 +5,8 @@
  * each period's waves by their peak, with the summary each wave's own
  * page shows; this file lays them out as a page to read (`ReportIssue`):
  * the guide a model wrote for the period when there is one (ADR 0039),
- * the lead, the highlights, the waves by category, the briefs and the
- * other reports.
+ * the lead, the highlights, the waves by category and the briefs, with
+ * the past issues beside them and the issues before and after above.
  *
  * `/reports` shows the three current reports as tiles (the front page's
  * block). `/reports/<kind>` is that kind's report of the latest run's
@@ -30,6 +30,7 @@ import {
   PageHero,
   REPORT_HIGHLIGHTS,
   REPORT_LINES,
+  type ReportArchiveItem,
   ReportIssue,
   type ReportItem,
   Reports,
@@ -96,7 +97,10 @@ function figures(report: Report, period: string, t: Translate): string {
 }
 
 /** A wave's title in the page's language: its short title, its headline, else its source's own. */
-function titleOf(wave: Report["waves"][number], lang: Language): { text: string; lang: string } {
+function titleOf(
+  wave: Pick<Report["waves"][number], "shortTitles" | "headlines" | "sourceHeadline">,
+  lang: Language,
+): { text: string; lang: string } {
   return (
     wave.shortTitles.find((h) => h.lang === lang) ??
     wave.headlines.find((h) => h.lang === lang) ??
@@ -188,6 +192,65 @@ export async function reportTiles(
     />
   );
 }
+
+/**
+ * A report's archive as the list beside it (owner, 2026-12-21, "A + C"):
+ * its periods, newest first, in groups of a month (days and weeks, by the
+ * month a week begins in) or of a year (months), each with its day or
+ * month and its lead's title. Null when it names no other period.
+ */
+export function archiveOf(
+  report: Pick<Report, "kind" | "period" | "archive">,
+  lang: Language,
+  t: Translate,
+  href: (period: string) => string,
+): ArchiveGroup[] | null {
+  if (!report.archive.some((e) => e.period !== report.period)) return null;
+  const { kind } = report;
+  const groups: { key: string; label: string; items: ReportArchiveItem[] }[] = [];
+  for (const entry of report.archive) {
+    const first = kind === "monthly" ? `${entry.period}-01` : entry.period;
+    const key = kind === "monthly" ? first.slice(0, 4) : first.slice(0, 7);
+    let group = groups[groups.length - 1];
+    if (group?.key !== key) {
+      group = {
+        key,
+        label: format(
+          lang,
+          kind === "monthly" ? { year: "numeric" } : { year: "numeric", month: "long" },
+          noon(first),
+        ),
+        items: [],
+      };
+      groups.push(group);
+    }
+    const title = entry.lead === null ? undefined : titleOf(entry.lead, lang);
+    group.items.push({
+      href: href(entry.period),
+      number: String(Number(kind === "monthly" ? first.slice(5, 7) : first.slice(8, 10))),
+      note:
+        kind === "daily"
+          ? format(lang, { weekday: "short" }, noon(first))
+          : kind === "weekly"
+            ? t("reports.archive.to", {
+                day: format(lang, { month: "short", day: "numeric" }, noon(first) + 6 * DAY_MS),
+              })
+            : format(lang, { month: "short" }, noon(first)),
+      ...(title === undefined ? {} : { title }),
+      current: entry.period === report.period,
+    });
+  }
+  return groups.map(({ label, items }) => ({
+    label,
+    count:
+      items.length === 1
+        ? t("reports.archive.count.one")
+        : t("reports.archive.count", { count: items.length }),
+    items,
+  }));
+}
+
+type ArchiveGroup = { label: string; count: string; items: ReportArchiveItem[] };
 
 const notFound = () => new Response("not found", { status: 404 });
 
@@ -346,23 +409,13 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
             }).format(Date.parse(report.guide.at)),
           }),
         };
-  // The report after this one, then the ones before it, nearest first.
-  const others = [
-    ...(report.later === null
-      ? []
-      : [
-          {
-            href: at(report.later),
-            label: t("reports.later", {
-              period: periodLabel(report.kind, report.later, ctx.lang, t),
-            }),
-          },
-        ]),
-    ...report.recent.map((p) => ({
-      href: at(p),
-      label: periodLabel(report.kind, p, ctx.lang, t),
-    })),
-  ];
+  const archive = archiveOf(report, ctx.lang, t, (p) => at(p));
+  const step = (p: string | null, key: "reports.earlier" | "reports.later") =>
+    p === null
+      ? undefined
+      : { href: at(p), label: t(key, { period: periodLabel(report.kind, p, ctx.lang, t) }) };
+  const earlier = step(report.earlier, "reports.earlier");
+  const later = step(report.later, "reports.later");
   return {
     document: (
       <Document
@@ -439,9 +492,24 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
                     })),
                   },
                 })}
-            {...(others.length === 0
+            {...(archive === null
               ? {}
-              : { archive: { title: t("reports.archive"), items: others } })}
+              : {
+                  archive: {
+                    title: t("reports.archive"),
+                    toggle: t("reports.archive.toggle", { period }),
+                    groups: archive,
+                  },
+                })}
+            {...(earlier === undefined && later === undefined
+              ? {}
+              : {
+                  pager: {
+                    label: t("reports.pager"),
+                    ...(earlier === undefined ? {} : { earlier }),
+                    ...(later === undefined ? {} : { later }),
+                  },
+                })}
           />
         </main>
         {siteFooter(ctx, meta)}

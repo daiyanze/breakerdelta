@@ -195,28 +195,59 @@ describe("a report's page", () => {
     expect(main(latest)).toBe(main(await page(busy, "/reports/monthly/2026-11")));
   });
 
-  test("the later period and the earlier ones are links when the report names them", async () => {
+  test("the issues before and after are a bar above it; the past issues a list by month, this one marked (owner, 2026-12-21)", async () => {
     const report = await busy.report({ kind: "daily" });
-    if (report === null) throw new Error("busy has a daily report");
+    const lead = report?.archive[0]?.lead;
+    if (report === null || lead === undefined || lead === null)
+      throw new Error("busy has a daily report");
     const around: ReadQueries = {
       ...busy,
       report: async () => ({
         ...report,
+        period: "2026-11-19",
         earlier: "2026-11-17",
-        later: "2026-11-20",
-        recent: ["2026-11-17", "2026-11-12"],
+        later: "2026-12-01",
+        archive: [
+          { period: "2026-12-01", lead },
+          { period: "2026-11-19", lead },
+          { period: "2026-11-17", lead: null },
+        ],
       }),
     };
     const out = main(await page(around, "/ja/reports/daily/2026-11-19"));
-    const links = [...out.matchAll(/<a class="ReportIssue-past" href="([^"]+)">([^<]+)<\/a>/g)];
-    // The report after this one, then the ones before it, nearest first.
-    expect(links.map((m) => m[1])).toEqual([
-      "/ja/reports/daily/2026-11-20",
-      "/ja/reports/daily/2026-11-17",
-      "/ja/reports/daily/2026-11-12",
+    const steps = [...out.matchAll(/<a class="ReportIssue-step" href="([^"]+)" rel="(\w+)"/g)];
+    expect(steps.map((m) => [m[1], m[2]])).toEqual([
+      ["/ja/reports/daily/2026-11-17", "prev"],
+      ["/ja/reports/daily/2026-12-01", "next"],
     ]);
-    expect(links[0]?.[2]).toStartWith("次へ：");
-    expect(links[1]?.[2]).not.toContain("：");
+    expect(out).toContain("前の号：");
+    // The column and the phone's list: each issue twice, grouped by month, newest first.
+    const issues = [
+      ...out.matchAll(/<a class="ReportIssue-issue" href="([^"]+)"( aria-current="page")?>/g),
+    ];
+    expect(issues.map((m) => [m[1], m[2] !== undefined])).toEqual(
+      Array(2)
+        .fill([
+          ["/ja/reports/daily/2026-12-01", false],
+          ["/ja/reports/daily/2026-11-19", true],
+          ["/ja/reports/daily/2026-11-17", false],
+        ])
+        .flat(),
+    );
+    expect(count(out, 'class="ReportIssue-shelf-month"')).toBe(4);
+    expect(out).toContain(
+      '<span class="ReportIssue-issue-day">19<small class="ReportIssue-issue-note">木</small></span>',
+    );
+    // An issue whose lead is gone shows its day alone.
+    expect(out).toContain(
+      '17<small class="ReportIssue-issue-note">火</small></span><span class="ReportIssue-issue-title"></span>',
+    );
+  });
+
+  test("a report alone in its archive has no list of past issues and no bar", async () => {
+    const out = main(await page(busy, "/reports/daily"));
+    expect(out).not.toContain("ReportIssue-shelf");
+    expect(out).not.toContain("ReportIssue-pager");
   });
 
   test("not found: a kind that is none, a period that is none of its kind, a period with no wave", async () => {

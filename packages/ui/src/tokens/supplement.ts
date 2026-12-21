@@ -457,11 +457,17 @@ export const SECTION_NAV = {
  * A report's page (`ReportIssue`, `design/system/components/ReportIssue`;
  * owner, 2026-12-20): `measure` is the widest a line of the guide, the
  * lead's headline and its summary runs, `numberColumn` the fixed column
- * an item's peak height stands in. The agent's choice.
+ * an item's peak height stands in, `shelf` the column of past issues
+ * beside the report on a wide page (owner, 2026-12-21, "A + C"),
+ * `shelfDay` the column a past issue's day stands in, and `shelfDaySize`
+ * that day's size. The agent's choice.
  */
 export const REPORT_ISSUE = {
   measure: "760px",
   numberColumn: "56px",
+  shelf: "272px",
+  shelfDay: "48px",
+  shelfDaySize: "24px",
 } as const;
 
 /**

@@ -42,6 +42,14 @@ One column of blocks, told apart by space:
    of facts.
 6. **In brief**: the waves after those, a number and a short title each,
    in columns.
-7. **Earlier reports**: links to the periods before and after.
+7. **Past issues** (owner, 2026-12-21: "往期的报告…没有提供直白的选择器",
+   chose "A + C"): on a wide page a column at the start of the report
+   that stays in view, the issues near this one by month (by year for
+   monthly reports), each its day (a week's Monday, a month's number) in
+   large type with the weekday or the week's last day under it, and its
+   lead wave's title in two lines; the current issue on `tint` with its
+   number red. On a phone the same list, closed, at the top of the report.
+   Above the report, a bar with the issue before at its start and the one
+   after at its end.
 
 Under the two-column breakpoint every grid is one column.

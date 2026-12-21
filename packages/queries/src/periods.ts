@@ -36,3 +36,12 @@ export function periodDays(
   if (!real(period) || periodOf(kind, period) !== period) return null;
   return { first: period, next: addDays(period, kind === "daily" ? 1 : 7) };
 }
+
+/** The period of `kind` that is `n` periods after `period` (before, for a negative `n`). */
+export function shiftPeriod(kind: ReportKind, period: string, n: number): string {
+  if (kind === "daily") return addDays(period, n);
+  if (kind === "weekly") return addDays(period, 7 * n);
+  const [year, month] = period.split("-").map(Number) as [number, number];
+  const index = year * 12 + (month - 1) + n;
+  return `${String(Math.floor(index / 12)).padStart(4, "0")}-${String((index % 12) + 1).padStart(2, "0")}`;
+}

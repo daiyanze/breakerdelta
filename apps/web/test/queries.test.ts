@@ -921,6 +921,10 @@ describe("a period's report (owner, 2026-12-20)", () => {
     // The periods before it that have a report, nearest first: the first is `earlier`.
     expect(daily.recent[0] ?? null).toBe(daily.earlier);
     expect(daily.recent).toEqual([...daily.recent].sort().reverse());
+    // Its archive names its own period, led by its own lead.
+    expect(daily.archive.find((e) => e.period === daily.period)?.lead?.slug).toBe(
+      daily.waves[0]?.slug,
+    );
   });
 
   test("a week is from its Monday, a month from its 1st; the limit cuts the list, not the counts", async () => {
@@ -961,6 +965,11 @@ describe("a period's report (owner, 2026-12-20)", () => {
     expect(again?.waves[0]?.peak).toBe(top.peak);
     expect(again?.earlier).toBe(before);
     expect(again?.recent).toEqual([before]);
+    // The archive (owner, 2026-12-21): both months, newest first, each led by its tallest.
+    expect(again?.archive.map((e) => [e.period, e.lead?.slug])).toEqual([
+      [now.period, top.slug],
+      [before, top.slug],
+    ]);
     const earlier = await queries().report({ kind: "monthly", period: before });
     expect(earlier?.waves.map((w) => [w.slug, w.peak])).toEqual([[top.slug, top.peak + 40]]);
     expect(earlier?.complete).toBe(true);

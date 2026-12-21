@@ -394,6 +394,27 @@ export const REPORT_SUMMARIES = 20;
 /** Periods before a report's own that it names (`Report.recent`). */
 export const REPORT_RECENT = 6;
 
+/**
+ * Periods on each side of a report's own that its archive names
+ * (`Report.archive`, owner, 2026-12-21): a month of days, a quarter of
+ * weeks, half a year of months.
+ */
+export const REPORT_ARCHIVE_SPAN = { daily: 31, weekly: 13, monthly: 6 } as const;
+
+/** The most periods a report's archive names: its own and the span on each side. */
+export const REPORT_ARCHIVE = 2 * REPORT_ARCHIVE_SPAN.daily + 1;
+
+/** A period in a report's archive, and the wave that led it. */
+export const ReportArchiveEntrySchema = z.object({
+  period: ReportPeriodSchema,
+  /**
+   * The tallest wave at the period's runs, as the report's own lead, named
+   * as it stands now; null when that topic is no longer on the site.
+   */
+  lead: z.object(TopicNameFields).nullable(),
+});
+export type ReportArchiveEntry = z.infer<typeof ReportArchiveEntrySchema>;
+
 /** A wave in a report: the topic as it is named now, and its peak in the period. */
 export const ReportWaveSchema = z.object({
   ...TopicNameFields,
@@ -483,6 +504,13 @@ export const ReportSchema = z.object({
    * most `REPORT_RECENT`; `earlier` is the first of them.
    */
   recent: z.array(ReportPeriodSchema).max(REPORT_RECENT).default([]),
+  /**
+   * The periods with a wave up within `REPORT_ARCHIVE_SPAN` periods of this
+   * one on either side, up to the latest run, this one included, newest
+   * first, each with its lead (owner, 2026-12-21): the list of past
+   * reports a reader picks from.
+   */
+  archive: z.array(ReportArchiveEntrySchema).max(REPORT_ARCHIVE).default([]),
   /** The guide to the period (ADR 0039); null when none was written or none passed. */
   guide: ReportGuideSchema.nullable().default(null),
 });
