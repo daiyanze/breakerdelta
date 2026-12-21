@@ -942,10 +942,13 @@ describe("the footer", () => {
     expect(sweep).toContain("rotate(var(--footer-scene-beam-to))");
   });
 
-  test("the beam is sun by day and the landing hero's darker sun at night, on both sides and under the form", () => {
+  test("no beam by day (owner, 2026-12-21); the landing hero's darker sun at night, on both sides and under the form", () => {
+    expect(cssValue(footer(".Footer-sea"), "--footer-lamp")).toBe(
+      normalize("light-dark(var(--paper), var(--sun))"),
+    );
     expect(cssValue(footer(".Footer-sea"), "--footer-beam")).toBe(
       normalize(
-        "light-dark( var(--sun), color-mix(in srgb, var(--sun) calc(var(--footer-beam-opacity) * 100%), var(--tint)) )",
+        "light-dark( transparent, color-mix(in srgb, var(--sun) calc(var(--footer-beam-opacity) * 100%), var(--tint)) )",
       ),
     );
     const wide = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);

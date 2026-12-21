@@ -4,9 +4,11 @@
  * ground turns into the sky over `--footer-scene-sky-fade`, which is open
  * sky above the beam (owner, 2026-12-19: no wave; 2026-12-21: a fade, not
  * an edge, and more sky). The sky is `tint`. The
- * beam is `sun` by day and the landing hero's darker `sun` at night, a wedge from the lamp to the window's left edge, and the
- * subscribe form lies on it in the light scheme's colours (`on-sun` words),
- * in both themes; on phones it lies on the sky above it, in the page's. Under the sky three waves (`sky`, `blue`, `solid`) and
+ * beam shows at night only (owner, 2026-12-21: a lighthouse's light is not
+ * seen by day), the landing hero's darker `sun`, a wedge from the lamp to
+ * the window's left edge, and from the two-column breakpoint the subscribe
+ * form lies on it in the light scheme's colours; by day, and on phones, it
+ * lies on the sky. Under the sky three waves (`sky`, `blue`, `solid`) and
  * under them the deep water, `solid`, with the links and the notes in the
  * light `paper`.
  *
@@ -114,14 +116,18 @@
     --footer-night-ground: light-dark(transparent, var(--ink));
     --footer-night-dim: light-dark(transparent, var(--ink-2));
     --footer-night-light: light-dark(transparent, var(--sun));
+    /* The lamp's glass: unlit `paper` by day, lit `sun` at night. */
+    --footer-lamp: light-dark(var(--paper), var(--sun));
     /*
-     * The beam: `sun` by day; at night the landing hero's beam, `sun` at
+     * The beam: none by day, when a lighthouse's light is not seen (owner,
+     * 2026-12-21); at night the landing hero's beam, `sun` at
      * `--footer-beam-opacity` over the sky, solid so the form's ground matches.
+     * By day the form lies on the sky.
      */
     /* Words on the beam: the landing hero title's, `on-sun` by day and light at night. */
     --footer-on-beam: light-dark(var(--on-sun), var(--ink));
     --footer-beam: light-dark(
-      var(--sun),
+      transparent,
       color-mix(in srgb, var(--sun) calc(var(--footer-beam-opacity) * 100%), var(--tint))
     );
 
@@ -434,8 +440,8 @@
     fill: var(--ink);
   }
 
-  .Footer-sun {
-    fill: var(--sun);
+  .Footer-lamp {
+    fill: var(--footer-lamp);
   }
 
   .Footer-edge,
