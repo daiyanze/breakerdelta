@@ -5,7 +5,7 @@
  * sky above the beam (owner, 2026-12-19: no wave; 2026-12-21: a fade, not
  * an edge, and more sky). The sky is `tint`. The
  * beam shows at night only (owner, 2026-12-21: a lighthouse's light is not
- * seen by day), the landing hero's darker `sun`, a wedge from the lamp to
+ * seen by day), the bright `sun` at night, a wedge from the lamp to
  * the window's left edge, and from the two-column breakpoint the subscribe
  * form lies on it in the light scheme's colours; by day, and on phones, it
  * lies on the sky. Under the sky three waves (`sky`, `blue`, `solid`) and
@@ -119,17 +119,12 @@
     /* The lamp's glass: unlit `paper` by day, lit `sun` at night. */
     --footer-lamp: light-dark(var(--paper), var(--sun));
     /*
-     * The beam: none by day, when a lighthouse's light is not seen (owner,
-     * 2026-12-21); at night the landing hero's beam, `sun` at
-     * `--footer-beam-opacity` over the sky, solid so the form's ground matches.
-     * By day the form lies on the sky.
+     * The beam: none by day, when a lighthouse's light is not seen, and the
+     * bright `sun` at night (owner, 2026-12-21). By day the form lies on the
+     * sky; its words are `on-sun`, on the sky by day and on the beam at night.
      */
-    /* Words on the beam: the landing hero title's, `on-sun` by day and light at night. */
-    --footer-on-beam: light-dark(var(--on-sun), var(--ink));
-    --footer-beam: light-dark(
-      transparent,
-      color-mix(in srgb, var(--sun) calc(var(--footer-beam-opacity) * 100%), var(--tint))
-    );
+    --footer-on-beam: var(--on-sun);
+    --footer-beam: light-dark(transparent, var(--sun));
 
     /* The fade from the page's ground to the sky: eased, so neither end shows a line. */
     --footer-fade: var(--footer-scene-sky-fade-phone);
