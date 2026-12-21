@@ -213,10 +213,10 @@ describe("the picture (owner, 2026-12-13)", () => {
     const top = css.split("  .Footer-top {")[1]?.split("\n  }\n")[0] ?? "";
     expect(top).toContain("color: var(--footer-on-beam);");
     expect(css).toContain("--footer-on-beam: light-dark(var(--on-sun), var(--ink));");
-    expect(top).toContain("& .SubscribeForm-message[data-error] {\n      color: inherit;");
+    expect(top).toContain("& .SubscribeForm-message[data-error] {\n        color: inherit;");
     // The box keeps the page's scheme, so its ground is the night beam at night.
     expect(top).toContain("background: var(--footer-beam);");
-    expect(top).toContain("& > * {\n      color-scheme: light;");
+    expect(top).toContain("& > * {\n        color-scheme: light;");
     expect(top).toContain("& .SubscribeForm-message[data-error] {");
     expect(css.split("  .Footer-beam {")[1]?.split("\n  }\n")[0]).toContain(
       "background: var(--footer-beam);",
