@@ -110,10 +110,34 @@ export async function launchesAt(
   slot: string,
   waveSlugs: ReadonlyMap<string, string>,
 ): Promise<Launch[]> {
-  const { launchGroups, launchHours, launchShown, launchPerGroup, timeZone } = await ctx.settings();
+  const { launchHours } = await ctx.settings();
+  return launchesIn(ctx, {
+    slot,
+    since: slotStart(slot) - launchHours * HOUR_MS,
+    until: null,
+    waveSlugs,
+  });
+}
+
+/**
+ * The launches of a period, for its report (owner, 2026-12-21, "做"):
+ * candidates first seen in `[since, until)` and by `slot`, the board's
+ * run, ranked as the lane ranks them, with their heat as of that run.
+ * `until` null: no end.
+ */
+export async function launchesIn(
+  ctx: QueryContext,
+  at: {
+    slot: string;
+    since: number;
+    until: number | null;
+    waveSlugs: ReadonlyMap<string, string>;
+  },
+): Promise<Launch[]> {
+  const { slot, since, until, waveSlugs } = at;
+  const { launchGroups, launchShown, launchPerGroup, timeZone } = await ctx.settings();
   if (launchShown === 0 || launchGroups.length === 0) return [];
-  const at = slotStart(slot);
-  const since = at - launchHours * HOUR_MS;
+  const before = until === null ? sql.empty() : sql` AND e.first_seen_at < ${until}`;
   type Row = [string, string | null, string, string, string, string, number, number | null];
   const rows = await ctx.db.values<Row>(sql`
     SELECT e.id, e.topic_id, e.group_id, e.url, e.lang, e.title, e.first_seen_at,
@@ -121,7 +145,7 @@ export async function launchesAt(
         ORDER BY m.slot DESC LIMIT 1) AS heat
     FROM echoes e
     WHERE e.group_id IN ${among(launchGroups)}
-      AND e.first_slot <= ${slot} AND e.first_seen_at >= ${since}
+      AND e.first_slot <= ${slot} AND e.first_seen_at >= ${since}${before}
       AND e.title <> '' AND (e.scope IS NULL OR e.scope <> 'block')`);
   if (rows.length === 0) return [];
   const topicIds = [...new Set(rows.flatMap((r) => (r[1] === null ? [] : [r[1]])))];

@@ -189,6 +189,29 @@ describe("a report's page", () => {
     expect(new Set(keys)).toEqual(new Set(["other", "models", "agents"]));
   });
 
+  test("the period's new launches are a section before the waves', first in the index, linking out (新品)", async () => {
+    const report = await busy.report({ kind: "daily" });
+    if (report === null) throw new Error("busy has a daily report");
+    expect(report.launches.length).toBeGreaterThan(0);
+    const html = main(await page(busy, "/zh-hans/reports/daily"));
+    const launches = html.indexOf('id="report-launches"');
+    expect(launches).toBeGreaterThan(-1);
+    expect(html).toContain('href="#report-launches"');
+    expect(html).toContain(`${report.launches.length} 个新品`);
+    expect(html).toContain(`href="${report.launches[0]?.url}"`);
+    // Before every wave section.
+    const firstSection = html.indexOf('id="section-');
+    if (firstSection > -1) expect(launches).toBeLessThan(firstSection);
+  });
+
+  test("a report with no launch has no launches section", async () => {
+    const report = await busy.report({ kind: "daily" });
+    if (report === null) throw new Error("busy has a daily report");
+    const quiet: ReadQueries = { ...busy, report: async () => ({ ...report, launches: [] }) };
+    const html = main(await page(quiet, "/reports/daily"));
+    expect(html).not.toContain("report-launches");
+  });
+
   test("the address with no period is the latest report, named so", async () => {
     const latest = await page(busy, "/reports/monthly");
     expect(latest).toContain("<title>Latest Monthly report · ");

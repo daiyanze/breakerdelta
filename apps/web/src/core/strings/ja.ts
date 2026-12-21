@@ -359,6 +359,8 @@ export const ja: Table = {
   "launches.all": "すべての新着を見る",
   "launches.lead": "いちばん上の新作",
   "launches.more": "ほかの新作",
+  "reports.launch.meta": "{row}・{seen} に確認",
+  "reports.launch.wave": "波になった",
   "topic.ebb": "引き潮",
   "topic.closed": "終了",
   "life.event.ebbed": "引き潮になる",

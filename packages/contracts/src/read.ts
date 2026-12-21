@@ -547,6 +547,12 @@ export const ReportSchema = z.object({
   archive: z.array(ReportArchiveEntrySchema).max(REPORT_ARCHIVE).default([]),
   /** The guide to the period (ADR 0039); null when none was written or none passed. */
   guide: ReportGuideSchema.nullable().default(null),
+  /**
+   * The period's new launches (新品, owner 2026-12-21): first seen in the
+   * period, ranked as `Edition.launches` (`launchShown`, `launchPerGroup`),
+   * with their heat as of the latest run.
+   */
+  launches: z.array(LaunchSchema).max(30).default([]),
 });
 export type Report = z.infer<typeof ReportSchema>;
 

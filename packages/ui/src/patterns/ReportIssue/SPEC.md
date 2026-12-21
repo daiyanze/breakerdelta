@@ -40,6 +40,12 @@ daily, weekly and monthly report pages (`apps/web`). Not an island.
   section under another, each across the page with its waves two across on
   a wide page (owner, 2026-12-21: a short section beside a long one left a
   hole). A section's items draw no image.
+- `launches`: the period's new launches (新品, owner 2026-12-21): `id`,
+  `name`, `count` and `items` (`href` to where it was seen, `title` and an
+  optional `note` with their own `lang`, `meta`, and an optional `wave`
+  link when it became one). A section before the waves' sections, first in
+  the index, drawn like them but with no number: a launch is not a wave.
+  Left out, or with no item, nothing is drawn.
 - `briefs`: `id`, `title`, `note` and `items` (title and number only).
 - `archive`: `title`, `toggle` (what the phone's closed list reads) and
   `groups` (`label`, `count`, `items`: `href`, `number`, `note`, an
@@ -59,6 +65,8 @@ Every text is finished text in the page's language, rendered as text.
 - `default`: no guide; past issues and the bar, lead, three highlights,
   two sections, briefs.
 - `guide`: with the guide article.
+- `launches`: the default with three new launches, one with a line, one
+  that became a wave.
 - `images`: the guide, the lead and the highlights with news images; one
   highlight and one paragraph with the wave's own picture, the last
   paragraph with none.

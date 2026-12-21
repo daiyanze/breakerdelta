@@ -236,8 +236,36 @@ const GUIDE: NonNullable<ReportIssueProps["guide"]> = {
   note: "Written by a model from the summaries below, Nov 19, 14:00. Code checked that it cites only these waves and names nothing they do not.",
 };
 
+/** New launches of the period (新品): no number; one with a line, one that became a wave. */
+const LAUNCHES: NonNullable<ReportIssueProps["launches"]> = {
+  id: "report-launches",
+  name: "New launches",
+  count: "3 launches",
+  items: [
+    {
+      href: "https://example.com/launch/notes-app",
+      title: { text: "Margin: a notes app that files itself", lang: "en" },
+      note: { text: "A notes app for the phone; free to try from the app store.", lang: "en" },
+      meta: "Product Hunt. Seen Nov 19, 12:40",
+    },
+    {
+      href: "https://example.com/launch/tiny-agent",
+      title: { text: "Show HN: a 300-line coding agent", lang: "en" },
+      meta: "Hacker News. Seen Nov 19, 13:10",
+      wave: { href: "/topic/tiny-coding-agent", label: "Became a wave" },
+    },
+    {
+      href: "https://example.com/launch/voice-model",
+      title: { text: "An open voice model for small devices", lang: "en" },
+      meta: "Hugging Face. Seen Nov 19, 09:30",
+    },
+  ],
+};
+
 export default states(ReportIssue, {
   default: base,
+  // With the period's new launches, a section before the waves' sections.
+  launches: { ...base, launches: LAUNCHES },
   // With the guide article a model wrote for the period.
   guide: {
     ...base,

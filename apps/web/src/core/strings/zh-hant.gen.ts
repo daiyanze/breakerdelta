@@ -343,6 +343,8 @@ export const zhHant: Table = {
   "launches.all": "看全部新品",
   "launches.lead": "排在最前的新品",
   "launches.more": "還有這些新品",
+  "reports.launch.meta": "{row} · {seen} 發現",
+  "reports.launch.wave": "已成浪",
   "topic.ebb": "退潮",
   "topic.closed": "已關閉",
   "life.event.ebbed": "開始退潮",

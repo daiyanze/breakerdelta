@@ -60,6 +60,24 @@ export interface ReportSection {
   items: readonly ReportItem[];
 }
 
+/**
+ * A new launch (新品, owner 2026-12-21): something new to try, first seen
+ * in the period on a launch site. Not a wave, so no number: its source's
+ * own title, linked to where it was seen.
+ */
+export interface ReportLaunch {
+  /** Where it was seen: an address outside the site. */
+  href: string;
+  /** Its source's own title, with its language. */
+  title: { text: string; lang: string };
+  /** One line on what it is and how to try it, with its language; left out with none. */
+  note?: { text: string; lang: string };
+  /** One line under it: "Product Hunt. Seen Nov 19, 12:40". */
+  meta: string;
+  /** The wave it became, when it did: a link after the line. */
+  wave?: { href: string; label: string };
+}
+
 export interface ReportIssueProps {
   /** The region's name, read out, not shown: "Daily report, Thu, Nov 19". */
   name: string;
@@ -72,6 +90,11 @@ export interface ReportIssueProps {
   /** The index of the sections; `label` names the list. Left out with one section or none. */
   contents?: { title: string; label: string };
   sections: readonly ReportSection[];
+  /**
+   * The period's new launches, a section of their own before the waves'
+   * sections; left out with none.
+   */
+  launches?: { id: string; name: string; count: string; items: readonly ReportLaunch[] };
   /** The waves after them, a title and a number each; left out with none. */
   briefs?: {
     id: string;
@@ -146,6 +169,34 @@ const item = (it: ReportItem): VNode => (
       </h4>
       {summary(it)}
       <p class="ReportIssue-meta">{it.meta}</p>
+    </div>
+  </li>
+);
+
+const launch = (it: ReportLaunch): VNode => (
+  <li class="ReportIssue-item" key={it.href}>
+    <div class="ReportIssue-body">
+      <h4 class="ReportIssue-item-title">
+        <a class="ReportIssue-link" href={it.href} lang={it.title.lang}>
+          {it.title.text}
+        </a>
+      </h4>
+      {it.note === undefined ? null : (
+        <p class="ReportIssue-summary" lang={it.note.lang}>
+          {it.note.text}
+        </p>
+      )}
+      <p class="ReportIssue-meta">
+        {it.meta}
+        {it.wave === undefined ? null : (
+          <>
+            {" "}
+            <a class="ReportIssue-cite" href={it.wave.href}>
+              {it.wave.label}
+            </a>
+          </>
+        )}
+      </p>
     </div>
   </li>
 );
@@ -243,8 +294,14 @@ function issueBody(
   archive: ReportIssueProps["archive"],
   pager: ReportIssueProps["pager"],
 ): VNode {
-  const { guide, lead, highlights, contents, sections, briefs } = props;
+  const { guide, lead, highlights, contents, briefs } = props;
+  const launches =
+    props.launches === undefined || props.launches.items.length === 0 ? undefined : props.launches;
+  const sections = props.sections;
   const index = [
+    ...(launches === undefined
+      ? []
+      : [{ id: launches.id, name: launches.name, count: launches.count }]),
     ...sections.map((s) => ({ id: s.id, name: s.name, count: s.count })),
     ...(briefs === undefined ? [] : [{ id: briefs.id, name: briefs.title, count: briefs.note }]),
   ];
@@ -353,8 +410,17 @@ function issueBody(
           </ul>
         </nav>
       )}
-      {sections.length === 0 ? null : (
+      {sections.length === 0 && launches === undefined ? null : (
         <div class="ReportIssue-sections">
+          {launches === undefined ? null : (
+            <div class="ReportIssue-block" data-launches="true">
+              <h3 class="ReportIssue-section" id={launches.id} tabIndex={-1}>
+                <span class="ReportIssue-section-name">{launches.name}</span>
+                <span class="ReportIssue-section-count">{launches.count}</span>
+              </h3>
+              <ul class="ReportIssue-items">{launches.items.map(launch)}</ul>
+            </div>
+          )}
           {sections.map((section) => (
             <div class="ReportIssue-block" key={section.id}>
               <h3 class="ReportIssue-section" id={section.id} tabIndex={-1}>

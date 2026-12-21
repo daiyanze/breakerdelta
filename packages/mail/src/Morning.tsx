@@ -60,6 +60,11 @@ export interface MorningData extends Frame {
     follow?: Link;
   } | null;
   also: { title: string; waves: WaveLine[] } | null;
+  /**
+   * New launches (新品, owner 2026-12-21), after the waves: each links to
+   * where it launched; null when there is none.
+   */
+  launches?: { title: string; note: string; signals: EarlyLine[] } | null;
   /** Early signals (#677), at the end; null when there is none. */
   early: { title: string; note: string; signals: EarlyLine[] } | null;
   front: Link;
@@ -141,7 +146,7 @@ export function Kicker({ children }: { children: string }): ReactElement {
 }
 
 export function Morning({ data }: { data: MorningData }): ReactElement {
-  const { lead, also, early } = data;
+  const { lead, also, launches, early } = data;
   return (
     <Shell frame={data}>
       {lead ? (
@@ -171,6 +176,15 @@ export function Morning({ data }: { data: MorningData }): ReactElement {
         <Block ruled>
           <Kicker>{also.title}</Kicker>
           <WaveRows waves={also.waves} />
+        </Block>
+      ) : null}
+      {launches ? (
+        <Block ruled>
+          <Kicker>{launches.title}</Kicker>
+          <p style={{ margin: `0 0 ${SPACE.sm}`, ...font("small"), color: INK_2 }}>
+            {launches.note}
+          </p>
+          <EarlyRows signals={launches.signals} />
         </Block>
       ) : null}
       {early ? (
