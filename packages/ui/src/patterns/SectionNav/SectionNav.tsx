@@ -19,8 +19,11 @@ export interface SectionNavWave {
   href: string;
   /** The wave's title, with its own language. */
   title: { text: string; lang: string };
-  /** The wave's height; shown whole, as every wave number is. */
-  height: number;
+  /**
+   * The wave's height; shown whole, as every wave number is. Left out for
+   * a row that is not a wave (the 新品 section's launches): no number.
+   */
+  height?: number;
   /** Formed today: the number is red. */
   isNew: boolean;
   /** What the sources say, in the page's language; shown for the first wave only. */
@@ -42,6 +45,10 @@ export interface SectionNavItem {
   all: string;
   /** Its waves, tallest first: the first is the panel's lead, the next `SECTION_NAV_MORE` its rows. */
   waves: SectionNavWave[];
+  /** This section's words over the lead, in place of the bar's `leadLabel` (the 新品 section's). */
+  leadLabel?: string;
+  /** This section's words over the rows, in place of the bar's `moreLabel`. */
+  moreLabel?: string;
 }
 
 export interface SectionNavProps {
@@ -64,11 +71,12 @@ export const SECTION_NAV_MORE = 5;
 /** The `name` the panels share, so the browser keeps one open at a time. */
 const GROUP = "section-nav";
 
-const number = (wave: SectionNavWave, cls: string): VNode => (
-  <span class={cls} {...(wave.isNew ? { "data-new": "true" } : {})}>
-    {Math.round(wave.height)}
-  </span>
-);
+const number = (wave: SectionNavWave, cls: string): VNode | null =>
+  wave.height === undefined ? null : (
+    <span class={cls} {...(wave.isNew ? { "data-new": "true" } : {})}>
+      {Math.round(wave.height)}
+    </span>
+  );
 
 function panel(section: SectionNavItem, props: SectionNavProps): VNode | null {
   const [lead, ...rest] = section.waves;
@@ -83,7 +91,7 @@ function panel(section: SectionNavItem, props: SectionNavProps): VNode | null {
         </a>
       </div>
       <div class="SectionNav-lead">
-        <p class="SectionNav-label">{props.leadLabel}</p>
+        <p class="SectionNav-label">{section.leadLabel ?? props.leadLabel}</p>
         <p class="SectionNav-lead-title">
           <a class="SectionNav-lead-link" href={lead.href} lang={lead.title.lang}>
             {lead.title.text}
@@ -94,14 +102,16 @@ function panel(section: SectionNavItem, props: SectionNavProps): VNode | null {
             {lead.summary.text}
           </p>
         )}
-        <p class="SectionNav-height">
-          <span class="SectionNav-height-note">{props.heightLabel}</span>
-          {number(lead, "SectionNav-height-number")}
-        </p>
+        {lead.height === undefined ? null : (
+          <p class="SectionNav-height">
+            <span class="SectionNav-height-note">{props.heightLabel}</span>
+            {number(lead, "SectionNav-height-number")}
+          </p>
+        )}
       </div>
       {rest.length === 0 ? null : (
         <div class="SectionNav-more">
-          <p class="SectionNav-label">{props.moreLabel}</p>
+          <p class="SectionNav-label">{section.moreLabel ?? props.moreLabel}</p>
           <ul class="SectionNav-waves">
             {rest.slice(0, SECTION_NAV_MORE).map((wave) => (
               <li key={wave.href}>

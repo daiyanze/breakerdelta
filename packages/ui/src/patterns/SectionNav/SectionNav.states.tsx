@@ -111,6 +111,49 @@ export default states(SectionNav, {
         : s,
     ),
   },
+  launches: {
+    ...base,
+    open: "launches",
+    sections: [
+      {
+        key: "launches",
+        name: "New launches",
+        href: "#band-launches",
+        toggle: "New launches: show them",
+        count: "5 launches",
+        all: "See all launches",
+        leadLabel: "Top launch",
+        moreLabel: "Also new",
+        waves: [
+          {
+            href: "https://example.com/launch/l1",
+            title: {
+              text: "Tinkerpad — a notebook that runs your prompts side by side",
+              lang: "en",
+            },
+            isNew: false,
+          },
+          {
+            href: "https://example.com/launch/l2",
+            title: {
+              text: "Show HN: Sloop, a local agent that reads your shell history",
+              lang: "en",
+            },
+            isNew: false,
+          },
+          {
+            href: "https://example.com/launch/l3",
+            title: {
+              text: "example-org/tiny-vision: a 300M vision model in the browser",
+              lang: "en",
+            },
+            isNew: false,
+          },
+        ],
+      },
+      ...base.sections.slice(0, 3),
+    ],
+  },
   few: { ...base, sections: base.sections.slice(5, 7) },
   one: { ...base, sections: base.sections.slice(4, 5) },
   many: {
