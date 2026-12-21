@@ -133,6 +133,16 @@ describe("the latest front page's section bar (owner, 2026-12-20)", () => {
     expect(panel).not.toContain("SectionNav-number");
   });
 
+  test("a launch's line shows under its title in the band, in the page's language (ADR 0045)", async () => {
+    const zh = await page(busy, "/zh-hans/");
+    expect(zh).toContain(
+      '<span class="SourceEchoes-summary" lang="zh">把同一个提示词并排交给几个模型运行的笔记本，可免费试用。</span>',
+    );
+    const ja = await page(busy, "/ja/");
+    expect(ja).toContain("一つのプロンプトを複数のモデルで並べて実行するノート");
+    expect(ja).not.toContain("把同一个提示词");
+  });
+
   test("a panel: the category's name and count, its tallest wave with its summary, the next by height", async () => {
     const zh = bar(await page(busy, "/zh-hans/"));
     expect(zh).toContain('aria-label="板块"');

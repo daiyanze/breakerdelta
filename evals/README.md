@@ -40,6 +40,13 @@ with cases in `evals/cases/categorize/`: topics by ref with title and
 summary, the keys offered, and `expect` (a key per ref, by hand). Its
 `citations` are answers the step keeps whole (`validateCategories`), and
 its `agreement` the topics with an expected key that got it.
+The new launches' lines, `launch-v1` (ADR 0045,
+`packages/judge/src/launch-prompt.ts`), run on the summarize chain, with
+cases in `evals/cases/launch/`: launches by ref with title, site and
+excerpt, and `languages`. Its `citations` are answers whose every line the
+step keeps (`validateLaunchNotes`), and its `publishable` the launches that
+got a line kept, of those offered (a launch whose title and excerpt say
+too little may rightly get none).
 `pipelineConfig` hands every prompt in `PROMPTS`
 to the pipeline (`driverPrompts`), so an entry there is all the wiring a
 prompt needs.

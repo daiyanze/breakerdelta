@@ -369,7 +369,12 @@ describe("early signals at the end of the morning edition (issue 677)", () => {
 
 describe("new launches in the morning edition (新品)", () => {
   const now = Date.parse("2026-11-20T08:00:00Z");
-  const launch = (id: string, firstSeenAt: string, launchSources = 1) => ({
+  const launch = (
+    id: string,
+    firstSeenAt: string,
+    launchSources = 1,
+    notes: { lang: "en"; text: string }[] = [],
+  ) => ({
     id,
     sourceHeadline: { lang: "en", text: `Launch ${id}: a tool to try` },
     url: `https://example.com/launch/${id}`,
@@ -378,6 +383,7 @@ describe("new launches in the morning edition (新品)", () => {
     heat: 120,
     launchSources,
     waveSlug: null,
+    notes,
   });
   const run = (launches: Edition["launches"]) =>
     morningEmail({
@@ -391,13 +397,17 @@ describe("new launches in the morning edition (新品)", () => {
 
   test("those of the day before the edition, after the waves, linking to the launch", async () => {
     const { html, text } = await run([
-      launch("l1", "2026-11-20T05:00:00Z", 2),
+      launch("l1", "2026-11-20T05:00:00Z", 2, [
+        { lang: "en", text: "A tool that does one thing; free to try." },
+      ]),
       launch("l2", "2026-11-19T08:00:00Z"),
       // More than a day before the edition: mailed the day before.
       launch("l3", "2026-11-19T06:00:00Z"),
     ]);
     expect(text).toContain("New launches");
     expect(text).toContain("Product Hunt. On 2 launch sites.");
+    // The line on what it is (ADR 0045), in the reader's language.
+    expect(text).toContain("A tool that does one thing; free to try.");
     expect(text).toContain("Launch l2: a tool to try");
     expect(text).not.toContain("Launch l3");
     expect(text.indexOf("Launch l1")).toBeGreaterThan(text.indexOf("Source headline of u"));
