@@ -121,6 +121,8 @@ export interface MorningInput extends Base {
   carried?: { ids: ReadonlySet<string>; slugs: ReadonlySet<string> } | null;
 }
 
+const DAY_MS = 86_400_000;
+
 /** The `risingPercent24h` default, from the settings schema. */
 const RISING_DEFAULT = SettingsSchema.parse({}).risingPercent24h;
 
@@ -255,6 +257,11 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
   );
   const early = (edition?.early ?? []).filter((e) => carried === null || carried.ids.has(e.id));
   const radar = early.some((e) => e.event !== null);
+  // New launches (新品) first seen in the day before the edition, so a launch is mailed once.
+  const launchSince = edition ? Date.parse(edition.startsAt) - DAY_MS : 0;
+  const launches = (edition?.launches ?? []).filter(
+    (l) => Date.parse(l.firstSeenAt) >= launchSince,
+  );
   const top = ranking[0];
   const lead = top ? await waveName(queries, top, lang) : null;
   const n = ranking.length;
@@ -326,6 +333,20 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
           }
         : null,
     also: also.length ? { title: s.alsoTitle, waves: also } : null,
+    launches: launches.length
+      ? {
+          title: s.launchesTitle,
+          note: s.launchesNote,
+          signals: launches.map((l) => ({
+            title: l.sourceHeadline.text,
+            meta: fill(l.launchSources === 1 ? s.launchesMeta : s.launchesMetaMany, {
+              group: l.groupName,
+              sources: whole(l.launchSources, lang),
+            }),
+            href: l.url,
+          })),
+        }
+      : null,
     // #677: at the end, unconfirmed; each links to where it was first seen.
     // With radar's facts (ADR 0038), the resonance band, each with its early score.
     early: early.length

@@ -46,6 +46,14 @@ export interface MailStrings extends ConfirmStrings {
     earlyNote: string;
     earlyMeta: string;
     earlyMetaOne: string;
+    /**
+     * New launches (新品, owner 2026-12-21): the block's kicker, its note,
+     * and each row's line (one launch site, or several).
+     */
+    launchesTitle: string;
+    launchesNote: string;
+    launchesMeta: string;
+    launchesMetaMany: string;
     /** With radar (ADR 0038): the resonance band in place of the early signals. */
     resonanceTitle: string;
     resonanceNote: string;
@@ -151,6 +159,11 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       earlyNote: "Unconfirmed: not yet enough independent sources for a wave, and no summary.",
       earlyMeta: "{group}. {sources} sources so far.",
       earlyMetaOne: "{group}. 1 source so far.",
+      launchesTitle: "New launches",
+      launchesNote:
+        "New products, tools and models you can try now, from where makers launch them. Not waves: one source is enough.",
+      launchesMeta: "{group}.",
+      launchesMetaMany: "{group}. On {sources} launch sites.",
       resonanceTitle: "Resonance",
       resonanceNote:
         "Not a wave yet: independent first-hand sources agree, but no wider outlet has picked it up, and there is no summary.",
@@ -257,6 +270,11 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       earlyNote: "未经证实：独立来源暂时还不够成浪，也没有摘要。",
       earlyMeta: "{group}。目前 {sources} 个来源。",
       earlyMetaOne: "{group}。目前 1 个来源。",
+      launchesTitle: "新品",
+      launchesNote:
+        "刚发布、现在就能试的新产品、工具和模型，来自开发者发布作品的地方。它们不是浪，一个来源就够。",
+      launchesMeta: "{group}。",
+      launchesMetaMany: "{group}。{sources} 个发布渠道都有。",
       resonanceTitle: "共鸣",
       resonanceNote:
         "还不是浪：几个独立的一手来源已经互相呼应，但还没有更大范围的媒体跟进，也还没有摘要。",
@@ -362,6 +380,11 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       earlyNote: "未經證實：獨立來源暫時還不夠成浪，也沒有摘要。",
       earlyMeta: "{group}。目前 {sources} 個來源。",
       earlyMetaOne: "{group}。目前 1 個來源。",
+      launchesTitle: "新品",
+      launchesNote:
+        "剛發布、現在就能試的新產品、工具和模型，來自開發者發布作品的地方。它們不是浪，一個來源就夠。",
+      launchesMeta: "{group}。",
+      launchesMetaMany: "{group}。{sources} 個發布渠道都有。",
       resonanceTitle: "共鳴",
       resonanceNote:
         "還不是浪：幾個獨立的一手來源已經互相呼應，但還沒有更大範圍的媒體跟進，也還沒有摘要。",
@@ -467,6 +490,11 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       earlyNote: "未確認です。波になるにはまだ独立した情報源が足りず、要約もありません。",
       earlyMeta: "{group}。いまの情報源 {sources}。",
       earlyMetaOne: "{group}。いまの情報源 1。",
+      launchesTitle: "新着プロダクト",
+      launchesNote:
+        "いますぐ試せる新しいプロダクト、ツール、モデル。作り手が発表する場所から集めています。波ではないので、情報源は一つで足ります。",
+      launchesMeta: "{group}。",
+      launchesMetaMany: "{group}。{sources} つの発表の場に掲載。",
       resonanceTitle: "共鳴",
       resonanceNote:
         "まだ波ではありません。独立した一次ソースどうしは呼応していますが、広く伝える媒体はまだ取り上げておらず、要約もありません。",

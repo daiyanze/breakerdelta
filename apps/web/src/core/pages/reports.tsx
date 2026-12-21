@@ -47,7 +47,7 @@ import { pageMasthead } from "./masthead.tsx";
 import { newsImage } from "./news-image.ts";
 import { REPORTS_PATH, reportPath } from "./reports-path.ts";
 import { pageStrip } from "./strip.tsx";
-import { topicPath } from "./topic.tsx";
+import { stripTime, topicPath } from "./topic.tsx";
 
 export { REPORTS_PATH, reportPath };
 
@@ -410,6 +410,26 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
           }),
         };
   const archive = archiveOf(report, ctx.lang, t, (p) => at(p));
+  // The period's new launches (新品), in the order code ranked them.
+  const launchItems = report.launches.map((l) => ({
+    href: l.url,
+    title: l.sourceHeadline,
+    meta: t("reports.launch.meta", {
+      row: t(l.launchSources === 1 ? "launches.row.one" : "launches.row.other", {
+        group: l.groupName,
+        sources: l.launchSources,
+      }),
+      seen: stripTime(l.firstSeenAt, meta.timeZone, t),
+    }),
+    ...(l.waveSlug === null
+      ? {}
+      : {
+          wave: {
+            href: pathIn(topicPath(l.waveSlug), ctx.lang, meta),
+            label: t("reports.launch.wave"),
+          },
+        }),
+  }));
   const step = (p: string | null, key: "reports.earlier" | "reports.later") =>
     p === null
       ? undefined
@@ -468,6 +488,20 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
                   },
                 })}
             contents={{ title: t("reports.contents"), label: t("reports.contents.label") }}
+            {...(launchItems.length === 0
+              ? {}
+              : {
+                  launches: {
+                    // Not `section-<key>`: a category may be named "launches".
+                    id: "report-launches",
+                    name: t("launches.name"),
+                    count:
+                      launchItems.length === 1
+                        ? t("launches.count.one")
+                        : t("launches.count", { count: launchItems.length }),
+                    items: launchItems,
+                  },
+                })}
             sections={[...parts.sections].map(([key, waves]) => ({
               id: sectionId(key),
               name: key === OTHER ? t("reports.other") : categoryName(key, t),

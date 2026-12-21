@@ -21,6 +21,7 @@ import { reportGuides, reportGuideTexts, topics, wavePoints } from "@bd/db";
 import { and, asc, desc, eq, gte, lt, lte, sql } from "drizzle-orm";
 import type { QueryContext } from "./context.ts";
 import { waveImages } from "./images.ts";
+import { launchesIn } from "./launches.ts";
 import { periodDays, periodOf, shiftPeriod } from "./periods.ts";
 import { dayOf, dayStart, instant } from "./time.ts";
 import { summaryBodies, survivors, wavesAt } from "./waves.ts";
@@ -104,12 +105,19 @@ export async function report(
   const shown = listed.slice(0, limit);
   const full = shown.slice(0, REPORT_SUMMARIES).map(({ wave }) => wave.id);
   const lead = listed[0]?.wave;
-  const [bodies, images, recent, guide, archive] = await Promise.all([
+  const [bodies, images, recent, guide, archive, launches] = await Promise.all([
     summaryBodies(ctx, board, full),
     waveImages(ctx, board, full),
     earlierPeriods(ctx, kind, from, timeZone),
     guideOf(ctx, kind, period, board, survivor, timeZone),
     archiveOf(ctx, { kind, period, board, survivor, timeZone, lead: lead?.id ?? null }),
+    // The period's new launches (新品), ranked as the front page's lane.
+    launchesIn(ctx, {
+      slot: board,
+      since: from,
+      until: to,
+      waveSlugs: new Map(listed.map(({ wave }) => [wave.id, wave.slug])),
+    }),
   ]);
   return {
     kind,
@@ -139,6 +147,7 @@ export async function report(
     recent,
     archive,
     guide,
+    launches,
   };
 }
 

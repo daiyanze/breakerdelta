@@ -373,6 +373,8 @@ export const en = {
   "launches.all": "See all launches",
   "launches.lead": "Top launch",
   "launches.more": "Also new",
+  "reports.launch.meta": "{row}. Seen {seen}",
+  "reports.launch.wave": "Became a wave",
   "topic.ebb": "Ebbing",
   "topic.closed": "Closed",
   "life.event.ebbed": "began to ebb",
