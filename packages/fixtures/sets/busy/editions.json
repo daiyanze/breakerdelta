@@ -874,7 +874,8 @@
         "height": 96
       }
     ],
-    "early": []
+    "early": [],
+    "launches": []
   },
   "20261119T0500": {
     "slot": "20261119T0500",
@@ -1820,6 +1821,7 @@
         "score": 72,
         "event": null
       }
-    ]
+    ],
+    "launches": []
   }
 }

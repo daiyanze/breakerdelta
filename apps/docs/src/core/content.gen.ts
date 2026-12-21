@@ -4730,6 +4730,59 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "launchGroups",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "producthunt, hackernews, github, hf_spaces, huggingface, openrouter, gh_releases, makers",
+                  code: true,
+                },
+                "): the launch groups whose echoes can enter the 尝鲜 (new to try) lane. One source is enough.",
+              ],
+              [
+                {
+                  text: "launchHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "): hours an echo stays a launch candidate.",
+              ],
+              [
+                {
+                  text: "launchShown",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "): how many launches the lane shows at most. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " shows none.",
+              ],
+              [
+                {
+                  text: "launchPerGroup",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "): how many launches of one group the lane shows at most.",
+              ],
+              [
+                {
                   text: "halfLifeHours",
                   code: true,
                 },
@@ -10642,6 +10695,94 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " 不显示。",
+              ],
+              [
+                {
+                  text: "launchGroups",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "producthunt",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "hackernews",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "github",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "hf_spaces",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "huggingface",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "openrouter",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "gh_releases",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "makers",
+                  code: true,
+                },
+                "）：哪些发布类分组的回波可以进入「尝鲜」栏。一个来源就够，不必成浪。",
+              ],
+              [
+                {
+                  text: "launchHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：回波首次出现后，多少小时内仍是尝鲜候选。",
+              ],
+              [
+                {
+                  text: "launchShown",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：尝鲜栏最多显示几条。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 不显示。",
+              ],
+              [
+                {
+                  text: "launchPerGroup",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：同一个分组最多占几条，免得一个渠道占满。",
               ],
               [
                 {
@@ -16567,6 +16708,94 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " 不顯示。",
+              ],
+              [
+                {
+                  text: "launchGroups",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "producthunt",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "hackernews",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "github",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "hf_spaces",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "huggingface",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "openrouter",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "gh_releases",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "makers",
+                  code: true,
+                },
+                "）：哪些發布類分組的回波可以進入「嚐鮮」欄。一個來源就夠，不必成浪。",
+              ],
+              [
+                {
+                  text: "launchHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：回波首次出現後，多少小時內仍是嚐鮮候選。",
+              ],
+              [
+                {
+                  text: "launchShown",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：嚐鮮欄最多顯示幾條。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 不顯示。",
+              ],
+              [
+                {
+                  text: "launchPerGroup",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：同一個分組最多佔幾條，免得一個渠道佔滿。",
               ],
               [
                 {
@@ -22502,6 +22731,94 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " で出さない。",
+              ],
+              [
+                {
+                  text: "launchGroups",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "producthunt",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "hackernews",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "github",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "hf_spaces",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "huggingface",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "openrouter",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "gh_releases",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "makers",
+                  code: true,
+                },
+                "）：「尝鲜」（新しく試せるもの）欄の候補になるローンチ系グループ。情報源は一つで足ります。",
+              ],
+              [
+                {
+                  text: "launchHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：エコーが初めて見えてから候補であり続ける時間。",
+              ],
+              [
+                {
+                  text: "launchShown",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：欄に出す上限。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " で出さない。",
+              ],
+              [
+                {
+                  text: "launchPerGroup",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：一つのグループから欄に出す上限。",
               ],
               [
                 {

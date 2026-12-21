@@ -52,6 +52,7 @@ function edition(
     ranking,
     tideTable: [],
     early: [],
+    launches: [],
     ...extra,
   };
 }

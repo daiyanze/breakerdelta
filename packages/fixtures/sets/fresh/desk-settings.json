@@ -59,6 +59,10 @@
     "earlyHeatPercentile": 80,
     "mediaGroups": ["tech_media", "google_news"],
     "earlyShown": 5,
+    "launchGroups": ["producthunt", "hackernews", "github", "hf_spaces", "huggingface", "openrouter", "gh_releases", "makers"],
+    "launchHours": 48,
+    "launchShown": 12,
+    "launchPerGroup": 3,
     "assignProviders": [
       {
         "name": "workers-ai",

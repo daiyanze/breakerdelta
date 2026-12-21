@@ -213,12 +213,18 @@ describe("the source list", () => {
   };
   const RENAMED = "Hacker News, renamed";
   /** `value` with `groupName` set to `name` wherever `groupId` is `id`. */
-  const renamed = <T>(value: T, id: string, name: string): T =>
-    JSON.parse(JSON.stringify(value), (_k, v) =>
-      v && typeof v === "object" && v.groupId === id && "groupName" in v
+  // A launch names its group without its id: matched by the old name.
+  const renamed = <T>(value: T, id: string, name: string): T => {
+    const old = LAUNCH_GROUPS.find((g) => g.id === id)?.name;
+    return JSON.parse(JSON.stringify(value), (_k, v) =>
+      v &&
+      typeof v === "object" &&
+      "groupName" in v &&
+      (v.groupId === id || (!("groupId" in v) && v.groupName === old))
         ? { ...v, groupName: name }
         : v,
     );
+  };
 
   for (const status of ["running", "failed"] as const) {
     test(`an unfinished run (${status}): the list shows at once, its measurements do not`, async () => {
