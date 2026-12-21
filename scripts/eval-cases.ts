@@ -43,11 +43,12 @@ import type {
   DriverEcho,
   DriverTopic,
   GuideInput,
+  LaunchNoteInput,
   SummarizeInput,
 } from "../packages/judge/src/index.ts";
 
 /** The attention gate (#675) last, so a result lists the older tasks where it did. */
-export const TASKS = ["assign", "summarize", "attend", "guide", "categorize"] as const;
+export const TASKS = ["assign", "summarize", "attend", "guide", "categorize", "launch"] as const;
 export type Task = (typeof TASKS)[number];
 
 export interface AssignCase {
@@ -104,6 +105,14 @@ export interface CategorizeCase {
   expect?: Record<string, string>;
 }
 
+/** New launches for the launch-notes call (ADR 0045). */
+export interface LaunchCase {
+  id: string;
+  synthetic?: true;
+  frozenFrom?: string;
+  input: LaunchNoteInput;
+}
+
 export interface Cases {
   assign: AssignCase[];
   /** Left out: none (#675). */
@@ -113,9 +122,17 @@ export interface Cases {
   guide?: GuideCase[];
   /** Left out: none (owner, 2026-12-21). */
   categorize?: CategorizeCase[];
+  /** Left out: none (ADR 0045). */
+  launch?: LaunchCase[];
 }
 
-export type AnyCase = AssignCase | AttendCase | SummarizeCase | GuideCase | CategorizeCase;
+export type AnyCase =
+  | AssignCase
+  | AttendCase
+  | SummarizeCase
+  | GuideCase
+  | CategorizeCase
+  | LaunchCase;
 
 /** A case file that does not fit the format. The message names the file and the path. */
 export class CaseError extends Error {
@@ -227,6 +244,7 @@ export function parseCase(
   json: unknown,
   file?: string,
 ): CategorizeCase;
+export function parseCase(task: "launch", id: string, json: unknown, file?: string): LaunchCase;
 export function parseCase(
   task: "summarize",
   id: string,
@@ -397,6 +415,28 @@ function parseBody(
     if (languages.length === 0) fail("input.languages", "must have at least one language");
     return languages;
   };
+  if (task === "launch") {
+    const g = record(root.input, "input", ["launches", "languages"], fail);
+    const launches = list(g.launches, "input.launches", fail).map((l, i) => {
+      const path = `input.launches.${i}`;
+      const o = record(l, path, ["ref", "title", "site", "excerpt"], fail);
+      const ref = text(o.ref, `${path}.ref`, fail);
+      if (!/^l\d{1,2}$/.test(ref)) fail(`${path}.ref`, "must be l1, l2, ...");
+      return {
+        ref,
+        title: text(o.title, `${path}.title`, fail),
+        site: text(o.site, `${path}.site`, fail),
+        ...(o.excerpt === undefined ? {} : { excerpt: text(o.excerpt, `${path}.excerpt`, fail) }),
+      };
+    });
+    if (launches.length === 0) fail("input.launches", "must have at least one launch");
+    unique(
+      launches.map((l) => l.ref),
+      "input.launches",
+      fail,
+    );
+    return { id, ...frozenFrom, input: { launches, languages: languagesOf(g.languages) } };
+  }
   if (task === "guide") {
     const g = record(root.input, "input", ["kind", "final", "waves", "languages"], fail);
     const kind = text(g.kind, "input.kind", fail);
@@ -467,6 +507,7 @@ export function loadTaskCases(
   task: "categorize",
   options?: LoadOptions,
 ): CategorizeCase[];
+export function loadTaskCases(dir: string, task: "launch", options?: LoadOptions): LaunchCase[];
 export function loadTaskCases(
   dir: string,
   task: "summarize",
@@ -533,5 +574,6 @@ export function loadCases(dir: string, options: LoadOptions = {}): Cases {
     summarize: loadTaskCases(dir, "summarize", options),
     guide: loadTaskCases(dir, "guide", options),
     categorize: loadTaskCases(dir, "categorize", options),
+    launch: loadTaskCases(dir, "launch", options),
   };
 }

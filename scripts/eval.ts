@@ -56,6 +56,7 @@ import { parseArgs } from "node:util";
 import { validateAssignments } from "../apps/pipeline/src/core/assign.ts";
 import { validateCategories } from "../apps/pipeline/src/core/categorize.ts";
 import { validateGuide } from "../apps/pipeline/src/core/guide.ts";
+import { validateLaunchNotes } from "../apps/pipeline/src/core/launch-notes.ts";
 import {
   type ProviderKeyHosts,
   parseProviderKeyHosts,
@@ -68,6 +69,7 @@ import {
   type AttentionResult,
   type CategorizeResult,
   type GuideResult,
+  type LaunchNoteResult,
   type Provider,
   ProviderSchema,
   SettingsSchema,
@@ -99,6 +101,7 @@ import {
   type CategorizeCase,
   COMMITTED_CASES,
   type GuideCase,
+  type LaunchCase,
   loadCases,
   type SummarizeCase,
   TASKS,
@@ -133,6 +136,7 @@ export interface Metrics {
   /**
    * summarize: answers the validate step would publish (`validateDraft`).
    * guide: answers the guide step would publish (`validateGuide`).
+   * launch (ADR 0045): launches the step would give a line, of those offered.
    */
   publishable?: Ratio;
   /** Answers that needed the chain's one repair, of the answers. */
@@ -601,6 +605,62 @@ async function evalCategorize(
   };
 }
 
+/**
+ * The new launches' lines (ADR 0045) over their cases, with the step's own
+ * check (`validateLaunchNotes`): `citations` are answers whose every note
+ * the step keeps (an offered ref, once, every language asked, no address,
+ * no markup), and `publishable` the launches that got a line kept, of
+ * those offered.
+ */
+async function evalLaunch(
+  cases: readonly LaunchCase[],
+  chain: ResolvedProvider[],
+  prompt: NonNullable<Prompts["launch"]>,
+  fetchImpl?: typeof fetch,
+): Promise<Metrics> {
+  const driver = chainDriver(
+    chain,
+    {
+      assign: unused,
+      summarize: unused,
+      launch: (i) => prompt.messages(i),
+      versions: { launch: prompt.version },
+    },
+    fetchImpl ? { fetch: fetchImpl } : {},
+  );
+  const answers: (ChainResult<LaunchNoteResult> | null)[] = [];
+  const misses = noMisses();
+  let whole = 0;
+  let lined = 0;
+  let offered = 0;
+  for (const c of cases) {
+    const launch = driver.launch;
+    if (!launch) throw new Error("no launch driver");
+    const answer = await ask(c.id, misses, () => launch(c.input));
+    answers.push(answer);
+    offered += c.input.launches.length;
+    if (!answer) continue;
+    const kept = validateLaunchNotes(
+      answer.value,
+      c.input.launches.map((l) => ({ ...l, id: l.ref })),
+      c.input.languages,
+    );
+    if (kept.size === answer.value.notes.length) whole++;
+    lined += kept.size;
+  }
+  const counts = chainCounts(
+    answers,
+    cases.map((c) => c.id),
+    chain,
+    misses,
+  );
+  return {
+    ...counts,
+    citations: ratio(whole, counts.contract.n),
+    publishable: ratio(lined, offered),
+  };
+}
+
 async function evalSummarize(
   cases: readonly SummarizeCase[],
   chain: ResolvedProvider[],
@@ -728,12 +788,12 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
     }
     // The attend prompt uses the assign chain, as the pipeline does (#675).
     // The guide prompt uses the summarize chain (ADR 0039).
-    // The categorize prompt uses the summarize chain, as the guide does.
+    // The categorize and launch prompts use the summarize chain, as the guide does.
     const configured =
       options.providers[
         task === "attend"
           ? "assign"
-          : task === "guide" || task === "categorize"
+          : task === "guide" || task === "categorize" || task === "launch"
             ? "summarize"
             : task
       ];
@@ -758,31 +818,38 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
               options.prompts.attend as NonNullable<Prompts["attend"]>,
               options.fetch,
             )
-          : task === "categorize"
-            ? await evalCategorize(
-                options.cases.categorize ?? [],
+          : task === "launch"
+            ? await evalLaunch(
+                options.cases.launch ?? [],
                 chain,
-                options.prompts.categorize as NonNullable<Prompts["categorize"]>,
+                options.prompts.launch as NonNullable<Prompts["launch"]>,
                 options.fetch,
               )
-            : task === "guide"
-              ? await evalGuide(
-                  options.cases.guide ?? [],
+            : task === "categorize"
+              ? await evalCategorize(
+                  options.cases.categorize ?? [],
                   chain,
-                  options.prompts.guide as NonNullable<Prompts["guide"]>,
+                  options.prompts.categorize as NonNullable<Prompts["categorize"]>,
                   options.fetch,
                 )
-              : await evalSummarize(
-                  options.cases.summarize,
-                  chain,
-                  options.prompts.summarize as NonNullable<Prompts["summarize"]>,
-                  options.fetch,
-                  resolveProviders(
-                    options.providers.review ?? [],
-                    options.secret,
-                    options.providerKeyHosts,
-                  ),
-                );
+              : task === "guide"
+                ? await evalGuide(
+                    options.cases.guide ?? [],
+                    chain,
+                    options.prompts.guide as NonNullable<Prompts["guide"]>,
+                    options.fetch,
+                  )
+                : await evalSummarize(
+                    options.cases.summarize,
+                    chain,
+                    options.prompts.summarize as NonNullable<Prompts["summarize"]>,
+                    options.fetch,
+                    resolveProviders(
+                      options.providers.review ?? [],
+                      options.secret,
+                      options.providerKeyHosts,
+                    ),
+                  );
     out.push({
       task,
       status: "ran",

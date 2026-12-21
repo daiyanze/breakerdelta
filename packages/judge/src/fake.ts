@@ -17,6 +17,8 @@ import {
   type GuideResult,
   GuideResultSchema,
   type Language,
+  type LaunchNoteResult,
+  LaunchNoteResultSchema,
   type ModelLanguage,
   type SummarizeResult,
   SummarizeResultSchema,
@@ -26,6 +28,7 @@ import type {
   AttendInput,
   CategorizeInput,
   GuideInput,
+  LaunchNoteInput,
   ModelDriver,
   SummarizeInput,
 } from "./driver.ts";
@@ -230,6 +233,16 @@ export function fakeCategorize(input: CategorizeInput): CategorizeResult {
   });
 }
 
+/** The fake launch writer: each launch's line names its site, in every language asked. */
+export function fakeLaunch(input: LaunchNoteInput): LaunchNoteResult {
+  return LaunchNoteResultSchema.parse({
+    notes: input.launches.map((l) => ({
+      ref: l.ref,
+      texts: input.languages.map((lang) => ({ lang, text: `New on ${l.site}; try it there.` })),
+    })),
+  });
+}
+
 export function fakeDriver(): ModelDriver {
   return {
     assign: async (input) => result(fakeAssign(input)),
@@ -237,5 +250,6 @@ export function fakeDriver(): ModelDriver {
     attend: async (input) => result(fakeAttend(input)),
     guide: async (input) => result(fakeGuide(input)),
     categorize: async (input) => result(fakeCategorize(input)),
+    launch: async (input) => result(fakeLaunch(input)),
   };
 }

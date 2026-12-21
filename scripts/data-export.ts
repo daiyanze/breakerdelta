@@ -64,6 +64,8 @@ export const TABLES = [
   // ADR 0039: the guides to the reports, published text and the topics they cite.
   "report_guides",
   "report_guide_texts",
+  // ADR 0045: the new launches' lines, published text by echo id.
+  "launch_notes",
   "events",
   "predictions",
   "verdicts",

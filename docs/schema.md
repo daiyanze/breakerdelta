@@ -246,6 +246,18 @@ a period's latest published version whose `slot` is at or before the
 board. Rows are never edited (invariant 4). The data export publishes both
 tables.
 
+## launch_notes
+
+A new launch's line (新品, ADR 0045, migration 0027): one line on what a
+launch is and how to try it, that the launch-notes step asked the
+summarize chain for and code checked (no address, no markup, a language
+it asked for). One row per launch (`echo_id`), language (`lang`) and run
+(`slot`), with the `writer`, `model` and `prompt_version` that answered.
+The model was given the launch's own title, its fetch group's name and
+its excerpt by a ref, never an id or an address (invariant 2). The site
+shows the latest row per launch and language whose `slot` is at or
+before the board. Rows are never edited (invariant 4).
+
 ## topic_edits
 
 The audit trail of topic corrections: `merge`, `split`, `rename`,

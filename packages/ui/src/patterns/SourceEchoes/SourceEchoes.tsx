@@ -21,6 +21,11 @@ export interface SourceEcho {
   title: { text: string; lang: string };
   /** "Seeks a second source", "Part of Open-weights model, 126". */
   note: string;
+  /**
+   * One more line under the headline, in its own language: what a new
+   * launch is (新品, ADR 0045). Left out with none.
+   */
+  summary?: { text: string; lang: string };
 }
 
 export interface SourceEchoesProps {
@@ -47,6 +52,11 @@ function Row(props: { echo: SourceEcho }): VNode {
         {echo.title.text}
       </span>
       <span class="SourceEchoes-note">{echo.note}</span>
+      {echo.summary === undefined ? null : (
+        <span class="SourceEchoes-summary" lang={echo.summary.lang}>
+          {echo.summary.text}
+        </span>
+      )}
     </>
   );
   return echo.href === undefined ? (

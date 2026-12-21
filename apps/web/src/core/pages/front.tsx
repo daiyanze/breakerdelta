@@ -246,7 +246,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
             {edition.slot === meta.lastSlot ? sectionNav(edition, meta, ctx.lang, t, href) : null}
             {tiles}
             {/* New things to try: one source is enough, so not waves (owner, 2026-12-21). */}
-            {launches(edition, meta.timeZone, t)}
+            {launches(edition, meta.timeZone, t, ctx.lang)}
             {/* The reports and the categories: the latest edition only. */}
             {edition.slot === meta.lastSlot ? (
               <>

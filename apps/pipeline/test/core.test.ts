@@ -58,6 +58,7 @@ describe("pipeline config", () => {
       assign: "assign-v2",
       attend: "attend-v1",
       categorize: "categorize-v1",
+      launch: "launch-v1",
       guide: "guide-v2",
       summarize: "summarize-v4",
     });

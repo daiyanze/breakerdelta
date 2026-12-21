@@ -1834,7 +1834,21 @@
         "firstSeenAt": "2026-11-19T13:40:00+09:00",
         "heat": null,
         "launchSources": 2,
-        "waveSlug": null
+        "waveSlug": null,
+        "notes": [
+          {
+            "lang": "en",
+            "text": "A notebook that runs one prompt on several models side by side; free to try."
+          },
+          {
+            "lang": "zh",
+            "text": "把同一个提示词并排交给几个模型运行的笔记本，可免费试用。"
+          },
+          {
+            "lang": "ja",
+            "text": "一つのプロンプトを複数のモデルで並べて実行するノート。無料で試せる。"
+          }
+        ]
       },
       {
         "id": "echo-l2",
@@ -1847,7 +1861,21 @@
         "firstSeenAt": "2026-11-19T12:05:00+09:00",
         "heat": 412,
         "launchSources": 2,
-        "waveSlug": null
+        "waveSlug": null,
+        "notes": [
+          {
+            "lang": "en",
+            "text": "A command-line agent that runs on your machine and reads your shell history; open source."
+          },
+          {
+            "lang": "zh",
+            "text": "在本机运行、读取 shell 历史的命令行智能体，开源。"
+          },
+          {
+            "lang": "ja",
+            "text": "手元で動き、シェルの履歴を読むコマンドラインのエージェント。オープンソース。"
+          }
+        ]
       },
       {
         "id": "echo-l3",
@@ -1860,7 +1888,8 @@
         "firstSeenAt": "2026-11-19T09:30:00+09:00",
         "heat": 2180,
         "launchSources": 1,
-        "waveSlug": null
+        "waveSlug": null,
+        "notes": []
       },
       {
         "id": "echo-l4",
@@ -1873,7 +1902,8 @@
         "firstSeenAt": "2026-11-19T08:10:00+09:00",
         "heat": 340,
         "launchSources": 1,
-        "waveSlug": null
+        "waveSlug": null,
+        "notes": []
       },
       {
         "id": "echo-l5",
@@ -1886,7 +1916,8 @@
         "firstSeenAt": "2026-11-18T22:15:00+09:00",
         "heat": null,
         "launchSources": 1,
-        "waveSlug": null
+        "waveSlug": null,
+        "notes": []
       }
     ]
   }

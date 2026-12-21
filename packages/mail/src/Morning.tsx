@@ -75,6 +75,8 @@ export interface EarlyLine {
   title: string;
   meta: string;
   href: string;
+  /** One more line under the title: what a new launch is (ADR 0045); left out with none. */
+  summary?: string;
 }
 
 export function EarlyRows({ signals }: { signals: EarlyLine[] }): ReactElement {
@@ -90,6 +92,11 @@ export function EarlyRows({ signals }: { signals: EarlyLine[] }): ReactElement {
               <a href={e.href} style={{ color: INK, textDecoration: "none", ...font("label") }}>
                 {e.title}
               </a>
+              {e.summary === undefined ? null : (
+                <p style={{ margin: `${SPACE.xs} 0 0`, ...font("small"), color: INK }}>
+                  {e.summary}
+                </p>
+              )}
               <p style={{ margin: `${SPACE.xs} 0 0`, ...font("small"), color: INK_2 }}>{e.meta}</p>
             </td>
           </tr>

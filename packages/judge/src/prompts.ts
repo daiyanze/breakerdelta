@@ -22,10 +22,12 @@ import type {
   AttendInput,
   CategorizeInput,
   GuideInput,
+  LaunchNoteInput,
   SummarizeInput,
 } from "./driver.ts";
 import { GUIDE_PROMPT } from "./guide-prompt.ts";
 import type { ChatMessage } from "./index.ts";
+import { LAUNCH_PROMPT } from "./launch-prompt.ts";
 import { SUMMARIZE_PROMPT } from "./summarize-prompt.ts";
 
 export interface Prompt<I> {
@@ -43,6 +45,8 @@ export interface Prompts {
   guide?: Prompt<GuideInput>;
   /** A category for topics with none (owner, 2026-12-21). */
   categorize?: Prompt<CategorizeInput>;
+  /** The new launches' lines (owner, 2026-12-21). */
+  launch?: Prompt<LaunchNoteInput>;
 }
 
 /** The prompts that ship. */
@@ -52,4 +56,5 @@ export const PROMPTS: Prompts = {
   attend: ATTEND_PROMPT,
   guide: GUIDE_PROMPT,
   categorize: CATEGORIZE_PROMPT,
+  launch: LAUNCH_PROMPT,
 };

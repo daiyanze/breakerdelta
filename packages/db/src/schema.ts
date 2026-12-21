@@ -564,6 +564,28 @@ export const reportGuideTexts = sqliteTable(
   (t) => [primaryKey({ columns: [t.guideId, t.lang] })],
 );
 
+/**
+ * A new launch's line (新品, ADR 0045, migration `0027`): one line on what
+ * it is and how to try it, per language, that a model wrote and code
+ * checked. Rows are only added (invariant 4); the site shows the latest
+ * per launch and language.
+ */
+export const launchNotes = sqliteTable(
+  "launch_notes",
+  {
+    echoId: text("echo_id").notNull(),
+    lang: text("lang").notNull(),
+    slot: text("slot").notNull(),
+    text: text("text").notNull(),
+    /** The provider name from settings that wrote it, and its model. */
+    writer: text("writer").notNull(),
+    model: text("model"),
+    promptVersion: text("prompt_version"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.echoId, t.lang, t.slot] })],
+);
+
 /** The change feed: seven types (ADR 0014). */
 export const events = sqliteTable(
   "events",
