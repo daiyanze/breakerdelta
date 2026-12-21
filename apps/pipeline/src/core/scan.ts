@@ -18,8 +18,13 @@
  *   answered with a body its adapter can read; a bundle with one dead feed
  *   still counts. Otherwise it is missing: a row with `ok = false`. Neither
  *   throws, so one failing group cannot stop the others or the run.
- * - **Raw responses.** A fetched group's readable responses go to one blob,
- *   `rawKey(slot, groupId)`, which ingest (M1-11) reads and parses again.
+ * - **Raw responses.** Each readable response goes to its own blob,
+ *   `rawPartKey(slot, groupId, i)` (`i` is the URL's place in the group's
+ *   list), as soon as it arrives, and its body is let go: a group of
+ *   hundreds of feeds never holds them all in memory, which ran the Worker
+ *   out of memory on 2026-12-20 (exceededMemory, 471 feeds in one group).
+ *   Then the group's index, `rawKey(slot, groupId)`, lists the stored parts
+ *   in URL order. Ingest (M1-11) reads them one at a time (`rawResponses`).
  *
  * Fetch budgets come from settings (invariant 9). Every row of the slot is
  * written in one batch that first removes the slot's earlier rows, so a
@@ -86,17 +91,65 @@ export interface ScanOutput {
   off: string[];
 }
 
-/** One fetched group's readable responses, as stored in the blob. */
+/** One stored response. */
+export interface RawResponse {
+  url: string;
+  status: number;
+  contentType: string | null;
+  body: string;
+}
+
+/**
+ * One fetched group's index, as stored at `rawKey`. Scans since 2026-12-21
+ * store each response at `rawPartKey` and list the parts' numbers in
+ * `parts`, with `responses` empty; older scans hold every response inline
+ * in `responses` and have no `parts`. Readers take both (`rawResponses`).
+ */
 export interface RawScan {
   groupId: string;
   slot: string;
   /** Epoch ms when the scan started. */
   fetchedAt: number;
-  responses: { url: string; status: number; contentType: string | null; body: string }[];
+  responses: RawResponse[];
+  /** The stored parts, in the order of the group's URLs. */
+  parts?: number[];
 }
 
 export function rawKey(slot: string, groupId: string): string {
   return `raw/${slot}/${groupId}.json`;
+}
+
+/** Where the response to a group's `index`-th URL is stored. */
+export function rawPartKey(slot: string, groupId: string, index: number): string {
+  return `raw/${slot}/scan/${groupId}/${index}.json`;
+}
+
+const decode = (bytes: Uint8Array) => JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+
+/**
+ * A group's stored scan for `slot`: its index, or null when there is none.
+ * Throws a `SyntaxError` when the index is not JSON.
+ */
+export async function readRawScan(
+  blobs: Blobs,
+  slot: string,
+  groupId: string,
+): Promise<RawScan | null> {
+  const bytes = await blobs.get(rawKey(slot, groupId));
+  return bytes === null ? null : (decode(bytes) as RawScan);
+}
+
+/**
+ * The responses of a stored scan, one at a time and in URL order, so the
+ * caller can let each body go before the next is read. A part that is gone
+ * is skipped; one that is not JSON throws a `SyntaxError`.
+ */
+export async function* rawResponses(blobs: Blobs, raw: RawScan): AsyncGenerator<RawResponse> {
+  yield* raw.responses;
+  for (const index of raw.parts ?? []) {
+    const bytes = await blobs.get(rawPartKey(raw.slot, raw.groupId, index));
+    if (bytes !== null) yield decode(bytes) as RawResponse;
+  }
 }
 
 /** The start of a slot from `slotId` (`@bd/core`), e.g. "20261201T0900", in epoch ms. */
@@ -137,7 +190,8 @@ interface GroupScan {
   httpStatus: number | null;
   itemCount: number;
   error: string | null;
-  responses: RawScan["responses"];
+  /** The URLs whose responses were stored, by their place in the list. */
+  parts: number[];
 }
 
 /** Why a response was not readable, in this file's words only. */
@@ -151,6 +205,7 @@ async function scanGroup(
   adapter: Adapter,
   nowMs: number,
   fetchOne: (url: string) => Promise<FetchResult>,
+  store: (index: number, response: RawResponse) => Promise<void>,
 ): Promise<GroupScan> {
   const result: GroupScan = {
     groupId: group.id,
@@ -158,7 +213,7 @@ async function scanGroup(
     httpStatus: null,
     itemCount: 0,
     error: null,
-    responses: [],
+    parts: [],
   };
   let urls: readonly string[];
   try {
@@ -168,25 +223,38 @@ async function scanGroup(
   }
   if (urls.length === 0) return { ...result, error: "no URLs to fetch" };
 
-  const answers = await Promise.all(urls.map(fetchOne));
+  // Each answer is read and stored as it arrives, and only its outcome is
+  // kept: the bodies are never all in memory at once.
+  type Outcome =
+    | { ok: true; status: number; items: number }
+    | { ok: false; status: number | null; error: string };
+  const outcomes = await Promise.all(
+    urls.map(async (u, index): Promise<Outcome> => {
+      const answer = await fetchOne(u);
+      if (!answer.ok) return { ok: false, status: answer.status, error: answer.error };
+      let items: number;
+      try {
+        items = adapter.parse(answer.body, answer.url).length;
+      } catch (err) {
+        return { ok: false, status: answer.status, error: parseFailure(err) };
+      }
+      const { url, status, contentType, body } = answer;
+      await store(index, { url, status, contentType, body });
+      return { ok: true, status, items };
+    }),
+  );
   const failures: { status: number | null; error: string }[] = [];
-  for (const answer of answers) {
-    if (!answer.ok) {
-      failures.push({ status: answer.status, error: answer.error });
-      continue;
+  outcomes.forEach((outcome, index) => {
+    if (!outcome.ok) {
+      failures.push({ status: outcome.status, error: outcome.error });
+      return;
     }
-    try {
-      result.itemCount += adapter.parse(answer.body, answer.url).length;
-    } catch (err) {
-      failures.push({ status: answer.status, error: parseFailure(err) });
-      continue;
-    }
-    if (result.httpStatus === null) result.httpStatus = answer.status;
-    const { url, status, contentType, body } = answer;
-    result.responses.push({ url, status, contentType, body });
-  }
+    result.itemCount += outcome.items;
+    if (result.httpStatus === null) result.httpStatus = outcome.status;
+    result.parts.push(index);
+  });
 
-  result.ok = result.responses.length > 0;
+  result.ok = result.parts.length > 0;
   const first = failures[0];
   if (first) {
     if (!result.ok) result.httpStatus = first.status;
@@ -197,6 +265,18 @@ async function scanGroup(
     );
   }
   return result;
+}
+
+/** Stores one response of a group's scan at its part key. */
+function partStore(blobs: Blobs, slot: string, groupId: string) {
+  return (index: number, response: RawResponse) =>
+    blobs.put(rawPartKey(slot, groupId, index), JSON.stringify(response), "application/json");
+}
+
+/** Stores a fetched group's index: its parts, in URL order. */
+function putIndex(blobs: Blobs, slot: string, scan: GroupScan, fetchedAt: number) {
+  const raw: RawScan = { groupId: scan.groupId, slot, fetchedAt, responses: [], parts: scan.parts };
+  return blobs.put(rawKey(slot, scan.groupId), JSON.stringify(raw), "application/json");
 }
 
 /** The slot of each group's last good scan before `slot`. */
@@ -251,7 +331,9 @@ export function scanStep(deps: ScanDeps): Step {
       }
 
       const scans = await Promise.all(
-        due.map(({ group, adapter }) => scanGroup(group, adapter, nowMs, fetchOne)),
+        due.map(({ group, adapter }) =>
+          scanGroup(group, adapter, nowMs, fetchOne, partStore(deps.blobs, ctx.slot, group.id)),
+        ),
       );
 
       for (const scan of scans) {
@@ -262,17 +344,7 @@ export function scanStep(deps: ScanDeps): Step {
           output.missing.push(scan.groupId);
           continue;
         }
-        const raw: RawScan = {
-          groupId: scan.groupId,
-          slot: ctx.slot,
-          fetchedAt: nowMs,
-          responses: scan.responses,
-        };
-        await deps.blobs.put(
-          rawKey(ctx.slot, scan.groupId),
-          JSON.stringify(raw),
-          "application/json",
-        );
+        await putIndex(deps.blobs, ctx.slot, scan, nowMs);
         output.fetched.push(scan.groupId);
       }
 
@@ -347,19 +419,15 @@ export async function rescanMissing(
     due.push({ group: listed, adapter });
   }
   const scans = await Promise.all(
-    due.map(({ group, adapter }) => scanGroup(group, adapter, nowMs, fetchOne)),
+    due.map(({ group, adapter }) =>
+      scanGroup(group, adapter, nowMs, fetchOne, partStore(deps.blobs, slot, group.id)),
+    ),
   );
 
   const recovered: string[] = [];
   for (const scan of scans) {
     if (!scan.ok) continue;
-    const raw: RawScan = {
-      groupId: scan.groupId,
-      slot,
-      fetchedAt: nowMs,
-      responses: scan.responses,
-    };
-    await deps.blobs.put(rawKey(slot, scan.groupId), JSON.stringify(raw), "application/json");
+    await putIndex(deps.blobs, slot, scan, nowMs);
     recovered.push(scan.groupId);
   }
   // One delete and one insert per group, in one batch (D1 binds 100 values a statement).
