@@ -18,9 +18,9 @@ const numbersIn = (text: string) =>
   (text.normalize("NFKC").match(/\d+/g) ?? []).map((digits) => Number(digits));
 
 describe("the facts the site shows", () => {
-  test("there are 22 groups, each with its own id", () => {
-    expect(LAUNCH_GROUPS).toHaveLength(22);
-    expect(new Set(LAUNCH_GROUPS.map((g) => g.id)).size).toBe(22);
+  test("there are 23 groups, each with its own id", () => {
+    expect(LAUNCH_GROUPS).toHaveLength(23);
+    expect(new Set(LAUNCH_GROUPS.map((g) => g.id)).size).toBe(23);
   });
 
   for (const group of LAUNCH_GROUPS) {
@@ -77,7 +77,7 @@ describe("what is fetched", () => {
         return [group.id, adapter.urls(group, NOW)];
       }),
     );
-    expect(Object.keys(urls)).toHaveLength(22);
+    expect(Object.keys(urls)).toHaveLength(23);
     expect(urls).toMatchSnapshot();
   });
 });
@@ -126,6 +126,7 @@ describe("radar's labels (ADR 0038)", () => {
       arxiv: "source official editorial",
       daily_papers: "source community editorial",
       producthunt: "source community editorial",
+      makers: "source community editorial",
       gh_releases: "source official editorial",
       federal_register: "source official editorial",
       bluesky: "source social editorial",

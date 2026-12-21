@@ -25,6 +25,7 @@ import hackernewsJson from "../sources/fixtures/hackernews.json" with { type: "t
 import hfSpacesJson from "../sources/fixtures/hf_spaces.json" with { type: "text" };
 import huggingfaceJson from "../sources/fixtures/huggingface.json" with { type: "text" };
 import lobstersJson from "../sources/fixtures/lobsters.json" with { type: "text" };
+import makersXml from "../sources/fixtures/makers.xml" with { type: "text" };
 import mastodonJson from "../sources/fixtures/mastodon.json" with { type: "text" };
 import officialBlogsXml from "../sources/fixtures/official_blogs.xml" with { type: "text" };
 import openrouterJson from "../sources/fixtures/openrouter.json" with { type: "text" };
@@ -64,6 +65,7 @@ const EMBEDDED: [string, unknown][] = [
   ["tech_media.xml", techMediaXml],
   ["ai_media.xml", aiMediaXml],
   ["tech_blogs.xml", techBlogsXml],
+  ["makers.xml", makersXml],
   ["wikipedia.json", wikipediaJson],
   ["wikipedia_pageviews.json", wikipediaPageviewsJson],
 ];

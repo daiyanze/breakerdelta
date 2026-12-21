@@ -55,7 +55,7 @@ describe("first-run setup (#153)", () => {
     });
     // #451 put the default chains' preset first; the others are unchanged.
     expect(s.presets.map((p) => p.id)).toEqual(["recommended", "anthropic", "openai"]);
-    expect(s.groups.length).toBe(22);
+    expect(s.groups.length).toBe(23);
     expect(s.groups.filter((g) => g.enabled).map((g) => g.id)).toEqual([...STARTER_GROUPS]);
   });
 
@@ -147,7 +147,7 @@ describe("first-run setup (#153)", () => {
     await desk.setupSources(ED, ["hackernews", "github"]);
     const on = q<{ id: string }>("SELECT id FROM source_groups WHERE enabled = 1 ORDER BY id");
     expect(on.map((r) => r.id)).toEqual(["github", "hackernews"]);
-    expect(q<{ n: number }>("SELECT COUNT(*) AS n FROM source_groups")[0]?.n).toBe(22);
+    expect(q<{ n: number }>("SELECT COUNT(*) AS n FROM source_groups")[0]?.n).toBe(23);
     expect((await desk.setup()).sources).toBe(true);
   });
 
