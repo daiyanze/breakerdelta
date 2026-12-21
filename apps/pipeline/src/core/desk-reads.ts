@@ -240,6 +240,25 @@ export async function readDeskScans(database: Database, now: number): Promise<De
        FROM model_calls WHERE slot = ? GROUP BY task ORDER BY task`,
       run.slot,
     );
+    const failures = await database.all<{
+      task: string;
+      kind: string;
+      provider: string;
+      count: number;
+    }>(
+      `SELECT task, COALESCE(failure, 'unknown') AS kind, provider, COUNT(*) AS count
+       FROM model_calls WHERE slot = ? AND outcome = 'error'
+       GROUP BY task, kind, provider ORDER BY task, count DESC, kind, provider`,
+      run.slot,
+    );
+    const failedStep =
+      run.status === "failed"
+        ? await database.first<{ step: string; error: string | null }>(
+            `SELECT step, error FROM run_steps WHERE slot = ? AND status = 'failed'
+             ORDER BY finished_at DESC, step LIMIT 1`,
+            run.slot,
+          )
+        : null;
     const summarize = await database.first<{ output: string | null }>(
       "SELECT output FROM run_steps WHERE slot = ? AND step = 'summarize' AND status = 'done'",
       run.slot,
@@ -258,6 +277,8 @@ export async function readDeskScans(database: Database, now: number): Promise<De
         Number(run.pending) !== 1,
       retrying: Number(run.pending) === 1,
       retryFailed: Number(run.pending) === 1 ? null : run.retryFailed,
+      failedStep:
+        failedStep === null ? null : { step: failedStep.step, error: errorClass(failedStep.error) },
       groups: groups.length,
       failed: groups.filter((g) => Number(g.ok) !== 1).map((g) => g.name),
       newEchoes: Number(echoes?.n ?? 0),
@@ -268,11 +289,25 @@ export async function readDeskScans(database: Database, now: number): Promise<De
         invalid: Number(m.invalid ?? 0),
         error: Number(m.error ?? 0),
         fallbacks: Number(m.fallbacks ?? 0),
+        failures: failures
+          .filter((f) => f.task === m.task)
+          .map((f) => ({ kind: f.kind, provider: f.provider, count: Number(f.count) })),
       })),
       summarize: summarizeLeft(summarize?.output ?? null),
     });
   }
   return out;
+}
+
+/**
+ * The class name of a failed step's error (`run_steps.error` is
+ * `Name: message`, `runner.ts`): only the part before the first colon, so
+ * no message text reaches the desk. A name that is not a plain identifier
+ * reads as `Error`.
+ */
+export function errorClass(error: string | null): string {
+  const name = (error ?? "").split(":", 1)[0]?.trim() ?? "";
+  return /^[A-Za-z_$][\w$]{0,63}$/.test(name) ? name : "Error";
 }
 
 /**

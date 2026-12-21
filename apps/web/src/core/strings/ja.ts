@@ -1109,6 +1109,10 @@ export const ja: Table = {
   "desktab.rnTaskSummarize": "モデル呼び出し（要約）",
   "desktab.rnLeft":
     "書けなかった要約：失敗 {failed} 件、あなたのマシン待ち {queued} 件、モデルなし {noChain} 件。",
+  "desktab.rnFailures": "{task}で応答がなかった理由：{list}。",
+  "desktab.rnFailure": "{kind} ×{count}（{provider}）",
+  "desktab.rnFailSep": "、",
+  "desktab.rnStep": "実行はステップ {step} で失敗しました（{error}）。",
   "desktab.rnNone": "まだスキャンしていません。",
   "desktab.rnN": "時刻は UTC です。新しいスキャンが上です。",
   "desktab.rtN":

@@ -1082,20 +1082,27 @@ export function scansTab(t: Translate, data: DeskData, state: TabState = {}): VN
             ...(scan.failed.length === 0
               ? []
               : [t("desktab.rnMissed", { groups: scan.failed.join(", ") })]),
-            ...scan.models.map((m) =>
-              t("desktab.rnModels", {
-                task:
-                  m.task === "assign"
-                    ? t("desktab.rnTaskAssign")
-                    : m.task === "summarize"
-                      ? t("desktab.rnTaskSummarize")
-                      : m.task,
+            ...(scan.failedStep === null ? [] : [t("desktab.rnStep", scan.failedStep)]),
+            ...scan.models.flatMap((m) => {
+              const task =
+                m.task === "assign"
+                  ? t("desktab.rnTaskAssign")
+                  : m.task === "summarize"
+                    ? t("desktab.rnTaskSummarize")
+                    : m.task;
+              const counts = t("desktab.rnModels", {
+                task,
                 ok: m.ok,
                 invalid: m.invalid,
                 error: m.error,
                 fallbacks: m.fallbacks,
-              }),
-            ),
+              });
+              if (m.failures.length === 0) return [counts];
+              const list = m.failures
+                .map((f) => t("desktab.rnFailure", f))
+                .join(t("desktab.rnFailSep"));
+              return [counts, t("desktab.rnFailures", { task, list })];
+            }),
             ...(scan.summarize === null ||
             scan.summarize.failed + scan.summarize.queued + scan.summarize.noChain === 0
               ? []

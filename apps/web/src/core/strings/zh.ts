@@ -1039,6 +1039,10 @@ export const zh: Table = {
   "desktab.rnTaskSummarize": "模型调用（摘要）",
   "desktab.rnLeft":
     "没写成的摘要：调用失败 {failed} 个浪，等你本机处理 {queued} 个，没有可用模型 {noChain} 个。",
+  "desktab.rnFailures": "{task}没有答案的原因：{list}。",
+  "desktab.rnFailure": "{kind} ×{count}（{provider}）",
+  "desktab.rnFailSep": "，",
+  "desktab.rnStep": "运行在步骤 {step} 失败（{error}）。",
   "desktab.rnNone": "还没有扫描。",
   "desktab.rnN": "时间为 UTC，最新的扫描在最上面。",
   "desktab.rtN":

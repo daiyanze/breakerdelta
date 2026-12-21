@@ -723,6 +723,12 @@ export interface DeskScan {
   retrying: boolean;
   /** The step the latest finished retry failed at, or null. The run keeps its first attempt's content. */
   retryFailed: string | null;
+  /**
+   * For a failed run: the step it failed at and the error's class name
+   * (`run_steps.error` up to its first colon, never the message), so the
+   * desk says where a run stopped. Null for a run that did not fail.
+   */
+  failedStep: { step: string; error: string } | null;
   /** Groups scanned, and those that failed, by name. */
   groups: number;
   failed: string[];
@@ -752,6 +758,19 @@ export interface DeskScanModels {
   invalid: number;
   error: number;
   fallbacks: number;
+  /**
+   * The calls that got no answer, by the judge's failure kind (`http-429`,
+   * `timeout`, ...; `unknown` for rows from before migration 0025) and
+   * provider, most first.
+   */
+  failures: DeskScanFailure[];
+}
+
+/** Calls of one task in one run that failed the same way on the same provider. */
+export interface DeskScanFailure {
+  kind: string;
+  provider: string;
+  count: number;
 }
 
 /**
