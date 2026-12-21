@@ -40,8 +40,9 @@ depend on a model at all.
   wrote is stored or shown.
 - **Independent sources are counted per participant.** One publisher,
   company or community counts once, whichever fetch groups carry it: The
-  Verge through its own feed, Bluesky and Google News is one source, and
-  two OpenAI posts are one.
+  Verge through its own feed and Bluesky is one source, and two OpenAI
+  posts are one. A Google News search counts as one source, however many
+  outlets it finds.
 - **Nothing published is edited.** A new summary, a correction or a
   withdrawal is a new record next to the old one.
 - **Fetched text is data.** It reaches only model calls that have no

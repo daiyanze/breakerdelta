@@ -55,6 +55,12 @@ describe("the facts the site shows", () => {
     expect(group?.members).toBeUndefined();
   });
 
+  test("google_news counts as one participant, however many outlets it finds", () => {
+    const group = LAUNCH_GROUPS.find((g) => g.id === "google_news");
+    expect(group?.participant).toBe("community");
+    expect(group?.countsAsOne).toBe(true);
+  });
+
   test("the number check reads ASCII and full-width digits", () => {
     expect(numbersIn("17 feeds, counted as one")).toEqual([17]);
     expect(numbersIn("１６ 媒体")).toEqual([16]);

@@ -508,7 +508,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "Independent sources are counted per participant.",
                   strong: true,
                 },
-                " One publisher, company or community counts once, whichever fetch groups carry it: The Verge through its own feed, Bluesky and Google News is one source, and two OpenAI posts are one.",
+                " One publisher, company or community counts once, whichever fetch groups carry it: The Verge through its own feed and Bluesky is one source, and two OpenAI posts are one. A Google News search counts as one source, however many outlets it finds.",
               ],
               [
                 {
@@ -6374,7 +6374,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "独立来源按参与方计数。",
                   strong: true,
                 },
-                " 同一家媒体、公司或社区，无论出现在哪些抓取组，都只算一个来源：The Verge 从自己的订阅源、Bluesky 和 Google News 来，算一个；OpenAI 的两篇文章也算一个。",
+                " 同一家媒体、公司或社区，无论出现在哪些抓取组，都只算一个来源：The Verge 从自己的订阅源和 Bluesky 来，算一个；OpenAI 的两篇文章也算一个。Google News 搜索不论搜到多少家媒体，都只算一个来源。",
               ],
               [
                 {
@@ -12299,7 +12299,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "獨立來源按參與方計數。",
                   strong: true,
                 },
-                " 同一家媒體、公司或社群，無論出現在哪些抓取組，都只算一個來源：The Verge 從自己的訂閱源、Bluesky 和 Google News 來，算一個；OpenAI 的兩篇文章也算一個。",
+                " 同一家媒體、公司或社群，無論出現在哪些抓取組，都只算一個來源：The Verge 從自己的訂閱源和 Bluesky 來，算一個；OpenAI 的兩篇文章也算一個。Google News 搜尋不論搜到多少家媒體，都只算一個來源。",
               ],
               [
                 {
@@ -18233,7 +18233,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "独立した情報源は発信元ごとに数える。",
                   strong: true,
                 },
-                " 同じ媒体、会社、コミュニティは、どの取得グループに出ても一つの情報源です。The Verge が自社フィード、Bluesky、Google News から来ても一つ、OpenAI の記事二本も一つです。",
+                " 同じ媒体、会社、コミュニティは、どの取得グループに出ても一つの情報源です。The Verge が自社フィードと Bluesky から来ても一つ、OpenAI の記事二本も一つです。Google News の検索は、見つかった媒体がいくつあっても一つの情報源です。",
               ],
               [
                 {

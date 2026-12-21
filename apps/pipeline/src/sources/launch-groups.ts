@@ -1189,18 +1189,20 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   },
   {
     id: "google_news",
-    participant: "outlet",
+    // One search, one participant (owner, 2026-12-21): its dozens of
+    // outlets once made a mainstream story look like dozens of sources.
+    participant: "community",
     name: "Google News, tech and AI topics",
     tier: "relaying",
     radar: { tier: "mainstream", kind: "media", role: "relay" },
     category: "search",
     description: {
-      en: "A news search for AI",
-      zh: "以“AI”搜索到的新闻",
-      "zh-Hant": "以“AI”搜尋到的新聞",
-      ja: "「AI」のニュース検索",
+      en: "A news search for AI, counted as one",
+      zh: "以“AI”搜索到的新闻，算作一个来源",
+      "zh-Hant": "以“AI”搜尋到的新聞，算作一個來源",
+      ja: "「AI」のニュース検索、一つの情報源として数える",
     },
-    countsAsOne: false,
+    countsAsOne: true,
     minIntervalMinutes: 0,
     probeUrl: "https://news.google.com/rss/search?q=AI&hl=en-US&gl=US&ceid=US:en",
   },
