@@ -344,6 +344,11 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
               sources: whole(l.launchSources, lang),
             }),
             href: l.url,
+            // The line on what it is (ADR 0045), in the reader's language.
+            ...(() => {
+              const note = l.notes.find((x) => x.lang === lang);
+              return note === undefined ? {} : { summary: note.text };
+            })(),
           })),
         }
       : null,

@@ -10,6 +10,7 @@
     "guidesPerRun": 2,
     "guideWaves": 12,
     "categorizePerRun": 30,
+    "launchNotesPerRun": 12,
     "halfLifeHours": 48,
     "heightScale": 10,
     "sourceBonus": 0.5,

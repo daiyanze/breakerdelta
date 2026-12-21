@@ -169,6 +169,7 @@ describe("the wired run", () => {
       "commit",
       "guide",
       "categorize",
+      "launch-notes",
       "publish",
       "mail",
       "forget",

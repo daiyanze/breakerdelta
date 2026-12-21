@@ -47,6 +47,21 @@ export default states(SourceEchoes, {
   default: EN,
   "no-link": { ...EN, echoes: [UNLINKED] },
   empty: { ...EN, echoes: [] },
+  // New launches with what each is, under its own title (ADR 0045).
+  summary: {
+    ...EN,
+    echoes: EN.echoes.map((e, i) =>
+      i === 1
+        ? e
+        : {
+            ...e,
+            summary: {
+              text: "A notes app that files what you write by itself; free to try in the app store.",
+              lang: "en",
+            },
+          },
+    ),
+  },
   long: {
     ...EN,
     echoes: [

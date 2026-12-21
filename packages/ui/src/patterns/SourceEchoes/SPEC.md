@@ -32,6 +32,9 @@ island.
 - `echoes`: newest first, each an `id`, `href` (left out when the address
   is not one to link to), `seen` (the time's text and its instant), `title`
   (the source's own words with their language) and `note`.
+- An echo may carry a `summary` (`text`, `lang`): one more line under the
+  row's first line, lined up with the headline on a wide page; the new
+  launches' lane (ADR 0045) puts what the launch is there.
 - `empty`: the sentence in place of the rows.
 
 All text is finished text in the page's language, except `title`.
@@ -42,6 +45,7 @@ All text is finished text in the page's language, except `title`.
 - `no-link`: an echo whose address is not one to link to: no link.
 - `empty`: no echo today.
 - `long`: a long headline with a long word, and a long note.
+- `summary`: rows with a line under the headline, one without.
 - `zh`, `ja`: each language's own text and headlines.
 
 ## Do not

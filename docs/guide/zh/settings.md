@@ -47,6 +47,7 @@ order: 22
 - `guidesPerRun`（默认 `2`）：一次运行最多写多少篇导读，其余等下一次。填 `0` 关掉导读。
 - `guideWaves`（默认 `12`）：写导读的模型能读到这一期最高的多少个浪的摘要。
 - `categorizePerRun`（默认 `30`）：每次运行用一次调用，让模型给多少个最近没有分类的浪补上分类，免得报告把它们都放进“其他”。已有的分类不会被改。`0` 关掉。
+- `launchNotesPerRun`（默认 `12`）：每次运行用一次调用，让模型给新品栏里多少个还没有说明的新品各写一句话：它是什么、怎么试。`0` 关掉。
 - `mediaGroups`（默认 `tech_media`、`google_news`）：计算领先时间时代表“媒体已报道”的分组。
 - `earlyShown`（默认 `5`）：全部的浪页面和早报最多显示几条早期信号，分数高的在前。`0` 不显示。
 - `launchGroups`（默认 `producthunt`、`hackernews`、`github`、`hf_spaces`、`huggingface`、`openrouter`、`gh_releases`、`makers`）：哪些发布类分组的回波可以进入「新品」栏。一个来源就够，不必成浪。

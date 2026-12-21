@@ -199,6 +199,9 @@ describe("a report's page", () => {
     expect(html).toContain('href="#report-launches"');
     expect(html).toContain(`${report.launches.length} 个新品`);
     expect(html).toContain(`href="${report.launches[0]?.url}"`);
+    // A launch's line in the page's language (ADR 0045), and none in another.
+    expect(html).toContain("把同一个提示词并排交给几个模型运行的笔记本");
+    expect(html).not.toContain("A notebook that runs one prompt on several models");
     // Before every wave section.
     const firstSection = html.indexOf('id="section-');
     if (firstSection > -1) expect(launches).toBeLessThan(firstSection);

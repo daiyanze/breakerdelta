@@ -414,6 +414,11 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
   const launchItems = report.launches.map((l) => ({
     href: l.url,
     title: l.sourceHeadline,
+    // The line on what it is (ADR 0045), in the page's language only.
+    ...(() => {
+      const note = l.notes.find((n) => n.lang === ctx.lang);
+      return note === undefined ? {} : { note };
+    })(),
     meta: t("reports.launch.meta", {
       row: t(l.launchSources === 1 ? "launches.row.one" : "launches.row.other", {
         group: l.groupName,

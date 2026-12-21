@@ -644,6 +644,52 @@ describe("runEval", () => {
     });
   });
 
+  test("scores launch on the summarize chain with the step's own check (ADR 0045)", async () => {
+    const launchCase = (id: string) => ({
+      id,
+      input: {
+        launches: [
+          { ref: "l1", title: "CASE-TEXT title l1", site: "Product Hunt" },
+          { ref: "l2", title: "CASE-TEXT title l2", site: "Hacker News", excerpt: "CASE-TEXT" },
+        ],
+        languages: ["en" as const],
+      },
+    });
+    const model = standInModel({
+      "a.test": [
+        () => ({
+          notes: [
+            { ref: "l1", texts: [{ lang: "en", text: "A notes app; free to try." }] },
+            { ref: "l2", texts: [{ lang: "en", text: "A command-line agent; open source." }] },
+          ],
+        }),
+        // One line names an address, the other launch is left out.
+        () => ({
+          notes: [{ ref: "l1", texts: [{ lang: "en", text: "Try it at tinker.example." }] }],
+        }),
+      ],
+    });
+    const tasks = await runEval({
+      prompts: {
+        launch: {
+          version: "stand-in-launch-1",
+          messages: (input) => [{ role: "user", content: JSON.stringify(input) }],
+        },
+      },
+      cases: { assign: [], summarize: [], launch: [launchCase("x1"), launchCase("x2")] },
+      providers,
+      secret,
+      providerKeyHosts: HOSTS,
+      fetch: model.fetch,
+    });
+    const launch = tasks.find((t) => t.task === "launch");
+    expect(launch?.status === "ran" && launch.metrics).toMatchObject({
+      contract: { n: 2, of: 2 },
+      citations: { n: 1, of: 2 },
+      publishable: { n: 2, of: 4 },
+    });
+  });
+
   test("a prompt with no cases, or with no provider key, is not evaluated", async () => {
     const tasks = await runEval({
       prompts: standIn,
@@ -664,6 +710,7 @@ describe("runEval", () => {
       { task: "attend", status: "no-prompt" },
       { task: "guide", status: "no-prompt" },
       { task: "categorize", status: "no-prompt" },
+      { task: "launch", status: "no-prompt" },
     ]);
     expect(report({ tasks })).toContain("set `A_KEY`");
   });
@@ -1305,12 +1352,12 @@ describe("model selection (#52)", () => {
       fetch: model.fetch,
     });
     expect(candidates.map((c) => [c.name, c.tasks.map((t) => t.status)])).toEqual([
-      ["a", ["ran", "ran", "no-prompt", "no-prompt", "no-prompt"]],
-      ["b", ["ran", "ran", "no-prompt", "no-prompt", "no-prompt"]],
-      ["c", ["no-provider", "no-provider", "no-prompt", "no-prompt", "no-prompt"]],
+      ["a", ["ran", "ran", "no-prompt", "no-prompt", "no-prompt", "no-prompt"]],
+      ["b", ["ran", "ran", "no-prompt", "no-prompt", "no-prompt", "no-prompt"]],
+      ["c", ["no-provider", "no-provider", "no-prompt", "no-prompt", "no-prompt", "no-prompt"]],
     ]);
     const [a, b] = candidates;
-    // The stand-in prompts have no attend prompt (#675), no guide prompt (ADR 0039) and no categorize prompt.
+    // The stand-in prompts have no attend prompt (#675), no guide prompt (ADR 0039), no categorize and no launch prompt.
     const ran = (c?: (typeof candidates)[number]) =>
       (c?.tasks ?? []).filter((t) => t.status !== "no-prompt");
     for (const t of ran(a)) {

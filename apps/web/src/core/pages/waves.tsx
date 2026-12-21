@@ -101,7 +101,7 @@ export async function wavesPage(ctx: RouteContext): Promise<{ document: VNode }>
           }
         />
         {early}
-        {launches(edition, meta.timeZone, t)}
+        {launches(edition, meta.timeZone, t, ctx.lang)}
         <Index
           id="index"
           name={t("waves.ranking")}

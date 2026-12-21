@@ -93,6 +93,10 @@ set where the instance runs, so that no desk editor can change them. See
   category the model is asked to place, in one call a run, so the reports
   do not put them under "Other". A category already given is never
   changed. `0` turns it off.
+- `launchNotesPerRun` (default `12`): how many new launches on the lane
+  the model is asked, in one call a run, to describe in one line (what it
+  is and how to try it). Only launches with no line yet are asked. `0`
+  turns it off.
 - `mediaGroups` (default `tech_media, google_news`): the groups that stand
   for "the media had it", for a wave's lead time.
 - `earlyShown` (default `5`): how many early signals the waves page and the

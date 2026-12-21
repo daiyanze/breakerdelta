@@ -179,6 +179,16 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "created_at",
   ],
   report_guide_texts: ["guide_id", "lang", "title", "paragraphs"],
+  launch_notes: [
+    "echo_id",
+    "lang",
+    "slot",
+    "text",
+    "writer",
+    "model",
+    "prompt_version",
+    "created_at",
+  ],
   summary_evidence: ["summary_id", "echo_id"],
   events: [
     "id",

@@ -66,6 +66,18 @@
     }
   }
 
+  /* Under the row's first line, lined up with the headline. */
+  .SourceEchoes-summary {
+    flex: 1 1 100%;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+
+    @media (min-width: 960px) {
+      padding-inline-start: calc(var(--sources-echo-time) + var(--space-5));
+    }
+  }
+
   .SourceEchoes-empty {
     margin: 0;
     max-width: var(--page-hero-measure);
