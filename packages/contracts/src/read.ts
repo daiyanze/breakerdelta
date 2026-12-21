@@ -415,6 +415,12 @@ export const ReportWaveSchema = z.object({
    * `RankRow.summaries`. Only the first `REPORT_SUMMARIES` waves carry it.
    */
   summaries: z.array(LocalizedTextSchema).default([]),
+  /**
+   * The wave's image, chosen as for its ranking row (ADR 0031) as of the
+   * board's run; null when none, hidden, or `newsImages` is off, and for
+   * every wave after the first `REPORT_SUMMARIES`.
+   */
+  image: ImageSchema.nullable().default(null),
 });
 export type ReportWave = z.infer<typeof ReportWaveSchema>;
 

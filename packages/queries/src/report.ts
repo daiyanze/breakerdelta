@@ -18,6 +18,7 @@ import { slotId, slotStart } from "@bd/core";
 import { reportGuides, reportGuideTexts, topics, wavePoints } from "@bd/db";
 import { and, asc, desc, eq, gte, lt, lte, sql } from "drizzle-orm";
 import type { QueryContext } from "./context.ts";
+import { waveImages } from "./images.ts";
 import { periodDays, periodOf } from "./periods.ts";
 import { dayOf, dayStart, instant } from "./time.ts";
 import { summaryBodies, survivors, wavesAt } from "./waves.ts";
@@ -99,12 +100,10 @@ export async function report(
   const inPeriod = (ms: number) => ms >= from && ms < to;
   const limit = Math.max(0, Math.min(REPORT_WAVES_MAX, Math.floor(opts.limit ?? DEFAULT_LIMIT)));
   const shown = listed.slice(0, limit);
-  const [bodies, recent, guide] = await Promise.all([
-    summaryBodies(
-      ctx,
-      board,
-      shown.slice(0, REPORT_SUMMARIES).map(({ wave }) => wave.id),
-    ),
+  const full = shown.slice(0, REPORT_SUMMARIES).map(({ wave }) => wave.id);
+  const [bodies, images, recent, guide] = await Promise.all([
+    summaryBodies(ctx, board, full),
+    waveImages(ctx, board, full),
     earlierPeriods(ctx, kind, from, timeZone),
     guideOf(ctx, kind, period, board, survivor, timeZone),
   ]);
@@ -128,6 +127,7 @@ export async function report(
       sourceCount: wave.sourceCount,
       echoCount: wave.echoCount,
       summaries: bodies.get(wave.id) ?? [],
+      image: images.get(wave.id) ?? null,
     })),
     // The nearest period with a wave up on either side, so neither link leads nowhere.
     earlier: near(before?.slot ?? null),

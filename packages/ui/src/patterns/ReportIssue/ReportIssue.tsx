@@ -5,6 +5,7 @@
  * earlier reports. Spec: `SPEC.md`; styles: `ReportIssue.css`.
  */
 import type { VNode } from "preact";
+import { NewsImage, type NewsImageProps } from "../NewsImage/NewsImage.tsx";
 
 export interface ReportItem {
   href: string;
@@ -18,6 +19,11 @@ export interface ReportItem {
   isNew: boolean;
   /** One line under it: "Formed this week. 6 independent sources, 31 echoes". */
   meta: string;
+  /**
+   * The wave's news image in its frame (ADR 0031), drawn by the lead and
+   * the highlights; left out while the site shows no news images.
+   */
+  image?: NewsImageProps;
 }
 
 export interface ReportGuide {
@@ -29,6 +35,11 @@ export interface ReportGuide {
     text: string;
     /** The waves the paragraph is about: links under it; none draws no line. */
     refs: readonly { href: string; label: string; lang: string }[];
+    /**
+     * A picture beside the paragraph: the news image of a wave it cites,
+     * chosen by the page; left out for none.
+     */
+    image?: NewsImageProps;
   }[];
   lang: string;
   /** What the links under a paragraph are, read out before them: "About". */
@@ -104,6 +115,25 @@ const item = (it: ReportItem): VNode => (
   </li>
 );
 
+/** A highlight: its image above, then the item. */
+const highlight = (it: ReportItem): VNode => (
+  <li class="ReportIssue-highlight" key={it.href}>
+    {it.image === undefined ? null : <NewsImage {...it.image} />}
+    <div class="ReportIssue-item">
+      {number(it, "ReportIssue-number")}
+      <div class="ReportIssue-body">
+        <h4 class="ReportIssue-item-title">
+          <a class="ReportIssue-link" href={it.href} lang={it.title.lang}>
+            {it.title.text}
+          </a>
+        </h4>
+        {summary(it)}
+        <p class="ReportIssue-meta">{it.meta}</p>
+      </div>
+    </div>
+  </li>
+);
+
 export function ReportIssue(props: ReportIssueProps): VNode {
   const { guide, lead, highlights, contents, sections, briefs, archive } = props;
   const index = [
@@ -125,48 +155,71 @@ export function ReportIssue(props: ReportIssueProps): VNode {
           <div class="ReportIssue-article">
             {guide.paragraphs.map((paragraph, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: the paragraphs are an article's, in order, never reordered.
-              <div class="ReportIssue-paragraph" key={i}>
-                <p lang={guide.lang}>{paragraph.text}</p>
-                {paragraph.refs.length === 0 ? null : (
-                  <ul class="ReportIssue-cites" aria-label={guide.refsLabel}>
-                    {paragraph.refs.map((ref) => (
-                      <li key={ref.href}>
-                        <a class="ReportIssue-cite" href={ref.href} lang={ref.lang}>
-                          {ref.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+              <div
+                class="ReportIssue-paragraph"
+                key={i}
+                {...(paragraph.image === undefined
+                  ? {}
+                  : { "data-image": i % 2 === 0 ? "end" : "start" })}
+              >
+                {paragraph.image === undefined ? null : (
+                  <div class="ReportIssue-paragraph-image">
+                    <NewsImage {...paragraph.image} />
+                  </div>
                 )}
+                <div class="ReportIssue-paragraph-text">
+                  <p lang={guide.lang}>{paragraph.text}</p>
+                  {paragraph.refs.length === 0 ? null : (
+                    <ul class="ReportIssue-cites" aria-label={guide.refsLabel}>
+                      {paragraph.refs.map((ref) => (
+                        <li key={ref.href}>
+                          <a class="ReportIssue-cite" href={ref.href} lang={ref.lang}>
+                            {ref.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
             ))}
           </div>
           <p class="ReportIssue-guide-note">{guide.note}</p>
         </article>
       )}
-      <article class="ReportIssue-lead">
-        <p class="ReportIssue-kicker">
-          <strong class="ReportIssue-flag">{lead.label}</strong>
-        </p>
-        <h2 class="ReportIssue-lead-title">
-          <a class="ReportIssue-link" href={lead.href} lang={lead.title.lang}>
-            {lead.title.text}
-          </a>
-        </h2>
-        {summary(lead)}
-        <div class="ReportIssue-lead-foot">
-          <p class="ReportIssue-meta">{lead.meta}</p>
-          <p class="ReportIssue-height">
-            <span class="ReportIssue-height-note">{lead.heightLabel}</span>
-            {number(lead, "ReportIssue-height-number")}
+      <article
+        class="ReportIssue-lead"
+        {...(lead.image === undefined ? {} : { "data-image": "true" })}
+      >
+        {lead.image === undefined ? null : (
+          <div class="ReportIssue-lead-image">
+            <NewsImage {...lead.image} />
+          </div>
+        )}
+        <div class="ReportIssue-lead-words">
+          <p class="ReportIssue-kicker">
+            <strong class="ReportIssue-flag">{lead.label}</strong>
           </p>
+          <h2 class="ReportIssue-lead-title">
+            <a class="ReportIssue-link" href={lead.href} lang={lead.title.lang}>
+              {lead.title.text}
+            </a>
+          </h2>
+          {summary(lead)}
+          <div class="ReportIssue-lead-foot">
+            <p class="ReportIssue-meta">{lead.meta}</p>
+            <p class="ReportIssue-height">
+              <span class="ReportIssue-height-note">{lead.heightLabel}</span>
+              {number(lead, "ReportIssue-height-number")}
+            </p>
+          </div>
         </div>
       </article>
       {highlights === undefined || highlights.items.length === 0 ? null : (
         <div class="ReportIssue-block">
           <h2 class="ReportIssue-heading">{highlights.title}</h2>
           <ul class="ReportIssue-highlights">
-            {highlights.items.slice(0, REPORT_HIGHLIGHTS).map(item)}
+            {highlights.items.slice(0, REPORT_HIGHLIGHTS).map(highlight)}
           </ul>
         </div>
       )}

@@ -1,5 +1,7 @@
 /** @jsxImportSource preact */
 import { states } from "../../runtime/index.ts";
+import { photo } from "../NewsImage/NewsImage.states.tsx";
+import type { NewsImageProps } from "../NewsImage/NewsImage.tsx";
 import { ReportIssue, type ReportIssueProps, type ReportItem } from "./ReportIssue.tsx";
 
 // Sample data from board 01 (the 14:00 edition of Nov 19), written out in
@@ -140,56 +142,88 @@ const base: ReportIssueProps = {
   archive: ARCHIVE,
 };
 
+/** A news image in its frame: a drawn "photo", or with none the wave's own picture. */
+const picture = (seed: string, swell: number, withPhoto = true): NewsImageProps =>
+  withPhoto
+    ? {
+        image: { src: photo(1200, 675), width: 1200, height: 675 },
+        art: { seed, swell },
+        credit: { text: "Image: example.com", href: `https://example.com/news/${seed}` },
+      }
+    : { art: { seed, swell }, credit: { text: "Picture: Breaker Delta" } };
+
 /** The lead with no summary yet. */
 function bare({ summary: _summary, ...rest }: ReportIssueProps["lead"]): ReportIssueProps["lead"] {
   return rest;
 }
+
+const GUIDE: NonNullable<ReportIssueProps["guide"]> = {
+  label: "Guide",
+  headline: "A founder stays out, and agents meet their first limits",
+  lang: "en",
+  refsLabel: "About",
+  paragraphs: [
+    {
+      text: "The chipmaker's board settled the question that had hung over it: the founder will not return as chief executive, and a search for an outside candidate starts this month.",
+      refs: [
+        {
+          href: "/topic/chipmaker-board-founder-ceo",
+          label: "Chipmaker board rules out its founder",
+          lang: "en",
+        },
+      ],
+    },
+    {
+      text: "Much of the rest was about what agents may do without asking: a state lawsuit over 80 incidents, an airline's ban on agent bookings, and a browser's new permission prompt.",
+      refs: [
+        {
+          href: "/topic/ai-lab-sued-over-agents",
+          label: "AI lab sued over agents",
+          lang: "en",
+        },
+        {
+          href: "/topic/airline-bans-booking-agents",
+          label: "Airline bans booking agents",
+          lang: "en",
+        },
+        {
+          href: "/topic/browser-agent-permissions",
+          label: "Browser asks before agents act",
+          lang: "en",
+        },
+      ],
+    },
+    // A paragraph whose waves have all left the site: no links under it.
+    { text: "Two more stories were about systems failing in public.", refs: [] },
+  ],
+  note: "Written by a model from the summaries below, Nov 19, 14:00. Code checked that it cites only these waves and names nothing they do not.",
+};
 
 export default states(ReportIssue, {
   default: base,
   // With the guide article a model wrote for the period.
   guide: {
     ...base,
+    guide: GUIDE,
+  },
+  // With news images (owner, 2026-12-21): the lead's, the highlights' and one beside each
+  // guide paragraph, at the end of one and the start of the next; the last has none.
+  images: {
+    ...base,
     guide: {
-      label: "Guide",
-      headline: "A founder stays out, and agents meet their first limits",
-      lang: "en",
-      refsLabel: "About",
-      paragraphs: [
-        {
-          text: "The chipmaker's board settled the question that had hung over it: the founder will not return as chief executive, and a search for an outside candidate starts this month.",
-          refs: [
-            {
-              href: "/topic/chipmaker-board-founder-ceo",
-              label: "Chipmaker board rules out its founder",
-              lang: "en",
-            },
-          ],
-        },
-        {
-          text: "Much of the rest was about what agents may do without asking: a state lawsuit over 80 incidents, an airline's ban on agent bookings, and a browser's new permission prompt.",
-          refs: [
-            {
-              href: "/topic/ai-lab-sued-over-agents",
-              label: "AI lab sued over agents",
-              lang: "en",
-            },
-            {
-              href: "/topic/airline-bans-booking-agents",
-              label: "Airline bans booking agents",
-              lang: "en",
-            },
-            {
-              href: "/topic/browser-agent-permissions",
-              label: "Browser asks before agents act",
-              lang: "en",
-            },
-          ],
-        },
-        // A paragraph whose waves have all left the site: no links under it.
-        { text: "Two more stories were about systems failing in public.", refs: [] },
-      ],
-      note: "Written by a model from the summaries below, Nov 19, 14:00. Code checked that it cites only these waves and names nothing they do not.",
+      ...GUIDE,
+      paragraphs: GUIDE.paragraphs.map((p, i) =>
+        i === 0
+          ? { ...p, image: picture("chipmaker-board-founder-ceo", 0.8) }
+          : i === 1
+            ? { ...p, image: picture("ai-lab-sued-over-agents", 0.6, false) }
+            : p,
+      ),
+    },
+    lead: { ...LEAD, image: { ...picture("chipmaker-ceo", 0.9), eager: true } },
+    highlights: {
+      title: "Highlights",
+      items: HIGHLIGHTS.map((h, i) => ({ ...h, image: picture(h.href, 0.5, i !== 1) })),
     },
   },
   // A quiet period: the lead alone.
