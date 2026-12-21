@@ -110,5 +110,7 @@ export function fixtureReport(
     })),
     // The set's one guide stands for each of its reports, which read the same rows.
     guide,
+    // The latest run's lane, those first seen in the period.
+    launches: latest.launches.filter((l) => inPeriod(l.firstSeenAt)),
   };
 }
