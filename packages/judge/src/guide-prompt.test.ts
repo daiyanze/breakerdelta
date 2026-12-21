@@ -25,7 +25,7 @@ describe("the guide prompt (ADR 0039)", () => {
   test("ships with its version", () => {
     expect(PROMPTS.guide).toBe(GUIDE_PROMPT);
     expect(GUIDE_PROMPT.version).toBe(GUIDE_VERSION);
-    expect(GUIDE_VERSION).toBe("guide-v1");
+    expect(GUIDE_VERSION).toBe("guide-v2");
   });
 
   test("the instructions hold no input text; the waves go in as data that cannot close its block", () => {

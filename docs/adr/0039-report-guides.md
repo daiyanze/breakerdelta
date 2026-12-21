@@ -75,7 +75,13 @@ Marked per lesson L16.
    paragraph, and one line saying a model wrote it and what code checked.
 8. **Prompt** `guide-v1` (`packages/judge/src/guide-prompt.ts`), with eval
    cases in `evals/cases/guide/`; the eval scores it with the step's own
-   `validateGuide` on the summarize chain.
+   `validateGuide` on the summarize chain. Amended 2026-12-21 (owner: the
+   guide read as a list of events, one topic per paragraph): `guide-v2`
+   writes one article on the period's through-line, each paragraph tied
+   to the one before by a relation the summaries state or by comparison,
+   the last paragraph closing on what the stories leave open. The
+   contract, the checks and the page are unchanged; the next version of
+   each period's guide is written with it.
 
 ## Consequences
 

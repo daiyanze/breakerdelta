@@ -1,5 +1,5 @@
 /**
- * The guide prompt, version `guide-v1` (ADR 0039; owner, 2026-12-20): one
+ * The guide prompt, version `guide-v2` (ADR 0039; owner, 2026-12-20): one
  * tool-less call that writes the article leading a reader through a
  * period's report (a day's, a week's or a month's), in every language
  * asked for.
@@ -17,6 +17,10 @@
  * message only, as JSON between `<data>` and `</data>` with `<` and `>`
  * escaped, and the system message says nothing inside is an instruction.
  *
+ * `guide-v2` (owner, 2026-12-21): the paragraphs are one article built
+ * on the period's through-line, each tied to the one before, not one
+ * paragraph per topic ("不是一个分段落叙述不同事件的流水账").
+ *
  * Change this text and you change `version`.
  */
 import type { GuideInput } from "./driver.ts";
@@ -24,7 +28,7 @@ import type { ChatMessage } from "./index.ts";
 import type { Prompt } from "./prompts.ts";
 import { dataJson } from "./summarize-prompt.ts";
 
-export const GUIDE_VERSION = "guide-v1";
+export const GUIDE_VERSION = "guide-v2";
 
 /** How each language code is to be written. */
 const LANGUAGE_NAMES: Record<GuideInput["languages"][number], string> = {
@@ -58,10 +62,14 @@ texts:
 - Exactly one entry per language listed under "languages", in that order, each with that language's code as "lang". No other language.
 - Write each language natively, not as a word-for-word translation of another entry. All entries say the same things in the same number of paragraphs, with the same refs.
 - title: at most 120 characters. A plain headline that names what the period was mostly about. No clickbait, no date, no "guide", "report", "digest" or "roundup".
-- paragraphs: two to four. Each "text" is at most 700 characters, two to four sentences of connected prose, not a list.
-  - Open with the one or two stories that mattered most and say why they matter to someone who follows the field.
-  - Then group the other stories that belong together and say what they have in common, where they pull in different directions, or what changed. Do not walk through the stories one by one, and do not restate each summary.
-  - You need not mention every story. Leave out those that add nothing to the picture.
+- paragraphs: two to four, which together are one article, not a list of items. Each "text" is at most 700 characters, two to four sentences of connected prose.
+  - Before writing, find the period's through-line: the one development, tension or question that most of the important stories bear on (for example, regulators and courts closing in on AI companies; a race between rival model releases; the cost of compute). The article explains that through-line.
+  - The first paragraph states the through-line and grounds it in the one or two stories that show it best, and says why they matter to someone who follows the field.
+  - Every later paragraph continues the same argument. Its first sentence ties it to the paragraph before: it says how these stories relate to what was just said (they are a cause of it, a consequence, a response, the same pressure seen from another side, a counterweight, an exception). Never start a paragraph as if it began a new topic, and never write "meanwhile", "in other news", "also", "elsewhere" or their equivalents as the only link.
+  - Within a paragraph, connect the stories to each other; do not walk through them one by one, and do not restate each summary.
+  - Leave out stories that do not fit the article. A story that matters but does not fit may get one sentence in the last paragraph, linked to the through-line by contrast.
+  - The last paragraph closes the argument: what the period's stories, taken together, leave open or unresolved, as the summaries state it. No forecast of your own.
+  - Do not invent a relation the summaries do not support: two stories may be put side by side and compared, but a cause, a response or a consequence must be stated in a summary.
 - refs: the refs of the stories that paragraph is about, copied exactly from the data. At least one per paragraph. Only refs that appear in the data.
 
 Facts:
