@@ -106,6 +106,9 @@ export const FOOTER = {
  *   above and below the form from the two-column breakpoint, which keep the
  *   form inside the beam's wedge.
  * - `skyBottomPhone`: the room under the form on phones, for the lighthouse.
+ * - `skyFade`, `skyFadePhone`: the band above the sky where the page's
+ *   ground turns into the sky's `tint`, so the footer has no hard top edge
+ *   and more open sky (owner, 2026-12-21).
  * - `form`, `formShare`: the form's greatest width beside the lighthouse,
  *   and the most of the column it takes, so its far end stays in the wedge.
  * - `lightWidth`, `lightHeight`: the box of the rock and the lighthouse
@@ -140,6 +143,8 @@ export const FOOTER_SCENE = {
   skyTop: "160px",
   skyBottom: "140px",
   skyBottomPhone: "300px",
+  skyFade: "220px",
+  skyFadePhone: "120px",
   form: "460px",
   formShare: "38%",
   /** The form's corners toward the lamp are round, so a tall form does not stick out of the narrowing beam. */

@@ -1,7 +1,9 @@
 /*
  * The footer (#111), one picture (owner, 2026-12-13): a strip of sea as wide
- * as the window. No rule and no wave above it: its top edge is straight,
- * as every section's is (owner, 2026-12-19). The sky is `tint`. The
+ * as the window. No rule and no wave above it, and no edge: the page's
+ * ground turns into the sky over `--footer-scene-sky-fade`, which is open
+ * sky above the beam (owner, 2026-12-19: no wave; 2026-12-21: a fade, not
+ * an edge, and more sky). The sky is `tint`. The
  * beam is `sun` by day and the landing hero's darker `sun` at night, a wedge from the lamp to the window's left edge, and the
  * subscribe form lies on it in the light scheme's colours (`on-sun` words),
  * in both themes. Under the sky three waves (`sky`, `blue`, `solid`) and
@@ -16,7 +18,7 @@
  * (`TWO_COLUMNS_FROM`) the wedge runs to the left edge and the form sits
  * inside it; the room above and below the form and the form's greatest
  * width keep it there. On phones the beam fills the sky above two rays, from
- * the sky's straight top edge, the form at the top and the lighthouse under it.
+ * the sky's top, where it fades in, the form at the top and the lighthouse under it.
  *
  * Day and night: `light-dark()` shows the cloud in the light theme and the
  * moon, the stars and the lamp's light on the water in the
@@ -123,12 +125,24 @@
       color-mix(in srgb, var(--sun) calc(var(--footer-beam-opacity) * 100%), var(--tint))
     );
 
+    /* The fade from the page's ground to the sky: eased, so neither end shows a line. */
+    --footer-fade: var(--footer-scene-sky-fade-phone);
+
     position: relative;
     margin-block-start: var(--space-6);
-    background: var(--tint);
+    padding-block-start: var(--footer-fade);
+    background-image: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in oklab, var(--tint) 10%, transparent) calc(var(--footer-fade) * 0.25),
+      color-mix(in oklab, var(--tint) 35%, transparent) calc(var(--footer-fade) * 0.5),
+      color-mix(in oklab, var(--tint) 72%, transparent) calc(var(--footer-fade) * 0.75),
+      var(--tint) var(--footer-fade)
+    );
 
     @media (min-width: 960px) {
       --footer-light-end: max(var(--page-gutter), calc((100% - var(--content)) / 2));
+      --footer-fade: var(--footer-scene-sky-fade);
     }
   }
 
@@ -161,8 +175,11 @@
       100% 0,
       100% calc(100% - var(--footer-scene-lamp-rise) - var(--footer-scene-beam-high-lift))
     );
+    /* On phones the beam reaches the sky's top: it fades in there too, above the form, with no edge. */
+    mask-image: linear-gradient(to bottom, transparent, var(--ink) var(--space-7));
 
     @media (min-width: 960px) {
+      mask-image: none;
       /*
        * Turned, the wedge's end must still reach past the window's left
        * edge, so the box is painted `space-5` past it. Its content box stays
