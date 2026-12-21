@@ -173,12 +173,13 @@ describe("publish-board (#70)", () => {
     expect(calls).toHaveLength(1);
   });
 
-  test("it runs right after compute, and publish after commit with only the guide between", () => {
+  test("it runs right after compute, and publish after commit with only the guide and categorize between", () => {
     expect(STEP_NAMES.indexOf("publish-board")).toBe(STEP_NAMES.indexOf("compute") + 1);
     // The guide (ADR 0039) is written from the summaries commit published,
-    // and before the purge, so a report's cached page is dropped once.
+    // and before the purge, so a report's cached page is dropped once; so
+    // are the categories the categorize step gives.
     expect(
       STEP_NAMES.slice(STEP_NAMES.indexOf("commit"), STEP_NAMES.indexOf("publish") + 1),
-    ).toEqual(["commit", "guide", "publish"]);
+    ).toEqual(["commit", "guide", "categorize", "publish"]);
   });
 });

@@ -485,7 +485,8 @@ export const SettingsSchema = z.object({
   /**
    * The categories the assign model may give a new topic (#655), as keys;
    * owner's list of 2026-12-15. Empty: no category is asked for. A topic
-   * keeps the category it was created with.
+   * keeps the category it was created with; one made without one gets one
+   * from the categorize step (ADR 0044).
    */
   topicCategories: z
     .array(CategoryKeySchema)
@@ -808,6 +809,12 @@ export const SettingsSchema = z.object({
    */
   guideWaves: z.number().int().min(3).max(20).default(12),
   /**
+   * Topics with no category the categorize step (owner, 2026-12-21) asks
+   * the model to place in one call a run: those that stood as a wave in
+   * the last 31 days, tallest first. 0: none is asked for.
+   */
+  categorizePerRun: z.number().int().min(0).max(60).default(30),
+  /**
    * The account on X the footer's "Follow" column links to (owner,
    * 2026-12-19). Empty by default, so a self-hosted instance never names
    * another operator's account; empty, the footer has no such column.
@@ -975,3 +982,25 @@ export const GuideResultSchema = z
   })
   .strict();
 export type GuideResult = z.infer<typeof GuideResultSchema>;
+
+/**
+ * categorize (owner, 2026-12-21): a category for each topic that has none,
+ * by the ref the call gave it (`t1`, `t2`, ...). The key must be one the
+ * call offered; code checks that and writes it only where the topic still
+ * has none. No height, rank or order (invariant 1).
+ */
+export const CategorizeResultSchema = z
+  .object({
+    categories: z
+      .array(
+        z
+          .object({
+            ref: z.string().min(1).max(8),
+            category: CategoryKeySchema,
+          })
+          .strict(),
+      )
+      .max(60),
+  })
+  .strict();
+export type CategorizeResult = z.infer<typeof CategorizeResultSchema>;

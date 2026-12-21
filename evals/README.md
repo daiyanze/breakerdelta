@@ -34,6 +34,12 @@ each (`GuideInput`: `kind`, `final`, `waves` by ref with title and summary,
 `languages`). Its `citations` are answers that cite only offered refs, and
 its `publishable` the answers the guide step would publish
 (`validateGuide`), with the case's titles and summaries as the reference.
+Categories for topics with none, `categorize-v1` (ADR 0044,
+`packages/judge/src/categorize-prompt.ts`), run on the summarize chain,
+with cases in `evals/cases/categorize/`: topics by ref with title and
+summary, the keys offered, and `expect` (a key per ref, by hand). Its
+`citations` are answers the step keeps whole (`validateCategories`), and
+its `agreement` the topics with an expected key that got it.
 `pipelineConfig` hands every prompt in `PROMPTS`
 to the pipeline (`driverPrompts`), so an entry there is all the wiring a
 prompt needs.

@@ -168,6 +168,7 @@ describe("the wired run", () => {
       "validate",
       "commit",
       "guide",
+      "categorize",
       "publish",
       "mail",
       "forget",

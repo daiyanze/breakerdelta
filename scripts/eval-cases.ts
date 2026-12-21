@@ -39,6 +39,7 @@ import { LanguageSchema } from "../packages/contracts/src/index.ts";
 import type {
   AssignInput,
   AttendInput,
+  CategorizeInput,
   DriverEcho,
   DriverTopic,
   GuideInput,
@@ -46,7 +47,7 @@ import type {
 } from "../packages/judge/src/index.ts";
 
 /** The attention gate (#675) last, so a result lists the older tasks where it did. */
-export const TASKS = ["assign", "summarize", "attend", "guide"] as const;
+export const TASKS = ["assign", "summarize", "attend", "guide", "categorize"] as const;
 export type Task = (typeof TASKS)[number];
 
 export interface AssignCase {
@@ -93,6 +94,16 @@ export interface GuideCase {
   input: GuideInput;
 }
 
+/** Topics with no category for the categorize call (owner, 2026-12-21). */
+export interface CategorizeCase {
+  id: string;
+  synthetic?: true;
+  frozenFrom?: string;
+  input: CategorizeInput;
+  /** The expected key for some of the topics, by ref. Written by hand. */
+  expect?: Record<string, string>;
+}
+
 export interface Cases {
   assign: AssignCase[];
   /** Left out: none (#675). */
@@ -100,9 +111,11 @@ export interface Cases {
   summarize: SummarizeCase[];
   /** Left out: none (ADR 0039). */
   guide?: GuideCase[];
+  /** Left out: none (owner, 2026-12-21). */
+  categorize?: CategorizeCase[];
 }
 
-export type AnyCase = AssignCase | AttendCase | SummarizeCase | GuideCase;
+export type AnyCase = AssignCase | AttendCase | SummarizeCase | GuideCase | CategorizeCase;
 
 /** A case file that does not fit the format. The message names the file and the path. */
 export class CaseError extends Error {
@@ -209,6 +222,12 @@ export function parseCase(task: "assign", id: string, json: unknown, file?: stri
 export function parseCase(task: "attend", id: string, json: unknown, file?: string): AttendCase;
 export function parseCase(task: "guide", id: string, json: unknown, file?: string): GuideCase;
 export function parseCase(
+  task: "categorize",
+  id: string,
+  json: unknown,
+  file?: string,
+): CategorizeCase;
+export function parseCase(
   task: "summarize",
   id: string,
   json: unknown,
@@ -258,7 +277,7 @@ function parseBody(
     : { frozenFrom: text(root.frozenFrom, "frozenFrom", fail) };
 
   if (task === "assign") {
-    if (root.expect !== undefined) fail("expect", "only attend cases have expect");
+    if (root.expect !== undefined) fail("expect", "only attend and categorize cases have expect");
     if (root.input === undefined) fail("input", "is required");
     const o = record(root.input, "input", ["echoes", "topics"], fail);
     const echoes = list(o.echoes, "input.echoes", fail).map((e, i) =>
@@ -328,7 +347,47 @@ function parseBody(
     }
     return out;
   }
-  if (root.expect !== undefined) fail("expect", "only attend cases have expect");
+  if (task === "categorize") {
+    const o = record(root.input, "input", ["topics", "categories"], fail);
+    const categories = list(o.categories, "input.categories", fail).map((c, i) =>
+      text(c, `input.categories.${i}`, fail),
+    );
+    if (categories.length === 0) fail("input.categories", "must have at least one category");
+    const topics = list(o.topics, "input.topics", fail).map((t, i) => {
+      const path = `input.topics.${i}`;
+      const x = record(t, path, ["ref", "title", "summary"], fail);
+      const ref = text(x.ref, `${path}.ref`, fail);
+      if (!/^t\d{1,2}$/.test(ref)) fail(`${path}.ref`, "must be t1, t2, ...");
+      return {
+        ref,
+        title: text(x.title, `${path}.title`, fail),
+        ...(x.summary === undefined ? {} : { summary: text(x.summary, `${path}.summary`, fail) }),
+      };
+    });
+    if (topics.length === 0) fail("input.topics", "must have at least one topic");
+    unique(
+      topics.map((t) => t.ref),
+      "input.topics",
+      fail,
+    );
+    const out: CategorizeCase = { id, ...frozenFrom, input: { topics, categories } };
+    if (root.expect !== undefined) {
+      const expect = record(
+        root.expect,
+        "expect",
+        topics.map((t) => t.ref),
+        fail,
+      );
+      out.expect = {};
+      for (const [ref, key] of Object.entries(expect)) {
+        const value = text(key, `expect.${ref}`, fail);
+        if (!categories.includes(value)) fail(`expect.${ref}`, "must be one of input.categories");
+        out.expect[ref] = value;
+      }
+    }
+    return out;
+  }
+  if (root.expect !== undefined) fail("expect", "only attend and categorize cases have expect");
   const languagesOf = (v: unknown) => {
     const languages = list(v, "input.languages", fail).map((l, i) => {
       const parsed = LanguageSchema.safeParse(l);
@@ -405,6 +464,11 @@ export function loadTaskCases(dir: string, task: "attend", options?: LoadOptions
 export function loadTaskCases(dir: string, task: "guide", options?: LoadOptions): GuideCase[];
 export function loadTaskCases(
   dir: string,
+  task: "categorize",
+  options?: LoadOptions,
+): CategorizeCase[];
+export function loadTaskCases(
+  dir: string,
   task: "summarize",
   options?: LoadOptions,
 ): SummarizeCase[];
@@ -468,5 +532,6 @@ export function loadCases(dir: string, options: LoadOptions = {}): Cases {
     attend: loadTaskCases(dir, "attend", options),
     summarize: loadTaskCases(dir, "summarize", options),
     guide: loadTaskCases(dir, "guide", options),
+    categorize: loadTaskCases(dir, "categorize", options),
   };
 }

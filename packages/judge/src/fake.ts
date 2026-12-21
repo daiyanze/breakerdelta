@@ -12,6 +12,8 @@ import {
   AssignResultSchema,
   type AttentionResult,
   AttentionResultSchema,
+  type CategorizeResult,
+  CategorizeResultSchema,
   type GuideResult,
   GuideResultSchema,
   type Language,
@@ -22,6 +24,7 @@ import {
 import type {
   AssignInput,
   AttendInput,
+  CategorizeInput,
   GuideInput,
   ModelDriver,
   SummarizeInput,
@@ -218,11 +221,21 @@ export function fakeGuide(input: GuideInput): GuideResult {
   });
 }
 
+/** The fake categorizer: every topic gets the first category offered. */
+export function fakeCategorize(input: CategorizeInput): CategorizeResult {
+  const first = input.categories[0];
+  return CategorizeResultSchema.parse({
+    categories:
+      first === undefined ? [] : input.topics.map((t) => ({ ref: t.ref, category: first })),
+  });
+}
+
 export function fakeDriver(): ModelDriver {
   return {
     assign: async (input) => result(fakeAssign(input)),
     summarize: async (input) => result(fakeSummarize(input)),
     attend: async (input) => result(fakeAttend(input)),
     guide: async (input) => result(fakeGuide(input)),
+    categorize: async (input) => result(fakeCategorize(input)),
   };
 }
