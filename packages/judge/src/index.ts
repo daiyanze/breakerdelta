@@ -12,6 +12,8 @@ import {
   CategorizeResultSchema,
   type GuideResult,
   GuideResultSchema,
+  type LaunchNoteResult,
+  LaunchNoteResultSchema,
   type SummarizeResult,
   SummarizeResultSchema,
 } from "@bd/contracts";
@@ -20,6 +22,7 @@ import type {
   AttendInput,
   CategorizeInput,
   GuideInput,
+  LaunchNoteInput,
   ModelDriver,
   SummarizeInput,
 } from "./driver.ts";
@@ -331,6 +334,7 @@ export interface DriverPrompts {
   attend?(input: AttendInput): ChatMessage[];
   guide?(input: GuideInput): ChatMessage[];
   categorize?(input: CategorizeInput): ChatMessage[];
+  launch?(input: LaunchNoteInput): ChatMessage[];
   /**
    * Each task's prompt version, recorded with every call and summary (ADR
    * 0005, #48). A task without one is recorded as unversioned (null).
@@ -341,6 +345,7 @@ export interface DriverPrompts {
     attend?: string;
     guide?: string;
     categorize?: string;
+    launch?: string;
   };
 }
 
@@ -376,6 +381,9 @@ const validGuide: Validate<GuideResult> = contract((raw) => GuideResultSchema.sa
 const validCategorize: Validate<CategorizeResult> = contract((raw) =>
   CategorizeResultSchema.safeParse(raw),
 );
+const validLaunch: Validate<LaunchNoteResult> = contract((raw) =>
+  LaunchNoteResultSchema.safeParse(raw),
+);
 
 /**
  * The chain as a `ModelDriver` (#42): every call goes through `callChain`
@@ -396,6 +404,7 @@ export function chainDriver(
   const attend = prompts.attend;
   const guide = prompts.guide;
   const categorize = prompts.categorize;
+  const launch = prompts.launch;
   return {
     assign: (input) =>
       prompts.assign
@@ -444,6 +453,14 @@ export function chainDriver(
             ),
         }
       : {}),
+    // The new launches' lines (owner, 2026-12-21) go over the summarize
+    // chain, as the guide does.
+    ...(launch
+      ? {
+          launch: (input: LaunchNoteInput) =>
+            callChain(providers, launch(input), validLaunch, versioned(prompts.versions?.launch)),
+        }
+      : {}),
   };
 }
 
@@ -476,6 +493,11 @@ export function driverPrompts(prompts: Prompts): DriverPrompts {
     out.categorize = (input) => p.messages(input);
     versions.categorize = p.version;
   }
+  if (prompts.launch) {
+    const p = prompts.launch;
+    out.launch = (input) => p.messages(input);
+    versions.launch = p.version;
+  }
   return out;
 }
 
@@ -494,5 +516,6 @@ export * from "./categorize-prompt.ts";
 export * from "./driver.ts";
 export * from "./fake.ts";
 export * from "./guide-prompt.ts";
+export * from "./launch-prompt.ts";
 export * from "./prompts.ts";
 export * from "./summarize-prompt.ts";

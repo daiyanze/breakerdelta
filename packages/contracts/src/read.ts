@@ -315,6 +315,11 @@ export const LaunchSchema = z.object({
   launchSources: z.number().int().positive(),
   /** Its topic's slug when the topic is a wave by this run, else null. */
   waveSlug: z.string().min(1).nullable(),
+  /**
+   * One line on what it is and how to try it, per language, that a model
+   * wrote and code checked (the launch-notes step); empty with none yet.
+   */
+  notes: z.array(LocalizedTextSchema).default([]),
 });
 export type Launch = z.infer<typeof LaunchSchema>;
 

@@ -89,6 +89,12 @@ export interface RunModel {
    */
   categorize?: ModelDriver | null;
   /**
+   * The writer of the new launches' lines (owner, 2026-12-21): the
+   * summarize chain without its queue entry, with the launch prompt. Null
+   * or left out: no launch model this run.
+   */
+  launch?: ModelDriver | null;
+  /**
    * The summarize job queue (ADR 0025): set when `summarizeProviders` starts
    * with `QUEUE_URL` and the summarize prompt ships. Null or left out: no
    * queue. Whether it is on for a run (a recent valid poll) is the step's to
@@ -118,7 +124,14 @@ export function noModelDriver(): ModelDriver {
   const fail = async (): Promise<never> => {
     throw new Error("no model");
   };
-  return { assign: fail, attend: fail, summarize: fail, guide: fail, categorize: fail };
+  return {
+    assign: fail,
+    attend: fail,
+    summarize: fail,
+    guide: fail,
+    categorize: fail,
+    launch: fail,
+  };
 }
 
 /**
@@ -259,6 +272,7 @@ export function runModel(
       summarize: fake,
       guide: fake,
       categorize: fake,
+      launch: fake,
       summarizeQueue: null,
       assignQueue: null,
     };
@@ -295,5 +309,6 @@ export function runModel(
     summarize: chain(settings.summarizeProviders, prompts?.summarize !== undefined),
     guide: chain(settings.summarizeProviders, prompts?.guide !== undefined),
     categorize: chain(settings.summarizeProviders, prompts?.categorize !== undefined),
+    launch: chain(settings.summarizeProviders, prompts?.launch !== undefined),
   };
 }

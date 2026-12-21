@@ -4762,6 +4762,23 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "launchNotesPerRun",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "): how many new launches on the lane the model is asked, in one call a run, to describe in one line (what it is and how to try it). Only launches with no line yet are asked. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " turns it off.",
+              ],
+              [
+                {
                   text: "mediaGroups",
                   code: true,
                 },
@@ -10778,6 +10795,23 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：每次运行用一次调用，让模型给多少个最近没有分类的浪补上分类，免得报告把它们都放进“其他”。已有的分类不会被改。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 关掉。",
+              ],
+              [
+                {
+                  text: "launchNotesPerRun",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：每次运行用一次调用，让模型给新品栏里多少个还没有说明的新品各写一句话：它是什么、怎么试。",
                 {
                   text: "0",
                   code: true,
@@ -16852,6 +16886,23 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：每次執行用一次呼叫，讓模型給多少個最近沒有分類的浪補上分類，免得報告把它們都放進“其他”。已有的分類不會被改。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 關掉。",
+              ],
+              [
+                {
+                  text: "launchNotesPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：每次執行用一次呼叫，讓模型給新品欄裡多少個還沒有說明的新品各寫一句話：它是什麼、怎麼試。",
                 {
                   text: "0",
                   code: true,
@@ -22936,6 +22987,23 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：一回の実行で一度の呼び出しにより、カテゴリのない最近の波をいくつモデルに分類させるか。レポートで「その他」に入らないようにします。すでにあるカテゴリは変えません。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " で止めます。",
+              ],
+              [
+                {
+                  text: "launchNotesPerRun",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：一回の実行で一度の呼び出しにより、新着プロダクト欄のまだ説明のない新作いくつに、それが何でどう試せるかを一行で書かせるか。",
                 {
                   text: "0",
                   code: true,

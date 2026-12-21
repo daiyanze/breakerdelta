@@ -14,6 +14,7 @@ import type {
   CategorizeResult,
   GuideResult,
   Language,
+  LaunchNoteResult,
   ModelLanguage,
   SummarizeResult,
 } from "@bd/contracts";
@@ -113,6 +114,27 @@ export interface CategorizeInput {
   categories: readonly string[];
 }
 
+/** One new launch as the launch-notes call sees it (owner, 2026-12-21). */
+export interface LaunchNoteLaunch {
+  /** The ref the answer cites it by: `l1`, `l2`, ... */
+  ref: string;
+  /** Its source's own title. */
+  title: string;
+  /** Where it launched, by the fetch group's name: "Product Hunt". */
+  site: string;
+  /** Its source's own excerpt, cut short, when it has one. */
+  excerpt?: string;
+}
+
+/**
+ * launch (owner, 2026-12-21): new launches (新品), and the languages to
+ * write their lines in. No height, rank, count, id or address.
+ */
+export interface LaunchNoteInput {
+  launches: readonly LaunchNoteLaunch[];
+  languages: readonly ModelLanguage[];
+}
+
 /**
  * The result says which provider and model answered, so a summary can record
  * its writer (ADR 0005).
@@ -136,4 +158,10 @@ export interface ModelDriver {
    * pipeline skips the categorize step.
    */
   categorize?(input: CategorizeInput): Promise<ChainResult<CategorizeResult>>;
+  /**
+   * The writer of the new launches' lines (owner, 2026-12-21). Optional: a
+   * driver without it has no launch model, and the pipeline skips the
+   * launch-notes step.
+   */
+  launch?(input: LaunchNoteInput): Promise<ChainResult<LaunchNoteResult>>;
 }

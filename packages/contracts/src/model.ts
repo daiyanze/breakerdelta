@@ -838,6 +838,13 @@ export const SettingsSchema = z.object({
    */
   categorizePerRun: z.number().int().min(0).max(60).default(30),
   /**
+   * New launches (新品) the launch-notes step (owner, 2026-12-21) asks the
+   * summarize chain to describe in one call a run: one line each on what
+   * it is and how to try it, for the lane's launches with none yet, in
+   * the lane's order. 0: none is asked for.
+   */
+  launchNotesPerRun: z.number().int().min(0).max(30).default(12),
+  /**
    * The account on X the footer's "Follow" column links to (owner,
    * 2026-12-19). Empty by default, so a self-hosted instance never names
    * another operator's account; empty, the footer has no such column.
@@ -1027,3 +1034,36 @@ export const CategorizeResultSchema = z
   })
   .strict();
 export type CategorizeResult = z.infer<typeof CategorizeResultSchema>;
+
+/**
+ * launch-notes (owner, 2026-12-21): one line per new launch (新品) on what
+ * it is and how to try it, by the ref the call gave it (`l1`, `l2`, ...),
+ * in each language asked for. Code checks the refs and languages, and
+ * that a line names no address and holds no markup; the line is shown
+ * under the launch's own title. No height, rank or order (invariant 1).
+ */
+export const LaunchNoteResultSchema = z
+  .object({
+    notes: z
+      .array(
+        z
+          .object({
+            ref: z.string().min(1).max(8),
+            texts: z
+              .array(
+                z
+                  .object({
+                    lang: ModelLanguageSchema,
+                    text: z.string().min(1).max(160),
+                  })
+                  .strict(),
+              )
+              .min(1)
+              .max(4),
+          })
+          .strict(),
+      )
+      .max(30),
+  })
+  .strict();
+export type LaunchNoteResult = z.infer<typeof LaunchNoteResultSchema>;

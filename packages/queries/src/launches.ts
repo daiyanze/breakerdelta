@@ -20,7 +20,7 @@
  *
  * A launch shows its echo's own title and links to its URL (invariant 2).
  */
-import type { Launch } from "@bd/contracts";
+import { type Language, LanguageSchema, type Launch } from "@bd/contracts";
 import { slotStart } from "@bd/core";
 import { sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
@@ -148,7 +148,13 @@ export async function launchesAt(
     }),
   );
   const nameOf = await groupNames(ctx);
-  return pickLaunches(cands, { shown: launchShown, perGroup: launchPerGroup }).map((c) => ({
+  const picked = pickLaunches(cands, { shown: launchShown, perGroup: launchPerGroup });
+  const notes = await notesOf(
+    ctx,
+    slot,
+    picked.map((c) => c.id),
+  );
+  return picked.map((c) => ({
     id: c.id,
     sourceHeadline: { lang: c.lang, text: headlineText(c.title) },
     url: c.url,
@@ -157,5 +163,33 @@ export async function launchesAt(
     heat: c.heat,
     launchSources: c.reach,
     waveSlug: c.topicId === null ? null : (waveSlugs.get(c.topicId) ?? null),
+    notes: notes.get(c.id) ?? [],
   }));
+}
+
+/**
+ * Each launch's line (ADR 0045) per language, the latest written by `slot`,
+ * in the site's language order: none for a launch with none.
+ */
+async function notesOf(
+  ctx: QueryContext,
+  slot: string,
+  ids: readonly string[],
+): Promise<Map<string, { lang: Language; text: string }[]>> {
+  const out = new Map<string, { lang: Language; text: string }[]>();
+  if (ids.length === 0) return out;
+  // SQLite gives the bare columns of the row that holds the MAX.
+  const rows = await ctx.db.values<[string, string, string, string]>(sql`
+    SELECT echo_id, lang, text, MAX(slot) FROM launch_notes
+    WHERE echo_id IN ${among([...ids])} AND slot <= ${slot}
+    GROUP BY echo_id, lang
+    ORDER BY echo_id, lang`);
+  for (const [id, lang, text] of rows) {
+    const parsed = LanguageSchema.safeParse(lang);
+    if (!parsed.success || text === "") continue;
+    const list = out.get(id) ?? [];
+    list.push({ lang: parsed.data, text });
+    out.set(id, list);
+  }
+  return out;
 }
