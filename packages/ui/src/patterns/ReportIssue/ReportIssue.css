@@ -1,9 +1,12 @@
 /*
  * One report as a page to read (owner, 2026-12-20;
  * `design/system/components/ReportIssue`). One column of blocks, told
- * apart by space: the guide, the lead wave on `tint`, three highlights,
- * the index of the sections, the sections two across, the
- * briefs in columns, the earlier reports. An item is the wave's peak
+ * apart by space: the guide with a news image beside each paragraph
+ * that has one, the lead wave on `tint` with its image, three highlights
+ * with theirs, the index of the sections, each section across the page
+ * with its waves two across (owner, 2026-12-21: no section stands beside
+ * a longer one and leaves a hole), the briefs in columns, the earlier
+ * reports. An item is the wave's peak
  * height in a fixed left column, then its title, summary and one line of
  * facts. No rule, frame or shadow; only the lead has a ground. The markup
  * is `ReportIssue.tsx`.
@@ -37,6 +40,11 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .ReportIssue-guide-title,
+  .ReportIssue-guide-note {
     max-inline-size: var(--report-issue-measure);
   }
 
@@ -53,13 +61,46 @@
   .ReportIssue-article {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--space-6);
   }
 
+  /*
+   * A paragraph, and beside it the image of a wave it cites: on a phone the
+   * image above the words; on a wide page the two side by side, the image
+   * at the end of one paragraph and the start of the next.
+   */
   .ReportIssue-paragraph {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3) var(--space-6);
+    align-items: start;
+    min-width: 0;
+  }
+
+  @media (min-width: 960px) {
+    .ReportIssue-paragraph[data-image] {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+
+    .ReportIssue-paragraph[data-image="start"] {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    .ReportIssue-paragraph[data-image="end"] .ReportIssue-paragraph-image {
+      order: 2;
+    }
+  }
+
+  .ReportIssue-paragraph-image {
+    min-width: 0;
+  }
+
+  .ReportIssue-paragraph-text {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
+    min-width: 0;
+    max-inline-size: var(--report-issue-measure);
 
     & p {
       margin: 0;
@@ -100,9 +141,10 @@
 
   .ReportIssue-lead {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5) var(--space-6);
+    align-items: start;
     min-width: 0;
     padding: var(--space-5);
     background: var(--tint);
@@ -112,6 +154,24 @@
       font-size: var(--type-body-size);
       line-height: var(--type-body-line);
     }
+  }
+
+  /* With its image: the image at the left of the words on a wide page. */
+  @media (min-width: 960px) {
+    .ReportIssue-lead[data-image] {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  .ReportIssue-lead-image {
+    min-width: 0;
+  }
+
+  .ReportIssue-lead-words {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
   }
 
   .ReportIssue-kicker {
@@ -195,22 +255,34 @@
     list-style: none;
   }
 
-  /* The sections side by side, two across; each section's waves in one column. */
+  /*
+   * The sections one under another, each across the page, its waves two
+   * across on a wide page: a short section never stands beside a long one
+   * and leaves a hole under it.
+   */
   .ReportIssue-sections {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-7) var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
     min-width: 0;
   }
 
   @media (min-width: 960px) {
-    .ReportIssue-sections {
+    .ReportIssue-items {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .ReportIssue-highlights {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+  }
+
+  /* A highlight: its image above its number and words. */
+  .ReportIssue-highlight {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
   }
 
   .ReportIssue-item {

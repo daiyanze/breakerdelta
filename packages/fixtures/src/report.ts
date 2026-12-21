@@ -93,6 +93,7 @@ export function fixtureReport(
       sourceCount: row.sourceCount,
       echoCount: row.echoCount,
       summaries: i < REPORT_SUMMARIES ? row.summaries : [],
+      image: i < REPORT_SUMMARIES ? row.image : null,
     })),
     earlier: null,
     later: null,

@@ -428,6 +428,7 @@ describe("the monthly edition (ADR 0040)", () => {
     sourceCount: 4,
     echoCount: 12,
     summaries: [],
+    image: null,
   });
   const report = (extra: Partial<Report> = {}): Report => ({
     kind: "monthly",

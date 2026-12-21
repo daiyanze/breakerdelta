@@ -22,14 +22,22 @@ One column of blocks, told apart by space:
    headline and a few paragraphs at reading measure. Under each paragraph,
    the waves it is about as a run of small blue links. One line under the
    article says a model wrote it and what code checked. Left out when the
-   report has none.
+   report has none. With news images on (owner, 2026-12-21), a paragraph
+   has beside it the news image of a wave it cites, chosen by code (the
+   first cited wave with an image that is not shown above, else such a
+   wave's own picture), at the end of one paragraph and the start of the
+   next, so the article reads as text and pictures, not a list of links.
 2. **The lead**: the period's tallest wave on `tint`: a red "Lead" flag,
    the headline, the summary, one line of facts, and its peak on a block
-   of `sun` at the foot, as the front page's lead has it.
-3. **Highlights**: the next three waves in three columns.
+   of `sun` at the foot, as the front page's lead has it; its news image
+   left of the words.
+3. **Highlights**: the next three waves in three columns, each with its
+   news image above it.
 4. **In this report**: the sections and the briefs as links with counts.
-5. **Sections**: one per category, in the order of its tallest wave, two
-   sections across; a section's waves are one column. An item: the peak in a fixed left column (red
+5. **Sections**: one per category, in the order of its tallest wave, the
+   waves with no category last; one section under another, each across
+   the page with its waves two across (owner, 2026-12-21: two sections
+   side by side left a hole beside the longer one). An item: the peak in a fixed left column (red
    for a wave formed in the period), the headline, the summary, one line
    of facts.
 6. **In brief**: the waves after those, a number and a short title each,

@@ -20,7 +20,7 @@ describe("a report's page (owner, 2026-12-20)", () => {
     const out = html(state("default"));
     expect(out).toStartWith(
       '<section class="ReportIssue" aria-label="Weekly report, Nov 16 to Nov 22">' +
-        '<article class="ReportIssue-lead"><p class="ReportIssue-kicker">' +
+        '<article class="ReportIssue-lead"><div class="ReportIssue-lead-words"><p class="ReportIssue-kicker">' +
         '<strong class="ReportIssue-flag">Lead</strong></p>' +
         '<h2 class="ReportIssue-lead-title"><a class="ReportIssue-link" href="/topic/chipmaker-ceo" lang="en">',
     );
@@ -56,7 +56,8 @@ describe("a report's page (owner, 2026-12-20)", () => {
   test("three highlights at most, then each section's waves as items: the peak, the title, the summary it has, one line of facts", () => {
     const base = state("default");
     const out = html(base);
-    expect(count(out, '<li class="ReportIssue-item">')).toBe(3 + 5);
+    expect(count(out, '<li class="ReportIssue-highlight">')).toBe(3);
+    expect(count(out, '<li class="ReportIssue-item">')).toBe(5);
     const more = html({
       ...base,
       highlights: {
@@ -65,11 +66,11 @@ describe("a report's page (owner, 2026-12-20)", () => {
       },
     });
     const block = more.slice(more.indexOf('<ul class="ReportIssue-highlights">'));
-    expect(count(block.slice(0, block.indexOf("</ul>")), 'ReportIssue-item"')).toBe(
+    expect(count(block.slice(0, block.indexOf("</ul>")), 'ReportIssue-highlight"')).toBe(
       REPORT_HIGHLIGHTS,
     );
     expect(out).toContain(
-      '<li class="ReportIssue-item"><span class="ReportIssue-number" data-new="true">181</span>' +
+      '<li class="ReportIssue-highlight"><div class="ReportIssue-item"><span class="ReportIssue-number" data-new="true">181</span>' +
         '<div class="ReportIssue-body"><h4 class="ReportIssue-item-title">' +
         '<a class="ReportIssue-link" href="/topic/ag-sues-agents" lang="en">',
     );
@@ -78,6 +79,23 @@ describe("a report's page (owner, 2026-12-20)", () => {
     );
     // A wave with no summary has none.
     expect(count(out, '<p class="ReportIssue-summary"')).toBe(1 + 3 + 3);
+  });
+
+  test("news images (owner, 2026-12-21): the lead's beside its words, a highlight's above it, one beside a guide paragraph, alternating sides", () => {
+    const out = html(state("images"));
+    expect(out).toContain(
+      '<article class="ReportIssue-lead" data-image="true"><div class="ReportIssue-lead-image"><figure class="NewsImage">',
+    );
+    // The lead's image is on the first screen; the rest load lazily.
+    expect(count(out, 'loading="eager"')).toBe(1);
+    expect(count(out, '<li class="ReportIssue-highlight"><figure class="NewsImage">')).toBe(3);
+    expect(count(out, '<div class="ReportIssue-paragraph" data-image="end">')).toBe(1);
+    expect(count(out, '<div class="ReportIssue-paragraph" data-image="start">')).toBe(1);
+    expect(count(out, '<div class="ReportIssue-paragraph">')).toBe(1);
+    // A section's waves draw none.
+    const sections = out.slice(out.indexOf('<div class="ReportIssue-sections">'));
+    expect(sections).not.toContain("NewsImage");
+    expect(html(state("default"))).not.toContain("NewsImage");
   });
 
   test("the index names every section and the briefs, each a link to its heading", () => {

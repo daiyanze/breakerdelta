@@ -43,6 +43,7 @@ import { categoryName } from "./categories.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
+import { newsImage } from "./news-image.ts";
 import { REPORTS_PATH, reportPath } from "./reports-path.ts";
 import { pageStrip } from "./strip.tsx";
 import { topicPath } from "./topic.tsx";
@@ -119,9 +120,9 @@ const BRIEFS = "briefs";
  * A report's waves laid out as the page reads (owner, 2026-12-20): the
  * tallest is the lead, the next `REPORT_HIGHLIGHTS` the highlights, the
  * rest of those that carry a summary are grouped by category in the
- * order of each category's tallest wave, and the waves after them are
- * the briefs. The order is the report's own, by peak; nothing is ranked
- * here.
+ * order of each category's tallest wave, the waves with no category last
+ * (owner, 2026-12-21), and the waves after them are the briefs. The
+ * order is the report's own, by peak; nothing is ranked here.
  */
 export function layout(waves: Report["waves"]) {
   const [lead, ...rest] = waves;
@@ -131,6 +132,11 @@ export function layout(waves: Report["waves"]) {
   for (const wave of waves.slice(1 + REPORT_HIGHLIGHTS, full)) {
     const key = wave.category ?? OTHER;
     sections.set(key, [...(sections.get(key) ?? []), wave]);
+  }
+  const other = sections.get(OTHER);
+  if (other !== undefined) {
+    sections.delete(OTHER);
+    sections.set(OTHER, other);
   }
   return { lead, highlights, sections, briefs: waves.slice(full) };
 }
@@ -278,13 +284,32 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
           : formed || counts,
       // The summary in the page's language only.
       ...(body === undefined ? {} : { summary: body }),
+      ...(meta.newsImages ? { image: newsImage({ ...wave, height: wave.peak }, t) } : {}),
     };
   };
   const counted = (n: number) =>
     t(n === 1 ? "categories.count.one" : "categories.count", { count: n });
+  /**
+   * The picture beside a guide paragraph (owner, 2026-12-21): the news
+   * image of the first wave it cites that has one and that no paragraph
+   * above, the lead or a highlight shows yet; else such a wave's own
+   * picture; else none. Code chooses it, never the model.
+   */
+  const paragraphImage = (slugs: readonly string[]) => {
+    if (!meta.newsImages) return {};
+    const cited = slugs.flatMap((slug) => {
+      const wave = bySlug.get(slug);
+      return wave === undefined || pictured.has(slug) ? [] : [wave];
+    });
+    const wave = cited.find((w) => w.image !== null) ?? cited[0];
+    if (wave === undefined) return {};
+    pictured.add(wave.slug);
+    return { image: newsImage({ ...wave, height: wave.peak }, t) };
+  };
   // The guide in the page's language only, each paragraph with the waves it cites.
   const written = report.guide?.texts.find((x) => x.lang === ctx.lang);
   const bySlug = new Map(report.waves.map((w) => [w.slug, w]));
+  const pictured = new Set([parts.lead, ...parts.highlights].map((w) => w.slug));
   const guide =
     report.guide === null || written === undefined
       ? null
@@ -295,6 +320,7 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
           refsLabel: t("reports.guide.refs"),
           paragraphs: written.paragraphs.map((p) => ({
             text: p.text,
+            ...paragraphImage(p.waves),
             // A cited wave the report no longer lists has no link.
             refs: p.waves.flatMap((slug) => {
               const wave = bySlug.get(slug);
@@ -371,7 +397,15 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
           <ReportIssue
             name={t("reports.issue", { name, period })}
             {...(guide === null ? {} : { guide })}
-            lead={{ ...item(parts.lead), label: t("reports.lead"), heightLabel: t("reports.peak") }}
+            lead={{
+              ...item(parts.lead),
+              // The lead's image is on the first screen: loaded at once.
+              ...(meta.newsImages
+                ? { image: newsImage({ ...parts.lead, height: parts.lead.peak }, t, true) }
+                : {}),
+              label: t("reports.lead"),
+              heightLabel: t("reports.peak"),
+            }}
             {...(parts.highlights.length === 0
               ? {}
               : {

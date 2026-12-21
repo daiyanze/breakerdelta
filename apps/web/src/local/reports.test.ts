@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
-import { periodLabel } from "../core/pages/reports.tsx";
+import { layout, periodLabel } from "../core/pages/reports.tsx";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
 
@@ -157,6 +157,36 @@ describe("a report's page", () => {
       },
     };
     expect(main(await page(english, "/ja/reports/daily"))).not.toContain("ReportIssue-guide");
+  });
+
+  test("with news images on (owner, 2026-12-21): the lead's, the highlights', and one beside each guide paragraph from a wave it cites", async () => {
+    const pictured: ReadQueries = {
+      ...busy,
+      siteMeta: async () => ({ ...(await busy.siteMeta()), newsImages: true }),
+    };
+    const out = main(await page(pictured, "/zh-hans/reports/daily"));
+    expect(out).toContain('<article class="ReportIssue-lead" data-image="true">');
+    expect(count(out, '<li class="ReportIssue-highlight"><figure class="NewsImage">')).toBe(3);
+    const report = await busy.report({ kind: "daily" });
+    const paragraphs = report?.guide?.texts.find((x) => x.lang === "zh")?.paragraphs ?? [];
+    expect(paragraphs.length).toBeGreaterThan(0);
+    const withImage = count(out, '<div class="ReportIssue-paragraph" data-image=');
+    expect(withImage).toBeGreaterThan(0);
+    expect(withImage + count(out, '<div class="ReportIssue-paragraph">')).toBe(paragraphs.length);
+    // Off, as the busy set has it: no image anywhere.
+    expect(main(await page(busy, "/zh-hans/reports/daily"))).not.toContain("NewsImage");
+  });
+
+  test("the waves with no category are the last section (owner, 2026-12-21)", async () => {
+    const report = await busy.report({ kind: "weekly", limit: 40 });
+    if (report === null) throw new Error("busy has a weekly report");
+    const waves = report.waves.map((w, i) => ({
+      ...w,
+      category: i % 3 === 0 ? null : i % 3 === 1 ? "models" : "agents",
+    }));
+    const keys = [...layout(waves).sections.keys()];
+    expect(keys.at(-1)).toBe("other");
+    expect(new Set(keys)).toEqual(new Set(["other", "models", "agents"]));
   });
 
   test("the address with no period is the latest report, named so", async () => {
