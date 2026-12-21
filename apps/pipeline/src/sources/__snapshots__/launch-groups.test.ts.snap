@@ -86,6 +86,7 @@ exports[`what is fetched every group's URLs are the committed ones 1`] = `
   "hackernews": [
     "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30",
     "https://hn.algolia.com/api/v1/search?tags=show_hn&hitsPerPage=30",
+    "https://hn.algolia.com/api/v1/search_by_date?query=%22Launch%20HN%22&tags=story&hitsPerPage=30",
   ],
   "hf_spaces": [
     "https://huggingface.co/api/spaces?sort=trendingScore&direction=-1&limit=30",
@@ -95,6 +96,13 @@ exports[`what is fetched every group's URLs are the committed ones 1`] = `
   ],
   "lobsters": [
     "https://lobste.rs/hottest.json",
+  ],
+  "makers": [
+    "https://www.v2ex.com/feed/create.xml",
+    "https://sspai.com/feed",
+    "https://www.appinn.com/feed/",
+    "https://zenn.dev/topics/ai/feed",
+    "https://qiita.com/popular-items/feed",
   ],
   "mastodon": [
     "https://mastodon.social/api/v1/trends/links?limit=20",

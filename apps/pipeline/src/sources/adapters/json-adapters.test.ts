@@ -174,7 +174,7 @@ describe("URLs", () => {
     expect(hackernews.urls(groupOf(hackernews), now)).toEqual(
       (groupOf(hackernews).members ?? []).map((m) => m.url),
     );
-    expect(hackernews.urls(groupOf(hackernews), now)).toHaveLength(2);
+    expect(hackernews.urls(groupOf(hackernews), now)).toHaveLength(3);
   });
 
   test("github asks for repositories created in the seven days before the scan", () => {

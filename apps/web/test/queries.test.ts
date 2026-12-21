@@ -116,7 +116,7 @@ describe("on a database the pipeline wrote", () => {
       expect(found.topic.clippings).toHaveLength(row.echoCount);
       expect(new Set(found.topic.clippings.map((c) => c.groupId)).size).toBe(row.sourceCount);
     }
-    expect(probes.groupIds).toHaveLength(22);
+    expect(probes.groupIds).toHaveLength(23);
     for (const id of probes.groupIds) expect(await q.source(id)).not.toBeNull();
     sqlite.close();
   });
