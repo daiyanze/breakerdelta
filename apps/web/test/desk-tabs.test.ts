@@ -64,11 +64,13 @@ const retryAnswer: {
   retryable: boolean;
   retrying: boolean;
   retryFailed: string | null;
+  failedStep: { step: string; error: string } | null;
 } = {
   result: { kind: "started", groups: 2 },
   retryable: false,
   retrying: false,
   retryFailed: null,
+  failedStep: null,
 };
 
 function fakeActions() {
@@ -168,11 +170,24 @@ function fakeActions() {
         retryable: retryAnswer.retryable,
         retrying: retryAnswer.retrying,
         retryFailed: retryAnswer.retryFailed,
+        failedStep: retryAnswer.failedStep,
         groups: 24,
         failed: ["X accounts"],
         newEchoes: 64,
         summaries: 2,
-        models: [{ task: "summarize", ok: 2, invalid: 1, error: 3, fallbacks: 1 }],
+        models: [
+          {
+            task: "summarize",
+            ok: 2,
+            invalid: 1,
+            error: 3,
+            fallbacks: 1,
+            failures: [
+              { kind: "http-429", provider: "groq", count: 2 },
+              { kind: "timeout", provider: "gemini", count: 1 },
+            ],
+          },
+        ],
         summarize: { failed: 4, queued: 5, noChain: 0 },
       },
     ],
@@ -219,6 +234,10 @@ describe("desk tabs (#140)", () => {
     expect(html).toContain(
       "Summaries not written: 4 failed, 5 waiting for your machine, 0 with no model.",
     );
+    expect(html).toContain(
+      "Model calls, summaries, why calls got no answer: http-429 ×2 (groq), timeout ×1 (gemini).",
+    );
+    expect(html).not.toContain("The run failed at step");
   });
 
   test("saving settings sends only what changed, then each group that changed", async () => {
@@ -762,6 +781,7 @@ describe("retrying a slot from the Scans tab (#453)", () => {
     retryAnswer.retryable = false;
     retryAnswer.retrying = false;
     retryAnswer.retryFailed = null;
+    retryAnswer.failedStep = null;
   };
 
   test("the latest scan offers Retry this slot only when it may be retried", async () => {
@@ -800,6 +820,11 @@ describe("retrying a slot from the Scans tab (#453)", () => {
     retryAnswer.retryFailed = "summarize";
     const failed = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
     expect(failed).toContain("The last retry failed at step summarize.");
+    reset();
+    retryAnswer.failedStep = { step: "assign", error: "ChainError" };
+    const stopped = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    expect(stopped).toContain("The run failed at step assign (ChainError).");
+    reset();
   });
 
   test("a slot whose groups all answered says nothing was fetched", async () => {

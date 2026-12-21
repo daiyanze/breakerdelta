@@ -1123,6 +1123,10 @@ export const en = {
   "desktab.rnTaskSummarize": "Model calls, summaries",
   "desktab.rnLeft":
     "Summaries not written: {failed} failed, {queued} waiting for your machine, {noChain} with no model.",
+  "desktab.rnFailures": "{task}, why calls got no answer: {list}.",
+  "desktab.rnFailure": "{kind} ×{count} ({provider})",
+  "desktab.rnFailSep": ", ",
+  "desktab.rnStep": "The run failed at step {step} ({error}).",
   "desktab.rnNone": "No scan yet.",
   "desktab.rnN": "Times are UTC. The newest scan is first.",
   "desktab.rtN":

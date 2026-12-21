@@ -1040,6 +1040,10 @@ export const zhHant: Table = {
   "desktab.rnTaskSummarize": "模型呼叫（摘要）",
   "desktab.rnLeft":
     "沒寫成的摘要：呼叫失敗 {failed} 個浪，等你本機處理 {queued} 個，沒有可用模型 {noChain} 個。",
+  "desktab.rnFailures": "{task}沒有答案的原因：{list}。",
+  "desktab.rnFailure": "{kind} ×{count}（{provider}）",
+  "desktab.rnFailSep": "，",
+  "desktab.rnStep": "執行在步驟 {step} 失敗（{error}）。",
   "desktab.rnNone": "還沒有掃描。",
   "desktab.rnN": "時間為 UTC，最新的掃描在最上面。",
   "desktab.rtN":
