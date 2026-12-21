@@ -34,6 +34,7 @@ import { categories, sectionNav } from "./categories.tsx";
 import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
+import { launches } from "./launches.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { mosaic } from "./mosaic.tsx";
 import { editionDay, editionPath } from "./newsstand.tsx";
@@ -244,6 +245,8 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
             {/* The section bar: over the latest edition's news, where the categories block is. */}
             {edition.slot === meta.lastSlot ? sectionNav(edition, meta, ctx.lang, t, href) : null}
             {tiles}
+            {/* New things to try: one source is enough, so not waves (owner, 2026-12-21). */}
+            {launches(edition, meta.timeZone, t)}
             {/* The reports and the categories: the latest edition only. */}
             {edition.slot === meta.lastSlot ? (
               <>

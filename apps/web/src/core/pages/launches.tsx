@@ -1,0 +1,53 @@
+/** @jsxImportSource preact */
+/**
+ * The 尝鲜 lane (owner, 2026-12-21) as a band of rows, on the front page and
+ * the waves page: `Edition.launches`, in the order code ranked them.
+ */
+import type { Edition } from "@bd/contracts";
+import { SourceEchoes } from "@bd/ui/patterns";
+import type { VNode } from "preact";
+import type { Translate } from "../strings/index.ts";
+import { localTime } from "./strip.tsx";
+import { stripTime } from "./topic.tsx";
+
+/** The clock alone on the edition's own day, as the rows' narrow column fits; else the date too. */
+export function seenAt(edition: Edition, timeZone: string, t: Translate) {
+  const day = (at: string) => {
+    const { year, month, day } = localTime(new Date(at), timeZone);
+    return `${year}-${month}-${day}`;
+  };
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (at: string) => {
+    if (day(at) !== day(edition.startsAt)) return stripTime(at, timeZone, t);
+    const { hour, minute } = localTime(new Date(at), timeZone);
+    return `${pad(hour)}:${pad(minute)}`;
+  };
+}
+
+/**
+ * The launches of `edition` (the 尝鲜 lane, owner 2026-12-21): new things
+ * to try from the launch sites, not waves, each a row linking to where it
+ * launched, in the order code ranked them. Nothing when there is none.
+ */
+export function launches(edition: Edition, timeZone: string, t: Translate): VNode | null {
+  if (edition.launches.length === 0) return null;
+  const seen = seenAt(edition, timeZone, t);
+  return (
+    <SourceEchoes
+      id="launches"
+      name={t("launches.name")}
+      note={t("launches.note")}
+      empty=""
+      echoes={edition.launches.map((l) => ({
+        id: l.id,
+        href: l.url,
+        seen: { text: seen(l.firstSeenAt), at: l.firstSeenAt },
+        title: l.sourceHeadline,
+        note: t(l.launchSources === 1 ? "launches.row.one" : "launches.row.other", {
+          group: l.groupName,
+          sources: l.launchSources,
+        }),
+      }))}
+    />
+  );
+}
