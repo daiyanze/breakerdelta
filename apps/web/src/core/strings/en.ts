@@ -356,7 +356,7 @@ export const en = {
     "Not a wave yet: independent first-hand sources agree, but no wider outlet has picked it up, and there is no summary. Each links to where we first saw it.",
   "resonance.row.one": "{group} · 1 source · early score {score}",
   "resonance.row.other": "{group} · {sources} sources · early score {score}",
-  "launches.name": "New to try",
+  "launches.name": "New launches",
   "launches.note":
     "New products, tools and models you can try now, from the sites where makers launch them. Not waves: one source is enough. Each links to where it launched.",
   "launches.row.one": "{group}",

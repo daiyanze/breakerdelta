@@ -1,6 +1,6 @@
 /** @jsxImportSource preact */
 /**
- * The 尝鲜 lane (owner, 2026-12-21) as a band of rows, on the front page and
+ * The new launches lane (新品) (owner, 2026-12-21) as a band of rows, on the front page and
  * the waves page: `Edition.launches`, in the order code ranked them.
  */
 import type { Edition } from "@bd/contracts";
@@ -25,7 +25,7 @@ export function seenAt(edition: Edition, timeZone: string, t: Translate) {
 }
 
 /**
- * The launches of `edition` (the 尝鲜 lane, owner 2026-12-21): new things
+ * The launches of `edition` (the new launches lane (新品), owner 2026-12-21): new things
  * to try from the launch sites, not waves, each a row linking to where it
  * launched, in the order code ranked them. Nothing when there is none.
  */

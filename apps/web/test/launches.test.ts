@@ -17,7 +17,7 @@ const c = (over: Partial<LaunchCandidate> & { id: string }): LaunchCandidate => 
   ...over,
 });
 
-describe("heat percentiles (the 尝鲜 lane)", () => {
+describe("heat percentiles (the new launches lane (新品))", () => {
   test("ranks within the group, ties counting half; no count is the middle", () => {
     const p = heatPercentiles([
       c({ id: "a", groupId: "hackernews", heat: 10 }),

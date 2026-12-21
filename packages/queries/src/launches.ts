@@ -1,5 +1,5 @@
 /**
- * Launches as of one run: the 尝鲜 lane (owner, 2026-12-21). New things to
+ * Launches as of one run: the new launches lane (新品) (owner, 2026-12-21). New things to
  * try, from the first-hand launch groups (`launchGroups`: Product Hunt,
  * Show HN, GitHub's breakout repositories, Hugging Face, OpenRouter, ...).
  * Not waves: one source is enough, so a maker's launch shows on the day it

@@ -294,7 +294,7 @@ export const EarlySignalSchema = z.object({
 export type EarlySignal = z.infer<typeof EarlySignalSchema>;
 
 /**
- * A launch (the 尝鲜 lane, owner 2026-12-21): something new to try, seen in
+ * A launch (the new launches lane (新品), owner 2026-12-21): something new to try, seen in
  * a first-hand launch group (`launchGroups`). Not a wave: one source is
  * enough. Code picks and ranks it (`launchesAt` in `@bd/queries`); it shows
  * the echo's own title and links to the echo's URL (invariant 2).
@@ -342,7 +342,7 @@ export const EditionSchema = z.object({
    */
   early: z.array(EarlySignalSchema).max(20).default([]),
   /**
-   * Launches as of this run (the 尝鲜 lane), at most `launchShown`. Missing
+   * Launches as of this run (the new launches lane (新品)), at most `launchShown`. Missing
    * in an edition from a site before it, so it defaults to none.
    */
   launches: z.array(LaunchSchema).max(30).default([]),

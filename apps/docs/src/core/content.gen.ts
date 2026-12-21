@@ -4738,7 +4738,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "producthunt, hackernews, github, hf_spaces, huggingface, openrouter, gh_releases, makers",
                   code: true,
                 },
-                "): the launch groups whose echoes can enter the 尝鲜 (new to try) lane. One source is enough.",
+                "): the launch groups whose echoes can enter the new launches lane. One source is enough.",
               ],
               [
                 {
@@ -10741,7 +10741,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "makers",
                   code: true,
                 },
-                "）：哪些发布类分组的回波可以进入「尝鲜」栏。一个来源就够，不必成浪。",
+                "）：哪些发布类分组的回波可以进入「新品」栏。一个来源就够，不必成浪。",
               ],
               [
                 {
@@ -10753,7 +10753,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "48",
                   code: true,
                 },
-                "）：回波首次出现后，多少小时内仍是尝鲜候选。",
+                "）：回波首次出现后，多少小时内仍是新品候选。",
               ],
               [
                 {
@@ -10765,7 +10765,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "12",
                   code: true,
                 },
-                "）：尝鲜栏最多显示几条。",
+                "）：新品栏最多显示几条。",
                 {
                   text: "0",
                   code: true,
@@ -16754,7 +16754,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "makers",
                   code: true,
                 },
-                "）：哪些發布類分組的回波可以進入「嚐鮮」欄。一個來源就夠，不必成浪。",
+                "）：哪些發布類分組的回波可以進入「新品」欄。一個來源就夠，不必成浪。",
               ],
               [
                 {
@@ -16766,7 +16766,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "48",
                   code: true,
                 },
-                "）：回波首次出現後，多少小時內仍是嚐鮮候選。",
+                "）：回波首次出現後，多少小時內仍是新品候選。",
               ],
               [
                 {
@@ -16778,7 +16778,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "12",
                   code: true,
                 },
-                "）：嚐鮮欄最多顯示幾條。",
+                "）：新品欄最多顯示幾條。",
                 {
                   text: "0",
                   code: true,
@@ -22777,7 +22777,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "makers",
                   code: true,
                 },
-                "）：「尝鲜」（新しく試せるもの）欄の候補になるローンチ系グループ。情報源は一つで足ります。",
+                "）：「新着プロダクト」欄の候補になるローンチ系グループ。情報源は一つで足ります。",
               ],
               [
                 {

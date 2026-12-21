@@ -326,7 +326,7 @@ export const zh: Table = {
     "还不是浪：几个独立的一手来源已经互相呼应，但还没有更大范围的媒体跟进，也还没有摘要。每条都链接到我们最早看到它的地方。",
   "resonance.row.one": "{group} · 1 个来源 · 早期分 {score}",
   "resonance.row.other": "{group} · {sources} 个来源 · 早期分 {score}",
-  "launches.name": "尝鲜",
+  "launches.name": "新品",
   "launches.note":
     "刚发布、现在就能上手试的新产品、工具和模型，来自开发者发布作品的地方。它们不是浪，一个来源就够。每条都链接到它发布的地方。",
   "launches.row.one": "{group}",

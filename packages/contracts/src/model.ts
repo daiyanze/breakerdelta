@@ -572,7 +572,7 @@ export const SettingsSchema = z.object({
    */
   earlyShown: z.number().int().min(0).max(20).default(5),
   /**
-   * Launches, the 尝鲜 lane (owner, 2026-12-21): new things to try, picked
+   * Launches, the new launches lane (新品) (owner, 2026-12-21): new things to try, picked
    * from these first-hand launch groups' echoes. Not waves: one source is
    * enough, and code ranks them (`Edition.launches`).
    */
