@@ -355,6 +355,14 @@ export const SettingsSchema = z.object({
    */
   waveAlgorithm: WaveAlgorithmSchema.default("radar"),
   /**
+   * The board's order under radar (owner, 2026-12-21): `rise`, by each
+   * wave's largest heat gain over `riseHours` (`riseScores` in `@bd/core`),
+   * or `heat`, by heat now (radar's own digest order).
+   */
+  waveRankOrder: z.enum(["rise", "heat"]).default("rise"),
+  /** The window of `waveRankOrder: rise`, in hours: a gain is measured against the run this long before. */
+  riseHours: z.number().int().min(1).max(168).default(24),
+  /**
    * radar `Params` keys that override radar's defaults and the values the
    * site maps from its own settings (ADR 0038, section 3), for example
    * `{ "ebbHours": 72 }`. Checked against radar's schema when a run reads
