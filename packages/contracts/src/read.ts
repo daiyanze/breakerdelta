@@ -245,7 +245,8 @@ export const RankRowSchema = z.object({
   event: EventField,
   /**
    * The topic's category (#655): the key the assign model gave it when the
-   * topic was made, one of `topicCategories` then; null when it has none.
+   * topic was made, or the categorize step later (ADR 0044), one of
+   * `topicCategories` then; null when it has none.
    * Missing in an edition from a site before this field, so it defaults
    * to null.
    */
@@ -294,6 +295,30 @@ export const EarlySignalSchema = z.object({
 export type EarlySignal = z.infer<typeof EarlySignalSchema>;
 
 /**
+ * A launch (the new launches lane (新品), owner 2026-12-21): something new to try, seen in
+ * a first-hand launch group (`launchGroups`). Not a wave: one source is
+ * enough. Code picks and ranks it (`launchesAt` in `@bd/queries`); it shows
+ * the echo's own title and links to the echo's URL (invariant 2).
+ */
+export const LaunchSchema = z.object({
+  /** The echo's id. */
+  id: IdSchema,
+  /** The echo's own title, as `RankRow.sourceHeadline`. */
+  sourceHeadline: OriginalTextSchema,
+  url: z.url({ protocol: /^https?$/ }),
+  /** The fetch group it came from. */
+  groupName: z.string().min(1),
+  firstSeenAt: InstantSchema,
+  /** The source's own count (points, stars, likes) at this run; null when it gives none. */
+  heat: z.number().nonnegative().nullable(),
+  /** Launch groups that carry its topic by this run, 1 when it has no topic yet. */
+  launchSources: z.number().int().positive(),
+  /** Its topic's slug when the topic is a wave by this run, else null. */
+  waveSlug: z.string().min(1).nullable(),
+});
+export type Launch = z.infer<typeof LaunchSchema>;
+
+/**
  * One run as the UI shows it: an "edition" is a display name for a run's time
  * slot (ADR 0015). Nothing here assumes a 60-minute interval.
  */
@@ -317,6 +342,11 @@ export const EditionSchema = z.object({
    * so it defaults to none.
    */
   early: z.array(EarlySignalSchema).max(20).default([]),
+  /**
+   * Launches as of this run (the new launches lane (新品)), at most `launchShown`. Missing
+   * in an edition from a site before it, so it defaults to none.
+   */
+  launches: z.array(LaunchSchema).max(30).default([]),
 });
 export type Edition = z.infer<typeof EditionSchema>;
 
@@ -393,6 +423,27 @@ export const REPORT_SUMMARIES = 20;
 /** Periods before a report's own that it names (`Report.recent`). */
 export const REPORT_RECENT = 6;
 
+/**
+ * Periods on each side of a report's own that its archive names
+ * (`Report.archive`, owner, 2026-12-21): a month of days, a quarter of
+ * weeks, half a year of months.
+ */
+export const REPORT_ARCHIVE_SPAN = { daily: 31, weekly: 13, monthly: 6 } as const;
+
+/** The most periods a report's archive names: its own and the span on each side. */
+export const REPORT_ARCHIVE = 2 * REPORT_ARCHIVE_SPAN.daily + 1;
+
+/** A period in a report's archive, and the wave that led it. */
+export const ReportArchiveEntrySchema = z.object({
+  period: ReportPeriodSchema,
+  /**
+   * The tallest wave at the period's runs, as the report's own lead, named
+   * as it stands now; null when that topic is no longer on the site.
+   */
+  lead: z.object(TopicNameFields).nullable(),
+});
+export type ReportArchiveEntry = z.infer<typeof ReportArchiveEntrySchema>;
+
 /** A wave in a report: the topic as it is named now, and its peak in the period. */
 export const ReportWaveSchema = z.object({
   ...TopicNameFields,
@@ -415,6 +466,12 @@ export const ReportWaveSchema = z.object({
    * `RankRow.summaries`. Only the first `REPORT_SUMMARIES` waves carry it.
    */
   summaries: z.array(LocalizedTextSchema).default([]),
+  /**
+   * The wave's image, chosen as for its ranking row (ADR 0031) as of the
+   * board's run; null when none, hidden, or `newsImages` is off, and for
+   * every wave after the first `REPORT_SUMMARIES`.
+   */
+  image: ImageSchema.nullable().default(null),
 });
 export type ReportWave = z.infer<typeof ReportWaveSchema>;
 
@@ -476,8 +533,21 @@ export const ReportSchema = z.object({
    * most `REPORT_RECENT`; `earlier` is the first of them.
    */
   recent: z.array(ReportPeriodSchema).max(REPORT_RECENT).default([]),
+  /**
+   * The periods with a wave up within `REPORT_ARCHIVE_SPAN` periods of this
+   * one on either side, up to the latest run, this one included, newest
+   * first, each with its lead (owner, 2026-12-21): the list of past
+   * reports a reader picks from.
+   */
+  archive: z.array(ReportArchiveEntrySchema).max(REPORT_ARCHIVE).default([]),
   /** The guide to the period (ADR 0039); null when none was written or none passed. */
   guide: ReportGuideSchema.nullable().default(null),
+  /**
+   * The period's new launches (新品, owner 2026-12-21): first seen in the
+   * period, ranked as `Edition.launches` (`launchShown`, `launchPerGroup`),
+   * with their heat as of the latest run.
+   */
+  launches: z.array(LaunchSchema).max(30).default([]),
 });
 export type Report = z.infer<typeof ReportSchema>;
 

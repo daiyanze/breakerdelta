@@ -55,10 +55,10 @@ import { normaliseUrl } from "@bd/core";
 import { type Db, echoes } from "@bd/db";
 import type { Blobs } from "@bd/ports";
 import { sql } from "drizzle-orm";
-import { type Adapter, ParseError } from "../sources/adapter.ts";
+import { type Adapter, ParseError, type SourceItem } from "../sources/adapter.ts";
 import { imageAddress } from "../sources/image.ts";
 import type { Step, StepContext } from "./runner.ts";
-import { type RawScan, rawKey, type ScanOutput } from "./scan.ts";
+import { rawResponses, readRawScan, type ScanOutput } from "./scan.ts";
 import { readSettings } from "./settings.ts";
 
 export interface IngestDeps {
@@ -142,11 +142,12 @@ async function readGroup(
   groupId: string,
 ) {
   if (!adapter) return null;
-  const bytes = await blobs.get(rawKey(slot, groupId));
-  if (bytes === null) return null;
   try {
-    const raw = JSON.parse(new TextDecoder().decode(bytes)) as RawScan;
-    const items = raw.responses.flatMap((r) => adapter.parse(r.body, r.url));
+    const raw = await readRawScan(blobs, slot, groupId);
+    if (raw === null) return null;
+    // One response at a time: only the parsed items are kept, not the bodies.
+    const items: SourceItem[] = [];
+    for await (const r of rawResponses(blobs, raw)) items.push(...adapter.parse(r.body, r.url));
     return { items, fetchedAt: raw.fetchedAt };
   } catch (err) {
     // A response scan read once should read again; if not, skip the group,

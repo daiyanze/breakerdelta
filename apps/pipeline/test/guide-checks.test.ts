@@ -109,6 +109,7 @@ describe("offeredWaves", () => {
       sourceCount: 3,
       echoCount: 5,
       summaries,
+      image: null,
     }) satisfies Report["waves"][number];
   const report = {
     waves: [

@@ -19,6 +19,7 @@ import { among, type QueryContext } from "./context.ts";
 import { earlySignals } from "./early.ts";
 import { eventFactsAt } from "./events.ts";
 import { waveImages } from "./images.ts";
+import { launchesAt } from "./launches.ts";
 import { addDays, clockOf, dayOf, dayRange, instant } from "./time.ts";
 import { hasEchoes, namesOf, summaryBodies, type Wave, wavesAt } from "./waves.ts";
 
@@ -112,10 +113,11 @@ export async function edition(
   const time = (ms: number) => instant(ms, timeZone);
   const waves = await wavesAt(ctx, slot, "up");
   const ids = waves.map((w) => w.id);
-  const [trend, images, early, facts, bodies] = await Promise.all([
+  const [trend, images, early, launches, facts, bodies] = await Promise.all([
     trends(ctx, slot, ids),
     waveImages(ctx, slot, ids),
     earlySignals(ctx, slot),
+    launchesAt(ctx, slot, new Map(waves.map((w) => [w.id, w.slug]))),
     eventFactsAt(ctx, slot, ids),
     // The waves a front page shows as tiles; the rest carry none.
     summaryBodies(ctx, slot, ids.slice(0, EDITION_SUMMARIES)),
@@ -158,6 +160,7 @@ export async function edition(
       height: w.height,
     })),
     early,
+    launches,
   };
 }
 

@@ -258,6 +258,6 @@ describe("attend cases (#675)", () => {
         input: { echoes: [{ id: "e1", title: "t" }], topics: [] },
         expect: "pass",
       }),
-    ).toThrow("only attend cases have expect");
+    ).toThrow("only attend and categorize cases have expect");
   });
 });

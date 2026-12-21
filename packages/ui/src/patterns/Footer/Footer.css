@@ -1,10 +1,14 @@
 /*
  * The footer (#111), one picture (owner, 2026-12-13): a strip of sea as wide
- * as the window. No rule and no wave above it: its top edge is straight,
- * as every section's is (owner, 2026-12-19). The sky is `tint`. The
- * beam is `sun` by day and the landing hero's darker `sun` at night, a wedge from the lamp to the window's left edge, and the
- * subscribe form lies on it in the light scheme's colours (`on-sun` words),
- * in both themes. Under the sky three waves (`sky`, `blue`, `solid`) and
+ * as the window. No rule and no wave above it, and no edge: the page's
+ * ground turns into the sky over `--footer-scene-sky-fade`, which is open
+ * sky above the beam (owner, 2026-12-19: no wave; 2026-12-21: a fade, not
+ * an edge, and more sky). The sky is `tint`. The
+ * beam shows at night only (owner, 2026-12-21: a lighthouse's light is not
+ * seen by day), the bright `sun` at night, a wedge from the lamp to
+ * the window's left edge, and from the two-column breakpoint the subscribe
+ * form lies on it in the light scheme's colours; by day, and on phones, it
+ * lies on the sky. Under the sky three waves (`sky`, `blue`, `solid`) and
  * under them the deep water, `solid`, with the links and the notes in the
  * light `paper`.
  *
@@ -15,8 +19,8 @@
  * are `clip-path` polygons that start there. From the two-column breakpoint
  * (`TWO_COLUMNS_FROM`) the wedge runs to the left edge and the form sits
  * inside it; the room above and below the form and the form's greatest
- * width keep it there. On phones the beam fills the sky above two rays, from
- * the sky's straight top edge, the form at the top and the lighthouse under it.
+ * width keep it there. On phones the wedge is narrow and passes under the
+ * form, which lies on the sky, with the lighthouse under it.
  *
  * Day and night: `light-dark()` shows the cloud in the light theme and the
  * moon, the stars and the lamp's light on the water in the
@@ -112,23 +116,34 @@
     --footer-night-ground: light-dark(transparent, var(--ink));
     --footer-night-dim: light-dark(transparent, var(--ink-2));
     --footer-night-light: light-dark(transparent, var(--sun));
+    /* The lamp's glass: unlit `paper` by day, lit `sun` at night. */
+    --footer-lamp: light-dark(var(--paper), var(--sun));
     /*
-     * The beam: `sun` by day; at night the landing hero's beam, `sun` at
-     * `--footer-beam-opacity` over the sky, solid so the form's ground matches.
+     * The beam: none by day, when a lighthouse's light is not seen, and the
+     * bright `sun` at night (owner, 2026-12-21). By day the form lies on the
+     * sky; its words are `on-sun`, on the sky by day and on the beam at night.
      */
-    /* Words on the beam: the landing hero title's, `on-sun` by day and light at night. */
-    --footer-on-beam: light-dark(var(--on-sun), var(--ink));
-    --footer-beam: light-dark(
-      var(--sun),
-      color-mix(in srgb, var(--sun) calc(var(--footer-beam-opacity) * 100%), var(--tint))
-    );
+    --footer-on-beam: var(--on-sun);
+    --footer-beam: light-dark(transparent, var(--sun));
+
+    /* The fade from the page's ground to the sky: eased, so neither end shows a line. */
+    --footer-fade: var(--footer-scene-sky-fade-phone);
 
     position: relative;
     margin-block-start: var(--space-6);
-    background: var(--tint);
+    padding-block-start: var(--footer-fade);
+    background-image: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in oklab, var(--tint) 10%, transparent) calc(var(--footer-fade) * 0.25),
+      color-mix(in oklab, var(--tint) 35%, transparent) calc(var(--footer-fade) * 0.5),
+      color-mix(in oklab, var(--tint) 72%, transparent) calc(var(--footer-fade) * 0.75),
+      var(--tint) var(--footer-fade)
+    );
 
     @media (min-width: 960px) {
       --footer-light-end: max(var(--page-gutter), calc((100% - var(--content)) / 2));
+      --footer-fade: var(--footer-scene-sky-fade);
     }
   }
 
@@ -146,72 +161,73 @@
   }
 
   /*
-   * The beam. On phones: everything above two rays from the lamp, one to
-   * each edge of the window, from a wave for a top edge down. From the
-   * two-column breakpoint: the wedge between two rays to the left edge.
+   * The beam: the wedge between two rays from the lamp to the left edge,
+   * on phones too (owner, 2026-12-21: a yellow block fading in over the
+   * form looked unnatural). On phones the wedge passes under the form, which
+   * lies on the sky; from the two-column breakpoint it is wide and the form
+   * lies on it. Where its rays meet the left edge is `--footer-wedge-top`
+   * and `--footer-wedge-bottom`.
+   *
+   * Turned, the wedge's end must still reach past the window's left edge,
+   * so the box is painted `space-5` past it. Its content box stays the
+   * sky's width, and the wedge and the point it turns about are read against
+   * that box: a share in `--footer-lamp-end` is a share of the sky.
    */
   .Footer-beam {
-    position: absolute;
-    inset: 0;
-    background: var(--footer-beam);
-    clip-path: polygon(
-      calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise)),
-      0 calc(100% - var(--footer-scene-lamp-rise) - var(--footer-scene-beam-low-lift)),
-      0 0,
-      100% 0,
-      100% calc(100% - var(--footer-scene-lamp-rise) - var(--footer-scene-beam-high-lift))
+    --footer-wedge-top: calc(
+      100% -
+      var(--footer-scene-lamp-rise) -
+      var(--footer-scene-beam-phone-up)
+    );
+    --footer-wedge-bottom: calc(
+      100% -
+      var(--footer-scene-lamp-rise) +
+      var(--footer-scene-beam-phone-down)
     );
 
-    @media (min-width: 960px) {
-      /*
-       * Turned, the wedge's end must still reach past the window's left
-       * edge, so the box is painted `space-5` past it. Its content box stays
-       * the sky's width, and the wedge and the point it turns about are read
-       * against that box: a share in `--footer-lamp-end` is a share of the sky.
-       */
-      inset-block-start: 0;
-      inset-inline-start: calc(-1 * var(--space-5));
-      padding-inline-start: var(--space-5);
-      clip-path: polygon(
-          calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise)),
-          calc(-1 * var(--space-5)) var(--footer-scene-beam-top),
-          calc(-1 * var(--space-5)) var(--footer-scene-beam-bottom)
-        )
-        content-box;
-      transform-box: content-box;
-      transform-origin: calc(100% - var(--footer-lamp-end))
-        calc(100% - var(--footer-scene-lamp-rise));
+    position: absolute;
+    inset: 0;
+    inset-inline-start: calc(-1 * var(--space-5));
+    padding-inline-start: var(--space-5);
+    background: var(--footer-beam);
+    clip-path: polygon(
+        calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise)),
+        calc(-1 * var(--space-5)) var(--footer-wedge-top),
+        calc(-1 * var(--space-5)) var(--footer-wedge-bottom)
+      )
+      content-box;
+    transform-box: content-box;
+    transform-origin: calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise));
 
-      /* The wedge turns with the short beam, by the same angle: one light through the lamp. */
-      @media (prefers-reduced-motion: no-preference) {
-        animation: Footer-sweep var(--footer-beam-sweep) ease-in-out infinite;
-      }
+    /* The wedge turns with the short beam, by the same angle: one light through the lamp. */
+    @media (prefers-reduced-motion: no-preference) {
+      animation: Footer-sweep var(--footer-beam-sweep) ease-in-out infinite;
+    }
+
+    @media (min-width: 960px) {
+      --footer-wedge-top: var(--footer-scene-beam-top);
+      --footer-wedge-bottom: var(--footer-scene-beam-bottom);
     }
   }
 
   /*
-   * The short beam on the other side, from the two-column breakpoint; it
+   * The short beam on the other side, on phones too; it
    * turns about the lamp. Its box starts at the lamp, so the lamp is its
    * own left edge: a share of the sky's width in `--footer-lamp-end` is
    * read against the sky here and never against this wider box, and the
    * point it turns about is the point it starts from.
    */
   .Footer-beam-far {
-    display: none;
-
-    @media (min-width: 960px) {
-      display: block;
-      position: absolute;
-      inset-block: 0;
-      inset-inline: calc(100% - var(--footer-lamp-end)) calc(-1 * var(--footer-scene-beam-reach));
-      background: var(--footer-beam);
-      clip-path: polygon(
-        0 calc(100% - var(--footer-scene-lamp-rise)),
-        100% calc(100% - var(--footer-scene-lamp-rise) - var(--footer-scene-beam-far-up)),
-        100% calc(100% - var(--footer-scene-lamp-rise) + var(--footer-scene-beam-far-down))
-      );
-      transform-origin: 0 calc(100% - var(--footer-scene-lamp-rise));
-    }
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(100% - var(--footer-lamp-end)) calc(-1 * var(--footer-scene-beam-reach));
+    background: var(--footer-beam);
+    clip-path: polygon(
+      0 calc(100% - var(--footer-scene-lamp-rise)),
+      100% calc(100% - var(--footer-scene-lamp-rise) - var(--footer-scene-beam-far-up)),
+      100% calc(100% - var(--footer-scene-lamp-rise) + var(--footer-scene-beam-far-down))
+    );
+    transform-origin: 0 calc(100% - var(--footer-scene-lamp-rise));
 
     @media (prefers-reduced-motion: no-preference) {
       animation: Footer-sweep var(--footer-beam-sweep) ease-in-out infinite;
@@ -279,34 +295,35 @@
   }
 
   /*
-   * The form, on the beam: its field and button in the light scheme's
-   * colours in both themes. Its words are the landing hero's title's
-   * (owner, 2026-12-18): `on-sun` by day and the night's light `ink` at
-   * night, set here in the page's scheme and inherited. Its own ground is
-   * the beam's colour too, so a form taller than the wedge (a long answer)
-   * stays readable. `ink-2` and `red` words are too close to the beam: the
-   * privacy link and an error take the form's words' colour.
+   * The form. On phones it lies on the sky, above the wedge, in the page's
+   * own colours (owner, 2026-12-21). From the two-column breakpoint it lies
+   * on the beam: its field and button in the light scheme's colours in both
+   * themes, its words the landing hero's title's (owner, 2026-12-18):
+   * `on-sun` by day and the night's light `ink` at night, set here in the
+   * page's scheme and inherited. Its own ground is the beam's colour too, so
+   * a form taller than the wedge (a long answer) stays readable. `ink-2` and
+   * `red` words are too close to the beam: the privacy link and an error
+   * take the form's words' colour.
    */
   .Footer-top {
-    color: var(--footer-on-beam);
-    /* In the page's scheme, so at night it is the night beam; the form in it takes the light one. */
-    background: var(--footer-beam);
-
-    & > * {
-      color-scheme: light;
-    }
-
     @media (min-width: 960px) {
       max-inline-size: min(var(--footer-scene-form), var(--footer-scene-form-share));
+      color: var(--footer-on-beam);
+      /* In the page's scheme, so at night it is the night beam; the form in it takes the light one. */
+      background: var(--footer-beam);
       border-start-end-radius: var(--footer-scene-form-corner);
       border-end-end-radius: var(--footer-scene-form-corner);
-    }
 
-    & .SubscribeForm-privacy,
-    & .SubscribeForm-choice-label,
-    & .SubscribeForm-reports-legend,
-    & .SubscribeForm-message[data-error] {
-      color: inherit;
+      & > * {
+        color-scheme: light;
+      }
+
+      & .SubscribeForm-privacy,
+      & .SubscribeForm-choice-label,
+      & .SubscribeForm-reports-legend,
+      & .SubscribeForm-message[data-error] {
+        color: inherit;
+      }
     }
   }
 
@@ -418,8 +435,8 @@
     fill: var(--ink);
   }
 
-  .Footer-sun {
-    fill: var(--sun);
+  .Footer-lamp {
+    fill: var(--footer-lamp);
   }
 
   .Footer-edge,

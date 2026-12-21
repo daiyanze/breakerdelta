@@ -11,6 +11,7 @@
 import type {
   AssignResult,
   AttentionResult,
+  CategorizeResult,
   GuideResult,
   Language,
   ModelLanguage,
@@ -93,6 +94,25 @@ export interface GuideInput {
   languages: readonly ModelLanguage[];
 }
 
+/** One topic as the categorize call sees it (owner, 2026-12-21). */
+export interface CategorizeTopic {
+  /** The ref the answer cites it by: `t1`, `t2`, ... */
+  ref: string;
+  /** Its title, and its published summary when it has one, in one language of the site. */
+  title: string;
+  summary?: string;
+}
+
+/**
+ * categorize (owner, 2026-12-21): topics with no category, and the keys
+ * of `topicCategories` to choose from. No height, rank, count, source or
+ * address.
+ */
+export interface CategorizeInput {
+  topics: readonly CategorizeTopic[];
+  categories: readonly string[];
+}
+
 /**
  * The result says which provider and model answered, so a summary can record
  * its writer (ADR 0005).
@@ -110,4 +130,10 @@ export interface ModelDriver {
    * it has no guide model, and the pipeline skips the guide step.
    */
   guide?(input: GuideInput): Promise<ChainResult<GuideResult>>;
+  /**
+   * The categorizer of topics with no category (owner, 2026-12-21).
+   * Optional: a driver without it has no categorize model, and the
+   * pipeline skips the categorize step.
+   */
+  categorize?(input: CategorizeInput): Promise<ChainResult<CategorizeResult>>;
 }

@@ -23,6 +23,7 @@ export const officialBlogs = feedGroup("official_blogs");
 export const techMedia = feedGroup("tech_media");
 export const aiMedia = feedGroup("ai_media");
 export const techBlogs = feedGroup("tech_blogs");
+export const makers = feedGroup("makers");
 
 /**
  * Google News, AI search (`google_news`). Item links are Google's own article

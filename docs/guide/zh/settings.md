@@ -16,6 +16,8 @@ order: 22
 
 - `runIntervalMinutes`（默认 `60`）：两次运行之间的分钟数，至少 15。
 - `waveAlgorithm`（默认 `radar`）：由哪套规则决定榜单。`radar`：由 `@breakerdelta/radar` 的事件模型决定状态、分数、排名和邮件（ADR 0038）。`v2`：站点以前的话题规则，radar 的事件模型在旁边并行计算（影子模式），下一个版本删除。
+- `waveRankOrder`（默认 `rise`）：榜单的排法。`rise` 按浪在 `riseHours` 内最大的 heat 涨幅排，正在涨的浪排在虽然高但已经平稳的浪前面；`heat` 按当前 heat 排。
+- `riseHours`（默认 `24`）：`rise` 的时间窗口，单位小时，范围 1 到 168。
 - `radarParams`（默认 `{}`）：覆盖 radar 默认值的参数名和值，例如 `{ "ebbHours": 72 }`。radar 不认识的名字会让本次运行的 compute 步骤带着 radar 的报错停下。
 - `stepMaxAttempts`（默认 `3`）：一步重试几次后，这次运行算失败。
 - `runLeaseMinutes`（默认 `30`）：被中断的运行占住时段多久，之后别的运行才能接着跑。
@@ -44,8 +46,13 @@ order: 22
 - `guideHours`（默认 `daily 6, weekly 24, monthly 24`）：报告的周期还没结束时，模型为它写的导读两版之间至少隔多少小时，日报、周报、月报各一个值。周期结束后再写最后一版。某一种填 `0` 就不给它写导读。
 - `guidesPerRun`（默认 `2`）：一次运行最多写多少篇导读，其余等下一次。填 `0` 关掉导读。
 - `guideWaves`（默认 `12`）：写导读的模型能读到这一期最高的多少个浪的摘要。
+- `categorizePerRun`（默认 `30`）：每次运行用一次调用，让模型给多少个最近没有分类的浪补上分类，免得报告把它们都放进“其他”。已有的分类不会被改。`0` 关掉。
 - `mediaGroups`（默认 `tech_media`、`google_news`）：计算领先时间时代表“媒体已报道”的分组。
 - `earlyShown`（默认 `5`）：全部的浪页面和早报最多显示几条早期信号，分数高的在前。`0` 不显示。
+- `launchGroups`（默认 `producthunt`、`hackernews`、`github`、`hf_spaces`、`huggingface`、`openrouter`、`gh_releases`、`makers`）：哪些发布类分组的回波可以进入「新品」栏。一个来源就够，不必成浪。
+- `launchHours`（默认 `48`）：回波首次出现后，多少小时内仍是新品候选。
+- `launchShown`（默认 `12`）：新品栏最多显示几条。`0` 不显示。
+- `launchPerGroup`（默认 `3`）：同一个分组最多占几条，免得一个渠道占满。
 - `halfLifeHours`（默认 `24`）：回波分量减半所需的小时数。
 - `heightScale`（默认 `10`）：所有浪高乘以这个数。
 - `sourceBonus`（默认 `0.5`）：第一个之后每多一个独立来源增加的权重。

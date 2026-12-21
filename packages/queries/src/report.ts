@@ -7,10 +7,12 @@
  * into, and every topic is named as it stands on the board now.
  */
 import {
+  REPORT_ARCHIVE_SPAN,
   REPORT_RECENT,
   REPORT_SUMMARIES,
   REPORT_WAVES_MAX,
   type Report,
+  type ReportArchiveEntry,
   type ReportGuide,
   type ReportKind,
 } from "@bd/contracts";
@@ -18,7 +20,9 @@ import { slotId, slotStart } from "@bd/core";
 import { reportGuides, reportGuideTexts, topics, wavePoints } from "@bd/db";
 import { and, asc, desc, eq, gte, lt, lte, sql } from "drizzle-orm";
 import type { QueryContext } from "./context.ts";
-import { periodDays, periodOf } from "./periods.ts";
+import { waveImages } from "./images.ts";
+import { launchesIn } from "./launches.ts";
+import { periodDays, periodOf, shiftPeriod } from "./periods.ts";
 import { dayOf, dayStart, instant } from "./time.ts";
 import { summaryBodies, survivors, wavesAt } from "./waves.ts";
 
@@ -99,14 +103,21 @@ export async function report(
   const inPeriod = (ms: number) => ms >= from && ms < to;
   const limit = Math.max(0, Math.min(REPORT_WAVES_MAX, Math.floor(opts.limit ?? DEFAULT_LIMIT)));
   const shown = listed.slice(0, limit);
-  const [bodies, recent, guide] = await Promise.all([
-    summaryBodies(
-      ctx,
-      board,
-      shown.slice(0, REPORT_SUMMARIES).map(({ wave }) => wave.id),
-    ),
+  const full = shown.slice(0, REPORT_SUMMARIES).map(({ wave }) => wave.id);
+  const lead = listed[0]?.wave;
+  const [bodies, images, recent, guide, archive, launches] = await Promise.all([
+    summaryBodies(ctx, board, full),
+    waveImages(ctx, board, full),
     earlierPeriods(ctx, kind, from, timeZone),
     guideOf(ctx, kind, period, board, survivor, timeZone),
+    archiveOf(ctx, { kind, period, board, survivor, timeZone, lead: lead?.id ?? null }),
+    // The period's new launches (新品), ranked as the front page's lane.
+    launchesIn(ctx, {
+      slot: board,
+      since: from,
+      until: to,
+      waveSlugs: new Map(listed.map(({ wave }) => [wave.id, wave.slug])),
+    }),
   ]);
   return {
     kind,
@@ -128,13 +139,91 @@ export async function report(
       sourceCount: wave.sourceCount,
       echoCount: wave.echoCount,
       summaries: bodies.get(wave.id) ?? [],
+      image: images.get(wave.id) ?? null,
     })),
     // The nearest period with a wave up on either side, so neither link leads nowhere.
     earlier: near(before?.slot ?? null),
     later: near(after?.slot ?? null),
     recent,
+    archive,
     guide,
+    launches,
   };
+}
+
+/**
+ * The periods near a report's own and the wave that led each (owner,
+ * 2026-12-21): the tallest point of every run within `REPORT_ARCHIVE_SPAN`
+ * periods on either side, one row a run, gathered into periods. A topic
+ * merged away counts as its survivor; the report's own period keeps the
+ * report's own lead, so the two never differ on a tie.
+ */
+async function archiveOf(
+  ctx: QueryContext,
+  at: {
+    kind: ReportKind;
+    period: string;
+    board: string;
+    survivor: ReadonlyMap<string, string>;
+    timeZone: string;
+    lead: string | null;
+  },
+): Promise<ReportArchiveEntry[]> {
+  const { kind, period, board, survivor, timeZone } = at;
+  const span = REPORT_ARCHIVE_SPAN[kind];
+  const first = periodDays(kind, shiftPeriod(kind, period, -span));
+  const last = periodDays(kind, shiftPeriod(kind, period, span));
+  if (first === null || last === null) return [];
+  // SQLite gives the bare columns of the row that holds the MAX.
+  const tops = await ctx.db
+    .select({
+      slot: wavePoints.slot,
+      id: wavePoints.topicId,
+      height: sql<number>`MAX(${wavePoints.height})`,
+    })
+    .from(wavePoints)
+    .where(
+      and(
+        eq(wavePoints.state, "up"),
+        gte(wavePoints.slot, slotId(dayStart(first.first, timeZone), 1)),
+        lt(wavePoints.slot, slotId(dayStart(last.next, timeZone), 1)),
+        lte(wavePoints.slot, board),
+      ),
+    )
+    .groupBy(wavePoints.slot)
+    .orderBy(asc(wavePoints.slot));
+  // In slot order, so a period's first run of its tallest point is the one kept.
+  const leads = new Map<string, { id: string; height: number }>();
+  for (const top of tops) {
+    const p = periodOf(kind, dayOf(slotStart(top.slot), timeZone));
+    const was = leads.get(p);
+    if (was === undefined || top.height > was.height)
+      leads.set(p, { id: survivor.get(top.id) ?? top.id, height: top.height });
+  }
+  const own = leads.get(period);
+  if (own !== undefined && at.lead !== null) leads.set(period, { ...own, id: at.lead });
+  const names = new Map(
+    (await wavesAt(ctx, board, [...new Set([...leads.values()].map((l) => l.id))])).map(
+      (w) => [w.id, w] as const,
+    ),
+  );
+  return [...leads.entries()]
+    .sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
+    .map(([p, { id }]) => {
+      const wave = names.get(id);
+      return {
+        period: p,
+        lead:
+          wave === undefined
+            ? null
+            : {
+                slug: wave.slug,
+                headlines: wave.headlines,
+                shortTitles: wave.shortTitles,
+                sourceHeadline: wave.sourceHeadline,
+              },
+      };
+    });
 }
 
 /**

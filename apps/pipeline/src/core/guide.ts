@@ -40,7 +40,7 @@
  *
  * A failed call writes no row: the guide is due again next run. The calls
  * are recorded in `model_calls` under the task `summarize`, whose chain
- * they use; their prompt version, `guide-v1`, tells them apart. The output
+ * they use; their prompt version (`GUIDE_VERSION`) tells them apart. The output
  * holds kinds, periods, counts and check names only (invariant 6).
  */
 import {

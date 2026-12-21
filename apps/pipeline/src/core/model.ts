@@ -83,6 +83,12 @@ export interface RunModel {
    */
   guide?: ModelDriver | null;
   /**
+   * The categorizer of topics with no category (owner, 2026-12-21): the
+   * summarize chain without its queue entry, with the categorize prompt.
+   * Null or left out: no categorize model this run.
+   */
+  categorize?: ModelDriver | null;
+  /**
    * The summarize job queue (ADR 0025): set when `summarizeProviders` starts
    * with `QUEUE_URL` and the summarize prompt ships. Null or left out: no
    * queue. Whether it is on for a run (a recent valid poll) is the step's to
@@ -112,7 +118,7 @@ export function noModelDriver(): ModelDriver {
   const fail = async (): Promise<never> => {
     throw new Error("no model");
   };
-  return { assign: fail, attend: fail, summarize: fail, guide: fail };
+  return { assign: fail, attend: fail, summarize: fail, guide: fail, categorize: fail };
 }
 
 /**
@@ -252,6 +258,7 @@ export function runModel(
       attend: fake,
       summarize: fake,
       guide: fake,
+      categorize: fake,
       summarizeQueue: null,
       assignQueue: null,
     };
@@ -287,5 +294,6 @@ export function runModel(
     attend: chain(settings.assignProviders, prompts?.attend !== undefined),
     summarize: chain(settings.summarizeProviders, prompts?.summarize !== undefined),
     guide: chain(settings.summarizeProviders, prompts?.guide !== undefined),
+    categorize: chain(settings.summarizeProviders, prompts?.categorize !== undefined),
   };
 }

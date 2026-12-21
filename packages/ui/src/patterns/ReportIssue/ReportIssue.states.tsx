@@ -1,5 +1,7 @@
 /** @jsxImportSource preact */
 import { states } from "../../runtime/index.ts";
+import { photo } from "../NewsImage/NewsImage.states.tsx";
+import type { NewsImageProps } from "../NewsImage/NewsImage.tsx";
 import { ReportIssue, type ReportIssueProps, type ReportItem } from "./ReportIssue.tsx";
 
 // Sample data from board 01 (the 14:00 edition of Nov 19), written out in
@@ -121,13 +123,49 @@ const BRIEFS = {
   ],
 };
 
-const ARCHIVE = {
-  title: "Earlier reports",
-  items: [
-    { href: "/reports/weekly/2026-11-09", label: "Nov 9 to Nov 15" },
-    { href: "/reports/weekly/2026-11-02", label: "Nov 2 to Nov 8" },
-    { href: "/reports/weekly/2026-10-26", label: "Oct 26 to Nov 1" },
+const week = (monday: string, number: string, note: string, title: string, current = false) => ({
+  href: `/reports/weekly/${monday}`,
+  number,
+  note,
+  title: { text: title, lang: "en" },
+  current,
+});
+
+const ARCHIVE: NonNullable<ReportIssueProps["archive"]> = {
+  title: "Past issues",
+  toggle: "Past issues · Nov 16 to Nov 22",
+  groups: [
+    {
+      label: "November 2026",
+      count: "3 issues",
+      items: [
+        week(
+          "2026-11-16",
+          "16",
+          "to Nov 22",
+          "Chip maker's board rules out the founder's return",
+          true,
+        ),
+        week("2026-11-09", "9", "to Nov 15", "Six banks go down on the same afternoon"),
+        week(
+          "2026-11-02",
+          "2",
+          "to Nov 8",
+          "Open-weight model ships at a quarter of the flagship's price",
+        ),
+      ],
+    },
+    {
+      label: "October 2026",
+      count: "1 issue",
+      items: [week("2026-10-26", "26", "to Nov 1", "Airline bans AI agents from booking")],
+    },
   ],
+};
+
+const PAGER: NonNullable<ReportIssueProps["pager"]> = {
+  label: "The issues before and after",
+  earlier: { href: "/reports/weekly/2026-11-09", label: "Previous: Nov 9 to Nov 15" },
 };
 
 const base: ReportIssueProps = {
@@ -138,58 +176,119 @@ const base: ReportIssueProps = {
   sections: SECTIONS,
   briefs: BRIEFS,
   archive: ARCHIVE,
+  pager: PAGER,
 };
+
+/** A news image in its frame: a drawn "photo", or with none the wave's own picture. */
+const picture = (seed: string, swell: number, withPhoto = true): NewsImageProps =>
+  withPhoto
+    ? {
+        image: { src: photo(1200, 675), width: 1200, height: 675 },
+        art: { seed, swell },
+        credit: { text: "Image: example.com", href: `https://example.com/news/${seed}` },
+      }
+    : { art: { seed, swell }, credit: { text: "Picture: Breaker Delta" } };
 
 /** The lead with no summary yet. */
 function bare({ summary: _summary, ...rest }: ReportIssueProps["lead"]): ReportIssueProps["lead"] {
   return rest;
 }
 
+const GUIDE: NonNullable<ReportIssueProps["guide"]> = {
+  label: "Guide",
+  headline: "A founder stays out, and agents meet their first limits",
+  lang: "en",
+  refsLabel: "About",
+  paragraphs: [
+    {
+      text: "The chipmaker's board settled the question that had hung over it: the founder will not return as chief executive, and a search for an outside candidate starts this month.",
+      refs: [
+        {
+          href: "/topic/chipmaker-board-founder-ceo",
+          label: "Chipmaker board rules out its founder",
+          lang: "en",
+        },
+      ],
+    },
+    {
+      text: "Much of the rest was about what agents may do without asking: a state lawsuit over 80 incidents, an airline's ban on agent bookings, and a browser's new permission prompt.",
+      refs: [
+        {
+          href: "/topic/ai-lab-sued-over-agents",
+          label: "AI lab sued over agents",
+          lang: "en",
+        },
+        {
+          href: "/topic/airline-bans-booking-agents",
+          label: "Airline bans booking agents",
+          lang: "en",
+        },
+        {
+          href: "/topic/browser-agent-permissions",
+          label: "Browser asks before agents act",
+          lang: "en",
+        },
+      ],
+    },
+    // A paragraph whose waves have all left the site: no links under it.
+    { text: "Two more stories were about systems failing in public.", refs: [] },
+  ],
+  note: "Written by a model from the summaries below, Nov 19, 14:00. Code checked that it cites only these waves and names nothing they do not.",
+};
+
+/** New launches of the period (新品): no number; one with a line, one that became a wave. */
+const LAUNCHES: NonNullable<ReportIssueProps["launches"]> = {
+  id: "report-launches",
+  name: "New launches",
+  count: "3 launches",
+  items: [
+    {
+      href: "https://example.com/launch/notes-app",
+      title: { text: "Margin: a notes app that files itself", lang: "en" },
+      note: { text: "A notes app for the phone; free to try from the app store.", lang: "en" },
+      meta: "Product Hunt. Seen Nov 19, 12:40",
+    },
+    {
+      href: "https://example.com/launch/tiny-agent",
+      title: { text: "Show HN: a 300-line coding agent", lang: "en" },
+      meta: "Hacker News. Seen Nov 19, 13:10",
+      wave: { href: "/topic/tiny-coding-agent", label: "Became a wave" },
+    },
+    {
+      href: "https://example.com/launch/voice-model",
+      title: { text: "An open voice model for small devices", lang: "en" },
+      meta: "Hugging Face. Seen Nov 19, 09:30",
+    },
+  ],
+};
+
 export default states(ReportIssue, {
   default: base,
+  // With the period's new launches, a section before the waves' sections.
+  launches: { ...base, launches: LAUNCHES },
   // With the guide article a model wrote for the period.
   guide: {
     ...base,
+    guide: GUIDE,
+  },
+  // With news images (owner, 2026-12-21): the lead's, the highlights' and one beside each
+  // guide paragraph, at the end of one and the start of the next; the last has none.
+  images: {
+    ...base,
     guide: {
-      label: "Guide",
-      headline: "A founder stays out, and agents meet their first limits",
-      lang: "en",
-      refsLabel: "About",
-      paragraphs: [
-        {
-          text: "The chipmaker's board settled the question that had hung over it: the founder will not return as chief executive, and a search for an outside candidate starts this month.",
-          refs: [
-            {
-              href: "/topic/chipmaker-board-founder-ceo",
-              label: "Chipmaker board rules out its founder",
-              lang: "en",
-            },
-          ],
-        },
-        {
-          text: "Much of the rest was about what agents may do without asking: a state lawsuit over 80 incidents, an airline's ban on agent bookings, and a browser's new permission prompt.",
-          refs: [
-            {
-              href: "/topic/ai-lab-sued-over-agents",
-              label: "AI lab sued over agents",
-              lang: "en",
-            },
-            {
-              href: "/topic/airline-bans-booking-agents",
-              label: "Airline bans booking agents",
-              lang: "en",
-            },
-            {
-              href: "/topic/browser-agent-permissions",
-              label: "Browser asks before agents act",
-              lang: "en",
-            },
-          ],
-        },
-        // A paragraph whose waves have all left the site: no links under it.
-        { text: "Two more stories were about systems failing in public.", refs: [] },
-      ],
-      note: "Written by a model from the summaries below, Nov 19, 14:00. Code checked that it cites only these waves and names nothing they do not.",
+      ...GUIDE,
+      paragraphs: GUIDE.paragraphs.map((p, i) =>
+        i === 0
+          ? { ...p, image: picture("chipmaker-board-founder-ceo", 0.8) }
+          : i === 1
+            ? { ...p, image: picture("ai-lab-sued-over-agents", 0.6, false) }
+            : p,
+      ),
+    },
+    lead: { ...LEAD, image: { ...picture("chipmaker-ceo", 0.9), eager: true } },
+    highlights: {
+      title: "Highlights",
+      items: HIGHLIGHTS.map((h, i) => ({ ...h, image: picture(h.href, 0.5, i !== 1) })),
     },
   },
   // A quiet period: the lead alone.
@@ -268,7 +367,33 @@ export default states(ReportIssue, {
     },
     archive: {
       title: "往期",
-      items: [{ href: "/zh-hans/reports/weekly/2026-11-09", label: "11月9日至11月15日" }],
+      toggle: "往期 · 11月16日至11月22日",
+      groups: [
+        {
+          label: "2026年11月",
+          count: "2 期",
+          items: [
+            {
+              href: "/zh-hans/reports/weekly/2026-11-16",
+              number: "16",
+              note: "至 11月22日",
+              title: { text: "芯片厂董事会排除创始人回归", lang: "zh" },
+              current: true,
+            },
+            {
+              href: "/zh-hans/reports/weekly/2026-11-09",
+              number: "9",
+              note: "至 11月15日",
+              title: { text: "六家银行同一个下午宕机", lang: "zh" },
+              current: false,
+            },
+          ],
+        },
+      ],
+    },
+    pager: {
+      label: "前后各期",
+      earlier: { href: "/zh-hans/reports/weekly/2026-11-09", label: "上一期：11月9日至11月15日" },
     },
   },
 });

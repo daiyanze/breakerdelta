@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createDeskActions } from "../src/core/desk.ts";
+import { errorClass } from "../src/core/desk-reads.ts";
 import { migratedDatabase, NOW } from "./helpers.ts";
 
 const HOUR = 60 * 60 * 1000;
@@ -62,22 +63,31 @@ function setup() {
   run(
     "INSERT INTO scan_results (slot, group_id, ok, item_count) VALUES ('s1', 'hn', 1, 4), ('s1', 'x', 0, 0)",
   );
-  for (const [task, outcome, fallback] of [
-    ["assign", "ok", 0],
-    ["summarize", "ok", 0],
-    ["summarize", "ok", 1],
-    ["summarize", "invalid", 0],
-    ["summarize", "error", 0],
-    ["summarize", "error", 0],
+  for (const [task, outcome, fallback, provider, failure] of [
+    ["assign", "ok", 0, "p", null],
+    ["summarize", "ok", 0, "p", null],
+    ["summarize", "ok", 1, "p", null],
+    ["summarize", "invalid", 0, "p", null],
+    ["summarize", "error", 0, "p", "http-429"],
+    ["summarize", "error", 0, "p", "http-429"],
+    ["summarize", "error", 0, "q", "timeout"],
+    ["summarize", "error", 0, "q", null],
   ] as const) {
     run(
-      "INSERT INTO model_calls (slot, task, provider, model, outcome, fallback, at) VALUES ('s1', ?, 'p', 'm', ?, ?, ?)",
+      "INSERT INTO model_calls (slot, task, provider, model, outcome, fallback, failure, at) VALUES ('s1', ?, ?, 'm', ?, ?, ?, ?)",
       task,
+      provider,
       outcome,
       fallback,
+      failure,
       NOW - 9 * HOUR,
     );
   }
+  run(
+    "INSERT INTO run_steps (slot, step, status, attempts, error, finished_at) VALUES ('s2', 'scan', 'done', 1, NULL, ?), ('s2', 'assign', 'failed', 3, 'ChainError: all providers failed', ?)",
+    NOW - 8 * HOUR,
+    NOW - 8 * HOUR + 1000,
+  );
   run(
     "INSERT INTO run_steps (slot, step, status, attempts, output, finished_at) VALUES ('s1', 'summarize', 'done', 1, ?, ?)",
     JSON.stringify({ drafted: [], failed: ["t1", "t2"], queued: ["t3"] }),
@@ -151,6 +161,7 @@ describe("the desk tabs' reads (#140)", () => {
         retryable: true,
         retrying: false,
         retryFailed: null,
+        failedStep: { step: "assign", error: "ChainError" },
         groups: 0,
         failed: [],
         newEchoes: 0,
@@ -169,17 +180,36 @@ describe("the desk tabs' reads (#140)", () => {
         retryable: false,
         retrying: false,
         retryFailed: null,
+        failedStep: null,
         groups: 2,
         failed: ["X accounts"],
         newEchoes: 2,
         summaries: 2,
         models: [
-          { task: "assign", ok: 1, invalid: 0, error: 0, fallbacks: 0 },
-          { task: "summarize", ok: 2, invalid: 1, error: 2, fallbacks: 1 },
+          { task: "assign", ok: 1, invalid: 0, error: 0, fallbacks: 0, failures: [] },
+          {
+            task: "summarize",
+            ok: 2,
+            invalid: 1,
+            error: 4,
+            fallbacks: 1,
+            failures: [
+              { kind: "http-429", provider: "p", count: 2 },
+              { kind: "timeout", provider: "q", count: 1 },
+              { kind: "unknown", provider: "q", count: 1 },
+            ],
+          },
         ],
         summarize: { failed: 2, queued: 1, noChain: 0 },
       },
     ]);
+  });
+
+  test("a failed step's error shows only its class name", () => {
+    expect(errorClass("ChainError: all providers failed")).toBe("ChainError");
+    expect(errorClass("TypeError")).toBe("TypeError");
+    expect(errorClass("<b>odd</b>: x")).toBe("Error");
+    expect(errorClass(null)).toBe("Error");
   });
 
   test("reading writes no audit row", async () => {

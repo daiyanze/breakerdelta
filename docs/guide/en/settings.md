@@ -22,6 +22,8 @@ set where the instance runs, so that no desk editor can change them. See
 
 - `runIntervalMinutes` (default `60`): minutes between runs, at least 15.
 - `waveAlgorithm` (default `radar`): which rules decide the board. `radar`: `@breakerdelta/radar`'s event model decides states, scores, rank and the mail (ADR 0038). `v2`: the site's earlier topic rules, with radar's event model computed beside them in shadow; removed in the next release.
+- `waveRankOrder` (default `rise`): the board's order. `rise` ranks waves by their largest heat gain over `riseHours`, so a wave that is climbing comes before one that is tall but settled; `heat` ranks by heat now.
+- `riseHours` (default `24`): the window for `rise`, in hours. 1 to 168.
 - `radarParams` (default `{}`): radar parameter names and values that override radar's defaults, for example `{ "ebbHours": 72 }`. A name radar does not know stops the run's compute step with radar's message.
 - `stepMaxAttempts` (default `3`): tries of a step before the run is left
   failed.
@@ -87,10 +89,22 @@ set where the instance runs, so that no desk editor can change them. See
   others wait for the next. `0` turns guides off.
 - `guideWaves` (default `12`): the waves of the period, tallest first,
   whose summaries the guide's writer reads.
+- `categorizePerRun` (default `30`): how many recent waves with no
+  category the model is asked to place, in one call a run, so the reports
+  do not put them under "Other". A category already given is never
+  changed. `0` turns it off.
 - `mediaGroups` (default `tech_media, google_news`): the groups that stand
   for "the media had it", for a wave's lead time.
 - `earlyShown` (default `5`): how many early signals the waves page and the
   morning email show at most, highest score first. `0` shows none.
+- `launchGroups` (default `producthunt, hackernews, github, hf_spaces, huggingface, openrouter, gh_releases, makers`):
+  the launch groups
+  whose echoes can enter the new launches lane. One source is enough.
+- `launchHours` (default `48`): hours an echo stays a launch candidate.
+- `launchShown` (default `12`): how many launches the lane shows at most.
+  `0` shows none.
+- `launchPerGroup` (default `3`): how many launches of one group the lane
+  shows at most.
 - `halfLifeHours` (default `24`): hours for an echo's weight to halve.
 - `heightScale` (default `10`): multiplies every height.
 - `sourceBonus` (default `0.5`): extra weight per independent source after

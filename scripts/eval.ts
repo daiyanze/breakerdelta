@@ -54,6 +54,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { validateAssignments } from "../apps/pipeline/src/core/assign.ts";
+import { validateCategories } from "../apps/pipeline/src/core/categorize.ts";
 import { validateGuide } from "../apps/pipeline/src/core/guide.ts";
 import {
   type ProviderKeyHosts,
@@ -65,6 +66,7 @@ import { validateDraft } from "../apps/pipeline/src/core/validate.ts";
 import {
   type AssignResult,
   type AttentionResult,
+  type CategorizeResult,
   type GuideResult,
   type Provider,
   ProviderSchema,
@@ -94,6 +96,7 @@ import {
   type AttendCase,
   CaseError,
   type Cases,
+  type CategorizeCase,
   COMMITTED_CASES,
   type GuideCase,
   loadCases,
@@ -545,6 +548,59 @@ async function evalGuide(
   };
 }
 
+/**
+ * The categorizer (owner, 2026-12-21) over its cases, with the step's own
+ * check (`validateCategories`): `citations` are answers whose every entry
+ * the step keeps (an offered ref, once, with an offered key), and
+ * `agreement` the topics with an expected key that got it.
+ */
+async function evalCategorize(
+  cases: readonly CategorizeCase[],
+  chain: ResolvedProvider[],
+  prompt: NonNullable<Prompts["categorize"]>,
+  fetchImpl?: typeof fetch,
+): Promise<Metrics> {
+  const driver = chainDriver(
+    chain,
+    {
+      assign: unused,
+      summarize: unused,
+      categorize: (i) => prompt.messages(i),
+      versions: { categorize: prompt.version },
+    },
+    fetchImpl ? { fetch: fetchImpl } : {},
+  );
+  const answers: (ChainResult<CategorizeResult> | null)[] = [];
+  const misses = noMisses();
+  let kept = 0;
+  let agreed = 0;
+  let expected = 0;
+  for (const c of cases) {
+    const categorize = driver.categorize;
+    if (!categorize) throw new Error("no categorize driver");
+    const answer = await ask(c.id, misses, () => categorize(c.input));
+    answers.push(answer);
+    const expect = Object.entries(c.expect ?? {});
+    expected += expect.length;
+    if (!answer) continue;
+    const offered = c.input.topics.map((t) => ({ ref: t.ref, id: t.ref }));
+    const placed = validateCategories(answer.value, offered, c.input.categories);
+    if (placed.size === c.input.topics.length) kept++;
+    for (const [ref, key] of expect) if (placed.get(ref) === key) agreed++;
+  }
+  const counts = chainCounts(
+    answers,
+    cases.map((c) => c.id),
+    chain,
+    misses,
+  );
+  return {
+    ...counts,
+    citations: ratio(kept, counts.contract.n),
+    ...(expected > 0 ? { agreement: ratio(agreed, expected) } : {}),
+  };
+}
+
 async function evalSummarize(
   cases: readonly SummarizeCase[],
   chain: ResolvedProvider[],
@@ -672,8 +728,15 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
     }
     // The attend prompt uses the assign chain, as the pipeline does (#675).
     // The guide prompt uses the summarize chain (ADR 0039).
+    // The categorize prompt uses the summarize chain, as the guide does.
     const configured =
-      options.providers[task === "attend" ? "assign" : task === "guide" ? "summarize" : task];
+      options.providers[
+        task === "attend"
+          ? "assign"
+          : task === "guide" || task === "categorize"
+            ? "summarize"
+            : task
+      ];
     const chain = resolveProviders(configured, options.secret, options.providerKeyHosts);
     if (chain.length === 0) {
       const keys = [...new Set(configured.flatMap((p) => (p.apiKeyRef ? [p.apiKeyRef] : [])))];
@@ -695,24 +758,31 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
               options.prompts.attend as NonNullable<Prompts["attend"]>,
               options.fetch,
             )
-          : task === "guide"
-            ? await evalGuide(
-                options.cases.guide ?? [],
+          : task === "categorize"
+            ? await evalCategorize(
+                options.cases.categorize ?? [],
                 chain,
-                options.prompts.guide as NonNullable<Prompts["guide"]>,
+                options.prompts.categorize as NonNullable<Prompts["categorize"]>,
                 options.fetch,
               )
-            : await evalSummarize(
-                options.cases.summarize,
-                chain,
-                options.prompts.summarize as NonNullable<Prompts["summarize"]>,
-                options.fetch,
-                resolveProviders(
-                  options.providers.review ?? [],
-                  options.secret,
-                  options.providerKeyHosts,
-                ),
-              );
+            : task === "guide"
+              ? await evalGuide(
+                  options.cases.guide ?? [],
+                  chain,
+                  options.prompts.guide as NonNullable<Prompts["guide"]>,
+                  options.fetch,
+                )
+              : await evalSummarize(
+                  options.cases.summarize,
+                  chain,
+                  options.prompts.summarize as NonNullable<Prompts["summarize"]>,
+                  options.fetch,
+                  resolveProviders(
+                    options.providers.review ?? [],
+                    options.secret,
+                    options.providerKeyHosts,
+                  ),
+                );
     out.push({
       task,
       status: "ran",

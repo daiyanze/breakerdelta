@@ -18,9 +18,9 @@ const numbersIn = (text: string) =>
   (text.normalize("NFKC").match(/\d+/g) ?? []).map((digits) => Number(digits));
 
 describe("the facts the site shows", () => {
-  test("there are 22 groups, each with its own id", () => {
-    expect(LAUNCH_GROUPS).toHaveLength(22);
-    expect(new Set(LAUNCH_GROUPS.map((g) => g.id)).size).toBe(22);
+  test("there are 23 groups, each with its own id", () => {
+    expect(LAUNCH_GROUPS).toHaveLength(23);
+    expect(new Set(LAUNCH_GROUPS.map((g) => g.id)).size).toBe(23);
   });
 
   for (const group of LAUNCH_GROUPS) {
@@ -55,6 +55,12 @@ describe("the facts the site shows", () => {
     expect(group?.members).toBeUndefined();
   });
 
+  test("google_news counts as one participant, however many outlets it finds", () => {
+    const group = LAUNCH_GROUPS.find((g) => g.id === "google_news");
+    expect(group?.participant).toBe("community");
+    expect(group?.countsAsOne).toBe(true);
+  });
+
   test("the number check reads ASCII and full-width digits", () => {
     expect(numbersIn("17 feeds, counted as one")).toEqual([17]);
     expect(numbersIn("１６ 媒体")).toEqual([16]);
@@ -71,7 +77,7 @@ describe("what is fetched", () => {
         return [group.id, adapter.urls(group, NOW)];
       }),
     );
-    expect(Object.keys(urls)).toHaveLength(22);
+    expect(Object.keys(urls)).toHaveLength(23);
     expect(urls).toMatchSnapshot();
   });
 });
@@ -120,6 +126,7 @@ describe("radar's labels (ADR 0038)", () => {
       arxiv: "source official editorial",
       daily_papers: "source community editorial",
       producthunt: "source community editorial",
+      makers: "source community editorial",
       gh_releases: "source official editorial",
       federal_register: "source official editorial",
       bluesky: "source social editorial",

@@ -1,9 +1,14 @@
 /*
  * One report as a page to read (owner, 2026-12-20;
  * `design/system/components/ReportIssue`). One column of blocks, told
- * apart by space: the guide, the lead wave on `tint`, three highlights,
- * the index of the sections, the sections two across, the
- * briefs in columns, the earlier reports. An item is the wave's peak
+ * apart by space: the guide with a news image beside each paragraph
+ * that has one, the lead wave on `tint` with its image, three highlights
+ * with theirs, the index of the sections, each section across the page
+ * with its waves two across (owner, 2026-12-21: no section stands beside
+ * a longer one and leaves a hole), the briefs in columns. Beside it on a
+ * wide page, the past issues in a column that stays in view; on a phone
+ * the same list to open above it; above the report, the issues just
+ * before and after (owner, 2026-12-21, "A + C"). An item is the wave's peak
  * height in a fixed left column, then its title, summary and one line of
  * facts. No rule, frame or shadow; only the lead has a ground. The markup
  * is `ReportIssue.tsx`.
@@ -37,6 +42,11 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .ReportIssue-guide-title,
+  .ReportIssue-guide-note {
     max-inline-size: var(--report-issue-measure);
   }
 
@@ -53,13 +63,46 @@
   .ReportIssue-article {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--space-6);
   }
 
+  /*
+   * A paragraph, and beside it the image of a wave it cites: on a phone the
+   * image above the words; on a wide page the two side by side, the image
+   * at the end of one paragraph and the start of the next.
+   */
   .ReportIssue-paragraph {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3) var(--space-6);
+    align-items: start;
+    min-width: 0;
+  }
+
+  @media (min-width: 960px) {
+    .ReportIssue-paragraph[data-image] {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+
+    .ReportIssue-paragraph[data-image="start"] {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    .ReportIssue-paragraph[data-image="end"] .ReportIssue-paragraph-image {
+      order: 2;
+    }
+  }
+
+  .ReportIssue-paragraph-image {
+    min-width: 0;
+  }
+
+  .ReportIssue-paragraph-text {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
+    min-width: 0;
+    max-inline-size: var(--report-issue-measure);
 
     & p {
       margin: 0;
@@ -100,9 +143,10 @@
 
   .ReportIssue-lead {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5) var(--space-6);
+    align-items: start;
     min-width: 0;
     padding: var(--space-5);
     background: var(--tint);
@@ -112,6 +156,24 @@
       font-size: var(--type-body-size);
       line-height: var(--type-body-line);
     }
+  }
+
+  /* With its image: the image at the left of the words on a wide page. */
+  @media (min-width: 960px) {
+    .ReportIssue-lead[data-image] {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  .ReportIssue-lead-image {
+    min-width: 0;
+  }
+
+  .ReportIssue-lead-words {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
   }
 
   .ReportIssue-kicker {
@@ -195,22 +257,34 @@
     list-style: none;
   }
 
-  /* The sections side by side, two across; each section's waves in one column. */
+  /*
+   * The sections one under another, each across the page, its waves two
+   * across on a wide page: a short section never stands beside a long one
+   * and leaves a hole under it.
+   */
   .ReportIssue-sections {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-7) var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
     min-width: 0;
   }
 
   @media (min-width: 960px) {
-    .ReportIssue-sections {
+    .ReportIssue-items {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .ReportIssue-highlights {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+  }
+
+  /* A highlight: its image above its number and words. */
+  .ReportIssue-highlight {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
   }
 
   .ReportIssue-item {
@@ -272,10 +346,179 @@
     line-height: var(--type-small-line);
   }
 
+  /* ----------------------------------------------------- the past issues */
+
+  /* The report and, on a wide page, the column of past issues at its start. */
+  .ReportIssue-desk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+    min-width: 0;
+  }
+
+  .ReportIssue-shelf {
+    display: none;
+  }
+
+  @media (min-width: 960px) {
+    .ReportIssue-desk {
+      grid-template-columns: var(--report-issue-shelf) minmax(0, 1fr);
+    }
+
+    .ReportIssue-shelf {
+      position: sticky;
+      inset-block-start: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      max-block-size: calc(100vh - 2 * var(--space-4));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .ReportIssue-drawer {
+      display: none;
+    }
+  }
+
+  .ReportIssue-shelf-title {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line);
+  }
+
+  .ReportIssue-shelf-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .ReportIssue-shelf-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .ReportIssue-shelf-month {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0;
+    color: var(--blue);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-body-line);
+  }
+
+  .ReportIssue-shelf-count {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    font-weight: var(--type-body-weight);
+  }
+
+  .ReportIssue-shelf-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A past issue: its day in a fixed column, its lead's title in two lines. */
+  .ReportIssue-issue {
+    display: grid;
+    grid-template-columns: var(--report-issue-shelf-day) minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: start;
+    min-block-size: var(--control-min-height);
+    padding: var(--space-2) var(--space-3);
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &[aria-current] {
+      background: var(--tint);
+    }
+
+    &[aria-current] .ReportIssue-issue-day {
+      color: var(--red);
+    }
+  }
+
+  .ReportIssue-issue-day {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-display);
+    font-size: var(--report-issue-shelf-day-size);
+    font-weight: var(--type-wave-number-weight);
+    line-height: 1;
+  }
+
+  .ReportIssue-issue-note {
+    margin-block-start: var(--space-1);
+    color: var(--ink-2);
+    font-family: var(--font-body);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-body-weight);
+    line-height: var(--type-label-line);
+  }
+
+  .ReportIssue-issue-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* On a phone: the same list, closed, above the report. */
+  .ReportIssue-drawer {
+    padding: 0 var(--space-4);
+    background: var(--tint);
+
+    &[open] {
+      padding-block-end: var(--space-4);
+    }
+
+    & .ReportIssue-issue:hover,
+    & .ReportIssue-issue[aria-current] {
+      background: var(--paper);
+    }
+  }
+
+  .ReportIssue-toggle {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--control-min-height);
+    font-weight: var(--type-label-weight);
+    cursor: pointer;
+  }
+
+  /* The issues just before and after: one at each end of a bar. */
+  .ReportIssue-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .ReportIssue-step {
+    min-block-size: var(--control-min-height);
+  }
+
+  .ReportIssue-step[data-later] {
+    margin-inline-start: auto;
+  }
+
   /* ---------------------------------------------- the index and sections */
 
-  .ReportIssue-contents,
-  .ReportIssue-archive {
+  .ReportIssue-contents {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
@@ -289,12 +532,8 @@
     min-block-size: var(--control-min-height);
   }
 
-  .ReportIssue-past {
-    min-block-size: var(--control-min-height);
-  }
-
   .ReportIssue-jump,
-  .ReportIssue-past {
+  .ReportIssue-step {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);

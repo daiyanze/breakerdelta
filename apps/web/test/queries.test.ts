@@ -116,7 +116,7 @@ describe("on a database the pipeline wrote", () => {
       expect(found.topic.clippings).toHaveLength(row.echoCount);
       expect(new Set(found.topic.clippings.map((c) => c.groupId)).size).toBe(row.sourceCount);
     }
-    expect(probes.groupIds).toHaveLength(22);
+    expect(probes.groupIds).toHaveLength(23);
     for (const id of probes.groupIds) expect(await q.source(id)).not.toBeNull();
     sqlite.close();
   });
@@ -213,12 +213,18 @@ describe("the source list", () => {
   };
   const RENAMED = "Hacker News, renamed";
   /** `value` with `groupName` set to `name` wherever `groupId` is `id`. */
-  const renamed = <T>(value: T, id: string, name: string): T =>
-    JSON.parse(JSON.stringify(value), (_k, v) =>
-      v && typeof v === "object" && v.groupId === id && "groupName" in v
+  // A launch names its group without its id: matched by the old name.
+  const renamed = <T>(value: T, id: string, name: string): T => {
+    const old = LAUNCH_GROUPS.find((g) => g.id === id)?.name;
+    return JSON.parse(JSON.stringify(value), (_k, v) =>
+      v &&
+      typeof v === "object" &&
+      "groupName" in v &&
+      (v.groupId === id || (!("groupId" in v) && v.groupName === old))
         ? { ...v, groupName: name }
         : v,
     );
+  };
 
   for (const status of ["running", "failed"] as const) {
     test(`an unfinished run (${status}): the list shows at once, its measurements do not`, async () => {
@@ -921,6 +927,10 @@ describe("a period's report (owner, 2026-12-20)", () => {
     // The periods before it that have a report, nearest first: the first is `earlier`.
     expect(daily.recent[0] ?? null).toBe(daily.earlier);
     expect(daily.recent).toEqual([...daily.recent].sort().reverse());
+    // Its archive names its own period, led by its own lead.
+    expect(daily.archive.find((e) => e.period === daily.period)?.lead?.slug).toBe(
+      daily.waves[0]?.slug,
+    );
   });
 
   test("a week is from its Monday, a month from its 1st; the limit cuts the list, not the counts", async () => {
@@ -961,6 +971,11 @@ describe("a period's report (owner, 2026-12-20)", () => {
     expect(again?.waves[0]?.peak).toBe(top.peak);
     expect(again?.earlier).toBe(before);
     expect(again?.recent).toEqual([before]);
+    // The archive (owner, 2026-12-21): both months, newest first, each led by its tallest.
+    expect(again?.archive.map((e) => [e.period, e.lead?.slug])).toEqual([
+      [now.period, top.slug],
+      [before, top.slug],
+    ]);
     const earlier = await queries().report({ kind: "monthly", period: before });
     expect(earlier?.waves.map((w) => [w.slug, w.peak])).toEqual([[top.slug, top.peak + 40]]);
     expect(earlier?.complete).toBe(true);

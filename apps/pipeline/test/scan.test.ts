@@ -9,6 +9,7 @@ import {
   isGroupDue,
   type RawScan,
   rawKey,
+  rawPartKey,
   type ScanOutput,
   scanStep,
   slotStart,
@@ -38,11 +39,22 @@ function memoryBlobs() {
       return [...store.keys()].filter((k) => k.startsWith(prefix)).sort();
     },
   };
+  /** A group's stored scan with its parts read back into `responses`. */
   const raw = (slot: string, groupId: string): RawScan | null => {
     const v = store.get(rawKey(slot, groupId));
-    return v === undefined ? null : (JSON.parse(v) as RawScan);
+    if (v === undefined) return null;
+    const index = JSON.parse(v) as RawScan;
+    const parts = (index.parts ?? []).map(
+      (i) =>
+        JSON.parse(
+          store.get(rawPartKey(slot, groupId, i)) ?? "null",
+        ) as RawScan["responses"][number],
+    );
+    return { ...index, responses: [...index.responses, ...parts] };
   };
-  return { blobs, store, raw };
+  /** The groups' index keys, sorted: the parts are left out. */
+  const indexes = () => [...store.keys()].filter((k) => !k.includes("/scan/")).sort();
+  return { blobs, store, raw, indexes };
 }
 
 type Answer = Response | Error | (() => Promise<Response>);
@@ -149,7 +161,7 @@ describe("slots and due groups", () => {
 
 describe("scan step", () => {
   test("fetches due groups in parallel, stores the raw responses and writes a row each", async () => {
-    const { ctx, rows, blobs, store } = setup();
+    const { ctx, rows, blobs, indexes } = setup();
     // Each answer waits until both requests are in flight: a sequential scan never finishes.
     let started = 0;
     let release: () => void = () => {};
@@ -185,10 +197,10 @@ describe("scan step", () => {
       { group_id: "a", ok: 1, http_status: 200, item_count: 2, error: null },
       { group_id: "b", ok: 1, http_status: 200, item_count: 1, error: null },
     ]);
-    expect([...store.keys()].sort()).toEqual([rawKey(SLOT, "a"), rawKey(SLOT, "b")]);
+    expect(indexes()).toEqual([rawKey(SLOT, "a"), rawKey(SLOT, "b")]);
   });
 
-  test("stores each fetched group's responses in one blob for ingest", async () => {
+  test("stores each response in its own blob and the group's index for ingest", async () => {
     const { ctx, blobs, raw, store } = setup();
     const { f } = fakeFetch({
       "https://a.test/feed": [json({ items: [1] })],
@@ -202,12 +214,29 @@ describe("scan step", () => {
       adapters: { a: adapter("a"), x: adapter("x") },
       sleep: noWait,
     }).run(ctx());
-    expect([...store.keys()].sort()).toEqual([rawKey(SLOT, "a"), rawKey(SLOT, "x")]);
+    expect([...store.keys()].sort()).toEqual(
+      [
+        rawKey(SLOT, "a"),
+        rawPartKey(SLOT, "a", 0),
+        rawPartKey(SLOT, "x", 0),
+        rawPartKey(SLOT, "x", 1),
+        rawKey(SLOT, "x"),
+      ].sort(),
+    );
     expect(rawKey(SLOT, "x")).toBe("raw/20261119T0500/x.json");
+    expect(rawPartKey(SLOT, "x", 1)).toBe("raw/20261119T0500/scan/x/1.json");
+    expect(JSON.parse(store.get(rawKey(SLOT, "x")) ?? "null")).toEqual({
+      groupId: "x",
+      slot: SLOT,
+      fetchedAt: NOW,
+      responses: [],
+      parts: [0, 1],
+    });
     expect(raw(SLOT, "x")).toEqual({
       groupId: "x",
       slot: SLOT,
       fetchedAt: NOW,
+      parts: [0, 1],
       responses: [
         {
           url: "https://x.test/1",
@@ -223,6 +252,42 @@ describe("scan step", () => {
         },
       ],
     });
+  });
+
+  test("stores each response as it arrives, before the group's other URLs answer", async () => {
+    const { ctx, blobs, store } = setup();
+    let release: () => void = () => {};
+    const late = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let storedFirst = false;
+    const { f } = fakeFetch({
+      "https://x.test/1": [json({ items: [1] })],
+      "https://x.test/2": [
+        async () => {
+          await late;
+          return json({ items: [2] });
+        },
+      ],
+    });
+    const running = scanStep({
+      blobs,
+      fetch: f,
+      groups: [group("x", 0, ["https://x.test/1", "https://x.test/2"])],
+      adapters: { x: adapter("x") },
+      sleep: noWait,
+    }).run(ctx());
+    // The first body is in its blob while the second is still on its way.
+    for (let i = 0; i < 50 && !storedFirst; i++) {
+      await new Promise((r) => setTimeout(r, 1));
+      storedFirst = store.has(rawPartKey(SLOT, "x", 0));
+    }
+    expect(storedFirst).toBe(true);
+    expect(store.has(rawKey(SLOT, "x"))).toBe(false);
+    release();
+    await running;
+    expect(store.has(rawPartKey(SLOT, "x", 1))).toBe(true);
+    expect(store.has(rawKey(SLOT, "x"))).toBe(true);
   });
 
   test("a group switched off at the desk is not fetched and gets no row (#76)", async () => {
@@ -366,7 +431,7 @@ describe("scan step", () => {
       { group_id: "ok", ok: 1, http_status: 200, item_count: 1, error: null },
     ]);
     expect(calls.filter((c) => c === "https://down.test/feed")).toHaveLength(3);
-    expect([...store.keys()]).toEqual([rawKey(SLOT, "ok")]);
+    expect([...store.keys()]).toEqual([rawPartKey(SLOT, "ok", 0), rawKey(SLOT, "ok")]);
   });
 
   test("fetch budgets come from settings", async () => {

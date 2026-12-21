@@ -587,6 +587,63 @@ describe("runEval", () => {
     expect(seen).toEqual(["daily", "daily", "daily", "daily"]);
   });
 
+  test("scores categorize on the summarize chain with the step's own check (owner, 2026-12-21)", async () => {
+    const categorizeCase = (id: string) => ({
+      id,
+      input: {
+        topics: [
+          { ref: "t1", title: "CASE-TEXT title t1" },
+          { ref: "t2", title: "CASE-TEXT title t2", summary: "CASE-TEXT summary t2" },
+        ],
+        categories: ["models", "security"],
+      },
+      expect: { t1: "models", t2: "security" },
+    });
+    const model = standInModel({
+      "a.test": [
+        () => ({
+          categories: [
+            { ref: "t1", category: "models" },
+            { ref: "t2", category: "security" },
+          ],
+        }),
+        // A key not offered, and the other one wrong.
+        () => ({
+          categories: [
+            { ref: "t1", category: "sports" },
+            { ref: "t2", category: "models" },
+          ],
+        }),
+      ],
+    });
+    const tasks = await runEval({
+      prompts: {
+        categorize: {
+          version: "stand-in-categorize-1",
+          messages: (input) => [{ role: "user", content: JSON.stringify(input) }],
+        },
+      },
+      cases: {
+        assign: [],
+        summarize: [],
+        categorize: [categorizeCase("c1"), categorizeCase("c2")],
+      },
+      providers,
+      secret,
+      providerKeyHosts: HOSTS,
+      fetch: model.fetch,
+    });
+    const categorize = tasks.find((t) => t.task === "categorize");
+    expect(categorize?.status === "ran" && categorize.providers).toEqual([
+      { name: "a", model: "m-a" },
+    ]);
+    expect(categorize?.status === "ran" && categorize.metrics).toMatchObject({
+      contract: { n: 2, of: 2 },
+      citations: { n: 1, of: 2 },
+      agreement: { n: 2, of: 4 },
+    });
+  });
+
   test("a prompt with no cases, or with no provider key, is not evaluated", async () => {
     const tasks = await runEval({
       prompts: standIn,
@@ -606,6 +663,7 @@ describe("runEval", () => {
       },
       { task: "attend", status: "no-prompt" },
       { task: "guide", status: "no-prompt" },
+      { task: "categorize", status: "no-prompt" },
     ]);
     expect(report({ tasks })).toContain("set `A_KEY`");
   });
@@ -1247,12 +1305,12 @@ describe("model selection (#52)", () => {
       fetch: model.fetch,
     });
     expect(candidates.map((c) => [c.name, c.tasks.map((t) => t.status)])).toEqual([
-      ["a", ["ran", "ran", "no-prompt", "no-prompt"]],
-      ["b", ["ran", "ran", "no-prompt", "no-prompt"]],
-      ["c", ["no-provider", "no-provider", "no-prompt", "no-prompt"]],
+      ["a", ["ran", "ran", "no-prompt", "no-prompt", "no-prompt"]],
+      ["b", ["ran", "ran", "no-prompt", "no-prompt", "no-prompt"]],
+      ["c", ["no-provider", "no-provider", "no-prompt", "no-prompt", "no-prompt"]],
     ]);
     const [a, b] = candidates;
-    // The stand-in prompts have no attend prompt (#675) and no guide prompt (ADR 0039).
+    // The stand-in prompts have no attend prompt (#675), no guide prompt (ADR 0039) and no categorize prompt.
     const ran = (c?: (typeof candidates)[number]) =>
       (c?.tasks ?? []).filter((t) => t.status !== "no-prompt");
     for (const t of ran(a)) {

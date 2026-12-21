@@ -2,11 +2,14 @@
   "current": {
     "runIntervalMinutes": 60,
     "waveAlgorithm": "radar",
+    "waveRankOrder": "rise",
+    "riseHours": 24,
     "radarParams": {},
     "waveThreshold": 2,
     "guideHours": { "daily": 6, "weekly": 24, "monthly": 24 },
     "guidesPerRun": 2,
     "guideWaves": 12,
+    "categorizePerRun": 30,
     "halfLifeHours": 48,
     "heightScale": 10,
     "sourceBonus": 0.5,
@@ -59,6 +62,10 @@
     "earlyHeatPercentile": 80,
     "mediaGroups": ["tech_media", "google_news"],
     "earlyShown": 5,
+    "launchGroups": ["producthunt", "hackernews", "github", "hf_spaces", "huggingface", "openrouter", "gh_releases", "makers"],
+    "launchHours": 48,
+    "launchShown": 12,
+    "launchPerGroup": 3,
     "assignProviders": [
       {
         "name": "free-primary",

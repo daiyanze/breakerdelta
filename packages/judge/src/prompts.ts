@@ -16,7 +16,14 @@
  */
 import { ASSIGN_PROMPT } from "./assign-prompt.ts";
 import { ATTEND_PROMPT } from "./attend-prompt.ts";
-import type { AssignInput, AttendInput, GuideInput, SummarizeInput } from "./driver.ts";
+import { CATEGORIZE_PROMPT } from "./categorize-prompt.ts";
+import type {
+  AssignInput,
+  AttendInput,
+  CategorizeInput,
+  GuideInput,
+  SummarizeInput,
+} from "./driver.ts";
 import { GUIDE_PROMPT } from "./guide-prompt.ts";
 import type { ChatMessage } from "./index.ts";
 import { SUMMARIZE_PROMPT } from "./summarize-prompt.ts";
@@ -34,6 +41,8 @@ export interface Prompts {
   attend?: Prompt<AttendInput>;
   /** The writer of a report's guide (ADR 0039). */
   guide?: Prompt<GuideInput>;
+  /** A category for topics with none (owner, 2026-12-21). */
+  categorize?: Prompt<CategorizeInput>;
 }
 
 /** The prompts that ship. */
@@ -42,4 +51,5 @@ export const PROMPTS: Prompts = {
   summarize: SUMMARIZE_PROMPT,
   attend: ATTEND_PROMPT,
   guide: GUIDE_PROMPT,
+  categorize: CATEGORIZE_PROMPT,
 };

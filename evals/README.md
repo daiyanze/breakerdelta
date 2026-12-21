@@ -27,13 +27,19 @@ the pipeline, with its cases in `evals/cases/attend/`: one topic's echoes
 each, and `expect` (`pass` or `hold`), the owner's answer. The committed
 attend cases are a smoke test of the contract and of the obvious cases;
 the threshold is tuned on labelled real topics in the E6 replay (#678).
-The guide to a report, `guide-v1` (ADR 0039,
+The guide to a report, `guide-v2` (ADR 0039,
 `packages/judge/src/guide-prompt.ts`), runs on the summarize chain, as in
 the pipeline, with its cases in `evals/cases/guide/`: one period's waves
 each (`GuideInput`: `kind`, `final`, `waves` by ref with title and summary,
 `languages`). Its `citations` are answers that cite only offered refs, and
 its `publishable` the answers the guide step would publish
 (`validateGuide`), with the case's titles and summaries as the reference.
+Categories for topics with none, `categorize-v1` (ADR 0044,
+`packages/judge/src/categorize-prompt.ts`), run on the summarize chain,
+with cases in `evals/cases/categorize/`: topics by ref with title and
+summary, the keys offered, and `expect` (a key per ref, by hand). Its
+`citations` are answers the step keeps whole (`validateCategories`), and
+its `agreement` the topics with an expected key that got it.
 `pipelineConfig` hands every prompt in `PROMPTS`
 to the pipeline (`driverPrompts`), so an entry there is all the wiring a
 prompt needs.

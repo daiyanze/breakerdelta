@@ -57,7 +57,8 @@ describe("pipeline config", () => {
     expect(prompts?.versions).toEqual({
       assign: "assign-v2",
       attend: "attend-v1",
-      guide: "guide-v1",
+      categorize: "categorize-v1",
+      guide: "guide-v2",
       summarize: "summarize-v4",
     });
     expect(prompts?.assign?.({ echoes: [], topics: [] })).toEqual(

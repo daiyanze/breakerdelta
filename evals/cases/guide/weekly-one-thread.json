@@ -1,0 +1,52 @@
+{
+  "synthetic": true,
+  "input": {
+    "kind": "weekly",
+    "final": true,
+    "languages": ["en", "zh", "ja"],
+    "waves": [
+      {
+        "ref": "w1",
+        "title": "Three states sue Harrowgate Labs and Quillstone to pause frontier model work",
+        "summary": "The attorneys general of three states asked a federal court to pause the testing of Harrowgate's and Quillstone's most capable models until an independent body can check their safety. The suit calls the risks a public nuisance.",
+        "category": "policy-business",
+        "formed": true
+      },
+      {
+        "ref": "w2",
+        "title": "Former Harrowgate researchers say safety rules were loosened before a release",
+        "summary": "In sworn statements filed with the three states' suit, two former Harrowgate researchers say the company changed its safety policy weeks before releasing its latest model. Harrowgate disputes the account.",
+        "category": "policy-business",
+        "formed": true
+      },
+      {
+        "ref": "w3",
+        "title": "Quillstone settles with the trade regulator and lets schools turn off AI answers",
+        "summary": "Quillstone agreed to pay 400 million to settle the trade regulator's case over AI answers shown to pupils. Schools and parents will be able to turn the answers off.",
+        "category": "policy-business",
+        "formed": true
+      },
+      {
+        "ref": "w4",
+        "title": "Quillstone ships Kestrel 2, a smaller model for coding agents",
+        "summary": "Quillstone released Kestrel 2, which it says matches its larger model on coding tasks at a quarter of the cost. It is available to all paying customers.",
+        "category": "models",
+        "formed": true
+      },
+      {
+        "ref": "w5",
+        "title": "Retailers pull AI toys after tests find unsafe answers",
+        "summary": "Two large retailers removed AI chatbot toys from their shelves after a consumer group's tests found the toys gave children unsafe advice. The makers say they are updating the toys.",
+        "category": "policy-business",
+        "formed": true
+      },
+      {
+        "ref": "w6",
+        "title": "Osprey Cloud opens a data centre campus ahead of schedule",
+        "summary": "Osprey Cloud said its new data centre campus opened three months early and that its building plans for the next three years are fully funded.",
+        "category": "infrastructure-chips",
+        "formed": false
+      }
+    ]
+  }
+}

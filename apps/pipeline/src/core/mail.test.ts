@@ -52,6 +52,7 @@ function edition(
     ranking,
     tideTable: [],
     early: [],
+    launches: [],
     ...extra,
   };
 }
@@ -366,6 +367,49 @@ describe("early signals at the end of the morning edition (issue 677)", () => {
   });
 });
 
+describe("new launches in the morning edition (新品)", () => {
+  const now = Date.parse("2026-11-20T08:00:00Z");
+  const launch = (id: string, firstSeenAt: string, launchSources = 1) => ({
+    id,
+    sourceHeadline: { lang: "en", text: `Launch ${id}: a tool to try` },
+    url: `https://example.com/launch/${id}`,
+    groupName: "Product Hunt",
+    firstSeenAt,
+    heat: 120,
+    launchSources,
+    waveSlug: null,
+  });
+  const run = (launches: Edition["launches"]) =>
+    morningEmail({
+      ...BASE,
+      queries: fake({
+        "2026-11-20": edition("2026-11-20", 1, [row("top", 196), row("u", 120)], { launches }),
+      }),
+      now,
+      weeklyHref: "https://bd.test/w",
+    });
+
+  test("those of the day before the edition, after the waves, linking to the launch", async () => {
+    const { html, text } = await run([
+      launch("l1", "2026-11-20T05:00:00Z", 2),
+      launch("l2", "2026-11-19T08:00:00Z"),
+      // More than a day before the edition: mailed the day before.
+      launch("l3", "2026-11-19T06:00:00Z"),
+    ]);
+    expect(text).toContain("New launches");
+    expect(text).toContain("Product Hunt. On 2 launch sites.");
+    expect(text).toContain("Launch l2: a tool to try");
+    expect(text).not.toContain("Launch l3");
+    expect(text.indexOf("Launch l1")).toBeGreaterThan(text.indexOf("Source headline of u"));
+    expect(html).toContain('href="https://example.com/launch/l1"');
+  });
+
+  test("no block when there is none", async () => {
+    const { text } = await run([launch("l3", "2026-11-18T06:00:00Z")]);
+    expect(text).not.toContain("New launches");
+  });
+});
+
 describe("with radar's digest (ADR 0038)", () => {
   const now = Date.parse("2026-11-20T08:00:00Z");
   const resonance = {
@@ -428,6 +472,7 @@ describe("the monthly edition (ADR 0040)", () => {
     sourceCount: 4,
     echoCount: 12,
     summaries: [],
+    image: null,
   });
   const report = (extra: Partial<Report> = {}): Report => ({
     kind: "monthly",
@@ -441,6 +486,8 @@ describe("the monthly edition (ADR 0040)", () => {
     earlier: null,
     later: null,
     recent: [],
+    archive: [],
+    launches: [],
     guide: {
       texts: [
         {

@@ -355,6 +355,14 @@ export const SettingsSchema = z.object({
    */
   waveAlgorithm: WaveAlgorithmSchema.default("radar"),
   /**
+   * The board's order under radar (owner, 2026-12-21): `rise`, by each
+   * wave's largest heat gain over `riseHours` (`riseScores` in `@bd/core`),
+   * or `heat`, by heat now (radar's own digest order).
+   */
+  waveRankOrder: z.enum(["rise", "heat"]).default("rise"),
+  /** The window of `waveRankOrder: rise`, in hours: a gain is measured against the run this long before. */
+  riseHours: z.number().int().min(1).max(168).default(24),
+  /**
    * radar `Params` keys that override radar's defaults and the values the
    * site maps from its own settings (ADR 0038, section 3), for example
    * `{ "ebbHours": 72 }`. Checked against radar's schema when a run reads
@@ -477,7 +485,8 @@ export const SettingsSchema = z.object({
   /**
    * The categories the assign model may give a new topic (#655), as keys;
    * owner's list of 2026-12-15. Empty: no category is asked for. A topic
-   * keeps the category it was created with.
+   * keeps the category it was created with; one made without one gets one
+   * from the categorize step (ADR 0044).
    */
   topicCategories: z
     .array(CategoryKeySchema)
@@ -571,6 +580,29 @@ export const SettingsSchema = z.object({
    * show at most, highest score first. 0 shows none (scoring goes on).
    */
   earlyShown: z.number().int().min(0).max(20).default(5),
+  /**
+   * Launches, the new launches lane (新品) (owner, 2026-12-21): new things to try, picked
+   * from these first-hand launch groups' echoes. Not waves: one source is
+   * enough, and code ranks them (`Edition.launches`).
+   */
+  launchGroups: z
+    .array(z.string().min(1))
+    .default([
+      "producthunt",
+      "hackernews",
+      "github",
+      "hf_spaces",
+      "huggingface",
+      "openrouter",
+      "gh_releases",
+      "makers",
+    ]),
+  /** Launches: hours an echo stays a candidate after it was first seen. */
+  launchHours: z.number().int().min(1).max(336).default(48),
+  /** Launches: how many the lane shows at most. 0 shows none. */
+  launchShown: z.number().int().min(0).max(30).default(12),
+  /** Launches: how many of one fetch group the lane shows at most, so one channel cannot fill it. */
+  launchPerGroup: z.number().int().min(1).max(30).default(3),
   assignProviders: z
     .array(ProviderSchema)
     .superRefine(queueFirstOnly)
@@ -800,6 +832,12 @@ export const SettingsSchema = z.object({
    */
   guideWaves: z.number().int().min(3).max(20).default(12),
   /**
+   * Topics with no category the categorize step (owner, 2026-12-21) asks
+   * the model to place in one call a run: those that stood as a wave in
+   * the last 31 days, tallest first. 0: none is asked for.
+   */
+  categorizePerRun: z.number().int().min(0).max(60).default(30),
+  /**
    * The account on X the footer's "Follow" column links to (owner,
    * 2026-12-19). Empty by default, so a self-hosted instance never names
    * another operator's account; empty, the footer has no such column.
@@ -967,3 +1005,25 @@ export const GuideResultSchema = z
   })
   .strict();
 export type GuideResult = z.infer<typeof GuideResultSchema>;
+
+/**
+ * categorize (owner, 2026-12-21): a category for each topic that has none,
+ * by the ref the call gave it (`t1`, `t2`, ...). The key must be one the
+ * call offered; code checks that and writes it only where the topic still
+ * has none. No height, rank or order (invariant 1).
+ */
+export const CategorizeResultSchema = z
+  .object({
+    categories: z
+      .array(
+        z
+          .object({
+            ref: z.string().min(1).max(8),
+            category: CategoryKeySchema,
+          })
+          .strict(),
+      )
+      .max(60),
+  })
+  .strict();
+export type CategorizeResult = z.infer<typeof CategorizeResultSchema>;

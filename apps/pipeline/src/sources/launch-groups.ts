@@ -235,15 +235,15 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   {
     id: "hackernews",
     participant: "community",
-    name: "Hacker News front page and Show HN",
+    name: "Hacker News front page, Show HN and Launch HN",
     tier: "first_hand",
     radar: { tier: "source", kind: "community", role: "editorial" },
     category: "forum",
     description: {
-      en: "Front page and Show HN, counted as one",
-      zh: "首页与 Show HN，算作一个来源",
-      "zh-Hant": "首頁與 Show HN，算作一個來源",
-      ja: "トップページと Show HN、一つの情報源として数える",
+      en: "Front page, Show HN and Launch HN, counted as one",
+      zh: "首页、Show HN 与 Launch HN，算作一个来源",
+      "zh-Hant": "首頁、Show HN 與 Launch HN，算作一個來源",
+      ja: "トップページ・Show HN・Launch HN、一つの情報源として数える",
     },
     countsAsOne: true,
     minIntervalMinutes: 0,
@@ -254,6 +254,10 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
         url: "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30",
       },
       { name: "Show HN", url: "https://hn.algolia.com/api/v1/search?tags=show_hn&hitsPerPage=30" },
+      {
+        name: "Launch HN",
+        url: "https://hn.algolia.com/api/v1/search_by_date?query=%22Launch%20HN%22&tags=story&hitsPerPage=30",
+      },
     ],
   },
   {
@@ -354,6 +358,32 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://www.producthunt.com/feed",
+  },
+  {
+    // Where makers in Chinese and Japanese show what they built (owner,
+    // 2026-12-21, thread "增加新产品和尝鲜类内容"). Each answered 200 with
+    // fresh items on 2026-12-21.
+    id: "makers",
+    name: "Maker launches in Chinese and Japanese",
+    tier: "first_hand",
+    radar: { tier: "source", kind: "community", role: "editorial" },
+    category: "launches",
+    description: {
+      en: "5 sites where makers show what they built, one source per site or author",
+      zh: "5 个开发者展示新作品的站点，每个站点或作者算一个来源",
+      "zh-Hant": "5 個開發者展示新作品的站點，每個站點或作者算一個來源",
+      ja: "作り手が新作を見せる 5 サイト、サイトか書き手ごとに一つの情報源として数える",
+    },
+    countsAsOne: true,
+    minIntervalMinutes: 0,
+    probeUrl: "https://sspai.com/feed",
+    members: [
+      { name: "V2EX 分享创造", url: "https://www.v2ex.com/feed/create.xml" },
+      { name: "少数派", url: "https://sspai.com/feed" },
+      { name: "小众软件", url: "https://www.appinn.com/feed/" },
+      { name: "Zenn AI", url: "https://zenn.dev/topics/ai/feed" },
+      { name: "Qiita トレンド", url: "https://qiita.com/popular-items/feed" },
+    ],
   },
   {
     id: "gh_releases",
@@ -1189,18 +1219,20 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   },
   {
     id: "google_news",
-    participant: "outlet",
+    // One search, one participant (owner, 2026-12-21): its dozens of
+    // outlets once made a mainstream story look like dozens of sources.
+    participant: "community",
     name: "Google News, tech and AI topics",
     tier: "relaying",
     radar: { tier: "mainstream", kind: "media", role: "relay" },
     category: "search",
     description: {
-      en: "A news search for AI",
-      zh: "以“AI”搜索到的新闻",
-      "zh-Hant": "以“AI”搜尋到的新聞",
-      ja: "「AI」のニュース検索",
+      en: "A news search for AI, counted as one",
+      zh: "以“AI”搜索到的新闻，算作一个来源",
+      "zh-Hant": "以“AI”搜尋到的新聞，算作一個來源",
+      ja: "「AI」のニュース検索、一つの情報源として数える",
     },
-    countsAsOne: false,
+    countsAsOne: true,
     minIntervalMinutes: 0,
     probeUrl: "https://news.google.com/rss/search?q=AI&hl=en-US&gl=US&ceid=US:en",
   },

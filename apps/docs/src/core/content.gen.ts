@@ -508,7 +508,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "Independent sources are counted per participant.",
                   strong: true,
                 },
-                " One publisher, company or community counts once, whichever fetch groups carry it: The Verge through its own feed, Bluesky and Google News is one source, and two OpenAI posts are one.",
+                " One publisher, company or community counts once, whichever fetch groups carry it: The Verge through its own feed and Bluesky is one source, and two OpenAI posts are one. A Google News search counts as one source, however many outlets it finds.",
               ],
               [
                 {
@@ -4326,6 +4326,50 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "waveRankOrder",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                "): the board's order. ",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " ranks waves by their largest heat gain over ",
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                ", so a wave that is climbing comes before one that is tall but settled; ",
+                {
+                  text: "heat",
+                  code: true,
+                },
+                " ranks by heat now.",
+              ],
+              [
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "24",
+                  code: true,
+                },
+                "): the window for ",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                ", in hours. 1 to 168.",
+              ],
+              [
+                {
                   text: "radarParams",
                   code: true,
                 },
@@ -4701,6 +4745,23 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "categorizePerRun",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                '): how many recent waves with no category the model is asked to place, in one call a run, so the reports do not put them under "Other". A category already given is never changed. ',
+                {
+                  text: "0",
+                  code: true,
+                },
+                " turns it off.",
+              ],
+              [
+                {
                   text: "mediaGroups",
                   code: true,
                 },
@@ -4727,6 +4788,59 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " shows none.",
+              ],
+              [
+                {
+                  text: "launchGroups",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "producthunt, hackernews, github, hf_spaces, huggingface, openrouter, gh_releases, makers",
+                  code: true,
+                },
+                "): the launch groups whose echoes can enter the new launches lane. One source is enough.",
+              ],
+              [
+                {
+                  text: "launchHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "): hours an echo stays a launch candidate.",
+              ],
+              [
+                {
+                  text: "launchShown",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "): how many launches the lane shows at most. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " shows none.",
+              ],
+              [
+                {
+                  text: "launchPerGroup",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "): how many launches of one group the lane shows at most.",
               ],
               [
                 {
@@ -6374,7 +6488,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "独立来源按参与方计数。",
                   strong: true,
                 },
-                " 同一家媒体、公司或社区，无论出现在哪些抓取组，都只算一个来源：The Verge 从自己的订阅源、Bluesky 和 Google News 来，算一个；OpenAI 的两篇文章也算一个。",
+                " 同一家媒体、公司或社区，无论出现在哪些抓取组，都只算一个来源：The Verge 从自己的订阅源和 Bluesky 来，算一个；OpenAI 的两篇文章也算一个。Google News 搜索不论搜到多少家媒体，都只算一个来源。",
               ],
               [
                 {
@@ -10191,6 +10305,50 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "waveRankOrder",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                "）：榜单的排法。",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " 按浪在 ",
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                " 内最大的 heat 涨幅排，正在涨的浪排在虽然高但已经平稳的浪前面；",
+                {
+                  text: "heat",
+                  code: true,
+                },
+                " 按当前 heat 排。",
+              ],
+              [
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "24",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " 的时间窗口，单位小时，范围 1 到 168。",
+              ],
+              [
+                {
                   text: "radarParams",
                   code: true,
                 },
@@ -10611,6 +10769,23 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "categorizePerRun",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：每次运行用一次调用，让模型给多少个最近没有分类的浪补上分类，免得报告把它们都放进“其他”。已有的分类不会被改。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 关掉。",
+              ],
+              [
+                {
                   text: "mediaGroups",
                   code: true,
                 },
@@ -10642,6 +10817,94 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " 不显示。",
+              ],
+              [
+                {
+                  text: "launchGroups",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "producthunt",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "hackernews",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "github",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "hf_spaces",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "huggingface",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "openrouter",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "gh_releases",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "makers",
+                  code: true,
+                },
+                "）：哪些发布类分组的回波可以进入「新品」栏。一个来源就够，不必成浪。",
+              ],
+              [
+                {
+                  text: "launchHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：回波首次出现后，多少小时内仍是新品候选。",
+              ],
+              [
+                {
+                  text: "launchShown",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：新品栏最多显示几条。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 不显示。",
+              ],
+              [
+                {
+                  text: "launchPerGroup",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：同一个分组最多占几条，免得一个渠道占满。",
               ],
               [
                 {
@@ -12299,7 +12562,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "獨立來源按參與方計數。",
                   strong: true,
                 },
-                " 同一家媒體、公司或社群，無論出現在哪些抓取組，都只算一個來源：The Verge 從自己的訂閱源、Bluesky 和 Google News 來，算一個；OpenAI 的兩篇文章也算一個。",
+                " 同一家媒體、公司或社群，無論出現在哪些抓取組，都只算一個來源：The Verge 從自己的訂閱源和 Bluesky 來，算一個；OpenAI 的兩篇文章也算一個。Google News 搜尋不論搜到多少家媒體，都只算一個來源。",
               ],
               [
                 {
@@ -16116,6 +16379,50 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "waveRankOrder",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                "）：榜單的排法。",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " 按浪在 ",
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                " 內最大的 heat 漲幅排，正在漲的浪排在雖然高但已經平穩的浪前面；",
+                {
+                  text: "heat",
+                  code: true,
+                },
+                " 按當前 heat 排。",
+              ],
+              [
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "24",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " 的時間視窗，單位小時，範圍 1 到 168。",
+              ],
+              [
+                {
                   text: "radarParams",
                   code: true,
                 },
@@ -16536,6 +16843,23 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "categorizePerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：每次執行用一次呼叫，讓模型給多少個最近沒有分類的浪補上分類，免得報告把它們都放進“其他”。已有的分類不會被改。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 關掉。",
+              ],
+              [
+                {
                   text: "mediaGroups",
                   code: true,
                 },
@@ -16567,6 +16891,94 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " 不顯示。",
+              ],
+              [
+                {
+                  text: "launchGroups",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "producthunt",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "hackernews",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "github",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "hf_spaces",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "huggingface",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "openrouter",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "gh_releases",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "makers",
+                  code: true,
+                },
+                "）：哪些發布類分組的回波可以進入「新品」欄。一個來源就夠，不必成浪。",
+              ],
+              [
+                {
+                  text: "launchHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：回波首次出現後，多少小時內仍是新品候選。",
+              ],
+              [
+                {
+                  text: "launchShown",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：新品欄最多顯示幾條。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 不顯示。",
+              ],
+              [
+                {
+                  text: "launchPerGroup",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：同一個分組最多佔幾條，免得一個渠道佔滿。",
               ],
               [
                 {
@@ -18233,7 +18645,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "独立した情報源は発信元ごとに数える。",
                   strong: true,
                 },
-                " 同じ媒体、会社、コミュニティは、どの取得グループに出ても一つの情報源です。The Verge が自社フィード、Bluesky、Google News から来ても一つ、OpenAI の記事二本も一つです。",
+                " 同じ媒体、会社、コミュニティは、どの取得グループに出ても一つの情報源です。The Verge が自社フィードと Bluesky から来ても一つ、OpenAI の記事二本も一つです。Google News の検索は、見つかった媒体がいくつあっても一つの情報源です。",
               ],
               [
                 {
@@ -22051,6 +22463,50 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "waveRankOrder",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                "）：ボードの並び順。",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " は ",
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                " 内での heat の最大の上がり幅で並べ、伸びている波を、高いが落ち着いた波より前に出す。",
+                {
+                  text: "heat",
+                  code: true,
+                },
+                " は今の heat で並べる。",
+              ],
+              [
+                {
+                  text: "riseHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "24",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "rise",
+                  code: true,
+                },
+                " の時間窓（時間）。1 から 168。",
+              ],
+              [
+                {
                   text: "radarParams",
                   code: true,
                 },
@@ -22471,6 +22927,23 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "categorizePerRun",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：一回の実行で一度の呼び出しにより、カテゴリのない最近の波をいくつモデルに分類させるか。レポートで「その他」に入らないようにします。すでにあるカテゴリは変えません。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " で止めます。",
+              ],
+              [
+                {
                   text: "mediaGroups",
                   code: true,
                 },
@@ -22502,6 +22975,94 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " で出さない。",
+              ],
+              [
+                {
+                  text: "launchGroups",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "producthunt",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "hackernews",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "github",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "hf_spaces",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "huggingface",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "openrouter",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "gh_releases",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "makers",
+                  code: true,
+                },
+                "）：「新着プロダクト」欄の候補になるローンチ系グループ。情報源は一つで足ります。",
+              ],
+              [
+                {
+                  text: "launchHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：エコーが初めて見えてから候補であり続ける時間。",
+              ],
+              [
+                {
+                  text: "launchShown",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：欄に出す上限。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " で出さない。",
+              ],
+              [
+                {
+                  text: "launchPerGroup",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：一つのグループから欄に出す上限。",
               ],
               [
                 {

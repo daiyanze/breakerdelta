@@ -2,7 +2,7 @@
  * A set's report (the read contracts' `report`): each wave's tallest row
  * in the set's editions of the period. A set holds a few editions of one
  * day, so its daily, weekly and monthly reports read the same rows, and it
- * has no period before or after. A set's guide (`report-guide.json`,
+ * has no period before or after, and its archive is its own period. A set's guide (`report-guide.json`,
  * invented text) is the guide of each of them.
  */
 import {
@@ -93,11 +93,24 @@ export function fixtureReport(
       sourceCount: row.sourceCount,
       echoCount: row.echoCount,
       summaries: i < REPORT_SUMMARIES ? row.summaries : [],
+      image: i < REPORT_SUMMARIES ? row.image : null,
     })),
     earlier: null,
     later: null,
     recent: [],
+    // Its one period, led by its tallest wave.
+    archive: listed.slice(0, 1).map(({ row }) => ({
+      period,
+      lead: {
+        slug: row.slug,
+        headlines: row.headlines,
+        shortTitles: row.shortTitles,
+        sourceHeadline: row.sourceHeadline,
+      },
+    })),
     // The set's one guide stands for each of its reports, which read the same rows.
     guide,
+    // The latest run's lane, those first seen in the period.
+    launches: latest.launches.filter((l) => inPeriod(l.firstSeenAt)),
   };
 }

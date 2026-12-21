@@ -163,7 +163,7 @@ export function LighthouseShape(): VNode {
       <path class="Footer-door" d="M111 -12v-18a9 9 0 0 1 18 0v18z" />
       <polygon class="Footer-line" stroke-width="3.5" points="74,-12 92,-232 148,-232 166,-12" />
       <rect
-        class="Footer-sun Footer-edge"
+        class="Footer-lamp Footer-edge"
         stroke-width="3.5"
         x="98"
         y="-278"
