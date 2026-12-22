@@ -103,7 +103,8 @@ export interface StepDeps {
   privateDb?: Database | null;
   /**
    * True when `fetch` replays recorded fixtures (`isReplay`): their items'
-   * dates are the recording's, so compute does not apply `staleHours`.
+   * dates are the recording's, so compute does not apply `staleHours` and
+   * assign does not read them for `assignMaxAgeHours`.
    */
   replayedSources?: boolean;
 }
@@ -114,7 +115,12 @@ export function buildSteps(deps: StepDeps): Step[] {
     sourcesStep({ groups: deps.groups }),
     scanStep({ blobs, fetch: deps.fetch, groups: deps.groups, adapters }),
     ingestStep({ blobs, adapters }),
-    assignStep({ driver: deps.model.assign, queue: deps.model.assignQueue ?? null, blobs }),
+    assignStep({
+      driver: deps.model.assign,
+      queue: deps.model.assignQueue ?? null,
+      blobs,
+      ...(deps.replayedSources ? { ignoreSourceDates: true } : {}),
+    }),
     attendStep({
       driver: deps.model.attend ?? null,
       ...(deps.replayedSources ? { ignoreSourceDates: true } : {}),

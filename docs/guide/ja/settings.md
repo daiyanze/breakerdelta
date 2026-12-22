@@ -78,6 +78,8 @@ order: 22
 - `assignBatchSize`（既定 `20`）：まとめの呼び出し一回で扱う新しいエコーの数。
 - `assignShortlistSize`（既定 `30`）：まとめの呼び出し一回で示す既存の話題の数。
 - `assignActivityDays`（既定 `7`）：これより長く静かな話題は示さず、戻ってきた話は新しい話題になります。
+- `assignMaxAgeHours`（既定 `72`）：これ以内のエコーだけを新しい順にモデルへ渡して分類します。古いものは分類しません。
+- `assignStopAfterFailures`（既定 `3`）：分類のモデル呼び出しがこの回数続けて失敗すると、その回はそれ以上呼び出しません。
 - `summariesPerRun`（既定 `3`）：一回の実行で書く要約の最大数。
 - `rewriteAfterNewEchoes`（既定 `5`）：新しいエコーがいくつ来たら波の要約を書き直すか。
 - `enrichPagesPerTopic`（既定 `3`）：要約一つのために読むソースのページ数。0 なら読まず、見出しだけで書きます。

@@ -507,9 +507,10 @@ describe("assign step", () => {
   test("batches follow the settings; later batches see topics earlier ones created", async () => {
     const s = setup();
     await changeSettings(s.orm, NOW, { assignBatchSize: 2 });
-    s.echo("e1", "Rust 2.0 compiler announced", { at: NOW - 3 });
+    // Newest first: e1, e2, then e3.
+    s.echo("e1", "Rust 2.0 compiler announced", { at: NOW - 1 });
     s.echo("e2", "Weather is nice", { at: NOW - 2 });
-    s.echo("e3", "Rust compiler 2.0: what changes", { at: NOW - 1 });
+    s.echo("e3", "Rust compiler 2.0: what changes", { at: NOW - 3 });
     const fake = fakeDriver();
     const { driver, inputs } = scripted((input) => fake.assign(input).then((r) => r.value));
     const out = await s.run(driver);
@@ -518,6 +519,85 @@ describe("assign step", () => {
     expect(out).toMatchObject({ assigned: 3, newTopics: 2 });
     const placed = s.placed();
     expect(placed.e3).toBe(placed.e1 as string);
+  });
+
+  test("newest echoes go first; one older than assignMaxAgeHours is never sent (2026-12-22)", async () => {
+    const s = setup();
+    await changeSettings(s.orm, NOW, { assignBatchSize: 1, assignMaxAgeHours: 72 });
+    s.echo("seenOld", "Seen four days ago", { at: NOW - 4 * DAY });
+    s.echo("older", "Seen two days ago", { at: NOW - 2 * DAY });
+    s.echo("newer", "Seen an hour ago", { at: NOW - 3_600_000 });
+    // First seen now, but published sixty days ago: an archive, not news.
+    s.echo("archive", "From a new source's archive");
+    s.sqlite.run("UPDATE echoes SET published_at = ? WHERE id = 'archive'", [NOW - 60 * DAY]);
+    // A date in the future does not make an echo younger than when it was seen.
+    s.echo("future", "Dated next year", { at: NOW - 30 * 60_000 });
+    s.sqlite.run("UPDATE echoes SET published_at = ? WHERE id = 'future'", [NOW + 365 * DAY]);
+    const fake = fakeDriver();
+    const { driver, inputs } = scripted((input) => fake.assign(input).then((r) => r.value));
+    const out = await s.run(driver);
+    expect(inputs.map((i) => i.echoes.map((e) => e.id))).toEqual([
+      ["future"],
+      ["newer"],
+      ["older"],
+    ]);
+    expect(out).toMatchObject({ echoes: 3, assigned: 3, unassigned: 0, tooOld: 2 });
+    expect(s.placed().archive).toBeNull();
+    expect(s.placed().seenOld).toBeNull();
+  });
+
+  test("with replayed sources, an echo's age runs from when it was first seen", async () => {
+    const s = setup();
+    s.echo("archive", "A recorded fixture item");
+    s.sqlite.run("UPDATE echoes SET published_at = ? WHERE id = 'archive'", [NOW - 60 * DAY]);
+    const out = (await assignStep({ driver: fakeDriver(), ignoreSourceDates: true }).run(
+      s.ctx(),
+    )) as AssignOutput;
+    expect(out).toMatchObject({ echoes: 1, assigned: 1 });
+    expect(out.tooOld).toBeUndefined();
+  });
+
+  test("after assignStopAfterFailures failed batches in a row, no more calls this run", async () => {
+    const s = setup();
+    await changeSettings(s.orm, NOW, { assignBatchSize: 1, assignStopAfterFailures: 2 });
+    for (let i = 0; i < 6; i++) s.echo(`e${i}`, `Echo ${i}`, { at: NOW - i });
+    let calls = 0;
+    const refusing: ModelDriver = {
+      ...fakeDriver(),
+      async assign() {
+        calls++;
+        throw new Error("every provider refused");
+      },
+    };
+    const out = await s.run(refusing);
+    expect(calls).toBe(2);
+    expect(out).toMatchObject({
+      echoes: 6,
+      assigned: 0,
+      failedBatches: 2,
+      unassigned: 6,
+      stopped: true,
+    });
+  });
+
+  test("a good batch between failures starts the count again", async () => {
+    const s = setup();
+    await changeSettings(s.orm, NOW, { assignBatchSize: 1, assignStopAfterFailures: 2 });
+    for (let i = 0; i < 5; i++) s.echo(`e${i}`, `Echo ${i}`, { at: NOW - i });
+    const fake = fakeDriver();
+    let n = 0;
+    const flaky: ModelDriver = {
+      ...fake,
+      async assign(input) {
+        n++;
+        if (n % 2 === 1) throw new Error("refused");
+        return fake.assign(input);
+      },
+    };
+    const out = await s.run(flaky);
+    expect(n).toBe(5);
+    expect(out).toMatchObject({ failedBatches: 3, assigned: 2 });
+    expect(out.stopped).toBeUndefined();
   });
 
   test("echoes go to the model by id, title and excerpt only", async () => {

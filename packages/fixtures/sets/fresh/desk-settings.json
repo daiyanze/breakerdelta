@@ -146,6 +146,8 @@
     "correctionsEmail": "",
     "canonicalOrigin": "",
     "assignActivityDays": 7,
+    "assignMaxAgeHours": 72,
+    "assignStopAfterFailures": 3,
     "echoRetentionDays": 30,
     "queueFallbackMinutes": 30,
     "modelTimeoutSeconds": 60,

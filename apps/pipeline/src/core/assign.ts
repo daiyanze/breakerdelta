@@ -4,9 +4,12 @@
  * it names. The model proposes; this step decides what is stored (invariant
  * 1, ADR 0003).
  *
- * 1. **Echoes.** Every echo with no topic, oldest first. That is this run's
- *    new echoes and any an earlier run could not place, so a failed echo is
- *    tried again next run.
+ * 1. **Echoes.** Every echo with no topic that is at most `assignMaxAgeHours`
+ *    old (the earlier of its publication and when it was first seen),
+ *    newest first. That is this run's new echoes and any an earlier run
+ *    could not place, so a failed echo is tried again next run while it is
+ *    young enough. Older ones are counted (`tooOld`) and never sent: a new
+ *    source's archive does not hold back the news.
  * 2. **Pool.** Topics not merged away whose latest activity, the later of
  *    their latest echo and their creation, is at most `assignActivityDays`
  *    old. Topics this run creates
@@ -20,7 +23,10 @@
  *    topic with a non-blank name that holds no URL scheme or `www.`, and no
  *    dotted word its echo's title lacks (`nameCitesNoAddress`, invariant 2). Everything else is
  *    rejected, and its echo stays without a topic for the next run. A batch
- *    whose model call fails leaves all its echoes for the next run.
+ *    whose model call fails leaves all its echoes for the next run; after
+ *    `assignStopAfterFailures` failed batches in a row the step makes no more
+ *    calls this run (`stopped`), so a refusing provider is not asked hundreds
+ *    of times.
  * 5. **Write.** One batch of statements per model call: the new topics, each
  *    with a stable slug made from its name (`slugBase`, a number added when
  *    taken) and its category, then the echoes' topic and scope (#655: the
@@ -61,7 +67,7 @@ import { AssignResultSchema, type EchoScope } from "@bd/contracts";
 import { type Db, echoes, topicAliases, topics } from "@bd/db";
 import { callsOf, type DriverEcho, type DriverTopic, type ModelDriver, words } from "@bd/judge";
 import type { Blobs } from "@bd/ports";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lt, sql } from "drizzle-orm";
 import {
   createAssignJob,
   moveAssignJob,
@@ -84,6 +90,11 @@ export interface AssignDeps {
   queue?: AssignQueue | null;
   /** Where job requests and answers live; needed with a queue. */
   blobs?: Blobs | null;
+  /**
+   * True when the sources replay recorded fixtures (`isReplay`): their dates
+   * are the recording's, so an echo's age runs from when it was first seen.
+   */
+  ignoreSourceDates?: boolean;
 }
 
 /** What the step returns; the runner stores it in `run_steps.output`. Counts only. */
@@ -98,8 +109,12 @@ export interface AssignOutput {
   rejected: number;
   /** Model calls that failed (their echoes wait for the next run). */
   failedBatches: number;
-  /** Echoes still without a topic when the step ended. */
+  /** Echoes still without a topic when the step ended (too old ones left out). */
   unassigned: number;
+  /** Echoes without a topic older than `assignMaxAgeHours`: not sent. */
+  tooOld?: number;
+  /** Set when the step stopped calling after `assignStopAfterFailures` failed batches in a row. */
+  stopped?: true;
   /** Set when there was no assign model: no call was made, every echo waits. */
   skipped?: true;
   /** Jobs made this run for the owner's machine (ADR 0030). */
@@ -374,11 +389,22 @@ export function assignStep(deps: AssignDeps): Step {
     async run(ctx: StepContext): Promise<AssignOutput> {
       const nowMs = ctx.now();
       const { settings } = await readSettings(ctx.db, nowMs);
+      // An echo's age runs from the earlier of its publication and when it
+      // was first seen: a future date does not make it young.
+      const born = deps.ignoreSourceDates
+        ? sql<number>`${echoes.firstSeenAt}`
+        : sql<number>`min(coalesce(${echoes.publishedAt}, ${echoes.firstSeenAt}), ${echoes.firstSeenAt})`;
+      const cutoff = nowMs - settings.assignMaxAgeHours * 3_600_000;
       const unplaced = await ctx.db
         .select({ id: echoes.id, title: echoes.title, excerpt: echoes.excerpt })
         .from(echoes)
-        .where(isNull(echoes.topicId))
-        .orderBy(asc(echoes.firstSeenAt), asc(echoes.id));
+        .where(and(isNull(echoes.topicId), gte(born, cutoff)))
+        .orderBy(desc(born), asc(echoes.id));
+      const [old] = await ctx.db
+        .select({ n: sql<number>`count(*)` })
+        .from(echoes)
+        .where(and(isNull(echoes.topicId), lt(born, cutoff)));
+      const tooOld = old?.n ?? 0;
       const pool = await loadPool(ctx.db, nowMs - settings.assignActivityDays * 86_400_000);
       const takenSlugs = new Set<string>();
       const driver = deps.driver;
@@ -392,6 +418,7 @@ export function assignStep(deps: AssignDeps): Step {
         rejected: 0,
         failedBatches: 0,
         unassigned: unplaced.length,
+        ...(tooOld > 0 ? { tooOld } : {}),
       };
       if (driver === null && (queue === null || blobs === null))
         return { ...output, skipped: true };
@@ -573,7 +600,12 @@ export function assignStep(deps: AssignDeps): Step {
       if (taken.size > 0) output.queued = taken.size;
       if (driver === null) return { ...output, skipped: true };
 
+      let failedInARow = 0;
       for (let i = 0; i < pending.length; i += settings.assignBatchSize) {
+        if (failedInARow >= settings.assignStopAfterFailures) {
+          output.stopped = true;
+          break;
+        }
         const batch = pending.slice(i, i + settings.assignBatchSize);
         const offered = shortlist(
           pool,
@@ -588,8 +620,10 @@ export function assignStep(deps: AssignDeps): Step {
           // calls (no text in them, #48), keep nothing else.
           await recordCalls(ctx, "assign", callsOf(err));
           output.failedBatches++;
+          failedInARow++;
           continue;
         }
+        failedInARow = 0;
         // Outside the try: a usage row that cannot be written fails the step
         // (L6), it is not a failed model call.
         await recordCalls(ctx, "assign", result.calls);
