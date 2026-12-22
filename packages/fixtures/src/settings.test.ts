@@ -100,7 +100,7 @@ describe("news images (ADR 0031)", () => {
 
 describe("display settings (#322, ADR 0021 section 5)", () => {
   const NUMBERS = {
-    trendRuns: { default: 8, min: 1, max: 168 },
+    trendHours: { default: 24, min: 1, max: 168 },
     relatedWaves: { default: 3, min: 0, max: 20 },
     indexShown: { default: 10, min: 1, max: 100 },
     indexFillRows: { default: 30, min: 0, max: 100 },

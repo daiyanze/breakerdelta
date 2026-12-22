@@ -9,49 +9,46 @@ order: 11
 ## The front page
 
 The front page is the latest edition: what the site saw at its last run.
-The lead tile names the edition.
 
-- **The tiles** are the eleven tallest waves, read left to right and top to
-  bottom by height. The largest is the lead, a row of its own, with its
-  wave height on the yellow block at its foot. The lead and the six wide
-  tiles after it show the first lines of the wave's summary, when it has
-  one in the page's language. On a site that shows news images (setting
-  `newsImages`), the lead has the wave's image at its left and a wide
-  tile has it above its words: the publisher's own image, loaded from the
-  publisher, shown whole, with a link to where it came from. A wave with
-  no image is a tile of words. A
-  warm tile formed today, a grey one is going out, a blue one is neither.
-- **The last tile is not a wave**: it is the subscribe form when the site
-  sends email.
-- **More waves** under the tiles lists the next ones by height (on a site
-  that shows news images, the first eight as small tiles with their image), with "See
-  all of today's waves", which opens the whole ranking.
-- **Daily, weekly, monthly** are three reports: the tallest waves of the
-  day, the week (from Monday) and the month, each by the tallest it stood
-  at a run in that period, with how many waves were up and how many of
-  them formed in it. A tile opens its report, a page to read: a guide
-  a model wrote to say what the period was about (when one has been
-  written, with links to the waves each paragraph is about), the lead
-  wave with its summary, three highlights, the next waves grouped by
-  category with their summaries and source counts, the rest as one-line
-  briefs, and links to the reports before it. Code ranks the waves from
-  each run's wave heights, and the summaries are the ones on each wave's
-  own page. All three are also under **Reports** in the navigation.
+- **The lead** is the tallest wave: its headline, one sentence of its
+  summary, how many independent sources it has, its height, and a small
+  chart of its height over the last 24 hours (setting `trendHours`).
+- **Rising now** holds the waves that are up from 24 hours ago or were not
+  waves then, by height, each with the same small chart: five with a
+  sentence of their summary, then up to nine as a number and a title. A
+  short chart is a young wave. When no wave is rising, the next tallest
+  stand there as **More waves**. The link under them opens the whole
+  ranking. One tile is the subscribe form, when the site sends email.
+- On a site that shows news images (setting `newsImages`), the lead and the
+  five waves after it show the publisher's own image, loaded from the
+  publisher, shown whole, with a link to where it came from. A wave with no
+  image has none.
+- **Before the mainstream press** lists up to four waves the site saw
+  before the first mainstream outlet carried them, with how many hours
+  earlier.
+- **The report's guide**: the headline a model wrote for today's report (or
+  this week's, before today's is written) and the first sentence of up to
+  two of its paragraphs, each with the waves it is about. The links beside
+  it open the **daily, weekly and monthly reports**, which rank each
+  period's waves by the tallest they stood. They are also under **Reports**
+  in the navigation.
+- **Tallest this week** is the weekly report's first five, by that peak.
+- **Top of each section** is the tallest wave of each category that has one
+  now. A wave with no category is in none.
+- **New launches** are new things to try from the launch sites, up to six;
+  one source is enough, so they are not waves.
 - **The section bar** under the masthead names the categories that have a
   wave now, always in the same order. A name jumps to that category under
-  **Sections** lower on the page. Resting the pointer on a name, or
-  pressing the arrow beside it (also with a tap or the keyboard), opens a
-  panel: the category's tallest wave with its summary and height, and up
-  to five more of its waves. Esc or a click elsewhere closes it. On a
-  phone the bar is the row of names alone.
-- **Sections** groups the waves by category, one item per category that
-  has a wave now, in the order of their tallest wave: the tallest as a
-  headline, up to two more under it. A wave with no category is in none.
+  **Top of each section**. Resting the pointer on a name, or pressing the
+  arrow beside it (also with a tap or the keyboard), opens a panel: the
+  category's tallest wave with its summary and height, and up to five more
+  of its waves. Esc or a click elsewhere closes it. On a phone the bar is
+  the row of names alone.
 
-An earlier edition's own page shows that run in the same tiles. Its lead
-names the edition and its day, the list under the tiles has the way back
-to the latest edition, and the list under the tiles holds every other wave
-of that run.
+A block with nothing to show is left out. An earlier edition's own page
+shows that run in the same layout, without the reports and the sections:
+its lead names the edition and its day, every other wave of that run is
+listed, and the link under them leads back to the latest edition.
 
 The **tide table** has its own page, "Tide table" in the navigation. It
 shows what became a wave today, at the hour it formed, or the waves still

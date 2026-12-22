@@ -438,7 +438,7 @@ export const SettingsSchema = z.object({
    * Calendar days in `timeZone`, today included, whose editions the site
    * offers; none older is shown, the latest included (ADR 0015). A limit on
    * what is shown. Runs are kept at least this long, plus the days
-   * `trendRuns` reaches back, by the retention step (`runLogRetentionDays`).
+   * `trendHours` reaches back, by the retention step (`runLogRetentionDays`).
    */
   editionDays: z.number().int().min(1).max(EDITION_DAYS_MAX).default(7),
   /**
@@ -456,13 +456,13 @@ export const SettingsSchema = z.object({
   siteSharedCacheSeconds: z.number().int().min(0).max(86400).default(3600),
   /** The site's name: page titles and the masthead. */
   siteName: z.string().trim().min(1).max(60).default("Breaker Delta"),
-  /** Heights in a ranking row's `trend`: the last this many finished runs. */
-  trendRuns: z.number().int().min(1).max(168).default(8),
+  /** Hours a ranking row's `trend` reaches back: the heights at the finished runs in them. */
+  trendHours: z.number().int().min(1).max(168).default(24),
   /** Waves in a topic page's related list. */
   relatedWaves: z.number().int().min(0).max(20).default(3),
-  /** Rows in the latest front page's index; the waves page lists the whole ranking. */
+  /** The least waves the latest front page lists; the waves page lists the whole ranking. */
   indexShown: z.number().int().min(1).max(100).default(10),
-  /** The most rows that index shows where its column has room for more than `indexShown`; 0, never more. */
+  /** The most waves the front page lists, up to the ones it has room for; 0, never more than `indexShown`. */
   indexFillRows: z.number().int().min(0).max(100).default(30),
   /**
    * News images (ADR 0031): the publisher's own preview image, hotlinked,

@@ -14,7 +14,7 @@ The front page's section bar (owner, 2026-12-20: "【头版】的新闻和顶部
 ## The bar
 
 One row of category names spread over the page's width. A name is a link
-to that category's item in the categories block lower on the same page (a
+to that category's item in "Top of each section" (`FrontBlocks`) lower on the same page (a
 category has no page of its own yet). Beside each name is a chevron, a
 button of its own, as on the newspaper site the owner pointed to: it opens
 the category's panel from a tap or the keyboard (Enter or Space; Esc or a

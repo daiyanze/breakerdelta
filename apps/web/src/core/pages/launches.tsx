@@ -1,7 +1,7 @@
 /** @jsxImportSource preact */
 /**
- * The new launches lane (新品) (owner, 2026-12-21) as a band of rows, on the front page and
- * the waves page: `Edition.launches`, in the order code ranked them.
+ * The new launches lane (新品) (owner, 2026-12-21) as a band of rows on the waves page (the front
+ * page's own block is in `front-blocks.tsx`): `Edition.launches`, in the order code ranked them.
  */
 import type { Edition, Language, Launch } from "@bd/contracts";
 import { SourceEchoes } from "@bd/ui/patterns";

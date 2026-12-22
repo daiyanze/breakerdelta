@@ -1,53 +1,54 @@
 /** @jsxImportSource preact */
 /**
- * The latest front page's mosaic (owner, 2026-12-19, design "B2"; `Mosaic`
- * in `@bd/ui`): the edition's eleven tallest waves as tiles, the lead and
- * the six after it with the wave's news image when the site shows them
- * (ADR 0031; owner, 2026-12-20, design "J"), the subscribe
- * form and the way to every wave of today as two tiles among them
- * (owner, 2026-12-20: where the earlier editions and the countdown were),
- * and the waves after them as a list. Every figure is the edition's own (`RankRow`): a
- * tile's ground follows `formedAt` and `change24h`, nothing is decided
- * here. The form is the footer's, with the tile's own heading and Breaker
- * carrying the letter; it shows the answer to a post (#81), and the
- * footer's form then rests.
+ * The front page's news (owner, 2026-12-22; `Mosaic` in `@bd/ui`): the
+ * edition's tallest wave, then the waves that are rising, in the ranking's
+ * order: a grid of stories with the subscribe form, and a list of the ones
+ * after them. A wave that is level or going out is not among them; the link
+ * under them leads to every wave. When none is rising, and on an earlier
+ * edition's page, the waves after the lead stand there as they rank. Every
+ * figure is the edition's own (`RankRow`): nothing is decided here but what
+ * to show first. The form is the footer's, with the tile's own heading; it
+ * shows the answer to a post (#81), and the footer's form then rests.
  */
 import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
-import { MOSAIC_TILES, Mosaic, type MosaicStory, type MosaicTone } from "@bd/ui/patterns";
+import { MOSAIC_ROWS, MOSAIC_STORIES, Mosaic, type MosaicStory } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
 import { answered, type FooterAnswer, subscribeForm } from "./footer.tsx";
 import { dayIn, headline, shortTitle } from "./front.tsx";
 import { editionDay } from "./newsstand.tsx";
+import { firstSentence } from "./sentence.ts";
 import { WAVES_PATH } from "./waves-path.ts";
 
 /** The subscribe tile's field. */
 export const MOSAIC_FIELD = "mosaic-email";
 
-interface Told {
-  tone: MosaicTone;
-  /** The rounded 24-hour change; null for a wave that was not up 24 hours ago. */
-  percent: number | null;
+/** The 24-hour change as it is shown, rounded; null for a wave that was not up 24 hours ago. */
+const percentOf = (row: RankRow) => (row.change24h === null ? null : Math.round(row.change24h));
+
+/** Up over 24 hours, or not up 24 hours ago. */
+const rising = (row: RankRow) => {
+  const percent = percentOf(row);
+  return percent === null || percent > 0;
+};
+
+/** "6 sources, up 119%"; the sources alone for a level or a new wave. */
+function metaLine(row: RankRow, t: Translate): string {
+  const sources = row.sourceCount;
+  const percent = percentOf(row);
+  if (percent === null || percent === 0) return t("mosaic.sources", { sources });
+  return percent > 0
+    ? t("mosaic.sources.up", { sources, percent })
+    : t("mosaic.sources.down", { sources, percent: -percent });
 }
 
-/** Formed today (in the site's time zone): new. Down over 24 hours, as shown rounded: fading. */
-function told(row: RankRow, edition: Edition, timeZone: string): Told {
-  const percent = row.change24h === null ? null : Math.round(row.change24h);
+/** How the lead's number moved: new for one formed on the edition's day, in the site's time zone. */
+function heightLabel(row: RankRow, edition: Edition, timeZone: string, t: Translate): string {
   if (dayIn(row.formedAt, timeZone) === dayIn(edition.startsAt, timeZone)) {
-    return { tone: "new", percent };
+    return t("mosaic.height.new");
   }
-  return { tone: percent !== null && percent < 0 ? "fading" : "up", percent };
-}
-
-function delta({ tone, percent }: Told, t: Translate): string {
-  if (tone === "new") return t("mosaic.new");
-  if (percent === null || percent === 0) return "";
-  return percent > 0 ? t("mosaic.up", { percent }) : t("mosaic.down", { percent: -percent });
-}
-
-function heightLabel({ tone, percent }: Told, t: Translate): string {
-  if (tone === "new") return t("mosaic.height.new");
+  const percent = percentOf(row);
   if (percent === null || percent === 0) return t("mosaic.height");
   return percent > 0
     ? t("mosaic.height.up", { percent })
@@ -65,7 +66,7 @@ export function mosaic(
   const [top, ...rest] = edition.ranking;
   if (top === undefined) return null;
   const story = (row: RankRow): MosaicStory => {
-    const is = told(row, edition, meta.timeZone);
+    // In the page's language only: a story never mixes languages under one headline.
     const body = row.summaries.find((s) => s.lang === lang);
     // The wave's image (ADR 0031): null when it has none, it is hidden, or `newsImages` is off.
     const image = row.image;
@@ -73,11 +74,11 @@ export function mosaic(
       href: href(row),
       title: headline(row, lang),
       height: row.height,
-      tone: is.tone,
-      delta: delta(is, t),
-      meta: t("mosaic.meta", { sources: row.sourceCount, echoes: row.echoCount }),
-      // The summary in the page's language only: a tile never mixes languages under one headline.
-      ...(body === undefined ? {} : { summary: body }),
+      trend: row.trend,
+      meta: metaLine(row, t),
+      ...(body === undefined
+        ? {}
+        : { summary: { text: firstSentence(body.text, lang), lang: body.lang } }),
       ...(image === null
         ? {}
         : {
@@ -92,32 +93,40 @@ export function mosaic(
   };
   const form = subscribeForm(lang, meta);
   const latest = edition.slot === meta.lastSlot;
-  // After the tiles: up to the rows the index setting allows, by rank. An
-  // earlier edition has no ranking page, so its list holds every other wave.
+  const up = latest ? rest.filter(rising) : [];
+  const waves = up.length === 0 ? rest : up;
+  // With no form a sixth story takes its place in the grid.
+  const inGrid = form === undefined ? MOSAIC_STORIES + 1 : MOSAIC_STORIES;
+  // The index settings bound how many waves the latest page shows, the lead
+  // included; an earlier edition has no ranking page, so it lists them all.
   const shown = latest
-    ? Math.max(meta.indexShown, meta.indexFillRows, MOSAIC_TILES)
-    : edition.ranking.length;
-  const after = edition.ranking.slice(MOSAIC_TILES, shown);
-  // The second tile: every wave of today on the ranking page; on an
-  // earlier edition's page, the way back to the latest one.
-  const all = latest
-    ? { href: pathIn(WAVES_PATH, lang, meta), text: t("mosaic.all") }
-    : { href: pathIn("/", lang, meta), text: t("newsstand.back") };
+    ? Math.max(meta.indexShown, Math.min(meta.indexFillRows, 1 + inGrid + MOSAIC_ROWS)) - 1
+    : waves.length;
   return (
     <Mosaic
       name={t("front.name")}
       lead={{
         ...story(top),
-        flag: t("mosaic.flag"),
-        kicker: latest
-          ? t("mosaic.kicker", { label: edition.label })
-          : t("mosaic.kicker.past", {
-              label: edition.label,
-              day: editionDay(edition.startsAt, meta.timeZone, t),
+        // How it moved is beside its number.
+        meta: t("mosaic.sources", { sources: top.sourceCount }),
+        ...(latest
+          ? {}
+          : {
+              kicker: t("mosaic.kicker.past", {
+                label: edition.label,
+                day: editionDay(edition.startsAt, meta.timeZone, t),
+              }),
             }),
-        heightLabel: heightLabel(told(top, edition, meta.timeZone), t),
+        heightLabel: heightLabel(top, edition, meta.timeZone, t),
       }}
-      stories={rest.slice(0, MOSAIC_TILES - 1).map(story)}
+      title={t(up.length === 0 ? "mosaic.more" : "mosaic.rising")}
+      stories={waves.slice(0, inGrid).map(story)}
+      rows={waves.slice(inGrid, Math.max(shown, inGrid)).map((row) => ({
+        href: href(row),
+        title: shortTitle(row, lang),
+        height: row.height,
+      }))}
+      points={Math.max(...edition.ranking.map((row) => row.trend.length))}
       {...(form === undefined
         ? {}
         : {
@@ -126,26 +135,17 @@ export function mosaic(
               answer,
             ),
           })}
-      all={all}
-      {...(after.length === 0
-        ? {}
-        : {
-            more: {
-              title: t("mosaic.more"),
-              note: t("mosaic.more.note", {
-                from: MOSAIC_TILES + 1,
-                to: MOSAIC_TILES + after.length,
-                count: edition.ranking.length,
-              }),
-              rows: after.map((row) => {
-                // A row keeps its image: the first after the tiles are small tiles with it.
-                const { meta: _meta, summary: _summary, ...s } = story(row);
-                return { ...s, title: shortTitle(row, lang) };
-              }),
-              // With the form in the last tile, the list has the link the tile would.
-              ...(form === undefined ? {} : { all }),
-            },
-          })}
+      all={
+        latest
+          ? {
+              href: pathIn(WAVES_PATH, lang, meta),
+              text:
+                edition.ranking.length === 1
+                  ? t("mosaic.all.one")
+                  : t("mosaic.all", { count: edition.ranking.length }),
+            }
+          : { href: pathIn("/", lang, meta), text: t("newsstand.back") }
+      }
     />
   );
 }

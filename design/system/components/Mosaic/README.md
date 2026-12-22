@@ -1,99 +1,52 @@
 # Mosaic
 
-The front page's first screen (owner, 2026-12-19, design "B2" of the front
-page rework). Not on the boards: it replaces the three tiers of headlines
-with the index and the newspaper box beside them on the latest front page.
+The front page's news (owner, 2026-12-22, the sixth design of the
+redesign). Not on the boards. The name is from the design it replaced
+(2026-12-19, "B2"), a mosaic of coloured tiles.
 
 ## What the owner asked for
 
-- A visitor knows the one headline to read the instant the page opens.
-- Square cards on one grid, read left to right and top to bottom by rank;
-  no card narrower than a sixth of the page.
-- No line on a card's top, no rule between sections, no wave edges and no
-  tint strips on this page: sections are cream, told apart by space.
-- At most two tiles that are not waves, and each must be useful. Since
-  2026-12-20 there is one: the subscribe form (the way to the whole
-  ranking on a site that sends no email).
-- Illustrations must make physical sense, and the mascots stay: on the
-  subscribe tile the button is a small newsstand and Delta lies on its
-  roof, flush on it with no gap (owner, 2026-12-20: "猫需要完全贴在报亭上，
-  不能有缝隙"), and can be clicked and double-clicked as on the old
-  newsstand; on the ranking tile Delta naps on a pile of papers. Breaker carried the letter
-  on the subscribe tile while it stood beside the lead; the footer has it.
+- Waves drawn as small area charts that take little room; no drawn seas.
+- Few words: one sentence of a summary, a short line of sources, no note
+  under a heading.
+- Waves going out and waves that did not move are not on the front page.
+- A picture only where there is a news image, shown whole.
+- Decoration never crowds the text; Delta and Breaker stay.
+- Since 2026-12-13: no rule between sections. Since 2026-12-20: Delta lies
+  flush on the roof of the newsstand that is the subscribe button.
 
-## The grid
+## The page
 
-Six columns from `THREE_COLUMNS_FROM`, rows of `MOSAIC.row`, `MOSAIC.gap`
-between tiles:
+| Part | From 1200 | From 960 | Below |
+| --- | --- | --- | --- |
+| lead | words left, image 400 wide at the right; with no image the words have the row | the same | words, number, image |
+| stories | three across, the subscribe form the sixth | two across | the first two whole, the rest compact |
+| rows | three across | two across | one column |
 
-| Row | Tiles |
-| --- | --- |
-| 1 | the lead (6 columns): its news image on the left half, its words on the right |
-| 2 and 3 | ranks 2 to 7 (2 columns each, three across): the news image above the words |
-| 4 | ranks 8 to 11 (1 column each, no image), the subscribe tile, or the ranking tile on a site with no email (2 columns) |
+A story: its number with the chart over it beside the image, or with no
+image the number and the chart in a row; then the headline, one sentence and
+the line of sources with the image's credit. A compact one is the number
+over its chart, the title and the sources, and a small image.
 
-From `TWO_COLUMNS_FROM` to there: four columns, the wide tiles two across,
-the last tile a row of its own. Below: one column, each image above its
-words.
+## The chart
 
-This is design "J" (owner, 2026-12-20). Until then the lead was three
-columns by two rows with ranks 2 and 3 beside it, and no tile had an image.
-
-## News images
-
-The owner asked for the wave's image in the news item, taken from the
-outside source and not kept by us (ADR 0031 already says so), and chose:
-the lead left and right, every other story three across with the image
-above the words, and the image always whole.
-
-- The frame is 16:9. The image is fitted inside it (`object-fit: contain`),
-  never cropped; where its shape differs, the frame's ground shows beside
-  it: the tile's ground with `MOSAIC.frameTone` of `ink`.
-- Nothing is drawn over the image. Its credit ("Image: host", a link to
-  the echo it came from) follows the line of sources.
-- A wave with no image is a tile of words: a wide tile's headline is
-  `MOSAIC.plainTitle` and its summary runs to `MOSAIC.plainSummaryLines`
-  lines; the lead keeps its words within `MOSAIC.leadMeasure`. No drawn
-  picture stands in for a missing image here.
+An area, in the water's colour, of the wave's height at each run of the
+last 24 hours (`trendHours`), on one scale for all the stories, so they
+compare; the lead has its own scale. A wave younger than that starts at 0
+and its chart is as long as its part of the day. The number beside it says
+the height and the line says the change, so the chart is hidden from a
+screen reader.
 
 ## Colour
 
-A tile is its ground; text is always `ink` (or `ink-2`), so nothing is
-light on a saturated colour:
+Text and numbers are `ink` on `paper`, `sun` for the numbers in the dark
+theme; the water is `blue`, mixed into `paper` in the dark theme. The
+subscribe tile alone has a ground: `sun`, the form in the light scheme in
+both themes, its button the body of a newsstand, `ink`, under an awning of
+`red` and `paper` stripes and a roof of `ink`, the cat's own colour.
 
-- the lead: `tint`, its wave height in `on-sun` on a small block of `sun`
-  at the tile's foot, beside what the number is. The accepted mockup
-  printed it on a quarter of the sun in the tile's corner; the owner took
-  that off on 2026-12-20, as it took room and ran under the headline;
-- a wave formed today: `paper` with `MOSAIC.newTone` of `red`, its number
-  and "New" in `red`;
-- a wave going out: `paper` with `MOSAIC.fadingTone` of `ink`;
-- every other wave: `tint`;
-- the subscribe tile: `sun`, the form in the light scheme in both themes;
-  its button is the body of a newsstand, `ink`, under an awning of `red`
-  and `paper` stripes and a roof of `ink`, the cat's own colour, where
-  Delta lies;
-- the ranking tile: `tint`, its words the link to every wave, Delta
-  napping on a pile of papers at its foot.
+## News images
 
-## Under the tiles
-
-Since 2026-12-20 (design "L3"): on a site that shows news images, the
-first eight waves after the tiles are small tiles, four across (two on a
-phone), each with its image whole in the 16:9 frame above its wave height
-and short title, on the ground of its state; the waves after them are the
-list below. When none of the eight has an image, all are the list.
-
-The waves the mosaic has no room for, from rank 11: a list in columns of
-at least `MOSAIC.moreColumn`, each row the wave height, the short title
-and the change, with a link to the whole ranking.
-
-## Not built yet
-
-Since 2026-12-20 the lead and the wide tiles show the wave's summary under
-the headline (four lines on the lead, two on a wide tile), and every
-headline is a size smaller to make room. The accepted mockup also shows a
-category on every tile, and daily, weekly and monthly reports on the
-second tile. The reports have their own block under the mosaic
-(`Reports`); the second tile leads to the whole ranking (owner,
-2026-12-20), where it offered the earlier editions and a countdown before.
+ADR 0031: a 16:9 frame, the image fitted inside it (`object-fit: contain`),
+`tint` beside it where its shape differs, nothing drawn over it, its credit
+after the line of sources. No drawn picture stands in for a missing one.

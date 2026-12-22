@@ -31,6 +31,7 @@ import {
   FOCUS,
   FOOTER,
   FOOTER_SCENE,
+  FRONT_BLOCKS,
   HEADLINE,
   ICON,
   ILLUSTRATION,
@@ -123,6 +124,7 @@ export {
   FOCUS,
   FOOTER,
   FOOTER_SCENE,
+  FRONT_BLOCKS,
   HEADLINE,
   ICON,
   ILLUSTRATION,
@@ -290,6 +292,9 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(HEADLINE)) out.push(decl(`headline-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(INDEX)) out.push(decl(`index-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(MOSAIC)) out.push(decl(`mosaic-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(FRONT_BLOCKS)) {
+    out.push(decl(`front-blocks-${kebab(name)}`, v));
+  }
   for (const [name, v] of Object.entries(SECTION_NAV)) {
     out.push(decl(`section-nav-${kebab(name)}`, v));
   }

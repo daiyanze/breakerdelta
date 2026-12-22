@@ -591,7 +591,7 @@ describe("run logs (#459)", () => {
     for (const days of [8, 6, 1]) runRow(t, slotAgo(days));
     await t.run();
     expect(slots(t, "SELECT slot FROM runs ORDER BY slot")).toEqual([slotAgo(6), slotAgo(1)]);
-    await changeSettings(t.orm, NOW, { editionDays: 1, reportWindowDays: 1, trendRuns: 1 });
+    await changeSettings(t.orm, NOW, { editionDays: 1, reportWindowDays: 1, trendHours: 1 });
     await t.run();
     expect(slots(t, "SELECT slot FROM runs ORDER BY slot")).toEqual([slotAgo(1)]);
   });
@@ -602,22 +602,21 @@ describe("run logs (#459)", () => {
       runLogRetentionDays: 2,
       reportWindowDays: 10,
       editionDays: 1,
-      trendRuns: 1,
+      trendHours: 1,
     });
     for (const days of [12, 9, 1]) runRow(t, slotAgo(days));
     await t.run();
     expect(slots(t, "SELECT slot FROM runs ORDER BY slot")).toEqual([slotAgo(9), slotAgo(1)]);
   });
 
-  test("the oldest edition's trend runs are kept: editionDays plus trendRuns at the interval", async () => {
+  test("the oldest edition's trend runs are kept: editionDays plus trendHours", async () => {
     const t = setup();
-    // 48 runs every 60 minutes reach 2 days before the oldest edition day.
+    // 48 hours reach 2 days before the oldest edition day.
     await changeSettings(t.orm, NOW, {
       runLogRetentionDays: 1,
       reportWindowDays: 1,
       editionDays: 3,
-      trendRuns: 48,
-      runIntervalMinutes: 60,
+      trendHours: 48,
     });
     for (const days of [6, 4, 1]) runRow(t, slotAgo(days));
     await t.run();

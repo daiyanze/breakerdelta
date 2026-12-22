@@ -41,8 +41,8 @@
  * except what a reader still needs. The cutoff is
  * `max(runLogRetentionDays, reportWindowDays, editionDays + trend days)`
  * days back: the run report reads `reportWindowDays`, and the oldest edition
- * offered reads `trendRuns` runs before it (trend days: those runs at
- * `runIntervalMinutes`, in whole days).
+ * offered reads the runs of the `trendHours` before it (trend days: those
+ * hours in whole days).
  *
  * - `runs`: the latest finished run and everything after it (the site's
  *   board is the latest finished run), and any run still `running`.
@@ -136,8 +136,8 @@ export function retentionStep(deps: RetentionDeps): Step {
       );
       if (firstPurge) await ctx.db.batch([firstPurge, ...restPurge]);
 
-      // The oldest edition offered reads `trendRuns` runs before it.
-      const trendDays = Math.ceil((settings.trendRuns * settings.runIntervalMinutes) / 1440);
+      // The oldest edition offered reads the runs of the `trendHours` before it.
+      const trendDays = Math.ceil(settings.trendHours / 24);
       const logDays = Math.max(
         settings.runLogRetentionDays,
         settings.reportWindowDays,

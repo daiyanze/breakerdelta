@@ -17,9 +17,8 @@ v up --fixtures busy
 v doctor
 
 front="$(v get /)"
-# The front page's lead tile names the edition (the mosaic, 2026-12-19; the
-# date strip of #109 and then the front band's first line said it before).
-if ! grep -q "Tallest wave of the 14:00 edition" <<<"$front"; then fail "front page has no edition line"; fi
+# The front page's news: the lead's number says how it moved (2026-12-22).
+if ! grep -q "Up 63% in 24 hours" <<<"$front"; then fail "front page has no lead"; fi
 
 v tick
 # The instance's own timer may have started this slot first: the tick then
