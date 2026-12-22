@@ -72,3 +72,11 @@ test("the preview shortens the front page's section bar, so the news under it is
     `<body><main class="page">${SECTION_NAV_SHOWN}<section class="Mosaic">lead</section></main></body></html>`,
   );
 });
+
+// Again L15: a chart's props (#781) pushed the lead's own line out.
+test("the preview leaves out an island's props, and keeps its HTML", () => {
+  const island = `<bd-island name="WavePeek" props="{&quot;d&quot;:&quot;${"x".repeat(5000)}&quot;}"><p>chart</p></bd-island>`;
+  expect(preview(`<html><body>${island}<p>Up 63%</p></body></html>`)).toBe(
+    '<body><bd-island name="WavePeek"><p>chart</p></bd-island><p>Up 63%</p></body></html>',
+  );
+});
