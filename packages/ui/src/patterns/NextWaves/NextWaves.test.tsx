@@ -13,7 +13,7 @@ describe("read next", () => {
     const out = html();
     expect(out).toStartWith('<section class="NextWaves" aria-labelledby="next-waves"><h2');
     expect(out.match(/<li class="NextWaves-wave">/g)).toHaveLength(3);
-    expect(out.match(/<svg class="NextWaves-area"/g)).toHaveLength(3);
+    expect(out.match(/<svg class="WavePeek-area"/g)).toHaveLength(3);
     expect(out).toContain('<a class="NextWaves-link" href="/topic/coding-agent-limits" lang="en">');
     expect(out).toContain('<p class="NextWaves-meta">5 sources, up 18%</p>');
   });

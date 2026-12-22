@@ -13,6 +13,7 @@
 import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
 import { MOSAIC_ROWS, MOSAIC_STORIES, Mosaic, type MosaicStory } from "@bd/ui/patterns";
 import type { VNode } from "preact";
+import { API_PREFIX } from "../api.ts";
 import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
 import { answered, type FooterAnswer, subscribeForm } from "./footer.tsx";
@@ -76,6 +77,10 @@ export function mosaic(
       height: row.height,
       trend: row.trend,
       meta: metaLine(row, t),
+      peek: {
+        api: `${API_PREFIX}/topics/${encodeURIComponent(row.slug)}`,
+        label: t("mosaic.peek", { title: shortTitle(row, lang).text }),
+      },
       ...(body === undefined
         ? {}
         : { summary: { text: firstSentence(body.text, lang), lang: body.lang } }),
@@ -126,6 +131,12 @@ export function mosaic(
         title: shortTitle(row, lang),
         height: row.height,
       }))}
+      peek={{
+        until: edition.startsAt,
+        more: t("mosaic.peek.more", { count: "{count}" }),
+        lang,
+        timeZone: meta.timeZone,
+      }}
       points={Math.max(...edition.ranking.map((row) => row.trend.length))}
       {...(form === undefined
         ? {}

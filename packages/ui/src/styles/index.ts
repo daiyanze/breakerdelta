@@ -85,6 +85,7 @@ import waveArt from "../patterns/WaveArt/WaveArt.css" with { type: "text" };
 import waveEchoes from "../patterns/WaveEchoes/WaveEchoes.css" with { type: "text" };
 import waveHeight from "../patterns/WaveHeight/WaveHeight.css" with { type: "text" };
 import waveLife from "../patterns/WaveLife/WaveLife.css" with { type: "text" };
+import wavePeek from "../patterns/WavePeek/WavePeek.css" with { type: "text" };
 import waveSteps from "../patterns/WaveSteps/WaveSteps.css" with { type: "text" };
 import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
 import whoDoesWhat from "../patterns/WhoDoesWhat/WhoDoesWhat.css" with { type: "text" };
@@ -210,6 +211,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/TopicHeader/TopicHeader.css", layer: "patterns", text: topicHeader },
   { path: "patterns/WaveEchoes/WaveEchoes.css", layer: "patterns", text: waveEchoes },
   { path: "patterns/WaveLife/WaveLife.css", layer: "patterns", text: waveLife },
+  { path: "patterns/WavePeek/WavePeek.css", layer: "patterns", text: wavePeek },
   { path: "patterns/WhatHappened/WhatHappened.css", layer: "patterns", text: whatHappened },
   { path: "patterns/DeskBar/DeskBar.css", layer: "patterns", text: deskBar },
   { path: "patterns/DeskTabs/DeskTabs.css", layer: "patterns", text: deskTabs },

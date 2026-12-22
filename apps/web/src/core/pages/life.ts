@@ -7,7 +7,7 @@
  * whole; every time is the site's.
  */
 import type { TopicPage } from "@bd/contracts";
-import type { LifeEvent, WaveLifeProps } from "@bd/ui/patterns";
+import type { LifeEvent, LifeStep, WaveLifeProps } from "@bd/ui/patterns";
 import type { Translate } from "../strings/index.ts";
 import { type LocalTime, localTime } from "./strip.tsx";
 
@@ -149,9 +149,13 @@ const named = (kind: Annotation["kind"]) =>
 /**
  * What the mark says at each point: a moment of the wave at the first scan
  * that saw it, the peak, else how many sources there were by then and which
- * came last.
+ * came last. With it, the latest echo collected by then.
  */
-function says(topic: Topic, moments: readonly Annotation[], t: Translate): (string | undefined)[] {
+function says(
+  topic: Topic,
+  moments: readonly Annotation[],
+  t: Translate,
+): { says: string | undefined; found: LifeStep["found"] }[] {
   const { points } = topic.history;
   const counted = countable(topic);
   const arrivals = [...topic.clippings].sort(
@@ -160,13 +164,17 @@ function says(topic: Topic, moments: readonly Annotation[], t: Translate): (stri
   const seen = new Set<string>();
   let latest: string | undefined;
   let next = 0;
-  const lines = points.map((p) => {
+  const found: LifeStep["found"][] = [];
+  const lines = points.map((_, i) => {
+    // A run starts at its instant and collects after it: by its end is before the next one's.
+    const end = Date.parse(points[i + 1]?.at ?? "9999-12-31T00:00:00Z");
     for (; next < arrivals.length; next++) {
       const echo = arrivals[next];
-      if (echo === undefined || Date.parse(echo.firstSeenAt) > Date.parse(p.at)) break;
+      if (echo === undefined || Date.parse(echo.firstSeenAt) >= end) break;
       if (!seen.has(echo.groupId)) latest = echo.groupName;
       seen.add(echo.groupId);
     }
+    found.push(arrivals[next - 1]?.title);
     if (latest === undefined) return undefined;
     if (!counted) return t("life.latest", { name: latest });
     return seen.size === 1
@@ -182,7 +190,7 @@ function says(topic: Topic, moments: readonly Annotation[], t: Translate): (stri
   }
   const peak = points.findIndex((p) => Date.parse(p.at) === Date.parse(topic.peak.at));
   if (peak >= 0 && (peak < last || topic.state === "flat")) lines[peak] = t("topic.peak");
-  return lines;
+  return lines.map((line, i) => ({ says: line, found: found[i] }));
 }
 
 export function waveLife(topic: Topic, { timeZone, t }: LifeOptions): WaveLifeProps {
@@ -203,7 +211,8 @@ export function waveLife(topic: Topic, { timeZone, t }: LifeOptions): WaveLifePr
         at: p.at,
         height: p.height,
         time: p === last && !flat ? t("life.now", { time: time(p.at) }) : time(p.at),
-        ...(said === undefined ? {} : { says: said }),
+        ...(said?.says === undefined ? {} : { says: said.says }),
+        ...(said?.found === undefined ? {} : { found: said.found }),
       };
     }),
     // A wave that is over is told by its peak.

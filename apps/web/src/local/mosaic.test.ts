@@ -70,7 +70,7 @@ describe("the latest front page is the mosaic", () => {
 
   test("each story has its area chart; a wave younger than the trend has a shorter one", async () => {
     const html = main(await page(busy));
-    const widths = [...html.matchAll(/class="Mosaic-area" viewBox="0 0 (\d+) \d+"/g)].map((m) =>
+    const widths = [...html.matchAll(/class="WavePeek-area" viewBox="0 0 (\d+) \d+"/g)].map((m) =>
       Number(m[1]),
     );
     expect(widths).toHaveLength(6);

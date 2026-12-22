@@ -2,7 +2,8 @@
 /**
  * A wave's height over time as one body of water, with a mark on it that the
  * reader moves (owner, 2026-12-22): under the curve, on the same water, the
- * height at the mark, when that was, and one line on what was known then. A
+ * height at the mark, when that was, one line on what was known then and the
+ * latest echo collected by then. A
  * finger or a pressed mouse drags the mark, a mouse over the water moves it,
  * and the arrow keys move it by one scan through a range input that is there
  * for the keyboard and for a screen reader. The numbers stand under the
@@ -20,6 +21,8 @@ import { HEIGHT, nearest, WIDTH } from "./life.ts";
 export interface WaveScrubProps {
   /** The water's path, in `life.ts`'s units. */
   d: string;
+  /** Its surface alone; "" for level water. */
+  line: string;
   /** One entry a point, oldest first: its place in the plot, its height, its time in words. */
   xs: readonly number[];
   ys: readonly number[];
@@ -27,6 +30,8 @@ export interface WaveScrubProps {
   times: readonly string[];
   /** The line on what was known, from the point at `from` to the next entry's; "" for none. */
   says: readonly { from: number; text: string }[];
+  /** The title of the latest echo collected, from the point at `from` to the next entry's. */
+  found: readonly { from: number; text: string; lang: string }[];
   /** The point the mark starts at. */
   start: number;
   /** The drawing in one sentence, for a screen reader. */
@@ -43,6 +48,7 @@ function WaveScrub(props: WaveScrubProps) {
   const plot = useRef<SVGSVGElement>(null);
   const x = xs[at] ?? 0;
   const said = props.says.filter((s) => s.from <= at).at(-1)?.text || undefined;
+  const found = props.found.filter((f) => f.from <= at).at(-1);
   const height = Math.round(props.heights[at] ?? 0);
   const time = props.times[at] ?? "";
   const many = xs.length > 1;
@@ -92,6 +98,7 @@ function WaveScrub(props: WaveScrubProps) {
           preserveAspectRatio="none"
         >
           <path class="WaveScrub-area" d={props.d} />
+          <path class="WaveScrub-surface" d={props.line} />
           {many ? (
             <>
               <path class="WaveScrub-line" d={`M${x},${ys[at] ?? 0}V${HEIGHT}`} />
@@ -106,6 +113,11 @@ function WaveScrub(props: WaveScrubProps) {
           <p class="WaveScrub-text">
             <span>{time}</span>
             {said === undefined ? null : <span>{said}</span>}
+            {found === undefined ? null : (
+              <span class="WaveScrub-found" lang={found.lang}>
+                {found.text}
+              </span>
+            )}
           </p>
         </div>
       </div>

@@ -10,6 +10,7 @@
  */
 import type { VNode } from "preact";
 import { type AreaBox, area } from "../Mosaic/area.ts";
+import { AreaChart } from "../WavePeek/AreaChart.tsx";
 
 /** A text with its own language. */
 export interface ReportText {
@@ -121,13 +122,9 @@ const waveRow = (wave: ReportWaveRow, max: number, points: number): VNode => {
           {wave.title.text}
         </span>
         {drawn === null ? null : (
-          <svg
-            class="ReportIssue-area"
-            viewBox={`0 0 ${drawn.width} ${drawn.height}`}
-            aria-hidden="true"
-          >
-            <path d={drawn.d} />
-          </svg>
+          <span class="ReportIssue-area">
+            <AreaChart drawn={drawn} />
+          </span>
         )}
       </a>
     </li>

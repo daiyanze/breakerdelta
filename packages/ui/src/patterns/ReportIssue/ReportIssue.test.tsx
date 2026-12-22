@@ -52,10 +52,10 @@ describe("a report's page (owner, 2026-12-22)", () => {
     ).toBe(3);
     expect(out).toContain(
       '<a class="ReportIssue-wave" href="/topic/chipmaker-ceo"><span class="ReportIssue-number">196</span>' +
-        '<span class="ReportIssue-wave-title" lang="en">Founder CEO is out</span><svg class="ReportIssue-area"',
+        '<span class="ReportIssue-wave-title" lang="en">Founder CEO is out</span><span class="ReportIssue-area"><svg class="WavePeek-area"',
     );
     // The other waves have no chart.
-    expect(count(out, '<svg class="ReportIssue-area"')).toBe(6);
+    expect(count(out, '<svg class="WavePeek-area"')).toBe(6);
     expect(out).toContain('<p class="ReportIssue-note">Written by AI');
   });
 

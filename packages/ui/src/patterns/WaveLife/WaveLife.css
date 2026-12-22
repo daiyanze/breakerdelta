@@ -2,26 +2,19 @@
  * "The life of a wave" (owner, 2026-12-22;
  * `design/system/components/WaveLife`): the curve's water, and under it on
  * the same water the number at the mark. The values are `--life-*` (`LIFE`
- * in `src/tokens/supplement.ts`). A wave that is over is `tint` with `ink`
- * on it. The markup is `WaveLife.tsx` and `WaveScrub.island.tsx`.
+ * in `src/tokens/supplement.ts`). The water is `tint` under a `blue`
+ * line, grey for a wave that is over. The markup is `WaveLife.tsx` and `WaveScrub.island.tsx`.
  */
 @layer patterns {
   .WaveLife {
-    --wave-life-water: light-dark(
-      var(--blue),
-      color-mix(in srgb, var(--blue) var(--mosaic-night-water), var(--paper))
-    );
-    --wave-life-mark: var(--sun);
-    --wave-life-text: light-dark(var(--paper), var(--ink));
+    --wave-life-surface: var(--blue);
 
     position: relative;
     min-width: 0;
     margin-block-start: var(--space-6);
 
     &[data-flat] {
-      --wave-life-water: var(--tint);
-      --wave-life-mark: var(--ink);
-      --wave-life-text: var(--ink);
+      --wave-life-surface: var(--ink-2);
     }
   }
 
@@ -65,19 +58,26 @@
   }
 
   .WaveScrub-area {
-    fill: var(--wave-life-water);
+    fill: var(--tint);
   }
 
+  .WaveScrub-surface,
   .WaveScrub-line,
   .WaveScrub-dot {
     fill: none;
-    stroke: var(--wave-life-mark);
+    stroke: var(--red);
     stroke-linecap: round;
+    stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
   }
 
-  .WaveScrub-line {
+  .WaveScrub-surface {
+    stroke: var(--wave-life-surface);
     stroke-width: var(--life-line);
+  }
+
+  .WaveScrub-line {
+    stroke-width: var(--rule-dashed);
   }
 
   .WaveScrub-dot {
@@ -91,8 +91,7 @@
     gap: var(--space-4);
     margin-block-start: calc(-1 * var(--rule-thin));
     padding: var(--space-3) var(--space-4) var(--space-4);
-    background: var(--wave-life-water);
-    color: var(--wave-life-text);
+    background: var(--tint);
 
     @media (min-width: 960px) {
       gap: var(--space-5);
@@ -104,7 +103,6 @@
     flex: none;
     /* Three digits wide, so the words beside it stay as it changes. */
     min-inline-size: 3ch;
-    color: var(--wave-life-mark);
     font-family: var(--font-display);
     font-size: var(--mosaic-front-number-phone);
     font-weight: var(--type-wave-number-weight);
@@ -136,6 +134,14 @@
   /* A line is a sentence's start, whatever the word it begins with. */
   .WaveScrub-text > span::first-letter {
     text-transform: uppercase;
+  }
+
+  .WaveScrub-found {
+    display: -webkit-box;
+    overflow: hidden;
+    font-weight: var(--type-body-weight);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
   }
 
   /* For the keyboard and a screen reader; the pointer drags the water itself. */

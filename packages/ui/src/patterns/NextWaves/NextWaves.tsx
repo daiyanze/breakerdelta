@@ -8,6 +8,7 @@
  */
 import type { VNode } from "preact";
 import { type AreaBox, area } from "../Mosaic/area.ts";
+import { AreaChart } from "../WavePeek/AreaChart.tsx";
 
 export interface NextWave {
   href: string;
@@ -47,15 +48,7 @@ export function NextWaves(props: NextWavesProps): VNode {
             <li key={w.href} class="NextWaves-wave">
               <p class="NextWaves-figures">
                 <span class="NextWaves-number">{Math.round(w.height)}</span>
-                {drawn === null ? null : (
-                  <svg
-                    class="NextWaves-area"
-                    viewBox={`0 0 ${drawn.width} ${drawn.height}`}
-                    aria-hidden="true"
-                  >
-                    <path d={drawn.d} />
-                  </svg>
-                )}
+                {drawn === null ? null : <AreaChart drawn={drawn} />}
               </p>
               <h3 class="NextWaves-title">
                 <a class="NextWaves-link" href={w.href} lang={w.title.lang}>

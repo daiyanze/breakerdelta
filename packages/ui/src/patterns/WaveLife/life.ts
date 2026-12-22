@@ -82,12 +82,36 @@ export function places(points: readonly LifePoint[], span: LifeSpan): readonly P
   }));
 }
 
+/** Rounds of averaging at least, and one more for every so many heights. */
+const ROUNDS = 2;
+const PER_ROUND = 9;
+
+/**
+ * Heights without their corners (owner, 2026-12-22: smooth, as the charts
+ * were before): each averaged with the two beside it, itself counting
+ * twice, as often as the line is long. The first and the last stay, and
+ * none goes above a height that was reached. For drawing only: a height
+ * that is told is always the run's own.
+ */
+export function smooth(heights: readonly number[]): readonly number[] {
+  let out = heights;
+  const rounds = Math.max(ROUNDS, Math.round(heights.length / PER_ROUND));
+  for (let n = 0; n < rounds; n++) {
+    out = out.map((h, i) => {
+      const [before, after] = [out[i - 1], out[i + 1]];
+      return before === undefined || after === undefined ? h : (before + 2 * h + after) / 4;
+    });
+  }
+  return out;
+}
+
 /**
  * The slope of the curve at each place (monotone cubic, the harmonic mean of
  * the two sides): between two places the curve never goes above the higher
  * or below the lower, so the chart shows no height that was not reached.
+ * `level`: it starts and ends level, not on the way up or down.
  */
-export function slopes(at: readonly Place[]): number[] {
+export function slopes(at: readonly Place[], level = false): number[] {
   const steps = at.slice(1).map((p, i) => {
     const from = at[i] as Place;
     return (p.y - from.y) / (p.x - from.x);
@@ -95,16 +119,16 @@ export function slopes(at: readonly Place[]): number[] {
   return at.map((_, i) => {
     const left = steps[i - 1];
     const right = steps[i];
-    if (left === undefined || right === undefined) return left ?? right ?? 0;
+    if (left === undefined || right === undefined) return level ? 0 : (left ?? right ?? 0);
     return left * right <= 0 ? 0 : (2 * left * right) / (left + right);
   });
 }
 
 /** The line through the places. One place is a point: no line. */
-export function linePath(at: readonly Place[]): string {
+export function linePath(at: readonly Place[], level = false): string {
   const [first, ...rest] = at;
   if (first === undefined || rest.length === 0) return "";
-  const m = slopes(at);
+  const m = slopes(at, level);
   let d = `M${coord(first.x)},${coord(first.y)}`;
   rest.forEach((p, i) => {
     const from = at[i] as Place;

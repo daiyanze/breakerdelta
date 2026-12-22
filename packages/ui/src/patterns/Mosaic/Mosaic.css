@@ -22,11 +22,8 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    /* Water by day and by night, and the wave heights: ink on paper, the sun's colour at night. */
-    --mosaic-water: light-dark(
-      var(--blue),
-      color-mix(in srgb, var(--blue) var(--mosaic-night-water), var(--paper))
-    );
+    /* The charts' height, and the wave heights: ink on paper, the sun's colour at night. */
+    --wave-peek-area: var(--mosaic-area);
     --mosaic-figure: light-dark(var(--ink), var(--sun));
   }
 
@@ -91,16 +88,11 @@
     gap: var(--space-4);
     margin: 0;
 
-    & .Mosaic-area {
-      block-size: var(--mosaic-lead-area-phone);
-    }
+    --wave-peek-area: var(--mosaic-lead-area-phone);
 
     @media (min-width: 960px) {
       gap: var(--space-5);
-
-      & .Mosaic-area {
-        block-size: var(--mosaic-lead-area);
-      }
+      --wave-peek-area: var(--mosaic-lead-area);
     }
   }
 
@@ -127,15 +119,6 @@
     font-size: var(--type-small-size);
     font-weight: var(--type-label-weight);
     line-height: 1;
-  }
-
-  /* As wide as its box's own proportions: a young wave's chart is shorter. */
-  .Mosaic-area {
-    display: block;
-    flex: none;
-    inline-size: auto;
-    block-size: var(--mosaic-area);
-    fill: var(--mosaic-water);
   }
 
   /* --------------------------------------------------------- the stories */
@@ -302,9 +285,7 @@
       font-size: var(--mosaic-compact-number);
     }
 
-    & .Mosaic-area {
-      block-size: var(--mosaic-compact-area);
-    }
+    --wave-peek-area: var(--mosaic-compact-area);
 
     & .Mosaic-words {
       grid-area: 1 / 2;
@@ -346,9 +327,7 @@
         font-size: var(--mosaic-story-number);
       }
 
-      & .Mosaic-area {
-        block-size: var(--mosaic-area);
-      }
+      --wave-peek-area: var(--mosaic-area);
 
       & .Mosaic-words {
         grid-area: 2 / 1 / auto / -1;

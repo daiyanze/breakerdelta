@@ -240,6 +240,8 @@ export const zh: Table = {
   "mosaic.height.up": "24 小时涨 {percent}%",
   "mosaic.height.down": "24 小时降 {percent}%",
   "mosaic.meta": "{sources} 个独立来源，{echoes} 条回波",
+  "mosaic.peek": "“{title}”收录的条目",
+  "mosaic.peek.more": "另有 {count} 条",
   "mosaic.subscribe": "新成的浪，寄到你的邮箱。",
   "mosaic.all": "看全部 {count} 个浪",
   "mosaic.all.one": "看全部的浪",

@@ -85,6 +85,7 @@ import waveArtStates from "../patterns/WaveArt/WaveArt.states.tsx";
 import waveEchoesStates from "../patterns/WaveEchoes/WaveEchoes.states.tsx";
 import waveHeightStates from "../patterns/WaveHeight/WaveHeight.states.tsx";
 import waveLifeStates from "../patterns/WaveLife/WaveLife.states.tsx";
+import wavePeekStates from "../patterns/WavePeek/WavePeek.states.tsx";
 import waveStepsStates from "../patterns/WaveSteps/WaveSteps.states.tsx";
 import whatHappenedStates from "../patterns/WhatHappened/WhatHappened.states.tsx";
 import whoDoesWhatStates from "../patterns/WhoDoesWhat/WhoDoesWhat.states.tsx";
@@ -207,6 +208,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("NextWaves", "patterns", nextWavesStates),
   entry("WaveEchoes", "patterns", waveEchoesStates),
   entry("WaveLife", "patterns", waveLifeStates),
+  entry("WavePeek", "patterns", wavePeekStates),
   entry("WhatHappened", "patterns", whatHappenedStates),
   entry("DeskBar", "patterns", deskBarStates),
   entry("DeskTabs", "patterns", deskTabsStates),

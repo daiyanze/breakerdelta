@@ -252,6 +252,8 @@ export const ja: Table = {
   "mosaic.height.up": "24 時間で {percent}% 上昇",
   "mosaic.height.down": "24 時間で {percent}% 下降",
   "mosaic.meta": "独立したソース {sources}、エコー {echoes}",
+  "mosaic.peek": "「{title}」が集めたエコー",
+  "mosaic.peek.more": "ほか {count} 件",
   "mosaic.subscribe": "新しい波を、メールでお届けします。",
   "mosaic.all": "{count} の波をすべて見る",
   "mosaic.all.one": "すべての波を見る",
