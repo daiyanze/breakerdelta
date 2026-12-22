@@ -503,19 +503,25 @@ export const SECTION_NAV = {
 
 /**
  * A report's page (`ReportIssue`, `design/system/components/ReportIssue`;
- * owner, 2026-12-20): `measure` is the widest a line of the guide, the
- * lead's headline and its summary runs, `numberColumn` the fixed column
- * an item's peak height stands in, `shelf` the column of past issues
- * beside the report on a wide page (owner, 2026-12-21, "A + C"),
- * `shelfDay` the column a past issue's day stands in, and `shelfDaySize`
- * that day's size. The agent's choice.
+ * owner, 2026-12-22, the redesign): `measure` is the widest a line of the
+ * article runs, `shelf` the column of kinds and past issues, `kind` a
+ * kind's size, `beside` the column of a paragraph's waves and the image,
+ * `opening` the first paragraph's size and `text` the others', and `area`
+ * the height of a wave's chart. The headline, the numbers and the section
+ * headings are the mosaic's. Values from the approved mock.
  */
 export const REPORT_ISSUE = {
   measure: "760px",
-  numberColumn: "56px",
-  shelf: "272px",
-  shelfDay: "48px",
-  shelfDaySize: "24px",
+  shelf: "240px",
+  kind: "17px",
+  beside: "340px",
+  opening: "28px",
+  openingPhone: "21px",
+  openingLine: "1.65",
+  text: "20px",
+  textPhone: "17px",
+  textLine: "1.8",
+  area: "26px",
 } as const;
 
 /**

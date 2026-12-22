@@ -3106,7 +3106,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "A model writes",
                   strong: true,
                 },
-                " the topic's name, the summary and its translations, and the guide that opens a report.",
+                " the topic's name, the summary and its translations, and the guide of a report.",
               ],
               [
                 {
@@ -4802,7 +4802,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                '): how many recent waves with no category the model is asked to place, in one call a run, so the reports do not put them under "Other". A category already given is never changed. ',
+                "): how many recent waves with no category the model is asked to place, in one call a run, so that they can lead a section on the front page. A category already given is never changed. ",
                 {
                   text: "0",
                   code: true,
@@ -10891,7 +10891,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：每次运行用一次调用，让模型给多少个最近没有分类的浪补上分类，免得报告把它们都放进“其他”。已有的分类不会被改。",
+                "）：每次运行用一次调用，让模型给多少个最近没有分类的浪补上分类，好让它们进得了首页的各板块。已有的分类不会被改。",
                 {
                   text: "0",
                   code: true,
@@ -17030,7 +17030,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：每次執行用一次呼叫，讓模型給多少個最近沒有分類的浪補上分類，免得報告把它們都放進“其他”。已有的分類不會被改。",
+                "）：每次執行用一次呼叫，讓模型給多少個最近沒有分類的浪補上分類，好讓它們進得了首頁的各板塊。已有的分類不會被改。",
                 {
                   text: "0",
                   code: true,
@@ -23179,7 +23179,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：一回の実行で一度の呼び出しにより、カテゴリのない最近の波をいくつモデルに分類させるか。レポートで「その他」に入らないようにします。すでにあるカテゴリは変えません。",
+                "）：一回の実行で一度の呼び出しにより、カテゴリのない最近の波をいくつモデルに分類させるか。フロントページの各セクションに載せられるようにします。すでにあるカテゴリは変えません。",
                 {
                   text: "0",
                   code: true,

@@ -94,8 +94,8 @@ set where the instance runs, so that no desk editor can change them. See
 - `guideWaves` (default `12`): the waves of the period, tallest first,
   whose summaries the guide's writer reads.
 - `categorizePerRun` (default `30`): how many recent waves with no
-  category the model is asked to place, in one call a run, so the reports
-  do not put them under "Other". A category already given is never
+  category the model is asked to place, in one call a run, so that
+  they can lead a section on the front page. A category already given is never
   changed. `0` turns it off.
 - `launchNotesPerRun` (default `12`): how many new launches on the lane
   the model is asked, in one call a run, to describe in one line (what it
