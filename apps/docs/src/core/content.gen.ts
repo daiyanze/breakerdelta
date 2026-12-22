@@ -5173,6 +5173,30 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "assignMaxAgeHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "72",
+                  code: true,
+                },
+                "): only echoes at most this old are sent to the model, newest first; older ones keep no topic.",
+              ],
+              [
+                {
+                  text: "assignStopAfterFailures",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "): after this many failed model calls in a row, assign stops for the run.",
+              ],
+              [
+                {
                   text: "summariesPerRun",
                   code: true,
                 },
@@ -11312,6 +11336,30 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "assignMaxAgeHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "72",
+                  code: true,
+                },
+                "）：只把不超过这么多小时的回波交给模型归类，新的先处理；更旧的不归类。",
+              ],
+              [
+                {
+                  text: "assignStopAfterFailures",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：归类连续失败这么多次后，本轮不再调用模型。",
+              ],
+              [
+                {
                   text: "summariesPerRun",
                   code: true,
                 },
@@ -17448,6 +17496,30 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：安靜超過這麼多天的話題不再提供，回來的故事會開新話題。",
+              ],
+              [
+                {
+                  text: "assignMaxAgeHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "72",
+                  code: true,
+                },
+                "）：只把不超過這麼多小時的回波交給模型歸類，新的先處理；更舊的不歸類。",
+              ],
+              [
+                {
+                  text: "assignStopAfterFailures",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：歸類連續失敗這麼多次後，本輪不再呼叫模型。",
               ],
               [
                 {
@@ -23597,6 +23669,30 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：これより長く静かな話題は示さず、戻ってきた話は新しい話題になります。",
+              ],
+              [
+                {
+                  text: "assignMaxAgeHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "72",
+                  code: true,
+                },
+                "）：これ以内のエコーだけを新しい順にモデルへ渡して分類します。古いものは分類しません。",
+              ],
+              [
+                {
+                  text: "assignStopAfterFailures",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：分類のモデル呼び出しがこの回数続けて失敗すると、その回はそれ以上呼び出しません。",
               ],
               [
                 {

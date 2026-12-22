@@ -702,6 +702,20 @@ export const SettingsSchema = z.object({
   assignShortlistSize: z.number().int().min(0).max(200).default(30),
   /** A topic can be shortlisted while its latest activity (the later of its latest echo and its creation) is at most this old. */
   assignActivityDays: z.number().int().min(1).default(7),
+  /**
+   * An echo is sent to the assign model only while it is at most this many
+   * hours old, by the earlier of its publication and when it was first
+   * seen. Older ones keep no topic and cost no call: a new source list's
+   * archive (5,919 echoes in one run, 76% over 30 days old, 2026-12-22)
+   * must not hold back the news.
+   */
+  assignMaxAgeHours: z.number().int().min(1).max(8760).default(72),
+  /**
+   * The assign step stops calling the model for the rest of the run after
+   * this many batches in a row failed (every provider refused, as with
+   * 429s). Their echoes wait for the next run.
+   */
+  assignStopAfterFailures: z.number().int().min(1).max(1000).default(3),
   /** Days after it was last seen that an echo of a topic that never became a wave is removed. */
   echoRetentionDays: z.number().int().min(1).default(30),
   /** Days after its slot that a scan's raw responses are removed from blob storage. */

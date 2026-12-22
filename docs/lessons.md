@@ -4,6 +4,25 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L47 A backlog goes newest first, and a refusing provider is not asked again
+
+- **Date:** 2026-12-22. **Status:** active.
+- **What happened:** After the 2026-12-20 to 22 outage, the first run
+  ingested 5,919 echoes, 76% over 30 days old (the archive of #750's new
+  feeds). Assign took them oldest first, about 290 batches a run, and
+  every provider answered 429 to nearly all of them; two runs placed 158
+  and 76 echoes, none of them new, and the board fell from 111 waves to 6
+  while every step reported done.
+- **Rule:** A step that sends a backlog to a model takes the newest first,
+  leaves out what is too old to be news (`assignMaxAgeHours`), and stops
+  calling for the run after a few failures in a row
+  (`assignStopAfterFailures`).
+- **Scope:** `apps/pipeline/src/core` steps that call a model per batch.
+- **Check:** `assign.test.ts` ("newest echoes go first", "after
+  assignStopAfterFailures failed batches in a row").
+- **Evidence:** production `model_calls` and `run_steps` of slots
+  20261222T0400 and T0500, the fix PR.
+
 ## L46 A step holds one item at a time, not the whole fetch
 
 - **Date:** 2026-12-21. **Status:** active.

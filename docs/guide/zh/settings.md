@@ -78,6 +78,8 @@ order: 22
 - `assignBatchSize`（默认 `20`）：每次归组调用处理的新回波数。
 - `assignShortlistSize`（默认 `30`）：每次归组调用提供的已有话题数。
 - `assignActivityDays`（默认 `7`）：安静超过这么多天的话题不再提供，回来的故事会开新话题。
+- `assignMaxAgeHours`（默认 `72`）：只把不超过这么多小时的回波交给模型归类，新的先处理；更旧的不归类。
+- `assignStopAfterFailures`（默认 `3`）：归类连续失败这么多次后，本轮不再调用模型。
 - `summariesPerRun`（默认 `3`）：每次运行最多写的摘要数。
 - `rewriteAfterNewEchoes`（默认 `5`）：新来多少条回波后重写浪的摘要。
 - `enrichPagesPerTopic`（默认 `3`）：一篇摘要读取的来源页面数；0 表示不读，只根据标题写。

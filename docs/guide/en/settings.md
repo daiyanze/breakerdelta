@@ -156,6 +156,10 @@ set where the instance runs, so that no desk editor can change them. See
   grouping call.
 - `assignActivityDays` (default `7`): a topic quiet for longer is not
   offered, and a returning story starts a new topic.
+- `assignMaxAgeHours` (default `72`): only echoes at most this old are
+  sent to the model, newest first; older ones keep no topic.
+- `assignStopAfterFailures` (default `3`): after this many failed model
+  calls in a row, assign stops for the run.
 - `summariesPerRun` (default `3`): summaries written per run at most.
 - `rewriteAfterNewEchoes` (default `5`): new echoes after which a wave's
   summary is written again.
