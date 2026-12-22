@@ -136,3 +136,55 @@ describe("fetchSource", () => {
     expect(calls).toHaveLength(1);
   });
 });
+
+describe("maxBytes: one huge body cannot take the run's memory", () => {
+  const big = (bytes: number, headers?: Record<string, string>) =>
+    new Response(
+      new ReadableStream({
+        start(c) {
+          // In chunks, as a network body arrives.
+          for (let sent = 0; sent < bytes; sent += 1000) {
+            c.enqueue(new TextEncoder().encode("x".repeat(Math.min(1000, bytes - sent))));
+          }
+          c.close();
+        },
+      }),
+      { status: 200, ...(headers ? { headers } : {}) },
+    );
+
+  test("a body within the limit is read whole", async () => {
+    const { f } = scripted([big(3000)]);
+    const r = await fetchSource("https://a.test/feed", { ...opts(f), maxBytes: 3000 });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.body).toHaveLength(3000);
+  });
+
+  test("a longer body fails at once, without a retry", async () => {
+    const { f, calls } = scripted([big(5000), big(10)]);
+    const r = await fetchSource("https://a.test/feed", { ...opts(f), maxBytes: 3000 });
+    expect(r).toMatchObject({ ok: false, status: 200, error: "body over 3000 bytes", attempts: 1 });
+    expect(calls).toHaveLength(1);
+  });
+
+  test("a declared length over the limit fails before the body is read", async () => {
+    const { f } = scripted([big(10, { "content-length": "999999" })]);
+    const r = await fetchSource("https://a.test/feed", { ...opts(f), maxBytes: 3000 });
+    expect(r).toMatchObject({ ok: false, error: "body over 3000 bytes" });
+  });
+
+  test("multi-byte characters split across chunks decode whole", async () => {
+    const bytes = new TextEncoder().encode("新品新品");
+    const res = new Response(
+      new ReadableStream({
+        start(c) {
+          c.enqueue(bytes.slice(0, 4));
+          c.enqueue(bytes.slice(4));
+          c.close();
+        },
+      }),
+    );
+    const { f } = scripted([res]);
+    const r = await fetchSource("https://a.test/feed", { ...opts(f), maxBytes: 100 });
+    expect(r.ok && r.body).toBe("新品新品");
+  });
+});

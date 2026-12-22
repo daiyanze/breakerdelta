@@ -16,10 +16,18 @@ Each rule applies only within its scope.
 - **Rule:** A pipeline step that reads fetched bodies stores or parses
   each one as it arrives and lets it go; it keeps only ids, counts and
   parsed items. A source list that grows by an order of magnitude is run
-  once on the plan production uses before release (L41).
+  once on the plan production uses before release (L41). "As it arrives"
+  is not enough on its own: the number of bodies in flight is bounded too
+  (`fetchConcurrency`, held from reading a body to storing it, not
+  while waiting on the network), and so is each body (`fetchMaxKilobytes`). #760
+  stored each body as it arrived but still started every URL of every
+  group at once, and runs kept ending `exceededMemory` after its release;
+  that was seen only by watching a production cron, not in tests.
 - **Scope:** `apps/pipeline/src/core` steps that fetch or read raw blobs.
-- **Check:** `scan.test.ts` ("stores each response as it arrives").
-- **Evidence:** bd-pipeline logs of 2026-12-21, the fix PR.
+- **Check:** `scan.test.ts` ("stores each response as it arrives", "at
+  most fetchConcurrency bodies are held at once").
+- **Evidence:** bd-pipeline logs of 2026-12-21 and of the 2026-12-22 00:00
+  UTC cron, the fix PRs.
 
 ## L45 No Babel-family tooling
 

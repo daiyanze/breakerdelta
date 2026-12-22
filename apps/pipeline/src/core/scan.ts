@@ -47,7 +47,7 @@ import { and, eq, lt, max } from "drizzle-orm";
 import { type Adapter, ParseError } from "../sources/adapter.ts";
 import { type FetchResult, fetchSource, userAgent } from "../sources/http.ts";
 import type { LaunchGroup } from "../sources/launch-groups.ts";
-import { type GiveUp, perHost } from "./host-limit.ts";
+import { atMost, type GiveUp, perHost } from "./host-limit.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 
@@ -224,7 +224,8 @@ async function scanGroup(
   if (urls.length === 0) return { ...result, error: "no URLs to fetch" };
 
   // Each answer is read and stored as it arrives, and only its outcome is
-  // kept: the bodies are never all in memory at once.
+  // kept. Its body holds a place (`fetchConcurrency`, taken in fetchOne)
+  // until it is stored, so the bodies are never all in memory together.
   type Outcome =
     | { ok: true; status: number; items: number }
     | { ok: false; status: number | null; error: string };
@@ -232,15 +233,19 @@ async function scanGroup(
     urls.map(async (u, index): Promise<Outcome> => {
       const answer = await fetchOne(u);
       if (!answer.ok) return { ok: false, status: answer.status, error: answer.error };
-      let items: number;
       try {
-        items = adapter.parse(answer.body, answer.url).length;
-      } catch (err) {
-        return { ok: false, status: answer.status, error: parseFailure(err) };
+        let items: number;
+        try {
+          items = adapter.parse(answer.body, answer.url).length;
+        } catch (err) {
+          return { ok: false, status: answer.status, error: parseFailure(err) };
+        }
+        const { url, status, contentType, body } = answer;
+        await store(index, { url, status, contentType, body });
+        return { ok: true, status, items };
+      } finally {
+        answer.release?.();
       }
-      const { url, status, contentType, body } = answer;
-      await store(index, { url, status, contentType, body });
-      return { ok: true, status, items };
     }),
   );
   const failures: { status: number | null; error: string }[] = [];
@@ -295,6 +300,7 @@ export function scanStep(deps: ScanDeps): Step {
     async run(ctx): Promise<ScanOutput> {
       const nowMs = ctx.now();
       const { settings } = await readSettings(ctx.db, nowMs);
+      const places = atMost(settings.fetchConcurrency);
       const fetchOne = perHost(
         settings.fetchPerHost,
         (url: string) =>
@@ -303,7 +309,9 @@ export function scanStep(deps: ScanDeps): Step {
             userAgent: userAgent(settings.canonicalOrigin),
             retries: settings.fetchRetries,
             retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
+            maxBytes: settings.fetchMaxKilobytes * 1024,
             fetch: deps.fetch,
+            hold: () => places.enter(),
             ...(deps.sleep ? { sleep: deps.sleep } : {}),
           }),
         HOST_DOWN,
@@ -401,15 +409,22 @@ export async function rescanMissing(
   before: ScanOutput,
 ): Promise<Rescan> {
   const { settings } = await readSettings(db, nowMs);
-  const fetchOne = (url: string) =>
-    fetchSource(url, {
-      timeoutMs: settings.fetchTimeoutSeconds * 1000,
-      userAgent: userAgent(settings.canonicalOrigin),
-      retries: settings.fetchRetries,
-      retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
-      fetch: deps.fetch,
-      ...(deps.sleep ? { sleep: deps.sleep } : {}),
-    });
+  const places = atMost(settings.fetchConcurrency);
+  const fetchOne = perHost(
+    settings.fetchPerHost,
+    (url: string) =>
+      fetchSource(url, {
+        timeoutMs: settings.fetchTimeoutSeconds * 1000,
+        userAgent: userAgent(settings.canonicalOrigin),
+        retries: settings.fetchRetries,
+        retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
+        maxBytes: settings.fetchMaxKilobytes * 1024,
+        fetch: deps.fetch,
+        hold: () => places.enter(),
+        ...(deps.sleep ? { sleep: deps.sleep } : {}),
+      }),
+    HOST_DOWN,
+  );
   const desk = await switches(db);
   const due: { group: LaunchGroup; adapter: Adapter }[] = [];
   for (const id of await missedGroups(db, slot)) {

@@ -4459,6 +4459,30 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "fetchConcurrency",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "): the most source bodies a scan holds in memory at a time over every host, from reading to storing.",
+              ],
+              [
+                {
+                  text: "fetchMaxKilobytes",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "4096",
+                  code: true,
+                },
+                "): the largest body read from one source URL; a longer answer fails for that URL.",
+              ],
+              [
+                {
                   text: "keywordsInclude",
                   code: true,
                 },
@@ -10452,6 +10476,30 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：同一主机上同时抓取的信源地址数上限，避免订阅源很多的主机被一次抓爆。",
+              ],
+              [
+                {
+                  text: "fetchConcurrency",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：一次扫描中所有主机合计同时放在内存里的信源正文数上限（从读取到存好），用来限制扫描占用的内存。",
+              ],
+              [
+                {
+                  text: "fetchMaxKilobytes",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "4096",
+                  code: true,
+                },
+                "）：单个信源地址最多读取的正文大小（KB），超过的这一个地址记为失败。",
               ],
               [
                 {
@@ -16543,6 +16591,30 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：同一主機上同時抓取的信源地址數上限，避免訂閱源很多的主機被一次抓爆。",
+              ],
+              [
+                {
+                  text: "fetchConcurrency",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：一次掃描中所有主機合計同時放在記憶體裡的信源正文數上限（從讀取到存好），用來限制掃描佔用的記憶體。",
+              ],
+              [
+                {
+                  text: "fetchMaxKilobytes",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "4096",
+                  code: true,
+                },
+                "）：單個信源地址最多讀取的正文大小（KB），超過的這一個地址記為失敗。",
               ],
               [
                 {
@@ -22644,6 +22716,30 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：一つのホストから同時に取得する情報源 URL の上限。フィードの多いホストに負荷をかけすぎないためです。",
+              ],
+              [
+                {
+                  text: "fetchConcurrency",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：一回のスキャンで、すべてのホストを合わせて同時にメモリに置く情報源の本文の上限（読み込みから保存まで）。スキャンのメモリ使用量を抑えます。",
+              ],
+              [
+                {
+                  text: "fetchMaxKilobytes",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "4096",
+                  code: true,
+                },
+                "）：一つの情報源 URL から読み込む本文の上限（KB）。超えた URL は失敗として扱います。",
               ],
               [
                 {

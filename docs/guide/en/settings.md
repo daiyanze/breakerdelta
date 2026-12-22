@@ -37,6 +37,10 @@ set where the instance runs, so that no desk editor can change them. See
   doubled before each next one.
 - `fetchPerHost` (default `2`): the most source URLs on one host that a
   scan fetches at a time, so a host with many feeds is not flooded.
+- `fetchConcurrency` (default `6`): the most source bodies a scan holds in
+  memory at a time over every host, from reading to storing.
+- `fetchMaxKilobytes` (default `4096`): the largest body read from one
+  source URL; a longer answer fails for that URL.
 - `keywordsInclude` (default empty): when set, only echoes whose titles
   match one of these words are kept.
 - `keywordsExclude` (default empty): echoes whose titles match one of these

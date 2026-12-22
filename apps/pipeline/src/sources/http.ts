@@ -31,6 +31,19 @@ export interface FetchOptions {
   retries: number;
   /** Wait before the first retry; doubled before each next one. */
   retryDelayMs: number;
+  /**
+   * Largest body read, in bytes. A longer answer is cut off and fails at
+   * once, without a retry, so one huge feed cannot take a run's memory.
+   * Left out: no limit.
+   */
+  maxBytes?: number;
+  /**
+   * Called when an answer arrives, before its body is read; resolves to the
+   * function that gives the place back. A failed attempt gives it back at
+   * once; a good answer carries it as `release`, for the caller to call
+   * once it is done with the body. Left out: no place is taken.
+   */
+  hold?: () => Promise<() => void>;
   /** The user agent sent (`userAgent`); left out, `USER_AGENT`. */
   userAgent?: string;
   fetch?: typeof fetch;
@@ -45,6 +58,8 @@ export type FetchResult =
       contentType: string | null;
       body: string;
       attempts: number;
+      /** Gives back the place `hold` took; present when `hold` was given. */
+      release?: () => void;
     }
   | { ok: false; url: string; status: number | null; error: string; attempts: number };
 
@@ -69,11 +84,32 @@ export async function fetchSource(url: string, opts: FetchOptions): Promise<Fetc
         signal: AbortSignal.timeout(opts.timeoutMs),
         redirect: "follow",
       });
-      const body = await res.text();
+      const release = opts.hold ? await opts.hold() : undefined;
+      let body: string | null;
+      try {
+        body = await readBody(res, opts.maxBytes);
+      } catch (err) {
+        release?.();
+        throw err;
+      }
+      if (body === null) {
+        release?.();
+        last = { status: res.status, error: `body over ${opts.maxBytes} bytes` };
+        break;
+      }
       if (res.ok) {
         const contentType = res.headers.get("content-type");
-        return { ok: true, url, status: res.status, contentType, body, attempts };
+        return {
+          ok: true,
+          url,
+          status: res.status,
+          contentType,
+          body,
+          attempts,
+          ...(release ? { release } : {}),
+        };
       }
+      release?.();
       last = { status: res.status, error: `HTTP ${res.status}` };
       if (!retryable(res.status)) break;
     } catch (err) {
@@ -81,4 +117,34 @@ export async function fetchSource(url: string, opts: FetchOptions): Promise<Fetc
     }
   }
   return { ok: false, url, ...last, attempts };
+}
+
+/**
+ * The body as text, or null once it passes `maxBytes`: the stream is
+ * cancelled there, so no more than that is ever held. Decoded as UTF-8,
+ * as `Response.text()` does.
+ */
+async function readBody(res: Response, maxBytes: number | undefined): Promise<string | null> {
+  if (maxBytes === undefined) return await res.text();
+  const declared = Number(res.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    await res.body?.cancel().catch(() => {});
+    return null;
+  }
+  if (res.body === null) return "";
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
 }
