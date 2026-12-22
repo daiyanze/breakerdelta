@@ -57,7 +57,9 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "ConsentBar",
   "CopyLink",
   "DocsPage",
+  "FirstSeen",
   "FrontBlocks",
+  "NextWaves",
   "SectionNav",
   "ReportIssue",
   "DataLinks",
@@ -134,6 +136,7 @@ export const LANGUAGE_FREE: ReadonlySet<string> = new Set([
   "NewsstandCat",
   "ThemeSwitch",
   "WaveArt",
+  "WavePeek",
 ]);
 
 /** The language whose pictures stand for the others'. */

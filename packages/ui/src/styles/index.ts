@@ -34,6 +34,7 @@ import docsPage from "../patterns/DocsPage/DocsPage.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
 import editionPaper from "../patterns/EditionPaper/EditionPaper.css" with { type: "text" };
 import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "text" };
+import firstSeen from "../patterns/FirstSeen/FirstSeen.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
 import frontBlocks from "../patterns/FrontBlocks/FrontBlocks.css" with { type: "text" };
 import headline from "../patterns/Headline/Headline.css" with { type: "text" };
@@ -54,6 +55,7 @@ import newsImage from "../patterns/NewsImage/NewsImage.css" with { type: "text" 
 import newsstand from "../patterns/Newsstand/Newsstand.css" with { type: "text" };
 import newsstandCat from "../patterns/NewsstandCat/NewsstandCat.css" with { type: "text" };
 import nextEdition from "../patterns/NextEdition/NextEdition.css" with { type: "text" };
+import nextWaves from "../patterns/NextWaves/NextWaves.css" with { type: "text" };
 import notFound from "../patterns/NotFound/NotFound.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import ranking from "../patterns/Ranking/Ranking.css" with { type: "text" };
@@ -83,6 +85,7 @@ import waveArt from "../patterns/WaveArt/WaveArt.css" with { type: "text" };
 import waveEchoes from "../patterns/WaveEchoes/WaveEchoes.css" with { type: "text" };
 import waveHeight from "../patterns/WaveHeight/WaveHeight.css" with { type: "text" };
 import waveLife from "../patterns/WaveLife/WaveLife.css" with { type: "text" };
+import wavePeek from "../patterns/WavePeek/WavePeek.css" with { type: "text" };
 import waveSteps from "../patterns/WaveSteps/WaveSteps.css" with { type: "text" };
 import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
 import whoDoesWhat from "../patterns/WhoDoesWhat/WhoDoesWhat.css" with { type: "text" };
@@ -203,9 +206,12 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
     text: subscriptionPrefs,
   },
   { path: "patterns/TideTable/TideTable.css", layer: "patterns", text: tideTable },
+  { path: "patterns/FirstSeen/FirstSeen.css", layer: "patterns", text: firstSeen },
+  { path: "patterns/NextWaves/NextWaves.css", layer: "patterns", text: nextWaves },
   { path: "patterns/TopicHeader/TopicHeader.css", layer: "patterns", text: topicHeader },
   { path: "patterns/WaveEchoes/WaveEchoes.css", layer: "patterns", text: waveEchoes },
   { path: "patterns/WaveLife/WaveLife.css", layer: "patterns", text: waveLife },
+  { path: "patterns/WavePeek/WavePeek.css", layer: "patterns", text: wavePeek },
   { path: "patterns/WhatHappened/WhatHappened.css", layer: "patterns", text: whatHappened },
   { path: "patterns/DeskBar/DeskBar.css", layer: "patterns", text: deskBar },
   { path: "patterns/DeskTabs/DeskTabs.css", layer: "patterns", text: deskTabs },

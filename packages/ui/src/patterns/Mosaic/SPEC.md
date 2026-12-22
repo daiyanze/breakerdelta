@@ -25,6 +25,9 @@ inside it are.
   first), `meta` (one short line), and `summary` (one sentence) and `image`
   when there are any. All of them are drawn; the page passes
   `MOSAIC_STORIES`, one more with no form.
+- `peek` of a story: its address in the site's API and its chart's name;
+  `peek` of the block: the last run, the line for the echoes not named, the
+  language and the time zone. Both go to `WavePeek`.
 - `rows`: `href`, `title` and `height` of the waves after them.
 - `points`: how many heights a whole day's trend has.
 - `subscribe`: `SubscribeForm`'s props without `art`; left out when the site

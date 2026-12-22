@@ -100,14 +100,16 @@ describe("news images and the front page (ADR 0031, section 4)", () => {
 });
 
 describe("news images on the topic page", () => {
-  test("the image in the What happened rail, and a thumbnail on each clipping of the first screen", async () => {
+  test("the wave's image beside the summary, hotlinked and credited; off, or with none, no picture", async () => {
     const top = (await busy.edition())?.ranking[0];
-    const html = await page(withImages(busy), `/topic/${top?.slug}`);
-    expect(html).toContain('<div class="WhatHappened-rail"><figure class="NewsImage">');
-    expect(html).toContain('<img class="Clipping-thumb"');
-    expect(await page(withImages(busy, false), `/topic/${top?.slug}`)).not.toContain(
-      "Clipping-thumb",
+    if (top === undefined) throw new Error("no wave");
+    const html = await page(withImages(busy), `/topic/${top.slug}`);
+    expect(html).toContain(
+      `<img class="TopicHeader-image" src="https://img.example.com/${top.slug}.jpg" alt width="1200" height="675" loading="eager" decoding="async" referrerpolicy="no-referrer"/>`,
     );
+    expect(html.match(/<img class="TopicHeader-image"/g)).toHaveLength(1);
+    expect(html).toContain('<a class="TopicHeader-credit" href="');
+    expect(await page(busy, `/topic/${top.slug}`)).not.toContain("TopicHeader-picture");
   });
 });
 

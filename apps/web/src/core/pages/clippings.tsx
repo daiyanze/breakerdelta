@@ -1,9 +1,11 @@
 /** @jsxImportSource preact */
 /**
- * The topic page's "The clippings" band (#128, boards 03 and 04): every echo
- * of the topic as a clipping, in its source's own words and with its own
- * address. Sources are looked up by the echo's group id; the model writes
- * nothing here.
+ * "The clippings" band of a topic imported from before 1.0 (ADR 0029,
+ * decision 8; `imported.tsx`): the pages its old texts linked to, each in
+ * its source's own words and with its own address. Nothing about them was
+ * measured, so there are no roles and no counts. Sources are looked up by
+ * the echo's group id; the model writes nothing here. A topic of today has
+ * its sources in `first-seen.ts`.
  */
 import type { SourceGroup, TopicPage } from "@bd/contracts";
 import { Clippings, type ClippingsItem, kindOf, type SourceKind } from "@bd/ui/patterns";
@@ -21,14 +23,6 @@ type Echo = TopicPage["clippings"][number];
 export function webUrl(url: string): string | undefined {
   const scheme = URL.canParse(url) ? new URL(url).protocol : "";
   return scheme === "https:" || scheme === "http:" ? url : undefined;
-}
-
-/** Whether every echo the topic counts is among its clippings with a link. */
-export function allLinked(topic: Pick<TopicPage, "clippings" | "echoCount">): boolean {
-  return (
-    topic.clippings.length === topic.echoCount &&
-    topic.clippings.every((c) => webUrl(c.url) !== undefined)
-  );
 }
 
 /** Each source's earliest echo of echoes in time order. */
@@ -73,22 +67,12 @@ export function clippingsBand(
   groups: readonly SourceGroup[],
   time: (at: string) => string,
   t: Translate,
-  /**
-   * An imported topic's band (ADR 0029, decision 8): its clippings are the
-   * pages its old texts linked to, nothing measured. No started and later
-   * roles, no legend, no counts per source; `note` in place of the
-   * independent-source note.
-   */
-  plain?: { note: string },
+  /** The line under the name. */
+  note: string,
 ): VNode | null {
   const { clippings } = topic;
   if (clippings.length === 0) return null;
   const { shown, rest } = clippingScreen(clippings, CLIPPINGS_SCREEN);
-  const counts = new Map<string, number>();
-  for (const c of clippings) counts.set(c.groupId, (counts.get(c.groupId) ?? 0) + 1);
-  // Both numbers of the note count what is shown here, so they always agree.
-  const sources = counts.size;
-  const first = new Set([...firstOfEach([...shown, ...rest]).values()].map((e) => e.id));
   // The echo's own news image as a thumbnail (ADR 0031, section 4): on the first screen only,
   // never under "more". The query layer gives none while news images are off.
   const item = (e: Echo, thumbs = false): ClippingsItem => {
@@ -102,39 +86,18 @@ export function clippingsBand(
       source: {
         name: e.groupName,
         kind: sourceKind(e.groupId, groups),
-        ...(plain !== undefined
-          ? { fill: "outline" }
-          : e.role === "origin"
-            ? { fill: "solid", label: t("source.started") }
-            : { fill: "outline", label: t("source.later") }),
+        fill: "outline",
       },
-      ...(plain === undefined && first.has(e.id)
-        ? { count: echoCountText(counts.get(e.groupId) ?? 0, t) }
-        : {}),
       title: plainTitle(e.title),
       seen: { at: e.firstSeenAt, text: t("clippings.seen", { time: time(e.firstSeenAt) }) },
     };
   };
-  const has = (role: Echo["role"]) => clippings.some((c) => c.role === role);
   return (
     <Clippings
       id="clippings"
       name={t("clippings.name")}
-      note={
-        plain?.note ??
-        t(sources === 1 ? "clippings.note.one" : "clippings.note.other", {
-          echoes: echoCountText(clippings.length, t),
-          count: sources,
-        })
-      }
-      legend={
-        plain !== undefined
-          ? {}
-          : {
-              ...(has("origin") ? { solid: t("clippings.started") } : {}),
-              ...(has("pickup") ? { outline: t("clippings.later") } : {}),
-            }
-      }
+      note={note}
+      legend={{}}
       items={shown.map((e) => item(e, true))}
       {...(rest.length === 0
         ? {}

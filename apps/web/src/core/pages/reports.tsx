@@ -3,19 +3,20 @@
  * The daily, weekly and monthly reports (owner, 2026-12-20): what code
  * compiles from the runs' records. The read contracts' `report` gives
  * each period's waves by their peak, with the summary each wave's own
- * page shows; this file lays them out as a page to read (`ReportIssue`):
- * the guide a model wrote for the period when there is one (ADR 0039),
- * the lead, the highlights, the waves by category and the briefs, with
- * the past issues beside them and the issues before and after above.
+ * page shows; this file lays them out as an article to read
+ * (`ReportIssue`; owner, 2026-12-22, the redesign): the guide a model
+ * wrote for the period when there is one in the page's language (ADR
+ * 0039), else the tallest waves' own summaries; then the other waves and
+ * the new launches, with the past issues beside them.
  *
- * `/reports` shows the three current reports as tiles. `/reports/<kind>` is that kind's report of the latest run's
- * period, `/reports/<kind>/<period>` one period's: a day, a week's Monday
- * or a month. A kind or a period that is none, and a period with no wave,
- * is not found.
+ * `/reports` shows the three current reports as tiles. `/reports/<kind>`
+ * is that kind's report of the latest run's period,
+ * `/reports/<kind>/<period>` one period's: a day, a week's Monday or a
+ * month. A kind or a period that is none, and a period with no wave, is not
+ * found.
  */
 import {
   type Language,
-  REPORT_SUMMARIES,
   REPORT_WAVES_MAX,
   type ReadQueries,
   type Report,
@@ -27,23 +28,21 @@ import {
 import {
   EmptyState,
   PageHero,
-  REPORT_HIGHLIGHTS,
   REPORT_LINES,
   type ReportArchiveItem,
   ReportIssue,
-  type ReportItem,
+  type ReportPart,
   Reports,
+  type ReportWaveRow,
 } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
-import { categoryName } from "./categories.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
-import { newsImage } from "./news-image.ts";
 import { REPORTS_PATH, reportPath } from "./reports-path.ts";
 import { pageStrip } from "./strip.tsx";
 import { stripTime, topicPath } from "./topic.tsx";
@@ -86,15 +85,6 @@ const ACTION = {
   monthly: "reports.action.monthly",
 } as const;
 
-/** One line of figures: how many waves were up in the period, and how many formed in it. */
-function figures(report: Report, period: string, t: Translate): string {
-  return t(report.complete ? "reports.figures" : "reports.figures.open", {
-    period,
-    count: report.waveCount,
-    formed: report.formedCount,
-  });
-}
-
 /** A wave's title in the page's language: its short title, its headline, else its source's own. */
 export function titleOf(
   wave: Pick<Report["waves"][number], "shortTitles" | "headlines" | "sourceHeadline">,
@@ -107,41 +97,58 @@ export function titleOf(
   );
 }
 
-const FORMED = {
-  daily: "reports.formed.daily",
-  weekly: "reports.formed.weekly",
-  monthly: "reports.formed.monthly",
+const OTHERS = {
+  daily: "reports.others.daily",
+  weekly: "reports.others.weekly",
+  monthly: "reports.others.monthly",
 } as const;
 
-/** A section's id on the page: the anchor the index of sections links to. */
-const sectionId = (key: string) => `section-${key}`;
-/** The key of the section for waves with no category. */
-const OTHER = "other";
-const BRIEFS = "briefs";
+/** Waves whose summaries make the article of a report with no guide. */
+export const ARTICLE_WAVES = 6;
+
+type Wave = Report["waves"][number];
+
+/** A report as an article: its headline, and each paragraph with the waves it is about. */
+export interface Article {
+  title: { text: string; lang: string };
+  parts: { text?: { text: string; lang: string }; waves: Wave[] }[];
+}
 
 /**
- * A report's waves laid out as the page reads (owner, 2026-12-20): the
- * tallest is the lead, the next `REPORT_HIGHLIGHTS` the highlights, the
- * rest of those that carry a summary are grouped by category in the
- * order of each category's tallest wave, the waves with no category last
- * (owner, 2026-12-21), and the waves after them are the briefs. The
- * order is the report's own, by peak; nothing is ranked here.
+ * The article of a report (owner, 2026-12-22). The guide's in the page's
+ * language: a cited wave the report no longer lists is left out. With no
+ * guide, the tallest wave gives the headline and the first paragraph, and
+ * the next tallest with a summary in the page's language a paragraph each.
+ * Null for a report with no wave. The order is the report's own, by peak.
  */
-export function layout(waves: Report["waves"]) {
-  const [lead, ...rest] = waves;
-  const highlights = rest.slice(0, REPORT_HIGHLIGHTS);
-  const full = Math.max(REPORT_SUMMARIES, 1 + REPORT_HIGHLIGHTS);
-  const sections = new Map<string, Report["waves"]>();
-  for (const wave of waves.slice(1 + REPORT_HIGHLIGHTS, full)) {
-    const key = wave.category ?? OTHER;
-    sections.set(key, [...(sections.get(key) ?? []), wave]);
+export function articleOf(report: Pick<Report, "waves" | "guide">, lang: Language): Article | null {
+  const [lead, ...rest] = report.waves;
+  if (lead === undefined) return null;
+  const guide = report.guide?.texts.find((x) => x.lang === lang);
+  if (guide !== undefined) {
+    const bySlug = new Map(report.waves.map((w) => [w.slug, w]));
+    return {
+      title: { text: guide.title, lang: guide.lang },
+      parts: guide.paragraphs.map((p) => ({
+        text: { text: p.text, lang: guide.lang },
+        waves: p.waves.flatMap((slug) => bySlug.get(slug) ?? []),
+      })),
+    };
   }
-  const other = sections.get(OTHER);
-  if (other !== undefined) {
-    sections.delete(OTHER);
-    sections.set(OTHER, other);
-  }
-  return { lead, highlights, sections, briefs: waves.slice(full) };
+  const summary = (wave: Wave) => wave.summaries.find((s) => s.lang === lang);
+  const first = summary(lead);
+  return {
+    title: lead.headlines.find((h) => h.lang === lang) ?? titleOf(lead, lang),
+    parts: [
+      { ...(first === undefined ? {} : { text: first }), waves: [lead] },
+      ...rest
+        .flatMap((wave) => {
+          const text = summary(wave);
+          return text === undefined ? [] : [{ text, waves: [wave] }];
+        })
+        .slice(0, ARTICLE_WAVES - 1),
+    ],
+  };
 }
 
 /** The current report of each kind; a kind with none is left out. */
@@ -192,63 +199,24 @@ export async function reportTiles(
 }
 
 /**
- * A report's archive as the list beside it (owner, 2026-12-21, "A + C"):
- * its periods, newest first, in groups of a month (days and weeks, by the
- * month a week begins in) or of a year (months), each with its day or
- * month and its lead's title. Null when it names no other period.
+ * A report's archive as the list beside it (owner, 2026-12-21): its
+ * periods, newest first, each with its lead's title. Null when it names no
+ * other period.
  */
 export function archiveOf(
   report: Pick<Report, "kind" | "period" | "archive">,
   lang: Language,
   t: Translate,
   href: (period: string) => string,
-): ArchiveGroup[] | null {
+): ReportArchiveItem[] | null {
   if (!report.archive.some((e) => e.period !== report.period)) return null;
-  const { kind } = report;
-  const groups: { key: string; label: string; items: ReportArchiveItem[] }[] = [];
-  for (const entry of report.archive) {
-    const first = kind === "monthly" ? `${entry.period}-01` : entry.period;
-    const key = kind === "monthly" ? first.slice(0, 4) : first.slice(0, 7);
-    let group = groups[groups.length - 1];
-    if (group?.key !== key) {
-      group = {
-        key,
-        label: format(
-          lang,
-          kind === "monthly" ? { year: "numeric" } : { year: "numeric", month: "long" },
-          noon(first),
-        ),
-        items: [],
-      };
-      groups.push(group);
-    }
-    const title = entry.lead === null ? undefined : titleOf(entry.lead, lang);
-    group.items.push({
-      href: href(entry.period),
-      number: String(Number(kind === "monthly" ? first.slice(5, 7) : first.slice(8, 10))),
-      note:
-        kind === "daily"
-          ? format(lang, { weekday: "short" }, noon(first))
-          : kind === "weekly"
-            ? t("reports.archive.to", {
-                day: format(lang, { month: "short", day: "numeric" }, noon(first) + 6 * DAY_MS),
-              })
-            : format(lang, { month: "short" }, noon(first)),
-      ...(title === undefined ? {} : { title }),
-      current: entry.period === report.period,
-    });
-  }
-  return groups.map(({ label, items }) => ({
-    label,
-    count:
-      items.length === 1
-        ? t("reports.archive.count.one")
-        : t("reports.archive.count", { count: items.length }),
-    items,
+  return report.archive.map((entry) => ({
+    href: href(entry.period),
+    period: periodLabel(report.kind, entry.period, lang, t),
+    ...(entry.lead === null ? {} : { title: titleOf(entry.lead, lang) }),
+    current: entry.period === report.period,
   }));
 }
-
-type ArchiveGroup = { label: string; count: string; items: ReportArchiveItem[] };
 
 const notFound = () => new Response("not found", { status: 404 });
 
@@ -311,7 +279,6 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
     pathIn(reportPath(of, period), ctx.lang, meta);
   const name = t(KIND_NAME[report.kind]);
   const period = periodLabel(report.kind, report.period, ctx.lang, t);
-  const heading = t("reports.heading", { name });
   // The address with no period is the latest report's: named so, as its content moves on.
   const title =
     asked === undefined
@@ -325,89 +292,27 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
         : t("meta.report", { site: meta.siteName, name, period }),
     node: { "@type": "CollectionPage" },
   });
-  const parts = layout(report.waves);
-  if (parts.lead === undefined) return notFound();
-  const item = (wave: Report["waves"][number]): ReportItem => {
-    const body = wave.summaries.find((s) => s.lang === ctx.lang);
-    const counts =
-      wave.sourceCount > 0
-        ? t("mosaic.meta", { sources: wave.sourceCount, echoes: wave.echoCount })
-        : "";
-    const formed = wave.formed ? t(FORMED[report.kind]) : "";
-    return {
-      href: pathIn(topicPath(wave.slug), ctx.lang, meta),
-      title: wave.headlines.find((h) => h.lang === ctx.lang) ?? titleOf(wave, ctx.lang),
-      height: wave.peak,
-      isNew: wave.formed,
-      meta:
-        formed !== "" && counts !== ""
-          ? t("reports.item.formed", { formed, meta: counts })
-          : formed || counts,
-      // The summary in the page's language only.
-      ...(body === undefined ? {} : { summary: body }),
-      ...(meta.newsImages ? { image: newsImage({ ...wave, height: wave.peak }, t) } : {}),
-    };
+  const article = articleOf(report, ctx.lang);
+  if (article === null) return notFound();
+  // The board knows a wave's last day; beside an earlier period's peak it would mislead.
+  const ranking = report.later === null ? (edition?.ranking ?? []) : [];
+  const row = (wave: Wave): ReportWaveRow => ({
+    href: pathIn(topicPath(wave.slug), ctx.lang, meta),
+    title: titleOf(wave, ctx.lang),
+    height: wave.peak,
+  });
+  const cited = (wave: Wave): ReportWaveRow => {
+    const trend = ranking.find((r) => r.slug === wave.slug)?.trend;
+    return { ...row(wave), ...(trend === undefined ? {} : { trend }) };
   };
-  const counted = (n: number) =>
-    t(n === 1 ? "categories.count.one" : "categories.count", { count: n });
-  /**
-   * The picture beside a guide paragraph (owner, 2026-12-21): the news
-   * image of the first wave it cites that has one and that no paragraph
-   * above, the lead or a highlight shows yet; else such a wave's own
-   * picture; else none. Code chooses it, never the model.
-   */
-  const paragraphImage = (slugs: readonly string[]) => {
-    if (!meta.newsImages) return {};
-    const cited = slugs.flatMap((slug) => {
-      const wave = bySlug.get(slug);
-      return wave === undefined || pictured.has(slug) ? [] : [wave];
-    });
-    const wave = cited.find((w) => w.image !== null) ?? cited[0];
-    if (wave === undefined) return {};
-    pictured.add(wave.slug);
-    return { image: newsImage({ ...wave, height: wave.peak }, t) };
-  };
-  // The guide in the page's language only, each paragraph with the waves it cites.
-  const written = report.guide?.texts.find((x) => x.lang === ctx.lang);
-  const bySlug = new Map(report.waves.map((w) => [w.slug, w]));
-  const pictured = new Set([parts.lead, ...parts.highlights].map((w) => w.slug));
-  const guide =
-    report.guide === null || written === undefined
-      ? null
-      : {
-          label: t("reports.guide"),
-          headline: written.title,
-          lang: written.lang,
-          refsLabel: t("reports.guide.refs"),
-          paragraphs: written.paragraphs.map((p) => ({
-            text: p.text,
-            ...paragraphImage(p.waves),
-            // A cited wave the report no longer lists has no link.
-            refs: p.waves.flatMap((slug) => {
-              const wave = bySlug.get(slug);
-              if (wave === undefined) return [];
-              const title = titleOf(wave, ctx.lang);
-              return [
-                {
-                  href: pathIn(topicPath(slug), ctx.lang, meta),
-                  label: title.text,
-                  lang: title.lang,
-                },
-              ];
-            }),
-          })),
-          note: t("reports.guide.note", {
-            at: new Intl.DateTimeFormat(ctx.lang, {
-              month: "short",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-              hourCycle: "h23",
-              timeZone: meta.timeZone,
-            }).format(Date.parse(report.guide.at)),
-          }),
-        };
-  const archive = archiveOf(report, ctx.lang, t, (p) => at(p));
+  const parts: ReportPart[] = article.parts.map((p) => ({ ...p, waves: p.waves.map(cited) }));
+  const told = new Set(article.parts.flatMap((p) => p.waves.map((w) => w.slug)));
+  const others = report.waves.filter((w) => !told.has(w.slug));
+  // The first image among the waves the first paragraph is about. Code chooses it, never the model.
+  const image = meta.newsImages
+    ? (article.parts[0]?.waves.find((w) => w.image !== null)?.image ?? null)
+    : null;
+  const archive = archiveOf(report, ctx.lang, t, at);
   // The period's new launches (新品), in the order code ranked them.
   const launchItems = report.launches.map((l) => ({
     href: l.url,
@@ -457,10 +362,9 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
         <main class="page" id={MAIN_ID} tabIndex={-1}>
-          <PageHero
-            title={heading}
-            text={`${figures(report, period, t)} ${t("reports.rule")}`}
-            filters={{
+          <ReportIssue
+            id="report"
+            kinds={{
               label: t("reports.kinds"),
               items: KINDS.map((k) => ({
                 // The page's own kind keeps its period; another kind shows its latest.
@@ -469,73 +373,53 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
                 current: k === report.kind,
               })),
             }}
-          />
-          <ReportIssue
-            name={t("reports.issue", { name, period })}
-            {...(guide === null ? {} : { guide })}
-            lead={{
-              ...item(parts.lead),
-              // The lead's image is on the first screen: loaded at once.
-              ...(meta.newsImages
-                ? { image: newsImage({ ...parts.lead, height: parts.lead.peak }, t, true) }
-                : {}),
-              label: t("reports.lead"),
-              heightLabel: t("reports.peak"),
-            }}
-            {...(parts.highlights.length === 0
-              ? {}
-              : {
-                  highlights: {
-                    title: t("reports.highlights"),
-                    items: parts.highlights.map(item),
-                  },
-                })}
-            contents={{ title: t("reports.contents"), label: t("reports.contents.label") }}
-            {...(launchItems.length === 0
-              ? {}
-              : {
-                  launches: {
-                    // Not `section-<key>`: a category may be named "launches".
-                    id: "report-launches",
-                    name: t("launches.name"),
-                    count:
-                      launchItems.length === 1
-                        ? t("launches.count.one")
-                        : t("launches.count", { count: launchItems.length }),
-                    items: launchItems,
-                  },
-                })}
-            sections={[...parts.sections].map(([key, waves]) => ({
-              id: sectionId(key),
-              name: key === OTHER ? t("reports.other") : categoryName(key, t),
-              count: counted(waves.length),
-              items: waves.map(item),
-            }))}
-            {...(parts.briefs.length === 0
-              ? {}
-              : {
-                  briefs: {
-                    id: sectionId(BRIEFS),
-                    title: t("reports.briefs"),
-                    note:
-                      parts.briefs.length === 1
-                        ? t("reports.briefs.note.one")
-                        : t("reports.briefs.note", { count: parts.briefs.length }),
-                    items: parts.briefs.map((wave) => ({
-                      href: pathIn(topicPath(wave.slug), ctx.lang, meta),
-                      title: titleOf(wave, ctx.lang),
-                      height: wave.peak,
-                      isNew: wave.formed,
-                    })),
-                  },
-                })}
             {...(archive === null
               ? {}
               : {
                   archive: {
                     title: t("reports.archive"),
-                    toggle: t("reports.archive.toggle", { period }),
-                    groups: archive,
+                    toggle: t("reports.archive"),
+                    items: archive,
+                  },
+                })}
+            period={period}
+            title={article.title}
+            {...(image === null
+              ? {}
+              : {
+                  image: {
+                    src: image.url,
+                    width: image.width,
+                    height: image.height,
+                    credit: {
+                      text: t("newsImage.credit", { host: image.host }),
+                      href: image.echoUrl,
+                    },
+                  },
+                })}
+            parts={parts}
+            wavesLabel={t("reports.guide.refs")}
+            points={Math.max(1, ...ranking.map((r) => r.trend.length))}
+            {...(article.parts.some((p) => p.text !== undefined)
+              ? { note: t("reports.written") }
+              : {})}
+            {...(others.length === 0
+              ? {}
+              : {
+                  others: {
+                    title: t(OTHERS[report.kind]),
+                    waves: others.map(row),
+                    all: t("reports.others.all", { count: others.length }),
+                    fewer: t("reports.others.fewer"),
+                  },
+                })}
+            {...(launchItems.length === 0
+              ? {}
+              : {
+                  launches: {
+                    id: "report-launches",
+                    name: t("launches.name"),
+                    items: launchItems,
                   },
                 })}
             {...(earlier === undefined && later === undefined

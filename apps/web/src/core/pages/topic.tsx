@@ -1,31 +1,26 @@
 /** @jsxImportSource preact */
 /**
- * The topic page, `/topic/<slug>` (boards 03 and 04): its header (#125),
- * the life of the wave (#126, `life.ts`), "What happened" (#127,
- * `summary.tsx`), then the clippings and the waves also up (#128). The
- * call, the wave's test and verdict, was taken off the page in 2026-12.
+ * The topic page, `/topic/<slug>` (owner, 2026-12-22, the redesign): the
+ * headline with the summary and the news image (`topicHeader`,
+ * `summary.tsx`), the wave's height over time (`life.ts`), who had the story
+ * first (`first-seen.ts`) and three waves to read next (`related.tsx`).
  *
- * Later in its life (#151, board 44): a flat topic says so under the
- * breadcrumb, shows its peak in place of its height and has a strip of
- * when it formed, peaked and went flat; every section below
- * stays. A topic others were merged into names each under the breadcrumb.
+ * Later in its life (#151): a flat topic says so under the headline, and its
+ * chart starts at its peak. A topic others were merged into names each there.
  *
  * A slug no topic has is a 404. One that was merged into another topic
  * moves permanently to it, in the same language and with the same query.
  * With no published summary (withdrawn or none) the header names the topic
- * by its first source's own headline, with no short name (`named`): the
- * model's headlines are the summary's titles.
+ * by its first source's own headline (`named`): the model's headlines are
+ * the summary's titles.
  */
-import type { Edition, Language, SiteMeta, TopicPage } from "@bd/contracts";
+import type { Language, SiteMeta, TopicPage } from "@bd/contracts";
 import {
-  echoStackLayers,
-  type TopicCell,
-  type TopicDots,
+  FirstSeen,
   TopicHeader,
   type TopicHeaderProps,
   type TopicNoteRun,
   WaveLife,
-  WhatHappened,
 } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { topicTag } from "../cache.ts";
@@ -33,18 +28,17 @@ import { cardPath } from "../card-path.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type StringKey, type Translate, translator } from "../strings/index.ts";
-import { allLinked, clippingsBand } from "./clippings.tsx";
 import { stampDate } from "./dates.ts";
+import { firstSeen } from "./first-seen.ts";
 import { siteFooter } from "./footer.tsx";
-import { change, dayBefore, dayIn, headline } from "./front.tsx";
+import { headline } from "./front.tsx";
 import { organizationId, pageLanguages, siteBase } from "./head.tsx";
 import { importedTopicPage } from "./imported.tsx";
 import { waveLife } from "./life.ts";
 import { pageMasthead } from "./masthead.tsx";
-import { newsImage } from "./news-image.ts";
-import { relatedBand } from "./related.tsx";
+import { nextWaves } from "./related.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
-import { named, whatHappened } from "./summary.tsx";
+import { named, topicSummary } from "./summary.tsx";
 
 export const topicPath = (slug: string) => `/topic/${slug}`;
 
@@ -66,48 +60,14 @@ export function stripTime(at: string, timeZone: string, t: Translate): string {
   });
 }
 
-/**
- * The dots of the sources cell: the fetch groups of the topic's echoes, the
- * ones where the story started apart from the ones that picked it up. None
- * when they do not add up to `sourceCount`: the dots never show another
- * number than the one beside them.
- */
-export function sourceDots(
-  topic: Pick<TopicPage, "clippings" | "sourceCount">,
-  t: Translate,
-): TopicDots | undefined {
-  const groups = new Set(topic.clippings.map((c) => c.groupId));
-  if (groups.size !== topic.sourceCount) return undefined;
-  const started = topic.clippings.filter((c) => c.role === "origin").map((c) => c.groupId);
-  const origin = new Set(started).size;
-  const pickup = groups.size - origin;
-  return { origin, pickup, label: t("topic.sources.split", { origin, pickup }) };
-}
-
-/** The sources cell. */
-function sourcesCell(topic: TopicPage, t: Translate): TopicCell {
-  const dots = sourceDots(topic, t);
-  const { sourceCount } = topic;
-  return {
-    main: t(sourceCount === 1 ? "topic.sources.one" : "topic.sources.other", {
-      count: sourceCount,
-    }),
-    note: t("topic.sources.note"),
-    ...(dots === undefined ? {} : { dots }),
-  };
-}
-
 /** The words v2 uses for a flat topic, and radar's for an ebbing or closed one (ADR 0038). */
 const EBB = {
-  "topic.flat": "topic.ebb",
   "life.event.went_flat": "life.event.ebbed",
   "topic.wentFlat": "topic.ebbed",
   "topic.wentFlat.undated": "topic.ebbed.undated",
-  "topic.lead.flat": "topic.lead.ebb",
 } as const satisfies Partial<Record<StringKey, StringKey>>;
 const CLOSED = {
   ...EBB,
-  "topic.flat": "topic.closed",
   "topic.wentFlat": "topic.closedNote",
   "topic.wentFlat.undated": "topic.closedNote",
 } as const satisfies Partial<Record<StringKey, StringKey>>;
@@ -128,74 +88,7 @@ export function eventWords(topic: Pick<TopicPage, "event">, t: Translate): Trans
 }
 
 /**
- * A flat topic's strip (board 44): when it formed, when it peaked and how
- * high, when it went flat, and its sources, as a wave's.
- */
-function flatCells(
-  topic: TopicPage,
-  time: (at: string) => string,
-  date: (at: string) => string,
-  t: Translate,
-): TopicHeaderProps["cells"] {
-  const { wentFlatAt, peak } = topic;
-  return [
-    { main: time(topic.formedAt), note: t("topic.since.flat") },
-    { main: date(peak.at), note: t("life.event.peak", { height: Math.round(peak.height) }) },
-    wentFlatAt === null
-      ? { main: t("topic.flat"), note: t("topic.flat.now") }
-      : { main: date(wentFlatAt), note: t("life.event.went_flat") },
-    sourcesCell(topic, t),
-  ];
-}
-
-function cells(
-  topic: TopicPage,
-  edition: Edition | null,
-  timeZone: string,
-  t: Translate,
-): TopicHeaderProps["cells"] {
-  const time = (at: string) => stripTime(at, timeZone, t);
-  const of = { count: edition?.waveCount ?? 0 };
-  const rank =
-    topic.rank === null
-      ? {
-          main: t("topic.flat"),
-          note:
-            topic.wentFlatAt === null
-              ? t("topic.flat.now")
-              : t("topic.flat.since", { time: time(topic.wentFlatAt) }),
-        }
-      : {
-          main: t("topic.rank", { rank: topic.rank }),
-          ...(edition === null
-            ? { note: t("topic.rank.alone") }
-            : { note: t("topic.rank.of", of), short: t("topic.rank.of.short", of) }),
-        };
-  const { echoCount } = topic;
-  return [
-    rank,
-    sourcesCell(topic, t),
-    {
-      main: t(echoCount === 1 ? "topic.echoes.one" : "topic.echoes.other", { count: echoCount }),
-      note: t(allLinked(topic) ? "topic.echoes.linked" : "topic.echoes.note"),
-    },
-    {
-      main: time(topic.formedAt),
-      note: t(topic.state === "up" ? "topic.since.up" : "topic.since.flat"),
-    },
-  ];
-}
-
-/** "Formed today" is the edition's day in the site's time zone, as on the front page. */
-function formedOn(topic: Pick<TopicPage, "formedAt">, edition: Edition | null, timeZone: string) {
-  if (edition === null) return "earlier";
-  const today = dayIn(edition.startsAt, timeZone);
-  const day = dayIn(topic.formedAt, timeZone);
-  return day === today ? "today" : day === dayBefore(today) ? "yesterday" : "earlier";
-}
-
-/**
- * The lines under the breadcrumb (board 44): that a flat topic went flat,
+ * The lines under the headline (board 44): that a flat topic went flat,
  * then each topic merged into this one, oldest first. A merged topic is
  * named by its short title in `lang`, else by its first source's own
  * headline, in that headline's language. Short titles are the model's: with
@@ -229,98 +122,39 @@ export function topicNotes(
   return [...flat, ...merged];
 }
 
-/**
- * The sentence under the headline (#647): what the page measured, from
- * code's figures only, so it can be quoted on its own.
- */
-export function topicLead(
-  topic: TopicPage,
-  meta: Pick<SiteMeta, "siteName">,
-  time: (at: string) => string,
-  t: Translate,
-): string {
-  const values = {
-    sources: topic.sourceCount,
-    echoes: topic.echoCount,
-    name: meta.siteName,
-    formed: time(topic.formedAt),
-    height: Math.round(topic.height),
-  };
-  return topic.state === "flat" && topic.wentFlatAt !== null
-    ? t("topic.lead.flat", { ...values, flat: time(topic.wentFlatAt) })
-    : t("topic.lead", values);
-}
-
-/** A lead time in the page's words: minutes under an hour, hours under two days, else days. */
-export function spanText(minutes: number, t: Translate): string {
-  if (minutes < 60) return t("span.minutes", { count: Math.max(1, minutes) });
-  const hours = Math.round(minutes / 60);
-  if (hours < 48) return t("span.hours", { count: hours });
-  const days = Math.round(hours / 24);
-  return days === 1 ? t("span.day") : t("span.days", { count: days });
-}
-
-/**
- * How early the story was seen (#677): the sentences after the lead, from
- * the read contract's lead times, which code computed (`leadTimes`).
- */
-export function leadTimeSentences(topic: Pick<TopicPage, "leadTime">, t: Translate): string[] {
-  const { toWave, toMedia } = topic.leadTime;
-  return [
-    toWave === 0 ? t("lead.atOnce") : t("lead.wave", { span: spanText(toWave, t) }),
-    toMedia === null
-      ? t("lead.noMedia")
-      : toMedia === 0
-        ? t("lead.mediaFirst")
-        : t("lead.media", { span: spanText(toMedia, t) }),
-  ];
-}
-
-/** The header of `topic` in `lang`; `edition` is the latest one, null when there is none. */
+/** The header of `topic` in `lang`, without the share card's button. */
 export function topicHeader(
   topic: TopicPage,
-  edition: Edition | null,
   meta: SiteMeta,
   lang: Language,
   t: Translate,
 ): TopicHeaderProps {
-  const formed = formedOn(topic, edition, meta.timeZone);
-  const moved = change(topic, formed, t);
-  // With no change to show: a wave says when it formed, a flat topic nothing.
-  const told = topic.change24h !== null || (topic.state === "up" && edition !== null);
-  const here = topic.shortTitles.find((s) => s.lang === lang)?.text;
-  const path = pathIn(topicPath(topic.slug), lang, meta);
-  const flat = topic.state === "flat";
   const date = (at: string) => stampDate(at, lang, meta.timeZone);
-  const time = (at: string) => stripTime(at, meta.timeZone, t);
   const notes = topicNotes(topic, date, lang, t);
+  // The wave's image (ADR 0031): null when it has none, it is hidden, or `newsImages` is off.
+  const { image } = topic;
   return {
     id: "topic-title",
-    breadcrumb: t("topic.breadcrumb"),
-    home: { href: pathIn("/", lang, meta), label: t("nav.front") },
-    ...(here === undefined ? {} : { here }),
+    title: headline(topic, lang),
+    ...(notes.length === 0 ? {} : { notes }),
+    summary: topicSummary(topic, meta, lang, t),
+    ...(image === null
+      ? {}
+      : {
+          image: {
+            src: image.url,
+            width: image.width,
+            height: image.height,
+            credit: { text: t("newsImage.credit", { host: image.host }), href: image.echoUrl },
+          },
+        }),
     copy: {
-      path,
+      path: pathIn(topicPath(topic.slug), lang, meta),
       label: t("topic.copy"),
       copied: t("topic.copied"),
       failed: t("topic.notCopied"),
     },
     json: { href: topicJsonPath(topic.slug), label: t("topic.json") },
-    ...(notes.length === 0 ? {} : { notes }),
-    ...(topic.rank === 1
-      ? { kicker: t(formed === "today" ? "headline.kicker.formed" : "headline.kicker.tallest") }
-      : {}),
-    title: headline(topic, lang),
-    lead: [topicLead(topic, meta, time, t), ...leadTimeSentences(topic, t)].join(
-      lang === "en" ? " " : "",
-    ),
-    fading: moved.fading || flat,
-    height: topic.height,
-    // A flat topic's number is its peak, so no change is told beside it.
-    ...(flat ? { peak: { height: topic.peak.height, label: t("topic.peak") } } : {}),
-    stackLabel: t("echoStack.label", { layers: echoStackLayers(topic.height) }),
-    ...(told && !flat ? { delta: moved.delta } : {}),
-    cells: flat ? flatCells(topic, time, date, t) : cells(topic, edition, meta.timeZone, t),
   };
 }
 
@@ -367,12 +201,11 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   const { slug } = topic;
   // A page names only a card there is: the query layer may have none for it.
   // Without one, the preview image is the About card (`siteCardOf`).
-  const [shared, { groups }] = await Promise.all([
-    ctx.cards ? ctx.queries.shareCard({ kind: "topic", slug, lang: ctx.lang }) : null,
-    ctx.queries.sources(),
-  ]);
+  const shared = ctx.cards
+    ? await ctx.queries.shareCard({ kind: "topic", slug, lang: ctx.lang })
+    : null;
   const card = ctx.cards && shared !== null;
-  const base = topicHeader(named(topic), edition, meta, ctx.lang, t);
+  const base = topicHeader(named(topic), meta, ctx.lang, t);
   const title = `${base.title.text} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
     title,
@@ -406,8 +239,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
         }
       : {}),
   };
-  const time = (at: string) => stripTime(at, meta.timeZone, t);
-  const formed = (formedAt: string) => formedOn({ formedAt }, edition, meta.timeZone);
+  const reports = firstSeen(topic, meta.timeZone, t);
   return {
     document: (
       <Document
@@ -427,19 +259,9 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
         })}
         <main class="page" id={MAIN_ID} tabIndex={-1}>
           <TopicHeader {...header} />
-          <WaveLife
-            {...waveLife(topic, {
-              formedToday: formedOn(topic, edition, meta.timeZone) === "today",
-              timeZone: meta.timeZone,
-              t,
-            })}
-          />
-          <WhatHappened
-            {...whatHappened(topic, topicPath(topic.slug), meta, ctx.lang, t)}
-            {...(meta.newsImages ? { image: newsImage(topic, t) } : {})}
-          />
-          {clippingsBand(topic, groups, time, t)}
-          {relatedBand(topic, edition, formed, meta, ctx.lang, t)}
+          <WaveLife {...waveLife(topic, { timeZone: meta.timeZone, t })} />
+          {reports === null ? null : <FirstSeen {...reports} />}
+          {nextWaves(topic, edition, meta, ctx.lang, t)}
         </main>
         {siteFooter(ctx, meta)}
       </Document>

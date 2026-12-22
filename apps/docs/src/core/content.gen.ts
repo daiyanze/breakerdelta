@@ -2171,7 +2171,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "trendHours",
                   code: true,
                 },
-                ").",
+                "). Hover over a chart, or tap it, to see the height at that hour and the latest echoes collected by then, each a link to its source.",
               ],
               [
                 {
@@ -2360,35 +2360,28 @@ export const PAGES: readonly DocPage[] = [
             list: [
               [
                 {
-                  text: "The header",
+                  text: "The summary",
                   strong: true,
                 },
-                " gives its height and rank, or its peak once it has gone flat.",
+                " is right under the headline, in the reader's language, with the wave's news image beside it when it has one, then any correction, and the earlier versions behind one button.",
               ],
               [
                 {
-                  text: "The life of a wave",
+                  text: "The wave",
                   strong: true,
                 },
-                " charts its height at each run, and marks when it formed, peaked, got a new or corrected summary, and went flat.",
+                " is its height at each run. Drag the mark, or use the arrow keys, to see the height, the time, the sources and the latest echo at that run. A wave that went flat starts at its peak.",
               ],
               [
                 {
-                  text: "What happened",
+                  text: "Who had it first",
                   strong: true,
                 },
-                " is the summary, in the reader's language.",
+                " lists the sources in the order they reported the story, each with its own first headline and a link to the item the site actually fetched, and marks when the story became a wave. One button opens every other echo.",
               ],
               [
                 {
-                  text: "The clippings",
-                  strong: true,
-                },
-                " are its echoes: every one links to the item the site actually fetched, with the source's own headline. The first marks where the story started.",
-              ],
-              [
-                {
-                  text: "Also up right now",
+                  text: "Read next",
                   strong: true,
                 },
                 " lists 3 other waves by default (setting ",
@@ -3113,7 +3106,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "A model writes",
                   strong: true,
                 },
-                " the topic's name, the summary and its translations, and the guide that opens a report.",
+                " the topic's name, the summary and its translations, and the guide of a report.",
               ],
               [
                 {
@@ -4809,7 +4802,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                '): how many recent waves with no category the model is asked to place, in one call a run, so the reports do not put them under "Other". A category already given is never changed. ',
+                "): how many recent waves with no category the model is asked to place, in one call a run, so that they can lead a section on the front page. A category already given is never changed. ",
                 {
                   text: "0",
                   code: true,
@@ -5180,6 +5173,30 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "assignMaxAgeHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "72",
+                  code: true,
+                },
+                "): only echoes at most this old are sent to the model, newest first; older ones keep no topic.",
+              ],
+              [
+                {
+                  text: "assignStopAfterFailures",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "): after this many failed model calls in a row, assign stops for the run.",
+              ],
+              [
+                {
                   text: "summariesPerRun",
                   code: true,
                 },
@@ -5393,7 +5410,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "): news images. The publisher's own preview image, loaded from the publisher, on the topic page and its clippings (the front page's tiles show none yet); with none, a picture of the sea. Turning it on is the operator's call: read ADR 0031 first. Images are collected run by run from then on, so the waves already on the board have none at first; ",
+                "): news images. The publisher's own preview image, loaded from the publisher, on the front page's stories and the topic page; a wave with none has no picture there. Turning it on is the operator's call: read ADR 0031 first. Images are collected run by run from then on, so the waves already on the board have none at first; ",
                 {
                   text: "PROBE_TOKEN=<token> bun run images --url <the\npipeline's address>",
                   code: true,
@@ -5456,7 +5473,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "3",
                   code: true,
                 },
-                '): waves in a topic page\'s "Also up right now".',
+                '): waves in a topic page\'s "Read next".',
               ],
               [
                 {
@@ -8224,7 +8241,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "trendHours",
                   code: true,
                 },
-                "）。",
+                "）。把鼠标停在小图上或点一下，可以看那个时刻的浪高和当时已收录的最新几条回波，每条都链接到来源。",
               ],
               [
                 {
@@ -8412,35 +8429,28 @@ export const PAGES: readonly DocPage[] = [
             list: [
               [
                 {
-                  text: "页头",
+                  text: "摘要",
                   strong: true,
                 },
-                "显示它的浪高和排名，平息后显示它的峰值。",
+                "紧跟在标题下面，用读者的语言显示；有新闻图片时放在旁边。下面是更正，早先的版本收在一个按钮里。",
               ],
               [
                 {
-                  text: "一个浪的一生",
+                  text: "浪的走势",
                   strong: true,
                 },
-                "画出它每次运行时的浪高，并标出它何时形成、何时达到峰值、何时有了新摘要或更正，以及何时平息。",
+                "画出它每次运行时的浪高。拖动标记或按方向键，可以看那一次运行的浪高、时间、来源和最新一条回波。已平息的浪从峰值开始。",
               ],
               [
                 {
-                  text: "发生了什么",
+                  text: "谁先说的",
                   strong: true,
                 },
-                "是摘要，用读者的语言显示。",
+                "按先后列出各个来源，每个来源显示它自己的第一个标题，链接到站点实际抓取的条目，并标出这件事何时成浪。其余回波点一个按钮展开。",
               ],
               [
                 {
-                  text: "剪报",
-                  strong: true,
-                },
-                "是它的回波：每一条都链接到站点实际抓取的条目，显示来源自己的标题。第一条标出故事从哪里开始。",
-              ],
-              [
-                {
-                  text: "此刻还有这些浪",
+                  text: "接着读",
                   strong: true,
                 },
                 "默认列出另外 3 个浪（设置 ",
@@ -10905,7 +10915,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：每次运行用一次调用，让模型给多少个最近没有分类的浪补上分类，免得报告把它们都放进“其他”。已有的分类不会被改。",
+                "）：每次运行用一次调用，让模型给多少个最近没有分类的浪补上分类，好让它们进得了首页的各板块。已有的分类不会被改。",
                 {
                   text: "0",
                   code: true,
@@ -11326,6 +11336,30 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "assignMaxAgeHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "72",
+                  code: true,
+                },
+                "）：只把不超过这么多小时的回波交给模型归类，新的先处理；更旧的不归类。",
+              ],
+              [
+                {
+                  text: "assignStopAfterFailures",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：归类连续失败这么多次后，本轮不再调用模型。",
+              ],
+              [
+                {
                   text: "summariesPerRun",
                   code: true,
                 },
@@ -11539,7 +11573,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "）：新闻图片。热链原站自己提供的预览图，显示在话题页和剪报上（头版的方块暂时不显示图片）；没有图时显示一张海浪插图。是否打开由站点运营者决定，请先读 ADR 0031。打开之后图片随每次运行逐步采集，所以榜上已有的浪一开始没有图；运行 ",
+                "）：新闻图片。热链原站自己提供的预览图，显示在头版的新闻和话题页上；没有图的浪在那里不显示图片。是否打开由站点运营者决定，请先读 ADR 0031。打开之后图片随每次运行逐步采集，所以榜上已有的浪一开始没有图；运行 ",
                 {
                   text: "PROBE_TOKEN=<token> bun run images --url <流水线地址>",
                   code: true,
@@ -11602,7 +11636,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "3",
                   code: true,
                 },
-                "）：话题页“此刻还有这些浪”里的浪数。",
+                "）：话题页“接着读”里的浪数。",
               ],
               [
                 {
@@ -14370,7 +14404,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "trendHours",
                   code: true,
                 },
-                "）。",
+                "）。把滑鼠停在小圖上或點一下，可以看那個時刻的浪高和當時已收錄的最新幾條回波，每條都連結到來源。",
               ],
               [
                 {
@@ -14558,35 +14592,28 @@ export const PAGES: readonly DocPage[] = [
             list: [
               [
                 {
-                  text: "頁頭",
+                  text: "摘要",
                   strong: true,
                 },
-                "顯示它的浪高和排名，平息後顯示它的峰值。",
+                "緊跟在標題下面，用讀者的語言顯示；有新聞圖片時放在旁邊。下面是更正，早先的版本收在一個按鈕裡。",
               ],
               [
                 {
-                  text: "一個浪的一生",
+                  text: "浪的走勢",
                   strong: true,
                 },
-                "畫出它每次執行時的浪高，並標出它何時形成、何時達到峰值、何時有了新摘要或更正，以及何時平息。",
+                "畫出它每次執行時的浪高。拖動標記或按方向鍵，可以看那一次執行的浪高、時間、來源和最新一條回波。已平息的浪從峰值開始。",
               ],
               [
                 {
-                  text: "發生了什麼",
+                  text: "誰先說的",
                   strong: true,
                 },
-                "是摘要，用讀者的語言顯示。",
+                "按先後列出各個來源，每個來源顯示它自己的第一個標題，連結到站點實際抓取的條目，並標出這件事何時成浪。其餘回波點一個按鈕展開。",
               ],
               [
                 {
-                  text: "剪報",
-                  strong: true,
-                },
-                "是它的回波：每一條都連結到站點實際抓取的條目，顯示來源自己的標題。第一條標出故事從哪裡開始。",
-              ],
-              [
-                {
-                  text: "此刻還有這些浪",
+                  text: "接著讀",
                   strong: true,
                 },
                 "預設列出另外 3 個浪（設定 ",
@@ -17051,7 +17078,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：每次執行用一次呼叫，讓模型給多少個最近沒有分類的浪補上分類，免得報告把它們都放進“其他”。已有的分類不會被改。",
+                "）：每次執行用一次呼叫，讓模型給多少個最近沒有分類的浪補上分類，好讓它們進得了首頁的各板塊。已有的分類不會被改。",
                 {
                   text: "0",
                   code: true,
@@ -17472,6 +17499,30 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "assignMaxAgeHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "72",
+                  code: true,
+                },
+                "）：只把不超過這麼多小時的回波交給模型歸類，新的先處理；更舊的不歸類。",
+              ],
+              [
+                {
+                  text: "assignStopAfterFailures",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：歸類連續失敗這麼多次後，本輪不再呼叫模型。",
+              ],
+              [
+                {
                   text: "summariesPerRun",
                   code: true,
                 },
@@ -17685,7 +17736,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "）：新聞圖片。熱鏈原站自己提供的預覽圖，顯示在話題頁和剪報上（頭版的方塊暫時不顯示圖片）；沒有圖時顯示一張海浪插圖。是否開啟由站點運營者決定，請先讀 ADR 0031。開啟之後圖片隨每次執行逐步採集，所以榜上已有的浪一開始沒有圖；執行 ",
+                "）：新聞圖片。熱鏈原站自己提供的預覽圖，顯示在頭版的新聞和話題頁上；沒有圖的浪在那裡不顯示圖片。是否開啟由站點運營者決定，請先讀 ADR 0031。開啟之後圖片隨每次執行逐步採集，所以榜上已有的浪一開始沒有圖；執行 ",
                 {
                   text: "PROBE_TOKEN=<token> bun run images --url <流水線地址>",
                   code: true,
@@ -17748,7 +17799,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "3",
                   code: true,
                 },
-                "）：話題頁“此刻還有這些浪”裡的浪數。",
+                "）：話題頁“接著讀”裡的浪數。",
               ],
               [
                 {
@@ -20530,7 +20581,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "trendHours",
                   code: true,
                 },
-                "）を示します。",
+                "）を示します。グラフにマウスを重ねるかタップすると、その時刻の波高と、それまでに集めた最新のエコーがソースへのリンク付きで表示されます。",
               ],
               [
                 {
@@ -20718,35 +20769,28 @@ export const PAGES: readonly DocPage[] = [
             list: [
               [
                 {
-                  text: "ヘッダー",
+                  text: "要約",
                   strong: true,
                 },
-                "には波高と順位、凪になったあとはピークが表示されます。",
+                "は見出しのすぐ下に、読者の言語で表示されます。ニュース画像があればその横に並びます。続いて訂正があり、以前の版は一つのボタンにまとめてあります。",
               ],
               [
                 {
-                  text: "波の一生",
+                  text: "波の動き",
                   strong: true,
                 },
-                "は、実行ごとの波高をグラフにし、波になったとき、ピーク、新しい要約や訂正、凪になったときを示します。",
+                "は、実行ごとの波高です。印を動かすか矢印キーを押すと、その実行の波高、時刻、ソース、最新のエコーが分かります。凪になった波はピークから始まります。",
               ],
               [
                 {
-                  text: "何があったか",
+                  text: "最初に伝えたのは",
                   strong: true,
                 },
-                "は、読者の言語での要約です。",
+                "には、ソースが伝えた順に並びます。それぞれの最初の見出しが、サイトが実際に取得した項目にリンクし、波になった時点も示します。ほかのエコーはボタンで開きます。",
               ],
               [
                 {
-                  text: "切り抜き",
-                  strong: true,
-                },
-                "はそのエコーです。どれもサイトが実際に取得した項目へのリンクで、ソース自身の見出しが付いています。最初のものが、話の始まった場所です。",
-              ],
-              [
-                {
-                  text: "いま立っているほかの波",
+                  text: "続けて読む",
                   strong: true,
                 },
                 "には、既定でほかの波が 3 つ載ります（設定 ",
@@ -23207,7 +23251,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：一回の実行で一度の呼び出しにより、カテゴリのない最近の波をいくつモデルに分類させるか。レポートで「その他」に入らないようにします。すでにあるカテゴリは変えません。",
+                "）：一回の実行で一度の呼び出しにより、カテゴリのない最近の波をいくつモデルに分類させるか。フロントページの各セクションに載せられるようにします。すでにあるカテゴリは変えません。",
                 {
                   text: "0",
                   code: true,
@@ -23628,6 +23672,30 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "assignMaxAgeHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "72",
+                  code: true,
+                },
+                "）：これ以内のエコーだけを新しい順にモデルへ渡して分類します。古いものは分類しません。",
+              ],
+              [
+                {
+                  text: "assignStopAfterFailures",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：分類のモデル呼び出しがこの回数続けて失敗すると、その回はそれ以上呼び出しません。",
+              ],
+              [
+                {
                   text: "summariesPerRun",
                   code: true,
                 },
@@ -23841,7 +23909,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "）：ニュース画像。配信元が用意したプレビュー画像を配信元から直接読み込み、話題ページと切り抜きに出します（一面のタイルにはまだ出ません）。画像がないときは海の絵を出します。オンにするかは運営者が決めます。先に ADR 0031 を読んでください。オンにしたあと画像は実行のたびに少しずつ集まるので、すでにボードにある波には最初は画像がありません。",
+                "）：ニュース画像。配信元が用意したプレビュー画像を配信元から直接読み込み、一面のニュースと話題ページに出します。画像のない波には、そこでは絵を出しません。オンにするかは運営者が決めます。先に ADR 0031 を読んでください。オンにしたあと画像は実行のたびに少しずつ集まるので、すでにボードにある波には最初は画像がありません。",
                 {
                   text: "PROBE_TOKEN=<token> bun run images --url <パイプラインのアドレス>",
                   code: true,
@@ -23904,7 +23972,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "3",
                   code: true,
                 },
-                "）：話題のページの「いま立っているほかの波」に出す数。",
+                "）：話題のページの「続けて読む」に出す数。",
               ],
               [
                 {

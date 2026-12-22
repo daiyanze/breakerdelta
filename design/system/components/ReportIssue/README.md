@@ -1,55 +1,40 @@
 # ReportIssue
 
-A report's page: the daily, weekly and monthly reports as something to
-read (owner, 2026-12-20). Not on the boards.
+A report's page: the daily, weekly and monthly reports as an article to
+read. Not on the boards; the mock the owner approved on 2026-12-22 replaced
+the issue of 2026-12-20 (lead, highlights, sections, briefs).
 
 ## What the owner asked for
 
-- The report pages "were not done": a table of waves by height is not a
-  report. The content follows the daily, weekly and monthly digests of a
-  site he named as the reference: the period and its figures, a guide, a
-  lead story, a few highlights, the items by section with a summary each,
-  the rest as briefs, and the earlier issues.
-- Our own addition: a guide article written by a model for the period.
+- A report is something to read, not a table of waves (2026-12-20).
+- A plain picker for past issues, and the issues before and after
+  (2026-12-21).
+- The period's new launches have a section (2026-12-21).
+- Few words: no caption under a heading, no note on how the order is made
+  (2026-12-22). Waves are area charts, small. A photo is shown whole.
 - The site-wide rules hold: no horizontal rule between sections, no frame
-  or shadow, text never on a saturated ground, one grid and one item style.
+  or shadow.
 
 ## The page
 
-One column of blocks, told apart by space:
+1. **The start column** (wide pages): the three kinds, the current one on
+   `sun`; under them the past issues, each its period and its lead wave's
+   title, the current one in `ink`. It stays in view and scrolls by itself.
+   On a phone the kinds are a row, and the issues a closed list under it.
+2. **The headline**: the period, then the guide's headline at the front
+   page's lead size. With no guide, the tallest wave's own headline.
+3. **The article**: the first paragraph large, the rest at reading size.
+   Beside each, the waves it is about: the peak, the title underlined, and
+   in the latest issue the wave's last day as a small area. An earlier
+   issue has no chart: the board knows the last day only. With no guide,
+   the paragraphs are the tallest waves' own summaries, six at most.
+4. **The photo**: beside the first paragraph, of a wave it is about, whole,
+   with its credit under it; that paragraph's waves move under its words.
+   No news photo, no picture.
+5. **The other waves**: number and title in two columns, twenty and a
+   button that opens the rest.
+6. **New launches**: title, one line, where and when it was seen.
+7. **The issues before and after**, at the two ends of the last line.
 
-1. **The guide**: a blue "Guide" flag (the lead's is red), the article's
-   headline and a few paragraphs at reading measure. Under each paragraph,
-   the waves it is about as a run of small blue links. One line under the
-   article says a model wrote it and what code checked. Left out when the
-   report has none. With news images on (owner, 2026-12-21), a paragraph
-   has beside it the news image of a wave it cites, chosen by code (the
-   first cited wave with an image that is not shown above, else such a
-   wave's own picture), at the end of one paragraph and the start of the
-   next, so the article reads as text and pictures, not a list of links.
-2. **The lead**: the period's tallest wave on `tint`: a red "Lead" flag,
-   the headline, the summary, one line of facts, and its peak on a block
-   of `sun` at the foot, as the front page's lead has it; its news image
-   left of the words.
-3. **Highlights**: the next three waves in three columns, each with its
-   news image above it.
-4. **In this report**: the sections and the briefs as links with counts.
-5. **Sections**: one per category, in the order of its tallest wave, the
-   waves with no category last; one section under another, each across
-   the page with its waves two across (owner, 2026-12-21: two sections
-   side by side left a hole beside the longer one). An item: the peak in a fixed left column (red
-   for a wave formed in the period), the headline, the summary, one line
-   of facts.
-6. **In brief**: the waves after those, a number and a short title each,
-   in columns.
-7. **Past issues** (owner, 2026-12-21: "往期的报告…没有提供直白的选择器",
-   chose "A + C"): on a wide page a column at the start of the report
-   that stays in view, the issues near this one by month (by year for
-   monthly reports), each its day (a week's Monday, a month's number) in
-   large type with the weekday or the week's last day under it, and its
-   lead wave's title in two lines; the current issue on `tint` with its
-   number red. On a phone the same list, closed, at the top of the report.
-   Above the report, a bar with the issue before at its start and the one
-   after at its end.
-
-Under the two-column breakpoint every grid is one column.
+Under 1200 px the waves are under their paragraph; under 960 px every grid
+is one column.

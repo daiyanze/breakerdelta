@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import type { ReadQueries } from "@bd/contracts";
+import type { ReadQueries, Report } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
-import { layout, periodLabel } from "../core/pages/reports.tsx";
+import { ARTICLE_WAVES, articleOf, periodLabel } from "../core/pages/reports.tsx";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
 
@@ -81,138 +81,128 @@ describe("the reports on the latest front page", () => {
   });
 });
 
-describe("a report's page", () => {
-  test("its heading, its figures, the kinds as filters and its waves by peak", async () => {
+/** The busy set with a change to its reports. */
+const changed = (change: (r: Report) => Report): ReadQueries => ({
+  ...busy,
+  report: async (opts) => {
+    const r = await busy.report(opts);
+    return r === null ? null : change(r);
+  },
+});
+
+describe("a report's page (owner, 2026-12-22)", () => {
+  test("its period, the kinds, and every wave of the report once", async () => {
     const report = await busy.report({ kind: "weekly", period: "2026-11-16" });
     if (report === null) throw new Error("busy has a weekly report");
     const html = await page(busy, "/reports/weekly/2026-11-16");
     expect(html).toContain("<title>Weekly, Nov 16 to Nov 22 · ");
+    expect(html).toContain('<a class="Masthead-link" href="/reports" aria-current="page">');
     const out = main(html);
-    expect(out).toContain('<h1 class="PageHero-title">Weekly report.</h1>');
-    expect(out).toContain(
-      `Nov 16 to Nov 22: ${report.waveCount} waves up so far, ${report.formedCount} of them new.`,
-    );
+    expect(out).toContain('<p class="ReportIssue-period">Nov 16 to Nov 22</p>');
     // The page's own kind keeps its period; the others open their latest.
     expect(out).toContain(
-      '<a class="Filters-item" href="/reports/daily">Daily</a>' +
-        '<a class="Filters-item" href="/reports/weekly/2026-11-16" aria-current="page">Weekly</a>' +
-        '<a class="Filters-item" href="/reports/monthly">Monthly</a>',
-    );
-    // Every wave of the report is on the page once, the tallest as the lead.
-    const first = report.waves[0];
-    expect(out).toContain(
-      `<h2 class="ReportIssue-lead-title"><a class="ReportIssue-link" href="/topic/${first?.slug}"`,
+      '<a class="ReportIssue-kind" href="/reports/daily">Daily</a>' +
+        '<a class="ReportIssue-kind" href="/reports/weekly/2026-11-16" aria-current="page">Weekly</a>' +
+        '<a class="ReportIssue-kind" href="/reports/monthly">Monthly</a>',
     );
     for (const wave of report.waves) {
-      // Once as an item; the guide's links to it are apart.
       expect([
         wave.slug,
-        count(out, `class="ReportIssue-link" href="/topic/${wave.slug}"`) +
-          count(out, `class="ReportIssue-brief" href="/topic/${wave.slug}"`),
+        count(out, `<a class="ReportIssue-wave" href="/topic/${wave.slug}"`),
       ]).toEqual([wave.slug, 1]);
     }
-    expect(out).toContain(`<span class="ReportIssue-height-number">${first?.peak}</span>`);
-    // The lead's summary is the one its own page shows, in the page's language.
-    const body = first?.summaries.find((s) => s.lang === "en");
-    if (body === undefined) throw new Error("busy's tallest wave has a summary");
-    expect(out).toContain(body.text.slice(0, 40));
-    // The sections are the index's anchors.
-    const jumps = [...out.matchAll(/<a class="ReportIssue-jump" href="#([^"]+)"/g)].map(
-      (m) => m[1],
-    );
-    expect(jumps.length).toBeGreaterThan(0);
-    for (const id of jumps) expect(out).toContain(`id="${id}"`);
-    expect(out).not.toContain("Ranking-row");
-    // A set has no period before or after.
-    expect(out).not.toContain("ReportIssue-past");
-    expect(html).toContain('<a class="Masthead-link" href="/reports" aria-current="page">');
   });
 
-  test("the guide a model wrote leads the page, in the page's language, with links to the waves it cites", async () => {
+  test("the guide in the page's language is the article: its headline, its paragraphs, the waves each cites", async () => {
     const report = await busy.report({ kind: "daily" });
-    const guide = report?.guide;
-    if (!guide) throw new Error("busy has a guide");
-    const zh = main(await page(busy, "/zh-hans/reports/daily"));
-    const text = guide.texts.find((x) => x.lang === "zh");
+    const text = report?.guide?.texts.find((x) => x.lang === "zh");
     if (text === undefined) throw new Error("busy's guide has a Chinese text");
-    expect(zh.indexOf('class="ReportIssue-guide"')).toBeLessThan(
-      zh.indexOf('class="ReportIssue-lead"'),
-    );
-    expect(zh).toContain('<strong class="ReportIssue-flag" data-guide="true">导读</strong>');
-    expect(zh).toContain(`<h2 class="ReportIssue-guide-title" lang="zh">${text.title}</h2>`);
-    expect(count(zh, '<div class="ReportIssue-paragraph">')).toBe(text.paragraphs.length);
-    // Each cited wave is a link to its page, named by the wave's own title.
+    const zh = main(await page(busy, "/zh-hans/reports/daily"));
+    expect(zh).toContain(`<h1 class="ReportIssue-title" id="report" lang="zh">${text.title}</h1>`);
+    expect(count(zh, '<div class="ReportIssue-part">')).toBe(text.paragraphs.length);
+    const others = zh.indexOf("这一天的其他浪");
+    expect(others).toBeGreaterThan(-1);
     for (const slug of text.paragraphs.flatMap((p) => p.waves)) {
-      expect(zh).toContain(`<a class="ReportIssue-cite" href="/zh-hans/topic/${slug}"`);
+      const at = zh.indexOf(`<a class="ReportIssue-wave" href="/zh-hans/topic/${slug}"`);
+      expect(at).toBeGreaterThan(-1);
+      expect(at).toBeLessThan(others);
     }
-    expect(zh).toContain("由模型根据下面各条摘要写成");
-    // A site with no guide for the period, or none in the page's language, shows none.
-    const none: ReadQueries = {
-      ...busy,
-      report: async (opts) => {
-        const r = await busy.report(opts);
-        return r === null ? null : { ...r, guide: null };
-      },
-    };
-    expect(main(await page(none, "/reports/daily"))).not.toContain("ReportIssue-guide");
-    const english: ReadQueries = {
-      ...busy,
-      report: async (opts) => {
-        const r = await busy.report(opts);
-        return r === null || r.guide === null
-          ? r
-          : { ...r, guide: { ...r.guide, texts: r.guide.texts.filter((x) => x.lang === "en") } };
-      },
-    };
-    expect(main(await page(english, "/ja/reports/daily"))).not.toContain("ReportIssue-guide");
+    expect(zh).toContain("AI 撰写，引用已由代码核对");
   });
 
-  test("with news images on (owner, 2026-12-21): the lead's, the highlights', and one beside each guide paragraph from a wave it cites", async () => {
-    const pictured: ReadQueries = {
-      ...busy,
-      siteMeta: async () => ({ ...(await busy.siteMeta()), newsImages: true }),
-    };
-    const out = main(await page(pictured, "/zh-hans/reports/daily"));
-    expect(out).toContain('<article class="ReportIssue-lead" data-image="true">');
-    expect(count(out, '<li class="ReportIssue-highlight"><figure class="NewsImage">')).toBe(3);
+  test("with no guide, or none in the page's language, the tallest waves' own summaries are the article", async () => {
     const report = await busy.report({ kind: "daily" });
-    const paragraphs = report?.guide?.texts.find((x) => x.lang === "zh")?.paragraphs ?? [];
-    expect(paragraphs.length).toBeGreaterThan(0);
-    const withImage = count(out, '<div class="ReportIssue-paragraph" data-image=');
-    expect(withImage).toBeGreaterThan(0);
-    expect(withImage + count(out, '<div class="ReportIssue-paragraph">')).toBe(paragraphs.length);
-    // Off, as the busy set has it: no image anywhere.
-    expect(main(await page(busy, "/zh-hans/reports/daily"))).not.toContain("NewsImage");
+    const lead = report?.waves[0];
+    const summary = lead?.summaries.find((s) => s.lang === "en");
+    if (report === null || lead === undefined || summary === undefined)
+      throw new Error("busy's tallest wave has a summary");
+    const none = changed((r) => ({ ...r, guide: null }));
+    const chinese = changed((r) =>
+      r.guide === null
+        ? r
+        : { ...r, guide: { ...r.guide, texts: r.guide.texts.filter((x) => x.lang === "zh") } },
+    );
+    for (const q of [none, chinese]) {
+      const out = main(await page(q, "/reports/daily"));
+      const title = lead.headlines.find((h) => h.lang === "en")?.text ?? "";
+      expect(out.slice(out.indexOf("<h1"), out.indexOf("</h1>"))).toContain(title.slice(0, 20));
+      expect(out).toContain(summary.text.slice(0, 40));
+    }
+    const article = articleOf({ ...report, guide: null }, "en");
+    expect(article?.parts.length).toBeLessThanOrEqual(ARTICLE_WAVES);
+    expect(article?.parts[0]?.waves.map((w) => w.slug)).toEqual([lead.slug]);
+    for (const part of article?.parts.slice(1) ?? []) expect(part.text).toBeDefined();
+    // A lead with no summary is still the headline, with its wave and no words.
+    const bare = articleOf({ waves: [{ ...lead, summaries: [] }], guide: null }, "en");
+    expect(bare?.parts).toEqual([{ waves: [{ ...lead, summaries: [] }] }]);
+    expect(articleOf({ waves: [], guide: null }, "en")).toBeNull();
   });
 
-  test("the waves with no category are the last section (owner, 2026-12-21)", async () => {
-    const report = await busy.report({ kind: "weekly", limit: 40 });
-    if (report === null) throw new Error("busy has a weekly report");
-    const waves = report.waves.map((w, i) => ({
-      ...w,
-      category: i % 3 === 0 ? null : i % 3 === 1 ? "models" : "agents",
+  test("a cited wave has its last day as a chart in the latest issue only: the board does not know an earlier period's", async () => {
+    const now = main(await page(busy, "/reports/daily"));
+    expect(now).toContain('<span class="ReportIssue-area"');
+    const past = changed((r) => ({ ...r, later: "2026-11-20" }));
+    expect(main(await page(past, "/reports/daily"))).not.toContain("ReportIssue-area");
+  });
+
+  test("with news images on, the first image among the first paragraph's waves; with none, or off, no picture", async () => {
+    const image = {
+      url: "https://img.example/a.jpg",
+      width: 1200,
+      height: 800,
+      host: "news.example",
+      echoId: "echo-image",
+      echoUrl: "https://news.example/a",
+    };
+    const slug = (await busy.report({ kind: "daily" }))?.guide?.texts[0]?.paragraphs[0]?.waves[0];
+    const pictured = changed((r) => ({
+      ...r,
+      waves: r.waves.map((w) => ({ ...w, image: w.slug === slug ? image : null })),
     }));
-    const keys = [...layout(waves).sections.keys()];
-    expect(keys.at(-1)).toBe("other");
-    expect(new Set(keys)).toEqual(new Set(["other", "models", "agents"]));
+    const on = (q: ReadQueries): ReadQueries => ({
+      ...q,
+      siteMeta: async () => ({ ...(await busy.siteMeta()), newsImages: true }),
+    });
+    const out = main(await page(on(pictured), "/reports/daily"));
+    expect(count(out, "<img")).toBe(1);
+    expect(out).toContain('src="https://img.example/a.jpg"');
+    expect(out).toContain('<a class="ReportIssue-credit" href="https://news.example/a">');
+    const bare = changed((r) => ({ ...r, waves: r.waves.map((w) => ({ ...w, image: null })) }));
+    expect(main(await page(on(bare), "/reports/daily"))).not.toContain("<img");
+    expect(main(await page(pictured, "/reports/daily"))).not.toContain("<img");
   });
 
-  test("the period's new launches are a section before the waves', first in the index, linking out (新品)", async () => {
+  test("the period's new launches are a section of their own, linking out (新品)", async () => {
     const report = await busy.report({ kind: "daily" });
     if (report === null) throw new Error("busy has a daily report");
     expect(report.launches.length).toBeGreaterThan(0);
     const html = main(await page(busy, "/zh-hans/reports/daily"));
-    const launches = html.indexOf('id="report-launches"');
-    expect(launches).toBeGreaterThan(-1);
-    expect(html).toContain('href="#report-launches"');
-    expect(html).toContain(`${report.launches.length} 个新品`);
+    expect(html).toContain('id="report-launches"');
+    expect(count(html, '<li class="ReportIssue-launch">')).toBe(report.launches.length);
     expect(html).toContain(`href="${report.launches[0]?.url}"`);
     // A launch's line in the page's language (ADR 0045), and none in another.
     expect(html).toContain("把同一个提示词并排交给几个模型运行的笔记本");
     expect(html).not.toContain("A notebook that runs one prompt on several models");
-    // Before every wave section.
-    const firstSection = html.indexOf('id="section-');
-    if (firstSection > -1) expect(launches).toBeLessThan(firstSection);
   });
 
   test("a report with no launch has no launches section", async () => {
@@ -229,7 +219,7 @@ describe("a report's page", () => {
     expect(main(latest)).toBe(main(await page(busy, "/reports/monthly/2026-11")));
   });
 
-  test("the issues before and after are a bar above it; the past issues a list by month, this one marked (owner, 2026-12-21)", async () => {
+  test("the issues before and after are links under it; the past issues a list, this one marked (owner, 2026-12-21)", async () => {
     const report = await busy.report({ kind: "daily" });
     const lead = report?.archive[0]?.lead;
     if (report === null || lead === undefined || lead === null)
@@ -255,7 +245,7 @@ describe("a report's page", () => {
       ["/ja/reports/daily/2026-12-01", "next"],
     ]);
     expect(out).toContain("前の号：");
-    // The column and the phone's list: each issue twice, grouped by month, newest first.
+    // The column and the phone's list: each issue twice, newest first.
     const issues = [
       ...out.matchAll(/<a class="ReportIssue-issue" href="([^"]+)"( aria-current="page")?>/g),
     ];
@@ -268,17 +258,11 @@ describe("a report's page", () => {
         ])
         .flat(),
     );
-    expect(count(out, 'class="ReportIssue-shelf-month"')).toBe(4);
-    expect(out).toContain(
-      '<span class="ReportIssue-issue-day">19<small class="ReportIssue-issue-note">木</small></span>',
-    );
-    // An issue whose lead is gone shows its day alone.
-    expect(out).toContain(
-      '17<small class="ReportIssue-issue-note">火</small></span><span class="ReportIssue-issue-title"></span>',
-    );
+    // An issue whose lead is gone shows its period alone.
+    expect(out).toMatch(/reports\/daily\/2026-11-17"><strong>[^<]*17[^<]*<\/strong><\/a>/);
   });
 
-  test("a report alone in its archive has no list of past issues and no bar", async () => {
+  test("a report alone in its archive has no list of past issues and no links around it", async () => {
     const out = main(await page(busy, "/reports/daily"));
     expect(out).not.toContain("ReportIssue-shelf");
     expect(out).not.toContain("ReportIssue-pager");

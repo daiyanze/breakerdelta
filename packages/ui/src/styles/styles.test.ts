@@ -251,7 +251,7 @@ describe("the band: one column on phones, two from the breakpoint", () => {
 
 // Review of #278: the media queries hold the breakpoint as a literal (a
 // query cannot use a variable), so each one is tied to the supplement here.
-describe("every width query in every file is TWO_COLUMNS_FROM; the band, the docs page and the mosaic alone also name THREE_COLUMNS_FROM", () => {
+describe("every width query in every file is TWO_COLUMNS_FROM; the band, the docs page, the mosaic and the report alone also name THREE_COLUMNS_FROM", () => {
   const widthQueries = (text: string) =>
     cssRules(parseCss(text)).flatMap((r) => r.media.filter((m) => m.includes("width")));
 
@@ -259,12 +259,14 @@ describe("every width query in every file is TWO_COLUMNS_FROM; the band, the doc
     const want = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
     // The front band's three columns (front page redesign, 2026-12) and the
     // docs page's (ADR 0028, amendment of 2026-12-13), and the mosaic's six
-    // columns (owner, 2026-12-19): those files only.
+    // columns (owner, 2026-12-19), and the waves beside a report's
+    // paragraph (owner, 2026-12-22): those files only.
     const three = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
     const wider = [
       "patterns/Band/Band.css",
       "patterns/DocsPage/DocsPage.css",
       "patterns/Mosaic/Mosaic.css",
+      "patterns/ReportIssue/ReportIssue.css",
     ];
     for (const f of CSS_FILES) {
       const band = wider.includes(f.path);

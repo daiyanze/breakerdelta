@@ -12,7 +12,9 @@ The front page is the latest edition: what the site saw at its last run.
 
 - **The lead** is the tallest wave: its headline, one sentence of its
   summary, how many independent sources it has, its height, and a small
-  chart of its height over the last 24 hours (setting `trendHours`).
+  chart of its height over the last 24 hours (setting `trendHours`). Hover
+  over a chart, or tap it, to see the height at that hour and the latest
+  echoes collected by then, each a link to its source.
 - **Rising now** holds the waves that are up from 24 hours ago or were not
   waves then, by height, each with the same small chart: five with a
   sentence of their summary, then up to nine as a number and a title. A
@@ -93,16 +95,18 @@ brings it back up.
 
 Each wave has its own page.
 
-- **The header** gives its height and rank, or its peak once it has gone
-  flat.
-- **The life of a wave** charts its height at each run, and marks when it
-  formed, peaked, got a new or corrected summary, and went flat.
-- **What happened** is the summary, in the reader's language.
-- **The clippings** are its echoes: every one links to the item the site
-  actually fetched, with the source's own headline. The first marks where
-  the story started.
-- **Also up right now** lists 3 other waves by default (setting
-  `relatedWaves`).
+- **The summary** is right under the headline, in the reader's language,
+  with the wave's news image beside it when it has one, then any
+  correction, and the earlier versions behind one button.
+- **The wave** is its height at each run. Drag the mark, or use the arrow
+  keys, to see the height, the time, the sources and the latest echo at
+  that run. A wave
+  that went flat starts at its peak.
+- **Who had it first** lists the sources in the order they reported the
+  story, each with its own first headline and a link to the item the site
+  actually fetched, and marks when the story became a wave. One button
+  opens every other echo.
+- **Read next** lists 3 other waves by default (setting `relatedWaves`).
 
 ## Summaries and their labels
 

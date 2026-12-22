@@ -264,7 +264,7 @@ async function get(args: string[]) {
  * `MASTHEAD_SHOWN` for the same reason, whatever attributes it carries;
  * anything before it in the same header is printed. The front page's
  * section bar, which repeats the waves under it, is shortened to
- * `SECTION_NAV_SHOWN`. The full response is in the saved file.
+ * `SECTION_NAV_SHOWN`. An island is printed without its props. The full response is in the saved file.
  */
 export function preview(body: string, limit = 2000): string {
   const at = body.search(/<body[\s>]/i);
@@ -276,7 +276,9 @@ export function preview(body: string, limit = 2000): string {
       (_, before: string) => MASTHEAD_SHOWN.replace("<!--", `${before}<!--`),
     )
     // The front page's section bar: every category's panel, before the news.
-    .replace(/<nav class="SectionNav"[\s>][\s\S]*?<\/nav>/, SECTION_NAV_SHOWN);
+    .replace(/<nav class="SectionNav"[\s>][\s\S]*?<\/nav>/, SECTION_NAV_SHOWN)
+    // An island's props say again what its own HTML shows.
+    .replace(/(<bd-island name="[^"]*") props="[^"]*"/g, "$1");
   return page.slice(0, limit);
 }
 

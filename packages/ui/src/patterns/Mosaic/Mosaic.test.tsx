@@ -23,10 +23,10 @@ describe("the front page's news (owner, 2026-12-22)", () => {
         '<a class="Mosaic-link" href="/topic/chipmaker-ceo" lang="en">',
     );
     expect(out).toContain(
-      '<p class="Mosaic-height"><span class="Mosaic-height-number">196</span>' +
-        '<svg class="Mosaic-area" viewBox="0 0 200 56" aria-hidden="true"><path d="M0,',
+      '<div class="Mosaic-height"><span class="Mosaic-height-number">196</span>' +
+        '<svg class="WavePeek-area" viewBox="0 0 200 56" aria-hidden="true"><path class="WavePeek-water" d="M0,',
     );
-    expect(out).toContain('<span class="Mosaic-height-note">Up 63% in 24 hours</span></p>');
+    expect(out).toContain('<span class="Mosaic-height-note">Up 63% in 24 hours</span></div>');
     expect(html(state("past"))).toContain(
       '<p class="Mosaic-kicker">Tallest wave of the 11:00 edition, Nov 19</p><h2',
     );
@@ -39,10 +39,25 @@ describe("the front page's news (owner, 2026-12-22)", () => {
       ...out.matchAll(/<h3 class="Mosaic-title"><a class="Mosaic-link" href="([^"]+)"/g),
     ];
     expect(hrefs.map((m) => m[1])).toEqual(state("plain").stories.map((s) => s.href));
-    expect(count(out, '<svg class="Mosaic-area"')).toBe(6);
+    expect(count(out, '<svg class="WavePeek-area"')).toBe(6);
     expect(out).toContain('<p class="Mosaic-meta"><span>4 sources, up 118%</span></p>');
     // One of the five has no summary; the lead has one.
     expect(count(out, '<p class="Mosaic-summary"')).toBe(5);
+  });
+
+  test("a chart opens on its wave's echoes only when the page says where they are read", () => {
+    const base = state("plain");
+    expect(html(base)).not.toContain('name="WavePeek"');
+    const peek = {
+      until: "2026-11-19T05:00:00Z",
+      more: "{count} more",
+      lang: "en",
+      timeZone: "UTC",
+    };
+    const lead = { ...base.lead, peek: { api: "/api/v1/topics/x", label: "Echoes in x" } };
+    const out = html({ ...base, lead, peek });
+    expect(count(out, '<bd-island name="WavePeek"')).toBe(1);
+    expect(out).toContain('aria-expanded="false" aria-label="Echoes in x"');
   });
 
   test("a news image (ADR 0031): hotlinked with no referrer, whole, credited after the line; the lead's at once, the others lazily", () => {

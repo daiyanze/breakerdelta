@@ -1,0 +1,153 @@
+/*
+ * "Who had it first" (owner, 2026-12-22;
+ * `design/system/components/FirstSeen`). From the two-column breakpoint a
+ * row is four columns; under it the time, the source and the count are one
+ * line over the headline. Rows are told apart by space alone; only the
+ * moment of the wave has a ground. The values are `--topic-*` (`TOPIC` in
+ * `src/tokens/supplement.ts`). The markup is `FirstSeen.tsx`.
+ */
+@layer patterns {
+  .FirstSeen {
+    --first-seen-water: light-dark(
+      var(--blue),
+      color-mix(in srgb, var(--blue) var(--mosaic-night-water), var(--paper))
+    );
+    --first-seen-text: light-dark(var(--paper), var(--ink));
+
+    min-width: 0;
+    margin-block-start: var(--mosaic-section-gap);
+  }
+
+  .FirstSeen-name {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--mosaic-name-phone);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--type-headline-3-line);
+
+    @media (min-width: 960px) {
+      font-size: var(--mosaic-name);
+    }
+  }
+
+  .FirstSeen-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      gap: var(--space-1);
+    }
+  }
+
+  .FirstSeen-row {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+    min-width: 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+
+    @media (min-width: 960px) {
+      display: grid;
+      grid-template-columns: var(--topic-time-column) var(--topic-source-column) minmax(0, 1fr) auto;
+      column-gap: var(--space-5);
+      padding-block: var(--space-2);
+    }
+  }
+
+  .FirstSeen-time,
+  .FirstSeen-count {
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .FirstSeen-source {
+    min-width: 0;
+    font-weight: var(--type-label-weight);
+    overflow-wrap: anywhere;
+  }
+
+  /* On a phone the headline is a line of its own, under the rest. */
+  .FirstSeen-title {
+    order: 1;
+    flex-basis: 100%;
+    min-width: 0;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: var(--front-blocks-item-title);
+    font-weight: var(--mosaic-title-weight);
+    line-height: var(--mosaic-story-title-line);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      order: 0;
+    }
+  }
+
+  /* The whole row is the link. */
+  .FirstSeen-link {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    &:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--red);
+    }
+  }
+
+  .FirstSeen-wave {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    margin-block: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    background: var(--first-seen-water);
+    color: var(--first-seen-text);
+  }
+
+  .FirstSeen-rest {
+    display: flex;
+    flex-direction: column;
+    margin-block-start: var(--space-3);
+  }
+
+  .FirstSeen-all {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-min-height);
+    color: var(--blue);
+    font-weight: var(--type-label-weight);
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .FirstSeen-rest[open] {
+    & .FirstSeen-more {
+      display: none;
+    }
+
+    & .FirstSeen-rows {
+      margin-block-start: var(--space-3);
+    }
+  }
+
+  .FirstSeen-rest:not([open]) .FirstSeen-fewer {
+    display: none;
+  }
+}

@@ -87,6 +87,11 @@ export {
 export { EditionPaper, type EditionPaperProps } from "./EditionPaper/EditionPaper.tsx";
 export { EmptyState, type EmptyStateProps } from "./EmptyState/EmptyState.tsx";
 export {
+  FirstSeen,
+  type FirstSeenProps,
+  type FirstSeenRow,
+} from "./FirstSeen/FirstSeen.tsx";
+export {
   Footer,
   type FooterBeat,
   type FooterBeats,
@@ -162,6 +167,11 @@ export {
   default as NextEdition,
   type NextEditionProps,
 } from "./NextEdition/NextEdition.island.tsx";
+export {
+  type NextWave,
+  NextWaves,
+  type NextWavesProps,
+} from "./NextWaves/NextWaves.tsx";
 export { NotFound, type NotFoundProps } from "./NotFound/NotFound.tsx";
 export { PageHero, type PageHeroProps } from "./PageHero/PageHero.tsx";
 export { Ranking, type RankingProps, type RankingRow } from "./Ranking/Ranking.tsx";
@@ -171,13 +181,15 @@ export {
   type RelatedWavesProps,
 } from "./RelatedWaves/RelatedWaves.tsx";
 export {
-  REPORT_HIGHLIGHTS,
+  REPORT_OTHERS,
   type ReportArchiveItem,
-  type ReportGuide,
+  type ReportImage,
   ReportIssue,
   type ReportIssueProps,
-  type ReportItem,
-  type ReportSection,
+  type ReportLaunch,
+  type ReportPart,
+  type ReportText,
+  type ReportWaveRow,
 } from "./ReportIssue/ReportIssue.tsx";
 export {
   REPORT_LINES,
@@ -269,21 +281,19 @@ export {
   type TideWave,
 } from "./TideTable/TideTable.tsx";
 export {
-  MAX_DOTS as TOPIC_MAX_DOTS,
-  type TopicCell,
-  type TopicDots,
   TopicHeader,
   type TopicHeaderProps,
+  type TopicImage,
   type TopicNoteRun,
+  type TopicNotice,
+  type TopicSummary,
 } from "./TopicHeader/TopicHeader.tsx";
 export { WaveArt, type WaveArtProps } from "./WaveArt/WaveArt.tsx";
 export { WaveEchoes, type WaveEchoesProps, type WaveEchoRow } from "./WaveEchoes/WaveEchoes.tsx";
 export { WaveHeight, type WaveHeightPart, type WaveHeightProps } from "./WaveHeight/WaveHeight.tsx";
-export { type LifeSpan, lifeSpan, share as lifeShare } from "./WaveLife/life.ts";
 export {
   type LifeEvent,
-  type LifeLabel,
-  type LifeTick,
+  type LifeStep,
   WaveLife,
   type WaveLifeProps,
 } from "./WaveLife/WaveLife.tsx";
