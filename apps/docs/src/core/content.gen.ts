@@ -4467,7 +4467,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "6",
                   code: true,
                 },
-                "): the most source URLs a scan reads at a time over every host, which bounds the scan's memory.",
+                "): the most source bodies a scan holds in memory at a time over every host, from reading to storing.",
               ],
               [
                 {
@@ -10487,7 +10487,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "6",
                   code: true,
                 },
-                "）：一次扫描中所有主机合计同时读取的信源地址数上限，用来限制扫描占用的内存。",
+                "）：一次扫描中所有主机合计同时放在内存里的信源正文数上限（从读取到存好），用来限制扫描占用的内存。",
               ],
               [
                 {
@@ -16602,7 +16602,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "6",
                   code: true,
                 },
-                "）：一次掃描中所有主機合計同時讀取的信源地址數上限，用來限制掃描佔用的記憶體。",
+                "）：一次掃描中所有主機合計同時放在記憶體裡的信源正文數上限（從讀取到存好），用來限制掃描佔用的記憶體。",
               ],
               [
                 {
@@ -22727,7 +22727,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "6",
                   code: true,
                 },
-                "）：一回のスキャンで、すべてのホストを合わせて同時に読み込む情報源 URL の上限。スキャンのメモリ使用量を抑えます。",
+                "）：一回のスキャンで、すべてのホストを合わせて同時にメモリに置く情報源の本文の上限（読み込みから保存まで）。スキャンのメモリ使用量を抑えます。",
               ],
               [
                 {

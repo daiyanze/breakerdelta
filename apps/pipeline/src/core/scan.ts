@@ -47,7 +47,7 @@ import { and, eq, lt, max } from "drizzle-orm";
 import { type Adapter, ParseError } from "../sources/adapter.ts";
 import { type FetchResult, fetchSource, userAgent } from "../sources/http.ts";
 import type { LaunchGroup } from "../sources/launch-groups.ts";
-import { type AtMost, atMost, type GiveUp, perHost } from "./host-limit.ts";
+import { atMost, type GiveUp, perHost } from "./host-limit.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 
@@ -206,7 +206,6 @@ async function scanGroup(
   nowMs: number,
   fetchOne: (url: string) => Promise<FetchResult>,
   store: (index: number, response: RawResponse) => Promise<void>,
-  atOnce: AtMost,
 ): Promise<GroupScan> {
   const result: GroupScan = {
     groupId: group.id,
@@ -225,28 +224,29 @@ async function scanGroup(
   if (urls.length === 0) return { ...result, error: "no URLs to fetch" };
 
   // Each answer is read and stored as it arrives, and only its outcome is
-  // kept. `atOnce` bounds how many URLs, over every group, are between fetch
-  // and store at once, so the bodies are never all in memory together.
+  // kept. Its body holds a place (`fetchConcurrency`, taken in fetchOne)
+  // until it is stored, so the bodies are never all in memory together.
   type Outcome =
     | { ok: true; status: number; items: number }
     | { ok: false; status: number | null; error: string };
   const outcomes = await Promise.all(
-    urls.map(
-      (u, index): Promise<Outcome> =>
-        atOnce(async (): Promise<Outcome> => {
-          const answer = await fetchOne(u);
-          if (!answer.ok) return { ok: false, status: answer.status, error: answer.error };
-          let items: number;
-          try {
-            items = adapter.parse(answer.body, answer.url).length;
-          } catch (err) {
-            return { ok: false, status: answer.status, error: parseFailure(err) };
-          }
-          const { url, status, contentType, body } = answer;
-          await store(index, { url, status, contentType, body });
-          return { ok: true, status, items };
-        }),
-    ),
+    urls.map(async (u, index): Promise<Outcome> => {
+      const answer = await fetchOne(u);
+      if (!answer.ok) return { ok: false, status: answer.status, error: answer.error };
+      try {
+        let items: number;
+        try {
+          items = adapter.parse(answer.body, answer.url).length;
+        } catch (err) {
+          return { ok: false, status: answer.status, error: parseFailure(err) };
+        }
+        const { url, status, contentType, body } = answer;
+        await store(index, { url, status, contentType, body });
+        return { ok: true, status, items };
+      } finally {
+        answer.release?.();
+      }
+    }),
   );
   const failures: { status: number | null; error: string }[] = [];
   outcomes.forEach((outcome, index) => {
@@ -294,18 +294,13 @@ async function lastGoodScans(db: Db, slot: string): Promise<Map<string, string>>
   return new Map(rows.flatMap((r) => (r.slot === null ? [] : [[r.groupId, r.slot] as const])));
 }
 
-/** The wait before a retry: the deps' sleep in tests, else a timer. */
-function pause(deps: ScanDeps, ms: number): Promise<void> {
-  return deps.sleep ? deps.sleep(ms) : new Promise<void>((resolve) => setTimeout(resolve, ms));
-}
-
 export function scanStep(deps: ScanDeps): Step {
   return {
     name: "scan",
     async run(ctx): Promise<ScanOutput> {
       const nowMs = ctx.now();
       const { settings } = await readSettings(ctx.db, nowMs);
-      const atOnce = atMost(settings.fetchConcurrency);
+      const places = atMost(settings.fetchConcurrency);
       const fetchOne = perHost(
         settings.fetchPerHost,
         (url: string) =>
@@ -316,7 +311,8 @@ export function scanStep(deps: ScanDeps): Step {
             retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
             maxBytes: settings.fetchMaxKilobytes * 1024,
             fetch: deps.fetch,
-            sleep: (ms) => atOnce.aside(pause(deps, ms)),
+            hold: () => places.enter(),
+            ...(deps.sleep ? { sleep: deps.sleep } : {}),
           }),
         HOST_DOWN,
       );
@@ -344,14 +340,7 @@ export function scanStep(deps: ScanDeps): Step {
 
       const scans = await Promise.all(
         due.map(({ group, adapter }) =>
-          scanGroup(
-            group,
-            adapter,
-            nowMs,
-            fetchOne,
-            partStore(deps.blobs, ctx.slot, group.id),
-            atOnce,
-          ),
+          scanGroup(group, adapter, nowMs, fetchOne, partStore(deps.blobs, ctx.slot, group.id)),
         ),
       );
 
@@ -420,7 +409,7 @@ export async function rescanMissing(
   before: ScanOutput,
 ): Promise<Rescan> {
   const { settings } = await readSettings(db, nowMs);
-  const atOnce = atMost(settings.fetchConcurrency);
+  const places = atMost(settings.fetchConcurrency);
   const fetchOne = perHost(
     settings.fetchPerHost,
     (url: string) =>
@@ -431,7 +420,8 @@ export async function rescanMissing(
         retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
         maxBytes: settings.fetchMaxKilobytes * 1024,
         fetch: deps.fetch,
-        sleep: (ms) => atOnce.aside(pause(deps, ms)),
+        hold: () => places.enter(),
+        ...(deps.sleep ? { sleep: deps.sleep } : {}),
       }),
     HOST_DOWN,
   );
@@ -445,7 +435,7 @@ export async function rescanMissing(
   }
   const scans = await Promise.all(
     due.map(({ group, adapter }) =>
-      scanGroup(group, adapter, nowMs, fetchOne, partStore(deps.blobs, slot, group.id), atOnce),
+      scanGroup(group, adapter, nowMs, fetchOne, partStore(deps.blobs, slot, group.id)),
     ),
   );
 

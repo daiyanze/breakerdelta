@@ -434,30 +434,45 @@ describe("scan step", () => {
     expect([...store.keys()]).toEqual([rawPartKey(SLOT, "ok", 0), rawKey(SLOT, "ok")]);
   });
 
-  test("at most fetchConcurrency URLs are open at once, over every group (exceededMemory since #750)", async () => {
+  test("at most fetchConcurrency bodies are held at once, from read to store (exceededMemory since #750)", async () => {
     const { ctx, orm, blobs, rows } = setup();
     await changeSettings(orm, NOW, { fetchConcurrency: 2 });
-    let open = 0;
+    // A body is held from its parse until its part is stored; storing is slow.
+    let held = 0;
     let peak = 0;
-    const answer = (n: number) => async () => {
-      open++;
-      peak = Math.max(peak, open);
-      await new Promise((r) => setTimeout(r, 2));
-      open--;
-      return json({ items: [n] });
+    const slowBlobs: Blobs = {
+      ...blobs,
+      async put(key, body) {
+        await new Promise((r) => setTimeout(r, 3));
+        await blobs.put(key, body);
+        if (key.includes("/scan/")) held--;
+      },
     };
     const ids = ["a", "b", "c", "d", "e"];
-    const { f } = fakeFetch(
-      Object.fromEntries(ids.map((id, n) => [`https://${id}.test/feed`, [answer(n)]])),
+    const { f, calls } = fakeFetch(
+      Object.fromEntries(ids.map((id, n) => [`https://${id}.test/feed`, [json({ items: [n] })]])),
     );
+    const counting = (id: string): Adapter => {
+      const base = adapter(id);
+      return {
+        ...base,
+        parse: (body, url) => {
+          held++;
+          peak = Math.max(peak, held);
+          return base.parse(body, url);
+        },
+      };
+    };
     const output = (await scanStep({
-      blobs,
+      blobs: slowBlobs,
       fetch: f,
       groups: ids.map((id) => group(id)),
-      adapters: Object.fromEntries(ids.map((id) => [id, adapter(id)])),
+      adapters: Object.fromEntries(ids.map((id) => [id, counting(id)])),
       sleep: noWait,
     }).run(ctx())) as ScanOutput;
     expect(output.fetched).toEqual(ids);
+    // Every request went out at once; only the bodies waited for a place.
+    expect(calls).toHaveLength(5);
     expect(peak).toBe(2);
     expect(rows()).toHaveLength(5);
   });

@@ -94,52 +94,40 @@ describe("perHost", () => {
 });
 
 describe("atMost: a limit over every host", () => {
-  test("never runs more than the limit at once, and runs every task", async () => {
+  test("never lets more than the limit in at once, and lets every one in", async () => {
     let open = 0;
     let peak = 0;
-    const atOnce = atMost(3);
+    const places = atMost(3);
     const done = await Promise.all(
-      Array.from({ length: 10 }, (_, i) =>
-        atOnce(async () => {
-          open++;
-          peak = Math.max(peak, open);
-          await new Promise((r) => setTimeout(r, 2));
-          open--;
-          return i;
-        }),
-      ),
+      Array.from({ length: 10 }, async (_, i) => {
+        const leave = await places.enter();
+        open++;
+        peak = Math.max(peak, open);
+        await new Promise((r) => setTimeout(r, 2));
+        open--;
+        leave();
+        return i;
+      }),
     );
     expect(done).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(peak).toBe(3);
   });
 
-  test("a task that throws frees its place", async () => {
-    const atOnce = atMost(1);
-    const first = atOnce(async () => {
-      throw new Error("boom");
+  test("giving a place back twice frees it once", async () => {
+    const places = atMost(1);
+    const leave = await places.enter();
+    leave();
+    leave();
+    const a = await places.enter();
+    let second = false;
+    const b = places.enter().then((l) => {
+      second = true;
+      return l;
     });
-    const second = atOnce(async () => "ran");
-    await expect(first).rejects.toThrow("boom");
-    expect(await second).toBe("ran");
-  });
-
-  test("a task waiting aside gives up its place until the wait ends", async () => {
-    const atOnce = atMost(1);
-    const order: string[] = [];
-    let wake: () => void = () => {};
-    const sleeping = new Promise<void>((r) => {
-      wake = r;
-    });
-    const first = atOnce(async () => {
-      order.push("first starts");
-      await atOnce.aside(sleeping);
-      order.push("first resumes");
-    });
-    const second = atOnce(async () => {
-      order.push("second runs");
-      wake();
-    });
-    await Promise.all([first, second]);
-    expect(order).toEqual(["first starts", "second runs", "first resumes"]);
+    await new Promise((r) => setTimeout(r, 5));
+    expect(second).toBe(false);
+    a();
+    (await b)();
+    expect(second).toBe(true);
   });
 });

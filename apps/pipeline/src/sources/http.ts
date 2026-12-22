@@ -37,6 +37,13 @@ export interface FetchOptions {
    * Left out: no limit.
    */
   maxBytes?: number;
+  /**
+   * Called when an answer arrives, before its body is read; resolves to the
+   * function that gives the place back. A failed attempt gives it back at
+   * once; a good answer carries it as `release`, for the caller to call
+   * once it is done with the body. Left out: no place is taken.
+   */
+  hold?: () => Promise<() => void>;
   /** The user agent sent (`userAgent`); left out, `USER_AGENT`. */
   userAgent?: string;
   fetch?: typeof fetch;
@@ -51,6 +58,8 @@ export type FetchResult =
       contentType: string | null;
       body: string;
       attempts: number;
+      /** Gives back the place `hold` took; present when `hold` was given. */
+      release?: () => void;
     }
   | { ok: false; url: string; status: number | null; error: string; attempts: number };
 
@@ -75,16 +84,32 @@ export async function fetchSource(url: string, opts: FetchOptions): Promise<Fetc
         signal: AbortSignal.timeout(opts.timeoutMs),
         redirect: "follow",
       });
-      const read = await readBody(res, opts.maxBytes);
-      if (read === null) {
+      const release = opts.hold ? await opts.hold() : undefined;
+      let body: string | null;
+      try {
+        body = await readBody(res, opts.maxBytes);
+      } catch (err) {
+        release?.();
+        throw err;
+      }
+      if (body === null) {
+        release?.();
         last = { status: res.status, error: `body over ${opts.maxBytes} bytes` };
         break;
       }
-      const body = read;
       if (res.ok) {
         const contentType = res.headers.get("content-type");
-        return { ok: true, url, status: res.status, contentType, body, attempts };
+        return {
+          ok: true,
+          url,
+          status: res.status,
+          contentType,
+          body,
+          attempts,
+          ...(release ? { release } : {}),
+        };
       }
+      release?.();
       last = { status: res.status, error: `HTTP ${res.status}` };
       if (!retryable(res.status)) break;
     } catch (err) {

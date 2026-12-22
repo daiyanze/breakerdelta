@@ -60,50 +60,29 @@ export function perHost<T>(
   };
 }
 
-/** A limit on tasks running at once; see `atMost`. */
-export interface AtMost {
-  <T>(task: () => Promise<T>): Promise<T>;
-  /**
-   * Waits for `wait` with the caller's place given up, then takes a place
-   * again: a task sleeping between retries holds no body, so it does not
-   * keep another URL waiting.
-   */
-  aside<T>(wait: Promise<T>): Promise<T>;
-}
-
 /**
- * At most `limit` tasks at a time, over every host: a task waits for a free
- * place before it starts. The scan step runs each source URL's fetch, parse
- * and store as one task, so no more than `limit` bodies are in memory at
- * once (exceededMemory since #750). A retry's wait is put `aside`.
+ * At most `limit` places taken at once, over every host. `enter` waits for
+ * a free place and returns the function that gives it back. The scan step
+ * takes one when a source's answer arrives, before its body is read, and
+ * gives it back once the body is parsed and stored: no more than `limit`
+ * bodies are in memory at once (exceededMemory since #750), while a host
+ * that is slow to answer, or a wait between retries, holds no place.
  */
-export function atMost(limit: number): AtMost {
+export function atMost(limit: number): { enter(): Promise<() => void> } {
   const max = Math.max(1, Math.floor(limit));
   let active = 0;
   const waiting: (() => void)[] = [];
-  const take = async () => {
-    if (active >= max) await new Promise<void>((resolve) => waiting.push(resolve));
-    active++;
+  return {
+    async enter() {
+      if (active >= max) await new Promise<void>((resolve) => waiting.push(resolve));
+      active++;
+      let given = false;
+      return () => {
+        if (given) return;
+        given = true;
+        active--;
+        waiting.shift()?.();
+      };
+    },
   };
-  const give = () => {
-    active--;
-    waiting.shift()?.();
-  };
-  const run = async <T>(task: () => Promise<T>): Promise<T> => {
-    await take();
-    try {
-      return await task();
-    } finally {
-      give();
-    }
-  };
-  const aside = async <T>(wait: Promise<T>): Promise<T> => {
-    give();
-    try {
-      return await wait;
-    } finally {
-      await take();
-    }
-  };
-  return Object.assign(run, { aside });
 }
