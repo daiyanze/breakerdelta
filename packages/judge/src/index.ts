@@ -26,7 +26,18 @@ import type {
   ModelDriver,
   SummarizeInput,
 } from "./driver.ts";
+import { type ProviderGate, type RateLimit, readRateLimitBody, readRetryAfter } from "./pace.ts";
 import type { Prompts } from "./prompts.ts";
+
+export {
+  type GateOptions,
+  type LimitWindow,
+  type ProviderGate,
+  providerGate,
+  type RateLimit,
+  readRateLimitBody,
+  readRetryAfter,
+} from "./pace.ts";
 
 export interface ResolvedProvider {
   name: string;
@@ -78,6 +89,10 @@ export interface ModelCall {
   failure?: FailureKind;
   /** For an `error` call the provider answered with an error status: that status. */
   status?: number;
+  /** For a 429: the seconds the provider said to wait, when it said. */
+  retryAfterSeconds?: number;
+  /** For a 429: which limit it was for, when the provider's error named it. */
+  limitWindow?: RateLimit["window"];
 }
 
 export interface ChainResult<T> {
@@ -132,10 +147,21 @@ export interface Attempt {
 /** An HTTP error status from a provider. */
 export class HttpStatusError extends Error {
   readonly status: number;
-  constructor(status: number) {
+  /** For a 429: when to ask again and which limit, as far as the answer said. */
+  readonly limit: RateLimit;
+  constructor(status: number, limit: RateLimit = {}) {
     super(`HTTP ${status}`);
     this.name = "HttpStatusError";
     this.status = status;
+    this.limit = limit;
+  }
+}
+
+/** A call the run's gate held back: the provider is rate limited past what the run may wait. */
+class HeldBackError extends Error {
+  constructor() {
+    super("rate limited, held back");
+    this.name = "HeldBackError";
   }
 }
 
@@ -155,6 +181,7 @@ export function failureKind(err: unknown): FailureKind {
     if (err.status >= 500 && err.status < 600) return "http-5xx";
     return "other";
   }
+  if (err instanceof HeldBackError) return "http-429";
   if (err instanceof EmptyCompletionError) return "empty";
   const name = (err as { name?: unknown } | null)?.name;
   if (name === "TimeoutError" || name === "AbortError") return "timeout";
@@ -185,12 +212,19 @@ export interface ChainOptions {
   timeoutMs?: number;
   /** The version of the prompts that made `messages`, recorded on the result and each call. */
   promptVersion?: string;
+  /**
+   * The run's pacing after 429s (`pace.ts`), shared by its chains. Absent:
+   * every call goes at once and a 429 moves on to the next provider.
+   */
+  gate?: ProviderGate;
 }
 
 /**
  * Try providers in order. Per provider: ask once; if the answer fails
  * validation, ask once more with the validation error; then move on.
- * Transport or HTTP errors move on immediately.
+ * Transport or HTTP errors move on immediately, except a 429 the run's gate
+ * says to wait out: then the same request goes once more after the wait.
+ * A provider the gate holds back is skipped without a call.
  */
 export async function callChain<T>(
   providers: readonly ResolvedProvider[],
@@ -213,7 +247,9 @@ export async function callChain<T>(
         usage,
       });
     // A call that got no answer, with its kind and status: no error text (#48).
-    const recordError = (err: unknown) =>
+    const recordError = (err: unknown) => {
+      if (err instanceof HeldBackError) return; // no call was made
+      const limit = err instanceof HttpStatusError ? err.limit : {};
       calls.push({
         provider: provider.name,
         model: provider.model,
@@ -223,7 +259,28 @@ export async function callChain<T>(
         usage: {},
         failure: failureKind(err),
         ...(err instanceof HttpStatusError ? { status: err.status } : {}),
+        ...(limit.retryAfterMs === undefined
+          ? {}
+          : { retryAfterSeconds: Math.ceil(limit.retryAfterMs / 1000) }),
+        ...(limit.window === undefined ? {} : { limitWindow: limit.window }),
       });
+    };
+    // One request through the gate: a 429 it says to wait out is asked once more.
+    const ask = async (msgs: readonly ChatMessage[]) => {
+      const gate = options.gate;
+      for (let again = false; ; again = true) {
+        if (gate && !(await gate.enter(provider.name))) throw new HeldBackError();
+        try {
+          return await complete(provider, msgs, options);
+        } catch (err) {
+          recordError(err);
+          if (!gate || !(err instanceof HttpStatusError) || err.status !== 429) throw err;
+          // Held until the wait is over; asked once more only when it is short.
+          const soon = gate.limited(provider.name, err.limit);
+          if (!soon || again) throw err;
+        }
+      }
+    };
     const done = (value: T, repaired: boolean): ChainResult<T> => ({
       value,
       provider: provider.name,
@@ -233,10 +290,7 @@ export async function callChain<T>(
       calls,
     });
     try {
-      const first = await complete(provider, messages, options).catch((err: unknown) => {
-        recordError(err);
-        throw err;
-      });
+      const first = await ask(messages);
       const v1 = validate(parseJson(first.content));
       record(v1.ok ? "ok" : "invalid", first.usage);
       if (v1.ok) return done(v1.value, false);
@@ -248,10 +302,7 @@ export async function callChain<T>(
           content: `Your previous output was invalid: ${v1.error}\nReturn only the corrected JSON.`,
         },
       ];
-      const second = await complete(provider, retry, options).catch((err: unknown) => {
-        recordError(err);
-        throw err;
-      });
+      const second = await ask(retry);
       const json2 = parseJson(second.content);
       const v2 = validate(json2);
       record(v2.ok ? "ok" : "invalid", second.usage);
@@ -312,6 +363,17 @@ async function complete(
     }),
     signal: AbortSignal.timeout(options.timeoutMs ?? 60_000),
   });
+  if (res.status === 429) {
+    // The body is the provider's own error, not fetched content; only the
+    // wait and the limit's window are read from it, never kept as text.
+    const body = await res.text().catch(() => "");
+    const fromBody = readRateLimitBody(body);
+    const header = readRetryAfter(res.headers.get("retry-after"), Date.now());
+    throw new HttpStatusError(429, {
+      ...fromBody,
+      ...(header === undefined ? {} : { retryAfterMs: header }),
+    });
+  }
   if (!res.ok) throw new HttpStatusError(res.status);
   const data = (await res.json()) as {
     choices?: { message?: { content?: unknown } }[];
