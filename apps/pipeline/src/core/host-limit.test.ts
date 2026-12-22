@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { perHost } from "./host-limit.ts";
+import { atMost, perHost } from "./host-limit.ts";
 
 /** Runs every URL, recording the most requests open at once per host. */
 async function peaks(limit: number, urls: readonly string[]): Promise<Map<string, number>> {
@@ -90,5 +90,36 @@ describe("perHost", () => {
       "404",
     ]);
     expect(calls).toBe(4);
+  });
+});
+
+describe("atMost: a limit over every host", () => {
+  test("never runs more than the limit at once, and runs every task", async () => {
+    let open = 0;
+    let peak = 0;
+    const atOnce = atMost(3);
+    const done = await Promise.all(
+      Array.from({ length: 10 }, (_, i) =>
+        atOnce(async () => {
+          open++;
+          peak = Math.max(peak, open);
+          await new Promise((r) => setTimeout(r, 2));
+          open--;
+          return i;
+        }),
+      ),
+    );
+    expect(done).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(peak).toBe(3);
+  });
+
+  test("a task that throws frees its place", async () => {
+    const atOnce = atMost(1);
+    const first = atOnce(async () => {
+      throw new Error("boom");
+    });
+    const second = atOnce(async () => "ran");
+    await expect(first).rejects.toThrow("boom");
+    expect(await second).toBe("ran");
   });
 });

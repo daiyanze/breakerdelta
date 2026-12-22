@@ -47,7 +47,7 @@ import { and, eq, lt, max } from "drizzle-orm";
 import { type Adapter, ParseError } from "../sources/adapter.ts";
 import { type FetchResult, fetchSource, userAgent } from "../sources/http.ts";
 import type { LaunchGroup } from "../sources/launch-groups.ts";
-import { type GiveUp, perHost } from "./host-limit.ts";
+import { atMost, type GiveUp, perHost } from "./host-limit.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 
@@ -206,6 +206,7 @@ async function scanGroup(
   nowMs: number,
   fetchOne: (url: string) => Promise<FetchResult>,
   store: (index: number, response: RawResponse) => Promise<void>,
+  atOnce: <T>(task: () => Promise<T>) => Promise<T>,
 ): Promise<GroupScan> {
   const result: GroupScan = {
     groupId: group.id,
@@ -224,24 +225,28 @@ async function scanGroup(
   if (urls.length === 0) return { ...result, error: "no URLs to fetch" };
 
   // Each answer is read and stored as it arrives, and only its outcome is
-  // kept: the bodies are never all in memory at once.
+  // kept. `atOnce` bounds how many URLs, over every group, are between fetch
+  // and store at once, so the bodies are never all in memory together.
   type Outcome =
     | { ok: true; status: number; items: number }
     | { ok: false; status: number | null; error: string };
   const outcomes = await Promise.all(
-    urls.map(async (u, index): Promise<Outcome> => {
-      const answer = await fetchOne(u);
-      if (!answer.ok) return { ok: false, status: answer.status, error: answer.error };
-      let items: number;
-      try {
-        items = adapter.parse(answer.body, answer.url).length;
-      } catch (err) {
-        return { ok: false, status: answer.status, error: parseFailure(err) };
-      }
-      const { url, status, contentType, body } = answer;
-      await store(index, { url, status, contentType, body });
-      return { ok: true, status, items };
-    }),
+    urls.map(
+      (u, index): Promise<Outcome> =>
+        atOnce(async (): Promise<Outcome> => {
+          const answer = await fetchOne(u);
+          if (!answer.ok) return { ok: false, status: answer.status, error: answer.error };
+          let items: number;
+          try {
+            items = adapter.parse(answer.body, answer.url).length;
+          } catch (err) {
+            return { ok: false, status: answer.status, error: parseFailure(err) };
+          }
+          const { url, status, contentType, body } = answer;
+          await store(index, { url, status, contentType, body });
+          return { ok: true, status, items };
+        }),
+    ),
   );
   const failures: { status: number | null; error: string }[] = [];
   outcomes.forEach((outcome, index) => {
@@ -303,11 +308,13 @@ export function scanStep(deps: ScanDeps): Step {
             userAgent: userAgent(settings.canonicalOrigin),
             retries: settings.fetchRetries,
             retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
+            maxBytes: settings.fetchMaxKilobytes * 1024,
             fetch: deps.fetch,
             ...(deps.sleep ? { sleep: deps.sleep } : {}),
           }),
         HOST_DOWN,
       );
+      const atOnce = atMost(settings.fetchConcurrency);
 
       const last = await lastGoodScans(ctx.db, ctx.slot);
       const desk = await switches(ctx.db);
@@ -332,7 +339,14 @@ export function scanStep(deps: ScanDeps): Step {
 
       const scans = await Promise.all(
         due.map(({ group, adapter }) =>
-          scanGroup(group, adapter, nowMs, fetchOne, partStore(deps.blobs, ctx.slot, group.id)),
+          scanGroup(
+            group,
+            adapter,
+            nowMs,
+            fetchOne,
+            partStore(deps.blobs, ctx.slot, group.id),
+            atOnce,
+          ),
         ),
       );
 
@@ -401,15 +415,21 @@ export async function rescanMissing(
   before: ScanOutput,
 ): Promise<Rescan> {
   const { settings } = await readSettings(db, nowMs);
-  const fetchOne = (url: string) =>
-    fetchSource(url, {
-      timeoutMs: settings.fetchTimeoutSeconds * 1000,
-      userAgent: userAgent(settings.canonicalOrigin),
-      retries: settings.fetchRetries,
-      retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
-      fetch: deps.fetch,
-      ...(deps.sleep ? { sleep: deps.sleep } : {}),
-    });
+  const fetchOne = perHost(
+    settings.fetchPerHost,
+    (url: string) =>
+      fetchSource(url, {
+        timeoutMs: settings.fetchTimeoutSeconds * 1000,
+        userAgent: userAgent(settings.canonicalOrigin),
+        retries: settings.fetchRetries,
+        retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
+        maxBytes: settings.fetchMaxKilobytes * 1024,
+        fetch: deps.fetch,
+        ...(deps.sleep ? { sleep: deps.sleep } : {}),
+      }),
+    HOST_DOWN,
+  );
+  const atOnce = atMost(settings.fetchConcurrency);
   const desk = await switches(db);
   const due: { group: LaunchGroup; adapter: Adapter }[] = [];
   for (const id of await missedGroups(db, slot)) {
@@ -420,7 +440,7 @@ export async function rescanMissing(
   }
   const scans = await Promise.all(
     due.map(({ group, adapter }) =>
-      scanGroup(group, adapter, nowMs, fetchOne, partStore(deps.blobs, slot, group.id)),
+      scanGroup(group, adapter, nowMs, fetchOne, partStore(deps.blobs, slot, group.id), atOnce),
     ),
   );
 

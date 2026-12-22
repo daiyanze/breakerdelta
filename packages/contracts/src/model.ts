@@ -682,6 +682,18 @@ export const SettingsSchema = z.object({
    * draw 429s when fetched all at once. Other hosts are not held back.
    */
   fetchPerHost: z.number().int().min(1).max(32).default(2),
+  /**
+   * Most source URLs the scan step fetches, parses and stores at a time,
+   * over every host. Each one holds its body in memory until it is stored,
+   * so this bounds the scan's memory (exceededMemory since #750).
+   */
+  fetchConcurrency: z.number().int().min(1).max(32).default(4),
+  /**
+   * Largest body, in kilobytes, the scan step reads from one source URL. A
+   * longer answer fails for that URL, so one huge feed cannot take the
+   * run's memory.
+   */
+  fetchMaxKilobytes: z.number().int().min(64).max(32768).default(4096),
   /** Wait before a source URL's first retry; doubled before each next one. */
   fetchRetryDelaySeconds: z.number().min(0).max(60).default(2),
   /** New echoes per assign model call. */

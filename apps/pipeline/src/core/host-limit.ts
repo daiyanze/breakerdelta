@@ -59,3 +59,25 @@ export function perHost<T>(
     }
   };
 }
+
+/**
+ * At most `limit` tasks at a time, over every host: a task waits for a free
+ * place before it starts. The scan step runs each source URL's fetch, parse
+ * and store as one task, so no more than `limit` bodies are in memory at
+ * once (exceededMemory since #750).
+ */
+export function atMost(limit: number): <T>(task: () => Promise<T>) => Promise<T> {
+  const max = Math.max(1, Math.floor(limit));
+  let active = 0;
+  const waiting: (() => void)[] = [];
+  return async <T>(task: () => Promise<T>): Promise<T> => {
+    if (active >= max) await new Promise<void>((resolve) => waiting.push(resolve));
+    active++;
+    try {
+      return await task();
+    } finally {
+      active--;
+      waiting.shift()?.();
+    }
+  };
+}
