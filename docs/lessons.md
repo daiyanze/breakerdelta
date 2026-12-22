@@ -4,6 +4,24 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L49 A parsed string can keep its whole body alive
+
+- **Date:** 2026-12-22. **Status:** active.
+- **What happened:** Slot 20261222T0900 stopped in ingest twice with the
+  Worker killed (`exceededMemory`), no error in `run_steps`. Its scan held
+  125 MB of tech_blogs feeds (226 bodies, 13,538 items). Ingest reads one
+  body at a time, but the parser's titles and links are slices of the
+  body, so every kept item held its whole feed: all 125 MB stayed live.
+  Slot T0300 had died the same way.
+- **Rule:** What a step keeps from a fetched body is copied out of it
+  (`own`, `ownItem` in `ingest.ts`), so the body can be collected once
+  parsed.
+- **Scope:** `apps/pipeline/src/core` steps that parse many bodies and keep
+  what they read.
+- **Check:** `apps/pipeline/test/ingest-memory.test.ts`.
+- **Evidence:** Cloudflare invocation outcomes for the 09:00 and 09:45
+  crons; R2 sizes under `raw/20261222T0900/`.
+
 ## L48 A 429 is waited out or the provider is left alone, never asked again at once
 
 - **Date:** 2026-12-22. **Status:** active.
