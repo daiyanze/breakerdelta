@@ -158,11 +158,13 @@ export async function importedTopicPage(
             }}
           />
           <WhatHappened {...importedSummary(topic, meta, ctx.lang, t)} />
-          {clippingsBand({ clippings }, groups, time, t, {
-            note: t(linked === 1 ? "imported.clippings.one" : "imported.clippings", {
-              count: linked,
-            }),
-          })}
+          {clippingsBand(
+            { clippings },
+            groups,
+            time,
+            t,
+            t(linked === 1 ? "imported.clippings.one" : "imported.clippings", { count: linked }),
+          )}
         </main>
         {siteFooter(ctx, meta)}
       </Document>

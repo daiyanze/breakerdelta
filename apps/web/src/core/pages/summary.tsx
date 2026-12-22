@@ -1,8 +1,8 @@
 /** @jsxImportSource preact */
 /**
- * "What happened" on the topic page (#127, boards 03, 04 and 51): the
- * summary in the page's language with what readers need to judge it, or the
- * note in its place.
+ * The summary under the topic page's headline (#127; owner, 2026-12-22): in
+ * the page's language, with what readers need to judge it, or the note in
+ * its place.
  *
  * Only a published summary brings model-written text to the page. A
  * withdrawn one is gone from all of it (ADR 0006: a wrong claim must be
@@ -17,9 +17,9 @@ import {
   type TopicPage,
   UNVERIFIED_WORDING,
 } from "@bd/contracts";
-import type { SummaryLabel, WhatHappenedProps } from "@bd/ui/patterns";
+import type { TopicNotice, TopicSummary } from "@bd/ui/patterns";
 import { pathIn } from "../languages.ts";
-import { LANGUAGE_NAMES, type Translate } from "../strings/index.ts";
+import type { Translate } from "../strings/index.ts";
 import { localTime } from "./strip.tsx";
 
 /** The about page's "Who does what?" (board 09's `#who`). */
@@ -65,87 +65,94 @@ export function named<T extends Pick<TopicPage, "summary" | "headlines" | "short
     : { ...topic, headlines: [], shortTitles: [] };
 }
 
-/** "Also in 中文 and 日本語.": every other enabled language the summary is written in. */
-function alsoIn(
-  summary: Published,
-  shown: Language,
-  path: string,
-  meta: SiteMeta,
-  t: Translate,
-): WhatHappenedProps["also"] {
-  const others = meta.languages.filter(
-    (l) => l !== shown && summary.texts.some((x) => x.lang === l),
-  );
-  if (others.length === 0) return undefined;
-  const links = others.flatMap((l, i) => [
-    ...(i === 0 ? [] : [t("summary.also.and")]),
-    { href: pathIn(path, l, meta), lang: l, text: LANGUAGE_NAMES[l] },
-  ]);
-  return [t("summary.also"), ...links, t("summary.also.end")];
-}
-
 /**
- * The labels, "unverified" first (board 51). The contract's own note for it
+ * What to know before reading, "unverified" first (board 51), each with why.
+ * Unverified: names or figures its sources do not hold (#659), else too few
+ * first-hand sources (ADR 0006); when both hold, the first is said, as the
+ * contract does not tell them apart then. The contract's own note for it
  * (`UNVERIFIED_WORDING`) is not used: its second sentence does not hold yet,
  * and the contract says nothing may show it until it does.
  */
-function labels(summary: Published, lang: Language, t: Translate): SummaryLabel[] {
-  const found: SummaryLabel[] = [];
-  if (summary.labels.includes("unverified")) {
-    found.push({ kind: "unverified", text: UNVERIFIED_WORDING[lang].label });
-  }
-  if (summary.labels.includes("source_text_not_read")) {
-    found.push({ kind: "unread", text: t("summary.unread.label") });
-  }
-  return found;
+function cautions(summary: Published, lang: Language, t: Translate): TopicSummary["cautions"] {
+  const { labels } = summary;
+  return [
+    ...(labels.includes("unverified")
+      ? [
+          {
+            kind: "unverified" as const,
+            name: UNVERIFIED_WORDING[lang].label,
+            why: t(
+              labels.includes("facts_not_found") ? "summary.factsNotFound" : "summary.unverified",
+            ),
+          },
+        ]
+      : []),
+    ...(labels.includes("source_text_not_read")
+      ? [{ kind: "unread" as const, name: t("summary.unread.label"), why: t("summary.unread") }]
+      : []),
+  ];
 }
 
-/**
- * Why a summary is unverified, in one sentence: names or figures its sources
- * do not hold (#659), else too few first-hand sources (ADR 0006). When both
- * hold, the first is said: the contract does not tell them apart then.
- */
-function caution(summary: Published, t: Translate): { caution?: string } {
-  if (!summary.labels.includes("unverified")) return {};
+/** The versions and why each was written, the one shown first; none when it is the only one. */
+function versions(
+  topic: Pick<TopicPage, "earlierVersions">,
+  summary: Published,
+  when: (instant: string) => string,
+  pick: (texts: readonly LocalizedText[]) => LocalizedText,
+  t: Translate,
+): Pick<TopicSummary, "earlier"> {
+  const { earlierVersions } = topic;
+  if (earlierVersions.length === 0) return {};
+  const line = (v: { version: number; publishedAt: string; reason: readonly LocalizedText[] }) => ({
+    version: v.version,
+    text: t("summary.earlier.version", { version: v.version, when: when(v.publishedAt) }),
+    reason: pick(v.reason),
+  });
   return {
-    caution: t(
-      summary.labels.includes("facts_not_found") ? "summary.factsNotFound" : "summary.unverified",
-    ),
+    earlier: {
+      name: t("summary.versions", { count: earlierVersions.length }),
+      versions: [
+        line(summary),
+        ...earlierVersions.map((v) => ({
+          ...line(v),
+          ...(v.corrections === 0
+            ? {}
+            : {
+                corrected:
+                  v.corrections === 1
+                    ? t("summary.corrected.one")
+                    : t("summary.corrected.other", { count: v.corrections }),
+              }),
+        })),
+      ],
+    },
   };
 }
 
-/** The section for `topic` in `lang`; `path` is the topic's, without a language. */
-export function whatHappened(
+/** What stands under the headline of `topic` in `lang`: the summary, or the note in its place. */
+export function topicSummary(
   topic: TopicPage,
-  path: string,
   meta: SiteMeta,
   lang: Language,
   t: Translate,
-): WhatHappenedProps {
+): TopicSummary | TopicNotice {
   const { summary } = topic;
-  const base = { id: "summary", name: t("summary.name") };
   const when = (instant: string) => at(instant, meta.timeZone, t);
   const pick = (texts: readonly LocalizedText[]) => inLanguage(texts, lang, meta.defaultLanguage);
 
   if (summary.status === "withdrawn") {
     return {
-      ...base,
-      summary: {
-        kind: "withdrawn",
-        lead: t("summary.withdrawn", { when: when(summary.withdrawnAt) }),
-        text: pick(summary.reason),
-      },
+      kind: "withdrawn",
+      lead: t("summary.withdrawn", { when: when(summary.withdrawnAt) }),
+      text: pick(summary.reason),
     };
   }
   if (summary.status === "none") {
     if (summary.reason === "no_writer") {
       return {
-        ...base,
-        summary: {
-          kind: "none",
-          lead: t("summary.noWriter"),
-          text: { lang, text: t("summary.noWriter.text") },
-        },
+        kind: "none",
+        lead: t("summary.noWriter"),
+        text: { lang, text: t("summary.noWriter.text") },
       };
     }
     const formed = when(topic.formedAt);
@@ -156,64 +163,25 @@ export function whatHappened(
         : Date.parse(summary.expectedAt) > Date.parse(meta.nextRunAt)
           ? t("summary.none.queued", { formed, when: when(summary.expectedAt) })
           : t("summary.none.next", { formed, when: when(summary.expectedAt) });
-    return { ...base, summary: { kind: "none", lead: t("summary.none"), text: { lang, text } } };
+    return { kind: "none", lead: t("summary.none"), text: { lang, text } };
   }
 
   const body = inLanguage(summary.texts, lang, meta.defaultLanguage);
-  const also = alsoIn(summary, body.lang, path, meta, t);
   const { version } = summary;
   const corrections = [...topic.corrections].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   return {
-    ...base,
-    note: t("summary.note"),
-    ...(also === undefined ? {} : { also }),
-    summary: {
-      kind: "published",
-      labels: labels(summary, lang, t),
-      ...caution(summary, t),
-      corrections: corrections.map((c) => ({
-        id: c.id,
-        title: t("summary.correction", { when: when(c.at) }),
-        text: pick(c.texts),
-        kept: t("summary.correction.kept"),
-      })),
-      body: { lang: body.lang, text: body.body },
-      version: t(version === 1 ? "summary.version.first" : "summary.version.later", {
-        version,
-        when: when(summary.publishedAt),
-      }),
-      reason: pick(summary.reason),
-      ...(summary.labels.includes("source_text_not_read") ? { basis: t("summary.unread") } : {}),
-      model: {
-        text: t(topic.state === "up" ? "summary.model.up" : "summary.model.flat"),
-        link: {
-          href: pathIn(WHO_DOES_WHAT, lang, meta) + WHO_SECTION,
-          text: t("summary.model.link"),
-        },
-      },
-      ...(topic.earlierVersions.length === 0
-        ? {}
-        : {
-            earlier: {
-              name: t("summary.earlier", { count: topic.earlierVersions.length }),
-              versions: topic.earlierVersions.map((v) => ({
-                version: v.version,
-                text: t("summary.earlier.version", {
-                  version: v.version,
-                  when: when(v.publishedAt),
-                }),
-                reason: pick(v.reason),
-                ...(v.corrections === 0
-                  ? {}
-                  : {
-                      corrected:
-                        v.corrections === 1
-                          ? t("summary.corrected.one")
-                          : t("summary.corrected.other", { count: v.corrections }),
-                    }),
-              })),
-            },
-          }),
+    kind: "published",
+    cautions: cautions(summary, lang, t),
+    body: { lang: body.lang, text: body.body },
+    corrections: corrections.map((c) => ({
+      id: c.id,
+      title: t("summary.correction", { when: when(c.at) }),
+      text: pick(c.texts),
+    })),
+    by: {
+      href: pathIn(WHO_DOES_WHAT, lang, meta) + WHO_SECTION,
+      text: t("summary.by", { version, when: when(summary.publishedAt) }),
     },
+    ...versions(topic, summary, when, pick, t),
   };
 }

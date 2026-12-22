@@ -1,0 +1,106 @@
+/*
+ * "Read next" on the topic page (owner, 2026-12-22;
+ * `design/system/components/NextWaves`): the front page's stories, in its
+ * sizes (`--mosaic-*`). One column on phones, three from the two-column
+ * breakpoint. The markup is `NextWaves.tsx`.
+ */
+@layer patterns {
+  .NextWaves {
+    --next-waves-number: light-dark(var(--ink), var(--sun));
+    --next-waves-water: light-dark(
+      var(--blue),
+      color-mix(in srgb, var(--blue) var(--mosaic-night-water), var(--paper))
+    );
+
+    min-width: 0;
+    margin-block-start: var(--mosaic-section-gap);
+  }
+
+  .NextWaves-name {
+    margin: 0 0 var(--space-5);
+    font-family: var(--font-display);
+    font-size: var(--mosaic-name-phone);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--type-headline-3-line);
+
+    @media (min-width: 960px) {
+      font-size: var(--mosaic-name);
+    }
+  }
+
+  .NextWaves-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6) var(--space-7);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .NextWaves-wave {
+    position: relative;
+    min-width: 0;
+  }
+
+  .NextWaves-figures {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-4);
+    margin: 0 0 var(--space-3);
+  }
+
+  .NextWaves-number {
+    color: var(--next-waves-number);
+    font-family: var(--font-display);
+    font-size: var(--mosaic-story-number-phone);
+    font-weight: var(--type-wave-number-weight);
+    line-height: var(--mosaic-number-line);
+    letter-spacing: var(--type-wave-number-tracking);
+  }
+
+  .NextWaves-area {
+    display: block;
+    flex: none;
+    inline-size: auto;
+    block-size: var(--mosaic-area);
+    fill: var(--next-waves-water);
+  }
+
+  .NextWaves-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--mosaic-story-title-phone);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--mosaic-story-title-line);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .NextWaves-link {
+    color: inherit;
+    text-decoration: none;
+
+    /* The whole wave is the link. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    &:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--red);
+    }
+  }
+
+  .NextWaves-meta {
+    margin: var(--space-2) 0 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+}

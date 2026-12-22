@@ -48,10 +48,12 @@ page (default light, English); the links at its top go to the other five.
   (patterns): default, no-form, long, zh, ja`, `SubscribeForm (patterns):
   resting, sending, sent, invalid, already, failed, long, zh, ja`,
   `MailAnswer (patterns): default, long, zh, ja`, `TideTable (patterns): default, two,
-  late, long, zh, ja`, `TopicHeader (patterns): default, fading, flat,
-  many, long, zh, ja`, `WaveEchoes (patterns): default, folded, open, empty, long, zh, ja`,
+  late, long, zh, ja`, `TopicHeader (patterns): default, plain,
+  corrected, open, unverified, flat, merged, withdrawn, none, save, long, zh,
+  ja`, `FirstSeen (patterns): default, open, wave-last, no-link, long, zh`,
+  `NextWaves (patterns): default, one, bare, long, zh`, `WaveEchoes (patterns): default, folded, open, empty, long, zh, ja`,
   `WaveLife
-  (patterns): default, formed, one, no-events, flat, crowded, long, zh, ja`,
+  (patterns): default, one, none, skewed, flat, long, zh`,
   `WhatHappened (patterns): default, open, unverified, unread, both, short,
   withdrawn, none, long, long-word, zh, ja`. After it,
   the saved file has one section per component with one

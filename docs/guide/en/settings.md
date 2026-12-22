@@ -193,9 +193,8 @@ set where the instance runs, so that no desk editor can change them. See
 - `indexFillRows` (default `30`): the most waves the front page lists, up
   to the fifteen it has room for. `0` never shows more than `indexShown`.
 - `newsImages` (default `false`): news images. The publisher's own preview
-  image, loaded from the publisher, on the topic page and its
-  clippings (the front page's tiles show none yet); with none, a picture of the
-  sea. Turning it on is the operator's call: read ADR 0031 first. Images
+  image, loaded from the publisher, on the front page's stories
+  and the topic page; a wave with none has no picture there. Turning it on is the operator's call: read ADR 0031 first. Images
   are collected run by run from then on, so the waves already on the board
   have none at first; `PROBE_TOKEN=<token> bun run images --url <the
   pipeline's address>` reads their pages now and fills them in. On
@@ -207,8 +206,7 @@ set where the instance runs, so that no desk editor can change them. See
 - `newsImageChecksPerRun` (default `50`): image addresses checked per run
   before they are kept; `0` checks none.
 - `trendHours` (default `24`): hours a wave's height chart reaches back.
-- `relatedWaves` (default `3`): waves in a topic page's "Also up right
-  now".
+- `relatedWaves` (default `3`): waves in a topic page's "Read next".
 - `feedLimit` (default `100`): items per page of search results.
 - `recentScans` (default `48`): scans shown on a source's page.
 - `failingAfterMissed` (default `3`): missed scans in a row after which a

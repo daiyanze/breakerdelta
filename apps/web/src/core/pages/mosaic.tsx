@@ -34,7 +34,7 @@ const rising = (row: RankRow) => {
 };
 
 /** "6 sources, up 119%"; the sources alone for a level or a new wave. */
-function metaLine(row: RankRow, t: Translate): string {
+export function metaLine(row: RankRow, t: Translate): string {
   const sources = row.sourceCount;
   const percent = percentOf(row);
   if (percent === null || percent === 0) return t("mosaic.sources", { sources });
