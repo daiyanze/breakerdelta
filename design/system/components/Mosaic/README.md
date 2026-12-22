@@ -30,17 +30,18 @@ over its chart, the title and the sources, and a small image.
 
 ## The chart
 
-An area, in the water's colour, of the wave's height at each run of the
+A `WavePeek`: a pale area under one smooth line, of the wave's height at
+each run of the
 last 24 hours (`trendHours`), on one scale for all the stories, so they
 compare; the lead has its own scale. A wave younger than that starts at 0
 and its chart is as long as its part of the day. The number beside it says
-the height and the line says the change, so the chart is hidden from a
-screen reader.
+the height and the line says the change. Hovering or tapping the chart
+opens it: the height at that hour and the echoes collected by then.
 
 ## Colour
 
 Text and numbers are `ink` on `paper`, `sun` for the numbers in the dark
-theme; the water is `blue`, mixed into `paper` in the dark theme. The
+theme; the charts are `tint` under a `blue` line. The
 subscribe tile alone has a ground: `sun`, the form in the light scheme in
 both themes, its button the body of a newsstand, `ink`, under an awning of
 `red` and `paper` stripes and a roof of `ink`, the cat's own colour.

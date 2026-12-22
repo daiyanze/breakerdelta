@@ -445,6 +445,7 @@ export const MOSAIC = {
   wideTitle: "19px",
   wideNumber: "30px",
   smallNumber: "24px",
+  peek: "360px",
   titleWeight: "800",
   moreColumn: "280px",
   stand: "clamp(112px, 33vw, 148px)",

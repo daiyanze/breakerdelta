@@ -2171,7 +2171,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "trendHours",
                   code: true,
                 },
-                ").",
+                "). Hover over a chart, or tap it, to see the height at that hour and the latest echoes collected by then, each a link to its source.",
               ],
               [
                 {
@@ -2370,7 +2370,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "The wave",
                   strong: true,
                 },
-                " is its height at each run. Drag the mark, or use the arrow keys, to see the height, the time and the sources at that run. A wave that went flat starts at its peak.",
+                " is its height at each run. Drag the mark, or use the arrow keys, to see the height, the time, the sources and the latest echo at that run. A wave that went flat starts at its peak.",
               ],
               [
                 {
@@ -8217,7 +8217,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "trendHours",
                   code: true,
                 },
-                "）。",
+                "）。把鼠标停在小图上或点一下，可以看那个时刻的浪高和当时已收录的最新几条回波，每条都链接到来源。",
               ],
               [
                 {
@@ -8415,7 +8415,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "浪的走势",
                   strong: true,
                 },
-                "画出它每次运行时的浪高。拖动标记或按方向键，可以看那一次运行的浪高、时间和来源。已平息的浪从峰值开始。",
+                "画出它每次运行时的浪高。拖动标记或按方向键，可以看那一次运行的浪高、时间、来源和最新一条回波。已平息的浪从峰值开始。",
               ],
               [
                 {
@@ -14356,7 +14356,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "trendHours",
                   code: true,
                 },
-                "）。",
+                "）。把滑鼠停在小圖上或點一下，可以看那個時刻的浪高和當時已收錄的最新幾條回波，每條都連結到來源。",
               ],
               [
                 {
@@ -14554,7 +14554,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "浪的走勢",
                   strong: true,
                 },
-                "畫出它每次執行時的浪高。拖動標記或按方向鍵，可以看那一次執行的浪高、時間和來源。已平息的浪從峰值開始。",
+                "畫出它每次執行時的浪高。拖動標記或按方向鍵，可以看那一次執行的浪高、時間、來源和最新一條回波。已平息的浪從峰值開始。",
               ],
               [
                 {
@@ -20509,7 +20509,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "trendHours",
                   code: true,
                 },
-                "）を示します。",
+                "）を示します。グラフにマウスを重ねるかタップすると、その時刻の波高と、それまでに集めた最新のエコーがソースへのリンク付きで表示されます。",
               ],
               [
                 {
@@ -20707,7 +20707,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "波の動き",
                   strong: true,
                 },
-                "は、実行ごとの波高です。印を動かすか矢印キーを押すと、その実行の波高、時刻、ソースが分かります。凪になった波はピークから始まります。",
+                "は、実行ごとの波高です。印を動かすか矢印キーを押すと、その実行の波高、時刻、ソース、最新のエコーが分かります。凪になった波はピークから始まります。",
               ],
               [
                 {

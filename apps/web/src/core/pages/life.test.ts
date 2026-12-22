@@ -138,7 +138,7 @@ describe("what the mark says", () => {
       "became a wave",
       "2 sources, the latest is B",
       "at its peak",
-      "2 sources, the latest is B",
+      "3 sources, the latest is C",
       "3 sources, the latest is C",
     ]);
     expect(says(t, "zh").at(-1)).toBe("3 个来源，最近加入的是 C");

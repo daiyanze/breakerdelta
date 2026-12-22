@@ -123,7 +123,12 @@ describe("the topic page", () => {
     const m = main(await (await get(q, "/topic/chipmaker-arizona-plant-delay")).text());
     expect(m).toContain('</h1><p class="TopicHeader-note">This wave went flat on Nov 12.</p>');
     expect(m).toContain('data-flat="true"');
-    expect(told(m)).toEqual(["142", "Nov 10, 09:00", "at its peak"]);
+    expect(told(m)).toEqual([
+      "142",
+      "Nov 10, 09:00",
+      "at its peak",
+      "Chipmaker delays its Arizona plant by a year",
+    ]);
   });
 
   test("every topic of every fixture set is served in every language", async () => {
@@ -305,6 +310,7 @@ describe("the life of a wave, issue 126", () => {
       "196",
       "Now, Nov 19, 14:00",
       "6 sources, the latest is DEV.to top posts",
+      "Board will not bring the founder back",
     ]);
   });
 
@@ -316,6 +322,7 @@ describe("the life of a wave, issue 126", () => {
       "196",
       "现在，11月19日 14:00",
       "6 个来源，最近加入的是 DEV.to top posts",
+      "Board will not bring the founder back",
     ]);
     expect(items(zh)[2]).toBe("11月13日 21:00: 满潮，205");
     const ja = main(await (await get(q, `/ja/topic/${SLUG}`)).text());

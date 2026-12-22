@@ -14,11 +14,14 @@
  * 16:9 frame and never cropped, with nothing over it. A wave with none has
  * no picture and its words take the room. Styles: `Mosaic.css`.
  *
- * Everything works without JavaScript; the form is its own island.
+ * Everything works without JavaScript; the form and each chart, which
+ * tells the wave's echoes hour by hour (`WavePeek`), are islands.
  */
 import type { VNode } from "preact";
 import NewsstandCat from "../NewsstandCat/NewsstandCat.island.tsx";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
+import { AreaChart } from "../WavePeek/AreaChart.tsx";
+import WavePeek, { type WavePeekProps } from "../WavePeek/WavePeek.island.tsx";
 import { type AreaBox, area } from "./area.ts";
 
 /**
@@ -48,6 +51,8 @@ export interface MosaicStory {
   summary?: { text: string; lang: string };
   /** The wave's news image; left out when it has none or the site shows none. */
   image?: MosaicImage;
+  /** Where its echoes are read when its chart is opened, and the chart's name. */
+  peek?: Pick<WavePeekProps, "api" | "label">;
 }
 
 export interface MosaicLead extends MosaicStory {
@@ -69,6 +74,8 @@ export interface MosaicProps {
   rows?: readonly Pick<MosaicStory, "href" | "title" | "height">[];
   /** Heights in a whole day's trend: a chart with fewer is a younger wave's, and shorter. */
   points: number;
+  /** What every chart that opens shares; left out, the charts only show. */
+  peek?: Pick<WavePeekProps, "until" | "more" | "lang" | "timeZone">;
   /** The subscribe form, the grid's last tile; left out when the site sends no email. Pass it without `art`. */
   subscribe?: SubscribeFormProps;
   /** The link under it all: "See all 16 waves". */
@@ -84,15 +91,16 @@ export const MOSAIC_ROWS = 9;
 const LEAD_BOX: AreaBox = { width: 200, height: 56 };
 const STORY_BOX: AreaBox = { width: 104, height: 34 };
 
-/** A drawing beside the number that says the same: hidden from a screen reader. */
-function chart(story: MosaicStory, box: AreaBox, max: number, points: number): VNode | null {
+function chart(
+  story: MosaicStory,
+  box: AreaBox,
+  max: number,
+  { points, peek }: Pick<MosaicProps, "points" | "peek">,
+): VNode | null {
   const drawn = area(story.trend, { max, points, box });
   if (drawn === null) return null;
-  return (
-    <svg class="Mosaic-area" viewBox={`0 0 ${drawn.width} ${drawn.height}`} aria-hidden="true">
-      <path d={drawn.d} />
-    </svg>
-  );
+  if (peek === undefined || story.peek === undefined) return <AreaChart drawn={drawn} />;
+  return <WavePeek drawn={drawn} heights={story.trend} {...peek} {...story.peek} />;
 }
 
 const summary = (story: MosaicStory) =>
@@ -177,7 +185,7 @@ const stand = (
 );
 
 export function Mosaic(props: MosaicProps): VNode {
-  const { lead, stories, subscribe, points, all } = props;
+  const { lead, stories, subscribe, all } = props;
   const rows = props.rows ?? [];
   // The stories share one scale, so their charts compare; the lead, far taller, has its own.
   const top = Math.max(0, ...stories.flatMap((s) => s.trend));
@@ -190,11 +198,11 @@ export function Mosaic(props: MosaicProps): VNode {
           {summary(lead)}
           {sources(lead)}
         </div>
-        <p class="Mosaic-height">
+        <div class="Mosaic-height">
           <span class="Mosaic-height-number">{Math.round(lead.height)}</span>
-          {chart(lead, LEAD_BOX, Math.max(0, ...lead.trend), points)}
+          {chart(lead, LEAD_BOX, Math.max(0, ...lead.trend), props)}
           <span class="Mosaic-height-note">{lead.heightLabel}</span>
-        </p>
+        </div>
         {lead.image === undefined ? null : picture(lead.image, true)}
       </article>
       {stories.length === 0 ? null : <h2 class="Mosaic-name">{props.title}</h2>}
@@ -202,10 +210,10 @@ export function Mosaic(props: MosaicProps): VNode {
         <div class="Mosaic-grid">
           {stories.map((story) => (
             <article key={story.href} class="Mosaic-story" {...pictured(story)}>
-              <p class="Mosaic-figures">
+              <div class="Mosaic-figures">
                 <span class="Mosaic-number">{Math.round(story.height)}</span>
-                {chart(story, STORY_BOX, top, points)}
-              </p>
+                {chart(story, STORY_BOX, top, props)}
+              </div>
               {story.image === undefined ? null : picture(story.image, false)}
               <div class="Mosaic-words">
                 <h3 class="Mosaic-title">{link(story)}</h3>

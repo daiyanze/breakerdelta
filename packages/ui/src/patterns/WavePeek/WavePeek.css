@@ -1,0 +1,137 @@
+/*
+ * A wave's small chart and what it tells (owner, 2026-12-22;
+ * `design/system/components/WavePeek`). The chart is as tall as
+ * `--wave-peek-area`, which the block around it sets, in a button of a
+ * control's height that hangs over the chart and takes no more room than
+ * the chart does. The panel is as wide as the nearest positioned block
+ * around it, so it never reaches past its story. The markup is
+ * `WavePeek.island.tsx`.
+ */
+@layer patterns {
+  .WavePeek {
+    min-width: 0;
+  }
+
+  /* Over its story's link, which covers the whole story. */
+  .WavePeek-chart {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    min-inline-size: var(--control-min-height);
+    min-block-size: var(--control-min-height);
+    margin-block-start: min(0 * var(--space-1), var(--wave-peek-area) - var(--control-min-height));
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: crosshair;
+  }
+
+  .WavePeek-area {
+    display: block;
+    flex: none;
+    inline-size: auto;
+    block-size: var(--wave-peek-area);
+    overflow: visible;
+  }
+
+  .WavePeek-water {
+    fill: var(--tint);
+  }
+
+  .WavePeek-line,
+  .WavePeek-mark {
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: var(--rule-dashed);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .WavePeek-mark {
+    stroke: var(--red);
+  }
+
+  .WavePeek-panel {
+    position: absolute;
+    inset-inline: 0;
+    /* Over the charts of the stories after it. */
+    z-index: 2;
+    max-inline-size: var(--mosaic-peek);
+    margin-block-start: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: var(--rule-thin) solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+
+    /* A mouse on its way from the chart to the panel stays on both. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 100%;
+      block-size: var(--space-3);
+    }
+  }
+
+  .WavePeek-when {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .WavePeek-height {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--mosaic-small-number);
+    font-weight: var(--type-wave-number-weight);
+    line-height: 1;
+  }
+
+  .WavePeek-echoes {
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .WavePeek-echo {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-block-size: var(--control-min-height);
+    padding-block: var(--space-1);
+    color: inherit;
+    text-decoration: none;
+
+    &:hover .WavePeek-title {
+      text-decoration: underline;
+      text-decoration-color: var(--red);
+    }
+  }
+
+  .WavePeek-title {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-weight: var(--type-label-weight);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .WavePeek-source,
+  .WavePeek-more {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  @media (scripting: none) {
+    .WavePeek-chart {
+      cursor: auto;
+    }
+  }
+}

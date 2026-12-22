@@ -160,7 +160,7 @@ describe("a report's page (owner, 2026-12-22)", () => {
 
   test("a cited wave has its last day as a chart in the latest issue only: the board does not know an earlier period's", async () => {
     const now = main(await page(busy, "/reports/daily"));
-    expect(now).toContain('<svg class="ReportIssue-area"');
+    expect(now).toContain('<span class="ReportIssue-area"');
     const past = changed((r) => ({ ...r, later: "2026-11-20" }));
     expect(main(await page(past, "/reports/daily"))).not.toContain("ReportIssue-area");
   });

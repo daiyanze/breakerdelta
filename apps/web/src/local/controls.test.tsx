@@ -151,6 +151,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "TopicHeader-toggle",
       "TopicHeader-who",
       "WaveEchoes-row",
+      "WavePeek-chart",
       "WaveScrub-range",
       "WhatHappened-toggle",
     ]);

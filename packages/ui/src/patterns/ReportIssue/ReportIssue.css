@@ -9,10 +9,7 @@
  */
 @layer patterns {
   .ReportIssue {
-    --report-issue-water: light-dark(
-      var(--blue),
-      color-mix(in srgb, var(--blue) var(--mosaic-night-water), var(--paper))
-    );
+    --wave-peek-area: var(--report-issue-area);
     --report-issue-figure: light-dark(var(--ink), var(--sun));
 
     display: grid;
@@ -308,17 +305,13 @@
   /* In the article a wave is cited: its title looks like the link it is. */
   .ReportIssue-waves .ReportIssue-wave-title {
     text-decoration: underline;
-    text-decoration-color: var(--report-issue-water);
+    text-decoration-color: var(--blue);
     text-underline-offset: var(--space-1);
   }
 
   .ReportIssue-area {
-    display: block;
     flex: none;
-    inline-size: auto;
-    block-size: var(--report-issue-area);
     margin-inline-start: auto;
-    fill: var(--report-issue-water);
   }
 
   /* ------------------------------------ the other waves, the launches */

@@ -13,17 +13,18 @@ sources at that scan. Used on `/topic/<slug>`, under the `TopicHeader`.
   replaced boards 03 and 04 for this part of the page.
 - Tokens: `LIFE` in `src/tokens/supplement.ts` (`--life-*`), and the front
   page's lead number (`--mosaic-front-number`).
-- The geometry is `life.ts`. The curve shows no height that was not
-  reached. More than `MAX_POINTS` points are thinned; the ends, the peak,
+- The geometry is `life.ts`. The curve is smoothed and shows no height
+  that was not reached; the number at the mark is the run's own. More than `MAX_POINTS` points are thinned; the ends, the peak,
   the trough and the mark's start are kept.
 
 ## Props
 
 - `id`, `name`: the heading, read out and not shown.
 - `points`: the wave at each scan, oldest first: `at`, `height`, `time` in
-  words and `says`, one line on what was known then.
+  words, `says`, one line on what was known then, and `found`, the title of
+  the latest echo collected by then, when there is one.
 - `start`: the instant the mark starts at.
-- `flat`: the wave is over; its water is pale.
+- `flat`: the wave is over; its line is grey.
 - `events`, `table`, `summary`: the same in words, read out.
 - `label`, `hint`: the name of the control and the line under the water.
 

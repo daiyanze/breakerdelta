@@ -9,7 +9,18 @@
  * moment with its time, and a table of the heights. Styles: `WaveLife.css`.
  */
 import type { VNode } from "preact";
-import { areaPath, coord, HEIGHT, lifeSpan, places, TOP, thin, WIDTH } from "./life.ts";
+import {
+  areaPath,
+  coord,
+  HEIGHT,
+  lifeSpan,
+  linePath,
+  places,
+  smooth,
+  TOP,
+  thin,
+  WIDTH,
+} from "./life.ts";
 import WaveScrub from "./WaveScrub.island.tsx";
 
 /** The wave at one scan. */
@@ -21,6 +32,8 @@ export interface LifeStep {
   time: string;
   /** One line on what was known then: "4 sources, the latest is Lobsters". */
   says?: string;
+  /** The title of the latest echo collected by then. */
+  found?: { text: string; lang: string };
 }
 
 /** One moment of the wave. Every string is finished text in the page's language. */
@@ -67,11 +80,20 @@ export function WaveLife(props: WaveLifeProps): VNode {
   const once = steps.filter((p, i) => steps[i + 1]?.at !== p.at);
   const few = new Set(thin(once));
   const drawn = once.filter((p) => few.has(p) || p.at === start);
-  const line = places(drawn, lifeSpan(drawn.map((p) => p.at)));
+  const level = smooth(drawn.map((p) => p.height));
+  const line = places(
+    drawn.map((p, i) => ({ at: p.at, height: level[i] ?? p.height })),
+    lifeSpan(drawn.map((p) => p.at)),
+  );
   // Each line once, from the point it begins at; "" where nothing is said again.
   const saidAt = (i: number) => drawn[i]?.says ?? "";
   const says = drawn.flatMap((_, from) =>
     saidAt(from) === saidAt(from - 1) ? [] : [{ from, text: saidAt(from) }],
+  );
+  const found = drawn.flatMap((p, from) =>
+    p.found === undefined || p.found.text === drawn[from - 1]?.found?.text
+      ? []
+      : [{ from, ...p.found }],
   );
   const mark = drawn.findIndex((p) => p.at === start);
   return (
@@ -82,11 +104,13 @@ export function WaveLife(props: WaveLifeProps): VNode {
       <WaveScrub
         // One scan has no line: its water is level.
         d={areaPath(line) || `M0,${TOP}H${WIDTH}V${HEIGHT}H0Z`}
+        line={linePath(line)}
         xs={line.map((p) => coord(p.x))}
         ys={line.map((p) => coord(p.y))}
         heights={drawn.map((p) => Math.round(p.height))}
         times={drawn.map((p) => p.time)}
         says={says}
+        found={found}
         start={mark < 0 ? Math.max(drawn.length - 1, 0) : mark}
         summary={props.summary}
         label={props.label}

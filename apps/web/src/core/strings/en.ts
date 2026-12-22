@@ -264,6 +264,8 @@ export const en = {
   "mosaic.height.up": "Up {percent}% in 24 hours",
   "mosaic.height.down": "Down {percent}% in 24 hours",
   "mosaic.meta": "{sources} independent sources, {echoes} echoes",
+  "mosaic.peek": "Echoes in the wave “{title}”",
+  "mosaic.peek.more": "{count} more",
   "mosaic.subscribe": "New waves, sent to your inbox.",
   "mosaic.all": "See all {count} waves",
   "mosaic.all.one": "See all waves",
