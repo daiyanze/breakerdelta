@@ -434,6 +434,77 @@ describe("scan step", () => {
     expect([...store.keys()]).toEqual([rawPartKey(SLOT, "ok", 0), rawKey(SLOT, "ok")]);
   });
 
+  test("at most fetchConcurrency bodies are held at once, from read to store (exceededMemory since #750)", async () => {
+    const { ctx, orm, blobs, rows } = setup();
+    await changeSettings(orm, NOW, { fetchConcurrency: 2 });
+    // A body is held from its parse until its part is stored; storing is slow.
+    let held = 0;
+    let peak = 0;
+    const slowBlobs: Blobs = {
+      ...blobs,
+      async put(key, body) {
+        await new Promise((r) => setTimeout(r, 3));
+        await blobs.put(key, body);
+        if (key.includes("/scan/")) held--;
+      },
+    };
+    const ids = ["a", "b", "c", "d", "e"];
+    const { f, calls } = fakeFetch(
+      Object.fromEntries(ids.map((id, n) => [`https://${id}.test/feed`, [json({ items: [n] })]])),
+    );
+    const counting = (id: string): Adapter => {
+      const base = adapter(id);
+      return {
+        ...base,
+        parse: (body, url) => {
+          held++;
+          peak = Math.max(peak, held);
+          return base.parse(body, url);
+        },
+      };
+    };
+    const output = (await scanStep({
+      blobs: slowBlobs,
+      fetch: f,
+      groups: ids.map((id) => group(id)),
+      adapters: Object.fromEntries(ids.map((id) => [id, counting(id)])),
+      sleep: noWait,
+    }).run(ctx())) as ScanOutput;
+    expect(output.fetched).toEqual(ids);
+    // Every request went out at once; only the bodies waited for a place.
+    expect(calls).toHaveLength(5);
+    expect(peak).toBe(2);
+    expect(rows()).toHaveLength(5);
+  });
+
+  test("a body over fetchMaxKilobytes leaves its group missing, the others go through", async () => {
+    const { ctx, orm, blobs, rows } = setup();
+    await changeSettings(orm, NOW, { fetchMaxKilobytes: 64 });
+    const { f } = fakeFetch({
+      "https://a.test/feed": [json({ items: [1], pad: "x".repeat(70 * 1024) })],
+      "https://b.test/feed": [json({ items: [2] })],
+    });
+    const output = (await scanStep({
+      blobs,
+      fetch: f,
+      groups: [group("a"), group("b")],
+      adapters: { a: adapter("a"), b: adapter("b") },
+      sleep: noWait,
+    }).run(ctx())) as ScanOutput;
+    expect(output.fetched).toEqual(["b"]);
+    expect(output.missing).toEqual(["a"]);
+    expect(rows()).toEqual([
+      {
+        group_id: "a",
+        ok: 0,
+        http_status: 200,
+        item_count: 0,
+        error: `body over ${64 * 1024} bytes`,
+      },
+      { group_id: "b", ok: 1, http_status: 200, item_count: 1, error: null },
+    ]);
+  });
+
   test("fetch budgets come from settings", async () => {
     const { ctx, orm, blobs } = setup();
     await changeSettings(orm, NOW, { fetchRetries: 0, fetchTimeoutSeconds: 7 });

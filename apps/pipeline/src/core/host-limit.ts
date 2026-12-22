@@ -59,3 +59,30 @@ export function perHost<T>(
     }
   };
 }
+
+/**
+ * At most `limit` places taken at once, over every host. `enter` waits for
+ * a free place and returns the function that gives it back. The scan step
+ * takes one when a source's answer arrives, before its body is read, and
+ * gives it back once the body is parsed and stored: no more than `limit`
+ * bodies are in memory at once (exceededMemory since #750), while a host
+ * that is slow to answer, or a wait between retries, holds no place.
+ */
+export function atMost(limit: number): { enter(): Promise<() => void> } {
+  const max = Math.max(1, Math.floor(limit));
+  let active = 0;
+  const waiting: (() => void)[] = [];
+  return {
+    async enter() {
+      if (active >= max) await new Promise<void>((resolve) => waiting.push(resolve));
+      active++;
+      let given = false;
+      return () => {
+        if (given) return;
+        given = true;
+        active--;
+        waiting.shift()?.();
+      };
+    },
+  };
+}
