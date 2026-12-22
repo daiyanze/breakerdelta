@@ -379,36 +379,64 @@ export const HEADLINE = {
 } as const;
 
 /**
- * The front page's mosaic (`Mosaic`, `design/system/components/Mosaic`;
- * owner, 2026-12-19, design "B2"): square tiles on one grid, no board.
- * `row` is a tile's height on the six-column grid, `gap` the space between
- * tiles. The lead tile's headline is `leadTitle` (`leadTitlePhone` under
- * the two-column breakpoint), its wave height `leadNumber`
- * (`leadNumberPhone`) on a block of `sun`; a wide tile's headline and
- * number are `wideTitle` and `wideNumber`, a single tile's `smallTitle`
- * and `smallNumber` (all smaller since 2026-12-20, when the owner asked
- * for room for a summary). A summary is cut after `summaryLines` lines,
- * the lead's after `leadSummaryLines`. A wide tile with no news image has
- * its headline at `plainTitle` and its summary cut after
- * `plainSummaryLines`; the lead with none keeps its headline and summary
- * within `leadMeasure`; an image's frame is its tile's ground with
- * `frameTone` of `ink` (owner, 2026-12-20, design "J"). A tile's ground says its state without a line: `paper`
- * mixed with `newTone` of `red` for a wave formed today, with `fadingTone`
- * of `ink` for one going out, and `tint` for the rest. `cat` is Delta's
- * width on the ranking tile, `sheet` the height of one paper of the pile
- * it lies on. On the subscribe tile the form's button is a newsstand
- * (owner, 2026-12-20): `stand` is its width, `standLabel` the size of the
- * form's heading beside it (`wideTitle`, smaller on a narrow phone so a
- * phrase stays on one line), `standCat` and `standCatBox`
- * the lying cat's width and height on its roof, `standRoof` the roof's
- * thickness, `standAwning` the awning's height, of which `standOverhang`
- * lies over the button, `standEave` how far the roof and the awning reach
- * past the button at each side, `standFoot` the ground line under it.
- * `moreColumn` is the least width of a column of the list under
- * the tiles. All the agent's choice from the mockups the owner accepted.
+ * The front page's news (`Mosaic`, `design/system/components/Mosaic`;
+ * owner, 2026-12-22, the sixth design of the redesign). Sizes come in
+ * pairs, `…Phone` under the two-column breakpoint. The lead: its headline
+ * `frontTitle`, its wave height `frontNumber`, its chart's height
+ * `leadArea`, its summary `leadSummary` within `leadMeasure`, its image
+ * `leadPicture` wide, `leadGap` from the words. A story: `storyNumber`,
+ * `area` (its chart's height), `storyTitle`, `summary`, `storyPicture`;
+ * a compact one on a phone: `compact…`. `name` is a section's heading,
+ * `sectionGap` the space over it. `rowNumber` and `rowNumberColumn` are a
+ * row's. `nightWater` is how much `blue` is in the dark theme's water.
+ *
+ * On the subscribe tile the form's button is a newsstand (owner,
+ * 2026-12-20): `stand` is its width, `standLabel` the size of the form's
+ * heading beside it (smaller on a narrow phone so a phrase stays on one
+ * line), `standCat` and `standCatBox` the lying cat's width and height on
+ * its roof, `standRoof` the roof's thickness, `standAwning` the awning's
+ * height, of which `standOverhang` lies over the button, `standEave` how
+ * far the roof and the awning reach past the button at each side,
+ * `standFoot` the ground line under it.
+ *
+ * The rest are the sizes the reports and the section bar share: `gap`
+ * between tiles, `leadTitle` and `leadNumber` with their phone sizes,
+ * `wideTitle`, `wideNumber`, `smallNumber`, `titleWeight`, and
+ * `moreColumn`, the least width of a column of a list. All the agent's
+ * choice from the mockups the owner accepted.
  */
 export const MOSAIC = {
-  row: "192px",
+  frontTitle: "58px",
+  frontTitlePhone: "33px",
+  frontTitleLine: "1.18",
+  frontNumber: "84px",
+  frontNumberPhone: "56px",
+  numberLine: "0.8",
+  leadArea: "56px",
+  leadAreaPhone: "31px",
+  leadSummary: "19px",
+  leadMeasure: "760px",
+  leadPicture: "400px",
+  leadGap: "56px",
+  name: "36px",
+  namePhone: "28px",
+  sectionGap: "64px",
+  storyNumber: "60px",
+  storyNumberPhone: "50px",
+  area: "34px",
+  storyTitle: "25px",
+  storyTitlePhone: "22px",
+  storyTitleLine: "1.38",
+  summary: "16px",
+  storyPicture: "minmax(0, 58%)",
+  compactNumber: "32px",
+  compactNumberColumn: "62px",
+  compactArea: "18px",
+  compactTitle: "18px",
+  compactPicture: "96px",
+  rowNumber: "28px",
+  rowNumberColumn: "56px",
+  nightWater: "48%",
   gap: "8px",
   leadTitle: "36px",
   leadTitlePhone: "26px",
@@ -416,19 +444,9 @@ export const MOSAIC = {
   leadNumberPhone: "36px",
   wideTitle: "19px",
   wideNumber: "30px",
-  smallTitle: "16px",
   smallNumber: "24px",
-  leadSummaryLines: "4",
-  summaryLines: "2",
-  plainTitle: "26px",
-  plainSummaryLines: "6",
-  leadMeasure: "760px",
-  frameTone: "9%",
   titleWeight: "800",
-  newTone: "14%",
-  fadingTone: "8%",
-  cat: "120px",
-  sheet: "10px",
+  moreColumn: "280px",
   stand: "clamp(112px, 33vw, 148px)",
   standLabel: "clamp(16px, 5vw, 19px)",
   standCat: "112px",
@@ -438,7 +456,31 @@ export const MOSAIC = {
   standOverhang: "9px",
   standEave: "8px",
   standFoot: "5px",
-  moreColumn: "280px",
+} as const;
+
+/**
+ * The blocks under the front page's news (`FrontBlocks`,
+ * `design/system/components/FrontBlocks`; owner, 2026-12-22). `hours` is
+ * the size of an early wave's number, `text` a guide paragraph's first
+ * sentence, `number` and `numberColumn` a listed wave's height, `category`
+ * the column a section's name stands in, `itemTitle` a title in the
+ * display face. The headings are the mosaic's. The agent's choice.
+ */
+export const FRONT_BLOCKS = {
+  hours: "52px",
+  hoursPhone: "38px",
+  hoursColumnPhone: "104px",
+  guideTitle: "44px",
+  guideTitlePhone: "33px",
+  text: "21px",
+  textPhone: "18px",
+  number: "28px",
+  numberSmall: "22px",
+  numberColumn: "68px",
+  numberSmallColumn: "52px",
+  itemTitle: "20px",
+  category: "108px",
+  sectionsShare: "1.4fr",
 } as const;
 
 /**

@@ -36,12 +36,12 @@ function controlClasses(): string[] {
 const TEXT_LINKS: Readonly<Record<string, string>> = {
   "ConsentBar-privacy":
     "the privacy link at the end of the cookie choice bar's sentence (issue 155)",
-  "Categories-link": "a category's tallest wave, a headline (Categories, 2026-12-20)",
   "ChangeRow-title": "the topic's title in a change row (ChangeRow, issue 134)",
   "Headline-link": "a headline's title (Headline, issue 119; RelatedWaves, issue 128)",
-  "Mosaic-link": "a tile's headline; its link covers the whole tile (Mosaic, 2026-12-19)",
-  "Mosaic-whole-link":
-    "the ranking tile's words; the link covers the whole tile (Mosaic, 2026-12-20)",
+  "FrontBlocks-link": "an item's title; its link covers the whole item (FrontBlocks, 2026-12-22)",
+  "Mosaic-credit":
+    "an image's credit at the end of a story's line, its hit area 44px (Mosaic, 2026-12-22)",
+  "Mosaic-link": "a story's headline; its link covers the whole story (Mosaic, 2026-12-22)",
   "Notice-link": "the topic's title in an ebb notice (Notice, issue 122)",
   "ReportIssue-cite":
     "a wave a guide's paragraph is about, in a run of titles under it (ReportIssue, ADR 0039)",
@@ -63,7 +63,6 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "BeatCard-front",
       "BeatTile-link",
       "Button",
-      "Categories-row",
       "Clipping",
       "DataLinks-item",
       "DeskBar-button",
@@ -94,6 +93,8 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "Footer-bar-link",
       "Footer-beat-name",
       "Footer-link",
+      "FrontBlocks-report",
+      "FrontBlocks-wave-link",
       "Index-all",
       "Index-more",
       "IndexRow",
@@ -109,7 +110,6 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "Masthead-item",
       "Masthead-link",
       "Mosaic-all",
-      "Mosaic-credit",
       "Mosaic-row",
       "NewsBox-back",
       "NewsBox-earlier",

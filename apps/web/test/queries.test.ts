@@ -398,17 +398,17 @@ describe("the papers of an edition's page on the database", () => {
         .slice(-4, -1)
         .reverse()
         .map((slot) => `/edition/${slot}`);
-      expect(front).not.toContain('class="Mosaic-whole-link" href="/"');
+      expect(front).not.toContain('class="Mosaic-all" href="/"');
       for (const href of papers) {
         const page = await get(href);
         // Each page shows its own run's heights: a wave was one lower each run.
         const at = runs.indexOf(href.slice("/edition/".length));
-        const heights = [
-          ...page.matchAll(/class="Mosaic-(?:height-)?number"(?: data-new="true")?>(\d+)</g),
-        ].map((m) => Number(m[1]));
+        const heights = [...page.matchAll(/class="Mosaic-(?:height-)?number">(\d+)</g)].map((m) =>
+          Number(m[1]),
+        );
         expect([href, heights]).toEqual([href, [190, 150, 110, 70].map((base) => base - at)]);
         // The way back is on every page but the latest edition's.
-        expect([href, page.includes('class="Mosaic-whole-link" href="/"')]).toEqual([href, true]);
+        expect([href, page.includes('class="Mosaic-all" href="/"')]).toEqual([href, true]);
       }
     });
   }

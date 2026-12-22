@@ -66,10 +66,9 @@ describe("news images and the front page (ADR 0031, section 4)", () => {
     expect(res.headers.get("content-security-policy")).not.toContain("https:;");
   });
 
-  // The mosaic (owner, 2026-12-20, design "J"): the lead and the six wide
-  // tiles after it show the wave's image, on the latest front page and on
-  // an edition's own page; the four single tiles show none.
-  test("on: the lead and the wide tiles carry the wave's image, hotlinked and credited; a wave with none is a tile of words", async () => {
+  // The front page (owner, 2026-12-22): the lead and the stories show the
+  // wave's image, on the latest front page and on an edition's own page.
+  test("on: the lead and the stories carry the wave's image, hotlinked and credited; a wave with none has no picture", async () => {
     const edition = await busy.edition();
     if (edition === null) throw new Error("busy has an edition");
     const [lead, second, third] = edition.ranking;
@@ -84,12 +83,10 @@ describe("news images and the front page (ADR 0031, section 4)", () => {
     }
     const res = await fetchPage(withImages(busy));
     const html = await res.text();
-    // Seven tiles can; the third wave has no image. The five waves after the tiles are small tiles with theirs.
-    expect(html.match(/<img class="Mosaic-image"/g)?.length).toBe(11);
-    expect(html.match(/<article class="Mosaic-small"/g)?.length).toBe(5);
-    expect(html).not.toContain('<a class="Mosaic-row"');
+    // The lead and the five stories can; the third wave has no image.
+    expect(html.match(/<img class="Mosaic-image"/g)?.length).toBe(5);
     expect(html).toContain(
-      `<article class="Mosaic-lead" data-tone="up" data-picture="true"><div class="Mosaic-picture">` +
+      `<div class="Mosaic-picture">` +
         `<img class="Mosaic-image" src="https://img.example.com/${lead.slug}.jpg" alt width="1200" height="675" ` +
         `loading="eager" decoding="async" referrerpolicy="no-referrer"/></div>`,
     );

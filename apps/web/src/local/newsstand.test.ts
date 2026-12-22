@@ -63,9 +63,9 @@ describe("an edition has its own URL", () => {
       [...p.matchAll(/<a class="Mosaic-(?:link|row)" href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
     expect(waves(page)).toEqual(then);
     // The latest edition's own page shows its own.
-    expect(waves(await html(busy, `/edition/${LATEST}`))).toEqual(
-      now.slice(0, waves(await html(busy, "/")).length),
-    );
+    const latest = waves(await html(busy, `/edition/${LATEST}`));
+    expect(latest).toEqual(waves(await html(busy, "/")));
+    expect(latest[0]).toBe(now[0]);
     expect(then).not.toEqual(now);
   });
 

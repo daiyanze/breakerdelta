@@ -63,7 +63,7 @@ describe("every page uses the band", () => {
           "",
         )
         .replace(
-          /^<main class="page" id="main" tabindex="-1">(?:<nav class="SectionNav"[\s\S]*?<\/nav>)?(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState|Mosaic)"[\s\S]*?<\/section>|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
+          /^<main class="page" id="main" tabindex="-1">(?:<nav class="SectionNav"[\s\S]*?<\/nav>)?(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState|Mosaic)"[\s\S]*?<\/section>|<div class="FrontBlocks">[\s\S]*?<\/div>(?=<p><small>|<\/main>)|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
           "",
         );
       expect({ name, outside }).toEqual({ name, outside: "" });
@@ -85,7 +85,7 @@ describe("every page uses the band", () => {
     expect(await tide(createFixtureReadQueries("busy"))).toContain(
       '<h2 id="band-tide" class="Band-name">Tide table</h2>',
     );
-    expect(busy).toContain("Tallest wave of the 14:00 edition");
+    expect(busy).toContain("Up 63% in 24 hours");
     // Before the first scan the page's content is the empty state (#137),
     // and, as the fresh set writes no summaries, the one band that says so (#90).
     expect(fresh).toContain('<h2 class="EmptyState-title">No waves yet.</h2>');
@@ -378,7 +378,7 @@ describe("model text renders as text", () => {
     // track record (#123), the echoes and the site's own ad (#124), and the
     // box's editions (#116).
     expect(main).not.toMatch(
-      /href="(?!\/topic\/|#section-[a-z-]+"|#band-launches"|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}(?:#newsstand)?"|https:\/\/|\/changes\?type=went_flat"|\/changes"|\/record"|\/echoes"|\/reports\/(?:daily|weekly|monthly)\/[\d-]+"|\/waves"|\/privacy"|\/about#own")/,
+      /href="(?!\/topic\/|#section-[a-z-]+"|#band-launches"|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}(?:#newsstand)?"|https:\/\/|\/changes\?type=went_flat"|\/changes"|\/record"|\/echoes"|\/reports\/(?:daily|weekly|monthly)"|\/waves"|\/privacy"|\/about#own")/,
     );
     expect(html).not.toContain('" onmouseover');
     expect(html).toContain("&lt;img src=x onerror=alert(1)>");

@@ -1138,7 +1138,14 @@
           151
         ],
         "image": null,
-        "event": null,
+        "event": {
+          "state": "wave",
+          "early": 40,
+          "heat": 30,
+          "leadHours": 21,
+          "toWaveHours": 6,
+          "rising": false
+        },
         "category": "security",
         "summaries": [
           {
@@ -1313,7 +1320,14 @@
           126
         ],
         "image": null,
-        "event": null,
+        "event": {
+          "state": "wave",
+          "early": 40,
+          "heat": 30,
+          "leadHours": 9,
+          "toWaveHours": 6,
+          "rising": false
+        },
         "category": "open-source",
         "summaries": []
       },
@@ -1438,7 +1452,14 @@
           99
         ],
         "image": null,
-        "event": null,
+        "event": {
+          "state": "wave",
+          "early": 40,
+          "heat": 30,
+          "leadHours": 43,
+          "toWaveHours": 6,
+          "rising": false
+        },
         "category": "agents",
         "summaries": [
           {
@@ -1560,7 +1581,14 @@
           74
         ],
         "image": null,
-        "event": null,
+        "event": {
+          "state": "wave",
+          "early": 40,
+          "heat": 30,
+          "leadHours": 63,
+          "toWaveHours": 6,
+          "rising": false
+        },
         "category": "developer-tools",
         "summaries": []
       },

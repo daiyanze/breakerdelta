@@ -68,37 +68,38 @@ describe("the waves page", () => {
 describe("the latest front page shows the first of each list", () => {
   const busy = createFixtureReadQueries("busy");
 
-  /** The waves the mosaic lists after its tiles. */
+  /** The waves the front page lists after its stories. */
   const more = (html: string) =>
     [...html.matchAll(/<a class="Mosaic-row" href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
-  /** The waves on its tiles, the lead first. */
-  const tiles = (html: string) =>
+  /** The lead and the stories. */
+  const stories = (html: string) =>
     [...html.matchAll(/<a class="Mosaic-link" href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
 
-  test("the mosaic: eleven tiles by rank, then the waves after them up to indexFillRows, and a link to the waves page", async () => {
+  test("the lead, five stories, then rows up to indexFillRows, fifteen waves at most, and a link to the waves page", async () => {
     const edition = await busy.edition();
     if (edition === null) throw new Error("busy has an edition");
+    // Every wave rising, so all of them may show.
+    const up = {
+      ...busy,
+      edition: async () => ({
+        ...edition,
+        ranking: edition.ranking.map((r) => ({ ...r, change24h: 5 })),
+      }),
+    };
     const slugs = edition.ranking.map((r) => r.slug);
-    // The default: eleven tiles, and the ranking's other 5 are under the limit of 30.
-    const front = await page(busy, "/");
-    expect(tiles(front)).toEqual(slugs.slice(0, 11));
-    expect(more(front)).toEqual(slugs.slice(11));
-    expect(front).toContain('<p class="Mosaic-more-note">Ranks 12 to 16 of 16, by height.</p>');
-    expect(front).toContain('<a class="Mosaic-all" href="/waves">');
-    // The limit cuts them.
-    const twelve = await page(showing(busy, { indexFillRows: 12 }), "/");
-    expect(more(twelve)).toEqual(slugs.slice(11, 12));
-    // The larger of the two settings counts.
-    const fourteen = await page(showing(busy, { indexShown: 14, indexFillRows: 0 }), "/");
-    expect(more(fourteen)).toEqual(slugs.slice(11, 14));
-    // Neither above the eleven tiles: no list, and the tiles stay eleven.
-    for (const indexFillRows of [0, 11]) {
-      const none = await page(showing(busy, { indexFillRows }), "/");
-      expect(tiles(none)).toEqual(slugs.slice(0, 11));
-      expect(more(none)).toEqual([]);
-      expect(none).not.toContain("Mosaic-more");
-    }
-    expect(tiles(await page(showing(busy, { indexShown: 3 }), "/"))).toHaveLength(11);
+    const front = await page(up, "/");
+    expect(stories(front)).toEqual(slugs.slice(0, 6));
+    expect(more(front)).toEqual(slugs.slice(6, 15));
+    expect(front).toContain('<a class="Mosaic-all" href="/waves">See all 16 waves</a>');
+    // The limit cuts them, and the larger of the two settings counts.
+    expect(more(await page(showing(up, { indexFillRows: 12 }), "/"))).toEqual(slugs.slice(6, 12));
+    const sixteen = await page(showing(up, { indexShown: 16, indexFillRows: 0 }), "/");
+    expect(more(sixteen)).toEqual(slugs.slice(6));
+    // Neither above the stories: no list, and the stories stay.
+    const none = await page(showing(up, { indexShown: 3, indexFillRows: 0 }), "/");
+    expect(stories(none)).toEqual(slugs.slice(0, 6));
+    expect(more(none)).toEqual([]);
+    expect(none).not.toContain("Mosaic-rows");
   });
 
   test("no fading notices on the front page (taken off in 2026-12)", async () => {

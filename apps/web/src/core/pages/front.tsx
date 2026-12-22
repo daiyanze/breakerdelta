@@ -5,17 +5,16 @@
  * language (#107). The header is the masthead with the edition in its row
  * (`strip.tsx`).
  *
- * The latest front page (`/`) is the mosaic (owner, 2026-12-19;
- * `mosaic.tsx`): the eleven tallest waves as tiles, with their news images
- * (owner, 2026-12-20, design "J"), the subscribe form and
- * the way to the whole ranking as two tiles among them, and the waves
- * after them as a list (owner, 2026-12-20: no ranking block, no earlier
- * editions and no edition line in the header). The tide table is on its own page (`tide-page.tsx`).
+ * The latest front page (`/`; owner, 2026-12-22) is the tallest wave and
+ * the rising ones with the subscribe form (`mosaic.tsx`), then the blocks
+ * under them (`front-blocks.tsx`): the waves seen before the mainstream
+ * press, the report's guide, the week's tallest, each section's top and
+ * the new launches. The tide table is on its own page (`tide-page.tsx`).
  *
  * The same page at `/edition/<slot>` shows that run's edition in the same
- * layout (owner, 2026-12-19): its lead names the edition and its day, its
- * editions tile has the way back to the latest edition, and the list under
- * the tiles holds every other wave of that run. A slot with no edition is
+ * layout (owner, 2026-12-19): its lead names the edition and its day, the
+ * link under the waves is the way back to the latest edition, and every
+ * other wave of that run is listed. A slot with no edition is
  * a 404. The newsstand is off every page for now (owner, 2026-12-19).
  *
  * With nothing to show (#137, boards 17 to 19), the page says so with the
@@ -30,15 +29,14 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
-import { categories, sectionNav } from "./categories.tsx";
+import { sectionNav } from "./categories.tsx";
 import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
+import { frontBlocks, frontReports } from "./front-blocks.tsx";
 import { pageLanguages } from "./head.tsx";
-import { launches } from "./launches.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { mosaic } from "./mosaic.tsx";
 import { editionDay, editionPath } from "./newsstand.tsx";
-import { reportTiles } from "./reports.tsx";
 import { clockOf, localTime, pageStrip } from "./strip.tsx";
 
 /** The model headline in `lang` when there is one, else the source's own headline. */
@@ -218,10 +216,10 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   });
   const href = (row: RankRow) => pathIn(`/topic/${row.slug}`, ctx.lang, meta);
   const tiles = edition === null ? null : mosaic(edition, meta, ctx.lang, t, href, ctx.answer);
-  // The three reports: on the latest front page only.
-  const papers =
+  // The reports: on the latest front page only.
+  const reports =
     edition !== null && edition.slot === meta.lastSlot && edition.ranking.length > 0
-      ? await reportTiles(ctx.queries, meta, ctx.lang, t)
+      ? await frontReports(ctx.queries)
       : null;
   // The mosaic's tile shows the subscribe form's answer when it is on the page; the footer's form then rests.
   const { answer: _shown, ...resting } = ctx;
@@ -242,18 +240,10 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           />
         ) : (
           <>
-            {/* The section bar: over the latest edition's news, where the categories block is. */}
+            {/* The section bar: over the latest edition's news. */}
             {edition.slot === meta.lastSlot ? sectionNav(edition, meta, ctx.lang, t, href) : null}
             {tiles}
-            {/* New things to try: one source is enough, so not waves (owner, 2026-12-21). */}
-            {launches(edition, meta.timeZone, t, ctx.lang)}
-            {/* The reports and the categories: the latest edition only. */}
-            {edition.slot === meta.lastSlot ? (
-              <>
-                {papers}
-                {categories(edition, meta, ctx.lang, t, href)}
-              </>
-            ) : null}
+            {frontBlocks(edition, reports, meta, ctx.lang, t, href)}
             {ctx.fixtures ? fixtureNote(t) : null}
           </>
         )}

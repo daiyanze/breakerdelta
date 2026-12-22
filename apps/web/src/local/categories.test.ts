@@ -5,8 +5,8 @@ import { byCategory, categoryName } from "../core/pages/categories.tsx";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
 
-// The latest front page's categories block (owner, 2026-12-20), as the
-// site serves it. The site core cannot import fixtures (check-deps), so it
+// The latest front page's top wave of each section (owner, 2026-12-22), as
+// the site serves it. The site core cannot import fixtures (check-deps), so it
 // is checked here.
 
 const busy = createFixtureReadQueries("busy");
@@ -18,7 +18,7 @@ async function page(q: ReadQueries, path = "/"): Promise<string> {
 }
 
 const block = (html: string) => {
-  const from = html.indexOf('<section class="Categories"');
+  const from = html.search(/<section aria-label="(?:Top of each section|各板块第一)"/);
   return from < 0 ? "" : html.slice(from, html.indexOf("</section>", from));
 };
 
@@ -46,37 +46,35 @@ describe("the latest front page groups its waves by category", () => {
     expect(firsts).toEqual([...firsts].sort((a, b) => a - b));
   });
 
-  test("the block is after the mosaic, one item per category, the tallest wave its heading", async () => {
+  test("the block is after the news, one item per category with its tallest wave", async () => {
     const html = await page(busy);
-    const at = (part: string) => html.indexOf(part);
-    expect(at('<section class="Mosaic"')).toBeLessThan(at('<section class="Categories"'));
-    expect(html).not.toContain('<section class="Ranking"');
-    const out = block(html);
-    expect(out.split('<li class="Categories-item" id="section-').length - 1).toBe(8);
-    expect(out).toContain(
-      '<strong class="Categories-name">Infrastructure and chips</strong>' +
-        '<span class="Categories-count">2 waves</span></p><h3 class="Categories-lead">' +
-        '<a class="Categories-link" href="/topic/chipmaker-board-founder-ceo"',
+    expect(html.indexOf('<section class="Mosaic"')).toBeLessThan(
+      html.indexOf("Top of each section"),
     );
-    expect(out).toContain('<span class="Categories-count">1 wave</span>');
+    const out = block(html);
+    expect(out.split('<li class="FrontBlocks-section" id="section-').length - 1).toBe(8);
+    expect(out).toContain(
+      '<strong class="FrontBlocks-category">Infrastructure and chips</strong>' +
+        '<a class="FrontBlocks-wave-link" href="/topic/chipmaker-board-founder-ceo" lang="en">',
+    );
+    // The category's second wave is not in it.
+    expect(out).not.toContain("cloud-outage-postmortem");
     expect(out).not.toContain("robotaxi-permit-expands");
   });
 
   test("names are the page's language's; a key the strings do not know is shown as words", async () => {
     const zh = block(await page(busy, "/zh-hans/"));
-    expect(zh).toContain('aria-label="板块"');
-    expect(zh).toContain('<strong class="Categories-name">算力与芯片</strong>');
-    expect(zh).toContain('<span class="Categories-count">2 个浪</span>');
+    expect(zh).toContain('<strong class="FrontBlocks-category">算力与芯片</strong>');
     expect(categoryName("policy-business", translator("ja"))).toBe("政策とビジネス");
     expect(categoryName("space-launch", translator("en"))).toBe("space launch");
   });
 
   test("no wave has a category: no block; an earlier edition's page has none either", async () => {
     const plain = await ranked((row) => ({ ...row, category: null }));
-    expect(await page(plain)).not.toContain('class="Categories"');
+    expect(block(await page(plain))).toBe("");
     const older = await page(busy, "/edition/20261119T0200");
     expect(older).toContain('<section class="Mosaic"');
-    expect(older).not.toContain('class="Categories"');
+    expect(block(older)).toBe("");
   });
 });
 
@@ -107,7 +105,7 @@ describe("the latest front page's section bar (owner, 2026-12-20)", () => {
   test("a name's link leads to its category's item in the block; an owner's own key comes last", async () => {
     const html = await page(busy);
     for (const m of bar(html).matchAll(/class="SectionNav-link" href="#(section-[a-z-]+)"/g)) {
-      expect(html).toContain(`<li class="Categories-item" id="${m[1]}">`);
+      expect(html).toContain(`<li class="FrontBlocks-section" id="${m[1]}">`);
     }
     const own = await ranked((row, i) => (i === 0 ? { ...row, category: "space-launch" } : row));
     const keys = [
@@ -136,7 +134,7 @@ describe("the latest front page's section bar (owner, 2026-12-20)", () => {
   test("a launch's line shows under its title in the band, in the page's language (ADR 0045)", async () => {
     const zh = await page(busy, "/zh-hans/");
     expect(zh).toContain(
-      '<span class="SourceEchoes-summary" lang="zh">把同一个提示词并排交给几个模型运行的笔记本，可免费试用。</span>',
+      '<p class="FrontBlocks-note" lang="zh">把同一个提示词并排交给几个模型运行的笔记本，可免费试用。</p>',
     );
     const ja = await page(busy, "/ja/");
     expect(ja).toContain("一つのプロンプトを複数のモデルで並べて実行するノート");

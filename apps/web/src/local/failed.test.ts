@@ -154,7 +154,7 @@ describe("a section whose own read fails (issue 138)", () => {
       for (const kept of [
         'class="Mosaic-lead"',
         'class="Mosaic-subscribe"',
-        'class="Mosaic-more"',
+        'class="FrontBlocks"',
       ]) {
         expect(good).toContain(kept);
         expect(bad).toContain(kept);
