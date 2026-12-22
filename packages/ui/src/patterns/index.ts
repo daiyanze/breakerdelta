@@ -181,13 +181,15 @@ export {
   type RelatedWavesProps,
 } from "./RelatedWaves/RelatedWaves.tsx";
 export {
-  REPORT_HIGHLIGHTS,
+  REPORT_OTHERS,
   type ReportArchiveItem,
-  type ReportGuide,
+  type ReportImage,
   ReportIssue,
   type ReportIssueProps,
-  type ReportItem,
-  type ReportSection,
+  type ReportLaunch,
+  type ReportPart,
+  type ReportText,
+  type ReportWaveRow,
 } from "./ReportIssue/ReportIssue.tsx";
 export {
   REPORT_LINES,

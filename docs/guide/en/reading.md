@@ -49,7 +49,7 @@ sources, its summary stays.
 ## What a model does, and what code does
 
 - **A model writes** the topic's name, the summary and its translations, and
-  the guide that opens a report.
+  the guide of a report.
 - **Code decides** whether a topic is a wave, its height and its rank, and
   whether a summary carries a warning label.
 
