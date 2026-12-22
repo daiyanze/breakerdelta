@@ -687,7 +687,7 @@ export const SettingsSchema = z.object({
    * over every host. Each one holds its body in memory until it is stored,
    * so this bounds the scan's memory (exceededMemory since #750).
    */
-  fetchConcurrency: z.number().int().min(1).max(32).default(4),
+  fetchConcurrency: z.number().int().min(1).max(32).default(6),
   /**
    * Largest body, in kilobytes, the scan step reads from one source URL. A
    * longer answer fails for that URL, so one huge feed cannot take the

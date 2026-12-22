@@ -115,7 +115,7 @@
     "fetchRetries": 2,
     "fetchRetryDelaySeconds": 2,
     "fetchPerHost": 2,
-    "fetchConcurrency": 4,
+    "fetchConcurrency": 6,
     "fetchMaxKilobytes": 4096,
     "assignBatchSize": 20,
     "assignShortlistSize": 30,

@@ -122,4 +122,24 @@ describe("atMost: a limit over every host", () => {
     await expect(first).rejects.toThrow("boom");
     expect(await second).toBe("ran");
   });
+
+  test("a task waiting aside gives up its place until the wait ends", async () => {
+    const atOnce = atMost(1);
+    const order: string[] = [];
+    let wake: () => void = () => {};
+    const sleeping = new Promise<void>((r) => {
+      wake = r;
+    });
+    const first = atOnce(async () => {
+      order.push("first starts");
+      await atOnce.aside(sleeping);
+      order.push("first resumes");
+    });
+    const second = atOnce(async () => {
+      order.push("second runs");
+      wake();
+    });
+    await Promise.all([first, second]);
+    expect(order).toEqual(["first starts", "second runs", "first resumes"]);
+  });
 });

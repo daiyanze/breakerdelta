@@ -47,7 +47,7 @@ import { and, eq, lt, max } from "drizzle-orm";
 import { type Adapter, ParseError } from "../sources/adapter.ts";
 import { type FetchResult, fetchSource, userAgent } from "../sources/http.ts";
 import type { LaunchGroup } from "../sources/launch-groups.ts";
-import { atMost, type GiveUp, perHost } from "./host-limit.ts";
+import { type AtMost, atMost, type GiveUp, perHost } from "./host-limit.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 
@@ -206,7 +206,7 @@ async function scanGroup(
   nowMs: number,
   fetchOne: (url: string) => Promise<FetchResult>,
   store: (index: number, response: RawResponse) => Promise<void>,
-  atOnce: <T>(task: () => Promise<T>) => Promise<T>,
+  atOnce: AtMost,
 ): Promise<GroupScan> {
   const result: GroupScan = {
     groupId: group.id,
@@ -294,12 +294,18 @@ async function lastGoodScans(db: Db, slot: string): Promise<Map<string, string>>
   return new Map(rows.flatMap((r) => (r.slot === null ? [] : [[r.groupId, r.slot] as const])));
 }
 
+/** The wait before a retry: the deps' sleep in tests, else a timer. */
+function pause(deps: ScanDeps, ms: number): Promise<void> {
+  return deps.sleep ? deps.sleep(ms) : new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
+
 export function scanStep(deps: ScanDeps): Step {
   return {
     name: "scan",
     async run(ctx): Promise<ScanOutput> {
       const nowMs = ctx.now();
       const { settings } = await readSettings(ctx.db, nowMs);
+      const atOnce = atMost(settings.fetchConcurrency);
       const fetchOne = perHost(
         settings.fetchPerHost,
         (url: string) =>
@@ -310,11 +316,10 @@ export function scanStep(deps: ScanDeps): Step {
             retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
             maxBytes: settings.fetchMaxKilobytes * 1024,
             fetch: deps.fetch,
-            ...(deps.sleep ? { sleep: deps.sleep } : {}),
+            sleep: (ms) => atOnce.aside(pause(deps, ms)),
           }),
         HOST_DOWN,
       );
-      const atOnce = atMost(settings.fetchConcurrency);
 
       const last = await lastGoodScans(ctx.db, ctx.slot);
       const desk = await switches(ctx.db);
@@ -415,6 +420,7 @@ export async function rescanMissing(
   before: ScanOutput,
 ): Promise<Rescan> {
   const { settings } = await readSettings(db, nowMs);
+  const atOnce = atMost(settings.fetchConcurrency);
   const fetchOne = perHost(
     settings.fetchPerHost,
     (url: string) =>
@@ -425,11 +431,10 @@ export async function rescanMissing(
         retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
         maxBytes: settings.fetchMaxKilobytes * 1024,
         fetch: deps.fetch,
-        ...(deps.sleep ? { sleep: deps.sleep } : {}),
+        sleep: (ms) => atOnce.aside(pause(deps, ms)),
       }),
     HOST_DOWN,
   );
-  const atOnce = atMost(settings.fetchConcurrency);
   const desk = await switches(db);
   const due: { group: LaunchGroup; adapter: Adapter }[] = [];
   for (const id of await missedGroups(db, slot)) {

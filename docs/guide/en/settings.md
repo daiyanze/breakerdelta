@@ -37,7 +37,7 @@ set where the instance runs, so that no desk editor can change them. See
   doubled before each next one.
 - `fetchPerHost` (default `2`): the most source URLs on one host that a
   scan fetches at a time, so a host with many feeds is not flooded.
-- `fetchConcurrency` (default `4`): the most source URLs a scan reads at
+- `fetchConcurrency` (default `6`): the most source URLs a scan reads at
   a time over every host, which bounds the scan's memory.
 - `fetchMaxKilobytes` (default `4096`): the largest body read from one
   source URL; a longer answer fails for that URL.
