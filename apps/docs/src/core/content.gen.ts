@@ -5137,6 +5137,42 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "modelSpacingSeconds",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "): once a provider has answered 429 (rate limited) in a run, at least this many seconds between its calls.",
+              ],
+              [
+                {
+                  text: "modelWaitSeconds",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "65",
+                  code: true,
+                },
+                "): after a 429, a wait up to this long is waited out and the call asked again; a longer one (a daily limit) skips the provider for the run.",
+              ],
+              [
+                {
+                  text: "modelWaitBudgetSeconds",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "300",
+                  code: true,
+                },
+                "): seconds a run may wait in all after 429s.",
+              ],
+              [
+                {
                   text: "assignBatchSize",
                   code: true,
                 },
@@ -11300,6 +11336,42 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "modelSpacingSeconds",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：某个提供方在本轮返回过 429（限流）后，对它的两次调用至少间隔这么多秒。",
+              ],
+              [
+                {
+                  text: "modelWaitSeconds",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "65",
+                  code: true,
+                },
+                "）：返回 429 后，要等的时间不超过这个秒数就等完再问一次；更长（每日额度用完）就在本轮跳过这个提供方。",
+              ],
+              [
+                {
+                  text: "modelWaitBudgetSeconds",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "300",
+                  code: true,
+                },
+                "）：一轮里因 429 等待的总秒数上限。",
+              ],
+              [
+                {
                   text: "assignBatchSize",
                   code: true,
                 },
@@ -17460,6 +17532,42 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：一次模型呼叫最多等多少秒，超時就換鏈上的下一個提供方。本地模型較慢時可以調大。範圍 10 到 300。",
+              ],
+              [
+                {
+                  text: "modelSpacingSeconds",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：某個提供方在本輪返回過 429（限流）後，對它的兩次呼叫至少間隔這麼多秒。",
+              ],
+              [
+                {
+                  text: "modelWaitSeconds",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "65",
+                  code: true,
+                },
+                "）：返回 429 後，要等的時間不超過這個秒數就等完再問一次；更長（每日額度用完）就在本輪跳過這個提供方。",
+              ],
+              [
+                {
+                  text: "modelWaitBudgetSeconds",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "300",
+                  code: true,
+                },
+                "）：一輪裡因 429 等待的總秒數上限。",
               ],
               [
                 {
@@ -23633,6 +23741,42 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：モデル呼び出し 1 回を待つ秒数。超えるとチェーンの次の提供元に移ります。遅いローカルモデルなら大きくします。10 から 300。",
+              ],
+              [
+                {
+                  text: "modelSpacingSeconds",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：その回に 429（レート制限）を返した提供元への呼び出しは、少なくともこの秒数を空けます。",
+              ],
+              [
+                {
+                  text: "modelWaitSeconds",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "65",
+                  code: true,
+                },
+                "）：429 のあと、待ち時間がこの秒数以内なら待ってからもう一度呼びます。それより長い（1 日の上限）ときは、その回はその提供元を飛ばします。",
+              ],
+              [
+                {
+                  text: "modelWaitBudgetSeconds",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "300",
+                  code: true,
+                },
+                "）：1 回の実行で 429 のために待つ秒数の合計の上限。",
               ],
               [
                 {

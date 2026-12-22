@@ -568,8 +568,12 @@ null when the response did not give it. For an `error` row, `failure` is
 why no answer came, one of the judge's `FAILURE_KINDS` (`http-429`,
 `http-4xx`, `http-5xx`, `timeout`, `network`, `empty`, `other`), and
 `http_status` the status when the provider answered with an error status;
-both null otherwise, and on rows written before migration 0025. `at` is
-when the step recorded it.
+both null otherwise, and on rows written before migration 0025. For a 429,
+`retry_after_seconds` is the wait the provider gave (its `retry-after`
+header or Gemini's `retryDelay`) and `limit_window` is `minute` or `day`
+when its error named which limit it hit; null otherwise and before
+migration 0028. Only these values are read from the error, never kept as
+text. `at` is when the step recorded it.
 A failed chain call's calls are recorded too, and a retried step attempt's
 calls are new rows: each was a real call. The row holds no key, no message
 and no error text (`apps/pipeline/src/core/usage.ts`). The fake driver

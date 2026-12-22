@@ -770,6 +770,10 @@ export const modelCalls = sqliteTable(
     failure: text("failure"),
     /** For an `error` row the provider answered with an error status: that status. */
     httpStatus: integer("http_status"),
+    /** For a 429: the seconds the provider said to wait (migration 0028); null when it did not say. */
+    retryAfterSeconds: integer("retry_after_seconds"),
+    /** For a 429: `minute` or `day`, the limit its error named (migration 0028); null when it named none. */
+    limitWindow: text("limit_window"),
     at: integer("at").notNull(),
   },
   (t) => [

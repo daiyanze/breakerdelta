@@ -4,6 +4,26 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L48 A 429 is waited out or the provider is left alone, never asked again at once
+
+- **Date:** 2026-12-22. **Status:** active.
+- **What happened:** After L47's fix, the 07:00 UTC run stopped assign
+  after six failed batches and placed 40 echoes; 953 recent echoes kept no
+  topic, and every summarize call that run was a 429. The chain moved to
+  the next provider on a 429 at once and asked the same provider again on
+  the next call, so free per-minute limits were hit again and again, and a
+  daily limit was asked all day. `model_calls` kept the status only, so
+  which limit it was could not be told.
+- **Rule:** One gate per run paces every chain: after a 429 a provider is
+  held until the time it gave, then spaced (`modelSpacingSeconds`); a
+  short wait is waited out and asked once more, a long one (a daily limit)
+  skips the provider for the run; waits are bounded (`modelWaitSeconds`,
+  `modelWaitBudgetSeconds`). A 429's wait and window are recorded.
+- **Scope:** `packages/judge` (`pace.ts`, `callChain`), `runModel`.
+- **Check:** `packages/judge/src/pace.test.ts`; `chains.test.ts` ("model
+  pacing").
+- **Evidence:** production `model_calls` of slots 20261222T0600 and T0700.
+
 ## L47 A backlog goes newest first, and a refusing provider is not asked again
 
 - **Date:** 2026-12-22. **Status:** active.

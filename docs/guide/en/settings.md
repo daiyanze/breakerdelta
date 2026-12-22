@@ -151,6 +151,13 @@ set where the instance runs, so that no desk editor can change them. See
 - `modelTimeoutSeconds` (default `60`): seconds one model call may take
   before the chain moves on to its next provider. Raise it for a slow
   local model. 10 to 300.
+- `modelSpacingSeconds` (default `5`): once a provider has answered 429
+  (rate limited) in a run, at least this many seconds between its calls.
+- `modelWaitSeconds` (default `65`): after a 429, a wait up to this long
+  is waited out and the call asked again; a longer one (a daily limit)
+  skips the provider for the run.
+- `modelWaitBudgetSeconds` (default `300`): seconds a run may wait in all
+  after 429s.
 - `assignBatchSize` (default `20`): new echoes per grouping call.
 - `assignShortlistSize` (default `30`): existing topics offered per
   grouping call.
