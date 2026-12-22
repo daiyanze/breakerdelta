@@ -75,6 +75,9 @@ order: 22
 - `summarizeProviders`（默认：默认模型链）：写摘要的模型链。
 - `queueFallbackMinutes`（默认 `30`）：任务队列排在摘要链或归组链第一位时，超过这个时间没人回答的任务交给那条链上后面的提供方。
 - `modelTimeoutSeconds`（默认 `60`）：一次模型调用最多等多少秒，超时就换链上的下一个提供方。本地模型较慢时可以调大。范围 10 到 300。
+- `modelSpacingSeconds`（默认 `5`）：某个提供方在本轮返回过 429（限流）后，对它的两次调用至少间隔这么多秒。
+- `modelWaitSeconds`（默认 `65`）：返回 429 后，要等的时间不超过这个秒数就等完再问一次；更长（每日额度用完）就在本轮跳过这个提供方。
+- `modelWaitBudgetSeconds`（默认 `300`）：一轮里因 429 等待的总秒数上限。
 - `assignBatchSize`（默认 `20`）：每次归组调用处理的新回波数。
 - `assignShortlistSize`（默认 `30`）：每次归组调用提供的已有话题数。
 - `assignActivityDays`（默认 `7`）：安静超过这么多天的话题不再提供，回来的故事会开新话题。

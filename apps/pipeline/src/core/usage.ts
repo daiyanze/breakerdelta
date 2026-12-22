@@ -39,6 +39,8 @@ export async function recordCalls(
       totalTokens: c.usage.totalTokens ?? null,
       failure: c.failure ?? null,
       httpStatus: c.status ?? null,
+      retryAfterSeconds: c.retryAfterSeconds ?? null,
+      limitWindow: c.limitWindow ?? null,
       at,
     }),
   );

@@ -625,6 +625,25 @@ export const SettingsSchema = z.object({
    * step stays well inside `runLeaseMinutes`.
    */
   modelTimeoutSeconds: z.number().int().min(10).max(300).default(60),
+  /**
+   * After a provider answers 429 (rate limited) in a run, at least this many
+   * seconds between two of its calls for the rest of the run. A provider
+   * that has not said 429 is not slowed. 5 keeps a provider at 12 calls a
+   * minute, under the free tiers' per-minute request limits.
+   */
+  modelSpacingSeconds: z.number().int().min(0).max(120).default(5),
+  /**
+   * The longest wait, in seconds, after a 429 for which the same request is
+   * asked again once. A longer wait (a daily limit) skips the provider for
+   * the run instead, without asking it again.
+   */
+  modelWaitSeconds: z.number().int().min(0).max(600).default(65),
+  /**
+   * Seconds a run's model calls may wait in all, after 429s. Past it a
+   * rate-limited provider is skipped. Keeps a run well inside the cron's
+   * wall time and `runLeaseMinutes`.
+   */
+  modelWaitBudgetSeconds: z.number().int().min(0).max(1200).default(300),
   feedLimit: z.number().int().positive().default(100),
   /** The site's time zone: day boundaries, labels and the mail send time. */
   timeZone: TimeZoneSchema.default("Asia/Tokyo"),

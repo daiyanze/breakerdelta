@@ -28,10 +28,12 @@
  */
 import { type Provider, QUEUE_URL, type Settings } from "@bd/contracts";
 import {
+  type ChainOptions,
   chainDriver,
   type DriverPrompts,
   fakeDriver,
   type ModelDriver,
+  providerGate,
   type ResolvedProvider,
 } from "@bd/judge";
 import {
@@ -257,7 +259,15 @@ export function resolveProviders(
 export function runModel(
   name: ModelDriverName | null,
   settings: Pick<Settings, "assignProviders" | "summarizeProviders"> &
-    Partial<Pick<Settings, "modelTimeoutSeconds">>,
+    Partial<
+      Pick<
+        Settings,
+        | "modelTimeoutSeconds"
+        | "modelSpacingSeconds"
+        | "modelWaitSeconds"
+        | "modelWaitBudgetSeconds"
+      >
+    >,
   secret: SecretReader,
   fetch: typeof globalThis.fetch,
   prompts: DriverPrompts | null = null,
@@ -284,8 +294,21 @@ export function runModel(
   // Absent (tests): the chain's own default.
   const timeoutMs =
     settings.modelTimeoutSeconds === undefined ? undefined : settings.modelTimeoutSeconds * 1000;
-  const options =
-    timeoutMs === undefined ? { fetch: modelFetch } : { fetch: modelFetch, timeoutMs };
+  // One gate for the run's chains: a provider that says 429 is paced for
+  // every task (`@bd/judge` pace.ts). Absent settings (tests): no pacing.
+  const gate =
+    settings.modelWaitBudgetSeconds === undefined
+      ? undefined
+      : providerGate({
+          spacingMs: (settings.modelSpacingSeconds ?? 0) * 1000,
+          maxWaitMs: (settings.modelWaitSeconds ?? 0) * 1000,
+          budgetMs: settings.modelWaitBudgetSeconds * 1000,
+        });
+  const options: ChainOptions = {
+    fetch: modelFetch,
+    ...(timeoutMs === undefined ? {} : { timeoutMs }),
+    ...(gate === undefined ? {} : { gate }),
+  };
   const chain = (providers: readonly Provider[], prompted: boolean) => {
     if (prompts === null || !usable(providers, prompted)) return null;
     const resolved = resolveProviders(providers, secret, providerKeyHosts, bound);

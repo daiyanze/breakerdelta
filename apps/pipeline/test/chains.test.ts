@@ -520,3 +520,48 @@ describe("modelTimeoutSeconds: how long one model call may take", () => {
     expect(new Set(await timeouts())).toEqual(new Set([60_000]));
   });
 });
+
+describe("model pacing: one gate for the run's chains", () => {
+  const daily = () =>
+    new Response('{"error":{"message":"Limit reached on requests per day (RPD)"}}', {
+      status: 429,
+    });
+  const run = (settings: { modelWaitBudgetSeconds?: number }) => {
+    const hosts: string[] = [];
+    const fetchImpl = async (input: string | URL | Request) => {
+      const host = new URL(String(input)).host;
+      hosts.push(host);
+      return host.startsWith("busy") ? daily() : Response.json({});
+    };
+    const m = runModel(
+      null,
+      {
+        assignProviders: [provider("busy", "BUSY"), provider("ok", "OK")],
+        summarizeProviders: [provider("busy", "BUSY"), provider("ok", "OK")],
+        modelSpacingSeconds: 5,
+        modelWaitSeconds: 65,
+        ...settings,
+      },
+      stringVars({ BUSY: "test-key-busy", OK: "test-key-ok" }),
+      fetchImpl as unknown as typeof fetch,
+      PROMPTS,
+      { ...HOSTS, BUSY: ["busy.test"] },
+    );
+    return { m, hosts };
+  };
+
+  test("a provider at its daily limit is asked once in the run, by any task", async () => {
+    const { m, hosts } = run({ modelWaitBudgetSeconds: 300 });
+    await m.assign?.assign({ echoes: [], topics: [] }).catch(() => null);
+    await m.assign?.assign({ echoes: [], topics: [] }).catch(() => null);
+    await m.attend?.attend?.({ topics: [] } as never).catch(() => null);
+    expect(hosts.filter((h) => h.startsWith("busy")).length).toBe(1);
+  });
+
+  test("without the settings (older callers), every call goes as before", async () => {
+    const { m, hosts } = run({});
+    await m.assign?.assign({ echoes: [], topics: [] }).catch(() => null);
+    await m.assign?.assign({ echoes: [], topics: [] }).catch(() => null);
+    expect(hosts.filter((h) => h.startsWith("busy")).length).toBe(2);
+  });
+});
