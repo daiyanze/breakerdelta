@@ -207,7 +207,7 @@ set where the instance runs, so that no desk editor can change them. See
   never used.
 - `newsImageChecksPerRun` (default `50`): image addresses checked per run
   before they are kept; `0` checks none.
-- `trendRuns` (default `8`): runs shown in a wave's trend line.
+- `trendHours` (default `24`): hours a wave's height chart reaches back.
 - `relatedWaves` (default `3`): waves in a topic page's "Also up right
   now".
 - `feedLimit` (default `100`): items per page of search results.

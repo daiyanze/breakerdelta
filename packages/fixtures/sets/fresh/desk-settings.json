@@ -33,7 +33,7 @@
     "siteCacheSeconds": 60,
     "siteSharedCacheSeconds": 3600,
     "siteName": "Breaker Delta",
-    "trendRuns": 8,
+    "trendHours": 24,
     "relatedWaves": 3,
     "indexShown": 10,
     "indexFillRows": 30,
