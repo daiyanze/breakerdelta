@@ -284,11 +284,12 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         ["draft-slug", "2026-11-19T12:00:00+09:00", 30],
       ],
     );
-    // The last four finished runs: the failed and the missing one are not among them.
+    // The finished runs of the last three hours.
     equal(e.ranking[0]?.trend, [94, 96, 98, 100]);
     equal(e.ranking[1]?.trend, [50, 60, 70, 80]);
     const then = await (await read()).edition({ slot: "20261119T0200" });
-    equal(then?.ranking[0]?.trend, [84, 86, 88, 94]);
+    // Three hours again: the failed and the missing run give no height.
+    equal(then?.ranking[0]?.trend, [88, 94]);
   });
 
   check("edition: the 24-hour change is measured from the point a day before", async () => {
@@ -1579,11 +1580,11 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     "The Tide",
   ]);
   display(
-    "trendRuns",
+    "trendHours",
     async (q) => (await q.edition())?.ranking[0]?.trend,
     [94, 96, 98, 100],
-    [2, [98, 100]],
-    [5, [88, 94, 96, 98, 100]],
+    [1, [98, 100]],
+    [6, [88, 94, 96, 98, 100]],
   );
   display(
     "relatedWaves",

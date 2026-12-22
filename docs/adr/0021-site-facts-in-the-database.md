@@ -34,7 +34,7 @@ Marked per lesson L16.
 | `overdueGraceDays` is 3 | board 07 ("3 days after its due date"); as the setting's default, the agent's proposal, awaiting the owner |
 | `recentScans` is 48 | board 22 ("The last 48 hourly scans"); as the setting's default, the agent's proposal, awaiting the owner |
 | `siteName` is "Breaker Delta" | inherited: the fixtures' site name |
-| `classifiedsShown` 11, `trendRuns` 8, `relatedWaves` 3 | agent's proposal: the largest the `busy` fixtures show, awaiting the owner |
+| `classifiedsShown` 11, `trendRuns` 8 (`trendHours` 24 since 2026-12-22, `docs/settings.md`), `relatedWaves` 3 | agent's proposal: the largest the `busy` fixtures show, awaiting the owner |
 | `failingAfterMissed` 3 | agent's proposal: the fixtures call 1 missed late and 4 failing, so 2, 3 and 4 all fit; awaiting the owner |
 | `stubDays` 8 | agent's proposal: the fixtures' 11:00 edition of Nov 19 shows a test due Nov 26 18:00, more than 7 times 24 hours later; awaiting the owner |
 | The setting names, and every minimum and maximum | agent's proposal |

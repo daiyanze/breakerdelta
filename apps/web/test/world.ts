@@ -106,7 +106,7 @@ export const SOURCE_IDS = ["forum_a", "labs_c", "papers_d", "never_e", "press_b"
 
 /** The display settings the written world stores: low enough for its few rows to reach them. */
 export const DISPLAY = {
-  trendRuns: 4,
+  trendHours: 3,
   relatedWaves: 3,
   recentScans: 3,
   failingAfterMissed: 2,

@@ -237,7 +237,7 @@ export const RankRowSchema = z.object({
   echoCount: z.number().int().positive(),
   state: WaveStateSchema,
   formedAt: InstantSchema,
-  /** Heights at the last few runs, oldest first, ending at this run. */
+  /** Heights at the finished runs of the last `trendHours`, oldest first, ending at this run. */
   trend: z.array(HeightSchema).min(1),
   /** The wave's image, chosen by code (ADR 0031, section 4); null when none, hidden, or `newsImages` is off. */
   image: ImageSchema.nullable(),

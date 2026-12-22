@@ -37,6 +37,8 @@ export function seaState(formedToday: number): Edition["seaState"] {
 export const nextSlotStart = (now: number, intervalMinutes: number) =>
   slotStart(slotId(now, intervalMinutes)) + intervalMinutes * 60_000;
 
+const HOUR_MS = 3_600_000;
+
 /** Bars on a small paper: the number the read contract fixes (`EditionSlot.top`). */
 const BARS = 3;
 
@@ -44,7 +46,7 @@ const BARS = 3;
  * The days whose editions are offered by the site's calendar, newest first:
  * the `editionDays` setting's number of them, today included (ADR 0015). A
  * limit on what the site offers (#144); retention keeps runs at least this
- * long, plus the days `trendRuns` reaches back (#459).
+ * long, plus the days `trendHours` reaches back (#459).
  */
 async function offeredDays(ctx: QueryContext): Promise<string[]> {
   const { timeZone, editionDays } = await ctx.settings();
@@ -61,11 +63,12 @@ async function runsIn(ctx: QueryContext, from: number, to: number) {
     .orderBy(asc(runs.slot));
 }
 
-/** Each wave's heights at the last few finished runs up to `slot`, oldest first. */
+/** Each wave's heights at the finished runs of the `trendHours` up to `slot`, both ends included, oldest first. */
 async function trends(ctx: QueryContext, slot: string, ids: readonly string[]) {
-  const { trendRuns } = await ctx.settings();
-  const last = sql`(SELECT r.slot FROM ${runs} r WHERE r.status = 'done' AND r.slot <= ${slot}
-    ORDER BY r.slot DESC LIMIT ${trendRuns})`;
+  const { trendHours } = await ctx.settings();
+  const from = slotId(slotStart(slot) - trendHours * HOUR_MS, 1);
+  const last = sql`(SELECT r.slot FROM ${runs} r WHERE r.status = 'done'
+    AND r.slot >= ${from} AND r.slot <= ${slot})`;
   const rows = await ctx.db
     .select({ id: wavePoints.topicId, height: wavePoints.height })
     .from(wavePoints)

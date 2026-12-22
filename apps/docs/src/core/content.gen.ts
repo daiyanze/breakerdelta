@@ -5404,15 +5404,15 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "trendRuns",
+                  text: "trendHours",
                   code: true,
                 },
                 " (default ",
                 {
-                  text: "8",
+                  text: "24",
                   code: true,
                 },
-                "): runs shown in a wave's trend line.",
+                "): hours a wave's height chart reaches back.",
               ],
               [
                 {
@@ -11519,15 +11519,15 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "trendRuns",
+                  text: "trendHours",
                   code: true,
                 },
                 "（默认 ",
                 {
-                  text: "8",
+                  text: "24",
                   code: true,
                 },
-                "）：浪的趋势线显示的运行次数。",
+                "）：浪高走势图往回画多少小时。",
               ],
               [
                 {
@@ -17634,15 +17634,15 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "trendRuns",
+                  text: "trendHours",
                   code: true,
                 },
                 "（預設 ",
                 {
-                  text: "8",
+                  text: "24",
                   code: true,
                 },
-                "）：浪的趨勢線顯示的執行次數。",
+                "）：浪高走勢圖往回畫多少小時。",
               ],
               [
                 {
@@ -23759,15 +23759,15 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "trendRuns",
+                  text: "trendHours",
                   code: true,
                 },
                 "（既定 ",
                 {
-                  text: "8",
+                  text: "24",
                   code: true,
                 },
-                "）：波の傾向線に出す実行の数。",
+                "）：波高のグラフがさかのぼる時間数。",
               ],
               [
                 {
