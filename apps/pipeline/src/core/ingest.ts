@@ -134,6 +134,28 @@ interface Kept {
   seenAt: number;
 }
 
+/**
+ * A copy of `text` that shares no memory with the string it came from.
+ * A parser's strings can be slices of the whole response body (V8 and JSC
+ * both keep a substring as a view of its parent), so one kept title would
+ * keep its whole feed alive: on 2026-12-22 a slot's 125 MB of tech_blogs
+ * feeds stayed in memory and the Worker was killed (exceededMemory, L49).
+ */
+export function own(text: string): string {
+  return new TextDecoder().decode(new TextEncoder().encode(text));
+}
+
+/** An item whose strings share nothing with the body it was parsed from. */
+export function ownItem(item: SourceItem): SourceItem {
+  return {
+    url: own(item.url),
+    title: own(item.title),
+    publishedAt: item.publishedAt,
+    heat: item.heat,
+    ...(item.image === undefined ? {} : { image: own(item.image) }),
+  };
+}
+
 /** Read one group's stored responses again; null when they cannot be read. */
 async function readGroup(
   blobs: Blobs,
@@ -147,7 +169,10 @@ async function readGroup(
     if (raw === null) return null;
     // One response at a time: only the parsed items are kept, not the bodies.
     const items: SourceItem[] = [];
-    for await (const r of rawResponses(blobs, raw)) items.push(...adapter.parse(r.body, r.url));
+    // Each body can go once parsed: its items keep copies, not slices.
+    for await (const r of rawResponses(blobs, raw)) {
+      for (const item of adapter.parse(r.body, r.url)) items.push(ownItem(item));
+    }
     return { items, fetchedAt: raw.fetchedAt };
   } catch (err) {
     // A response scan read once should read again; if not, skip the group,
