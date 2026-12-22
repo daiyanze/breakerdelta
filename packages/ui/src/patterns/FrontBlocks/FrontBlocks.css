@@ -1,0 +1,295 @@
+/*
+ * The blocks under the front page's news (owner, 2026-12-22;
+ * `design/system/components/FrontBlocks`). Blocks are told apart by space
+ * alone: no rule, ground, frame or shadow. One column under the two-column
+ * breakpoint; the sizes are `--front-blocks-*` and the mosaic's headings
+ * (`src/tokens/supplement.ts`). The markup is `FrontBlocks.tsx`.
+ */
+@layer patterns {
+  .FrontBlocks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mosaic-section-gap);
+    min-width: 0;
+    margin-block-start: var(--mosaic-section-gap);
+    --front-blocks-figure: light-dark(var(--ink), var(--sun));
+
+    & ul,
+    & ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    @media (min-width: 960px) {
+      gap: var(--space-8);
+      margin-block-start: var(--space-8);
+    }
+  }
+
+  .FrontBlocks-block {
+    min-width: 0;
+  }
+
+  .FrontBlocks-name {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--mosaic-name-phone);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--type-headline-3-line);
+
+    @media (min-width: 960px) {
+      margin-block-end: var(--space-5);
+      font-size: var(--mosaic-name);
+    }
+  }
+
+  .FrontBlocks-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--front-blocks-item-title);
+    font-weight: var(--mosaic-title-weight);
+    line-height: var(--mosaic-story-title-line);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .FrontBlocks-link {
+    color: inherit;
+    text-decoration: none;
+
+    /* The whole item is the link. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    &:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--red);
+    }
+  }
+
+  /* ---------------------------------------- before the mainstream press */
+
+  .FrontBlocks-early {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5) var(--space-6);
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .FrontBlocks-early-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--front-blocks-hours-column-phone) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-3);
+
+    @media (min-width: 960px) {
+      display: block;
+    }
+  }
+
+  .FrontBlocks-hours {
+    margin: 0;
+    font-size: var(--type-body-size);
+    font-weight: var(--type-label-weight);
+    line-height: 1;
+    white-space: nowrap;
+
+    @media (min-width: 960px) {
+      margin-block-end: var(--space-3);
+    }
+  }
+
+  .FrontBlocks-hours-number,
+  .FrontBlocks-number {
+    color: var(--front-blocks-figure);
+    font-family: var(--font-display);
+    font-weight: var(--type-wave-number-weight);
+    line-height: var(--mosaic-number-line);
+    letter-spacing: var(--type-wave-number-tracking);
+  }
+
+  .FrontBlocks-hours-number {
+    font-size: var(--front-blocks-hours-phone);
+
+    @media (min-width: 960px) {
+      font-size: var(--front-blocks-hours);
+    }
+  }
+
+  /* ----------------------------------------------------------- the guide */
+
+  .FrontBlocks-guide-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .FrontBlocks-guide-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--front-blocks-guide-title-phone);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--mosaic-front-title-line);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      font-size: var(--front-blocks-guide-title);
+    }
+  }
+
+  .FrontBlocks-reports {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+  }
+
+  .FrontBlocks-report {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-min-height);
+    color: var(--blue);
+    font-weight: var(--type-label-weight);
+  }
+
+  .FrontBlocks-guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6) var(--space-7);
+    margin-block-start: var(--space-4);
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .FrontBlocks-text {
+    margin: 0 0 var(--space-3);
+    font-size: var(--front-blocks-text-phone);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-body-line);
+
+    @media (min-width: 960px) {
+      font-size: var(--front-blocks-text);
+    }
+  }
+
+  /* ---------------------------------------- a list of numbers and titles */
+
+  .FrontBlocks-list {
+    --front-blocks-column: var(--front-blocks-number-column);
+    --front-blocks-size: var(--front-blocks-number);
+
+    &[data-size="small"] {
+      --front-blocks-column: var(--front-blocks-number-small-column);
+      --front-blocks-size: var(--front-blocks-number-small);
+    }
+  }
+
+  .FrontBlocks-wave {
+    display: grid;
+    grid-template-columns: var(--front-blocks-column) minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  .FrontBlocks-number {
+    font-size: var(--front-blocks-size);
+  }
+
+  .FrontBlocks-wave-link {
+    display: block;
+    min-block-size: var(--control-min-height);
+    padding-block: var(--space-2);
+    box-sizing: border-box;
+    color: inherit;
+    font-size: var(--type-body-size);
+    font-weight: var(--index-title-weight);
+    line-height: var(--type-body-line);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+  }
+
+  /* ---------------------------------- the week beside the sections' tops */
+
+  .FrontBlocks-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--mosaic-section-gap) var(--space-8);
+
+    &[data-both] {
+      @media (min-width: 960px) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, var(--front-blocks-sections-share));
+      }
+    }
+  }
+
+  .FrontBlocks-sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--space-6);
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .FrontBlocks-section {
+    display: grid;
+    grid-template-columns: var(--front-blocks-category) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .FrontBlocks-category {
+    color: var(--blue);
+    font-size: var(--type-small-size);
+    font-weight: var(--mosaic-title-weight);
+    line-height: var(--type-small-line);
+  }
+
+  /* --------------------------------------------------------- the launches */
+
+  .FrontBlocks-launches {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5) var(--space-7);
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: var(--space-6);
+    }
+  }
+
+  .FrontBlocks-launch {
+    position: relative;
+    min-width: 0;
+  }
+
+  .FrontBlocks-note {
+    margin: var(--space-1) 0 0;
+    font-size: var(--mosaic-summary);
+    line-height: var(--type-body-line);
+  }
+
+  .FrontBlocks-meta {
+    margin: var(--space-1) 0 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+}

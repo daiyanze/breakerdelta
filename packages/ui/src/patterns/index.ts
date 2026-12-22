@@ -19,13 +19,6 @@ export {
 } from "./BeatCard/BeatCard.tsx";
 export { BeatDirectory, type BeatDirectoryProps } from "./BeatDirectory/BeatDirectory.tsx";
 export { BeatTile, type BeatTileProps } from "./BeatTile/BeatTile.tsx";
-export {
-  CATEGORY_MORE,
-  Categories,
-  type CategoriesProps,
-  type Category,
-  type CategoryWave,
-} from "./Categories/Categories.tsx";
 export { CHANGE_KINDS, ChangeRow, type ChangeRowProps } from "./ChangeRow/ChangeRow.tsx";
 export {
   ChangeRows,
@@ -101,6 +94,7 @@ export {
   type FooterProps,
   type FooterSubscribe,
 } from "./Footer/Footer.tsx";
+export { FrontBlocks, type FrontBlocksProps } from "./FrontBlocks/FrontBlocks.tsx";
 export {
   FULL_HEIGHT as HEADLINE_FULL_HEIGHT,
   Headline,
@@ -150,16 +144,12 @@ export {
   type MastheadProps,
 } from "./Masthead/Masthead.tsx";
 export {
-  MOSAIC_MORE_TILES,
-  MOSAIC_TILES,
-  MOSAIC_WIDE,
+  MOSAIC_ROWS,
+  MOSAIC_STORIES,
   Mosaic,
-  type MosaicAll,
   type MosaicLead,
-  type MosaicMore,
   type MosaicProps,
   type MosaicStory,
-  type MosaicTone,
 } from "./Mosaic/Mosaic.tsx";
 export { NewsBox, type NewsBoxProps } from "./NewsBox/NewsBox.tsx";
 export {

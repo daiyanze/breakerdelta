@@ -20,11 +20,15 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   `/topic/<slug>` for the topics `up` in `content.db` (`sql "SELECT slug
   FROM topics WHERE state = 'up'"`). The fixture note shows only over a
   fixture set.
-- `up --fixtures busy`, `get /`: the date strip first (#109): "Thursday,
-  November 19, 2026", "No. 323. Sea state: choppy.", "16 waves up", "5 new
-  today, scanned 14:00", then the language menu, the theme switch and the
-  search entry. In the saved file: "The ... edition. Sea state: ...", an
-  ordered list of topics linking to `/topic/<slug>`.
+- `up --fixtures busy`, `get /`: the front page of 2026-12-22. The lead
+  "Chipmaker board rules out…" with 196, a small area chart and "Up 63% in
+  24 hours"; "Rising now" with five stories (181, 171, 151, 131, 126), the
+  subscribe tile and "See all 16 waves" to `/waves`; "Before the mainstream
+  press" with 63, 43, 21 and 9 hours; the guide's headline with links to
+  `/reports/daily`, `/reports/weekly` and `/reports/monthly`; "Tallest this
+  week" beside "Top of each section" (eight, each `id="section-<key>"`);
+  "New launches" (`id="band-launches"`). At 390 wide the third story on is
+  compact: number and chart, title, image. No news image in the fixtures.
 - `get "/?set=fresh"`: the strip with "Sea state: flat.", "No waves yet"
   and "first scan at 15:00"; the empty state (`empty-states.md`, #137).
 - `get /zh/` on `busy`: the strip reads "2026年11月19日 星期四" and
@@ -34,13 +38,11 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   roof (#118) are on no page for now (owner, 2026-12-19): no page has
   `class="Newsstand`, `BackIssues` or a link to `#newsstand`, and `?day=`
   changes nothing. The components stay in `@bd/ui` (`/_catalog`).
-  `get /edition/20261119T0200`: the front page of 11:00 ("The 11:00
-  edition", "scanned 11:00") as the mosaic (owner, 2026-12-19), its lead
-  "Tallest wave of the 11:00 edition, Nov 19", its editions tile with
-  "Back to the latest edition" to `/` and the three newest other runs, each
-  `<a class="Mosaic-paper" href="/edition/<slot>">`, and every other wave
-  of that run in the list under the tiles;
-  `/zh/edition/20261119T0200` the same in Chinese, back to `/zh/`.
+  `get /edition/20261119T0200`: the front page of 11:00 in the same
+  layout, its lead under "Tallest wave of the 11:00 edition, Nov 19",
+  every other wave of that run after it, "Back to the latest edition" to
+  `/`, and no reports or sections; `/zh/edition/20261119T0200` the same in
+  Chinese, back to `/zh/`.
   `/edition/20261119T0500` is the latest: no way back. `get /edition/nope`
   is a 404. On a database an edition's page answers while its day is among
   the last `editionDays` days, then 404.

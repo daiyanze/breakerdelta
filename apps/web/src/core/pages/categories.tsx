@@ -1,18 +1,16 @@
 /** @jsxImportSource preact */
 /**
- * The latest front page's categories block (owner, 2026-12-20;
- * `Categories` in `@bd/ui`): the edition's waves grouped by the category
- * each topic was given when it was made (#655, `RankRow.category`).
+ * The edition's waves grouped by the category each topic was given when it
+ * was made (#655, `RankRow.category`), and the section bar over them.
  * Nothing is decided here: a category's waves keep the ranking's order,
  * and the categories are in the order of their tallest wave. A wave with
- * no category is in no group; with no category on any wave there is no
- * block.
+ * no category is in no group.
  */
 import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
-import { Categories, SectionNav } from "@bd/ui/patterns";
+import { SectionNav } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import type { StringKey, Translate } from "../strings/index.ts";
-import { dayIn, headline, shortTitle } from "./front.tsx";
+import { dayIn, headline } from "./front.tsx";
 
 /** The names of the categories the settings offer by default (`topicCategories`). */
 const NAMES: Readonly<Record<string, StringKey>> = {
@@ -26,7 +24,7 @@ const NAMES: Readonly<Record<string, StringKey>> = {
   "policy-business": "category.policy-business",
 };
 
-/** The id of a category's item in the block: where the section bar's link leads. */
+/** The id of a category's item among the sections' top waves (`front-blocks.tsx`): where the section bar's link leads. */
 export const sectionId = (key: string) => `section-${key}`;
 
 /** A category's name: the page's string for a default key, else the owner's key as words. */
@@ -46,44 +44,10 @@ export function byCategory(ranking: readonly RankRow[]): Map<string, RankRow[]> 
   return groups;
 }
 
-export function categories(
-  edition: Edition,
-  meta: SiteMeta,
-  lang: Language,
-  t: Translate,
-  href: (row: RankRow) => string,
-): VNode | null {
-  const groups = byCategory(edition.ranking);
-  if (groups.size === 0) return null;
-  const today = dayIn(edition.startsAt, meta.timeZone);
-  return (
-    <Categories
-      title={t("categories.title")}
-      note={t(groups.size === 1 ? "categories.note.one" : "categories.note", {
-        count: groups.size,
-      })}
-      categories={[...groups].map(([key, rows]) => ({
-        key,
-        id: sectionId(key),
-        name: categoryName(key, t),
-        count: t(rows.length === 1 ? "categories.count.one" : "categories.count", {
-          count: rows.length,
-        }),
-        waves: rows.map((row) => ({
-          href: href(row),
-          title: shortTitle(row, lang),
-          height: row.height,
-          isNew: dayIn(row.formedAt, meta.timeZone) === today,
-        })),
-      }))}
-    />
-  );
-}
-
 /**
  * The section bar over the latest front page's news (owner, 2026-12-20;
  * `SectionNav` in `@bd/ui`): the categories that have a wave in the
- * edition, each a link to its item in the categories block
+ * edition, each a link to its item in "Top of each section"
  * (`sectionId`), with its tallest wave, that wave's summary and its next
  * waves in the panel. Unlike the block,
  * the bar keeps one order from edition to edition, so a name stays where

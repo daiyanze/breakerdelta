@@ -8,8 +8,7 @@
  * the lead, the highlights, the waves by category and the briefs, with
  * the past issues beside them and the issues before and after above.
  *
- * `/reports` shows the three current reports as tiles (the front page's
- * block). `/reports/<kind>` is that kind's report of the latest run's
+ * `/reports` shows the three current reports as tiles. `/reports/<kind>` is that kind's report of the latest run's
  * period, `/reports/<kind>/<period>` one period's: a day, a week's Monday
  * or a month. A kind or a period that is none, and a period with no wave,
  * is not found.
@@ -51,7 +50,7 @@ import { stripTime, topicPath } from "./topic.tsx";
 
 export { REPORTS_PATH, reportPath };
 
-const KINDS = ReportKindSchema.options;
+export const KINDS = ReportKindSchema.options;
 const DAY_MS = 86_400_000;
 
 /** A calendar day at noon UTC: a date to format with no time zone in play. */
@@ -76,7 +75,7 @@ export function periodLabel(
   });
 }
 
-const NAME = {
+export const KIND_NAME = {
   daily: "reports.name.daily",
   weekly: "reports.name.weekly",
   monthly: "reports.name.monthly",
@@ -97,7 +96,7 @@ function figures(report: Report, period: string, t: Translate): string {
 }
 
 /** A wave's title in the page's language: its short title, its headline, else its source's own. */
-function titleOf(
+export function titleOf(
   wave: Pick<Report["waves"][number], "shortTitles" | "headlines" | "sourceHeadline">,
   lang: Language,
 ): { text: string; lang: string } {
@@ -154,9 +153,8 @@ async function current(queries: Pick<ReadQueries, "report">): Promise<Report[]> 
 }
 
 /**
- * The three current reports as tiles: the front page's block and the
- * reports page's. Null when no report has a wave, or when they cannot be
- * read: the front page stands without them.
+ * The three current reports as tiles. Null when no report has a wave, or
+ * when they cannot be read.
  */
 export async function reportTiles(
   queries: Pick<ReadQueries, "report">,
@@ -175,7 +173,7 @@ export async function reportTiles(
       note={t("reports.note")}
       tiles={reports.map((report) => ({
         kind: report.kind,
-        name: t(NAME[report.kind]),
+        name: t(KIND_NAME[report.kind]),
         period: periodLabel(report.kind, report.period, lang, t),
         figures: t(report.complete ? "reports.tile.figures" : "reports.tile.figures.open", {
           count: report.waveCount,
@@ -311,7 +309,7 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
   const t = translator(ctx.lang);
   const at = (period?: string, of: ReportKind = report.kind) =>
     pathIn(reportPath(of, period), ctx.lang, meta);
-  const name = t(NAME[report.kind]);
+  const name = t(KIND_NAME[report.kind]);
   const period = periodLabel(report.kind, report.period, ctx.lang, t);
   const heading = t("reports.heading", { name });
   // The address with no period is the latest report's: named so, as its content moves on.
@@ -467,7 +465,7 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
               items: KINDS.map((k) => ({
                 // The page's own kind keeps its period; another kind shows its latest.
                 href: k === report.kind ? at(report.period) : at(undefined, k),
-                label: t(NAME[k]),
+                label: t(KIND_NAME[k]),
                 current: k === report.kind,
               })),
             }}

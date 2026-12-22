@@ -460,9 +460,9 @@ export const SettingsSchema = z.object({
   trendHours: z.number().int().min(1).max(168).default(24),
   /** Waves in a topic page's related list. */
   relatedWaves: z.number().int().min(0).max(20).default(3),
-  /** Rows in the latest front page's index; the waves page lists the whole ranking. */
+  /** The least waves the latest front page lists; the waves page lists the whole ranking. */
   indexShown: z.number().int().min(1).max(100).default(10),
-  /** The most rows that index shows where its column has room for more than `indexShown`; 0, never more. */
+  /** The most waves the front page lists, up to the ones it has room for; 0, never more than `indexShown`. */
   indexFillRows: z.number().int().min(0).max(100).default(30),
   /**
    * News images (ADR 0031): the publisher's own preview image, hotlinked,

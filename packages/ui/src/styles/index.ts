@@ -13,7 +13,6 @@ import band from "../patterns/Band/Band.css" with { type: "text" };
 import beatCard from "../patterns/BeatCard/BeatCard.css" with { type: "text" };
 import beatDirectory from "../patterns/BeatDirectory/BeatDirectory.css" with { type: "text" };
 import beatTile from "../patterns/BeatTile/BeatTile.css" with { type: "text" };
-import categories from "../patterns/Categories/Categories.css" with { type: "text" };
 import changeRow from "../patterns/ChangeRow/ChangeRow.css" with { type: "text" };
 import changeRows from "../patterns/ChangeRows/ChangeRows.css" with { type: "text" };
 import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
@@ -36,6 +35,7 @@ import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" 
 import editionPaper from "../patterns/EditionPaper/EditionPaper.css" with { type: "text" };
 import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
+import frontBlocks from "../patterns/FrontBlocks/FrontBlocks.css" with { type: "text" };
 import headline from "../patterns/Headline/Headline.css" with { type: "text" };
 import independentSources from "../patterns/IndependentSources/IndependentSources.css" with {
   type: "text",
@@ -157,7 +157,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/NextEdition/NextEdition.css", layer: "patterns", text: nextEdition },
   // After the Mascot's, the papers' and the next edition's: the box sets them in its rack.
   { path: "patterns/Mosaic/Mosaic.css", layer: "patterns", text: mosaic },
-  { path: "patterns/Categories/Categories.css", layer: "patterns", text: categories },
+  { path: "patterns/FrontBlocks/FrontBlocks.css", layer: "patterns", text: frontBlocks },
   { path: "patterns/SectionNav/SectionNav.css", layer: "patterns", text: sectionNav },
   { path: "patterns/ReportIssue/ReportIssue.css", layer: "patterns", text: reportIssue },
   { path: "patterns/Ranking/Ranking.css", layer: "patterns", text: ranking },

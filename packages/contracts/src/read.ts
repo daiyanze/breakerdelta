@@ -169,9 +169,9 @@ export const SiteMetaSchema = z.object({
   mailBouncesToStop: z.number().int().min(1),
   /** The `tideMinWaves` setting: the tide table band needs at least this many waves formed today. */
   tideMinWaves: z.number().int().min(1),
-  /** The `indexShown` setting: rows in the latest front page's index. */
+  /** The `indexShown` setting: the least waves the latest front page lists. */
   indexShown: z.number().int().min(1).max(100),
-  /** The `indexFillRows` setting: the most rows that index shows where its column has room; 0, never more than `indexShown`. */
+  /** The `indexFillRows` setting: the most waves the front page lists; 0, never more than `indexShown`. */
   indexFillRows: z.number().int().min(0).max(100),
   /** The `siteCacheSeconds` setting: how long the site serves a cached page without a purge (#70). */
   siteCacheSeconds: z.number().int().min(0).max(60),
@@ -225,8 +225,8 @@ export type SiteMeta = z.infer<typeof SiteMetaSchema>;
 
 // ------------------------------------------------------------------- edition
 
-/** Ranks of an edition whose rows carry their summary (`RankRow.summaries`): the waves a front page shows as tiles. */
-export const EDITION_SUMMARIES = 10;
+/** Ranks of an edition whose rows carry their summary (`RankRow.summaries`): the front page's lead and stories are among them. */
+export const EDITION_SUMMARIES = 20;
 
 export const RankRowSchema = z.object({
   ...TopicNameFields,

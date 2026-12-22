@@ -1,98 +1,382 @@
 /*
- * The front page's mosaic (owner, 2026-12-19, design "B2";
- * `design/system/components/Mosaic`). One grid for every tile; the values
- * are the `--mosaic-*` variables (`src/tokens/supplement.ts`).
+ * The front page's news (owner, 2026-12-22, the sixth design of the
+ * redesign; `design/system/components/Mosaic`). The values are the
+ * `--mosaic-*` variables (`src/tokens/supplement.ts`).
  *
- * Under the two-column breakpoint the tiles are one column, in the order
- * of the markup: the lead, the waves by rank, the subscribe form (or the
- * ranking tile), each image above its tile's words. From it they are four
- * columns (the lead a row of its own, its image at the left and its words
- * at the right; the wide tiles two columns, the single ones one), and
- * from the three-column breakpoint the six columns of the design, the
- * wide tiles three across (owner, 2026-12-20, design "J").
- * A row is at least `--mosaic-row` high and grows with a long headline;
- * nothing is cut.
+ * Under the two-column breakpoint everything is one column: the lead's
+ * words, its number, its image; the first two stories as on a wide page;
+ * the stories after them compact, the number at the left, the words, the
+ * image at the right. From it the stories are two across, and from the
+ * three-column breakpoint three.
  *
  * A news image (ADR 0031) is shown whole in a 16:9 frame
- * (`object-fit: contain`), never cropped, with no filter, tint or text
- * over it; where its shape is not the frame's, the frame's own ground
- * shows beside it: the tile's, darkened with `--mosaic-frame-tone` of `ink`.
+ * (`object-fit: contain`), never cropped, with no filter, tint or text over
+ * it; where its shape is not the frame's, `tint` shows beside it.
  *
- * No rule, frame or shadow (owner, 2026-12-13 and 2026-12-19): a tile is
- * its ground, and every headline is `ink` on it. A wave formed today is
- * `paper` warmed with `red`, a wave going out `paper` greyed with `ink`,
- * every other wave `tint`; the lead
- * is `tint` with the wave height on a small `sun` block at its foot. The whole tile
- * is the headline's link. The markup is `Mosaic.tsx`.
+ * No rule, frame or shadow (owner, 2026-12-13 and 2026-12-19), and no
+ * ground but the subscribe tile's: the stories are told apart by space. The
+ * whole story is its headline's link. The markup is `Mosaic.tsx`.
  */
 @layer patterns {
   .Mosaic {
     display: flex;
     flex-direction: column;
-    gap: var(--space-7);
     min-width: 0;
-    --mosaic-new: color-mix(in srgb, var(--red) var(--mosaic-new-tone), var(--paper));
-    --mosaic-fading: color-mix(in srgb, var(--ink) var(--mosaic-fading-tone), var(--paper));
+    /* Water by day and by night, and the wave heights: ink on paper, the sun's colour at night. */
+    --mosaic-water: light-dark(
+      var(--blue),
+      color-mix(in srgb, var(--blue) var(--mosaic-night-water), var(--paper))
+    );
+    --mosaic-figure: light-dark(var(--ink), var(--sun));
+  }
+
+  /* ------------------------------------------------------------ the lead */
+
+  .Mosaic-lead {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5) var(--mosaic-lead-gap);
+    min-width: 0;
+    margin-block-start: var(--space-4);
+
+    @media (min-width: 960px) {
+      &[data-picture] {
+        grid-template-columns: minmax(0, 1fr) var(--mosaic-lead-picture);
+        grid-template-rows: auto 1fr;
+      }
+
+      & > .Mosaic-picture {
+        grid-area: 1 / 2 / span 2;
+        align-self: start;
+      }
+    }
+
+    & .Mosaic-summary {
+      max-inline-size: var(--mosaic-lead-measure);
+      font-size: var(--mosaic-lead-summary);
+    }
+  }
+
+  .Mosaic-lead-words {
+    min-width: 0;
+  }
+
+  .Mosaic-kicker {
+    margin: 0 0 var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-small-line);
+  }
+
+  .Mosaic-lead-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--mosaic-front-title-phone);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--mosaic-front-title-line);
+    letter-spacing: var(--type-headline-2-tracking);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      font-size: var(--mosaic-front-title);
+    }
+  }
+
+  .Mosaic-height {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-4);
+    margin: 0;
+
+    & .Mosaic-area {
+      block-size: var(--mosaic-lead-area-phone);
+    }
+
+    @media (min-width: 960px) {
+      gap: var(--space-5);
+
+      & .Mosaic-area {
+        block-size: var(--mosaic-lead-area);
+      }
+    }
+  }
+
+  .Mosaic-height-number,
+  .Mosaic-number,
+  .Mosaic-row-number {
+    flex: none;
+    color: var(--mosaic-figure);
+    font-family: var(--font-display);
+    font-weight: var(--type-wave-number-weight);
+    line-height: var(--mosaic-number-line);
+    letter-spacing: var(--type-wave-number-tracking);
+  }
+
+  .Mosaic-height-number {
+    font-size: var(--mosaic-front-number-phone);
+
+    @media (min-width: 960px) {
+      font-size: var(--mosaic-front-number);
+    }
+  }
+
+  .Mosaic-height-note {
+    font-size: var(--type-small-size);
+    font-weight: var(--type-label-weight);
+    line-height: 1;
+  }
+
+  /* As wide as its box's own proportions: a young wave's chart is shorter. */
+  .Mosaic-area {
+    display: block;
+    flex: none;
+    inline-size: auto;
+    block-size: var(--mosaic-area);
+    fill: var(--mosaic-water);
+  }
+
+  /* --------------------------------------------------------- the stories */
+
+  .Mosaic-name {
+    margin: var(--mosaic-section-gap) 0 var(--space-5);
+    font-family: var(--font-display);
+    font-size: var(--mosaic-name-phone);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--type-headline-3-line);
+
+    @media (min-width: 960px) {
+      font-size: var(--mosaic-name);
+    }
   }
 
   .Mosaic-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--mosaic-gap);
+    gap: var(--space-6) var(--space-7);
 
     @media (min-width: 960px) {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-auto-rows: minmax(var(--mosaic-row), auto);
-      grid-auto-flow: row dense;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--space-7);
     }
 
     @media (min-width: 1200px) {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* With no story over it, the form keeps its distance from the lead. */
+    .Mosaic-lead + & {
+      margin-block-start: var(--mosaic-section-gap);
     }
   }
 
-  /* ------------------------------------------------------------ a tile */
-
-  .Mosaic-lead,
-  .Mosaic-tile,
-  .Mosaic-small {
+  .Mosaic-story {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-4);
     min-width: 0;
-    padding: var(--space-4);
-    background: var(--mosaic-ground);
-    --mosaic-ground: var(--tint);
-    /* An image's frame: the tile's ground, a little darker. */
-    --mosaic-frame: color-mix(in srgb, var(--ink) var(--mosaic-frame-tone), var(--mosaic-ground));
 
-    &[data-tone="new"] {
-      --mosaic-ground: var(--mosaic-new);
-    }
+    &[data-picture] {
+      grid-template-columns: minmax(0, 1fr) var(--mosaic-story-picture);
 
-    &[data-tone="fading"] {
-      --mosaic-ground: var(--mosaic-fading);
-    }
-  }
+      & .Mosaic-figures {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        justify-content: flex-start;
+      }
 
-  .Mosaic-tile {
-    @media (min-width: 960px) {
-      &[data-size="wide"] {
-        grid-column: span 2;
-        padding: var(--space-5);
+      & .Mosaic-words {
+        grid-column: 1 / -1;
       }
     }
   }
 
-  /* ---------------------------------------------------- a news image */
+  .Mosaic-figures {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-4);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .Mosaic-number {
+    font-size: var(--mosaic-story-number-phone);
+
+    @media (min-width: 960px) {
+      font-size: var(--mosaic-story-number);
+    }
+  }
+
+  .Mosaic-words {
+    min-width: 0;
+  }
+
+  .Mosaic-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--mosaic-story-title-phone);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--mosaic-story-title-line);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      font-size: var(--mosaic-story-title);
+    }
+  }
+
+  .Mosaic-link {
+    color: inherit;
+    text-decoration: none;
+
+    /* The whole story is the link. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    &:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--red);
+    }
+  }
+
+  .Mosaic-summary {
+    margin: var(--space-2) 0 0;
+    font-size: var(--mosaic-summary);
+    line-height: var(--type-body-line);
+    overflow-wrap: anywhere;
+  }
+
+  .Mosaic-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    margin: var(--space-2) 0 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  /* The credit, after the sources: a link over the story's own. */
+  .Mosaic-credit {
+    position: relative;
+    z-index: 1;
+    padding-block: var(--control-hit-pad);
+    margin-block: calc(-1 * var(--control-hit-pad));
+    color: inherit;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  /*
+   * On a phone the stories after the second are compact: number, words,
+   * image. From the two-column breakpoint they are as the others.
+   */
+  .Mosaic-story:nth-child(n + 3) {
+    grid-template-columns: var(--mosaic-compact-number-column) minmax(0, 1fr);
+
+    &[data-picture] {
+      grid-template-columns:
+        var(--mosaic-compact-number-column) minmax(0, 1fr)
+        var(--mosaic-compact-picture);
+    }
+
+    & .Mosaic-figures {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: var(--space-3);
+      padding-block-start: var(--space-1);
+    }
+
+    & .Mosaic-number {
+      font-size: var(--mosaic-compact-number);
+    }
+
+    & .Mosaic-area {
+      block-size: var(--mosaic-compact-area);
+    }
+
+    & .Mosaic-words {
+      grid-area: 1 / 2;
+    }
+
+    & .Mosaic-picture {
+      grid-area: 1 / 3;
+      align-self: start;
+    }
+
+    & .Mosaic-title {
+      font-size: var(--mosaic-compact-title);
+    }
+
+    & .Mosaic-summary {
+      display: none;
+    }
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 1fr);
+
+      &[data-picture] {
+        grid-template-columns: minmax(0, 1fr) var(--mosaic-story-picture);
+
+        & .Mosaic-figures {
+          flex-direction: column-reverse;
+          align-items: flex-start;
+        }
+      }
+
+      & .Mosaic-figures {
+        flex-direction: row;
+        align-items: flex-end;
+        gap: var(--space-4);
+        padding-block-start: 0;
+      }
+
+      & .Mosaic-number {
+        font-size: var(--mosaic-story-number);
+      }
+
+      & .Mosaic-area {
+        block-size: var(--mosaic-area);
+      }
+
+      & .Mosaic-words {
+        grid-area: 2 / 1 / auto / -1;
+      }
+
+      & .Mosaic-picture {
+        grid-area: 1 / 2;
+        align-self: end;
+      }
+
+      & .Mosaic-title {
+        font-size: var(--mosaic-story-title);
+      }
+
+      & .Mosaic-summary {
+        display: block;
+      }
+    }
+  }
+
+  /* ------------------------------------------------------- a news image */
 
   .Mosaic-picture {
     position: relative;
-    flex: none;
+    align-self: end;
     overflow: hidden;
     aspect-ratio: 16 / 9;
-    background: var(--mosaic-frame);
+    background: var(--tint);
   }
 
   /* Whole in its frame, never cropped (owner, 2026-12-20). */
@@ -113,261 +397,6 @@
     block-size: 100%;
   }
 
-  /* A tile's image reaches the tile's edges, above its words. */
-  .Mosaic-tile > .Mosaic-picture {
-    margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) var(--space-2);
-
-    @media (min-width: 960px) {
-      margin: calc(var(--space-5) * -1) calc(var(--space-5) * -1) var(--space-3);
-    }
-  }
-
-  /* The credit, after the sources: a link over the tile's own. */
-  .Mosaic-credit {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--control-min-height);
-    color: inherit;
-    overflow-wrap: anywhere;
-
-    &:hover {
-      color: var(--blue);
-    }
-  }
-
-  .Mosaic-meta:has(.Mosaic-credit) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0 var(--space-4);
-  }
-
-  .Mosaic-lead-meta:has(.Mosaic-credit) {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  /* A wide tile with no image: a larger headline and the whole summary in its room. */
-  @media (min-width: 960px) {
-    .Mosaic-tile[data-size="wide"]:not([data-picture]) {
-      & .Mosaic-title {
-        font-size: var(--mosaic-plain-title);
-      }
-
-      & .Mosaic-summary {
-        font-size: var(--type-body-size);
-        line-height: var(--type-body-line);
-        -webkit-line-clamp: var(--mosaic-plain-summary-lines);
-        line-clamp: var(--mosaic-plain-summary-lines);
-      }
-    }
-  }
-
-  .Mosaic-figures {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-3);
-    margin: 0;
-  }
-
-  .Mosaic-number {
-    font-family: var(--font-display);
-    font-size: var(--mosaic-small-number);
-    font-weight: var(--type-wave-number-weight);
-    line-height: 1;
-
-    &[data-new] {
-      color: var(--red);
-    }
-  }
-
-  .Mosaic-tile[data-size="wide"] .Mosaic-number {
-    font-size: var(--mosaic-wide-number);
-  }
-
-  .Mosaic-delta {
-    color: var(--ink-2);
-    font-size: var(--type-label-size);
-    font-weight: var(--type-label-weight);
-    line-height: var(--type-label-line);
-  }
-
-  .Mosaic-tile[data-tone="new"] .Mosaic-delta {
-    color: var(--red);
-  }
-
-  .Mosaic-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--mosaic-small-title);
-    font-weight: var(--mosaic-title-weight);
-    line-height: var(--type-headline-3-line);
-    letter-spacing: var(--type-headline-3-tracking);
-    overflow-wrap: anywhere;
-  }
-
-  .Mosaic-tile[data-size="wide"] .Mosaic-title {
-    font-size: var(--mosaic-wide-title);
-  }
-
-  .Mosaic-link {
-    color: inherit;
-    text-decoration: none;
-
-    /* The whole tile is the link. */
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-    }
-
-    &:hover {
-      text-decoration: underline;
-      text-decoration-color: var(--red);
-    }
-  }
-
-  /* The summary, cut to a few lines: the topic's page has the whole of it. */
-  .Mosaic-summary {
-    display: -webkit-box;
-    margin: 0;
-    overflow: hidden;
-    font-size: var(--type-small-size);
-    line-height: var(--type-small-line);
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: var(--mosaic-summary-lines);
-    line-clamp: var(--mosaic-summary-lines);
-  }
-
-  .Mosaic-meta,
-  .Mosaic-lead-meta {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: var(--type-small-size);
-    line-height: var(--type-small-line);
-  }
-
-  .Mosaic-meta {
-    margin-block-start: auto;
-  }
-
-  /* ------------------------------------------------------------ the lead */
-
-  .Mosaic-lead {
-    gap: 0;
-    padding: 0;
-
-    @media (min-width: 960px) {
-      grid-column: 1 / -1;
-      flex-direction: row;
-    }
-
-    /* Half the row, and as tall as the words when they are taller than its frame. */
-    & > .Mosaic-picture {
-      @media (min-width: 960px) {
-        inline-size: calc(50% - var(--mosaic-gap) / 2);
-      }
-    }
-
-    & .Mosaic-summary {
-      font-size: var(--type-body-size);
-      line-height: var(--type-body-line);
-      -webkit-line-clamp: var(--mosaic-lead-summary-lines);
-      line-clamp: var(--mosaic-lead-summary-lines);
-    }
-  }
-
-  .Mosaic-lead-words {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--space-3);
-    min-width: 0;
-    padding: var(--space-5);
-  }
-
-  /* With no image the words have the whole row: the headline and the summary keep a line a reader can follow. */
-  .Mosaic-lead:not([data-picture]) :is(.Mosaic-lead-title, .Mosaic-summary) {
-    max-inline-size: var(--mosaic-lead-measure);
-  }
-
-  .Mosaic-kicker {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-3);
-    margin: 0;
-    font-size: var(--type-small-size);
-    font-weight: var(--type-label-weight);
-    line-height: var(--type-small-line);
-  }
-
-  .Mosaic-flag {
-    padding: var(--space-1) var(--space-2);
-    background: var(--red);
-    color: var(--paper);
-    font-size: var(--type-label-size);
-    line-height: var(--type-label-line);
-  }
-
-  .Mosaic-lead-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--mosaic-lead-title-phone);
-    font-weight: var(--type-headline-lead-weight);
-    line-height: var(--type-headline-2-line);
-    letter-spacing: var(--type-headline-2-tracking);
-    overflow-wrap: anywhere;
-
-    @media (min-width: 960px) {
-      font-size: var(--mosaic-lead-title);
-    }
-  }
-
-  /* The lead's foot: the sources at the left, the wave height at the right, under the words. */
-  .Mosaic-lead-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-    margin-block-start: auto;
-  }
-
-  /* The wave height on a block of the sun: the note, then the number. */
-  .Mosaic-height {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    margin: 0;
-    margin-inline-start: auto;
-    padding: var(--space-2) var(--space-3);
-    background: var(--sun);
-    color: var(--on-sun);
-  }
-
-  .Mosaic-height-number {
-    font-family: var(--font-display);
-    font-size: var(--mosaic-lead-number-phone);
-    font-weight: var(--type-wave-number-weight);
-    line-height: 1;
-
-    @media (min-width: 960px) {
-      font-size: var(--mosaic-lead-number);
-    }
-  }
-
-  .Mosaic-height-note {
-    font-size: var(--type-label-size);
-    font-weight: var(--type-label-weight);
-    line-height: var(--type-label-line);
-  }
-
   /* ------------------------------------------------- the subscribe tile */
 
   /*
@@ -384,21 +413,12 @@
     grid-template-rows: 1fr auto auto auto auto 1fr;
     column-gap: var(--space-4);
     min-width: 0;
-    padding: var(--space-4);
+    padding: var(--space-5);
     background: var(--sun);
     color: var(--on-sun);
 
     & > * {
       color-scheme: light;
-    }
-
-    /* Four columns: the single tiles fill a row, and the form has the next. Six: it ends their row. */
-    @media (min-width: 960px) {
-      grid-column: 1 / -1;
-    }
-
-    @media (min-width: 1200px) {
-      grid-column: span 2;
     }
 
     & .SubscribeForm,
@@ -537,213 +557,36 @@
     background: var(--ink);
   }
 
-  /* ------------------------------------- the tile to the whole ranking */
+  /* ----------------------------------------------- the waves after them */
 
-  .Mosaic-whole {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-width: 0;
-    padding: var(--space-4);
-    /* Room for the cat on its pile, at the tile's foot. */
-    padding-inline-end: calc(var(--mosaic-cat) + var(--space-5));
-    background: var(--tint);
+  .Mosaic-rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1) var(--space-7);
+    margin: var(--space-7) 0 0;
+    padding: 0;
+    list-style: none;
 
     @media (min-width: 960px) {
-      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     @media (min-width: 1200px) {
-      grid-column: span 2;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-  }
-
-  .Mosaic-whole-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--mosaic-wide-title);
-    font-weight: var(--mosaic-title-weight);
-    line-height: var(--type-headline-3-line);
-  }
-
-  /* The whole tile is the link's target. */
-  .Mosaic-whole-link {
-    color: inherit;
-    text-decoration-color: var(--red);
-
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-    }
-
-    &:hover {
-      color: var(--blue);
-    }
-  }
-
-  .Mosaic-all {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--control-min-height);
-    color: inherit;
-    font-size: var(--type-small-size);
-    font-weight: var(--type-label-weight);
-    line-height: var(--type-small-line);
-    text-decoration-color: var(--red);
-
-    &:hover {
-      color: var(--blue);
-    }
-  }
-
-  /* Delta naps on a pile of papers that stands on the tile's bottom edge. */
-  .Mosaic-cat {
-    position: absolute;
-    inset-block-end: var(--space-4);
-    inset-inline-end: var(--space-4);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    inline-size: var(--mosaic-cat);
-    pointer-events: none;
-
-    & .Mascot {
-      inline-size: 100%;
-    }
-  }
-
-  .Mosaic-pile {
-    display: flex;
-    flex-direction: column;
-    gap: var(--control-outline);
-    inline-size: 100%;
-  }
-
-  .Mosaic-sheet {
-    block-size: var(--mosaic-sheet);
-    border: var(--control-outline) solid var(--ink);
-    background: var(--paper);
-  }
-
-  /* ----------------------------------------------- the waves after them */
-
-  .Mosaic-more {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
-  }
-
-  .Mosaic-more-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-4);
-
-    & .Mosaic-all {
-      margin-inline-start: auto;
-    }
-  }
-
-  .Mosaic-more-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--mosaic-wide-title);
-    font-weight: var(--mosaic-title-weight);
-    line-height: var(--type-headline-3-line);
-  }
-
-  .Mosaic-more-note {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: var(--type-small-size);
-    line-height: var(--type-small-line);
-  }
-
-  /*
-   * The first waves after the tiles, when they have news images (owner,
-   * 2026-12-20, design "L3"): small tiles, two across and four from the
-   * two-column breakpoint, the image above the number and the title.
-   */
-  .Mosaic-small-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--mosaic-gap);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
-    @media (min-width: 960px) {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .Mosaic-small {
-    block-size: 100%;
-    box-sizing: border-box;
-    padding: 0;
-    gap: 0;
-  }
-
-  .Mosaic-small-words {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--space-2);
-    min-width: 0;
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .Mosaic-small-title {
-    margin: 0;
-    font-size: var(--type-small-size);
-    font-weight: var(--index-title-weight);
-    line-height: var(--type-small-line);
-    overflow-wrap: anywhere;
-  }
-
-  /* With no image, the headline is a wide tile's. */
-  .Mosaic-small:not([data-picture]) .Mosaic-small-title {
-    font-family: var(--font-display);
-    font-size: var(--mosaic-wide-title);
-    font-weight: var(--mosaic-title-weight);
-    line-height: var(--type-headline-3-line);
-  }
-
-  .Mosaic-small-credit {
-    margin: 0;
-    margin-block-start: auto;
-    color: var(--ink-2);
-    font-size: var(--type-label-size);
-    line-height: var(--type-label-line);
-  }
-
-  .Mosaic-small[data-tone="new"] .Mosaic-delta {
-    color: var(--red);
-  }
-
-  .Mosaic-more-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--mosaic-more-column)), 1fr));
-    gap: var(--space-1) var(--space-6);
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
 
   /* The whole row is the link. */
   .Mosaic-row {
     display: flex;
     align-items: baseline;
-    gap: var(--space-3);
+    gap: var(--space-4);
     min-width: 0;
     min-block-size: var(--control-min-height);
-    padding-block: var(--space-1);
+    padding-block: var(--space-2);
     box-sizing: border-box;
     color: inherit;
-    font-size: var(--type-small-size);
+    font-size: var(--mosaic-summary);
     line-height: var(--type-small-line);
     text-decoration: none;
 
@@ -753,34 +596,25 @@
   }
 
   .Mosaic-row-number {
-    flex: none;
-    min-inline-size: var(--index-number-column);
-    font-family: var(--font-display);
-    font-size: var(--index-number-size);
-    font-weight: var(--type-wave-number-weight);
-    line-height: 1;
-
-    &[data-new] {
-      color: var(--red);
-    }
+    min-inline-size: var(--mosaic-row-number-column);
+    font-size: var(--mosaic-row-number);
   }
 
   .Mosaic-row-title {
-    flex: 1 1 auto;
     min-width: 0;
     font-weight: var(--index-title-weight);
     overflow-wrap: anywhere;
   }
 
-  .Mosaic-row-delta {
-    flex: none;
-    color: var(--ink-2);
-    font-size: var(--type-label-size);
-    line-height: var(--type-label-line);
+  .Mosaic-end {
+    margin: var(--space-5) 0 0;
+  }
 
-    &[data-tone="new"] {
-      color: var(--red);
-      font-weight: var(--type-label-weight);
-    }
+  .Mosaic-all {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-min-height);
+    color: var(--blue);
+    font-weight: var(--type-label-weight);
   }
 }
