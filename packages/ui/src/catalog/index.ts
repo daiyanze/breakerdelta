@@ -38,6 +38,7 @@ import docsPageStates from "../patterns/DocsPage/DocsPage.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
 import editionPaperStates from "../patterns/EditionPaper/EditionPaper.states.tsx";
 import emptyStateStates from "../patterns/EmptyState/EmptyState.states.tsx";
+import firstSeenStates from "../patterns/FirstSeen/FirstSeen.states.tsx";
 import footerStates from "../patterns/Footer/Footer.states.tsx";
 import frontBlocksStates from "../patterns/FrontBlocks/FrontBlocks.states.tsx";
 import headlineStates from "../patterns/Headline/Headline.states.tsx";
@@ -56,6 +57,7 @@ import newsImageStates from "../patterns/NewsImage/NewsImage.states.tsx";
 import newsstandStates from "../patterns/Newsstand/Newsstand.states.tsx";
 import newsstandCatStates from "../patterns/NewsstandCat/NewsstandCat.states.tsx";
 import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
+import nextWavesStates from "../patterns/NextWaves/NextWaves.states.tsx";
 import notFoundStates from "../patterns/NotFound/NotFound.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
 import rankingStates from "../patterns/Ranking/Ranking.states.tsx";
@@ -201,6 +203,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("SubscriptionPrefs", "patterns", subscriptionPrefsStates),
   entry("TideTable", "patterns", tideTableStates),
   entry("TopicHeader", "patterns", topicHeaderStates),
+  entry("FirstSeen", "patterns", firstSeenStates),
+  entry("NextWaves", "patterns", nextWavesStates),
   entry("WaveEchoes", "patterns", waveEchoesStates),
   entry("WaveLife", "patterns", waveLifeStates),
   entry("WhatHappened", "patterns", whatHappenedStates),

@@ -796,65 +796,32 @@ export const LANDING_SECTIONS = {
 } as const;
 
 /**
- * The top of the topic page (#125), from boards 03 (`Topic2.dc.html`) and 04
- * (`Topic2Mobile.dc.html`): no token's usage names these roles. Board 03
- * sets the headline at `clamp(44px, 6.2vw, 96px)` (the 96px is the
- * `headline-lead` style's own size), board 04 at 46px. `numberPhone` is the
- * wave number on phones; on desktop it is `wave-number`, whose usage names
- * the topic page (board 03 draws 148px). `cellSize`, `cellWeight` and
- * `cellLine` are the first line of a strip cell on desktop. `dot` and `ring`
- * are the dots that count sources ("信息带里仍用小圆点表示数量", the
- * SourceTile README): `.pip,.ring{width:11px…}`, `.ring{border:2px…}`.
- * `noteBar` is the bar beside a line under the breadcrumb of a topic that
- * went flat or took in another (board 44, `TopicStates2.dc.html`:
- * `border-left: 6px solid var(--ink2)`).
- * `tokens.test.ts` checks that the boards still say so.
+ * The topic page (owner, 2026-12-22; `design/system/components/TopicHeader`
+ * and `FirstSeen`). Its headline and its section names are the front page's
+ * sizes (`MOSAIC`). `measure` is the widest the summary runs, `body` its
+ * size; `timeColumn` and `sourceColumn` are the first two columns of a
+ * source's row. The agent's choice, as drawn on the approved mockup.
  */
 export const TOPIC = {
-  titleMin: "44px",
-  titleFluid: "6.2vw",
-  titlePhone: "46px",
-  numberPhone: "108px",
-  cellSize: "26px",
-  cellWeight: "800",
-  cellLine: "1.1",
-  dot: "11px",
-  ring: "2px",
-  noteBar: "6px",
+  measure: "760px",
+  body: "20px",
+  bodyPhone: "17px",
+  bodyLine: "1.8",
+  timeColumn: "130px",
+  sourceColumn: "200px",
 } as const;
 
 /**
- * "The life of a wave" (#126), from boards 03 (`Topic2.dc.html`) and 04
- * (`Topic2Mobile.dc.html`): the design system names none of these roles.
- * `tokens.test.ts` checks that the boards still say so.
- *
- * - `plot`, `plotPhone`: from the top of the red line to the waterline (34
- *   to 290 on board 03, 24 to 180 on board 04). `axis`: board 03's 50 under
- *   the waterline less the 12 the line of text under it is pulled up by.
- * - `tick`, `tickLabel`: board 03's ticks, 8 long, and their labels'
- *   baseline, 30 under the waterline (320).
- * - `line`, `linePhone`: the line's stroke. `dot`, `dotLast` and theirs on
- *   phones: the radius of a moment's dot and of the last one's.
- * - `label`, `labelPhone`: the italic words on the chart (21px, 16px).
- * - `rise`, `draw`: `.crest{animation:rise 1.2s …}`, `.draw{… 1.8s …}`, both
- *   once.
+ * "The life of a wave" (owner, 2026-12-22;
+ * `design/system/components/WaveLife`): the curve's height, the mark's line
+ * and dot (their strokes). The agent's choice, as drawn on the approved
+ * mockup.
  */
 export const LIFE = {
-  plot: "256px",
-  plotPhone: "156px",
-  axis: "38px",
-  tick: "8px",
-  tickLabel: "30px",
-  line: "3.5px",
-  linePhone: "3px",
-  dot: "6.5px",
-  dotLast: "7.5px",
-  dotPhone: "5px",
-  dotLastPhone: "6px",
-  label: "21px",
-  labelPhone: "16px",
-  rise: "1.2s",
-  draw: "1.8s",
+  plot: "220px",
+  plotPhone: "120px",
+  line: "3px",
+  dot: "16px",
 } as const;
 
 /**

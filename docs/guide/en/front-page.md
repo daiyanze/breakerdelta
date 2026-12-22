@@ -93,16 +93,17 @@ brings it back up.
 
 Each wave has its own page.
 
-- **The header** gives its height and rank, or its peak once it has gone
-  flat.
-- **The life of a wave** charts its height at each run, and marks when it
-  formed, peaked, got a new or corrected summary, and went flat.
-- **What happened** is the summary, in the reader's language.
-- **The clippings** are its echoes: every one links to the item the site
-  actually fetched, with the source's own headline. The first marks where
-  the story started.
-- **Also up right now** lists 3 other waves by default (setting
-  `relatedWaves`).
+- **The summary** is right under the headline, in the reader's language,
+  with the wave's news image beside it when it has one, then any
+  correction, and the earlier versions behind one button.
+- **The wave** is its height at each run. Drag the mark, or use the arrow
+  keys, to see the height, the time and the sources at that run. A wave
+  that went flat starts at its peak.
+- **Who had it first** lists the sources in the order they reported the
+  story, each with its own first headline and a link to the item the site
+  actually fetched, and marks when the story became a wave. One button
+  opens every other echo.
+- **Read next** lists 3 other waves by default (setting `relatedWaves`).
 
 ## Summaries and their labels
 
