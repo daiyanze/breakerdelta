@@ -51,10 +51,11 @@ describe("the run's allowance", () => {
     const { db, call } = setup();
     expect(await runAllowance(db, settings(), NOW)).toBe(10);
     await call(NOW - 1); // $2
-    await call(Date.UTC(2026, 10, 30));
+    await call(Date.UTC(2026, 10, 30), { slot: "20261130T2300" });
+    await call(Date.UTC(2026, 11, 1), { slot: "20261201T0000", promptTokens: 0 }); // $1
     await call(NOW - 1, { provider: "free" });
     await call(NOW - 1, { model: "another" });
-    expect(await runAllowance(db, settings(), NOW)).toBe(8);
+    expect(await runAllowance(db, settings(), NOW)).toBe(7);
   });
 
   test("a timed-out call counts as an average answered one; another error as nothing", async () => {
