@@ -78,6 +78,7 @@ order: 22
 - `modelSpacingSeconds`（默认 `5`）：某个提供方在本轮返回过 429（限流）后，对它的两次调用至少间隔这么多秒。
 - `modelWaitSeconds`（默认 `65`）：返回 429 后，要等的时间不超过这个秒数就等完再问一次；更长（每日额度用完）就在本轮跳过这个提供方。
 - `modelWaitBudgetSeconds`（默认 `300`）：一轮里因 429 等待的总秒数上限。
+- `modelBudgetPerMonth`（默认 `10`）：模型链每个自然月最多花多少美元。只计入写了 `price` 的提供方（每百万 token 的美元价，如 `{"input": 0.3, "output": 1.2}`）。额度按天放开，花完就跳过这些提供方，继续问链上的其他提供方。这是按 token 数估算的，不是账单。`0` 表示不限。
 - `assignBatchSize`（默认 `20`）：每次归组调用处理的新回波数。
 - `assignShortlistSize`（默认 `30`）：每次归组调用提供的已有话题数。
 - `assignActivityDays`（默认 `7`）：安静超过这么多天的话题不再提供，回来的故事会开新话题。

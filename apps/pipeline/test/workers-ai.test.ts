@@ -110,6 +110,17 @@ describe("withWorkersAi", () => {
     ]);
   });
 
+  test("thinking off reaches the binding as the model's chat template switch", async () => {
+    const { ai, calls } = recorder({ response: "{}" });
+    await callChain([{ ...PROVIDER, thinking: "off" }], [{ role: "user", content: "hi" }], ok, {
+      fetch: withWorkersAi(noHttp, ai),
+    });
+    expect(calls[0]?.inputs.chat_template_kwargs).toEqual({
+      enable_thinking: false,
+      thinking: false,
+    });
+  });
+
   test("other requests go to the inner fetch", async () => {
     const { ai, calls } = recorder({});
     const inner = (async () => new Response("inner")) as unknown as typeof fetch;

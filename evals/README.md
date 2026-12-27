@@ -219,6 +219,7 @@ in `packages/judge/src/index.ts` (`FAILURE_KINDS`):
 | `empty` | answered with no completion text |
 | `not-json` | answered, and after the one repair still not JSON |
 | `schema` | answered JSON, and after the one repair still off the contract |
+| `budget` | was not asked: the run's model budget is spent (pipeline only; the eval has none) |
 | `other` | failed some other way |
 
 Then, for each unanswered case, why every provider the chain tried failed,
@@ -231,8 +232,13 @@ the provider name and the case id are kept: case ids are file names
 (hand-written for committed cases, slot and topic id for frozen ones),
 never fetched text.
 
+**Tokens a call**, per candidate and task: the mean input and output
+tokens of the answered cases' calls that reported them, reasoning tokens
+included (`tokens` in the JSON holds the sums). It is what a model costs per
+call.
+
 The result (the report and the JSON) holds only: the commit SHA, task
-names, counts and ratios (per-provider answer counts included), prompt
+names, counts and ratios (per-provider answer counts and token counts included), prompt
 versions, provider and model names, failures (kinds and HTTP status
 codes), case ids, and, when no provider has a key, the names (never the
 values) of the key variables to set. A model answer can quote fetched text

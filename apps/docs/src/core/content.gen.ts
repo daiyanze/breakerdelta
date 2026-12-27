@@ -5173,6 +5173,33 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "modelBudgetPerMonth",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "10",
+                  code: true,
+                },
+                "): US dollars a calendar month the chains may spend on providers whose entry has a ",
+                {
+                  text: "price",
+                  code: true,
+                },
+                " (US dollars per million tokens, ",
+                {
+                  text: '{"input": 0.3, "output": 1.2}',
+                  code: true,
+                },
+                "). It is released day by day. Once it is spent, those providers are skipped and the chain goes on to the others. It is an estimate from token counts, not your bill. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " means no limit.",
+              ],
+              [
+                {
                   text: "assignBatchSize",
                   code: true,
                 },
@@ -11372,6 +11399,33 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "modelBudgetPerMonth",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "10",
+                  code: true,
+                },
+                "）：模型链每个自然月最多花多少美元。只计入写了 ",
+                {
+                  text: "price",
+                  code: true,
+                },
+                " 的提供方（每百万 token 的美元价，如 ",
+                {
+                  text: '{"input": 0.3, "output": 1.2}',
+                  code: true,
+                },
+                "）。额度按天放开，花完就跳过这些提供方，继续问链上的其他提供方。这是按 token 数估算的，不是账单。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 表示不限。",
+              ],
+              [
+                {
                   text: "assignBatchSize",
                   code: true,
                 },
@@ -17568,6 +17622,33 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：一輪裡因 429 等待的總秒數上限。",
+              ],
+              [
+                {
+                  text: "modelBudgetPerMonth",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "10",
+                  code: true,
+                },
+                "）：模型鏈每個自然月最多花多少美元。只計入寫了 ",
+                {
+                  text: "price",
+                  code: true,
+                },
+                " 的提供方（每百萬 token 的美元價，如 ",
+                {
+                  text: '{"input": 0.3, "output": 1.2}',
+                  code: true,
+                },
+                "）。額度按天放開，花完就跳過這些提供方，繼續問鏈上的其他提供方。這是按 token 數估算的，不是賬單。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 表示不限。",
               ],
               [
                 {
@@ -23777,6 +23858,33 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：1 回の実行で 429 のために待つ秒数の合計の上限。",
+              ],
+              [
+                {
+                  text: "modelBudgetPerMonth",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "10",
+                  code: true,
+                },
+                "）：モデルのチェーンが暦月あたりに使える米ドルの上限。",
+                {
+                  text: "price",
+                  code: true,
+                },
+                "（100 万トークンあたりの米ドル、例 ",
+                {
+                  text: '{"input": 0.3, "output": 1.2}',
+                  code: true,
+                },
+                "）を書いた提供元だけを数えます。枠は 1 日ごとに増え、使い切るとその提供元を飛ばしてチェーンの残りに進みます。トークン数からの見積もりで、請求額ではありません。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " は上限なし。",
               ],
               [
                 {

@@ -6,8 +6,9 @@
  * by `binding.run` instead of HTTP (`withWorkersAi`). The core sees only this
  * interface, never a Cloudflare type (ADR 0018).
  *
- * The call stays tool-less (invariant 6): only the request's `messages` and
- * `temperature` are passed to `run`, whatever else the request holds.
+ * The call stays tool-less (invariant 6): only the request's `messages`,
+ * `temperature` and the switch that turns a model's reasoning pass off are
+ * passed to `run`, whatever else the request holds.
  */
 import { WORKERS_AI_BINDING_URL } from "@bd/contracts";
 
@@ -19,6 +20,17 @@ export interface WorkersAi {
 export interface WorkersAiInputs {
   messages: { role: string; content: string }[];
   temperature?: number;
+  /** Sent only to turn the reasoning pass off (a provider's `thinking: "off"`). */
+  chat_template_kwargs?: { enable_thinking: false; thinking: false };
+}
+
+/** Whether the judge's request asks for no reasoning pass. */
+function asksNoThinking(kwargs: unknown): boolean {
+  return (
+    typeof kwargs === "object" &&
+    kwargs !== null &&
+    (kwargs as Record<string, unknown>).enable_thinking === false
+  );
 }
 
 /** Whether `url` is the binding's base URL, or a path under it. */
@@ -76,7 +88,12 @@ export function withWorkersAi(inner: typeof fetch, binding: WorkersAi): typeof f
   const wrapped = async (input: Request | string | URL, init?: RequestInit): Promise<Response> => {
     const url = input instanceof Request ? input.url : String(input);
     if (!isWorkersAiBinding(url)) return inner(input, init);
-    let body: { model?: unknown; messages?: unknown; temperature?: unknown };
+    let body: {
+      model?: unknown;
+      messages?: unknown;
+      temperature?: unknown;
+      chat_template_kwargs?: unknown;
+    };
     try {
       body = JSON.parse(String(init?.body ?? ""));
     } catch {
@@ -90,6 +107,9 @@ export function withWorkersAi(inner: typeof fetch, binding: WorkersAi): typeof f
         content: String(m?.content ?? ""),
       })),
       ...(typeof body.temperature === "number" ? { temperature: body.temperature } : {}),
+      ...(asksNoThinking(body.chat_template_kwargs)
+        ? { chat_template_kwargs: { enable_thinking: false, thinking: false } }
+        : {}),
     };
     const signal = init?.signal ?? null;
     let answer: unknown;

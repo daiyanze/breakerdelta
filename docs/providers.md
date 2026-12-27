@@ -262,6 +262,34 @@ all three languages at once, output tokens grow several times and the
 budget shrinks to match. `summariesPerRun` is a setting, so it can be
 lowered without a release once real usage is known.
 
+### The monthly limit (2026-12-27)
+
+The owner's limit is US$10 a month for models. `modelBudgetPerMonth` (default
+10) holds it in code: a provider entry with a `price` counts, and is skipped
+once the part of the month's budget released so far is spent (see
+`docs/settings.md`). A provider with no `price` is not limited, so a chain
+stored before this change needs prices added to its paid entries: Workers AI
+bills past its free 10,000 Neurons a day on Workers Paid instead of refusing.
+
+Prices per million tokens, input and output, read on 2026-12-27 from
+Cloudflare's and DeepSeek's pricing pages:
+
+| Provider and model | Input | Output | Note |
+| --- | --- | --- | --- |
+| Workers AI `@cf/zai-org/glm-4.7-flash` | $0.06 | $0.40 | 5,500 and 36,400 Neurons |
+| Workers AI `@cf/google/gemma-4-26b-a4b-it` | $0.10 | $0.30 | 9,091 and 27,273 Neurons |
+| Workers AI `@cf/openai/gpt-oss-120b` | $0.35 | $0.75 | 31,818 and 68,182 Neurons |
+| DeepSeek `deepseek-flash` | $0.30 | $1.20 | peak hours; off-peak is half, cached input $0.003 to $0.006 |
+
+**Reasoning is the largest part of the cost on Workers AI.** GLM-4.7-Flash
+reasons before it answers unless told not to, and those tokens are billed as
+output. `thinking: "off"` on a Workers AI entry sends
+`chat_template_kwargs: { enable_thinking: false, thinking: false }`, the
+switch other projects report as working for GLM-4.7-Flash and Gemma 4
+(opencode #52017). Cloudflare's model pages do not document it, and this
+project has not tried it on a live call yet: the `evals` report's tokens a
+call show whether it holds. gpt-oss has no such switch.
+
 ## Keys
 
 Keys are never stored in settings: a provider names the secret or

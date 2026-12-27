@@ -37,6 +37,7 @@ import { runSlot, type Step } from "./runner.ts";
 import { lastRun } from "./runs.ts";
 import { peekSettings, readSettings } from "./settings.ts";
 import { setupGate } from "./setup.ts";
+import { runAllowance } from "./spend.ts";
 import { buildSteps } from "./steps.ts";
 import { bearerMatches } from "./token.ts";
 import type { WorkersAi } from "./workers-ai.ts";
@@ -183,15 +184,14 @@ export function createPipeline(
 ): Pipeline {
   const db = drizzleOver(ports.db);
   const secret: SecretReader = ports.secret ?? (() => undefined);
-  const stepsFor = (settings: Settings, titlesOnly: boolean): readonly Step[] =>
-    steps ??
-    buildSteps({
+  const stepsFor = async (settings: Settings, titlesOnly: boolean): Promise<readonly Step[]> => {
+    if (steps) return steps;
+    const model = modelFor(settings, await runAllowance(db, settings, ports.clock.now()));
+    return buildSteps({
       blobs: ports.blobs,
       fetch: ports.fetch ?? fetch,
       replayedSources: isReplay(ports.fetch),
-      model: titlesOnly
-        ? { ...modelFor(settings), summarize: null, summarizeQueue: null }
-        : modelFor(settings),
+      model: titlesOnly ? { ...model, summarize: null, summarizeQueue: null } : model,
       site: ports.site ?? NO_SITE,
       groups: LAUNCH_GROUPS,
       adapters: ADAPTERS,
@@ -199,7 +199,8 @@ export function createPipeline(
       contentDb: ports.db,
       privateDb: ports.privateDb ?? ports.mail?.privateDb ?? null,
     });
-  function modelFor(settings: Settings) {
+  };
+  function modelFor(settings: Settings, allowance: number | null) {
     return runModel(
       config.model,
       settings,
@@ -208,6 +209,7 @@ export function createPipeline(
       config.prompts ?? null,
       config.providerKeyHosts ?? {},
       ports.workersAi ?? null,
+      allowance,
     );
   }
   const notFound = () => new Response("not found", { status: 404 });
@@ -266,7 +268,7 @@ export function createPipeline(
         groups: LAUNCH_GROUPS,
         adapters: ADAPTERS,
       };
-      const steps = stepsFor(settings, setup.titlesOnly);
+      const steps = await stepsFor(settings, setup.titlesOnly);
       const retry = await runRetry(db, now, retrying, scan, steps, options);
       if (retry.status === "refused") {
         return { slot: retrying, started: false, reason: "a retry of this slot is running" };
@@ -289,7 +291,13 @@ export function createPipeline(
       assignPromptVersion: config.prompts?.versions?.assign ?? null,
     };
     const before = await alerts(db, now(), settings, queueAlerts);
-    const outcome = await runSlot(db, now, slot, stepsFor(settings, setup.titlesOnly), options);
+    const outcome = await runSlot(
+      db,
+      now,
+      slot,
+      await stepsFor(settings, setup.titlesOnly),
+      options,
+    );
     if (outcome.status === "done") await purgeDone(slot);
     await mailOwner([...before, ...(await alerts(db, now(), settings, queueAlerts))]);
     switch (outcome.status) {

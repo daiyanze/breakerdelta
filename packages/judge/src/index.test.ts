@@ -370,6 +370,17 @@ describe("thinking off (#447)", () => {
     expect(body.thinking).toEqual({ type: "disabled" });
   });
 
+  test("Workers AI gets the switch its models' chat templates read, not DeepSeek's", async () => {
+    for (const baseUrl of [
+      "workers-ai://binding",
+      "https://api.cloudflare.com/client/v4/accounts/a/ai/v1",
+    ]) {
+      const body = await bodyFor({ ...A, baseUrl, thinking: "off" });
+      expect(body.thinking).toBeUndefined();
+      expect(body.chat_template_kwargs).toEqual({ enable_thinking: false, thinking: false });
+    }
+  });
+
   test("any other provider gets no thinking field, and no request has tools", async () => {
     const body = await bodyFor(A);
     expect(Object.keys(body).sort()).toEqual(["messages", "model", "temperature"]);

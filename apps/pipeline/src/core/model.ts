@@ -35,6 +35,7 @@ import {
   type ModelDriver,
   providerGate,
   type ResolvedProvider,
+  spendGuard,
 } from "@bd/judge";
 import {
   isWorkersAiBinding,
@@ -223,6 +224,7 @@ export function resolveProviders(
       baseUrl: p.baseUrl,
       model: p.model,
       ...(p.thinking ? { thinking: p.thinking } : {}),
+      ...(p.price ? { price: p.price } : {}),
     };
     // The job queue (ADR 0025, 0030) is answered by the summarize or assign
     // step itself, never by the chain; any other `queue:` URL is refused by the settings.
@@ -273,6 +275,8 @@ export function runModel(
   prompts: DriverPrompts | null = null,
   providerKeyHosts: ProviderKeyHosts = {},
   workersAi: WorkersAi | null = null,
+  /** US dollars the run may spend on priced providers (`spend.ts`); null: no limit. */
+  allowance: number | null = null,
 ): RunModel {
   if (name === "fake") {
     const fake = fakeDriver();
@@ -308,6 +312,7 @@ export function runModel(
     fetch: modelFetch,
     ...(timeoutMs === undefined ? {} : { timeoutMs }),
     ...(gate === undefined ? {} : { gate }),
+    ...(allowance === null ? {} : { spend: spendGuard(allowance) }),
   };
   const chain = (providers: readonly Provider[], prompted: boolean) => {
     if (prompts === null || !usable(providers, prompted)) return null;

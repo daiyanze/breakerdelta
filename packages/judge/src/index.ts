@@ -17,6 +17,7 @@ import {
   type SummarizeResult,
   SummarizeResultSchema,
 } from "@bd/contracts";
+import type { SpendGuard, TokenPrice } from "./budget.ts";
 import type {
   AssignInput,
   AttendInput,
@@ -45,8 +46,10 @@ export interface ResolvedProvider {
   model: string;
   /** Resolved key. Omit for endpoints that need none (local models, bridge). */
   apiKey?: string;
-  /** `off`: the request asks for no reasoning pass (`thinking: { type: "disabled" }`). */
+  /** `off`: the request asks for no reasoning pass (`thinkingOff`). */
   thinking?: "off" | undefined;
+  /** What its tokens cost; absent: not counted toward the run's budget. */
+  price?: TokenPrice | undefined;
 }
 
 export interface ChatMessage {
@@ -131,6 +134,7 @@ export const FAILURE_KINDS = [
   "empty",
   "not-json",
   "schema",
+  "budget",
   "other",
 ] as const;
 export type FailureKind = (typeof FAILURE_KINDS)[number];
@@ -165,6 +169,14 @@ class HeldBackError extends Error {
   }
 }
 
+/** A priced provider skipped because the run's allowance is spent (`budget.ts`). */
+class OverBudgetError extends Error {
+  constructor() {
+    super("over the model budget");
+    this.name = "OverBudgetError";
+  }
+}
+
 /** No completion text in a response. */
 class EmptyCompletionError extends Error {
   constructor() {
@@ -182,6 +194,7 @@ export function failureKind(err: unknown): FailureKind {
     return "other";
   }
   if (err instanceof HeldBackError) return "http-429";
+  if (err instanceof OverBudgetError) return "budget";
   if (err instanceof EmptyCompletionError) return "empty";
   const name = (err as { name?: unknown } | null)?.name;
   if (name === "TimeoutError" || name === "AbortError") return "timeout";
@@ -217,6 +230,8 @@ export interface ChainOptions {
    * every call goes at once and a 429 moves on to the next provider.
    */
   gate?: ProviderGate;
+  /** What the run may still spend on priced providers (`budget.ts`). Absent: no limit. */
+  spend?: SpendGuard;
 }
 
 /**
@@ -224,7 +239,8 @@ export interface ChainOptions {
  * validation, ask once more with the validation error; then move on.
  * Transport or HTTP errors move on immediately, except a 429 the run's gate
  * says to wait out: then the same request goes once more after the wait.
- * A provider the gate holds back is skipped without a call.
+ * A provider the gate holds back is skipped without a call, and so is a
+ * priced one once the run's allowance is spent.
  */
 export async function callChain<T>(
   providers: readonly ResolvedProvider[],
@@ -269,9 +285,12 @@ export async function callChain<T>(
     const ask = async (msgs: readonly ChatMessage[]) => {
       const gate = options.gate;
       for (let again = false; ; again = true) {
+        if (options.spend && !options.spend.allows(provider.price)) throw new OverBudgetError();
         if (gate && !(await gate.enter(provider.name))) throw new HeldBackError();
         try {
-          return await complete(provider, msgs, options);
+          const answer = await complete(provider, msgs, options);
+          options.spend?.spent(provider.price, answer.usage);
+          return answer;
         } catch (err) {
           recordError(err);
           if (!gate || !(err instanceof HttpStatusError) || err.status !== 429) throw err;
@@ -343,6 +362,19 @@ export function readUsage(raw: unknown): Usage {
   return out;
 }
 
+/**
+ * The request fields that ask a provider to answer without a reasoning pass.
+ * Workers AI (the binding, or its HTTP endpoint) ignores DeepSeek's field:
+ * its models take the switch through their chat template, under a name that
+ * depends on the model, so both names are sent.
+ */
+function thinkingOff(baseUrl: string): Record<string, unknown> {
+  const url = URL.parse(baseUrl);
+  return url?.protocol === "workers-ai:" || url?.hostname === "api.cloudflare.com"
+    ? { chat_template_kwargs: { enable_thinking: false, thinking: false } }
+    : { thinking: { type: "disabled" } };
+}
+
 async function complete(
   provider: ResolvedProvider,
   messages: readonly ChatMessage[],
@@ -359,7 +391,7 @@ async function complete(
       model: provider.model,
       messages,
       temperature: 0,
-      ...(provider.thinking === "off" ? { thinking: { type: "disabled" } } : {}),
+      ...(provider.thinking === "off" ? thinkingOff(provider.baseUrl) : {}),
     }),
     signal: AbortSignal.timeout(options.timeoutMs ?? 60_000),
   });
@@ -574,6 +606,7 @@ export function parseJson(text: string): unknown {
   }
 }
 
+export * from "./budget.ts";
 export * from "./categorize-prompt.ts";
 export * from "./driver.ts";
 export * from "./fake.ts";
