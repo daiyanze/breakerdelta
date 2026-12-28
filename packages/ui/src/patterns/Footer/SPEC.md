@@ -40,7 +40,11 @@ motion is CSS only.
   rocks with lighter faces and lines between them, loose rocks with foam,
   a flat ledge where Delta and Breaker sit (`Mascot`'s `behind` drawings;
   Delta painted `solid`, a silhouette like the rock) and a crown where the
-  lighthouse stands. The lighthouse is the landing page's design
+  lighthouse stands. In the dark theme the two are asleep on the ledge
+  instead (owner, 2026-12-28): Delta `curled-up`, Breaker roosting with its
+  eye shut and three z's over its head (the footer's own drawing from the
+  gull's side view). Both pairs are in the picture, each under a mask
+  filled in one theme only. The lighthouse is the landing page's design
   (`LandingHero/scene.tsx`), seen level, with no hut (owner, 2026-12-13).
   The reef's box is a fixed size, in the middle of the window from the
   two-column breakpoint; on phones it is smaller and runs past the right

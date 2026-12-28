@@ -226,6 +226,13 @@ export const SHORE_LAMP = {
 const SEAT_SINK = 1.5;
 const CAT = { middle: 50, foot: 108, x: 926, scale: 0.88 } as const;
 const GULL = { middle: 50, foot: 116.5, x: 1012, scale: 0.7 } as const;
+/**
+ * At night the two are asleep (owner, 2026-12-28: "页脚 深色模式的两只动物需要
+ * 改成睡眠姿态"): Delta curled up (`Mascot`'s `curled-up`) and Breaker roosting.
+ * A round body touches the flat ledge at one point, so these sink deeper.
+ */
+const CAT_ASLEEP = { middle: 57, foot: 78, x: 918, scale: 0.62 } as const;
+const GULL_ASLEEP = { middle: 66, foot: 93.5, x: 1000, scale: 0.6 } as const;
 
 function seat(m: { middle: number; foot: number; x: number; scale: number }): string {
   const x = m.x - m.middle * m.scale;
@@ -234,9 +241,68 @@ function seat(m: { middle: number; foot: number; x: number; scale: number }): st
 }
 
 /**
+ * Breaker asleep on the rock, for the night: the gull's side view from
+ * `Mascot` (`breaker.tsx`, `Body` and `Beak`, in the same units) sitting on
+ * its legs, the eye shut, and three small z's rising from its head. The
+ * footer's own drawing: the mascot's poses are board 33's and have none
+ * asleep. Painted by `Mascot.css`'s classes, as the poses are.
+ */
+function Roosting(): VNode {
+  return (
+    <>
+      <path
+        class="Mascot-fill-line Mascot-stroke-line"
+        stroke-width="2"
+        stroke-linejoin="round"
+        d="M100,72 L121,75 L104,87 Z"
+      />
+      <path
+        class="Mascot-fill-white Mascot-stroke-line"
+        stroke-width="2.5"
+        stroke-linejoin="round"
+        d="M24,44 C24,34 32,30 40,30 C50,30 55,38 55,46 C62,47 70,48 76,50 C94,55 105,66 111,76 C99,92 71,98 53,95 C39,92 31,86 30,74 C29,66 30,60 32,56 C27,54 24,50 24,44 Z"
+      />
+      <path
+        class="Mascot-fill-wing Mascot-stroke-line"
+        stroke-width="2.5"
+        stroke-linejoin="round"
+        d="M52,66 C66,58 86,64 100,78 C84,86 62,84 52,66 Z"
+      />
+      <path class="Mascot-fill-line" d="M100,78 C96,74 91,71 86,69 L88,82 Z" />
+      <path
+        class="Mascot-stroke-line"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        d="M64,70 q7,5 14,3"
+      />
+      <path
+        class="Mascot-fill-sun Mascot-stroke-line"
+        stroke-width="2.5"
+        stroke-linejoin="round"
+        d="M26,41 L12,46.5 L27,51 Z"
+      />
+      <circle class="Mascot-fill-red" cx="18" cy="48" r="1.6" />
+      <path
+        class="Mascot-stroke-line"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        d="M33.5,41 q3.5,3.2 7,0"
+      />
+      <circle class="Mascot-fill-pink" cx="35" cy="50" r="3.2" />
+      <path
+        class="Footer-zed"
+        stroke-width="2"
+        d="M52,20 h7 l-7,8 h7 M66,4 h9 l-9,10 h9 M84,-16 h11 l-11,12 h11"
+      />
+    </>
+  );
+}
+
+/**
  * The reef with the lighthouse on it, and Delta and Breaker on the ledge
  * with their backs to us (`Mascot`'s `behind` drawings, painted by
- * `Mascot.css`). The beams are drawn first, so the tower stands over them.
+ * `Mascot.css`) by day, and asleep there at night. Both pairs are drawn,
+ * each under a mask `Footer.css` fills in one theme only. The beams are drawn first, so the tower stands over them.
  */
 function Shore(props: { label: string }): VNode {
   const lamp = `${SHORE_LAMP.x},${SHORE_LAMP.y}`;
@@ -278,11 +344,32 @@ function Shore(props: { label: string }): VNode {
       >
         <LighthouseShape />
       </g>
-      <g class="Footer-watcher" transform={seat(CAT)}>
-        {DELTA.behind.shapes()}
+      <mask id="Footer-by-day" class="Footer-mask">
+        <rect class="Footer-day" y={-SHORE.height} width={SHORE.width} height={SHORE.height * 2} />
+      </mask>
+      <mask id="Footer-by-night" class="Footer-mask">
+        <rect
+          class="Footer-night"
+          y={-SHORE.height}
+          width={SHORE.width}
+          height={SHORE.height * 2}
+        />
+      </mask>
+      <g mask="url(#Footer-by-day)">
+        <g class="Footer-watcher" transform={seat(CAT)}>
+          {DELTA.behind.shapes()}
+        </g>
+        <g class="Footer-watcher" transform={seat(GULL)}>
+          {BREAKER.behind.shapes()}
+        </g>
       </g>
-      <g class="Footer-watcher" transform={seat(GULL)}>
-        {BREAKER.behind.shapes()}
+      <g mask="url(#Footer-by-night)">
+        <g class="Footer-watcher" transform={seat(CAT_ASLEEP)}>
+          {DELTA["curled-up"].shapes()}
+        </g>
+        <g class="Footer-watcher" transform={seat(GULL_ASLEEP)}>
+          <Roosting />
+        </g>
       </g>
     </svg>
   );

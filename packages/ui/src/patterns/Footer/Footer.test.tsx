@@ -213,15 +213,35 @@ describe("the words first, the picture last (owner, 2026-12-28)", () => {
         /<g class="Footer-watcher" transform="translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)">/g,
       ),
     ];
-    expect(seats).toHaveLength(2);
-    // The lowest point of each drawing, in its own units: the cat's body, the gull's feet.
-    const foot = [108, 116.5];
+    // Two awake for the day, two asleep for the night.
+    expect(seats).toHaveLength(4);
+    // The lowest point of each drawing, in its own units: the cat's body, the gull's feet,
+    // the curled-up cat's tail, the roosting gull's belly.
+    const foot = [108, 116.5, 78, 93.5];
     seats.forEach((m, i) => {
       const bottom = Number(m[2]) + (foot[i] ?? 0) * Number(m[3]);
       expect(bottom).toBeGreaterThan(SHORE.ledge);
       expect(bottom).toBeLessThan(SHORE.ledge + 3);
     });
     expect(html).not.toContain('data-mascot="');
+  });
+
+  test("the two watch the sea by day and sleep at night: each pair shows in one theme only", () => {
+    // Owner, 2026-12-28: in the dark theme both are asleep.
+    const day = html.slice(html.indexOf('<g mask="url(#Footer-by-day)">'));
+    const night = html.slice(html.indexOf('<g mask="url(#Footer-by-night)">'));
+    expect(day.length).toBeGreaterThan(night.length);
+    expect(night.match(/class="Footer-watcher"/g)).toHaveLength(2);
+    expect(night).toContain('class="Footer-zed"');
+    expect(html).toContain('<mask id="Footer-by-day" class="Footer-mask"><rect class="Footer-day"');
+    expect(html).toContain(
+      '<mask id="Footer-by-night" class="Footer-mask"><rect class="Footer-night"',
+    );
+    expect(css).toContain("mask-type: alpha;");
+    expect(css).toMatch(/\.Footer-day \{\s*fill: var\(--footer-day-line\);/);
+    expect(css).toMatch(/\.Footer-night \{\s*fill: var\(--footer-night-ground\);/);
+    expect(css).toContain("--footer-day-line: light-dark(var(--ink), transparent);");
+    expect(css).toContain("--footer-night-ground: light-dark(transparent, var(--sun));");
   });
 
   test("the sea is seen from the shore: each swell nearer is lower on the page, wider and taller", () => {
