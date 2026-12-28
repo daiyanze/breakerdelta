@@ -61,11 +61,6 @@ export function localTime(at: Date, timeZone: string): LocalTime {
   };
 }
 
-/** The day's number in its year: January 1 is 1. */
-export function dayOfYear(d: Pick<LocalTime, "year" | "month" | "day">): number {
-  return (Date.UTC(d.year, d.month - 1, d.day) - Date.UTC(d.year, 0, 0)) / 86_400_000;
-}
-
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** `HH:MM`, the local clock time a strip shows. */

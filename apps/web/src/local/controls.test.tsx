@@ -95,7 +95,6 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "Footer-link",
       "FrontBlocks-report",
       "FrontBlocks-wave-link",
-      "IndexRow",
       "IssueCalendar-link",
       "LandingFront-go",
       "LandingFront-row-name",

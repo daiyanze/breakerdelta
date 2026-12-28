@@ -112,22 +112,6 @@ under no rule and fails `check-deps`.
   `CHANGE_ROW` (`--change-row-*`). Classes `.ChangeRow` (`data-kind`),
   `-kind`, `-tag`, `-body`, `-main`, `-title`, `-detail`, `-time`; `.ChangeRows`,
   `-list`, `-item`, `-empty`, `-earlier`. `SPEC.md` in each folder.
-- `ClassifiedAd` (`patterns/ClassifiedAd`, #124): one classified, a framed
-  box that is one link: the small source tile with the source's name and
-  time, the source's own title, one line. `variant` `plain`, `sun`,
-  `inverse` or `own` (the site's own ad, dashed, no source), written as
-  `data-variant`. `Classifieds` (`patterns/Classifieds`, boards 01 and 02)
-  is the front page's section of them in a `Band` with the bottle and the
-  link to the Echoes page, at most two columns on phones and three on
-  desktop; with no echo it is one sentence and the link. The Echoes page
-  (#135) passes no link, `paged` and only the boxes it shows: those past
-  `ECHOES_SHOWN.boxes` (11) are in a second list, and `more` is a link with
-  `.Button`'s class to the next batch (`ECHOES_MORE.boxes`, #517). Values the type
-  scale lacks are `CLASSIFIED` in the supplement (`--classified-*`). Classes
-  `.ClassifiedAd`, `-title`, `-text`; `.Classifieds`, `-none`, `-list`,
-  `-item`, `-rest`, `-more`, `-bottle`; in the drawing
-  `-line`, `-far`, `-float`, `-glass`,
-  `-paper`, `-writing`, `-seal`, `-shine`, `-cork`, `-near`, `-ripple`.
 - `DeskBar` (`patterns/DeskBar`, board 24, #139): the desk's dark top
   bar: name, "the desk", account, the in-page language switch (a
   drop-down whose buttons post the language), sign-out, back to the site.
@@ -195,11 +179,6 @@ under no rule and fails `check-deps`.
   finished text. Classes `.Headline`, `-lead`, `-story`, `-second`,
   `-third`, `-columns`, `-title`, `-fading`, `-link`, `-number`, `-new`,
   `-kicker`, `-figures`, `-trend`, `-chart`, `-note`, `-meta`, `-key`.
-- `IndexRow` (`patterns/IndexRow`, boards 01 and 02, #120): one wave of a
-  ranking, the row a link (rank, short title, dotted leader, change,
-  height). A wave formed today has a red number and change. Values the type
-  scale lacks are `INDEX` in the supplement (`--index-*`). Classes
-  `.IndexRow`, `-rank`, `-title`, `-leader`, `-change`, `-number`, `-new`.
 - `LanguageMenu` (`patterns/LanguageMenu`, boards 01 and 02, #107): links to
   the same page in each language inside a `<details>`, so it opens without
   JavaScript; the current one has `aria-current`. It takes finished text:

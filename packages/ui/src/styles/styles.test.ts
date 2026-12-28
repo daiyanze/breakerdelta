@@ -170,7 +170,7 @@ describe("Chinese and Japanese pages", () => {
       expect(value(`--type-${name}-weight`)).toBe("var(--cjk-emphasis-weight)");
     }
     // No component sets italic outright on text in the page's language but the ones that
-    // switch it back on these pages themselves (`:lang(zh)`), and the index's rank, a number.
+    // switch it back on these pages themselves (`:lang(zh)`).
     const outright = rules.filter(
       (r) => r.layer === "patterns" && cssValue(r, "font-style") === "italic",
     );
@@ -181,7 +181,7 @@ describe("Chinese and Japanese pages", () => {
       );
       expect({ selector: r.selector, upright }).toEqual({
         selector: r.selector,
-        upright: r.selector !== ".IndexRow-rank",
+        upright: true,
       });
     }
   });
@@ -723,21 +723,6 @@ describe("the index rows and the front band (issue 120)", () => {
       );
     expect(start(desktop)).toEqual({ "grid-column": "2", "grid-row": "2" });
     expect(start(wider)).toEqual({ "grid-column": "1", "grid-row": "1" });
-  });
-
-  // Review of #301: `space-between` set a two-wave ranking ~550px apart.
-  test("a row: the leader a 2px dotted hair line, the number in a fixed column, red only when formed today", () => {
-    expect(decl(".IndexRow-leader")["border-bottom"]).toBe(
-      "var(--index-leader) dotted var(--hair)",
-    );
-    expect(decl(".IndexRow-number").flex).toBe("0 0 var(--index-number-column)");
-    expect(decl(".IndexRow-number")["text-align"]).toBe("right");
-    expect(decl(".IndexRow-rank").color).toBe("var(--ink-2)");
-    expect(decl(".IndexRow-change").color).toBe("var(--ink-2)");
-    expect(decl(".IndexRow-change.IndexRow-new, .IndexRow-number.IndexRow-new").color).toBe(
-      "var(--red)",
-    );
-    expect(decl(".IndexRow")["min-block-size"]).toBe("var(--control-min-height)");
   });
 });
 

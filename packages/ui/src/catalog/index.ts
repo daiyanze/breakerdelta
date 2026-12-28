@@ -43,7 +43,6 @@ import frontBlocksStates from "../patterns/FrontBlocks/FrontBlocks.states.tsx";
 import frontSheetStates from "../patterns/FrontSheet/FrontSheet.states.tsx";
 import headlineStates from "../patterns/Headline/Headline.states.tsx";
 import independentSourcesStates from "../patterns/IndependentSources/IndependentSources.states.tsx";
-import indexRowStates from "../patterns/IndexRow/IndexRow.states.tsx";
 import issueCalendarStates from "../patterns/IssueCalendar/IssueCalendar.states.tsx";
 import landingFrontStates from "../patterns/LandingFront/LandingFront.states.tsx";
 import landingNameplateStates from "../patterns/LandingNameplate/LandingNameplate.states.tsx";
@@ -148,7 +147,6 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("EditionPaper", "patterns", editionPaperStates),
   entry("EmptyState", "patterns", emptyStateStates),
   entry("Headline", "patterns", headlineStates),
-  entry("IndexRow", "patterns", indexRowStates),
   entry("FrontSheet", "patterns", frontSheetStates),
   entry("StorySheet", "patterns", storySheetStates),
   entry("IssueCalendar", "patterns", issueCalendarStates),
