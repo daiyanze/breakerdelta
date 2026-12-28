@@ -64,22 +64,11 @@
     margin-inline-start: var(--landing-nameplate-gull-shift);
   }
 
-  /* On night paper the cat is the light blue of the page, or it is lost against it. */
   .LandingNameplate-cat {
-    --night-cat: light-dark(var(--cat), var(--blue));
-
     position: absolute;
     inset-inline-start: var(--landing-nameplate-cat-start);
     inset-block-end: var(--landing-nameplate-cat-rise);
     inline-size: var(--landing-nameplate-cat-width);
-  }
-
-  .LandingNameplate-cat .Mascot-fill-cat {
-    fill: var(--night-cat);
-  }
-
-  .LandingNameplate-cat .Mascot-stroke-cat {
-    stroke: var(--night-cat);
   }
 
   .LandingNameplate-gull .Mascot,
