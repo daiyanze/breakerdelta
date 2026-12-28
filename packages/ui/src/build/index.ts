@@ -1,6 +1,6 @@
 /**
  * `@bd/ui/build` (ADR 0020, section 11): the files the browser loads from
- * `/client/`: `ui.css`, the Chinese and Japanese pages' font faces
+ * `/client/`: `ui.css`, `dicra.css` (ADR 0046), the Chinese and Japanese pages' font faces
  * (`fonts-zh.css`, `fonts-ja.css`, #147), the loader, one module per `*.island.tsx` and their
  * shared chunks (Preact). The only area of `@bd/ui` that may use a Bun API.
  *
@@ -15,7 +15,7 @@
  * chunk names do not change with where it is run from.
  */
 import { basename, join } from "node:path";
-import { cjkFontsCss, uiCss } from "../styles/index.ts";
+import { cjkFontsCss, dicraCss, uiCss } from "../styles/index.ts";
 import { CJK_LANGUAGES } from "../tokens/index.ts";
 
 export interface ClientFile {
@@ -51,6 +51,8 @@ async function scripts(): Promise<ClientFile[]> {
     format: "esm",
     splitting: true,
     minify: true,
+    // dicra's production build: its messages are numbers (ADR 0046)
+    conditions: ["production"],
     naming: { entry: "[name].[ext]", chunk: "chunk-[hash].[ext]" },
   });
   if (!result.success) {
@@ -103,6 +105,11 @@ function renameChunks(texts: Map<string, string>): Map<string, string> {
 export async function buildClient(): Promise<readonly ClientFile[]> {
   return [
     { path: "ui.css", type: "text/css; charset=utf-8", body: new TextEncoder().encode(uiCss()) },
+    {
+      path: "dicra.css",
+      type: "text/css; charset=utf-8",
+      body: new TextEncoder().encode(dicraCss()),
+    },
     ...CJK_LANGUAGES.map((lang) => ({
       path: `fonts-${lang}.css`,
       type: "text/css; charset=utf-8" as const,

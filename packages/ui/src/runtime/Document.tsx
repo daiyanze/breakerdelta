@@ -13,6 +13,8 @@ import { THEME_SCRIPT } from "./theme.ts";
 /** Where both adapters serve the client files and the fonts (ADR 0020, section 11). */
 export const CLIENT = {
   css: "/client/ui.css",
+  /** dicra's shapes and its newspaper theme (ADR 0046), for the pages that ask for it. */
+  dicra: "/client/dicra.css",
   loader: "/client/loader.js",
   fonts: "/fonts",
 } as const;
@@ -31,6 +33,11 @@ export interface DocumentProps {
   title: string;
   /** Sets `<html data-theme>`; without it the page follows the system. */
   theme?: Theme;
+  /**
+   * The page draws dicra's components (ADR 0046): links `dicra.css` and names
+   * its newspaper theme on `<html>`, where its menus find it too.
+   */
+  dicra?: true;
   /** More of the `<head>`, after the stylesheet: icons, robots. */
   head?: ComponentChildren;
   /** Structured data about the page (schema.org), written as JSON-LD by `jsonLd` (#71). */
@@ -87,6 +94,7 @@ export function Document(props: DocumentProps): VNode {
     <html
       lang={HTML_LANG[props.lang] ?? props.lang}
       {...(props.theme === undefined ? {} : { "data-theme": props.theme })}
+      {...(props.dicra === true ? { "data-ui": "newspaper" } : {})}
     >
       <head>
         <meta charset="utf-8" />
@@ -104,6 +112,7 @@ export function Document(props: DocumentProps): VNode {
           />
         ))}
         <link rel="stylesheet" href={CLIENT.css} />
+        {props.dicra === true ? <link rel="stylesheet" href={CLIENT.dicra} /> : null}
         {isCjk(props.lang) ? <link rel="stylesheet" href={cjkFontsHref(props.lang)} /> : null}
         <script type="module" src={CLIENT.loader} />
         {props.head}

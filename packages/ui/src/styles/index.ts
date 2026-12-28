@@ -121,9 +121,10 @@ export {
   tabularFigures,
 } from "./checks.ts";
 export { type CssBlock, type CssRule, cssRules, cssValue, normalize, parseCss } from "./css.ts";
+export { dicraCss } from "./dicra.ts";
 
-/** The cascade layers, first to last: a later layer wins over an earlier one. */
-export const LAYERS = ["tokens", "base", "primitives", "patterns"] as const;
+/** The cascade layers, first to last: a later layer wins over an earlier one. `dicra` is `dicra.css`, a file of its own (ADR 0046). */
+export const LAYERS = ["tokens", "base", "dicra", "primitives", "patterns"] as const;
 export type Layer = (typeof LAYERS)[number];
 
 /** Where both adapters serve the font files (`apps/web/public/fonts`). */
