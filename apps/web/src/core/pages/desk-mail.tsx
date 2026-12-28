@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The desk's Mail tab (#156, board 49): the props of `DeskMail` from what
  * the pipeline's `mailView` says and what the last action left
@@ -19,7 +19,7 @@ import type {
   DeskMailView,
 } from "@bd/ports";
 import { DeskMail, type DeskMailNotice, type DeskMailProps } from "@bd/ui/patterns";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import type { Translate } from "../strings/index.ts";
 
 export const MAIL_PATH = "/admin/tab/mail";
@@ -224,7 +224,7 @@ export function domainLines(
 }
 
 /** The Mail tab's content. */
-export function mailTab(t: Translate, lang: Language, panel: MailPanel): VNode {
+export function mailTab(t: Translate, lang: Language, panel: MailPanel): JSX.Element {
   const { view, state } = panel;
   const zone = view.delivery.timeZone;
   const notice = (block: MailBlock) =>

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
 import nextStates from "./NextWaves.states.tsx";
@@ -16,6 +16,14 @@ describe("read next", () => {
     expect(out.match(/<svg class="WavePeek-area"/g)).toHaveLength(3);
     expect(out).toContain('<a class="NextWaves-link" href="/topic/coding-agent-limits" lang="en">');
     expect(out).toContain('<p class="NextWaves-meta">5 sources, up 18%</p>');
+  });
+
+  test("stacked, for a page's rail: marked so, the same items", () => {
+    const out = html({ stacked: true });
+    expect(out).toStartWith(
+      '<section class="NextWaves" aria-labelledby="next-waves" data-stacked><h2',
+    );
+    expect(out.match(/<li class="NextWaves-wave">/g)).toHaveLength(3);
   });
 
   test("a wave whose day is not known has no chart and no line", () => {

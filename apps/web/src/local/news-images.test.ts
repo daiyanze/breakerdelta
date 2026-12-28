@@ -77,21 +77,21 @@ describe("news images and the front page (ADR 0031, section 4)", () => {
     }
     for (const path of ["/", EDITION, `/zh-hans${EDITION}`]) {
       const html = await page(withImages(busy), path);
-      // No `NewsImage` frame with a drawn picture under it: the mosaic has its own.
+      // No `NewsImage` frame with a drawn picture under it: the sheet has its own.
       expect({ path, frames: frames(html) }).toEqual({ path, frames: 0 });
       expect(html).not.toContain("WaveArt");
     }
     const res = await fetchPage(withImages(busy));
     const html = await res.text();
-    // The lead and the five stories can; the third wave has no image.
-    expect(html.match(/<img class="Mosaic-image"/g)?.length).toBe(5);
+    // A wave set as a module's own story can; the third wave has no image.
+    expect(html.match(/<img class="FrontSheet-image"/g)?.length).toBeGreaterThanOrEqual(2);
     expect(html).toContain(
-      `<div class="Mosaic-picture">` +
-        `<img class="Mosaic-image" src="https://img.example.com/${lead.slug}.jpg" alt width="1200" height="675" ` +
-        `loading="eager" decoding="async" referrerpolicy="no-referrer"/></div>`,
+      `<div class="FrontSheet-frame">` +
+        `<img class="FrontSheet-image" src="https://img.example.com/${lead.slug}.jpg" alt width="1200" height="675" ` +
+        `loading="eager" decoding="async" referrerpolicy="no-referrer"></div>`,
     );
     expect(html).toContain(
-      `<a class="Mosaic-credit" href="https://press.example.com/${second.slug}">Image: press.example.com</a>`,
+      `<a class="FrontSheet-credit-link" href="https://press.example.com/${second.slug}">Image: press.example.com</a>`,
     );
     expect(html).not.toContain(`https://img.example.com/${third.slug}.jpg`);
     // The site lets the publishers' images load.
@@ -105,7 +105,7 @@ describe("news images on the topic page", () => {
     if (top === undefined) throw new Error("no wave");
     const html = await page(withImages(busy), `/topic/${top.slug}`);
     expect(html).toContain(
-      `<img class="TopicHeader-image" src="https://img.example.com/${top.slug}.jpg" alt width="1200" height="675" loading="eager" decoding="async" referrerpolicy="no-referrer"/>`,
+      `<img class="TopicHeader-image" src="https://img.example.com/${top.slug}.jpg" alt width="1200" height="675" loading="eager" decoding="async" referrerpolicy="no-referrer">`,
     );
     expect(html.match(/<img class="TopicHeader-image"/g)).toHaveLength(1);
     expect(html).toContain('<a class="TopicHeader-credit" href="');

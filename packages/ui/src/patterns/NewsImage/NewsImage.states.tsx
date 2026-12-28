@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { type ColorToken, colorOf } from "../../tokens/index.ts";
 import { NewsImage, type NewsImageProps } from "./NewsImage.tsx";

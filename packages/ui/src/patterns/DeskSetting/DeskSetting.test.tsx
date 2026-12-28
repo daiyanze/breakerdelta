@@ -1,15 +1,18 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
+import { unmarked } from "../../testing/html.ts";
 import DeskSetting from "./DeskSetting.island.tsx";
 import deskSettingStates from "./DeskSetting.states.tsx";
 
-function body(node: VNode): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
+function body(node: JSX.Element): string {
+  const html = unmarked(
+    renderDocument(
+      <Document lang="en" title="T">
+        {node}
+      </Document>,
+    ),
   );
   return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
 }

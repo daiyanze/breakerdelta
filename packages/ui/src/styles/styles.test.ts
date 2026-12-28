@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { INDEX_PHONE_ROWS, THREE_COLUMNS_FROM, TWO_COLUMNS_FROM } from "../tokens/index.ts";
+import { FOOTER_SCENE, THREE_COLUMNS_FROM, TWO_COLUMNS_FROM } from "../tokens/index.ts";
 import { COLORS, SHADOWS, TYPE_STYLES } from "../tokens/tokens.gen.ts";
 import { bandColumns, fontLoading, smallType, tabularFigures } from "./checks.ts";
 import { cssRules, cssValue, normalize, parseCss } from "./css.ts";
@@ -35,11 +35,11 @@ describe("uiCss() joins every .css file", () => {
 });
 
 describe("the layers", () => {
-  test("declared first, in the order tokens, base, primitives, patterns", () => {
-    expect(LAYERS).toEqual(["tokens", "base", "primitives", "patterns"]);
+  test("declared first, in the order tokens, base, dicra, primitives, patterns", () => {
+    expect(LAYERS).toEqual(["tokens", "base", "dicra", "primitives", "patterns"]);
     const [first] = sheet.children;
     expect(first?.statement).toBe(true);
-    expect(first?.prelude).toBe("@layer tokens, base, primitives, patterns");
+    expect(first?.prelude).toBe("@layer tokens, base, dicra, primitives, patterns");
     expect(sheet.children.filter((b) => b.prelude.startsWith("@layer")).length).toBeGreaterThan(1);
   });
 
@@ -251,21 +251,19 @@ describe("the band: one column on phones, two from the breakpoint", () => {
 
 // Review of #278: the media queries hold the breakpoint as a literal (a
 // query cannot use a variable), so each one is tied to the supplement here.
-describe("every width query in every file is TWO_COLUMNS_FROM; the band, the docs page, the mosaic and the report alone also name THREE_COLUMNS_FROM", () => {
+describe("every width query in every file is TWO_COLUMNS_FROM; the band, the docs page and the report alone also name THREE_COLUMNS_FROM", () => {
   const widthQueries = (text: string) =>
     cssRules(parseCss(text)).flatMap((r) => r.media.filter((m) => m.includes("width")));
 
   test("each .css file switches at the same width", () => {
     const want = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
     // The front band's three columns (front page redesign, 2026-12) and the
-    // docs page's (ADR 0028, amendment of 2026-12-13), and the mosaic's six
-    // columns (owner, 2026-12-19), and the waves beside a report's
+    // docs page's (ADR 0028, amendment of 2026-12-13), and the waves beside a report's
     // paragraph (owner, 2026-12-22): those files only.
     const three = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
     const wider = [
       "patterns/Band/Band.css",
       "patterns/DocsPage/DocsPage.css",
-      "patterns/Mosaic/Mosaic.css",
       "patterns/ReportIssue/ReportIssue.css",
     ];
     for (const f of CSS_FILES) {
@@ -673,7 +671,7 @@ describe("the headlines", () => {
   });
 });
 
-describe("the index and the front band (issue 120)", () => {
+describe("the index rows and the front band (issue 120)", () => {
   const own = rules.filter(
     (r) =>
       r.layer === "patterns" &&
@@ -727,36 +725,7 @@ describe("the index and the front band (issue 120)", () => {
     expect(start(wider)).toEqual({ "grid-column": "1", "grid-row": "1" });
   });
 
-  test("phones show the first INDEX_PHONE_ROWS rows until the button is pressed; desktop shows all, no button", () => {
-    const hidden = own.filter((r) => r.selector.includes(":nth-child("));
-    expect(hidden.map((r) => [r.selector, r.media])).toEqual([
-      [`.Index-list:not(.Index-open) > .Index-item:nth-child(n + ${INDEX_PHONE_ROWS + 1})`, []],
-      [
-        `.Index-list:not(.Index-open) > .Index-item:nth-child(n + ${INDEX_PHONE_ROWS + 1})`,
-        desktop,
-      ],
-    ]);
-    expect(cssValue(hidden[0] ?? { declarations: [] }, "display")).toBe("none");
-    expect(cssValue(hidden[1] ?? { declarations: [] }, "display")).toBe("block");
-    expect(decl(".Index-more", desktop).display).toBe("none");
-  });
-
   // Review of #301: `space-between` set a two-wave ranking ~550px apart.
-  test("on desktop the rows stack from the top and share out the column, each growing to a capped height", () => {
-    expect(decl(".Index-list", desktop)).toEqual({
-      flex: "1 1 auto",
-      display: "grid",
-      "grid-auto-rows": "minmax(min-content,calc(var(--control-min-height) + var(--space-5)))",
-      "align-content": "start",
-    });
-    expect(decl(".Index", desktop).flex).toBe("1 1 auto");
-    for (const r of own) expect(cssValue(r, "justify-content")).not.toBe("space-between");
-  });
-
-  test("the phone button's outline is the control outline", () => {
-    expect(decl(".Index-more").border).toBe("var(--control-outline) solid var(--ink)");
-  });
-
   test("a row: the leader a 2px dotted hair line, the number in a fixed column, red only when formed today", () => {
     expect(decl(".IndexRow-leader")["border-bottom"]).toBe(
       "var(--index-leader) dotted var(--hair)",
@@ -794,7 +763,7 @@ describe("the CSS reader", () => {
   });
 });
 
-// #133: the list pages' header. Its markup: `patterns/PageHero/PageHero.test.tsx`.
+// #133: the list pages' header, set as a newspaper's since 2026-12-28. Its markup: `patterns/PageHero/PageHero.test.tsx`.
 describe("the page header (issue 133)", () => {
   const own = rules.filter((r) => r.selector.startsWith(".PageHero"));
   const desktop = [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)];
@@ -804,23 +773,23 @@ describe("the page header (issue 133)", () => {
         [],
     );
 
-  test("the title and the text wrap onto two rows when both columns do not fit", () => {
+  // 2026-12-28: the header as a newspaper sets it, one layout at every width.
+  test("the title and the text are centred, one under the other, over a double rule", () => {
     expect(decl(".PageHero-head")).toMatchObject({
       display: "flex",
-      "flex-wrap": "wrap",
-      "align-items": "flex-end",
+      "flex-direction": "column",
+      "align-items": "center",
+      "text-align": "center",
+      "border-block-end": "var(--rule-heavy) double var(--ink)",
     });
-    expect(decl(".PageHero-title").flex).toBe("1 1 var(--page-hero-title-column)");
-    expect(decl(".PageHero-text").flex).toBe("1 1 var(--page-hero-text-column)");
   });
 
-  // Review of #305: `min-width: 0` on the title broke a word on desktop
-  // instead of stacking the two.
-  test("a wide title word stacks the two; neither column can push the page wider", () => {
-    expect(decl(".PageHero-title")).toMatchObject({ "min-width": "auto", "max-width": "100%" });
+  test("a wide word breaks; nothing can push the page wider", () => {
+    expect(decl(".PageHero-title")).toMatchObject({
+      "min-width": "0",
+      "overflow-wrap": "anywhere",
+    });
     expect(decl(".PageHero-text")["min-width"]).toBe("0");
-    const body = rules.find((r) => r.selector === "body");
-    expect(cssValue(body ?? { declarations: [] }, "overflow-wrap")).toBe("break-word");
     for (const r of own) {
       for (const [p] of r.declarations) {
         expect({ selector: r.selector, p, fixed: /^(width|white-space)$/.test(p) }).toEqual({
@@ -832,44 +801,14 @@ describe("the page header (issue 133)", () => {
     }
   });
 
-  test("the gaps and the padding: between the two parts, above the filters, around the header", () => {
-    expect(decl(".PageHero-head").gap).toBe("var(--space-4) var(--space-8)");
-    expect(decl(".PageHero")).toMatchObject({
-      gap: "var(--space-5)",
-      "padding-block": "var(--space-5)",
-    });
-    expect(decl(".PageHero", desktop)).toEqual({
-      gap: "var(--space-6)",
-      "padding-block": "var(--space-7) var(--space-6)",
-    });
-  });
-
-  test("the phone sizes first, the desktop ones from the breakpoint, the text in ink-2", () => {
-    expect(decl(".PageHero-title")["font-size"]).toBe("var(--page-hero-title-phone)");
-    expect(decl(".PageHero-title", desktop)["font-size"]).toBe(
-      normalize(
-        "clamp(var(--page-hero-title-min), var(--page-hero-title-fluid), var(--page-hero-title-max))",
-      ),
-    );
+  test("the title in the front sheet's sizes, the phone's first; the text in ink-2 within its measure", () => {
+    expect(decl(".PageHero-title")["font-size"]).toBe("var(--front-sheet-phone-lead)");
+    expect(decl(".PageHero-title", desktop)["font-size"]).toBe("var(--front-sheet-banner)");
+    expect(decl(".PageHero-title")["max-inline-size"]).toBe("var(--story-sheet-title-measure)");
     expect(decl(".PageHero-text")).toMatchObject({
       color: "var(--ink-2)",
-      "font-size": "var(--page-hero-text-phone)",
-      "max-width": "var(--page-hero-measure)",
+      "max-inline-size": "var(--page-hero-measure)",
     });
-    expect(decl(".PageHero-text", desktop)["font-size"]).toBe("var(--page-hero-text-size)");
-  });
-
-  test("a Chinese or Japanese title has the CJK line height and no tracking", () => {
-    const cjk = own.filter((r) => r.selector.includes(":lang("));
-    expect(cjk.map((r) => r.selector)).toEqual([
-      ".PageHero-title:lang(zh), .PageHero-title:lang(ja)",
-    ]);
-    for (const r of cjk) {
-      expect(r.declarations).toEqual([
-        ["line-height", "var(--page-hero-cjk-title-line)"],
-        ["letter-spacing", "var(--page-hero-cjk-title-tracking)"],
-      ]);
-    }
   });
 
   // L31: a design value is a token, whatever its unit.
@@ -908,82 +847,51 @@ describe("the footer", () => {
       ?.text.split(`@keyframes ${name} {`)[1]
       ?.split("\n  }\n")[0] ?? "";
 
-  test("the waves drift one period of the edge wave, so they loop without a gap", () => {
+  test("a swell drifts one tile of the sea, so it loops without a gap", () => {
     expect(normalize(keyframes("Footer-drift"))).toContain(
-      normalize("transform: translateX(var(--wave-edge-period))"),
-    );
-    expect(cssValue(footer(".Footer-wave"), "inset-inline")).toBe(
-      normalize("calc(-1 * var(--wave-edge-period)) 0"),
+      normalize("transform: translateX(var(--footer-scene-sea-drift))"),
     );
   });
 
-  test("the wedge and the short beam turn together about the lamp, by the supplement's one pair of angles", () => {
+  test("both beams are one shape that turns about the lamp, by the supplement's one pair of angles", () => {
     // Owner, 2026-12-18: both sides of the light move by the same amount.
-    const wide = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
-    expect(cssValue(footer(".Footer-beam", [MOTION]), "animation")).toBe(
+    expect(cssValue(footer(".Footer-beams", [MOTION]), "animation")).toBe(
       "Footer-sweep var(--footer-beam-sweep) ease-in-out infinite",
     );
-    expect(cssValue(footer(".Footer-beam-far", [MOTION]), "animation")).toBe(
-      "Footer-sweep var(--footer-beam-sweep) ease-in-out infinite",
-    );
-    // Painted past the left edge, so the turned wedge still reaches it; its content box is
-    // the sky's width, and the wedge and the point it turns about are read against it.
-    const box = footer(".Footer-beam");
-    expect(cssValue(footer(".Footer-beam", [wide]), "--footer-wedge-top")).toBe(
-      "var(--footer-scene-beam-top)",
-    );
-    expect(cssValue(box, "inset-inline-start")).toBe(normalize("calc(-1 * var(--space-5))"));
-    expect(cssValue(box, "padding-inline-start")).toBe("var(--space-5)");
-    expect(cssValue(box, "clip-path")).toEndWith("content-box");
-    expect(cssValue(box, "transform-box")).toBe("content-box");
+    const box = footer(".Footer-beams");
+    // The lamp's place is in the drawing's units, so the origin is read against its view box.
+    expect(cssValue(box, "transform-box")).toBe("view-box");
     expect(cssValue(box, "transform-origin")).toBe(
-      normalize("calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise))"),
+      normalize("var(--footer-scene-lamp-x) var(--footer-scene-lamp-y)"),
     );
     const sweep = normalize(keyframes("Footer-sweep"));
     expect(sweep).toContain("rotate(var(--footer-scene-beam-from))");
     expect(sweep).toContain("rotate(var(--footer-scene-beam-to))");
   });
 
-  test("no beam by day and the bright sun at night (owner, 2026-12-21), on both sides and under the form", () => {
-    expect(cssValue(footer(".Footer-sea"), "--footer-lamp")).toBe(
+  test("no beam by day and the bright sun at night (owner, 2026-12-21)", () => {
+    expect(cssValue(footer(".Footer-scene"), "--footer-lamp")).toBe(
       normalize("light-dark(var(--paper), var(--sun))"),
     );
-    expect(cssValue(footer(".Footer-sea"), "--footer-beam")).toBe(
+    expect(cssValue(footer(".Footer-scene"), "--footer-beam")).toBe(
       normalize("light-dark(transparent, var(--sun))"),
     );
-    const wide = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
-    expect(cssValue(footer(".Footer-beam"), "background")).toBe("var(--footer-beam)");
-    expect(cssValue(footer(".Footer-beam-far"), "background")).toBe("var(--footer-beam)");
-    // On phones the form lies on the sky; from the breakpoint on the beam (owner, 2026-12-21).
+    expect(cssValue(footer(".Footer-beams"), "fill")).toBe("var(--footer-beam)");
+    // The form lies on the page's ground, never on a beam.
     expect(cssValue(footer(".Footer-top"), "background")).toBeUndefined();
-    expect(cssValue(footer(".Footer-top", [wide]), "background")).toBe("var(--footer-beam)");
   });
 
-  test("the short beam's box starts at the lamp, and it turns about the point it starts from", () => {
-    // A share of the width in `--footer-lamp-end` is read against the sky only in an inset:
-    // in the beam's own clip-path or origin it would be a share of the wider box (v1.7.0).
-    const far = footer(".Footer-beam-far");
-    expect(cssValue(far, "inset-inline")).toBe(
-      normalize("calc(100% - var(--footer-lamp-end)) calc(-1 * var(--footer-scene-beam-reach))"),
-    );
-    expect(cssValue(far, "clip-path")).toContain(
-      normalize("polygon(0 calc(100% - var(--footer-scene-lamp-rise)),"),
-    );
-    expect(cssValue(far, "clip-path")).not.toContain("--footer-lamp-end");
-    expect(cssValue(far, "transform-origin")).toBe(
-      normalize("0 calc(100% - var(--footer-scene-lamp-rise))"),
-    );
-  });
-
-  test("each wave layer and the boat take their own timing; the middle layer runs the other way", () => {
+  test("each swell takes its own time, the far ones longer; the boat bobs", () => {
     const anim = (s: string) => cssValue(footer(s, [MOTION]), "animation");
-    expect(anim(".Footer-wave-back")).toBe("Footer-drift var(--footer-wave-back) linear infinite");
-    expect(anim(".Footer-wave-mid")).toBe(
-      "Footer-drift var(--footer-wave-mid) linear infinite reverse",
-    );
-    expect(anim(".Footer-wave-front")).toBe(
-      "Footer-drift var(--footer-wave-front) linear infinite",
-    );
+    expect(anim(".Footer-swell")).toBe("Footer-drift var(--footer-swell) linear infinite");
+    const seconds = [1, 2, 3, 4, 5].map((n) => {
+      expect(cssValue(footer(`.Footer-swell-${n}`), "--footer-swell")).toBe(
+        `var(--footer-scene-swell${n})`,
+      );
+      return Number.parseFloat(FOOTER_SCENE[`swell${n}` as "swell1"]);
+    });
+    expect([...seconds].sort((x, y) => y - x)).toEqual(seconds);
+    expect(new Set(seconds).size).toBe(seconds.length);
     expect(anim(".Footer-bob")).toBe("Footer-bob var(--footer-boat-bob) ease-in-out infinite");
     expect(normalize(keyframes("Footer-bob"))).toContain(
       "translateY(var(--footer-boat-rise)) rotate(var(--footer-boat-pitch))",
@@ -1005,44 +913,25 @@ describe("the footer", () => {
     ).toEqual(["opacity: 0.55", "7s", "-4deg"]);
   });
 
-  test("the beam is the wedge to the left edge on phones too, under the form there; wide from the breakpoint", () => {
-    // Owner, 2026-12-21: on phones a yellow block fading in over the form looked unnatural.
-    const wedge = normalize(cssValue(footer(".Footer-beam"), "clip-path") ?? "");
-    expect(wedge).toContain(normalize("calc(-1 * var(--space-5)) var(--footer-wedge-top)"));
-    expect(wedge).toContain(normalize("calc(-1 * var(--space-5)) var(--footer-wedge-bottom)"));
-    expect(cssValue(footer(".Footer-beam"), "--footer-wedge-top")).toContain(
-      "var(--footer-scene-beam-phone-up)",
-    );
-    const wide = footer(".Footer-beam", [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)]);
-    expect(cssValue(wide, "--footer-wedge-bottom")).toBe("var(--footer-scene-beam-bottom)");
-    expect(cssValue(wide, "clip-path")).toBeUndefined();
-    expect(cssValue(footer(".Footer-beam"), "mask")).toBeUndefined();
-    expect(cssValue(footer(".Footer-beam"), "mask-image")).toBeUndefined();
-  });
-
   test("each of the footer's animations waits for motion to be allowed, so at rest nothing moves", () => {
     const animated = rules.filter(
       (r) =>
         r.selector.startsWith(".Footer") && r.declarations.some(([p]) => p.startsWith("animation")),
     );
     expect(animated.map((r) => [r.selector, r.media])).toEqual([
-      ...[
-        ".Footer-beam",
-        ".Footer-beam-far",
-        ".Footer-wave-back",
-        ".Footer-wave-mid",
-        ".Footer-wave-front",
-        ".Footer-bob",
-      ].map((s) => [s, [MOTION]]),
+      ...[".Footer-swell", ".Footer-bob", ".Footer-beams"].map((s) => [s, [MOTION]]),
     ]);
   });
 
-  test("the deep water's text is the light paper in both themes, on the page's solid", () => {
-    expect(cssValue(footer(".Footer-bar"), "background")).toBe("var(--solid)");
-    const notes = footer(".Footer-columns, .Footer-notes");
-    expect(cssValue(notes, "color-scheme")).toBe("light");
-    expect(cssValue(notes, "color")).toBe("var(--paper)");
+  test("the words are in the page's own colours, and the picture is cut at the window's edges", () => {
+    // Owner, 2026-12-28: the words on the page's ground, above the picture.
+    for (const r of rules.filter((x) => x.selector.startsWith(".Footer"))) {
+      expect(cssValue(r, "color-scheme")).toBeUndefined();
+    }
+    expect(cssValue(footer(".Footer-link"), "color")).toBe("inherit");
+    expect(cssValue(footer(".Footer-notes"), "color")).toBe("var(--ink-2)");
     // The bar's links (#150) take the notes' colour, not the page's link blue.
     expect(cssValue(footer(".Footer-bar-link"), "color")).toBe("inherit");
+    expect(cssValue(footer(".Footer-scene"), "overflow")).toBe("clip");
   });
 });

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The search page's header (#142, boards 26 to 28): a form whose large
  * search box is the header itself, the label above it as the page's one
@@ -12,12 +12,13 @@
  * title, which the page sets from the same counts (`apps/web`'s search
  * page). Styles: `SearchBox.css`.
  */
-import type { VNode } from "preact";
-import { useId } from "preact/hooks";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Filters, type FiltersProps } from "../../primitives/Filters/Filters.tsx";
 
 export interface SearchBoxProps {
+  /** The field's id, "search-q" unless the page has another search box (the catalog's has). */
+  id?: string;
   /** Where the form goes: the search page in the page's language. */
   action: string;
   /** The box's label, the page's heading: "Search headlines, summaries and source names". */
@@ -32,8 +33,8 @@ export interface SearchBoxProps {
   filters?: FiltersProps;
 }
 
-export function SearchBox(props: SearchBoxProps): VNode {
-  const field = `search-q-${useId()}`;
+export function SearchBox(props: SearchBoxProps): JSX.Element {
+  const field = props.id ?? "search-q";
   return (
     <div class="SearchBox">
       <search class="SearchBox-search">

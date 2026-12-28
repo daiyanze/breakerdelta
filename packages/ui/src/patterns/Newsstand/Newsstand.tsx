@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The newsstand (#116, boards 01 and 02, `design/system/components/Newsstand`):
  * the first thing on the front page, to switch between the latest editions.
@@ -19,7 +19,7 @@
  * Every paper is a link and the drawer a `<details>`, so it works without
  * JavaScript; the countdown, the drawer's Close button and the cat are its islands. Styles: `Newsstand.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { BackIssues, type BackIssuesProps } from "../BackIssues/BackIssues.tsx";
 import { EditionPaper, type EditionPaperProps } from "../EditionPaper/EditionPaper.tsx";
 import NewsstandCat from "../NewsstandCat/NewsstandCat.island.tsx";
@@ -51,7 +51,7 @@ const DESKTOP_STRIPES = 26;
 const PHONE_STRIPES = 8;
 
 /** The awning as one drawing: striped, each stripe ending in a scallop, stretched to the width. */
-function Awning({ stripes, kind }: { stripes: number; kind: string }): VNode {
+function Awning({ stripes, kind }: { stripes: number; kind: string }): JSX.Element {
   return (
     <svg
       class={`Newsstand-awning Newsstand-awning-${kind}`}
@@ -61,7 +61,6 @@ function Awning({ stripes, kind }: { stripes: number; kind: string }): VNode {
     >
       {Array.from({ length: stripes }, (_, i) => (
         <path
-          key={i}
           class={i % 2 === 0 ? "Newsstand-stripe Newsstand-stripe-red" : "Newsstand-stripe"}
           d={`M${i * STRIPE},1 h${STRIPE} V30 a12,12 0 0 1 -${STRIPE},0 Z`}
         />
@@ -71,7 +70,7 @@ function Awning({ stripes, kind }: { stripes: number; kind: string }): VNode {
   );
 }
 
-export function Newsstand(props: NewsstandProps): VNode {
+export function Newsstand(props: NewsstandProps): JSX.Element {
   const { back } = props;
   return (
     <section class="Newsstand" id={props.anchor} aria-label={props.name}>
@@ -94,7 +93,7 @@ export function Newsstand(props: NewsstandProps): VNode {
       <div class="Newsstand-stand">
         <ol class="Newsstand-papers" aria-label={props.papersLabel}>
           {props.papers.map((paper) => (
-            <li key={paper.href} class="Newsstand-paper">
+            <li class="Newsstand-paper">
               <EditionPaper {...paper} />
             </li>
           ))}

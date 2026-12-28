@@ -19,6 +19,7 @@ front page draws a story. Used on `/topic/<slug>`. Not an island.
   `trend` (heights over the last day) and `meta` (one short line).
 - `points`: the heights in a whole day's trend, so a new wave's chart is
   shorter.
+- `stacked`: one under another at every width, for a page's rail.
 
 ## States
 

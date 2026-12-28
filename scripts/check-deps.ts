@@ -14,6 +14,8 @@ interface Rule {
    * relative path (#209). Its own files are always allowed.
    */
   reach?: string[];
+  /** Areas its `*.test.ts(x)` files may reach besides, and no other file: what tests share. */
+  testsReach?: string[];
   /**
    * Data files outside its own area and the areas it reaches that this
    * area may import by relative path (#269), as globs from the repository
@@ -39,8 +41,12 @@ const DRIZZLE = /^drizzle-orm(\/sqlite-core|\/sqlite-proxy)?$/;
 /** The Database adapters, each for its own runtime's adapters only (ADR 0021, section 6). */
 const DB_BUN = /^@bd\/db\/bun$/;
 const DB_D1 = /^@bd\/db\/d1$/;
-/** Preact itself, its hooks and its JSX runtime; not `preact/compat` (ADR 0020, section 2). */
-const PREACT = /^preact(\/hooks|\/jsx-runtime)?$/;
+/** dicra: its JSX, signals and components (ADR 0046). Not its renderer, nor its layers for other frameworks. */
+const DICRA = /^dicra(\/jsx-runtime|\/filters)?$/;
+/** Its renderer, for `Document`, and what the loader takes a server's HTML over with. */
+const DICRA_RENDERER = /^dicra\/(server|hydrate)$/;
+/** dicra's style sheets, which `@bd/ui/styles` serves as `dicra.css` (ADR 0046). */
+const DICRA_CSS = /^dicra\/(shapes|themes)\/[a-z-]+\.css$/;
 const UI = "packages/ui/src";
 /** The parts of `@bd/ui` the site's pages are made from (ADR 0020, sections 1 and 3). */
 const UI_SITE = /^@bd\/ui\/(tokens|runtime|primitives|patterns)$/;
@@ -126,32 +132,39 @@ export const RULES: Rule[] = [
   },
   {
     dir: `${UI}/runtime`,
-    allow: [PREACT, /^preact-render-to-string$/, /^bun:test$/],
+    allow: [DICRA, DICRA_RENDERER, /^bun:test$/],
     reach: [`${UI}/tokens`],
     why: "the runtime renders documents and islands on tokens (ADR 0020)",
   },
   {
     dir: `${UI}/primitives`,
-    allow: [PREACT, /^bun:test$/],
+    allow: [DICRA, /^bun:test$/],
     reach: [`${UI}/tokens`, `${UI}/runtime`],
+    testsReach: [`${UI}/testing`],
     why: "primitives build on tokens and the runtime only (ADR 0020)",
   },
   {
     dir: `${UI}/patterns`,
-    allow: [PREACT, /^@bd\/contracts$/, /^bun:test$/],
+    allow: [DICRA, /^@bd\/contracts$/, /^bun:test$/],
     reach: [`${UI}/tokens`, `${UI}/runtime`, `${UI}/primitives`],
+    testsReach: [`${UI}/testing`],
     why: "patterns build on the layers before them and contract types (ADR 0020)",
   },
   {
+    dir: `${UI}/testing`,
+    allow: [DICRA, /^happy-dom$/],
+    why: "what the components' own tests share: a document, and HTML without its marks (ADR 0046)",
+  },
+  {
     dir: `${UI}/styles`,
-    allow: [/^bun:test$/],
+    allow: [DICRA_CSS, /^bun:test$/],
     reach: [`${UI}/tokens`],
     data: [`${UI}/primitives/**/*.css`, `${UI}/patterns/**/*.css`],
     why: "styles join the tokens and the components' .css files (ADR 0020)",
   },
   {
     dir: `${UI}/catalog`,
-    allow: [PREACT, /^bun:test$/],
+    allow: [DICRA, /^bun:test$/],
     reach: [`${UI}/tokens`, `${UI}/runtime`, `${UI}/primitives`, `${UI}/patterns`],
     why: "the catalog lists the components' states (ADR 0020)",
   },
@@ -272,16 +285,16 @@ export const RULES: Rule[] = [
   },
   {
     dir: "apps/web/src/core",
-    // Pages are Preact components; `renderDocument` in `@bd/ui/runtime` is
-    // what turns them into HTML, so not `preact-render-to-string` (ADR 0020).
-    allow: [/^@bd\/contracts$/, UI_SITE, PREACT, PORTS, /^bun:test$/],
+    // Pages are dicra components; `renderDocument` in `@bd/ui/runtime` is
+    // what turns them into HTML, so not `dicra/server` (ADR 0020).
+    allow: [/^@bd\/contracts$/, UI_SITE, DICRA, PORTS, /^bun:test$/],
     why: "the site core reads through the read contracts only (ADR 0018)",
   },
   {
     dir: "apps/web/src/cloudflare",
     // No UI_CLIENT (the Worker serves the built files as static assets), no
     // UI_CATALOG (the Cloudflare adapter never has `/_catalog`, #258) and no
-    // PREACT (it renders nothing; the core's pages do).
+    // DICRA (it renders nothing; the core's pages do).
     allow: [/^@bd\/(contracts|db|fixtures)$/, DB_D1, UI_SITE, PORTS, /^cloudflare:/, /^bun:test$/],
     reach: ["apps/web/src/core", "apps/web/src/select.ts"],
     why: "the Cloudflare site adapter serves the site core: no catalog, no client build (ADR 0020)",
@@ -289,7 +302,7 @@ export const RULES: Rule[] = [
   {
     dir: "apps/web/src",
     // UI_CLIENT, UI_CATALOG and DB_BUN for `src/local`, DB_D1 for
-    // `src/cloudflare`, PREACT for `src/core`, `@bd/queries` for
+    // `src/cloudflare`, DICRA for `src/core`, `@bd/queries` for
     // `src/select.ts` (ADR 0024), which this rule covers too; each has its
     // own rule above. `@bd/core`, `@bd/db` and DRIZZLE are for the tests.
     allow: [
@@ -300,7 +313,7 @@ export const RULES: Rule[] = [
       UI_SITE,
       UI_CLIENT,
       UI_CATALOG,
-      PREACT,
+      DICRA,
       PORTS,
       /^cloudflare:/,
       /^bun:test$/,
@@ -318,7 +331,7 @@ export const RULES: Rule[] = [
   {
     dir: "apps/landing/src/core",
     // `zod`: the beat list is checked when it loads (#480).
-    allow: [/^@bd\/contracts$/, /^zod$/, UI_SITE, PREACT, /^bun:test$/],
+    allow: [/^@bd\/contracts$/, /^zod$/, UI_SITE, DICRA, /^bun:test$/],
     why: "the landing core reads the beat's public API only: no database, no other app (ADR 0026)",
   },
   {
@@ -338,7 +351,7 @@ export const RULES: Rule[] = [
   // (`content.gen.ts`), parsed from Markdown by a script, not at run time.
   {
     dir: "apps/docs/src/core",
-    allow: [/^@bd\/contracts$/, UI_SITE, PREACT, /^bun:test$/],
+    allow: [/^@bd\/contracts$/, UI_SITE, DICRA, /^bun:test$/],
     why: "the docs core renders its pages from data: no database, no other app (ADR 0028)",
   },
   {
@@ -579,6 +592,7 @@ export function relativeViolations(root: string, rules: Rule[] = RULES): string[
           continue;
         }
         if (area === rule || rule.reach?.includes(area.dir)) continue;
+        if (/\.test\.tsx?$/.test(from) && rule.testsReach?.includes(area.dir)) continue;
         const may = rule.reach?.length ? `only ${rule.reach.join(", ")}` : "none";
         const limit = `${rule.dir} may reach ${may} by relative path`;
         found.push(`${head}, which is in ${area.dir}; ${limit} (${rule.why})`);

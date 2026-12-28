@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The summary under the topic page's headline (#127; owner, 2026-12-22): in
  * the page's language, with what readers need to judge it, or the note in

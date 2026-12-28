@@ -1,9 +1,10 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /** Visit counters (issue 155): the desk's Settings rows and what a public page loads. */
 import { describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
 import type { DeskActions } from "@bd/ports";
 import { Document, renderDocument } from "@bd/ui/runtime";
+import type { JSX } from "dicra/jsx-runtime";
 import type { Languages } from "../src/core/languages.ts";
 import { siteAnalytics } from "../src/core/pages/analytics.tsx";
 import { siteFooter } from "../src/core/pages/footer.tsx";
@@ -52,7 +53,7 @@ function desk() {
 }
 
 const META: Languages = { languages: ["en"], defaultLanguage: "en" };
-const render = (node: preact.VNode | null) =>
+const render = (node: JSX.Element | null) =>
   renderDocument(
     <Document lang="en" title="T">
       {node}

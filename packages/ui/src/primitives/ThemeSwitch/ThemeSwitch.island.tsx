@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The theme switch (#105; boards 01 and 02): a square button with a
  * half-filled circle that flips `<html data-theme>` between light and dark

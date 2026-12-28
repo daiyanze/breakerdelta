@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import type { ReadQueries, Report } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
-import { ARTICLE_WAVES, articleOf, periodLabel } from "../core/pages/reports.tsx";
+import {
+  ARTICLE_WAVES,
+  articleOf,
+  issueMonths,
+  periodLabel,
+  weekdayNames,
+} from "../core/pages/reports.tsx";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
 
@@ -24,63 +30,6 @@ async function page(q: ReadQueries, path: string): Promise<string> {
 const main = (html: string) => html.slice(html.indexOf("<main"), html.indexOf("</main>"));
 const count = (text: string, part: string) => text.split(part).length - 1;
 
-describe("the reports on the latest front page", () => {
-  test("the guide's headline and links to the three reports, and the week's tallest waves (owner, 2026-12-22)", async () => {
-    const weekly = await busy.report({ kind: "weekly", limit: 5 });
-    if (weekly === null) throw new Error("busy has a weekly report");
-    const html = main(await page(busy, "/"));
-    for (const kind of ["daily", "weekly", "monthly"]) {
-      expect(html).toContain(`<a class="FrontBlocks-report" href="/reports/${kind}">`);
-    }
-    const block = html.slice(html.indexOf(">Tallest this week<"), html.indexOf(">Top of each"));
-    const peaks = [...block.matchAll(/FrontBlocks-number">(\d+)</g)].map((m) => Number(m[1]));
-    expect(peaks).toEqual(weekly.waves.slice(0, 5).map((w) => Math.round(w.peak)));
-    const zh = main(await page(busy, "/zh-hans/"));
-    expect(zh).toContain('<a class="FrontBlocks-report" href="/zh-hans/reports/daily">日报</a>');
-  });
-
-  test("the guide: a paragraph's first sentence with the waves it cites, never the lead alone; no guide, the reports' name", async () => {
-    const zh = main(await page(busy, "/zh-hans/"));
-    expect(zh).toContain(">创始人不回归，智能体第一次碰到边界</h2>");
-    expect(count(zh, '<p class="FrontBlocks-text"')).toBe(2);
-    const guide = zh.slice(zh.indexOf("FrontBlocks-guide-head"), zh.indexOf("FrontBlocks-pair"));
-    expect(guide).not.toContain("/topic/chipmaker-board-founder-ceo");
-    expect(guide).toContain("/zh-hans/topic/six-banks-offline");
-    const bare: ReadQueries = {
-      ...busy,
-      report: async (q) => {
-        const report = await busy.report(q);
-        return report === null ? null : { ...report, guide: null };
-      },
-    };
-    const none = main(await page(bare, "/zh-hans/"));
-    expect(none).toContain(">日报、周报、月报</h2>");
-    expect(none).not.toContain("FrontBlocks-text");
-  });
-
-  test("an earlier edition's page has no reports; a site whose reports cannot be read keeps its front page", async () => {
-    expect(await page(busy, "/edition/20261119T0200")).not.toContain("FrontBlocks-report");
-    const broken: ReadQueries = {
-      ...busy,
-      report: async () => {
-        throw new Error("no reports today");
-      },
-    };
-    const logged: unknown[][] = [];
-    const error = console.error;
-    console.error = (...args: unknown[]) => logged.push(args);
-    try {
-      const html = await page(broken, "/");
-      expect(html).toContain('<section class="Mosaic"');
-      expect(html).toContain("Top of each section");
-      expect(html).not.toContain("FrontBlocks-report");
-    } finally {
-      console.error = error;
-    }
-    expect(logged).toHaveLength(2);
-  });
-});
-
 /** The busy set with a change to its reports. */
 const changed = (change: (r: Report) => Report): ReadQueries => ({
   ...busy,
@@ -96,7 +45,7 @@ describe("a report's page (owner, 2026-12-22)", () => {
     if (report === null) throw new Error("busy has a weekly report");
     const html = await page(busy, "/reports/weekly/2026-11-16");
     expect(html).toContain("<title>Weekly, Nov 16 to Nov 22 · ");
-    expect(html).toContain('<a class="Masthead-link" href="/reports" aria-current="page">');
+    expect(html).toContain('<a class="LandingNameplate-link" href="/reports" aria-current="page">');
     const out = main(html);
     expect(out).toContain('<p class="ReportIssue-period">Nov 16 to Nov 22</p>');
     // The page's own kind keeps its period; the others open their latest.
@@ -281,14 +230,85 @@ describe("a report's page (owner, 2026-12-22)", () => {
     }
   });
 
-  test("the reports page shows the three tiles; with no report yet it says so", async () => {
+  test("the back issues: a calendar of the reports there are; with none yet it says so (owner, 2026-12-28)", async () => {
     const out = main(await page(busy, "/zh-hans/reports"));
-    expect(out).toContain('<h1 class="PageHero-title">报告。</h1>');
-    expect(count(out, '<li class="Reports-tile"')).toBe(3);
-    const none: ReadQueries = { ...busy, report: async () => null };
+    expect(out).toContain('<h1 class="PageHero-title">往期。</h1>');
+    // One month, its own report beside its name.
+    expect(count(out, '<section class="IssueCalendar-month"')).toBe(1);
+    expect(out).toContain('id="issues-2026-11">2026年11月</h2>');
+    expect(out).toContain(
+      '<a class="IssueCalendar-link" href="/zh-hans/reports/monthly/2026-11" aria-label="月报，2026年11月" aria-current="true">',
+    );
+    // November 2026: six weeks from Monday, thirty days, one with a report.
+    expect(count(out, '<ol class="IssueCalendar-week">')).toBe(6);
+    expect(count(out, '<span class="IssueCalendar-day">')).toBe(30);
+    expect(out).toContain(
+      '<a class="IssueCalendar-link" href="/zh-hans/reports/daily/2026-11-19" aria-label="日报，11月19日周四" aria-current="true">' +
+        '<span class="IssueCalendar-day">19</span><span class="IssueCalendar-title" lang="zh">创始人 CEO 出局</span></a>',
+    );
+    // The week's report closes its own row.
+    expect(out).toContain(
+      '<span class="IssueCalendar-day">22</span></li><li class="IssueCalendar-cell" data-weekly>' +
+        '<a class="IssueCalendar-link" href="/zh-hans/reports/weekly/2026-11-16"',
+    );
+    expect(out).toContain('href="/zh-hans/archive" data-variant="secondary">1.0 之前的旧版</a>');
+    expect(await page(busy, "/reports")).toContain(
+      '<a class="LandingNameplate-link" href="/reports" aria-current="page">Back issues</a>',
+    );
+    const none: ReadQueries = { ...busy, report: async () => null, archive: async () => null };
     const empty = main(await page(none, "/reports"));
-    expect(empty).not.toContain('class="Reports"');
+    expect(empty).not.toContain("IssueCalendar");
+    expect(empty).not.toContain("/archive");
     expect(empty).toContain("No report yet");
+    const broken: ReadQueries = {
+      ...busy,
+      report: async () => {
+        throw new Error("no reports");
+      },
+    };
+    expect(main(await page(broken, "/reports"))).toContain("No report yet");
+  });
+
+  test("the calendar's months: every period the archives name, newest first; a week in two months is in both", () => {
+    const t = translator("en");
+    const lead = null;
+    const months = issueMonths(
+      [
+        {
+          kind: "daily",
+          period: "2026-12-02",
+          archive: ["2026-12-02", "2026-12-01", "2026-11-30"].map((period) => ({ period, lead })),
+        },
+        { kind: "weekly", period: "2026-11-30", archive: [{ period: "2026-11-30", lead }] },
+        { kind: "monthly", period: "2026-12", archive: [{ period: "2026-10", lead }] },
+      ],
+      "en",
+      t,
+      (kind, period) => `/${kind}/${period}`,
+    );
+    expect(months.map((m) => m.id)).toEqual(["2026-12", "2026-11", "2026-10"]);
+    expect(months.map((m) => m.monthly?.href)).toEqual([undefined, undefined, "/monthly/2026-10"]);
+    const [december, november] = months;
+    // The week of Nov 30: the last row of November and the first of December.
+    expect(november?.weeks.at(-1)?.weekly?.href).toBe("/weekly/2026-11-30");
+    expect(december?.weeks[0]?.weekly).toEqual({
+      href: "/weekly/2026-11-30",
+      label: "Weekly, Nov 30 to Dec 6",
+      current: true,
+    });
+    expect(november?.weeks.at(-1)?.days[0]).toEqual({
+      day: 30,
+      report: { href: "/daily/2026-11-30", label: "Daily, Mon, Nov 30" },
+    });
+    expect(december?.weeks[0]?.days.slice(0, 3)).toEqual([
+      null,
+      { day: 1, report: { href: "/daily/2026-12-01", label: "Daily, Tue, Dec 1" } },
+      {
+        day: 2,
+        report: { href: "/daily/2026-12-02", label: "Daily, Wed, Dec 2", current: true },
+      },
+    ]);
+    expect(weekdayNames("en")).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
   });
 });
 

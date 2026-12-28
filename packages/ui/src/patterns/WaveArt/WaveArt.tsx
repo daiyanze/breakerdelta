@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * A wave's own picture (ADR 0031, section 5;
  * `design/system/components/WaveArt`): drawn by code where a news image
@@ -11,7 +11,7 @@
  * theme a night one (`WaveArt.css`). Decoration only: hidden from
  * assistive technology, the frame's line says what it is.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { LighthouseShape } from "../Footer/Footer.tsx";
 
 export interface WaveArtProps {
@@ -72,7 +72,7 @@ export function seaPath(base: number, amp: number, length: number, shift: number
   return parts.join("");
 }
 
-export function WaveArt(props: WaveArtProps): VNode {
+export function WaveArt(props: WaveArtProps): JSX.Element {
   const next = seeded(props.seed);
   const swell = Math.min(1, Math.max(0, Number.isFinite(props.swell) ? props.swell : 0));
   // The lighthouse on one side, the sun or moon on the other.
@@ -106,7 +106,7 @@ export function WaveArt(props: WaveArtProps): VNode {
         d={`M${round(lightX)} ${round(lightY - 13)}a13 13 0 1 0 11 20a10 10 0 1 1 -11 -20Z`}
       />
       {stars.map((s) => (
-        <circle key={`${s.x}-${s.y}`} class="WaveArt-star" cx={s.x} cy={s.y} r={s.r} />
+        <circle class="WaveArt-star" cx={s.x} cy={s.y} r={s.r} />
       ))}
       <path
         class="WaveArt-rock"
@@ -119,7 +119,7 @@ export function WaveArt(props: WaveArtProps): VNode {
         <LighthouseShape />
       </g>
       {layers.map((d, i) => (
-        <path key={LAYERS[i]} class="WaveArt-sea" data-layer={i} d={d} />
+        <path class="WaveArt-sea" data-layer={i} d={d} />
       ))}
     </svg>
   );

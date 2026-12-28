@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { echoStackLayers } from "../EchoStack/EchoStack.tsx";
 import newsImageStates from "../NewsImage/NewsImage.states.tsx";

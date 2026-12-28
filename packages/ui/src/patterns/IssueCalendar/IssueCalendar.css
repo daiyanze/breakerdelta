@@ -1,0 +1,183 @@
+/*
+ * The back issues as a calendar (owner, 2026-12-28;
+ * `design/newspaper/README.md`). The values are `--issue-calendar-*`
+ * (`ISSUE_CALENDAR` in `src/tokens/supplement.ts`) and the front sheet's.
+ * Under the two-column breakpoint a week is a list of the days that have a
+ * report; from it, eight columns with thin lines. The markup is
+ * `IssueCalendar.tsx`.
+ */
+@layer patterns {
+  .IssueCalendar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+    min-width: 0;
+    margin-block-start: var(--space-5);
+  }
+
+  .IssueCalendar-month {
+    min-width: 0;
+  }
+
+  /* --------------------------------------- the month, and its own report */
+
+  .IssueCalendar-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-6);
+    padding-block-end: var(--space-3);
+    border-block-end: var(--rule-heavy) double var(--ink);
+  }
+
+  .IssueCalendar-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-half);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+  }
+
+  .IssueCalendar-monthly {
+    flex: 1 1 100%;
+    min-width: 0;
+    margin: 0;
+
+    @media (min-width: 960px) {
+      flex: 1;
+    }
+
+    & > .IssueCalendar-link {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-1) var(--space-3);
+      padding: 0;
+    }
+
+    & .IssueCalendar-title {
+      font-family: var(--font-display);
+      font-size: var(--front-sheet-sub);
+      font-weight: var(--type-headline-lead-weight);
+    }
+  }
+
+  /* -------------------------------------------------------------- a cell */
+
+  .IssueCalendar-days {
+    display: none;
+
+    @media (min-width: 960px) {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr)) var(--issue-calendar-weekly);
+      padding-block: var(--space-2);
+      color: var(--ink-2);
+      font-size: var(--type-small-size);
+      line-height: var(--type-small-line);
+
+      & > span {
+        padding-inline: var(--space-3);
+      }
+    }
+  }
+
+  .IssueCalendar-week {
+    display: block;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr)) var(--issue-calendar-weekly);
+      border-block-start: var(--rule-thin) solid var(--hair);
+    }
+  }
+
+  .IssueCalendar-cell {
+    min-width: 0;
+    border-block-start: var(--rule-thin) dotted var(--hair);
+
+    /* On a phone a day with no report is not listed. */
+    &[data-empty] {
+      display: none;
+    }
+
+    @media (min-width: 960px) {
+      display: flex;
+      min-block-size: var(--issue-calendar-cell);
+      border-block-start: 0;
+
+      &[data-empty] {
+        display: flex;
+      }
+
+      & + & {
+        border-inline-start: var(--rule-thin) solid var(--hair);
+      }
+
+      &[data-empty] > .IssueCalendar-day {
+        padding: var(--space-3);
+        color: var(--ink-2);
+      }
+    }
+  }
+
+  .IssueCalendar-link {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    min-block-size: var(--control-min-height);
+    padding-block: var(--space-3);
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover .IssueCalendar-title {
+      color: var(--blue);
+      text-decoration: underline;
+      text-underline-offset: var(--space-1);
+    }
+
+    @media (min-width: 960px) {
+      flex-direction: column;
+      gap: var(--space-2);
+      flex: 1;
+      min-inline-size: 0;
+      padding: var(--space-3);
+    }
+  }
+
+  .IssueCalendar-day {
+    flex: none;
+    min-inline-size: var(--issue-calendar-day);
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-sub);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: 1;
+  }
+
+  /* The latest issue: its day in red, as the tear-off calendar's month. */
+  .IssueCalendar-link[aria-current] > .IssueCalendar-day {
+    color: var(--red);
+  }
+
+  .IssueCalendar-kind {
+    flex: none;
+    min-inline-size: var(--issue-calendar-day);
+    color: var(--blue);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-small-line);
+  }
+
+  .IssueCalendar-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}

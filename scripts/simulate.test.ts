@@ -7,11 +7,10 @@ import { DAYS, simulate } from "./simulate.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "bd-simulate-test-"));
 const resumed = mkdtempSync(join(tmpdir(), "bd-simulate-resume-"));
-// Two simulated fortnights are thousands of files: on a slow runner, deleting
-// them takes longer than a hook's default 5 seconds.
 afterAll(() => {
   rmSync(dir, { recursive: true, force: true });
   rmSync(resumed, { recursive: true, force: true });
+  // Two weeks of files: a slow disk takes longer than a hook's 5 s.
 }, 60_000);
 const script = new URL("./simulate.ts", import.meta.url).pathname;
 

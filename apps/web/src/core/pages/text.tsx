@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The text pages (#150, boards 41 to 43): `/privacy` and `/terms`, each in
  * every enabled language, on the `TextPage` template. Their text is the
@@ -15,7 +15,7 @@
 import { type Language, SettingsSchema, type SiteMeta } from "@bd/contracts";
 import { type TextBlock, type TextLine, TextPage, type TextSection } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { siteFooter } from "./footer.tsx";
@@ -190,7 +190,7 @@ async function textPage(
     updated?: string;
   },
   meta: SiteMeta,
-): Promise<{ document: VNode }> {
+): Promise<{ document: JSX.Element }> {
   const updated = page.updated ?? UPDATED;
   const t = translator(ctx.lang);
   const edition = await ctx.queries.edition();
@@ -213,7 +213,7 @@ async function textPage(
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           <TextPage
             title={page.title}
             summary={page.summary}
@@ -231,7 +231,7 @@ async function textPage(
   };
 }
 
-export async function privacyPage(ctx: RouteContext): Promise<{ document: VNode }> {
+export async function privacyPage(ctx: RouteContext): Promise<{ document: JSX.Element }> {
   const t = translator(ctx.lang);
   const meta = await ctx.queries.siteMeta();
   return textPage(
@@ -247,7 +247,7 @@ export async function privacyPage(ctx: RouteContext): Promise<{ document: VNode 
   );
 }
 
-export async function termsPage(ctx: RouteContext): Promise<{ document: VNode }> {
+export async function termsPage(ctx: RouteContext): Promise<{ document: JSX.Element }> {
   const t = translator(ctx.lang);
   const meta = await ctx.queries.siteMeta();
   return textPage(

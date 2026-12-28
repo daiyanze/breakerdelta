@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "Who does what?" on the about page (#132, boards 09 and 10), the one place
  * the site sets what a model wrote beside what code decided (design system
@@ -9,7 +9,7 @@
  * optional line under it. The page passes every word. Styles:
  * `WhoDoesWhat.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 
 export interface WhoSide {
@@ -36,17 +36,15 @@ export interface WhoDoesWhatProps {
   code: WhoSide;
 }
 
-function Side(props: { side: WhoSide; who: "model" | "code" }): VNode {
+function Side(props: { side: WhoSide; who: "model" | "code" }): JSX.Element {
   const { side } = props;
   return (
     <div class="WhoDoesWhat-side" data-who={props.who}>
       <h3 class="WhoDoesWhat-title">{side.title}</h3>
       <ul class="WhoDoesWhat-list">
-        {side.items.map((item, i) => (
+        {side.items.map((item) => (
           // Two items may read the same; the list never reorders.
-          <li key={i} class="WhoDoesWhat-item">
-            {item}
-          </li>
+          <li class="WhoDoesWhat-item">{item}</li>
         ))}
       </ul>
       {side.note === undefined ? null : <p class="WhoDoesWhat-note">{side.note}</p>}
@@ -54,7 +52,7 @@ function Side(props: { side: WhoSide; who: "model" | "code" }): VNode {
   );
 }
 
-export function WhoDoesWhat(props: WhoDoesWhatProps): VNode {
+export function WhoDoesWhat(props: WhoDoesWhatProps): JSX.Element {
   return (
     <Band
       id={props.id}

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The subscription preferences page (#149, boards 39 and 40): where the
  * "Switch to weekly" and "Switch to daily" links in the emails, and the
@@ -26,11 +26,11 @@
 import type { Language } from "@bd/contracts";
 import { SubscriptionPrefs } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
-import { categoryName } from "./categories.tsx";
+import { categoryName } from "./categories.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
@@ -72,7 +72,7 @@ const HEADERS = { "x-robots-tag": "noindex", "cache-control": "private, no-store
 export async function subscriptionPage(
   ctx: RouteContext,
   prefs: Preferences,
-): Promise<{ document: VNode; headers: Readonly<Record<string, string>> }> {
+): Promise<{ document: JSX.Element; headers: Readonly<Record<string, string>> }> {
   const [meta, edition] = await Promise.all([ctx.queries.siteMeta(), ctx.queries.edition()]);
   const t = translator(ctx.lang);
   // The waves they follow (ADR 0041), named as the site names them now.
@@ -114,7 +114,7 @@ export async function subscriptionPage(
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           <SubscriptionPrefs
             id="prefs"
             title={title}

@@ -6,22 +6,20 @@
  */
 import type { Language, ReadQueries } from "@bd/contracts";
 import { renderDocument } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "./languages.ts";
 import { ABOUT_PATH, aboutPage } from "./pages/about.tsx";
 import { ARCHIVE_PATH, archivePage } from "./pages/archive.tsx";
+import { dataPage } from "./pages/data.tsx";
 import type { FooterAnswer } from "./pages/footer.tsx";
 import { frontPage } from "./pages/front.tsx";
 import { editionPath } from "./pages/newsstand.tsx";
 import { REPORTS_PATH, reportPage, reportsPage } from "./pages/reports.tsx";
 import { SEARCH_PATH, searchPage } from "./pages/search.tsx";
-import { SOURCES_PATH, sourcePage, sourcesPage } from "./pages/sources.tsx";
+import { SECTION_PATTERN, sectionPage } from "./pages/section.tsx";
+import { DATA_PATH, SOURCES_ID, SOURCES_PATH, sourcePage } from "./pages/sources.tsx";
 import { PRIVACY_PATH, privacyPage, TERMS_PATH, termsPage } from "./pages/text.tsx";
-import { TIDE_PATH } from "./pages/tide.tsx";
-import { tidePage } from "./pages/tide-page.tsx";
 import { topicPage } from "./pages/topic.tsx";
-import { wavesPage } from "./pages/waves.tsx";
-import { WAVES_PATH } from "./pages/waves-path.ts";
 
 export interface RouteContext {
   request: Request;
@@ -40,7 +38,7 @@ export interface RouteContext {
 /** A document with its status and headers (a 404 page, cache tags), or any other Response. */
 export type RouteResult =
   | Response
-  | { document: VNode; status?: number; headers?: Readonly<Record<string, string>> };
+  | { document: JSX.Element; status?: number; headers?: Readonly<Record<string, string>> };
 
 export interface Route {
   pattern: URLPattern;
@@ -49,25 +47,33 @@ export interface Route {
 
 /**
  * The pages taken off the site in 2026-12 (Changes, Echoes, the track
- * record): their data and API stay, and their addresses go to the front
- * page with a temporary redirect, so they can come back.
+ * record; the ranking and the tide table, owner 2026-12-28): their data
+ * and API stay, and their addresses go to the front page with a temporary
+ * redirect, so they can come back.
  */
-export const REMOVED_PATHS = ["/changes", "/echoes", "/record"] as const;
+export const REMOVED_PATHS = ["/changes", "/echoes", "/record", "/waves", "/tide"] as const;
 
 async function removed(ctx: RouteContext): Promise<RouteResult> {
   const meta = await ctx.queries.siteMeta();
   return new Response(null, { status: 302, headers: { location: pathIn("/", ctx.lang, meta) } });
 }
 
+/** The sources' own page is part of the data page (owner, 2026-12-28): its address goes there for good. */
+async function sourcesMoved(ctx: RouteContext): Promise<RouteResult> {
+  const meta = await ctx.queries.siteMeta();
+  const location = `${pathIn(DATA_PATH, ctx.lang, meta)}#${SOURCES_ID}`;
+  return new Response(null, { status: 301, headers: { location } });
+}
+
 export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: "/" }), handle: frontPage },
   { pattern: new URLPattern({ pathname: editionPath(":slot") }), handle: frontPage },
   { pattern: new URLPattern({ pathname: "/topic/:slug" }), handle: topicPage },
+  { pattern: new URLPattern({ pathname: SECTION_PATTERN }), handle: sectionPage },
   { pattern: new URLPattern({ pathname: SEARCH_PATH }), handle: searchPage },
-  { pattern: new URLPattern({ pathname: SOURCES_PATH }), handle: sourcesPage },
+  { pattern: new URLPattern({ pathname: DATA_PATH }), handle: dataPage },
+  { pattern: new URLPattern({ pathname: SOURCES_PATH }), handle: sourcesMoved },
   { pattern: new URLPattern({ pathname: `${SOURCES_PATH}/:group` }), handle: sourcePage },
-  { pattern: new URLPattern({ pathname: WAVES_PATH }), handle: wavesPage },
-  { pattern: new URLPattern({ pathname: TIDE_PATH }), handle: tidePage },
   { pattern: new URLPattern({ pathname: REPORTS_PATH }), handle: reportsPage },
   { pattern: new URLPattern({ pathname: `${REPORTS_PATH}/:kind` }), handle: reportPage },
   { pattern: new URLPattern({ pathname: `${REPORTS_PATH}/:kind/:period` }), handle: reportPage },

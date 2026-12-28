@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * Breaker the gull's nine poses, board 33's drawings (`Mascots2.dc.html`) in
  * their own `viewBox` units. Which class paints what: `Mascot.css`.
@@ -10,11 +10,11 @@
  * arcs, the call marks), are `ink`: `gull-line` is the same in both themes
  * and does not show on the dark `paper`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import type { Drawing } from "./drawing.ts";
 
 /** Legs, with the line around the yellow so they read on paper (README). */
-function Legs(): VNode {
+function Legs(): JSX.Element {
   return (
     <>
       <path class="Mascot-stroke-line" stroke-width="6.5" d="M58,90 V108 M72,90 V108" />
@@ -30,7 +30,7 @@ function Legs(): VNode {
 }
 
 /** Tail, body, wing and wing tip, from the side. */
-function Body(): VNode {
+function Body(): JSX.Element {
   return (
     <>
       <path
@@ -63,7 +63,7 @@ function Body(): VNode {
 }
 
 /** Beak with its red spot. */
-function Beak(): VNode {
+function Beak(): JSX.Element {
   return (
     <>
       <path
@@ -78,7 +78,7 @@ function Beak(): VNode {
 }
 
 /** Eye and cheek. */
-function Eye(): VNode {
+function Eye(): JSX.Element {
   return (
     <>
       <circle class="Mascot-fill-line" cx="37" cy="41" r="3" />
@@ -89,7 +89,7 @@ function Eye(): VNode {
 }
 
 /** The whole gull in flight. */
-function Flying(): VNode {
+function Flying(): JSX.Element {
   return (
     <>
       <path
@@ -139,7 +139,7 @@ function Flying(): VNode {
 }
 
 /** Legs, from the front and from behind. */
-function FrontLegs(): VNode {
+function FrontLegs(): JSX.Element {
   return (
     <>
       <path class="Mascot-stroke-line" stroke-width="6.5" d="M42,92 V108 M58,92 V108" />
@@ -155,7 +155,7 @@ function FrontLegs(): VNode {
 }
 
 /** The body, from the front and from behind. */
-function Round(): VNode {
+function Round(): JSX.Element {
   return (
     <>
       <path

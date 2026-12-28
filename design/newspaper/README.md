@@ -1,0 +1,107 @@
+# The site as a newspaper
+
+The owner asked on 2026-12-26 for the site to read as a printed newspaper
+that is also a data site, and worked the design out on a prototype over
+the next two days. This file records what was decided there; the prototype
+itself is not in the repository. Each component's `SPEC.md` cites the
+section it comes from.
+
+## Decisions (owner, 2026-12-27 and 2026-12-28)
+
+- The front page holds news only. It must read as a newspaper, not as a web
+  page: no grid of equal cards; stories of different sizes in real text
+  columns.
+- One algorithm sets every page: it takes the edition's stories and sets a
+  new page for each edition (`apps/web/src/core/pages/sheet.ts`).
+- No long narrow strips of text: a story's measure grows with its text, and
+  no story is narrower than two of the sheet's six columns.
+- Thin lines separate the columns and the stories ("分栏 细线",
+  2026-12-28). This is the exception to the site-wide rule of 2026-12-13
+  against rules between sections.
+- A story's line under its headline has a small pale area chart of the
+  wave, the sources and the echoes, and no wave height number
+  (2026-12-27). The briefs show the number.
+- The subscribe form is one module of the page, of a fixed size, with no
+  frame, and with Breaker (the gull) (2026-12-27).
+- The reports to get, in the subscribe form, are three small drawn
+  newspapers (daily, weekly, monthly), their stacks one, three and five
+  sheets thick; a chosen one carries a red round stamp with a tick.
+- The stories that do not get a module are briefs: an index by section, a
+  wave height, a headline and one sentence each, unlike the main stories
+  and easy to scan (2026-12-27).
+- A wave with no news image has no picture; an image is shown whole with
+  its credit (the rules of 2026-12-22 and ADR 0031 stand).
+- The nameplate is the landing page's (`LandingNameplate`): Breaker on the
+  first "e", Delta on the "D". Under it the dateline with the tear-off
+  calendar, then one row of sections.
+- The mascots keep their own colours in the dark theme.
+
+## The sheet
+
+Six columns with a 28px gutter from 960px; one column under it. A band is
+a row of modules whose widths are one of 4+2, 2+2+2, 2+4, 3+3. The first
+band is the tallest wave on four columns and the second on two. A wave at
+least two and a half times the next gets a banner headline across the
+sheet. The subscribe module takes a two-column place in the band under
+the lead. A module shorter than its band takes the next stories, set
+smaller, while they fit.
+
+Headlines are `display`; 40px for the lead (58px as a banner), 30, 27 and
+22px for modules of four, three and two columns, 19px for a story under
+another. Text is `body` at 16px, justified, in two columns of its own from
+three columns on; a picture takes one of the two, or floats at the end of
+a two-column module.
+
+## The story page (2026-12-28)
+
+A wave's own page keeps the sheet's look: the section's name in blue, the
+headline centred in the banner's size over a double rule, and one line of
+sources and echoes under it. Below, two columns with a thin line between:
+the story in two thirds (the news image whole, then the summary, its
+corrections and who wrote it) and a rail in one third with the wave's
+facts as a dotted list (high water, when it became a wave, how long from
+the first report, how far ahead of the mainstream press) and "Read next"
+stacked. The wave's chart and "Who had it first" keep the full width under
+the columns. On a phone everything is one column, the rail after the story.
+
+## The back issues (2026-12-28)
+
+The owner's decision: the reports are part of the back issues. One page
+(`/reports`, "Back issues" in the navigation): for each month, newest
+first, its name over a double rule with the month's report beside it,
+then a calendar of the month's weeks, Monday first. A day with a daily
+report is a cell with its number and its tallest wave's title, linking to
+that report; a day with none is its number in grey. The eighth column is
+the week's report. Thin lines between cells, no ground. The latest issue's
+day is red, as the tear-off calendar's month. On a phone a week is a list
+of its days that have a report, then the week's report.
+
+## Page headers and the 404 page (2026-12-28)
+
+Every list or text page (`PageHero`: about, privacy, terms, sources, the
+ranking, the back issues, the archive before 1.0) opens as the story page
+does: its title centred in the banner size, one or two lines of
+explanation centred under it in grey, and a double rule that closes the
+head. The 404 page is the approved picture with the two mascots
+(`LandingNotFound`): a large "404" whose zero is Delta asleep and whose
+last four carries Breaker calling; the two ways out are the front page and
+search.
+
+## The data page (2026-12-27, 2026-12-28)
+
+The owner's decisions: one page holds the data (tables, charts, fields
+that filter), and the sources are listed on it instead of on a page of
+their own. `/data`, "Data" in the navigation where "Sources" was. Under
+the page's head: three fields in a row over a thin line (peak day,
+category, words in the title) with the number of waves they leave at the
+row's end; two bar charts side by side with a thin line between them
+(waves by peak day, waves by category); the table of every wave, sorted
+by a click on a column's head, as cards on a phone; a cross table of
+category by week or day, counting waves, echoes, sources or the tallest
+peak. Everything follows the three fields. Then the sources under their
+own head, as their page had them; `/sources` goes to `/data#sources`.
+
+The fields, the table and the charts are dicra's, in its newspaper theme
+(ADR 0046); the component is `DataDesk`. The rows are the waves of the
+two latest monthly reports, at most the tallest fifty of each: the read
+contracts as they are.

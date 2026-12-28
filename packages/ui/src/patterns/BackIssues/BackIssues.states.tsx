@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { type BackIssue, BackIssues, type BackIssuesProps } from "./BackIssues.tsx";
 

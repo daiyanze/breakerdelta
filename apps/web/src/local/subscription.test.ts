@@ -54,19 +54,19 @@ describe("the subscription preferences page, issue 149", () => {
     expect(body).toContain('<h1 class="SubscriptionPrefs-title">Your editions.</h1>');
     expect(body).toContain('data-mascot="breaker" data-pose="standing"');
     expect(body).toContain(
-      '<div class="SubscriptionPrefs-notice" role="status"><p class="SubscriptionPrefs-change">You now get the weekly edition. The next one arrives on Monday at 08:00.</p><form class="SubscriptionPrefs-undo" method="post" action="/subscription/undo"><input type="hidden" name="token" value="tok-1"/><button type="submit" class="SubscriptionPrefs-undo-button">Undo</button></form></div>',
+      '<div class="SubscriptionPrefs-notice" role="status"><p class="SubscriptionPrefs-change">You now get the weekly edition. The next one arrives on Monday at 08:00.</p><form class="SubscriptionPrefs-undo" method="post" action="/subscription/undo"><input type="hidden" name="token" value="tok-1"><button type="submit" class="SubscriptionPrefs-undo-button">Undo</button></form></div>',
     );
     expect(body).toContain(
-      '<form class="SubscriptionPrefs-form" method="post" action="/subscription"><input type="hidden" name="token" value="tok-1"/>',
+      '<form class="SubscriptionPrefs-form" method="post" action="/subscription"><input type="hidden" name="token" value="tok-1">',
     );
-    expect(body).toContain('type="checkbox" name="reports" value="weekly" checked/>');
-    expect(body).toContain('type="checkbox" name="reports" value="daily"/>');
-    expect(body).toContain('<input type="hidden" name="reports-form" value="1"/>');
+    expect(body).toContain('type="checkbox" name="reports" value="weekly" checked>');
+    expect(body).toContain('type="checkbox" name="reports" value="daily">');
+    expect(body).toContain('<input type="hidden" name="reports-form" value="1">');
     expect(body).toContain("For reader@example.com.");
     expect(body).toContain("Weekly at 08:00: the seven tallest waves");
     expect(body).toContain('<option value="en" lang="en" selected>English</option>');
     // The site's masthead and footer are around it.
-    expect(text.indexOf('class="Masthead')).toBeLessThan(text.indexOf("<main"));
+    expect(text.indexOf('class="LandingNameplate')).toBeLessThan(text.indexOf("<main"));
     expect(text.indexOf('class="Footer')).toBeGreaterThan(text.indexOf("</main>"));
   });
 
@@ -85,7 +85,7 @@ describe("the subscription preferences page, issue 149", () => {
       ).text,
     );
     expect(body).toContain("你现在每天早上收晨间版。下一封明天 08:00 送到。");
-    expect(body).toContain('type="checkbox" name="reports" value="daily" checked/>');
+    expect(body).toContain('type="checkbox" name="reports" value="daily" checked>');
     expect(body).toContain('action="/zh-hans/subscription/undo"');
     expect(body).toContain('action="/zh-hans/subscription"');
     expect(body).toContain('<option value="zh" lang="zh" selected>简体中文</option>');
@@ -107,9 +107,9 @@ describe("the subscription preferences page, issue 149", () => {
         )
       ).text,
     );
-    expect(body).toContain('<input type="hidden" name="follows-form" value="1"/>');
-    expect(body).toContain('name="follow-category" value="models"/>');
-    expect(body).toContain('name="follow-category" value="security" checked/>');
+    expect(body).toContain('<input type="hidden" name="follows-form" value="1">');
+    expect(body).toContain('name="follow-category" value="models">');
+    expect(body).toContain('name="follow-category" value="security" checked>');
     expect(body).toContain("Security");
     expect(body).toContain("You follow no wave yet.");
   });
@@ -120,7 +120,7 @@ describe("the subscription preferences page, issue 149", () => {
     expect(res.headers.get("x-robots-tag")).toBe("noindex");
     expect(res.headers.get("cache-control")).toBe("private, no-store");
     const head = text.slice(0, text.indexOf("</head>"));
-    expect(head).toContain('<meta name="robots" content="noindex"/>');
+    expect(head).toContain('<meta name="robots" content="noindex">');
   });
 
   test("text is text", async () => {

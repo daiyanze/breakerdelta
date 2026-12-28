@@ -1,85 +1,31 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { h, render } from "preact";
+import { render } from "dicra";
+import { enterDom, settle } from "../../testing/dom.ts";
 import NextEdition, { type NextEditionProps } from "./NextEdition.island.tsx";
 
-// That the countdown goes on counting (#116): the island's own component,
-// rendered by Preact into a stand-in document, with the clock and the
-// timers in the test's hands. Only what Preact asks of a document is here.
-
-class FakeNode {
-  childNodes: FakeNode[] = [];
-  parentNode: FakeNode | null = null;
-  namespaceURI = "http://www.w3.org/1999/xhtml";
-  attributes: never[] = [];
-  style = {};
-  constructor(
-    readonly localName: string | null,
-    public data = "",
-  ) {}
-  get nodeType() {
-    return this.localName === null ? 3 : 1;
-  }
-  get ownerDocument() {
-    return fakeDocument;
-  }
-  get firstChild(): FakeNode | null {
-    return this.childNodes[0] ?? null;
-  }
-  get nextSibling(): FakeNode | null {
-    const all = this.parentNode?.childNodes ?? [];
-    return all[all.indexOf(this) + 1] ?? null;
-  }
-  insertBefore(node: FakeNode, before: FakeNode | null) {
-    node.remove();
-    const at = before === null ? -1 : this.childNodes.indexOf(before);
-    this.childNodes.splice(at === -1 ? this.childNodes.length : at, 0, node);
-    node.parentNode = this;
-    return node;
-  }
-  appendChild(node: FakeNode) {
-    return this.insertBefore(node, null);
-  }
-  removeChild(node: FakeNode) {
-    this.childNodes = this.childNodes.filter((c) => c !== node);
-    node.parentNode = null;
-  }
-  remove() {
-    this.parentNode?.removeChild(this);
-  }
-  setAttribute() {}
-  removeAttribute() {}
-  get textContent(): string {
-    return this.data + this.childNodes.map((c) => c.textContent).join("");
-  }
-}
-
-const fakeDocument = {
-  createElementNS: (_: string, name: string) => new FakeNode(name),
-  createElement: (name: string) => new FakeNode(name),
-  createTextNode: (data: string) => new FakeNode(null, data),
-};
+// That the countdown goes on counting (#116): the island's own component in
+// happy-dom, with the clock and the timers in the test's hands.
 
 const MINUTE = 60_000;
 const real = {
-  document: Object.getOwnPropertyDescriptor(globalThis, "document"),
   setTimeout: globalThis.setTimeout,
   clearTimeout: globalThis.clearTimeout,
   now: Date.now,
 };
 
+let dom: ReturnType<typeof enterDom>;
 let clock = 0;
 let timers: { at: number; run: () => void; id: number }[] = [];
 
 /** More timers than any pass here runs: a countdown that goes on at once, for ever. */
 const ENDLESS = 1_000;
 
-/** Let the clock run `ms` on, each timer at its time, Preact's renders in between. */
+/** Let the clock run `ms` on, each timer at its time. */
 async function pass(ms: number): Promise<void> {
   const end = clock + ms;
   for (let ran = 0; ; ran++) {
     if (ran > ENDLESS) throw new Error("the countdown never stops setting timers");
-    await Promise.resolve();
     const [next] = timers.filter((t) => t.at <= end).sort((a, b) => a.at - b.at);
     if (next === undefined) break;
     timers = timers.filter((t) => t !== next);
@@ -87,14 +33,13 @@ async function pass(ms: number): Promise<void> {
     next.run();
   }
   clock = end;
-  // Renders are queued as microtasks.
-  for (let i = 0; i < 5; i++) await Promise.resolve();
+  await settle();
 }
 
 beforeEach(() => {
   timers = [];
   let id = 0;
-  Object.defineProperty(globalThis, "document", { value: fakeDocument, configurable: true });
+  dom = enterDom();
   globalThis.setTimeout = ((run: () => void, ms = 0) => {
     id += 1;
     timers.push({ at: clock + ms, run, id });
@@ -110,8 +55,7 @@ afterEach(() => {
   globalThis.setTimeout = real.setTimeout;
   globalThis.clearTimeout = real.clearTimeout;
   Date.now = real.now;
-  if (real.document === undefined) Reflect.deleteProperty(globalThis, "document");
-  else Object.defineProperty(globalThis, "document", real.document);
+  dom.leave();
 });
 
 const at = "2026-11-19T15:00:00+09:00";
@@ -127,9 +71,9 @@ const props: NextEditionProps = {
 
 test("it starts with the page, changes every minute, is due on time, and stops", async () => {
   clock = Date.parse(at) - 3 * MINUTE + 10_000;
-  const root = new FakeNode("div");
-  const left = () => /15:00 (.*)$/.exec(root.textContent)?.[1];
-  render(h(NextEdition.component, props), root as unknown as Parameters<typeof render>[1]);
+  const { root } = dom;
+  const left = () => /15:00 (.*)$/.exec(root.textContent ?? "")?.[1];
+  render(root, () => NextEdition.component(props));
   expect(root.textContent).toEndWith("15:00");
   const seen: (string | undefined)[] = [];
   await pass(1_000);
@@ -148,13 +92,10 @@ test("it starts with the page, changes every minute, is due on time, and stops",
 
 test("a page that goes takes its timer with it", async () => {
   clock = Date.parse(at) - 30 * MINUTE;
-  const root = new FakeNode("div");
-  const parent = root as unknown as Parameters<typeof render>[1];
-  render(h(NextEdition.component, props), parent);
+  const { root } = dom;
+  const stop = render(root, () => NextEdition.component(props));
   await pass(1_000);
   expect(timers).toHaveLength(1);
-  render(null, parent);
-  // Preact runs effects and clean-ups from a short timeout where there are no frames.
-  await pass(100);
+  stop();
   expect(timers).toEqual([]);
 });

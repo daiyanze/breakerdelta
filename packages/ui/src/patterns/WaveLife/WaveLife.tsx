@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "The life of a wave" (#126; owner, 2026-12-22, the redesign;
  * `design/system/components/WaveLife`): the wave's height at every scan as
@@ -8,7 +8,7 @@
  * What it shows is also in words, read out and not shown: the list of every
  * moment with its time, and a table of the heights. Styles: `WaveLife.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import {
   areaPath,
   coord,
@@ -73,7 +73,7 @@ export interface WaveLifeProps {
   };
 }
 
-export function WaveLife(props: WaveLifeProps): VNode {
+export function WaveLife(props: WaveLifeProps): JSX.Element {
   const steps = props.points.map((p) => ({ ...p, at: Date.parse(p.at) }));
   // Two at one instant are one, the later; the start is always among the ones drawn.
   const start = Date.parse(props.start);
@@ -119,9 +119,9 @@ export function WaveLife(props: WaveLifeProps): VNode {
       <div class="WaveLife-words">
         {props.events.length === 0 ? null : (
           <ol>
-            {props.events.map((e, i) => (
-              <li key={`${e.at}-${i}`}>
-                <time dateTime={e.at}>{e.time}</time> {e.what}
+            {props.events.map((e) => (
+              <li>
+                <time datetime={e.at}>{e.time}</time> {e.what}
               </li>
             ))}
           </ol>
@@ -131,18 +131,16 @@ export function WaveLife(props: WaveLifeProps): VNode {
           <thead>
             <tr>
               {props.table.head.map((h) => (
-                <th key={h} scope="col">
-                  {h}
-                </th>
+                <th scope="col">{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {props.table.rows.map(([first, ...cells], i) => (
-              <tr key={`row-${i}`}>
+            {props.table.rows.map(([first, ...cells]) => (
+              <tr>
                 <th scope="row">{first}</th>
-                {cells.map((c, k) => (
-                  <td key={`cell-${k}`}>{c}</td>
+                {cells.map((c) => (
+                  <td>{c}</td>
                 ))}
               </tr>
             ))}

@@ -1,13 +1,13 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import { Clippings, type ClippingsProps } from "../Clippings/Clippings.tsx";
 import { Clipping, type ClippingProps } from "./Clipping.tsx";
 
 // The styles and their tests: `packages/ui/src/styles/clippings.test.ts`.
 
-function body(node: VNode): string {
+function body(node: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
       {node}
@@ -103,7 +103,7 @@ describe("the clippings' markup", () => {
       />,
     );
     expect(out).toContain(
-      '<a class="Clipping" href="https://news.example/a"><img class="Clipping-thumb" src="https://img.example.com/a.jpg" alt width="400" height="225" loading="lazy" decoding="async" referrerpolicy="no-referrer"/><span class="Clipping-source">',
+      '<a class="Clipping" href="https://news.example/a"><img class="Clipping-thumb" src="https://img.example.com/a.jpg" alt width="400" height="225" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="Clipping-source">',
     );
   });
 });

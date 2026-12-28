@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * One settings row of the desk's Settings tab (#140, board 24,
  * `design/system/components/DeskTabs`): the setting's name on the left, its
@@ -15,7 +15,7 @@
  *
  * It saves nothing: a page puts rows in its form. Styles: `DeskRow.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 
 export type DeskRowControl =
   | {
@@ -76,7 +76,7 @@ function Control(props: {
   id: string;
   labelledBy: string | null;
   describedBy: string | null;
-}): VNode {
+}): JSX.Element {
   const { control, id } = props;
   const named = props.labelledBy === null ? {} : { "aria-labelledby": props.labelledBy };
   const described = props.describedBy === null ? {} : { "aria-describedby": props.describedBy };
@@ -89,7 +89,7 @@ function Control(props: {
           id={id}
           name={control.name}
           value={String(control.value)}
-          inputMode="decimal"
+          inputmode="decimal"
           {...(control.min === undefined ? {} : { min: control.min })}
           {...(control.max === undefined ? {} : { max: control.max })}
           {...(control.step === undefined ? {} : { step: control.step })}
@@ -102,7 +102,7 @@ function Control(props: {
       return (
         <select class="DeskRow-select" id={id} name={control.name} {...named} {...described}>
           {control.options.map((o) => (
-            <option key={o.value} value={o.value} selected={o.value === control.value}>
+            <option value={o.value} selected={o.value === control.value}>
               {o.label}
             </option>
           ))}
@@ -134,7 +134,7 @@ function Control(props: {
             name={control.name}
             value={control.value}
             autocomplete="off"
-            spellcheck={false}
+            spellcheck="false"
             {...(control.invalid === true ? { "aria-invalid": true as const } : {})}
             {...described}
           />
@@ -144,7 +144,7 @@ function Control(props: {
       return (
         <span class="DeskRow-checks">
           {control.options.map((o) => (
-            <label key={o.value} class="DeskRow-check">
+            <label class="DeskRow-check">
               <input
                 type="checkbox"
                 name={control.name}
@@ -160,7 +160,7 @@ function Control(props: {
   }
 }
 
-export function DeskRow(props: DeskRowProps): VNode {
+export function DeskRow(props: DeskRowProps): JSX.Element {
   const { id, controls } = props;
   const nameId = `${id}-name`;
   const unitId = `${id}-unit`;
@@ -185,7 +185,6 @@ export function DeskRow(props: DeskRowProps): VNode {
           {props.fixed === undefined ? null : <span class="DeskRow-fixed">{props.fixed}</span>}
           {controls.map((control, k) => (
             <Control
-              key={k}
               control={control}
               id={`${id}-${k}`}
               labelledBy={

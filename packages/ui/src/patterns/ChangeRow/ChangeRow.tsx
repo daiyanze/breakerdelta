@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * One row of the Changes page (#134, `design/system/components/ChangeRow`,
  * boards 11 and 12): the kind's tag, the topic's title as the link to its
@@ -8,7 +8,7 @@
  * colour. Styles: `ChangeRow.css`.
  */
 import type { ChangeType } from "@bd/contracts";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 
 /**
  * Every kind, in the order the ChangeRow README lists them;
@@ -36,7 +36,7 @@ export interface ChangeRowProps {
   time: { text: string; at: string };
 }
 
-export function ChangeRow(props: ChangeRowProps): VNode {
+export function ChangeRow(props: ChangeRowProps): JSX.Element {
   const { title, detail, time } = props;
   return (
     <div class="ChangeRow" data-kind={props.kind}>
@@ -54,7 +54,7 @@ export function ChangeRow(props: ChangeRowProps): VNode {
             </span>
           )}
         </span>
-        <time class="ChangeRow-time" dateTime={time.at}>
+        <time class="ChangeRow-time" datetime={time.at}>
           {time.text}
         </time>
       </span>

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "Read next" at the end of the topic page (#128; owner, 2026-12-22): the
  * topic's related waves that are up, in the order the read model gives them.
@@ -14,11 +14,11 @@
  */
 import type { Edition, Language, SiteMeta, TopicPage } from "@bd/contracts";
 import { NextWaves } from "@bd/ui/patterns";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
 import { headline } from "./front.tsx";
-import { metaLine } from "./mosaic.tsx";
+import { metaLine } from "./sheet-page.tsx";
 
 /** The section; null when no related wave is up. */
 export function nextWaves(
@@ -27,7 +27,7 @@ export function nextWaves(
   meta: SiteMeta,
   lang: Language,
   t: Translate,
-): VNode | null {
+): JSX.Element | null {
   const ranking = edition?.ranking ?? [];
   // How many the read model gives is the setting `relatedWaves`.
   const up = topic.related.filter((r) => r.state === "up" && r.slug !== topic.slug);
@@ -35,6 +35,7 @@ export function nextWaves(
   return (
     <NextWaves
       id="next-waves"
+      stacked
       title={t("next.title")}
       points={Math.max(1, ...ranking.map((row) => row.trend.length))}
       waves={up.map((ref) => {

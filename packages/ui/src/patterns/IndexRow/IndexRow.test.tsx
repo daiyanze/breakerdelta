@@ -1,13 +1,13 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import indexRowStates from "./IndexRow.states.tsx";
 import { IndexRow, type IndexRowProps } from "./IndexRow.tsx";
 
 // The row's styles and their tests: `packages/ui/src/styles/styles.test.ts`.
 
-function renderToString(node: VNode): string {
+function renderToString(node: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
       {node}

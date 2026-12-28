@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * `/_catalog` (#258, ADR 0020 section 12): every component of `@bd/ui` in
  * every state it declares, in one theme and one language per page. A route
@@ -71,7 +71,7 @@ function page(theme: Theme, lang: Language): string {
         <ul>
           {THEMES.flatMap((t) =>
             LANGUAGES.map((l) => (
-              <li key={`${t}-${l}`}>
+              <li>
                 <a
                   href={catalogHref(t, l)}
                   {...(t === theme && l === lang ? { "aria-current": "page" } : {})}
@@ -84,7 +84,7 @@ function page(theme: Theme, lang: Language): string {
         </ul>
         <ul>
           {CATALOG.map((e) => (
-            <li key={e.name}>
+            <li>
               <a href={`#${e.name}`}>{e.name}</a> ({e.layer}): {e.states.join(", ")}
             </li>
           ))}
@@ -92,11 +92,11 @@ function page(theme: Theme, lang: Language): string {
       </header>
       <main class="page">
         {CATALOG.map((e) => (
-          <section key={e.name} id={e.name} aria-labelledby={`catalog-${e.name}`}>
+          <section id={e.name} aria-labelledby={`catalog-${e.name}`}>
             <h2 id={`catalog-${e.name}`}>{e.name}</h2>
             <p>{t("catalog.states", { layer: e.layer, count: e.states.length })}</p>
             {e.states.map((state) => (
-              <div key={state}>
+              <div>
                 <h3>{state}</h3>
                 <div data-shot={`${e.name}/${state}`}>{e.render(state)}</div>
               </div>

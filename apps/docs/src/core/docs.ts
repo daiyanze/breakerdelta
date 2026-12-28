@@ -4,7 +4,7 @@
  * baseline headers; pages are cached at the edge for an hour (section 6).
  */
 import { renderDocument } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { PAGES } from "./content.gen.ts";
 import { allPaths, type DocPage, findPage } from "./content.ts";
 import { ROBOTS_PATH, SITEMAP_PATH, serveRobots, serveSitemap } from "./files.ts";
@@ -44,7 +44,7 @@ function cached(res: Response): Response {
   return res;
 }
 
-const html = (document: VNode, status: number, cache: string) =>
+const html = (document: JSX.Element, status: number, cache: string) =>
   new Response(renderDocument(document), {
     status,
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": cache },

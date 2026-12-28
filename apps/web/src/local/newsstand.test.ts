@@ -26,13 +26,13 @@ const rack = (page: string) =>
 
 // The stand of editions is gone; the cat alone is back, on the subscribe button's small newsstand (owner, 2026-12-20).
 describe("the newsstand of editions is on no page (owner, 2026-12-19)", () => {
-  test("not on the latest front page, an edition's page or the tide page, nor with a day in the URL", async () => {
+  test("not on the latest front page, an edition's page or the back issues, nor with a day in the URL", async () => {
     for (const path of [
       "/",
       `/edition/${LATEST}`,
       `/edition/${OLDER}`,
       `/edition/${OLDER}?day=2026-11-18`,
-      "/tide",
+      "/reports",
       "/zh-hans/",
       `/ja/edition/${OLDER}`,
     ]) {
@@ -53,15 +53,20 @@ describe("an edition has its own URL", () => {
     expect(res.status).toBe(200);
     const page = await res.text();
     expect(page).toContain("<title>The 11:00 edition, Nov 19 · Breaker Delta</title>");
-    expect(page).toContain("Tallest wave of the 11:00 edition, Nov 19");
-    expect(page).toContain('<a class="Mosaic-all" href="/">Back to the latest edition</a>');
+    // The dateline names the edition; under the news, the way back.
+    expect(page).toContain('<span class="LandingNameplate-edition">11:00 edition</span>');
+    expect(page).toContain(
+      '<a class="Button" href="/" data-variant="secondary">Back to the latest edition</a>',
+    );
     // The whole page is that edition's: its waves, not the latest ones.
     const then = (await busy.edition({ slot: OLDER }))?.ranking.map((r) => r.slug) ?? [];
     const now = (await busy.edition())?.ranking.map((r) => r.slug) ?? [];
-    // The tiles, then the list under them.
+    // The modules, then the briefs under them: every wave once.
     const waves = (p: string) =>
-      [...p.matchAll(/<a class="Mosaic-(?:link|row)" href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
-    expect(waves(page)).toEqual(then);
+      [...p.matchAll(/<a class="FrontSheet-(?:link|row-link)" href="\/topic\/([^"]+)"/g)].map(
+        (m) => m[1],
+      );
+    expect([...waves(page)].sort()).toEqual([...then].sort());
     // The latest edition's own page shows its own.
     const latest = waves(await html(busy, `/edition/${LATEST}`));
     expect(latest).toEqual(waves(await html(busy, "/")));

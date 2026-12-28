@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The top of a source group's own page (#136, boards 22 and 23): the
  * breadcrumb back to the sources page, the group's large tile and name as
@@ -6,7 +6,7 @@
  * figures under a heavy rule, the group's status among them. A figure that
  * is a problem is `red`. It takes finished text. Styles: `SourceHeader.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { SourceTile, type SourceTileProps } from "../SourceTile/SourceTile.tsx";
 
 export interface SourceFigure {
@@ -35,7 +35,7 @@ export interface SourceHeaderProps {
   figures: readonly SourceFigure[];
 }
 
-export function SourceHeader(props: SourceHeaderProps): VNode {
+export function SourceHeader(props: SourceHeaderProps): JSX.Element {
   return (
     <div class="SourceHeader">
       <nav class="SourceHeader-crumbs" aria-label={props.breadcrumb}>
@@ -55,7 +55,7 @@ export function SourceHeader(props: SourceHeaderProps): VNode {
       </div>
       <ul class="SourceHeader-figures">
         {props.figures.map((f) => (
-          <li key={f.label} class="SourceHeader-figure">
+          <li class="SourceHeader-figure">
             <span class="SourceHeader-value" data-problem={f.problem === true ? "" : undefined}>
               {f.value}
             </span>

@@ -16,8 +16,8 @@
     "@bd/ports": "workspace:*",
     "@bd/queries": "workspace:*",
     "@bd/ui": "workspace:*",
-    "drizzle-orm": "^0.45.4",
-    "preact": "^11.3.0"
+    "dicra": "file:../../vendor/dicra-0.1.0.tgz",
+    "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
     "playwright-core": "1.65.1"

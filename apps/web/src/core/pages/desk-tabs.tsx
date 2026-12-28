@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The content of the desk's tabs (#140, board 24): what an editor
  * does in the desk.
@@ -47,7 +47,7 @@ import {
   WhatHappened,
 } from "@bd/ui/patterns";
 import { Button, Notice } from "@bd/ui/primitives";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { LANGUAGE_NAMES, type StringKey, type Translate } from "../strings/index.ts";
 import { chainWarnings, type SummariesOutcome, summariesForm } from "./setup-summaries.tsx";
 
@@ -148,15 +148,13 @@ function pick(texts: { lang: string; text: string }[], lang: Language) {
   return texts.find((x) => x.lang === lang) ?? texts[0];
 }
 
-function NoticeLine(props: { notice: TabNotice | undefined }): VNode | null {
+function NoticeLine(props: { notice: TabNotice | undefined }): JSX.Element | null {
   if (props.notice === undefined) return null;
   return <p role={props.notice.alert ? "alert" : "status"}>{props.notice.text}</p>;
 }
 
 const hidden = (fields: Record<string, string>) =>
-  Object.entries(fields).map(([name, value]) => (
-    <input key={name} type="hidden" name={name} value={value} />
-  ));
+  Object.entries(fields).map(([name, value]) => <input type="hidden" name={name} value={value} />);
 
 // ---------------------------------------------------------------- Settings
 
@@ -289,7 +287,12 @@ function providersOf(current: Record<string, unknown>): Provider[] {
   });
 }
 
-export function settingsTab(t: Translate, data: DeskData, state: TabState, signIn: VNode): VNode {
+export function settingsTab(
+  t: Translate,
+  data: DeskData,
+  state: TabState,
+  signIn: JSX.Element,
+): JSX.Element {
   const { current, version } = data.settings;
   const refused = state.settings;
   const value = (key: string): string =>
@@ -322,7 +325,6 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
     const text = help(row.key, row.help);
     return (
       <DeskRow
-        key={row.key}
         id={`set-${row.key}`}
         label={t(row.label)}
         unit={t(row.unit)}
@@ -369,7 +371,6 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
           };
           return (
             <DeskRow
-              key={row.key}
               id={`set-${row.key}`}
               label={t(row.label)}
               {...("unit" in row ? { unit: t(row.unit) } : {})}
@@ -405,9 +406,7 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
         {data.setup === undefined
           ? null
           : chainWarnings(t, data.setup).map((w) => (
-              <DeskSetupStatus key={w} ok={false}>
-                {w}
-              </DeskSetupStatus>
+              <DeskSetupStatus ok={false}>{w}</DeskSetupStatus>
             ))}
         <p>{providers.length === 0 ? t("desktab.noProviders") : t("desk.pvN")}</p>
         {providers.length === 0 ? null : (
@@ -435,7 +434,6 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
           const bad = issue(c.id) || issue(c.on);
           return (
             <DeskRow
-              key={c.id}
               id={`set-${c.id}`}
               label={c.name}
               unit={t(c.cookies ? "counters.cookies" : "counters.noCookies")}
@@ -457,7 +455,6 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
         <p>{t("desktab.groupsN")}</p>
         {data.groups.map((g) => (
           <DeskRow
-            key={g.id}
             id={`group-${g.id}`}
             label={g.name}
             unit={t("desktab.groupUnit")}
@@ -572,7 +569,7 @@ function deletableLine(t: Translate, topic: DeskDeletableList["topics"][number])
 }
 
 /** The Topics tab's deletion section (#460): the filter, then what it found to pick from. */
-function DeleteSection(props: { t: Translate; data: DeskData }): VNode {
+function DeleteSection(props: { t: Translate; data: DeskData }): JSX.Element {
   const { t, data } = props;
   const current = data.deleting;
   const filter = current?.filter ?? { quietDays: 30, kind: "both" as const };
@@ -661,7 +658,7 @@ function DeleteSection(props: { t: Translate; data: DeskData }): VNode {
 }
 
 /** A deletion about to be sent (#460): what it takes, then the button that sends it. */
-function DeletePreview(props: { t: Translate; preview: DeletionPreview }): VNode {
+function DeletePreview(props: { t: Translate; preview: DeletionPreview }): JSX.Element {
   const { t, preview } = props;
   const { found, max } = preview;
   const taken = Math.min(found.total, max);
@@ -720,7 +717,7 @@ function StepForm(props: {
   query: string;
   topic: DeskTopic;
   step: TopicStep;
-}): VNode {
+}): JSX.Element {
   const { t, query, topic, step } = props;
   const base = { q: query, topic: topic.id, do: step.do };
   if (step.do === "delete") {
@@ -828,7 +825,7 @@ export function topicsTab(
   data: DeskData,
   state: TabState,
   into: DeskTopic | null,
-): VNode {
+): JSX.Element {
   const { query, topics } = data;
   if (state.deletion !== undefined) return <DeletePreview t={t} preview={state.deletion} />;
   const typed = state.topic;
@@ -934,7 +931,7 @@ export function correctionsTab(
   data: DeskData,
   state: TabState,
   now: number,
-): VNode {
+): JSX.Element {
   const typed = state.correction;
   if (typed?.preview === true) {
     const { form } = typed;
@@ -1046,7 +1043,7 @@ export function correctionsTab(
 
 // ---------------------------------------------------------------- Scans
 
-export function scansTab(t: Translate, data: DeskData, state: TabState = {}): VNode {
+export function scansTab(t: Translate, data: DeskData, state: TabState = {}): JSX.Element {
   if (data.scans.length === 0) return <p>{t("desktab.rnNone")}</p>;
   const retryable = data.scans.find((scan) => scan.retryable);
   return (

@@ -25,12 +25,12 @@ describe("the site's addresses before 1.0 (ADR 0029)", () => {
       ["/en/level/must", "/en/"],
       ["/category", "/"],
       ["/level/", "/"],
-      ["/source-hn/", "/sources"],
+      ["/source-hn/", "/data"],
       ["/landing", "/"],
       ["/archive/", "/archive"],
       ["/en/archive/", "/en/archive"],
-      ["/ja/source-hn", "/ja/sources"],
-      ["/source-hn", "/sources"],
+      ["/ja/source-hn", "/ja/data"],
+      ["/source-hn", "/data"],
       ["/submit", "/about"],
       ["/atom.xml", "/feed.xml"],
       ["/en/atom.xml", "/en/feed.xml"],
@@ -84,7 +84,7 @@ describe("the site's addresses before 1.0 (ADR 0029)", () => {
   });
 
   test("v1's own addresses are left alone", async () => {
-    for (const path of ["/", "/waves", "/sources", "/feed.xml", "/api/v1/board", "/about"]) {
+    for (const path of ["/", "/reports", "/data", "/feed.xml", "/api/v1/board", "/about"]) {
       expect([path, (await call(path)).status]).toEqual([path, 200]);
     }
     // A v1 edition slot and a v1 slug under /en/ take the language's usual path.

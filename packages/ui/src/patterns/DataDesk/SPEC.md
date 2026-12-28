@@ -1,0 +1,54 @@
+# DataDesk
+
+## Purpose
+
+The data page of `apps/web` (`/data`): a period's waves as a table the
+reader narrows and sorts, two bar charts of the same rows (by peak day, by
+category) and a cross table (category by week or day). An island: the
+fields narrow the rows in the browser. The server writes all of it, so the
+page reads without script, each wave's title a link to its page.
+
+The fields, the table and the charts are dicra's (ADR
+0046), in its newspaper theme; the page that shows this component renders
+`<Document dicra>`. dicra has no pivot table: `desk.ts` cross-tabulates
+the rows and the result goes to dicra's table. `desk.ts` is pure (rows in,
+rows out) and has its own tests.
+
+## Design
+
+- `design/newspaper/README.md`: the owner's decisions of 2026-12-27 (one
+  page for the data: tables, charts, fields that filter) and 2026-12-28
+  (the sources are listed on the same page).
+- Tokens: `ink`, `ink-2`, `hair`, `blue`, `rule-thin`, `space-3` to
+  `space-6`, the `display` face, `small`, the front sheet's
+  `--front-sheet-sub` and `--front-sheet-title-line`,
+  `control-min-height`. dicra's parts take their colours from its
+  newspaper theme, which reads the same tokens.
+
+## Props
+
+Finished strings in the page's language; JSON only, as for every island.
+
+- `id`: unique on the page.
+- `rows`: every wave of the period (`DeskRow`: `slug`, `title` with its
+  `lang`, `href`, `category` or null, `peak`, `day` as "2026-12-05",
+  `sources`, `echoes`, `formed`).
+- `categories`: keys in the site's order with their names;
+  `uncategorized` names the waves with none.
+- `fields`, `table`, `charts`, `cross`, `measures`: the names of the
+  parts and their columns. `count`: "{count} shown".
+- `words`: what dicra's parts say (paging, the date picker, the menus).
+  A text with a `{name}` is filled in the browser, since a function
+  cannot be a prop of an island.
+
+## States
+
+- `default`: eighteen waves over three weeks, four categories.
+- `empty`: no wave yet.
+
+## Do not
+
+- Do not add a number the code did not compute (invariant 1): the desk
+  counts and sums the rows it is given, nothing else.
+- Do not import dicra anywhere but in a pattern of `@bd/ui`.
+- Do not pass a function or a `VNode` as a prop.

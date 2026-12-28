@@ -1,0 +1,141 @@
+/*
+ * A story's page as a newspaper sets it (owner, 2026-12-27;
+ * `design/newspaper/README.md`). The values are `--story-sheet-*`
+ * (`STORY_SHEET` in `src/tokens/supplement.ts`) and the front sheet's
+ * (`--front-sheet-*`), so a headline and a gutter are the same on both. One
+ * column under the two-column breakpoint; from it the story has two thirds
+ * and the rail one, a thin line between. The markup is `StorySheet.tsx`.
+ */
+@layer patterns {
+  .StorySheet {
+    min-width: 0;
+    margin-block-start: var(--space-5);
+  }
+
+  /* ------------------------------------------------------------ the head */
+
+  .StorySheet-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block-end: var(--space-5);
+    border-block-end: var(--rule-heavy) double var(--ink);
+    text-align: center;
+  }
+
+  .StorySheet-kicker {
+    margin: 0;
+  }
+
+  .StorySheet-section {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-min-height);
+    color: var(--blue);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: var(--space-1);
+    }
+  }
+
+  .StorySheet-title {
+    max-inline-size: var(--story-sheet-title-measure);
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-phone-lead);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+    letter-spacing: var(--type-headline-2-tracking);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      font-size: var(--front-sheet-banner);
+    }
+  }
+
+  .StorySheet-byline {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  /* ------------------------------------------------- the story, the rail */
+
+  .StorySheet-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-block-start: var(--space-5);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: calc(var(--front-sheet-gutter) * 2);
+    }
+  }
+
+  .StorySheet-main {
+    min-width: 0;
+  }
+
+  .StorySheet-rail {
+    position: relative;
+    min-width: 0;
+    padding-block-start: var(--space-5);
+    border-block-start: var(--rule-thin) solid var(--hair);
+
+    @media (min-width: 960px) {
+      padding-block-start: 0;
+      border-block-start: 0;
+
+      /* The thin line between the columns, in the middle of the gutter. */
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(var(--front-sheet-gutter) * -1);
+        border-inline-start: var(--rule-thin) solid var(--hair);
+      }
+    }
+  }
+
+  .StorySheet-name {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-sub);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+  }
+
+  .StorySheet-facts {
+    margin: 0;
+  }
+
+  .StorySheet-fact {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-block: var(--space-2);
+    border-block-start: var(--rule-thin) dotted var(--hair);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+
+    & > dt {
+      color: var(--ink-2);
+    }
+
+    & > dd {
+      margin: 0;
+      font-weight: var(--type-label-weight);
+      text-align: end;
+      overflow-wrap: anywhere;
+    }
+  }
+}

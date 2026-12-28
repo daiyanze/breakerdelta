@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The footer every public page ends with (#111), in the page's language.
  * The subscribe form shows only when the site sends email (`mail.enabled`)
@@ -26,14 +26,12 @@ import {
   type SubscribeAnswer,
   type SubscribeFormProps,
 } from "@bd/ui/patterns";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { translator } from "../strings/index.ts";
 import { type Beats, footerBeats } from "./beats.ts";
 import { REPORTS_PATH } from "./reports-path.ts";
-import { TIDE_PATH } from "./tide.tsx";
-import { WAVES_PATH } from "./waves-path.ts";
 
 /** The project's name, before the footer's columns. */
 const BRAND = "Breaker Delta";
@@ -128,7 +126,7 @@ export function siteFooter(
   meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "mail" | "analytics" | "timeZone"> &
     Partial<Beats> &
     Partial<Pick<SiteMeta, "docsUrl" | "sourceRepository" | "socialX">>,
-): VNode {
+): JSX.Element {
   const t = translator(ctx.lang);
   // The project's other beats (#491), this site's own left out by its origin.
   const beats = footerBeats(ctx.lang, meta, ctx.url?.origin);
@@ -151,9 +149,7 @@ export function siteFooter(
           links: [
             { href: at("/"), label: t("nav.front") },
             { href: at(REPORTS_PATH), label: t("nav.reports") },
-            { href: at(WAVES_PATH), label: t("nav.waves") },
-            { href: at(TIDE_PATH), label: t("nav.tide") },
-            { href: at("/sources"), label: t("nav.sources") },
+            { href: at("/data"), label: t("nav.data") },
           ],
         },
         {

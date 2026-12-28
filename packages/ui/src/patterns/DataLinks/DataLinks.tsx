@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "Take the data" on the about page (#132, boards 09 and 10): a band whose
  * content is a grid of the ways to have the site's data without the site,
@@ -7,7 +7,7 @@
  * every word and href, and leaves out what the site does not offer.
  * Styles: `DataLinks.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 
 export interface DataLink {
@@ -32,7 +32,7 @@ export interface DataLinksProps {
   items: readonly DataLink[];
 }
 
-export function DataLinks(props: DataLinksProps): VNode {
+export function DataLinks(props: DataLinksProps): JSX.Element {
   return (
     <Band
       id={props.id}
@@ -49,7 +49,7 @@ export function DataLinks(props: DataLinksProps): VNode {
             </>
           );
           return (
-            <li key={item.title} class="DataLinks-cell">
+            <li class="DataLinks-cell">
               {item.href === undefined ? (
                 <div class="DataLinks-item">{inside}</div>
               ) : (

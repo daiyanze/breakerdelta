@@ -5,7 +5,7 @@
  */
 import type { Language } from "@bd/contracts";
 import { renderDocument } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { type Beat, liveBeats } from "./beats.ts";
 import {
   AI_CATALOG_PATH,
@@ -115,11 +115,11 @@ async function answer(
   if (at.kind === "redirect") {
     return new Response(null, { status: 301, headers: { location: at.location + url.search } });
   }
-  if (match(at.path) === null) return html(notFoundPage(at.lang), 404);
+  if (match(at.path) === null) return html(notFoundPage(at.lang, beat), 404);
   return page(url, at.lang, site, await boards(), undefined, 200, at.path);
 }
 
-const html = (document: VNode, status: number) =>
+const html = (document: JSX.Element, status: number) =>
   new Response(renderDocument(document), {
     status,
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },
@@ -136,7 +136,7 @@ function page(
   path = "/",
 ): Response {
   const route = match(path);
-  if (route === null) return html(notFoundPage(lang), 404);
+  if (route === null) return html(notFoundPage(lang, site.beat), 404);
   return html(
     route.handle({
       lang,

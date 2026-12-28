@@ -332,7 +332,7 @@ describe("the pages of a site whose last run is too old to be an edition (editio
     const site = createSite(() => queries);
     const slugs = ["rise", "today", "fall", "gone", "again", "draft", "flat"];
     for (const lang of ["", "/zh-hans", "/ja"]) {
-      for (const path of ["/", "/waves", ...slugs.map((s) => `/topic/${s}-slug`)]) {
+      for (const path of ["/", "/reports", ...slugs.map((s) => `/topic/${s}-slug`)]) {
         const res = await site.fetch(new Request(`http://site.example${lang}${path}`));
         expect([lang, path, res.status]).toEqual([lang, path, 200]);
         expect(await res.text()).toEndWith("</html>");
@@ -393,22 +393,24 @@ describe("the papers of an edition's page on the database", () => {
       // run's page is still there.
       expect(front).not.toContain('class="Newsstand');
       expect(front).not.toContain("BackIssues");
-      expect(front).not.toContain("Mosaic-paper");
       const papers = runs
         .slice(-4, -1)
         .reverse()
         .map((slot) => `/edition/${slot}`);
-      expect(front).not.toContain('class="Mosaic-all" href="/"');
+      const back = '<a class="Button" href="/" data-variant="secondary">';
+      expect(front).not.toContain(back);
       for (const href of papers) {
         const page = await get(href);
-        // Each page shows its own run's heights: a wave was one lower each run.
+        // Each page shows its own run's heights: a wave was one lower each
+        // run. The lead's story carries no number (owner, 2026-12-27); the
+        // briefs under it do.
         const at = runs.indexOf(href.slice("/edition/".length));
-        const heights = [...page.matchAll(/class="Mosaic-(?:height-)?number">(\d+)</g)].map((m) =>
+        const heights = [...page.matchAll(/class="FrontSheet-number">(\d+)</g)].map((m) =>
           Number(m[1]),
         );
-        expect([href, heights]).toEqual([href, [190, 150, 110, 70].map((base) => base - at)]);
+        expect([href, heights]).toEqual([href, [150, 110, 70].map((base) => base - at)]);
         // The way back is on every page but the latest edition's.
-        expect([href, page.includes('class="Mosaic-all" href="/"')]).toEqual([href, true]);
+        expect([href, page.includes(back)]).toEqual([href, true]);
       }
     });
   }

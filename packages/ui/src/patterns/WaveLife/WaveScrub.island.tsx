@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * A wave's height over time as one body of water, with a mark on it that the
  * reader moves (owner, 2026-12-22): under the curve, on the same water, the
@@ -14,7 +14,7 @@
  * `island.ts` and `life.ts` directly, so the renderer never reaches its
  * bundle.
  */
-import { useRef, useState } from "preact/hooks";
+import { computed, signal } from "dicra";
 import { island } from "../../runtime/island.ts";
 import { HEIGHT, nearest, WIDTH } from "./life.ts";
 
@@ -44,17 +44,23 @@ export interface WaveScrubProps {
 
 function WaveScrub(props: WaveScrubProps) {
   const { xs, ys, start } = props;
-  const [at, show] = useState(start);
-  const plot = useRef<SVGSVGElement>(null);
-  const x = xs[at] ?? 0;
-  const said = props.says.filter((s) => s.from <= at).at(-1)?.text || undefined;
-  const found = props.found.filter((f) => f.from <= at).at(-1);
-  const height = Math.round(props.heights[at] ?? 0);
-  const time = props.times[at] ?? "";
+  const at = signal(start);
+  const show = (i: number) => {
+    at.value = i;
+  };
+  let plot: SVGSVGElement | null = null;
+  const said = computed(
+    () => props.says.filter((s) => s.from <= at.value).at(-1)?.text || undefined,
+  );
+  const found = computed(() => props.found.filter((f) => f.from <= at.value).at(-1));
+  const height = () => Math.round(props.heights[at.value] ?? 0);
+  const time = () => props.times[at.value] ?? "";
+  // Where the mark meets the surface.
+  const top = () => `M${xs[at.value] ?? 0},${ys[at.value] ?? 0}`;
   const many = xs.length > 1;
 
   const pick = (clientX: number) => {
-    const box = plot.current?.getBoundingClientRect();
+    const box = plot?.getBoundingClientRect();
     if (box === undefined || box.width === 0) return;
     show(nearest(xs, ((clientX - box.left) / box.width) * WIDTH));
   };
@@ -79,9 +85,9 @@ function WaveScrub(props: WaveScrubProps) {
           min={0}
           max={xs.length - 1}
           step={1}
-          value={at}
+          value={() => at.value}
           aria-label={props.label}
-          aria-valuetext={[`${height}`, time, said].filter(Boolean).join(", ")}
+          aria-valuetext={() => [`${height()}`, time(), said.value].filter(Boolean).join(", ")}
           onInput={(e) => show(Number(e.currentTarget.value))}
         />
       ) : null}
@@ -90,7 +96,9 @@ function WaveScrub(props: WaveScrubProps) {
         {...(many ? { onPointerDown: down, onPointerMove: move, onPointerLeave: leave } : {})}
       >
         <svg
-          ref={plot}
+          ref={(el) => {
+            plot = el;
+          }}
           class="WaveScrub-plot"
           role="img"
           aria-label={props.summary}
@@ -101,8 +109,8 @@ function WaveScrub(props: WaveScrubProps) {
           <path class="WaveScrub-surface" d={props.line} />
           {many ? (
             <>
-              <path class="WaveScrub-line" d={`M${x},${ys[at] ?? 0}V${HEIGHT}`} />
-              <path class="WaveScrub-dot" d={`M${x},${ys[at] ?? 0}h0`} />
+              <path class="WaveScrub-line" d={() => `${top()}V${HEIGHT}`} />
+              <path class="WaveScrub-dot" d={() => `${top()}h0`} />
             </>
           ) : null}
         </svg>
@@ -112,12 +120,14 @@ function WaveScrub(props: WaveScrubProps) {
           </data>
           <p class="WaveScrub-text">
             <span>{time}</span>
-            {said === undefined ? null : <span>{said}</span>}
-            {found === undefined ? null : (
-              <span class="WaveScrub-found" lang={found.lang}>
-                {found.text}
-              </span>
-            )}
+            {() => (said.value === undefined ? null : <span>{said.value}</span>)}
+            {() =>
+              found.value === undefined ? null : (
+                <span class="WaveScrub-found" lang={found.value.lang}>
+                  {found.value.text}
+                </span>
+              )
+            }
           </p>
         </div>
       </div>

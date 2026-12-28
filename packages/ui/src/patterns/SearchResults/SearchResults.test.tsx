@@ -1,6 +1,6 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import boxStates from "../SearchBox/SearchBox.states.tsx";
 import { SearchBox } from "../SearchBox/SearchBox.tsx";
@@ -10,7 +10,7 @@ import { markedParts } from "./marked.tsx";
 import resultStates from "./SearchResults.states.tsx";
 import { SearchResults } from "./SearchResults.tsx";
 
-function body(node: VNode): string {
+function body(node: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
       {node}
@@ -181,7 +181,7 @@ describe("the search box, issue 142", () => {
   test("a GET form to the page itself, the label its h1, the sentence a status", () => {
     const html = body(<SearchBox {...state(boxStates, "default")} />);
     expect(html).toMatch(
-      /^<div class="SearchBox"><search class="SearchBox-search"><form class="SearchBox-form" action="\/search" method="get"><h1 class="SearchBox-label"><label for="(search-q-[\w-]+)">Search headlines, summaries and source names<\/label><\/h1><input id="\1" class="SearchBox-field" type="search" name="q" value="chipmaker" autocomplete="off"\/><button type="submit" class="Button" data-variant="solid">Search<\/button><\/form><\/search>/,
+      /^<div class="SearchBox"><search class="SearchBox-search"><form class="SearchBox-form" action="\/search" method="get"><h1 class="SearchBox-label"><label for="(search-q-[\w-]+)">Search headlines, summaries and source names<\/label><\/h1><input id="\1" class="SearchBox-field" type="search" name="q" value="chipmaker" autocomplete="off"><button type="submit" class="Button" data-variant="solid">Search<\/button><\/form><\/search>/,
     );
     expect(html).toContain(
       '<p class="SearchBox-summary" role="status">3 waves, 31 echoes and 1 source',

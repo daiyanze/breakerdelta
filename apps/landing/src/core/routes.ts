@@ -1,10 +1,10 @@
 /**
  * The landing page's routes (ADR 0026): a table of `URLPattern`s on the path
  * without its language (`languages.ts`), as the site's
- * (`apps/web/src/core/routes.ts`). A route returns a Preact document.
+ * (`apps/web/src/core/routes.ts`). A route returns a dicra document.
  */
 import type { Edition, Language } from "@bd/contracts";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import type { Beat } from "./beats.ts";
 import { homePage } from "./pages/home.tsx";
 import type { SignupResult } from "./subscribe.ts";
@@ -32,7 +32,7 @@ export interface LiveBeat {
 
 export interface Route {
   pattern: URLPattern;
-  handle: (ctx: RouteContext) => VNode;
+  handle: (ctx: RouteContext) => JSX.Element;
 }
 
 export const ROUTES: readonly Route[] = [

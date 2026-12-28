@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The topic page, `/topic/<slug>` (owner, 2026-12-22, the redesign): the
  * headline with the summary and the news image (`topicHeader`,
@@ -17,6 +17,7 @@
 import type { Language, SiteMeta, TopicPage } from "@bd/contracts";
 import {
   FirstSeen,
+  StorySheet,
   TopicHeader,
   type TopicHeaderProps,
   type TopicNoteRun,
@@ -28,8 +29,9 @@ import { cardPath } from "../card-path.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type StringKey, type Translate, translator } from "../strings/index.ts";
+import { categoryName, sectionPath } from "./categories.ts";
 import { stampDate } from "./dates.ts";
-import { firstSeen } from "./first-seen.ts";
+import { firstSeen, spanText } from "./first-seen.ts";
 import { siteFooter } from "./footer.tsx";
 import { headline } from "./front.tsx";
 import { organizationId, pageLanguages, siteBase } from "./head.tsx";
@@ -158,6 +160,34 @@ export function topicHeader(
   };
 }
 
+/** The rail's facts (`StorySheet`): what the read model says of the wave, nothing computed here. */
+export function storyFacts(
+  topic: Pick<TopicPage, "state" | "height" | "peak" | "formedAt" | "leadTime">,
+  meta: SiteMeta,
+  lang: Language,
+  t: Translate,
+): { label: string; value: string }[] {
+  const date = (at: string) => stampDate(at, lang, meta.timeZone);
+  const { toWave, toMedia } = topic.leadTime;
+  return [
+    ...(topic.state === "up"
+      ? [{ label: t("story.height"), value: String(Math.round(topic.height)) }]
+      : []),
+    {
+      label: t("story.peak"),
+      value: t("story.peak.value", {
+        height: Math.round(topic.peak.height),
+        when: date(topic.peak.at),
+      }),
+    },
+    { label: t("story.formed"), value: date(topic.formedAt) },
+    { label: t("story.toWave"), value: spanText(toWave, t) },
+    ...(toMedia === null || toMedia === 0
+      ? []
+      : [{ label: t("story.toMedia"), value: spanText(toMedia, t) }]),
+  ];
+}
+
 /**
  * Reports a topic page's structured data names as `isBasedOn` (#647): a
  * bound on the page's size, like a page's length, not a pipeline rule.
@@ -206,11 +236,12 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
     : null;
   const card = ctx.cards && shared !== null;
   const base = topicHeader(named(topic), meta, ctx.lang, t);
-  const title = `${base.title.text} · ${meta.siteName}`;
+  const name = base.title ?? headline(topic, ctx.lang);
+  const title = `${name.text} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
     title,
     description: t("meta.topic", {
-      headline: base.title.text,
+      headline: name.text,
       sources: topic.sourceCount,
       echoes: topic.echoCount,
     }),
@@ -218,7 +249,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
     card: card ? cardPath(slug, ctx.lang, "landscape") : undefined,
     node: {
       "@type": "NewsArticle",
-      headline: base.title.text,
+      headline: name.text,
       datePublished: topic.formedAt,
       dateModified: modifiedAt(topic),
       author: { "@id": organizationId(siteBase(ctx.url, meta)) },
@@ -239,7 +270,11 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
         }
       : {}),
   };
+  // The sheet sets the headline over the columns; the header under it has none.
+  const { title: _headline, ...story } = header;
   const reports = firstSeen(topic, meta.timeZone, t);
+  // The wave's section is its row's in the latest edition; a wave not in it has none here.
+  const category = edition?.ranking.find((row) => row.slug === slug)?.category ?? null;
   return {
     document: (
       <Document
@@ -257,11 +292,27 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
-          <TopicHeader {...header} />
-          <WaveLife {...waveLife(topic, { timeZone: meta.timeZone, t })} />
+        <main class="page" id={MAIN_ID} tabindex={-1}>
+          <StorySheet
+            id={base.id}
+            {...(category === null
+              ? {}
+              : {
+                  kicker: {
+                    text: categoryName(category, t),
+                    href: pathIn(sectionPath(category), ctx.lang, meta),
+                  },
+                })}
+            title={name}
+            byline={t("mosaic.meta", { sources: topic.sourceCount, echoes: topic.echoCount })}
+            factsName={t("story.facts")}
+            facts={storyFacts(topic, meta, ctx.lang, t)}
+            rail={nextWaves(topic, edition, meta, ctx.lang, t)}
+          >
+            <TopicHeader {...story} />
+            <WaveLife {...waveLife(topic, { timeZone: meta.timeZone, t })} />
+          </StorySheet>
           {reports === null ? null : <FirstSeen {...reports} />}
-          {nextWaves(topic, edition, meta, ctx.lang, t)}
         </main>
         {siteFooter(ctx, meta)}
       </Document>

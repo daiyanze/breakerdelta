@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { FrontBlocks, type FrontBlocksProps } from "./FrontBlocks.tsx";
 

@@ -1,41 +1,38 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
- * The masthead every public page opens with (#110): the `Masthead` of
- * `@bd/ui`, filled from the string tables in the page's language, each
- * section's link in that language too. Pages that are not built yet are
- * linked already, at the paths their issues will serve them on. A page with
- * the date strip (#109) puts it first in the same header. Before it come the
- * visit counters switched on, and the cookie choice bar (#155).
- *
- * It is the one-row masthead (`bar`; front page redesign, 2026-12): the
- * navigation and a subscribe link sit in the wordmark's row. The link jumps
- * to the footer's form on the same page, so it shows only where the site
- * sends email, as the form does.
+ * The masthead every public page opens with: the newspaper nameplate
+ * (`LandingNameplate` of `@bd/ui`; owner, 2026-12-28), filled from the
+ * string tables in the page's language: the tools over the name, the
+ * edition's dateline under it (`strip.tsx`), then the row of sections,
+ * each link in that language too. Before it come the visit counters
+ * switched on, and the cookie choice bar (#155). The one-row `Masthead`
+ * (#110) stood here before, with a subscribe link; the page's own
+ * subscribe forms are that now.
  */
 import type { Language, SiteMeta } from "@bd/contracts";
-import { Masthead } from "@bd/ui/patterns";
-import type { ComponentChildren, VNode } from "preact";
+import { BeatMenu, LandingNameplate } from "@bd/ui/patterns";
+import type { Child, JSX } from "dicra/jsx-runtime";
 import { type Languages, pathIn } from "../languages.ts";
-import { LOCAL_NAMES, type StringKey, translator } from "../strings/index.ts";
+import { type StringKey, translator } from "../strings/index.ts";
 import { siteAnalytics } from "./analytics.tsx";
 import { type Beats, beatMenu } from "./beats.ts";
-import { SUBSCRIBE_ANCHOR } from "./footer.tsx";
+import { categoryName, NAMES, sectionPath } from "./categories.ts";
 import { REPORTS_PATH } from "./reports-path.ts";
 import type { PageStrip } from "./strip.tsx";
-import { TIDE_PATH } from "./tide.tsx";
-import { WAVES_PATH } from "./waves-path.ts";
 
 /** The site's sections, in the masthead's order. */
 export const SECTIONS = [
   { section: "front", path: "/", label: "nav.front" },
   { section: "reports", path: REPORTS_PATH, label: "nav.reports" },
-  { section: "waves", path: WAVES_PATH, label: "nav.waves" },
-  { section: "tide", path: TIDE_PATH, label: "nav.tide" },
-  { section: "sources", path: "/sources", label: "nav.sources" },
-  { section: "about", path: "/about", label: "nav.about" },
+  { section: "data", path: "/data", label: "nav.data" },
 ] as const satisfies readonly { section: string; path: string; label: StringKey }[];
 
-export type Section = (typeof SECTIONS)[number]["section"];
+/**
+ * A page's section. The about page has no link in the navigation (owner,
+ * 2026-12-28: the front page, the categories, the back issues, the data);
+ * the footer links to it.
+ */
+export type Section = (typeof SECTIONS)[number]["section"] | "about";
 
 export interface MastheadOptions {
   lang: Language;
@@ -52,7 +49,7 @@ export interface MastheadOptions {
    */
   here?: string;
   /** The section the page belongs to, marked in the navigation. */
-  current: Section | null;
+  current: Section | `section-${string}` | null;
   /** The wordmark: the site's name. */
   name: string;
   /**
@@ -66,7 +63,7 @@ export interface MastheadOptions {
    * strip. A page with the strip passes them to it and leaves this out, so
    * each control is on the page once.
    */
-  tools?: ComponentChildren;
+  tools?: Child;
   /**
    * The tools (`pageStrip`), in the masthead's row. The edition stood
    * there too until the owner took it off the header (2026-12-20).
@@ -74,11 +71,16 @@ export interface MastheadOptions {
   strip?: PageStrip;
 }
 
-export function pageMasthead(o: MastheadOptions): VNode {
+export function pageMasthead(o: MastheadOptions): JSX.Element {
   const t = translator(o.lang);
   const path = (p: string) => (o.site === undefined ? p : pathIn(p, o.lang, o.site));
   const analytics = o.site?.analytics;
   const menu = beatMenu(o.lang, o.site, o.here);
+  const link = (s: (typeof SECTIONS)[number]) => ({
+    href: path(s.path),
+    label: t(s.label),
+    current: s.section === o.current,
+  });
   const counters =
     o.site === undefined || analytics === undefined
       ? null
@@ -87,25 +89,28 @@ export function pageMasthead(o: MastheadOptions): VNode {
     <>
       {counters}
       <header class="page">
-        <Masthead
+        <LandingNameplate
           home={path("/")}
           name={o.name}
-          {...(LOCAL_NAMES[o.lang] === undefined ? {} : { localName: LOCAL_NAMES[o.lang] })}
-          navLabel={t("nav.label")}
-          sectionsLabel={t("nav.sections")}
-          links={SECTIONS.map((s) => ({
-            href: path(s.path),
-            label: t(s.label),
-            current: s.section === o.current,
-          }))}
           heading={o.heading === true}
-          tools={o.strip?.tools ?? o.tools}
-          bar
-          {...(o.site?.mail?.enabled === true
-            ? { action: { href: `#${SUBSCRIBE_ANCHOR}`, label: t("masthead.subscribe") } }
-            : {})}
-          {...(menu === undefined ? {} : { beats: menu })}
-        />
+          {...(o.strip?.dateline === undefined ? {} : { dateline: o.strip.dateline })}
+          nav={{
+            label: t("nav.label"),
+            // The front page, the news by section (the default categories, in their own order), then the rest.
+            links: [
+              ...SECTIONS.slice(0, 1).map(link),
+              ...Object.keys(NAMES).map((key) => ({
+                href: path(sectionPath(key)),
+                label: categoryName(key, t),
+                current: o.current === `section-${key}`,
+              })),
+              ...SECTIONS.slice(1).map(link),
+            ],
+          }}
+        >
+          {menu === undefined ? null : <BeatMenu {...menu} />}
+          {o.strip?.tools ?? o.tools}
+        </LandingNameplate>
       </header>
     </>
   );

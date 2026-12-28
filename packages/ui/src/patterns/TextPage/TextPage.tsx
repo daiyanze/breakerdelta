@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * A long text page (#150, boards 41 to 43: privacy, terms): the page
  * header (`PageHero`: a large title and a one-sentence summary beside it),
@@ -10,7 +10,7 @@
  * passes finished text; nothing here runs a script. Styles:
  * `TextPage.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import CopyLink from "../../primitives/CopyLink/CopyLink.island.tsx";
 import { Band } from "../Band/Band.tsx";
 import { PageHero } from "../PageHero/PageHero.tsx";
@@ -86,24 +86,14 @@ export interface TextPageProps {
   sections: readonly TextSection[];
 }
 
-function part(p: TextPart, i: number): VNode | string {
+function part(p: TextPart): JSX.Element | string {
   if (typeof p === "string") return p;
-  if ("href" in p)
-    return (
-      <a key={i} href={p.href}>
-        {p.text}
-      </a>
-    );
-  if ("code" in p)
-    return (
-      <code key={i} class="TextPage-code">
-        {p.text}
-      </code>
-    );
-  return <strong key={i}>{p.text}</strong>;
+  if ("href" in p) return <a href={p.href}>{p.text}</a>;
+  if ("code" in p) return <code class="TextPage-code">{p.text}</code>;
+  return <strong>{p.text}</strong>;
 }
 
-function line(l: TextLine): VNode | string | (VNode | string)[] {
+function line(l: TextLine): JSX.Element | string | (JSX.Element | string)[] {
   return typeof l === "string" ? l : l.map(part);
 }
 
@@ -124,31 +114,21 @@ const isNote = (b: TextBlock): b is { note: readonly TextLine[]; tone?: "warning
  * block. `DocsPage` draws its sections' text with it, so the two pages set
  * text the same way.
  */
-export function textBlock(b: TextBlock, i: number, copy?: CopyWords): VNode {
+export function textBlock(b: TextBlock, copy?: CopyWords): JSX.Element {
   if (isNote(b))
     return (
-      <aside
-        key={i}
-        class="TextPage-note"
-        {...(b.tone === undefined ? {} : { "data-tone": b.tone })}
-      >
-        {b.note.map((l, j) => (
-          <p key={j} class="TextPage-text">
-            {line(l)}
-          </p>
+      <aside class="TextPage-note" {...(b.tone === undefined ? {} : { "data-tone": b.tone })}>
+        {b.note.map((l) => (
+          <p class="TextPage-text">{line(l)}</p>
         ))}
       </aside>
     );
   if (isList(b)) {
-    const items = b.list.map((item, j) => <li key={j}>{line(item)}</li>);
+    const items = b.list.map((item) => <li>{line(item)}</li>);
     return b.ordered === true ? (
-      <ol key={i} class="TextPage-list">
-        {items}
-      </ol>
+      <ol class="TextPage-list">{items}</ol>
     ) : (
-      <ul key={i} class="TextPage-list">
-        {items}
-      </ul>
+      <ul class="TextPage-list">{items}</ul>
     );
   }
   // A table scrolls sideways on a narrow screen rather than squeeze its
@@ -156,29 +136,19 @@ export function textBlock(b: TextBlock, i: number, copy?: CopyWords): VNode {
   // first cell of each row names the row.
   if (isTable(b))
     return (
-      <div key={i} class="TextPage-tableFrame" tabindex={0}>
+      <div class="TextPage-tableFrame" tabindex={0}>
         <table class="TextPage-table">
           <thead>
             <tr>
-              {b.table.head.map((h, j) => (
-                <th key={j} scope="col">
-                  {line(h)}
-                </th>
+              {b.table.head.map((h) => (
+                <th scope="col">{line(h)}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {b.table.rows.map((r, j) => (
-              <tr key={j}>
-                {r.map((c, k) =>
-                  k === 0 ? (
-                    <th key={k} scope="row">
-                      {line(c)}
-                    </th>
-                  ) : (
-                    <td key={k}>{line(c)}</td>
-                  ),
-                )}
+            {b.table.rows.map((r) => (
+              <tr>
+                {r.map((c, k) => (k === 0 ? <th scope="row">{line(c)}</th> : <td>{line(c)}</td>))}
               </tr>
             ))}
           </tbody>
@@ -189,19 +159,13 @@ export function textBlock(b: TextBlock, i: number, copy?: CopyWords): VNode {
   // focus to be scrolled from the keyboard.
   if (isCode(b)) {
     const pre = (
-      <pre key={i} class="TextPage-pre" tabindex={0}>
+      <pre class="TextPage-pre" tabindex={0}>
         {/* The fence's language, as Markdown renderers mark it, for a reader that lifts the code (AgentReady AR-READ-05). */}
         <code class={b.lang === undefined ? undefined : `language-${b.lang}`}>
           {b.parts === undefined
             ? b.code
-            : b.parts.map((p, j) =>
-                typeof p === "string" ? (
-                  p
-                ) : (
-                  <span key={j} class={`TextPage-${p.kind}`}>
-                    {p.text}
-                  </span>
-                ),
+            : b.parts.map((p) =>
+                typeof p === "string" ? p : <span class={`TextPage-${p.kind}`}>{p.text}</span>,
               )}
         </code>
       </pre>
@@ -210,7 +174,7 @@ export function textBlock(b: TextBlock, i: number, copy?: CopyWords): VNode {
     return copy === undefined ? (
       pre
     ) : (
-      <div key={i} class="TextPage-codeBlock">
+      <div class="TextPage-codeBlock">
         <div class="TextPage-codeBar">
           <CopyLink text={b.code} {...copy} />
         </div>
@@ -218,14 +182,10 @@ export function textBlock(b: TextBlock, i: number, copy?: CopyWords): VNode {
       </div>
     );
   }
-  return (
-    <p key={i} class="TextPage-text">
-      {line(b)}
-    </p>
-  );
+  return <p class="TextPage-text">{line(b)}</p>;
 }
 
-export function TextPage(props: TextPageProps): VNode {
+export function TextPage(props: TextPageProps): JSX.Element {
   const { updated } = props;
   return (
     <div class="TextPage">
@@ -235,8 +195,8 @@ export function TextPage(props: TextPageProps): VNode {
       </p>
       <div class="TextPage-sections">
         {props.sections.map((s) => (
-          <Band key={s.id} id={s.id} name={s.heading}>
-            <div class="TextPage-body">{s.body.map((b, i) => textBlock(b, i))}</div>
+          <Band id={s.id} name={s.heading}>
+            <div class="TextPage-body">{s.body.map((b) => textBlock(b))}</div>
           </Band>
         ))}
       </div>

@@ -62,6 +62,42 @@ Landing page（breakerdelta.com）" (#477).
 - **Dark mode and narrow screens** are not drawn; they follow ADR 0026,
   sections 7 and 8.
 
+## The newspaper front page
+
+The boards draw the first front page: the island hero and three bands. The
+owner asked for a new design on 2026-12-27, looked at three prototypes, and
+chose the second on 2026-12-28: the whole page set as one newspaper front
+page about the product. The boards are kept as the record of what it
+replaced.
+
+- **The nameplate** (`packages/ui/src/patterns/LandingNameplate/SPEC.md`):
+  the name large and centred with the round mark, Breaker standing on the
+  first "e", Delta asleep on the "D" (approved 2026-12-28), and a dateline
+  with a double rule over it, the one rule on the page. No section links.
+- **The page** (`packages/ui/src/patterns/LandingFront/SPEC.md`): a banner
+  headline and deck; the article on how a wave is measured beside the
+  picture of the beat's tallest wave; today's news beside the subscription
+  coupon; the sea report beside three classified notices (the read API,
+  the MCP address, running your own); the index of beats and pages.
+- **The footer has no subscribe form** on the landing page (owner,
+  2026-12-27): the coupon holds it.
+- **Left out of the prototype for now**, because the landing page reads a
+  beat's board only (ADR 0026, section 4): the publishers arriving one by
+  one in the picture, "who reported first", news photos, the count of
+  sources read, and the choice of daily, weekly and monthly reports on the
+  coupon. The picture shows the tallest wave's real heights instead.
+- **The paper** is the site's `paper`; the prototype's newsprint grey was
+  not chosen for the site.
+
+## The 404 page
+
+The boards draw no 404 page. The owner asked for one with both mascots and
+approved the picture on 2026-12-28: a large "404" whose zero is Delta
+curled up asleep, with Breaker calling from the top of the last four; under
+it the heading ("The tide took this page."), a line on why there is nothing
+here, and two buttons, to the landing page's front page and to the first
+beat (`packages/ui/src/patterns/LandingNotFound/SPEC.md`).
+
 ## Open, and settled since
 
 - **The Chinese and Japanese texts were drafts** written with the boards;

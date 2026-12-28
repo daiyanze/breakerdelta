@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The drawer's Close button (#117), an island for what a `<details>` lacks:
  * a button inside it that closes it, and Escape. Either way the focus goes
@@ -12,7 +12,7 @@
  *
  * It imports `island.ts` directly, so the renderer never reaches its bundle.
  */
-import { useEffect, useRef } from "preact/hooks";
+import { listen, onMount } from "dicra";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { island } from "../../runtime/island.ts";
 
@@ -38,23 +38,26 @@ export function escapeDrawer(drawer: Drawer, focused: unknown, body: unknown): b
 }
 
 function BackIssues(props: { label: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const drawer = () => (ref.current?.closest("details") ?? null) as Drawer | null;
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
+  let here: HTMLSpanElement | null = null;
+  const drawer = () => (here?.closest("details") ?? null) as Drawer | null;
+  onMount(() => {
+    listen(document, "keydown", (event) => {
       const at = drawer();
       if (event.key !== "Escape" || at === null) return;
       escapeDrawer(at, document.activeElement, document.body);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
+    });
+  });
   const close = () => {
     const at = drawer();
     if (at !== null) closeDrawer(at);
   };
   return (
-    <span class="BackIssues-close" ref={ref}>
+    <span
+      class="BackIssues-close"
+      ref={(el) => {
+        here = el;
+      }}
+    >
       <Button variant="secondary" onClick={close}>
         {props.label}
       </Button>

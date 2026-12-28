@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The masthead every public page opens with (`design/system/components/
  * Masthead`, boards 01 to 23, #110): a row of tools (the language menu, the
@@ -19,7 +19,7 @@
  * navigation is a row that scrolls sideways, not a disclosure. The landing
  * page's `compact` masthead has no wave band either (owner, 2026-12-14).
  */
-import type { ComponentChildren, VNode } from "preact";
+import type { Child, JSX } from "dicra/jsx-runtime";
 import { MENU_ATTRIBUTE } from "../../runtime/menu.ts";
 
 export interface MastheadLink {
@@ -111,7 +111,7 @@ export interface MastheadProps {
    * The row above the wordmark, at its end: the language menu, the theme
    * switch. In a `compact` masthead they sit in the wordmark's row instead.
    */
-  tools?: ComponentChildren;
+  tools?: Child;
   /**
    * The landing page's masthead (`design/landing/`, ADR 0026, #483): one
    * row, the wordmark at `--masthead-compact-max` at most, then the
@@ -168,7 +168,7 @@ const CREST =
   "C450,436 492,404 532,372";
 const TO_BOTTOM = " L532,532 L-20,532 Z";
 
-function Mark(): VNode {
+export function MastheadMark(): JSX.Element {
   return (
     <svg class="Masthead-mark" viewBox="0 0 512 512" aria-hidden="true">
       <defs>
@@ -239,7 +239,7 @@ const WAVE = (() => {
 })();
 
 /** The sailboat of boards 01 and 02, at the boards' scale, its hull on the wave. */
-function Boat(): VNode {
+function Boat(): JSX.Element {
   return (
     <svg class="Masthead-boat" viewBox="-20 0 40 44" aria-hidden="true">
       <g class="Masthead-rise">
@@ -261,20 +261,16 @@ function Boat(): VNode {
   );
 }
 
-function links(list: readonly MastheadLink[], className: string): VNode[] {
+function links(list: readonly MastheadLink[], className: string): JSX.Element[] {
   return list.map((l) => (
-    <a
-      key={l.href}
-      class={className}
-      href={l.href}
-      {...(l.current === true ? { "aria-current": "page" } : {})}
-    >
+    <a class={className} href={l.href} {...(l.current === true ? { "aria-current": "page" } : {})}>
       {l.label}
     </a>
   ));
 }
 
-function BeatMenu(props: MastheadBeats): VNode {
+/** The beat menu alone, for the nameplate's row of tools (`LandingNameplate`). */
+export function BeatMenu(props: MastheadBeats): JSX.Element {
   const current = props.links.find((b) => b.current === true);
   return (
     <details class="Masthead-beats" {...{ [MENU_ATTRIBUTE]: "" }} open={props.open === true}>
@@ -288,7 +284,6 @@ function BeatMenu(props: MastheadBeats): VNode {
         <span class="Masthead-beat-heading">{props.heading}</span>
         {props.links.map((b) => (
           <a
-            key={b.href}
             class="Masthead-beat"
             href={b.href}
             {...(b.current === true ? { "aria-current": "true" } : {})}
@@ -307,7 +302,7 @@ function BeatMenu(props: MastheadBeats): VNode {
   );
 }
 
-export function Masthead(props: MastheadProps): VNode {
+export function Masthead(props: MastheadProps): JSX.Element {
   const Title = props.heading === true ? "h1" : "div";
   const bar = props.bar === true;
   const compact = bar || props.compact === true;
@@ -329,7 +324,7 @@ export function Masthead(props: MastheadProps): VNode {
       <div class="Masthead-row">
         <Title class="Masthead-title">
           <a class="Masthead-home" href={props.home}>
-            <Mark />
+            <MastheadMark />
             <span class="Masthead-name">{props.name}</span>
             {props.localName === undefined ? null : (
               <span class="Masthead-local">

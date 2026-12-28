@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The blocks under the front page's news (owner, 2026-12-22, the sixth
  * design of the redesign; `design/system/components/FrontBlocks`): the
@@ -9,7 +9,7 @@
  * heading; a block with nothing to show is left out by the page. Styles:
  * `FrontBlocks.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 
 /** Text in its own language. */
 interface Words {
@@ -77,7 +77,7 @@ const early = ({ title, unit, items }: FrontEarly) => (
     <h2 class="FrontBlocks-name">{title}</h2>
     <ul class="FrontBlocks-early">
       {items.map((item) => (
-        <li key={item.href} class="FrontBlocks-early-item">
+        <li class="FrontBlocks-early-item">
           <p class="FrontBlocks-hours">
             <span class="FrontBlocks-hours-number">{item.hours}</span> {unit}
           </p>
@@ -96,7 +96,7 @@ const guide = ({ title, label, links, paragraphs }: FrontGuide) => (
       </h2>
       <nav class="FrontBlocks-reports" aria-label={label}>
         {links.map((l) => (
-          <a key={l.href} class="FrontBlocks-report" href={l.href}>
+          <a class="FrontBlocks-report" href={l.href}>
             {l.text}
           </a>
         ))}
@@ -105,7 +105,7 @@ const guide = ({ title, label, links, paragraphs }: FrontGuide) => (
     {paragraphs.length === 0 ? null : (
       <div class="FrontBlocks-guide">
         {paragraphs.map((p) => (
-          <div key={p.text.text}>
+          <div>
             <p class="FrontBlocks-text" lang={p.text.lang}>
               {p.text.text}
             </p>
@@ -119,9 +119,9 @@ const guide = ({ title, label, links, paragraphs }: FrontGuide) => (
   </section>
 );
 
-function wave(w: FrontWeek["items"][number]): VNode {
+function wave(w: FrontWeek["items"][number]): JSX.Element {
   return (
-    <li key={w.href} class="FrontBlocks-wave">
+    <li class="FrontBlocks-wave">
       <span class="FrontBlocks-number">{Math.round(w.height)}</span>
       {link("FrontBlocks-wave-link", w.href, w.title)}
     </li>
@@ -140,7 +140,7 @@ const sections = ({ title, items }: FrontSections) => (
     <h2 class="FrontBlocks-name">{title}</h2>
     <ul class="FrontBlocks-sections">
       {items.map((item) => (
-        <li key={item.id} class="FrontBlocks-section" id={item.id}>
+        <li class="FrontBlocks-section" id={item.id}>
           <strong class="FrontBlocks-category">{item.name}</strong>
           {link("FrontBlocks-wave-link", item.href, item.title)}
         </li>
@@ -154,7 +154,7 @@ const launches = ({ id, title, items }: FrontLaunches) => (
     <h2 class="FrontBlocks-name">{title}</h2>
     <ul class="FrontBlocks-launches">
       {items.map((item) => (
-        <li key={item.href} class="FrontBlocks-launch">
+        <li class="FrontBlocks-launch">
           <h3 class="FrontBlocks-title">{link("FrontBlocks-link", item.href, item.title)}</h3>
           {item.note === undefined ? null : (
             <p class="FrontBlocks-note" lang={item.note.lang}>
@@ -168,7 +168,7 @@ const launches = ({ id, title, items }: FrontLaunches) => (
   </section>
 );
 
-export function FrontBlocks(props: FrontBlocksProps): VNode {
+export function FrontBlocks(props: FrontBlocksProps): JSX.Element {
   const both = props.week !== undefined && props.sections !== undefined;
   return (
     <div class="FrontBlocks">

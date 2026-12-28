@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "Read next" at the end of the topic page (owner, 2026-12-22;
  * `design/system/components/NextWaves`): other waves, each as a story
@@ -6,9 +6,9 @@
  * one short line. The charts share one scale, so they compare. The whole
  * item is the link. Styles: `NextWaves.css`.
  */
-import type { VNode } from "preact";
-import { type AreaBox, area } from "../Mosaic/area.ts";
+import type { JSX } from "dicra/jsx-runtime";
 import { AreaChart } from "../WavePeek/AreaChart.tsx";
+import { type AreaBox, area } from "../WavePeek/area.ts";
 
 export interface NextWave {
   href: string;
@@ -29,15 +29,21 @@ export interface NextWavesProps {
   waves: readonly NextWave[];
   /** Heights in a whole day's trend, as on the front page. */
   points: number;
+  /** One under another at every width: in a page's rail. */
+  stacked?: boolean;
 }
 
 const BOX: AreaBox = { width: 104, height: 34 };
 
-export function NextWaves(props: NextWavesProps): VNode {
+export function NextWaves(props: NextWavesProps): JSX.Element {
   const { waves, points } = props;
   const max = Math.max(0, ...waves.flatMap((w) => w.trend ?? []));
   return (
-    <section class="NextWaves" aria-labelledby={props.id}>
+    <section
+      class="NextWaves"
+      aria-labelledby={props.id}
+      {...(props.stacked === true ? { "data-stacked": true } : {})}
+    >
       <h2 class="NextWaves-name" id={props.id}>
         {props.title}
       </h2>
@@ -45,7 +51,7 @@ export function NextWaves(props: NextWavesProps): VNode {
         {waves.map((w) => {
           const drawn = area(w.trend ?? [], { max, points, box: BOX });
           return (
-            <li key={w.href} class="NextWaves-wave">
+            <li class="NextWaves-wave">
               <p class="NextWaves-figures">
                 <span class="NextWaves-number">{Math.round(w.height)}</span>
                 {drawn === null ? null : <AreaChart drawn={drawn} />}

@@ -3,8 +3,8 @@ import type { Language } from "@bd/contracts";
 import { RankRowSchema, type ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { prefixOf } from "../core/languages.ts";
+import { localClock } from "../core/pages/clock.ts";
 import { change } from "../core/pages/front.tsx";
-import { localClock } from "../core/pages/tide.tsx";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
 
@@ -12,7 +12,7 @@ import { translator } from "../core/strings/index.ts";
 const SKIP_LINK = /^<a class="skip-link" href="#main">[^<]+<\/a>/;
 
 // The site core cannot import fixtures (check-deps), so the pages it renders
-// from fixture data are checked here. The pages are Preact (#271): the
+// from fixture data are checked here. The pages are dicra's JSX (ADR 0046): the
 // renderer writes no line breaks and escapes `<`, `&` and, in attributes, `"`.
 
 /**
@@ -24,22 +24,6 @@ async function front(q: ReadQueries | null, lang?: string): Promise<string> {
   const path = lang === undefined || lang === "en" ? "/" : `/${prefixOf(lang as Language)}/`;
   return (
     await createSite(() => q, { fixtures: true }).fetch(new Request(`http://x${path}`))
-  ).text();
-}
-
-/** The ranking page (`/waves`), where the index of every wave is. */
-async function wavesPage(q: ReadQueries, lang?: string): Promise<string> {
-  const pre = lang === undefined || lang === "en" ? "" : `/${prefixOf(lang as Language)}`;
-  return (
-    await createSite(() => q, { fixtures: true }).fetch(new Request(`http://x${pre}/waves`))
-  ).text();
-}
-
-/** The tide page (`/tide`), where the tide table is since 2026-12. */
-async function tide(q: ReadQueries, lang?: string): Promise<string> {
-  const pre = lang === undefined || lang === "en" ? "" : `/${prefixOf(lang as Language)}`;
-  return (
-    await createSite(() => q, { fixtures: true }).fetch(new Request(`http://x${pre}/tide`))
   ).text();
 }
 
@@ -58,12 +42,9 @@ describe("every page uses the band", () => {
       const body = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
       const outside = body
         .replace(SKIP_LINK, "")
+        .replace(/^<header class="page"><div class="LandingNameplate">[\s\S]*?<\/header>/, "")
         .replace(
-          /^<header class="page"><div class="Masthead" data-compact data-bar[\s\S]*?<\/header>/,
-          "",
-        )
-        .replace(
-          /^<main class="page" id="main" tabindex="-1">(?:<nav class="SectionNav"[\s\S]*?<\/nav>)?(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState|Mosaic)"[\s\S]*?<\/section>|<div class="FrontBlocks">[\s\S]*?<\/div>(?=<p><small>|<\/main>)|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
+          /^<main class="page" id="main" tabindex="-1">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>|<section class="FrontSheet"[\s\S]*?<\/section>(?=<div class="FrontBlocks">|<p><small>|<\/main>)|<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>|<div class="FrontBlocks">[\s\S]*?<\/div>(?=<p><small>|<\/main>)|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
           "",
         );
       expect({ name, outside }).toEqual({ name, outside: "" });
@@ -73,19 +54,18 @@ describe("every page uses the band", () => {
   test("each page has its heading and its bands, named by their rail headings", async () => {
     const { placeholder, busy, fresh } = await pages();
     expect(placeholder).toContain('<html lang="en">');
-    expect(placeholder).toContain('<span class="Masthead-name">Breaker Delta</span></a></h1>');
+    expect(placeholder).toContain(
+      '<h1 class="LandingNameplate-title"><a class="LandingNameplate-home" href="/" aria-label="Breaker Delta">',
+    );
     expect(placeholder).toContain('aria-labelledby="band-scaffold"');
     expect(placeholder).toContain("2.0 scaffold. The site arrives in milestone M3.");
-    // The latest front page is the mosaic (2026-12-19), its lead the page's first heading after the masthead.
-    expect(busy).toContain('<section class="Mosaic" aria-label="Front page">');
-    expect(busy).toContain('<h2 class="Mosaic-lead-title">');
+    // The front page is a newspaper sheet (2026-12-28), its lead the page's first heading after the masthead.
+    expect(busy).toContain('<section class="FrontSheet" aria-label="Front page">');
+    expect(busy).toContain('data-role="lead"><h2 class="FrontSheet-title"');
     expect(busy).not.toContain('aria-labelledby="band-front"');
-    // The tide table has its own page (2026-12).
+    // The tide table left the site with its page (owner, 2026-12-28).
     expect(busy).not.toContain('id="band-tide"');
-    expect(await tide(createFixtureReadQueries("busy"))).toContain(
-      '<h2 id="band-tide" class="Band-name">Tide table</h2>',
-    );
-    expect(busy).toContain("Up 63% in 24 hours");
+    expect(busy).toContain("6 independent sources, 31 echoes");
     // Before the first scan the page's content is the empty state (#137),
     // and, as the fresh set writes no summaries, the one band that says so (#90).
     expect(fresh).toContain('<h2 class="EmptyState-title">No waves yet.</h2>');
@@ -103,7 +83,7 @@ describe("every page uses the band", () => {
       },
     };
     const html = await front(none);
-    expect(html).toContain('<section class="Mosaic" aria-label="Front page">');
+    expect(html).toContain('<section class="FrontSheet" aria-label="Front page">');
     expect(html).toContain('<h2 id="band-no-writer" class="Band-name">No summaries</h2>');
     expect(html).toContain("This site does not write summaries.");
   });
@@ -135,22 +115,25 @@ describe("every page uses the band", () => {
 });
 
 // The date strip (#109) stood above the masthead until 2026-12-19, and the
-// edition in the masthead's row until 2026-12-20, when the owner took it off
-// the header. The row keeps its tools.
-describe("the masthead's row", () => {
-  test("says nothing of the edition, on a busy site and before the first scan", async () => {
-    for (const set of ["busy", "quiet", "fresh"] as const) {
-      const html = await front(createFixtureReadQueries(set));
-      expect({ set, there: html.includes("Masthead-edition") }).toEqual({ set, there: false });
-      expect(html).not.toContain("DateStrip");
-    }
+// edition in the masthead's row until 2026-12-20. It is the nameplate's
+// dateline now (owner, 2026-12-28), on a site that has an edition.
+describe("the nameplate's tools and dateline", () => {
+  test("the dateline: the edition's time, the calendar with its day, the wave count; none before the first scan", async () => {
+    const busy = await front(createFixtureReadQueries("busy"));
+    expect(busy).toContain(
+      '<p class="LandingNameplate-dateline"><span class="LandingNameplate-edition">14:00 edition</span><span class="LandingNameplate-when"><span class="LandingNameplate-calendar" aria-hidden="true"><span class="LandingNameplate-month">Nov</span><span class="LandingNameplate-day">19</span></span><time datetime="2026-11-19">Thursday, Nov 19</time></span><span class="LandingNameplate-note">16 waves up</span></p>',
+    );
+    const fresh = await front(createFixtureReadQueries("fresh"));
+    expect(fresh).not.toContain("LandingNameplate-dateline");
+    expect(fresh).toContain('<nav class="LandingNameplate-nav" aria-label="Main" data-first>');
+    expect(busy).not.toContain("DateStrip");
   });
 
   test("the row's tools are the language menu, the theme switch and the search link in the page's language", async () => {
     const html = await front(createFixtureReadQueries("busy"), "ja");
-    const at = html.indexOf('<div class="Masthead-tools">');
-    const tools = html.slice(at, html.indexOf("</header>", at));
-    expect(tools).toStartWith('<div class="Masthead-tools"><div class="LanguageMenu">');
+    const at = html.indexOf('<div class="LandingNameplate-tools">');
+    const tools = html.slice(at, html.indexOf("<h1", at));
+    expect(tools).toStartWith('<div class="LandingNameplate-tools"><div class="LanguageMenu">');
     expect(tools).toContain('</details></div><bd-island name="ThemeSwitch"');
     expect(tools).toContain('</bd-island><span class="SearchEntry"><a class="Button');
     expect(tools).toContain('href="/ja/search"');
@@ -162,7 +145,7 @@ describe("the masthead's row", () => {
 describe("every page has the masthead", () => {
   const masthead = (html: string) => {
     // In the page's header, after the skip link (#377) and the date strip where the page has one (#109).
-    const at = html.indexOf('<div class="Masthead" data-compact data-bar');
+    const at = html.indexOf('<div class="LandingNameplate">');
     const body = html.slice(html.indexOf("<body>") + 6).replace(SKIP_LINK, "");
     return body.startsWith('<header class="page">') && at !== -1
       ? html.slice(at, html.indexOf("</header>", at))
@@ -178,44 +161,55 @@ describe("every page has the masthead", () => {
     ];
     for (const html of pages) {
       const m = masthead(html);
-      expect(m).toContain('<h1 class="Masthead-title"><a class="Masthead-home" href="/">');
-      expect(m).toContain('<nav class="Masthead-nav" aria-label="Main">');
-      expect(m).toContain('<a class="Masthead-link" href="/" aria-current="page">Front page</a>');
-      expect(m).toContain('<a class="Masthead-link" href="/sources">Sources</a>');
+      expect(m).toContain(
+        '<h1 class="LandingNameplate-title"><a class="LandingNameplate-home" href="/" aria-label="Breaker Delta">',
+      );
+      expect(m).toContain('<nav class="LandingNameplate-nav" aria-label="Main"');
+      expect(m).toContain(
+        '<a class="LandingNameplate-link" href="/" aria-current="page">Front page</a>',
+      );
+      expect(m).toContain('<a class="LandingNameplate-link" href="/data">Data</a>');
       // Changes, Echoes and the track record were taken off the site in 2026-12.
       for (const gone of ["/changes", "/echoes", "/record"]) {
-        expect(m).not.toContain(`class="Masthead-link" href="${gone}"`);
+        expect(m).not.toContain(`class="LandingNameplate-link" href="${gone}"`);
       }
-      // The one-row masthead: one navigation, no "Sections" disclosure, no wave band.
-      expect(m).toContain('<div class="Masthead" data-compact data-bar');
-      expect(m).not.toContain("Masthead-sections");
-      expect(m).not.toContain("Masthead-wave");
+      // The nameplate: one navigation, the two mascots on the name.
+      expect(m.match(/<nav /g)?.length).toBe(1);
+      expect(m.match(/class="Mascot"/g)?.length).toBe(2);
       expect(m.match(/aria-current="page"/g)?.length).toBe(1);
-      expect(html.match(/class="Masthead"/g)?.length).toBe(1);
+      expect(html.match(/class="LandingNameplate"/g)?.length).toBe(1);
     }
   });
 
   test("its links and labels are in the page's language", async () => {
     const zh = masthead(await front(createFixtureReadQueries("busy"), "zh"));
-    expect(zh).toContain('<a class="Masthead-home" href="/zh-hans/">');
-    expect(zh).toContain('<nav class="Masthead-nav" aria-label="主导航">');
-    expect(zh).toContain('<a class="Masthead-link" href="/zh-hans/" aria-current="page">头版</a>');
-    expect(zh).toContain('<a class="Masthead-link" href="/zh-hans/waves">排名</a>');
-    expect(zh).toContain('<span class="Masthead-name">Breaker Delta</span>');
+    expect(zh).toContain(
+      '<a class="LandingNameplate-home" href="/zh-hans/" aria-label="Breaker Delta">',
+    );
+    expect(zh).toContain('<nav class="LandingNameplate-nav" aria-label="主导航">');
+    expect(zh).toContain(
+      '<a class="LandingNameplate-link" href="/zh-hans/" aria-current="page">头版</a>',
+    );
+    expect(zh).toContain('<a class="LandingNameplate-link" href="/zh-hans/reports">往期</a>');
+    // The ranking and the tide table are off the site (owner, 2026-12-28).
+    expect(zh).not.toContain("/waves");
+    expect(zh).not.toContain("/tide");
     const ja = masthead(await front(createFixtureReadQueries("busy"), "ja"));
-    expect(ja).toContain('<a class="Masthead-link" href="/ja/sources">ソース</a>');
+    expect(ja).toContain('<a class="LandingNameplate-link" href="/ja/data">データ</a>');
   });
 
-  // #147: the wordmark is never translated; the site's own name in the page's language is beside it.
-  test("the Chinese and Japanese pages add the site's name in their language beside the wordmark", async () => {
+  // #147: the wordmark is never translated; the site's own name in the page's language opens the dateline.
+  test("the Chinese and Japanese pages add the site's name in their language, in the dateline", async () => {
     const busy = createFixtureReadQueries("busy");
     expect(masthead(await front(busy, "zh"))).toContain(
-      '<span class="Masthead-name">Breaker Delta</span><span class="Masthead-local">浪尖</span></a>',
+      '<span class="LandingNameplate-edition">浪尖 14:00 版</span>',
     );
     expect(masthead(await front(busy, "ja"))).toContain(
-      '<span class="Masthead-name">Breaker Delta</span><span class="Masthead-local"><ruby>波頭<rt>なみがしら</rt></ruby></span></a>',
+      '<span class="LandingNameplate-edition">波頭 14:00 版</span>',
     );
-    expect(masthead(await front(busy, "en"))).not.toContain("Masthead-local");
+    expect(masthead(await front(busy, "en"))).toContain(
+      '<span class="LandingNameplate-edition">14:00 edition</span>',
+    );
   });
 });
 
@@ -225,7 +219,7 @@ describe("the footer", () => {
   test("the busy set sends email, so its footer has the form; fresh and quiet do not", async () => {
     const busy = await front(createFixtureReadQueries("busy"));
     expect(busy).toContain(
-      '</main><footer class="Footer"><div class="Footer-sea"><div class="Footer-sky">',
+      '</main><footer class="Footer"><div class="Footer-text"><div class="Footer-columns">',
     );
     expect(busy).toContain(
       '<div class="Footer-top" id="subscribe"><bd-island name="SubscribeForm"',
@@ -234,7 +228,7 @@ describe("the footer", () => {
     expect(busy).toContain(">The new waves, by email.</label>");
     for (const set of ["fresh", "quiet"] as const) {
       const html = await front(createFixtureReadQueries(set));
-      expect(html).toContain('</main><footer class="Footer"><div class="Footer-sea">');
+      expect(html).toContain('</main><footer class="Footer"><div class="Footer-text">');
       expect(html).not.toContain("Footer-top");
       expect(html).not.toContain("<form");
     }
@@ -258,9 +252,7 @@ describe("the footer", () => {
     const all = (pre: string) => [
       `${pre}/`,
       `${pre}/reports`,
-      `${pre}/waves`,
-      `${pre}/tide`,
-      `${pre}/sources`,
+      `${pre}/data`,
       "#subscribe",
       `${pre}/feed.xml`,
       `${pre}/about#open`,
@@ -406,168 +398,10 @@ describe("the renderer escapes fixture text", () => {
   });
 });
 
-// #121: the tide table, from the edition's `tideTable` and the site's time zone.
-describe("the tide table", () => {
-  test("the tide page is the band alone, one dot and one link per wave", async () => {
-    const html = await tide(createFixtureReadQueries("busy"));
-    const main = html.slice(html.indexOf("<main"));
-    expect(main).not.toContain('<section class="Newsstand"');
-    expect(main).not.toContain('id="band-front"');
-    // The fading notices, "Were we right?" and the classifieds were taken off in 2026-12.
-    for (const gone of ["band-fading", "band-verdicts", "band-classifieds"]) {
-      expect(main).not.toContain(`id="${gone}"`);
-    }
-    expect(main).toContain('<h2 id="band-tide" class="Band-name">Tide table</h2>');
-    expect(main).toContain('aria-label="5 stories became waves today, between 08:00 and 14:00."');
-    expect(main.match(/<circle class="TideTable-dot"/g)?.length).toBe(5);
-    // Latest first; a wave with no summary keeps its source's own headline.
-    expect(main).toContain(
-      '<a class="TideTable-link" href="/topic/open-weights-quarter-price"><span class="TideTable-at">14:00</span><span class="TideTable-title" lang="en">Open-weights model released with pricing at 25% of flagship</span><span class="TideTable-wave">126</span></a>',
-    );
-    expect(main).toContain('<text class="TideTable-nowLabel" x="58.333%" y="22">now</text>');
-  });
-
-  test("in Chinese, its text and links are the page's language", async () => {
-    const html = await tide(createFixtureReadQueries("busy"), "zh");
-    expect(html).toContain('<h2 id="band-tide" class="Band-name">潮汐表</h2>');
-    expect(html).toContain('aria-label="今天有 5 个故事成了浪，时间在 08:00 到 14:00 之间。"');
-    expect(html).toContain(
-      '<a class="TideTable-link" href="/zh-hans/topic/six-banks-offline"><span class="TideTable-at">10:00</span><span class="TideTable-title" lang="zh">美国六家银行同一个下午相继宕机</span>',
-    );
-    expect(html).toContain(">满潮 09:30</text>");
-  });
-
-  test("no chart with one new wave (board 19): the band says why; none on a flat sea or on the front page", async () => {
-    const quiet = await tide(createFixtureReadQueries("quiet"));
-    expect(quiet).not.toContain("TideTable");
-    expect(quiet).toContain(
-      '<p class="Band-note">Fewer than 2 stories became waves today, so there is no tide to draw yet. The other ranges show the waves still up.</p>',
-    );
-    expect(await tide(createFixtureReadQueries("fresh"))).not.toContain('id="band-tide"');
-    for (const set of ["busy", "quiet", "fresh"] as const) {
-      expect(await front(createFixtureReadQueries(set))).not.toContain("TideTable");
-    }
-  });
-
-  test("how many waves it needs is the tideMinWaves setting, issue 303", async () => {
-    const busy = createFixtureReadQueries("busy");
-    const quiet = createFixtureReadQueries("quiet");
-    const needing = (q: ReadQueries, tideMinWaves: number): ReadQueries => ({
-      ...q,
-      siteMeta: async () => ({ ...(await q.siteMeta()), tideMinWaves }),
-    });
-    // Busy has five waves formed today, quiet one.
-    expect(await tide(needing(busy, 5))).toContain("TideTable");
-    expect(await tide(needing(busy, 6))).not.toContain("TideTable");
-    expect(await tide(needing(busy, 6))).toContain("Fewer than 6 stories became waves today");
-    expect(await tide(quiet)).not.toContain("TideTable");
-    expect(await tide(needing(quiet, 1))).toContain("TideTable");
-  });
-
+describe("a clock time", () => {
   test("a formation time is read in the site's time zone", () => {
     expect(localClock("2026-11-19T08:00:00+09:00", "Asia/Tokyo")).toEqual({ at: "08:00", hour: 8 });
     expect(localClock("2026-11-18T23:30:00Z", "Asia/Tokyo")).toEqual({ at: "08:30", hour: 8.5 });
     expect(localClock("2026-11-19T00:45:00+09:00", "UTC")).toEqual({ at: "15:45", hour: 15.75 });
-  });
-});
-
-describe("the index, issue 120", () => {
-  /** The index island's server markup. */
-  const indexOf = (html: string) =>
-    html.slice(html.indexOf('<aside class="Index"'), html.indexOf("</aside>") + 8);
-  const ROW =
-    /<a class="IndexRow" href="([^"]+)"><span class="IndexRow-rank">(\d+)<\/span><span class="IndexRow-title" lang="([\w-]+)">([^<]+)<\/span><span class="IndexRow-leader" aria-hidden="true"><\/span><span class="IndexRow-change( IndexRow-new)?">([^<]*)<\/span><data class="IndexRow-number( IndexRow-new)?" value="([\d.]+)">(\d+)<\/data><\/a>/g;
-  const rowsOf = (html: string) =>
-    [...indexOf(html).matchAll(ROW)].map((m) => ({
-      href: m[1],
-      rank: Number(m[2]),
-      lang: m[3],
-      title: m[4],
-      change: m[6],
-      red: m[5] !== undefined && m[7] !== undefined,
-      number: Number(m[9]),
-    }));
-
-  test("every wave, tallest first, each linking to its topic page, on the ranking page", async () => {
-    const q = createFixtureReadQueries("busy");
-    const edition = await q.edition();
-    if (edition === null) throw new Error("busy has an edition");
-    const en = await wavesPage(q);
-    // Without the spare rows (`indexFillRows`), which show only where the column has room.
-    const rows = rowsOf(en.replace(/<li class="Index-item" data-spare>[\s\S]*?<\/li>/g, ""));
-    const top = edition.ranking;
-    expect(rows).toHaveLength(16);
-    expect(rows.map((r) => r.href)).toEqual(top.map((r) => `/topic/${r.slug}`));
-    expect(rows.map((r) => r.rank)).toEqual(top.map((r) => r.rank));
-    expect(rows.map((r) => r.number)).toEqual(top.map((r) => Math.round(r.height)));
-    // The short title, not the headline.
-    expect(rows[0]?.title).toBe("Founder CEO ousted");
-  });
-
-  test("the change: new (red) for a wave formed today, the rounded percent otherwise, nothing when level", async () => {
-    const en = rowsOf(await wavesPage(createFixtureReadQueries("busy")));
-    const at = (rank: number) => en[rank - 1];
-    expect(at(1)).toMatchObject({ change: "+63%", red: false });
-    expect(at(2)).toMatchObject({ change: "new", red: true });
-    expect(at(5)).toMatchObject({ change: "−18%", red: false });
-    expect(at(7)).toMatchObject({ change: "new", red: true });
-    expect(en.filter((r) => r.red).map((r) => r.rank)).toEqual([2, 3, 4, 6, 7]);
-  });
-
-  test("a null change on a wave that formed before today shows nothing and is not red", async () => {
-    const base = createFixtureReadQueries("busy");
-    const plain = await base.edition();
-    if (plain === null) throw new Error("busy has an edition");
-    const yesterday = { change24h: null, formedAt: "2026-11-18T23:30:00+09:00" };
-    const ranking = plain.ranking.map((r, i) =>
-      i === 7 ? RankRowSchema.parse({ ...r, ...yesterday }) : r,
-    );
-    const rows = rowsOf(await wavesPage({ ...base, edition: async () => ({ ...plain, ranking }) }));
-    expect(rows[7]).toMatchObject({ change: "", red: false });
-  });
-
-  // Review of #301: the change is shown rounded, so a fraction under 0.5 is level.
-  test("the change is the rounded percent: 12.6 is +13%, -12.6 is −13%, ±0.4 is level", async () => {
-    const base = createFixtureReadQueries("busy");
-    const plain = await base.edition();
-    if (plain === null) throw new Error("busy has an edition");
-    const changes = new Map([
-      [0, 12.6],
-      [4, -12.6],
-      [7, 0.4],
-      [8, -0.4],
-    ]);
-    const ranking = plain.ranking.map((r, i) => {
-      const change24h = changes.get(i);
-      return change24h === undefined ? r : RankRowSchema.parse({ ...r, change24h });
-    });
-    const rows = rowsOf(await wavesPage({ ...base, edition: async () => ({ ...plain, ranking }) }));
-    expect([0, 4, 7, 8].map((i) => rows[i]?.change)).toEqual(["+13%", "−13%", "", ""]);
-  });
-
-  test("the text follows the page's language, the titles keep theirs", async () => {
-    const q = createFixtureReadQueries("busy");
-    const en = indexOf(await wavesPage(q));
-    expect(en).toContain('<h2 id="index-name" class="Index-name">The ranking</h2>');
-    expect(en).not.toContain("Index-all");
-    expect(en).toContain(
-      '<p class="Index-note">Red numbers formed today. The change is over 24 hours.</p>',
-    );
-    const zhHtml = await wavesPage(q, "zh");
-    const zh = rowsOf(zhHtml);
-    expect(zh[0]).toMatchObject({ lang: "zh", title: "创始人 CEO 出局", change: "+63%" });
-    expect(zh[1]).toMatchObject({ change: "新", red: true });
-    // Rank 7 has no Chinese short title or headline: its title keeps its own language.
-    expect(zh[6]?.lang).not.toBe("zh");
-    expect(indexOf(await wavesPage(q, "ja"))).toContain(
-      '<h2 id="index-name" class="Index-name">順位</h2>',
-    );
-  });
-
-  test("a quiet sea's two waves: no button; a flat sea: no index", async () => {
-    const quiet = indexOf(await wavesPage(createFixtureReadQueries("quiet")));
-    expect(rowsOf(quiet)).toHaveLength(2);
-    expect(quiet).not.toContain("<button");
-    expect(await wavesPage(createFixtureReadQueries("fresh"))).not.toContain("Index");
   });
 });

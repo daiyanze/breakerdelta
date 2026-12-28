@@ -6,7 +6,7 @@
  * The pages are rendered from whatever `ReadQueries` the adapter's query
  * layer gives: the content database's (`@bd/queries`) or the fixtures'
  * (`select.ts` chooses, ADR 0021), and the placeholder when it gives none.
- * Pages are Preact components in `pages/`; the route table is `routes.ts`.
+ * Pages are dicra components in `pages/`; the route table is `routes.ts`.
  * Each enabled language has its own pages (#107): `languages.ts` reads the
  * language from the path and sends a visitor by their browser's language.
  */

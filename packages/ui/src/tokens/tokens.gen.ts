@@ -66,11 +66,11 @@ export interface TypeToken {
 }
 
 export const COLORS: { readonly [K in ColorToken]: Themed } = {
-  paper: { light: "#F2EFE4", dark: "#0E1B2A" },
+  paper: { light: "#E2E0DA", dark: "#0E1B2A" },
   ink: { light: "#14263B", dark: "#EFE9D8" },
   "ink-2": { light: "#4A5868", dark: "#A9B4BF" },
   hair: { light: "#C9C6B8", dark: "#2C3D50" },
-  red: { light: "#C8351D", dark: "#FF7A5C" },
+  red: { light: "#B8311B", dark: "#FF7A5C" },
   blue: { light: "#1B55C0", dark: "#8FB2FF" },
   sky: { light: "#9DB8E8", dark: "#2B4A7A" },
   tint: { light: "#DCE6F5", dark: "#1B2F47" },

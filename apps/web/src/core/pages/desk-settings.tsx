@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The desk's Settings tab (#75): every setting in one form, the reasons a
  * change was refused beside the values it named, and the change history.
@@ -14,7 +14,7 @@ import type { DeskSettingIssue, DeskSettingsView } from "@bd/ports";
 import { Band } from "@bd/ui/patterns";
 import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { type Translate, translator } from "../strings/index.ts";
 import { siteHead } from "./head.tsx";
 
@@ -120,7 +120,7 @@ function when(iso: string): string {
   return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 }
 
-function field(key: string, value: unknown, text: string, invalid: boolean): VNode {
+function field(key: string, value: unknown, text: string, invalid: boolean): JSX.Element {
   const described = invalid ? `${key}-issue` : undefined;
   const kind = kindOf(value);
   if (kind === "boolean") {
@@ -141,7 +141,7 @@ function field(key: string, value: unknown, text: string, invalid: boolean): VNo
         id={key}
         name={key}
         rows={2}
-        spellcheck={false}
+        spellcheck="false"
         aria-invalid={invalid}
         aria-describedby={described}
       >
@@ -168,7 +168,7 @@ function field(key: string, value: unknown, text: string, invalid: boolean): VNo
       name={key}
       type="text"
       value={text}
-      spellcheck={false}
+      spellcheck="false"
       aria-invalid={invalid}
       aria-describedby={described}
     />
@@ -182,7 +182,7 @@ const NOTICES = {
   conflict: "desk.settings.conflict",
 } as const;
 
-export function deskSettingsPage(lang: Language, props: SettingsPageProps): VNode {
+export function deskSettingsPage(lang: Language, props: SettingsPageProps): JSX.Element {
   const t = translator(lang);
   const { view, notice } = props;
   const issues = new Map<string, DeskSettingIssue[]>();
@@ -199,7 +199,7 @@ export function deskSettingsPage(lang: Language, props: SettingsPageProps): VNod
       title={`${t("desk.settings")} · ${t("desk.name")}`}
       head={siteHead()}
     >
-      <main class="page" id={MAIN_ID} tabIndex={-1}>
+      <main class="page" id={MAIN_ID} tabindex={-1}>
         <Band id="settings" name={t("desk.settings")} note={t("desk.settings.intro")}>
           {notice === null ? null : (
             <p role={notice === "saved" || notice === "unchanged" ? "status" : "alert"}>
@@ -207,9 +207,7 @@ export function deskSettingsPage(lang: Language, props: SettingsPageProps): VNod
             </p>
           )}
           {whole.map((issue) => (
-            <p key={issue.message} role="alert">
-              {issueText(t, issue)}
-            </p>
+            <p role="alert">{issueText(t, issue)}</p>
           ))}
           <p>
             {view.updatedAt === null
@@ -223,7 +221,7 @@ export function deskSettingsPage(lang: Language, props: SettingsPageProps): VNod
               const own = issues.get(key) ?? [];
               const text = props.submitted?.[key] ?? shown(value);
               return (
-                <p key={key}>
+                <p>
                   <label for={key}>
                     <code>{key}</code>
                   </label>{" "}
@@ -250,11 +248,11 @@ export function deskSettingsPage(lang: Language, props: SettingsPageProps): VNod
           ) : (
             <ol>
               {view.history.map((entry) => (
-                <li key={entry.changedAt}>
-                  <time dateTime={entry.changedAt}>{when(entry.changedAt)}</time>
+                <li>
+                  <time datetime={entry.changedAt}>{when(entry.changedAt)}</time>
                   <ul>
                     {entry.changes.map((change) => (
-                      <li key={change.key}>
+                      <li>
                         <code>{change.key}</code>: {shown(change.from)} → {shown(change.to)}
                       </li>
                     ))}

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { type SourceEcho, SourceEchoes, type SourceEchoesProps } from "./SourceEchoes.tsx";
 

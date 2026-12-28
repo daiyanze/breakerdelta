@@ -15,7 +15,7 @@ const get = (path: string) => site.fetch(new Request(BASE + path));
 
 describe("what an agent finds (AgentReady)", () => {
   test("every page names llms.txt, the OpenAPI document and the AI Catalog, in its head and a Link header", async () => {
-    for (const path of ["/", "/about", "/ja/sources", "/no-such-page"]) {
+    for (const path of ["/", "/about", "/ja/data", "/no-such-page"]) {
       const res = await get(path);
       const link = res.headers.get("link") ?? "";
       expect(link).toContain('</llms.txt>; rel="alternate"; type="text/markdown"');
@@ -24,13 +24,13 @@ describe("what an agent finds (AgentReady)", () => {
       if (path === "/no-such-page") continue;
       const html = await res.text();
       expect(html).toContain(
-        '<link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt"/>',
+        '<link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt">',
       );
       expect(html).toContain(
-        '<link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json"/>',
+        '<link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json">',
       );
       expect(html).toContain(
-        '<link rel="ai-catalog" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json"/>',
+        '<link rel="ai-catalog" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json">',
       );
     }
   });

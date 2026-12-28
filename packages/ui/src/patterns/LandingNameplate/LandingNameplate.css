@@ -1,0 +1,218 @@
+/*
+ * The landing page's nameplate (owner, 2026-12-28): one centred column.
+ * The tools sit at the end of the row above the name. The name is `display`
+ * at the masthead's weight; the mascots are placed in the name's own em on
+ * a box around their letter, so they keep their feet on the letter at every
+ * width: the gull on the first "e", the cat on the "D", its paws on the
+ * serif. Under the name, the dateline with a double rule over it, the only
+ * rule on the page. The markup is `LandingNameplate.tsx`.
+ */
+@layer patterns {
+  .LandingNameplate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: var(--space-4) 0;
+  }
+
+  .LandingNameplate-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    align-self: flex-end;
+    max-width: 100%;
+  }
+
+  /* The beat menu (the site's): among the tools, its list hanging from their row on phones. */
+  .LandingNameplate-tools:has(.Masthead-beats) {
+    position: relative;
+  }
+
+  .LandingNameplate-tools .Masthead-beats {
+    align-self: center;
+    margin: 0;
+    font-size: var(--type-small-size);
+  }
+
+  .LandingNameplate-home {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.16em;
+    max-width: 100%;
+    min-height: var(--control-min-height);
+    padding-block-start: var(--landing-nameplate-headroom);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(
+      var(--landing-nameplate-min),
+      var(--landing-nameplate-fluid),
+      var(--landing-nameplate-max)
+    );
+    font-weight: var(--type-masthead-weight);
+    line-height: var(--landing-nameplate-line);
+    letter-spacing: var(--landing-nameplate-tracking);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .LandingNameplate-title {
+    display: flex;
+    justify-content: center;
+    max-width: 100%;
+    margin: 0;
+    font: inherit;
+  }
+
+  /* An instance's own name: as many lines as it needs, at the phone's size. */
+  .LandingNameplate-home:has(.LandingNameplate-own) {
+    font-size: var(--landing-nameplate-min);
+    white-space: normal;
+    text-align: center;
+  }
+
+  .LandingNameplate-home .Masthead-mark {
+    flex: none;
+    inline-size: var(--landing-nameplate-mark);
+    block-size: var(--landing-nameplate-mark);
+  }
+
+  .LandingNameplate-letter {
+    position: relative;
+    display: inline-block;
+  }
+
+  .LandingNameplate-gull {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: var(--landing-nameplate-gull-rise);
+    inline-size: var(--landing-nameplate-gull-width);
+    margin-inline-start: var(--landing-nameplate-gull-shift);
+  }
+
+  .LandingNameplate-cat {
+    position: absolute;
+    inset-inline-start: var(--landing-nameplate-cat-start);
+    inset-block-end: var(--landing-nameplate-cat-rise);
+    inline-size: var(--landing-nameplate-cat-width);
+  }
+
+  .LandingNameplate-gull .Mascot,
+  .LandingNameplate-cat .Mascot {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .LandingNameplate-dateline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-items: center;
+    gap: var(--space-3);
+    align-self: stretch;
+    margin: var(--space-4) 0 0;
+    padding-block-start: var(--space-2);
+    border-block-start: var(--rule-heavy) double var(--ink);
+    font-size: var(--type-small-size);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+  }
+
+  .LandingNameplate-edition {
+    display: none;
+    justify-self: start;
+
+    @media (min-width: 960px) {
+      display: block;
+    }
+  }
+
+  .LandingNameplate-when {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-weight: bold;
+  }
+
+  .LandingNameplate-note {
+    display: none;
+    justify-self: end;
+    text-align: end;
+
+    @media (min-width: 960px) {
+      display: block;
+    }
+  }
+
+  .LandingNameplate-calendar {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: var(--control-min-height);
+    border: calc(var(--rule-thin) * 1.5) solid var(--ink);
+    background: var(--paper);
+    box-shadow: var(--shadow-paper);
+    text-align: center;
+    transform: rotate(-4deg);
+  }
+
+  .LandingNameplate-month {
+    padding-inline: var(--space-1);
+    background: var(--red);
+    color: var(--paper);
+    font-size: var(--type-label-size);
+    font-weight: bold;
+    line-height: var(--type-body-line);
+    white-space: nowrap;
+  }
+
+  .LandingNameplate-day {
+    padding-inline: var(--space-1);
+    font-family: var(--font-display);
+    font-size: var(--type-kicker-size);
+    font-weight: var(--type-masthead-weight);
+    line-height: var(--type-clip-headline-line);
+  }
+
+  /*
+   * The site's sections: one centred row that wraps, a thin rule over it
+   * (the dateline's foot) and under it. With no dateline the double rule is
+   * the row's own.
+   */
+  .LandingNameplate-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 var(--space-5);
+    align-self: stretch;
+    margin-block-start: var(--space-2);
+    border-block: var(--rule-thin) solid var(--ink);
+    font-size: var(--type-small-size);
+    font-weight: bold;
+  }
+
+  .LandingNameplate-nav[data-first] {
+    margin-block-start: var(--space-4);
+    border-block-start: var(--rule-heavy) double var(--ink);
+  }
+
+  .LandingNameplate-link {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .LandingNameplate-link:hover {
+    color: var(--blue);
+  }
+
+  .LandingNameplate-link[aria-current] {
+    box-shadow: inset 0 calc(var(--rule-heavy) * -1) 0 var(--red);
+  }
+}

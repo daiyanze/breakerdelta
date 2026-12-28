@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
 import topicHeaderStates from "./TopicHeader.states.tsx";
@@ -26,7 +26,7 @@ describe("the topic header (owner, 2026-12-22)", () => {
 
   test("the image is whole, sends no referrer and is credited under it; without one there is no picture", () => {
     const out = html(state("default"));
-    expect(out).toContain('data-picture="true"');
+    expect(out).toContain("data-picture");
     expect(out).toContain('referrerpolicy="no-referrer"');
     expect(out).toContain(
       '</div><figcaption><a class="TopicHeader-credit" href="https://example.com/board">Image: example.com</a>',
@@ -34,6 +34,18 @@ describe("the topic header (owner, 2026-12-22)", () => {
     const plain = html(state("plain"));
     expect(plain).not.toContain("<img");
     expect(plain).not.toContain("data-picture");
+  });
+
+  test("with no headline (inside a StorySheet): no h1, the picture first, then the words", () => {
+    const { title: _title, ...sheet } = state("default");
+    const out = html(sheet);
+    expect(out).not.toContain("<h1");
+    expect(out).toStartWith(
+      '<section class="TopicHeader" aria-labelledby="topic-title" data-picture data-sheet>' +
+        '<figure class="TopicHeader-picture">',
+    );
+    expect(out).toContain('</figure><div class="TopicHeader-words">');
+    expect(out.match(/<img/g)).toHaveLength(1);
   });
 
   test("an image whose size is not known has no size", () => {

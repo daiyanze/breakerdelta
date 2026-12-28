@@ -1,7 +1,7 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import type { SourceGroup } from "@bd/contracts";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import sourceTileStates from "./SourceTile.states.tsx";
 import { kindOf, SOURCE_KINDS, type SourceKind, SourceTile } from "./SourceTile.tsx";
@@ -10,7 +10,7 @@ import { faviconLoaded } from "./tile.tsx";
 // The tile's styles and their tests: `packages/ui/src/styles/styles.test.ts`.
 
 /** What a tile renders to, through the one renderer the site uses. */
-function body(node: VNode): string {
+function body(node: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
       {node}

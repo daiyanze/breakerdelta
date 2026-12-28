@@ -23,10 +23,10 @@ export const ON_SUN = colorOf("on-sun", "light");
 export const RED = colorOf("red", "light");
 /** An announcement's tag and the links in a hand-written message (board 50). */
 export const BLUE = colorOf("blue", "light");
-/** Text on the dark footer: the paper colour on ink, as board 29 draws it. */
-export const DARK_TEXT = PAPER;
 export const RULE = size("rule-heavy");
 export const THIN = size("rule-thin");
+/** Between the two lines of a double rule. */
+export const GAP = size("space-1");
 
 /** Board 29's padding: 32px at the sides, 24px and 16px between parts. */
 export const SPACE = {

@@ -5,7 +5,6 @@ import {
   MASTHEAD_SHOWN,
   parseStartLine,
   preview,
-  SECTION_NAV_SHOWN,
 } from "./verify-local.ts";
 
 test("reads both URLs from the launcher's start-up line", () => {
@@ -49,7 +48,7 @@ test("a page is printed with its masthead shortened, however long the masthead i
     `<body>${MASTHEAD_SHOWN}<main class="page"><p>edition</p></main></body></html>`,
   );
   // What stands before the masthead in the same header is printed.
-  const strip = '<div class="DateStrip">No. 323. Sea state: choppy.</div>';
+  const strip = '<div class="Notice">Scans are behind.</div>';
   const withStrip = page.replace('<header class="page">', `<header class="page">${strip}`);
   expect(preview(withStrip)).toBe(
     `<body><header class="page">${strip}<!-- masthead --></header><main class="page"><p>edition</p></main></body></html>`,
@@ -60,17 +59,13 @@ test("a page is printed with its masthead shortened, however long the masthead i
     '<div class="Masthead" data-compact data-bar>',
   );
   expect(preview(bar)).toBe(preview(page));
+  // The nameplate (the site's masthead since 2026-12-28) is shortened the same way.
+  expect(preview(page.replace('<div class="Masthead">', '<div class="LandingNameplate">'))).toBe(
+    preview(page),
+  );
   // A header that is not the masthead, the catalog's, is printed as it is.
   const catalog = `<body><header class="page"><h1>Catalog</h1></header><main></main></body>`;
   expect(preview(catalog)).toBe(catalog);
-});
-
-test("the preview shortens the front page's section bar, so the news under it is shown", () => {
-  const bar = `<nav class="SectionNav" aria-label="Sections"><ul>${"<li>x</li>".repeat(400)}</ul></nav>`;
-  const page = `<html><head></head><body><main class="page">${bar}<section class="Mosaic">lead</section></main></body></html>`;
-  expect(preview(page)).toBe(
-    `<body><main class="page">${SECTION_NAV_SHOWN}<section class="Mosaic">lead</section></main></body></html>`,
-  );
 });
 
 // Again L15: a chart's props (#781) pushed the lead's own line out.

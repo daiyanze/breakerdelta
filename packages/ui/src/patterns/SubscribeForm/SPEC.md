@@ -91,7 +91,12 @@ posted by the browser as the form would be without scripts.
   not posted. Left out, no select.
 - `reports`: which report emails to get (ADR 0040): a group named by
   `legend` (`small`, `ink-2`) with one checkbox per option on a row of its
-  own before the field, posted as `reports`, and a hidden field
+  own before the field, each drawn as a small newspaper (owner, 2026-12-27;
+  `design/newspaper/README.md`): the option's label is its nameplate, the
+  sheets under it are one, three and five by position, and the checkbox is
+  the round stamp on its corner, `red` with a tick when chosen and a dashed
+  ring when not (`SUBSCRIBE.paper*`, `SUBSCRIBE.stamp`). The whole sheet is
+  the label. It is posted as `reports`, and a hidden field
   `reports-form` that tells the server the form offered the choice. Every
   option is ticked unless `chosen` lists the ticked ones. A label's hit
   area is as tall as a control (`CONTROL.hitInset`). Posting with none

@@ -132,7 +132,7 @@ describe("what each card shows", () => {
       for (const r of all(lang)) {
         const { width, height, data } = decodePng(await draw(r));
         expect([width, height]).toEqual([FORMAT.width, FORMAT.height]);
-        expect([...data.subarray(0, 4)]).toEqual([0xf2, 0xef, 0xe4, 0xff]);
+        expect([...data.subarray(0, 4)]).toEqual([0xe2, 0xe0, 0xda, 0xff]);
       }
     }
   });
@@ -210,13 +210,13 @@ describe("what each card shows", () => {
     ];
     for (const r of all("en")) {
       const card = await pixels(r);
-      expect(at(card, 943, 450)).toEqual([0xc8, 0x35, 0x1d]); // the tower's red band
+      expect(at(card, 943, 450)).toEqual([0xb8, 0x31, 0x1b]); // the tower's red band
       expect(at(card, 600, 620)).toEqual([0x14, 0x26, 0x3b]); // the front wave
       // The icon fills its square at the header's left.
-      expect(at(card, FORMAT.side + 20, FORMAT.headerTop + 30)).not.toEqual([0xf2, 0xef, 0xe4]);
+      expect(at(card, FORMAT.side + 20, FORMAT.headerTop + 30)).not.toEqual([0xe2, 0xe0, 0xda]);
       // Where a topic card has its QR code there is paper.
       const qrTop = FORMAT.height - FORMAT.qrBottom - FORMAT.qr;
-      expect(at(card, FORMAT.side + 10, qrTop + 10)).toEqual([0xf2, 0xef, 0xe4]);
+      expect(at(card, FORMAT.side + 10, qrTop + 10)).toEqual([0xe2, 0xe0, 0xda]);
     }
   });
 });
@@ -286,7 +286,7 @@ describe("long text and large numbers", () => {
         x < f.listLeft + f.heightColumn + f.rowGap - 4;
         x++
       ) {
-        expect(tall.data[(y * tall.width + x) * 4]).toBe(0xf2);
+        expect(tall.data[(y * tall.width + x) * 4]).toBe(0xe2);
       }
     }
   });

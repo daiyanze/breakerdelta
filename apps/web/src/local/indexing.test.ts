@@ -8,7 +8,7 @@ import { createSite } from "../core/site.ts";
 const CANONICAL = "https://news.example";
 const OTHER = "https://bd-web.example.workers.dev";
 const SLUG = "chipmaker-board-founder-ceo";
-const NOINDEX = '<meta name="robots" content="noindex"/>';
+const NOINDEX = '<meta name="robots" content="noindex">';
 
 function site(canonicalOrigin: string) {
   const q = createFixtureReadQueries("busy");
@@ -32,7 +32,7 @@ const PUBLIC = [
   `/topic/${SLUG}`,
   `/zh-hans/topic/${SLUG}`,
   "/about",
-  "/waves",
+  "/reports",
 ];
 
 describe("indexing (issue 647)", () => {
@@ -42,7 +42,7 @@ describe("indexing (issue 647)", () => {
       const { status, head } = await get(CANONICAL, path);
       expect([path, status]).toEqual([path, 200]);
       expect([path, head.includes(NOINDEX)]).toEqual([path, false]);
-      expect(head).toContain(`<link rel="canonical" href="${CANONICAL}${path}"/>`);
+      expect(head).toContain(`<link rel="canonical" href="${CANONICAL}${path}">`);
     }
   });
 
@@ -50,16 +50,16 @@ describe("indexing (issue 647)", () => {
     const get = site(CANONICAL);
     const { head } = await get(OTHER, `/zh-hans/topic/${SLUG}`);
     expect(head).toContain(NOINDEX);
-    expect(head).toContain(`<link rel="canonical" href="${CANONICAL}/zh-hans/topic/${SLUG}"/>`);
+    expect(head).toContain(`<link rel="canonical" href="${CANONICAL}/zh-hans/topic/${SLUG}">`);
     expect(head).toContain(
-      `<link rel="alternate" hreflang="en" href="${CANONICAL}/topic/${SLUG}"/>`,
+      `<link rel="alternate" hreflang="en" href="${CANONICAL}/topic/${SLUG}">`,
     );
     expect(head).not.toContain(OTHER);
   });
 
   test("the canonical link leaves the query out", async () => {
-    const { head } = await site(CANONICAL)(CANONICAL, "/sources?type=wave_formed");
-    expect(head).toContain(`<link rel="canonical" href="${CANONICAL}/sources"/>`);
+    const { head } = await site(CANONICAL)(CANONICAL, "/data?type=wave_formed");
+    expect(head).toContain(`<link rel="canonical" href="${CANONICAL}/data">`);
   });
 
   test("search results, an unknown page and the desk are never indexed", async () => {

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The source tile with a favicon (#113), an island: `SourceTile.tsx` uses
  * it only when a favicon is given, so a tile without one loads nothing in
@@ -12,19 +12,22 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import type { VNode } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { onMount, signal } from "dicra";
+import type { JSX } from "dicra/jsx-runtime";
 import { island } from "../../runtime/island.ts";
 import { faviconLoaded, type SourceTileProps, Tile } from "./tile.tsx";
 
-function SourceTile(props: SourceTileProps): VNode {
-  const [loaded, setLoaded] = useState(false);
-  const ref = useRef<HTMLImageElement>(null);
-  useEffect(() => {
-    if (faviconLoaded(ref.current)) setLoaded(true);
-  }, []);
-  const onLoad = () => setLoaded(faviconLoaded(ref.current));
-  return <Tile {...props} faviconState={{ loaded, ref, onLoad }} />;
+function SourceTile(props: SourceTileProps): JSX.Element {
+  const loaded = signal(false);
+  let img: HTMLImageElement | null = null;
+  const look = () => {
+    loaded.value = faviconLoaded(img);
+  };
+  const ref = (el: HTMLImageElement) => {
+    img = el;
+  };
+  onMount(look);
+  return <Tile {...props} faviconState={{ loaded: () => loaded.value, ref, onLoad: look }} />;
 }
 
 export default island("SourceTile", SourceTile);

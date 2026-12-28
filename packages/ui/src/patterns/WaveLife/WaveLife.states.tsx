@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { type LifeEvent, type LifeStep, WaveLife, type WaveLifeProps } from "./WaveLife.tsx";
 
