@@ -23,6 +23,9 @@ section it comes from.
   (2026-12-27). The briefs show the number.
 - The subscribe form is one module of the page, of a fixed size, with no
   frame, and with Breaker (the gull) (2026-12-27).
+- The reports to get, in the subscribe form, are three small drawn
+  newspapers (daily, weekly, monthly), their stacks one, three and five
+  sheets thick; a chosen one carries a red round stamp with a tick.
 - The stories that do not get a module are briefs: an index by section, a
   wave height, a headline and one sentence each, unlike the main stories
   and easy to scan (2026-12-27).
