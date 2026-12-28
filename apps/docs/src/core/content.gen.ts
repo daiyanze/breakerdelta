@@ -5253,7 +5253,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "5",
                   code: true,
                 },
-                "): new echoes after which a wave's summary is written again.",
+                "): new echoes after which a wave's summary is written again. One that repeats a headline the wave already has does not count.",
               ],
               [
                 {
@@ -11452,7 +11452,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "5",
                   code: true,
                 },
-                "）：新来多少条回波后重写浪的摘要。",
+                "）：新来多少条回波后重写浪的摘要。标题和浪里已有的重复的不算。",
               ],
               [
                 {
@@ -17651,7 +17651,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "5",
                   code: true,
                 },
-                "）：新來多少條回波後重寫浪的摘要。",
+                "）：新來多少條回波後重寫浪的摘要。標題和浪裡已有的重複的不算。",
               ],
               [
                 {
@@ -23860,7 +23860,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "5",
                   code: true,
                 },
-                "）：新しいエコーがいくつ来たら波の要約を書き直すか。",
+                "）：新しいエコーがいくつ来たら波の要約を書き直すか。波にすでにある見出しの繰り返しは数えません。",
               ],
               [
                 {
