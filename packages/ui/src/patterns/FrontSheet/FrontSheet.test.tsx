@@ -2,7 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import type { VNode } from "preact";
 import { Document, renderDocument } from "../../runtime/index.ts";
-import { FrontSheet, type FrontSheetStory } from "./FrontSheet.tsx";
+import { FrontSheet, type FrontSheetProps, type FrontSheetStory } from "./FrontSheet.tsx";
 
 function body(node: VNode): string {
   const html = renderDocument(
@@ -152,6 +152,30 @@ describe("a newspaper page of stories", () => {
     );
     expect(html).toContain('<div class="FrontSheet-body" data-columns>');
     expect(html).toContain('<span class="FrontSheet-fresh">New</span>');
+  });
+
+  test("a chart opens on its wave's echoes when the page says where to read them, else it only shows", () => {
+    const peek = { api: "/api/v1/topics/s1", label: "Echoes in the wave “Story 1”" };
+    const bands = (more: Partial<FrontSheetStory>): FrontSheetProps["bands"] => [
+      [{ span: 4, stories: [{ story: story(1, more), role: "lead", columns: 1 }] }],
+    ];
+    const shared = {
+      until: "2026-11-19T05:00:00Z",
+      more: "{count} more",
+      lang: "en",
+      timeZone: "UTC",
+    };
+    const opens = body(<FrontSheet name="N" points={4} peek={shared} bands={bands({ peek })} />);
+    expect(opens).toContain('<bd-island name="WavePeek"');
+    expect(opens).toContain("/api/v1/topics/s1");
+    // Without the page's part, or the story's, the chart is the still one.
+    for (const html of [
+      body(<FrontSheet name="N" points={4} bands={bands({ peek })} />),
+      body(<FrontSheet name="N" points={4} peek={shared} bands={bands({})} />),
+    ]) {
+      expect(html).not.toContain("<bd-island");
+      expect(html).toContain("<svg");
+    }
   });
 
   test("the subscribe module is its cell; an empty cell without a form", () => {
