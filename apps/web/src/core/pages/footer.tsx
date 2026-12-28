@@ -32,8 +32,6 @@ import type { RouteContext } from "../routes.ts";
 import { translator } from "../strings/index.ts";
 import { type Beats, footerBeats } from "./beats.ts";
 import { REPORTS_PATH } from "./reports-path.ts";
-import { TIDE_PATH } from "./tide.tsx";
-import { WAVES_PATH } from "./waves-path.ts";
 
 /** The project's name, before the footer's columns. */
 const BRAND = "Breaker Delta";
@@ -151,8 +149,6 @@ export function siteFooter(
           links: [
             { href: at("/"), label: t("nav.front") },
             { href: at(REPORTS_PATH), label: t("nav.reports") },
-            { href: at(WAVES_PATH), label: t("nav.waves") },
-            { href: at(TIDE_PATH), label: t("nav.tide") },
             { href: at("/sources"), label: t("nav.sources") },
           ],
         },

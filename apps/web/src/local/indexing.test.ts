@@ -32,7 +32,7 @@ const PUBLIC = [
   `/topic/${SLUG}`,
   `/zh-hans/topic/${SLUG}`,
   "/about",
-  "/waves",
+  "/reports",
 ];
 
 describe("indexing (issue 647)", () => {

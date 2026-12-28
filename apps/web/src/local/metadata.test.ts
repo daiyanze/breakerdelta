@@ -151,7 +151,7 @@ describe("each page type's structured data", () => {
     });
     expect(node?.["@type"]).toBe("WebPage");
     // Other pages name the site but not its search.
-    const [other] = graph((await page("/waves")).head);
+    const [other] = graph((await page("/reports")).head);
     expect(other?.potentialAction).toBeUndefined();
   });
 
@@ -185,7 +185,7 @@ describe("each page type's structured data", () => {
   test("lists are collection pages, and search a results page", async () => {
     for (const [path, type] of [
       ["/edition/20261119T0500", "CollectionPage"],
-      ["/waves", "CollectionPage"],
+      ["/reports", "CollectionPage"],
       ["/sources", "CollectionPage"],
       ["/sources/google_news", "CollectionPage"],
       ["/search?q=chip", "SearchResultsPage"],
@@ -196,7 +196,7 @@ describe("each page type's structured data", () => {
   });
 
   test("every page names the site's publisher, one Organization with its repository (issue 647)", async () => {
-    for (const path of ["/", "/zh-hans/about", `/ja/topic/${SLUG}`, "/waves"]) {
+    for (const path of ["/", "/zh-hans/about", `/ja/topic/${SLUG}`, "/reports"]) {
       const nodes = graph((await page(path)).head);
       const [site] = nodes;
       expect([path, site?.publisher]).toEqual([path, { "@id": `${ORIGIN}/#organization` }]);

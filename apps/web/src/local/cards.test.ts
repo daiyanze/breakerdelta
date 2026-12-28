@@ -187,7 +187,7 @@ describe("the topic page", () => {
 
   test("a site with no pipeline names no image", async () => {
     const bare = createSite(() => createFixtureReadQueries("busy"));
-    for (const path of [`/topic/${SLUG}`, "/", "/waves", "/ja/"]) {
+    for (const path of [`/topic/${SLUG}`, "/", "/reports", "/ja/"]) {
       const html = await (await bare.fetch(new Request(`https://news.example${path}`))).text();
       expect(html).toContain("</head>");
       expect(metas(html).filter(([name]) => name?.startsWith("og:image"))).toEqual([]);
@@ -220,7 +220,7 @@ describe("the topic page", () => {
 
   test("other pages' previews are titled by their own <title> (#71)", async () => {
     const { get } = site();
-    for (const path of ["/", "/waves", "/ja/", "/sources"]) {
+    for (const path of ["/", "/reports", "/ja/", "/sources"]) {
       const html = await (await get(path)).text();
       const own = /<title>([^<]*)<\/title>/.exec(html)?.[1];
       expect([path, metas(html).filter(([name]) => name === "og:title")]).toEqual([

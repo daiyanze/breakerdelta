@@ -37,7 +37,7 @@ describe("the footer's Follow column", () => {
     expect(en.indexOf(`>${STRINGS.en["footer.col.follow"]}<`)).toBeGreaterThan(
       en.indexOf(`>${STRINGS.en["footer.col.about"]}<`),
     );
-    for (const path of ["/zh-hans/", "/tide", "/about"]) {
+    for (const path of ["/zh-hans/", "/reports", "/about"]) {
       expect(footerOf(await get(`http://localhost${path}`))).toContain(
         'href="https://x.com/daiyanze"',
       );

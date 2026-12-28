@@ -40,13 +40,13 @@ import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { webUrl } from "./clippings.tsx";
+import { localClock } from "./clock.ts";
 import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
 import { headline } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { pageStrip } from "./strip.tsx";
-import { localClock } from "./tide.tsx";
 
 export const SEARCH_PATH = "/search";
 

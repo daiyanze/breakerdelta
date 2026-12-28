@@ -18,11 +18,7 @@ import { SEARCH_PATH, searchPage } from "./pages/search.tsx";
 import { SECTION_PATTERN, sectionPage } from "./pages/section.tsx";
 import { SOURCES_PATH, sourcePage, sourcesPage } from "./pages/sources.tsx";
 import { PRIVACY_PATH, privacyPage, TERMS_PATH, termsPage } from "./pages/text.tsx";
-import { TIDE_PATH } from "./pages/tide.tsx";
-import { tidePage } from "./pages/tide-page.tsx";
 import { topicPage } from "./pages/topic.tsx";
-import { wavesPage } from "./pages/waves.tsx";
-import { WAVES_PATH } from "./pages/waves-path.ts";
 
 export interface RouteContext {
   request: Request;
@@ -50,10 +46,11 @@ export interface Route {
 
 /**
  * The pages taken off the site in 2026-12 (Changes, Echoes, the track
- * record): their data and API stay, and their addresses go to the front
- * page with a temporary redirect, so they can come back.
+ * record; the ranking and the tide table, owner 2026-12-28): their data
+ * and API stay, and their addresses go to the front page with a temporary
+ * redirect, so they can come back.
  */
-export const REMOVED_PATHS = ["/changes", "/echoes", "/record"] as const;
+export const REMOVED_PATHS = ["/changes", "/echoes", "/record", "/waves", "/tide"] as const;
 
 async function removed(ctx: RouteContext): Promise<RouteResult> {
   const meta = await ctx.queries.siteMeta();
@@ -68,8 +65,6 @@ export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: SEARCH_PATH }), handle: searchPage },
   { pattern: new URLPattern({ pathname: SOURCES_PATH }), handle: sourcesPage },
   { pattern: new URLPattern({ pathname: `${SOURCES_PATH}/:group` }), handle: sourcePage },
-  { pattern: new URLPattern({ pathname: WAVES_PATH }), handle: wavesPage },
-  { pattern: new URLPattern({ pathname: TIDE_PATH }), handle: tidePage },
   { pattern: new URLPattern({ pathname: REPORTS_PATH }), handle: reportsPage },
   { pattern: new URLPattern({ pathname: `${REPORTS_PATH}/:kind` }), handle: reportPage },
   { pattern: new URLPattern({ pathname: `${REPORTS_PATH}/:kind/:period` }), handle: reportPage },

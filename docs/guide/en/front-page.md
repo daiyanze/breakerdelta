@@ -47,11 +47,6 @@ month's report beside the month's name, each day's daily report in its
 cell, named by its tallest wave, and each week's report at the end of its
 row. A report ranks its period's waves by the tallest they stood.
 
-The **tide table** has its own page, "Tide table" in the navigation. It
-shows what became a wave today, at the hour it formed, or the waves still
-up from the last 24 hours or 7 days. On a day with fewer than 2 new waves
-(setting `tideMinWaves`) it draws no chart for today and says so.
-
 The sea state is calm with fewer than 2 waves formed today, moderate with 2
 or 3, and choppy with 4 or more. It is a fixed rule of the design, not a
 setting.

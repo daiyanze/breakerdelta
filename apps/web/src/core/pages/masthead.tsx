@@ -19,20 +19,20 @@ import { type Beats, beatMenu } from "./beats.ts";
 import { categoryName, NAMES, sectionPath } from "./categories.ts";
 import { REPORTS_PATH } from "./reports-path.ts";
 import type { PageStrip } from "./strip.tsx";
-import { TIDE_PATH } from "./tide.tsx";
-import { WAVES_PATH } from "./waves-path.ts";
 
 /** The site's sections, in the masthead's order. */
 export const SECTIONS = [
   { section: "front", path: "/", label: "nav.front" },
   { section: "reports", path: REPORTS_PATH, label: "nav.reports" },
-  { section: "waves", path: WAVES_PATH, label: "nav.waves" },
-  { section: "tide", path: TIDE_PATH, label: "nav.tide" },
   { section: "sources", path: "/sources", label: "nav.sources" },
-  { section: "about", path: "/about", label: "nav.about" },
 ] as const satisfies readonly { section: string; path: string; label: StringKey }[];
 
-export type Section = (typeof SECTIONS)[number]["section"];
+/**
+ * A page's section. The about page has no link in the navigation (owner,
+ * 2026-12-28: the front page, the categories, the back issues, the data);
+ * the footer links to it.
+ */
+export type Section = (typeof SECTIONS)[number]["section"] | "about";
 
 export interface MastheadOptions {
   lang: Language;

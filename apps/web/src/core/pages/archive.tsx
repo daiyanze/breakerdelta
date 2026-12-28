@@ -18,11 +18,11 @@ import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { ARCHIVE_PATH, archiveDayPath } from "./archive-path.ts";
+import { localClock } from "./clock.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { pageStrip } from "./strip.tsx";
-import { localClock } from "./tide.tsx";
 import { topicPath } from "./topic.tsx";
 
 export { ARCHIVE_PATH, archiveDayPath };
