@@ -370,7 +370,7 @@ async function webSmoke() {
   const text = css && existsSync(css) ? readFileSync(css, "utf8") : null;
   record(
     "bd-web: client/ui.css is in the built assets",
-    text?.includes("@layer tokens, base, primitives, patterns;") === true,
+    text?.includes("@layer tokens, base, dicra, primitives, patterns;") === true,
     css ?? "no assets directory in wrangler.jsonc",
   );
 }
