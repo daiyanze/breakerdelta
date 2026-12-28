@@ -44,7 +44,7 @@ export const zh = {
   "nav.sources": "来源",
   "footer.github": "GitHub",
   "footer.docs": "文档",
-  "footer.art": "礁石上的灯塔把光束扫过起伏的海浪和一艘小帆船",
+  "footer.art": "黑猫 Delta 和海鸥 Breaker 坐在灯塔旁的礁石上，背对着我们看海",
   "footer.open": "Breaker Delta 是开源项目。",
   "footer.privacy": "隐私",
   "footer.terms": "条款",

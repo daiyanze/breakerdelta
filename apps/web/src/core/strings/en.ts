@@ -504,7 +504,8 @@ export const en = {
   "footer.mail": "Daily email",
   "footer.github": "GitHub",
   "footer.docs": "Docs",
-  "footer.art": "A lighthouse on a rock sweeps its beam over rolling waves and a small sailboat",
+  "footer.art":
+    "Delta the cat and Breaker the gull sit on the rocks beside the lighthouse and look out over the sea",
   "changes.filter.wave_formed": "New waves",
   "masthead.tagline": "News that independent sources agree on.",
   "masthead.subscribe": "Subscribe",

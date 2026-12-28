@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { INDEX_PHONE_ROWS, THREE_COLUMNS_FROM, TWO_COLUMNS_FROM } from "../tokens/index.ts";
+import {
+  FOOTER_SCENE,
+  INDEX_PHONE_ROWS,
+  THREE_COLUMNS_FROM,
+  TWO_COLUMNS_FROM,
+} from "../tokens/index.ts";
 import { COLORS, SHADOWS, TYPE_STYLES } from "../tokens/tokens.gen.ts";
 import { bandColumns, fontLoading, smallType, tabularFigures } from "./checks.ts";
 import { cssRules, cssValue, normalize, parseCss } from "./css.ts";
@@ -908,82 +913,51 @@ describe("the footer", () => {
       ?.text.split(`@keyframes ${name} {`)[1]
       ?.split("\n  }\n")[0] ?? "";
 
-  test("the waves drift one period of the edge wave, so they loop without a gap", () => {
+  test("a swell drifts one tile of the sea, so it loops without a gap", () => {
     expect(normalize(keyframes("Footer-drift"))).toContain(
-      normalize("transform: translateX(var(--wave-edge-period))"),
-    );
-    expect(cssValue(footer(".Footer-wave"), "inset-inline")).toBe(
-      normalize("calc(-1 * var(--wave-edge-period)) 0"),
+      normalize("transform: translateX(var(--footer-scene-sea-drift))"),
     );
   });
 
-  test("the wedge and the short beam turn together about the lamp, by the supplement's one pair of angles", () => {
+  test("both beams are one shape that turns about the lamp, by the supplement's one pair of angles", () => {
     // Owner, 2026-12-18: both sides of the light move by the same amount.
-    const wide = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
-    expect(cssValue(footer(".Footer-beam", [MOTION]), "animation")).toBe(
+    expect(cssValue(footer(".Footer-beams", [MOTION]), "animation")).toBe(
       "Footer-sweep var(--footer-beam-sweep) ease-in-out infinite",
     );
-    expect(cssValue(footer(".Footer-beam-far", [MOTION]), "animation")).toBe(
-      "Footer-sweep var(--footer-beam-sweep) ease-in-out infinite",
-    );
-    // Painted past the left edge, so the turned wedge still reaches it; its content box is
-    // the sky's width, and the wedge and the point it turns about are read against it.
-    const box = footer(".Footer-beam");
-    expect(cssValue(footer(".Footer-beam", [wide]), "--footer-wedge-top")).toBe(
-      "var(--footer-scene-beam-top)",
-    );
-    expect(cssValue(box, "inset-inline-start")).toBe(normalize("calc(-1 * var(--space-5))"));
-    expect(cssValue(box, "padding-inline-start")).toBe("var(--space-5)");
-    expect(cssValue(box, "clip-path")).toEndWith("content-box");
-    expect(cssValue(box, "transform-box")).toBe("content-box");
+    const box = footer(".Footer-beams");
+    // The lamp's place is in the drawing's units, so the origin is read against its view box.
+    expect(cssValue(box, "transform-box")).toBe("view-box");
     expect(cssValue(box, "transform-origin")).toBe(
-      normalize("calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise))"),
+      normalize("var(--footer-scene-lamp-x) var(--footer-scene-lamp-y)"),
     );
     const sweep = normalize(keyframes("Footer-sweep"));
     expect(sweep).toContain("rotate(var(--footer-scene-beam-from))");
     expect(sweep).toContain("rotate(var(--footer-scene-beam-to))");
   });
 
-  test("no beam by day and the bright sun at night (owner, 2026-12-21), on both sides and under the form", () => {
-    expect(cssValue(footer(".Footer-sea"), "--footer-lamp")).toBe(
+  test("no beam by day and the bright sun at night (owner, 2026-12-21)", () => {
+    expect(cssValue(footer(".Footer-scene"), "--footer-lamp")).toBe(
       normalize("light-dark(var(--paper), var(--sun))"),
     );
-    expect(cssValue(footer(".Footer-sea"), "--footer-beam")).toBe(
+    expect(cssValue(footer(".Footer-scene"), "--footer-beam")).toBe(
       normalize("light-dark(transparent, var(--sun))"),
     );
-    const wide = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
-    expect(cssValue(footer(".Footer-beam"), "background")).toBe("var(--footer-beam)");
-    expect(cssValue(footer(".Footer-beam-far"), "background")).toBe("var(--footer-beam)");
-    // On phones the form lies on the sky; from the breakpoint on the beam (owner, 2026-12-21).
+    expect(cssValue(footer(".Footer-beams"), "fill")).toBe("var(--footer-beam)");
+    // The form lies on the page's ground, never on a beam.
     expect(cssValue(footer(".Footer-top"), "background")).toBeUndefined();
-    expect(cssValue(footer(".Footer-top", [wide]), "background")).toBe("var(--footer-beam)");
   });
 
-  test("the short beam's box starts at the lamp, and it turns about the point it starts from", () => {
-    // A share of the width in `--footer-lamp-end` is read against the sky only in an inset:
-    // in the beam's own clip-path or origin it would be a share of the wider box (v1.7.0).
-    const far = footer(".Footer-beam-far");
-    expect(cssValue(far, "inset-inline")).toBe(
-      normalize("calc(100% - var(--footer-lamp-end)) calc(-1 * var(--footer-scene-beam-reach))"),
-    );
-    expect(cssValue(far, "clip-path")).toContain(
-      normalize("polygon(0 calc(100% - var(--footer-scene-lamp-rise)),"),
-    );
-    expect(cssValue(far, "clip-path")).not.toContain("--footer-lamp-end");
-    expect(cssValue(far, "transform-origin")).toBe(
-      normalize("0 calc(100% - var(--footer-scene-lamp-rise))"),
-    );
-  });
-
-  test("each wave layer and the boat take their own timing; the middle layer runs the other way", () => {
+  test("each swell takes its own time, the far ones longer; the boat bobs", () => {
     const anim = (s: string) => cssValue(footer(s, [MOTION]), "animation");
-    expect(anim(".Footer-wave-back")).toBe("Footer-drift var(--footer-wave-back) linear infinite");
-    expect(anim(".Footer-wave-mid")).toBe(
-      "Footer-drift var(--footer-wave-mid) linear infinite reverse",
-    );
-    expect(anim(".Footer-wave-front")).toBe(
-      "Footer-drift var(--footer-wave-front) linear infinite",
-    );
+    expect(anim(".Footer-swell")).toBe("Footer-drift var(--footer-swell) linear infinite");
+    const seconds = [1, 2, 3, 4, 5].map((n) => {
+      expect(cssValue(footer(`.Footer-swell-${n}`), "--footer-swell")).toBe(
+        `var(--footer-scene-swell${n})`,
+      );
+      return Number.parseFloat(FOOTER_SCENE[`swell${n}` as "swell1"]);
+    });
+    expect([...seconds].sort((x, y) => y - x)).toEqual(seconds);
+    expect(new Set(seconds).size).toBe(seconds.length);
     expect(anim(".Footer-bob")).toBe("Footer-bob var(--footer-boat-bob) ease-in-out infinite");
     expect(normalize(keyframes("Footer-bob"))).toContain(
       "translateY(var(--footer-boat-rise)) rotate(var(--footer-boat-pitch))",
@@ -1005,44 +979,25 @@ describe("the footer", () => {
     ).toEqual(["opacity: 0.55", "7s", "-4deg"]);
   });
 
-  test("the beam is the wedge to the left edge on phones too, under the form there; wide from the breakpoint", () => {
-    // Owner, 2026-12-21: on phones a yellow block fading in over the form looked unnatural.
-    const wedge = normalize(cssValue(footer(".Footer-beam"), "clip-path") ?? "");
-    expect(wedge).toContain(normalize("calc(-1 * var(--space-5)) var(--footer-wedge-top)"));
-    expect(wedge).toContain(normalize("calc(-1 * var(--space-5)) var(--footer-wedge-bottom)"));
-    expect(cssValue(footer(".Footer-beam"), "--footer-wedge-top")).toContain(
-      "var(--footer-scene-beam-phone-up)",
-    );
-    const wide = footer(".Footer-beam", [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)]);
-    expect(cssValue(wide, "--footer-wedge-bottom")).toBe("var(--footer-scene-beam-bottom)");
-    expect(cssValue(wide, "clip-path")).toBeUndefined();
-    expect(cssValue(footer(".Footer-beam"), "mask")).toBeUndefined();
-    expect(cssValue(footer(".Footer-beam"), "mask-image")).toBeUndefined();
-  });
-
   test("each of the footer's animations waits for motion to be allowed, so at rest nothing moves", () => {
     const animated = rules.filter(
       (r) =>
         r.selector.startsWith(".Footer") && r.declarations.some(([p]) => p.startsWith("animation")),
     );
     expect(animated.map((r) => [r.selector, r.media])).toEqual([
-      ...[
-        ".Footer-beam",
-        ".Footer-beam-far",
-        ".Footer-wave-back",
-        ".Footer-wave-mid",
-        ".Footer-wave-front",
-        ".Footer-bob",
-      ].map((s) => [s, [MOTION]]),
+      ...[".Footer-swell", ".Footer-bob", ".Footer-beams"].map((s) => [s, [MOTION]]),
     ]);
   });
 
-  test("the deep water's text is the light paper in both themes, on the page's solid", () => {
-    expect(cssValue(footer(".Footer-bar"), "background")).toBe("var(--solid)");
-    const notes = footer(".Footer-columns, .Footer-notes");
-    expect(cssValue(notes, "color-scheme")).toBe("light");
-    expect(cssValue(notes, "color")).toBe("var(--paper)");
+  test("the words are in the page's own colours, and the picture is cut at the window's edges", () => {
+    // Owner, 2026-12-28: the words on the page's ground, above the picture.
+    for (const r of rules.filter((x) => x.selector.startsWith(".Footer"))) {
+      expect(cssValue(r, "color-scheme")).toBeUndefined();
+    }
+    expect(cssValue(footer(".Footer-link"), "color")).toBe("inherit");
+    expect(cssValue(footer(".Footer-notes"), "color")).toBe("var(--ink-2)");
     // The bar's links (#150) take the notes' colour, not the page's link blue.
     expect(cssValue(footer(".Footer-bar-link"), "color")).toBe("inherit");
+    expect(cssValue(footer(".Footer-scene"), "overflow")).toBe("clip");
   });
 });

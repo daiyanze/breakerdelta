@@ -41,7 +41,8 @@ export const en = {
   "nav.sources": "Sources",
   "footer.github": "GitHub",
   "footer.docs": "Docs",
-  "footer.art": "A lighthouse on a rock sweeps its beam over rolling waves and a small sailboat",
+  "footer.art":
+    "Delta the cat and Breaker the gull sit on the rocks beside the lighthouse and look out over the sea",
   "footer.open": "Breaker Delta is open source.",
   "footer.privacy": "Privacy",
   "footer.terms": "Terms",

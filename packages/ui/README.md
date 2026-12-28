@@ -301,16 +301,18 @@ under no rule and fails `check-deps`.
   `-legend`, `-item`, `-key`, `-summary`, `-empty`; `.SourceEchoes`,
   `-list`, `-item`, `-row`, `-time`, `-title`, `-note`, `-empty`;
   `.SourceMembers`, `-item`. `SPEC.md` in each folder.
-- `Footer` (`patterns/Footer`, boards 01 and 02, #111): the footer every
+- `Footer` (`patterns/Footer`, #111; the owner's mockups of 2026-12-28): the footer every
   public page ends with: the subscribe form (`SubscribeForm`, left out
-  with no `subscribe` prop, when the site sends no email), the links, the
-  lighthouse drawing with its CSS-only motion (still under reduced motion),
-  and the solid bar. On phones the drawing shows its right half. Classes
-  `.Footer`, `-top`, `-nav`, `-link`,
-  `-long`, `-short`, `-art`, `-svg`, `-bar`, `-notes`, `-note`; in the
-  drawing `-beam`, `-gulls`, `-solid`, `-edge`, `-tower`, `-red`, `-lamp`,
-  `-drift` (`-drift-back`, `-drift-mid`, `-drift-front`), `-sky`, `-blue`,
-  `-hatch`, `-boat`, `-mast`, `-jib`. Its timings, angles, beam opacity
+  with no `subscribe` prop, when the site sends no email), the links and the notes,
+  and after them the shore's picture with its CSS-only motion (still
+  under reduced motion): the reef with the lighthouse and the two mascots
+  seen from behind, the sea in swells that grow toward the shore. Classes
+  `.Footer`, `-text`, `-columns`, `-lead`, `-brand`, `-top`, `-nav`,
+  `-group`, `-link`, `-notes`, `-note`, `-bar-link`; in the picture
+  `-scene`, `-decor`, `-sea`, `-swells`, `-swell`, `-water`, `-crest`,
+  `-glint`, `-boat`, `-shore`, `-beams`, `-rock`, `-foam`, `-watcher`. Its
+  sizes and swell timings are `--footer-scene-*` (`FOOTER_SCENE`), its
+  beam and boat timings
   and link weight are `--footer-*` (`FOOTER` in `supplement.ts`); the
   field's id is unique per footer (`useId`). `SPEC.md` in its folder.
 - `SubscribeForm` (`patterns/SubscribeForm`, an island, board 32, #145):
