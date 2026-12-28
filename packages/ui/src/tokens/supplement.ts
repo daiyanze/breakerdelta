@@ -482,23 +482,11 @@ export const REPORT_ISSUE = {
 } as const;
 
 /**
- * The index beside the headlines (#120,
- * `design/system/components/IndexRow/README.md`): "短标题 600 字重" (the
- * short title at weight 600), "2px `hair` 点线" (a 2px dotted leader) and
- * "浪高数字右对齐，占固定 38px" (the number right-aligned in a fixed 38px
- * column). The number's size (22px) and the rank's column (24px on
- * desktop, 22px on phones) are the boards' (01 `Front2.dc.html`, 02
- * `FrontMobile.dc.html`): the type scale has no style for them.
- * `tokens.test.ts` checks that the README and the boards still say so.
+ * A list of short titles (#120, `design/system/components/IndexRow/README.md`):
+ * "短标题 600 字重" (the short title at weight 600). The front page's blocks
+ * use it; the ranking's row it was drawn for went with the ranking page.
  */
-export const INDEX = {
-  titleWeight: "600",
-  leader: "2px",
-  numberColumn: "38px",
-  numberSize: "22px",
-  rankColumn: "24px",
-  phoneRankColumn: "22px",
-} as const;
+export const INDEX = { titleWeight: "600" } as const;
 
 /**
  * The classifieds (#124), from

@@ -1216,23 +1216,11 @@ describe("supplement: values the design states only in prose", () => {
     expect(root).toContain(`--empty-state-measure:${EMPTY_STATE.measure};`);
   });
 
-  test("the index values are the IndexRow README's and the boards'", async () => {
-    const dir = `${import.meta.dir}/../../../../design`;
-    const readme = await Bun.file(`${dir}/system/components/IndexRow/README.md`).text();
+  test("the index's title weight is the IndexRow README's", async () => {
+    const readme = await Bun.file(
+      `${import.meta.dir}/../../../../design/system/components/IndexRow/README.md`,
+    ).text();
     expect(readme).toContain(`短标题 ${INDEX.titleWeight} 字重`);
-    expect(readme).toContain(`${INDEX.leader} \`hair\` 点线`);
-    expect(readme).toContain(`占固定 ${INDEX.numberColumn}`);
-    const desk = await Bun.file(`${dir}/boards/Front2.dc.html`).text();
-    const phone = await Bun.file(`${dir}/boards/FrontMobile.dc.html`).text();
-    const number = `flex: 0 0 ${INDEX.numberColumn}; text-align: right; font-size: ${INDEX.numberSize}; font-weight: 900; color: {{ r.fg }}">{{ r.wave }}`;
-    expect(desk).toContain(number);
-    expect(phone).toContain(number);
-    expect(desk).toContain(
-      `flex: 0 0 ${INDEX.rankColumn}; font-style: italic; color: var(--ink2)">{{ r.rank }}`,
-    );
-    expect(phone).toContain(
-      `flex: 0 0 ${INDEX.phoneRankColumn}; font-style: italic; color: var(--ink2)">{{ r.rank }}`,
-    );
   });
 
   test("the classifieds' values are the ClassifiedAd README's, the motion list's and the boards'", async () => {

@@ -124,7 +124,6 @@ export {
   type IndependentSourcesProps,
   type SourceRole,
 } from "./IndependentSources/IndependentSources.tsx";
-export { IndexRow, type IndexRowProps } from "./IndexRow/IndexRow.tsx";
 export {
   IssueCalendar,
   type IssueCalendarProps,

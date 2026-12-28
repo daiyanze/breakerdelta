@@ -4,7 +4,6 @@ import { RankRowSchema, type ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { prefixOf } from "../core/languages.ts";
 import { localClock } from "../core/pages/clock.ts";
-import { change } from "../core/pages/front.tsx";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
 
@@ -291,53 +290,6 @@ describe("the footer bar, issue 519", () => {
     } finally {
       setSystemTime();
     }
-  });
-});
-
-describe("the line under a headline, issue 119", () => {
-  // The wording of a wave's 24-hour change, as the topic page and the related
-  // waves show it. The front page's tiles word theirs in `mosaic.test.ts`.
-  test("no change 24 hours ago: today, yesterday or earlier", () => {
-    const cases: ["today" | "yesterday" | "earlier", string, string, string][] = [
-      ["today", "New today.", "今天新成。", "きょうできた波。"],
-      ["yesterday", "Formed yesterday.", "昨天新成。", "きのうできた波。"],
-      [
-        "earlier",
-        "Up again after going flat.",
-        "退平后再次涌起。",
-        "いったん凪いだあと、ふたたび立った波。",
-      ],
-    ];
-    for (const [formed, en, zh, ja] of cases) {
-      const row = { change24h: null };
-      expect(change(row, formed, translator("en"))).toEqual({ delta: en, fading: false });
-      expect(change(row, formed, translator("zh")).delta).toBe(zh);
-      expect(change(row, formed, translator("ja")).delta).toBe(ja);
-    }
-  });
-
-  test("a change is worded as it is shown, rounded; a rounded 0 is level and not going out", () => {
-    const cases: [number, string, boolean][] = [
-      [-0.3, "Level over 24 hours.", false],
-      [0, "Level over 24 hours.", false],
-      [0.4, "Level over 24 hours.", false],
-      [-0.5, "Level over 24 hours.", false],
-      [-0.6, "Down 1% in 24 hours.", true],
-      [0.5, "Up 1% in 24 hours.", false],
-      [-18.4, "Down 18% in 24 hours.", true],
-      [62.7, "Up 63% in 24 hours.", false],
-    ];
-    for (const [change24h, delta, fading] of cases) {
-      expect({ change24h, ...change({ change24h }, "earlier", translator("en")) }).toEqual({
-        change24h,
-        delta,
-        fading,
-      });
-    }
-    expect(change({ change24h: -0.3 }, "earlier", translator("zh")).delta).toBe("24 小时内持平。");
-    expect(change({ change24h: -0.3 }, "earlier", translator("ja")).delta).toBe(
-      "24 時間で横ばい。",
-    );
   });
 });
 

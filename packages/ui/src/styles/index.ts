@@ -41,7 +41,6 @@ import headline from "../patterns/Headline/Headline.css" with { type: "text" };
 import independentSources from "../patterns/IndependentSources/IndependentSources.css" with {
   type: "text",
 };
-import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
 import issueCalendar from "../patterns/IssueCalendar/IssueCalendar.css" with { type: "text" };
 import landingFront from "../patterns/LandingFront/LandingFront.css" with { type: "text" };
 import landingNameplate from "../patterns/LandingNameplate/LandingNameplate.css" with {
@@ -136,7 +135,6 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/EditionPaper/EditionPaper.css", layer: "patterns", text: editionPaper },
   { path: "patterns/EmptyState/EmptyState.css", layer: "patterns", text: emptyState },
   { path: "patterns/Headline/Headline.css", layer: "patterns", text: headline },
-  { path: "patterns/IndexRow/IndexRow.css", layer: "patterns", text: indexRow },
   { path: "patterns/FrontSheet/FrontSheet.css", layer: "patterns", text: frontSheet },
   { path: "patterns/StorySheet/StorySheet.css", layer: "patterns", text: storySheet },
   { path: "patterns/IssueCalendar/IssueCalendar.css", layer: "patterns", text: issueCalendar },
