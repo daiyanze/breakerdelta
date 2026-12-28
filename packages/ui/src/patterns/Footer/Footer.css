@@ -550,6 +550,29 @@
     stroke: var(--solid);
   }
 
+  /*
+   * Awake by day, asleep at night: each pair is under a mask that is
+   * filled in one theme and transparent in the other.
+   */
+  .Footer-mask {
+    mask-type: alpha;
+  }
+
+  .Footer-day {
+    fill: var(--footer-day-line);
+  }
+
+  .Footer-night {
+    fill: var(--footer-night-ground);
+  }
+
+  .Footer-zed {
+    fill: none;
+    stroke: var(--footer-night-dim);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   .Footer-solid {
     fill: var(--solid);
   }
