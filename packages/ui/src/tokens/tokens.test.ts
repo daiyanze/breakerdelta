@@ -30,7 +30,9 @@ import {
   ILLUSTRATION,
   INDEX,
   INDEX_PHONE_ROWS,
+  LANDING_FRONT,
   LANDING_HERO,
+  LANDING_NAMEPLATE,
   LANDING_NOT_FOUND,
   LANDING_SCENE,
   LANDING_SECTIONS,
@@ -1387,6 +1389,17 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(BEAT_CARD)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--beat-card-${kebab}:${v};`);
+    }
+  });
+
+  test("the landing page's nameplate's and front page's values are variables for their CSS", () => {
+    for (const [name, v] of Object.entries(LANDING_NAMEPLATE)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--landing-nameplate-${kebab}:${v};`);
+    }
+    for (const [name, v] of Object.entries(LANDING_FRONT)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--landing-front-${kebab}:${v};`);
     }
   });
 

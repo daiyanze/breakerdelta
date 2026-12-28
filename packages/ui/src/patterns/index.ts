@@ -118,10 +118,22 @@ export { default as Index, type IndexProps } from "./Index/Index.island.tsx";
 export { IndexRow, type IndexRowProps } from "./IndexRow/IndexRow.tsx";
 export { LandingCall, type LandingCallProps } from "./LandingCall/LandingCall.tsx";
 export {
+  type FrontHeadline,
+  type FrontLink,
+  type FrontStory,
+  type FrontWave,
+  LandingFront,
+  type LandingFrontProps,
+} from "./LandingFront/LandingFront.tsx";
+export {
   LandingHero,
   type LandingHeroLink,
   type LandingHeroProps,
 } from "./LandingHero/LandingHero.tsx";
+export {
+  LandingNameplate,
+  type LandingNameplateProps,
+} from "./LandingNameplate/LandingNameplate.tsx";
 export {
   LandingNotFound,
   type LandingNotFoundProps,

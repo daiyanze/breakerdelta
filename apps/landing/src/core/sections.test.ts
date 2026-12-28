@@ -10,28 +10,25 @@ const landing = createLanding({ beats: BEATS, boards: async () => null });
 const page = async (path: string) =>
   (await landing.fetch(new Request(`https://example.org${path}`))).text();
 
-describe("the landing page's middle sections (issue 486)", () => {
-  test("every masthead link and the hero's second button lead to a section on the page", async () => {
+describe("the newspaper page's parts (owner, 2026-12-28)", () => {
+  test("the old sections' anchors still land on a part of the page", async () => {
     const html = await page("/");
-    for (const anchor of ["beats", "how", "run"]) {
-      expect(html).toContain(`href="#${anchor}"`);
-      expect(html).toMatch(new RegExp(`<section class="Band" id="${anchor}"`));
-    }
+    for (const anchor of ["beats", "how", "run"]) expect(html).toContain(` id="${anchor}"`);
   });
 
-  test("no rule, strip or wave between the sections: all of them in the page's one column (owner, 2026-12-19)", async () => {
+  test("no rule, strip or wave between the parts: all of them in the page's one column (owner, 2026-12-19)", async () => {
     const html = await page("/");
     // The track record's band was taken off in 2026-12.
     expect(html).not.toContain('id="record"');
-    expect(html).toContain('<div class="page"><section class="Band" id="beats" aria-labelledby');
+    expect(html).toContain('<main class="page" id="main" tabindex="-1"><div class="LandingFront">');
     expect(html).not.toContain("Band-sea");
-    expect(html.match(/<div class="page">/g)?.length).toBe(1);
     expect(html).not.toContain("data-rule");
   });
 
-  test("the sections come in the boards' order, after the beats", async () => {
+  test("the parts come in the page's order: the article, the coupon, the notices, the index", async () => {
     const html = await page("/");
-    const at = ["beats", "how", "run"].map((a) => html.indexOf(`id="${a}"`));
+    const at = ["how", "subscribe", "run", "beats"].map((a) => html.indexOf(` id="${a}"`));
+    expect(at.every((i) => i > -1)).toBe(true);
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });
 
@@ -40,16 +37,20 @@ describe("the landing page's middle sections (issue 486)", () => {
     ["/zh-hans/", "zh", "/zh-hans"],
     ["/ja/", "ja", "/ja"],
   ] as const) {
-    test(`${path}: no track record link, the repository, the command`, async () => {
+    test(`${path}: no track record link; the repository, the command, the read API and the MCP address`, async () => {
       const html = await page(path);
       expect(html).not.toContain(`href="${beat.origin}${prefix}/record"`);
       expect(html).toContain(`href="${REPOSITORY}"`);
       expect(html).toContain(`<code>${RUN_COMMAND.replaceAll("&", "&amp;")}</code>`);
+      expect(html).toContain(`<code>curl ${beat.origin}/api/v1/board</code>`);
+      expect(html).toContain(`<code>${beat.origin}/mcp</code>`);
+      expect(html).toContain(`href="${beat.origin}${prefix}/reports"`);
+      expect(html).toContain(`href="${beat.origin}${prefix}/about#height"`);
       const t = STRINGS[lang];
       for (const key of [
-        "landing.how.echo.text",
-        "landing.run.text",
-        "landing.run.title",
+        "landing.front.article.title",
+        "landing.front.own.title",
+        "landing.front.index",
       ] as const) {
         expect(html).toContain(t[key]);
       }

@@ -36,7 +36,9 @@ import {
   ICON,
   ILLUSTRATION,
   INDEX,
+  LANDING_FRONT,
   LANDING_HERO,
+  LANDING_NAMEPLATE,
   LANDING_NOT_FOUND,
   LANDING_SCENE,
   LANDING_SECTIONS,
@@ -131,7 +133,9 @@ export {
   ILLUSTRATION,
   INDEX,
   INDEX_PHONE_ROWS,
+  LANDING_FRONT,
   LANDING_HERO,
+  LANDING_NAMEPLATE,
   LANDING_NOT_FOUND,
   LANDING_SCENE,
   LANDING_SECTIONS,
@@ -323,6 +327,12 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(BEAT_CARD)) out.push(decl(`beat-card-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(LANDING_SECTIONS)) {
     out.push(decl(`landing-sections-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(LANDING_NAMEPLATE)) {
+    out.push(decl(`landing-nameplate-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(LANDING_FRONT)) {
+    out.push(decl(`landing-front-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(LANDING_NOT_FOUND)) {
     out.push(decl(`landing-not-found-${kebab(name)}`, v));
