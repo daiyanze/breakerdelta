@@ -136,7 +136,7 @@ describe("what a card shows", () => {
           SHARE_CARD[orientation].width,
           SHARE_CARD[orientation].height,
         ]);
-        expect([...data.subarray(0, 4)]).toEqual([0xf2, 0xef, 0xe4, 0xff]);
+        expect([...data.subarray(0, 4)]).toEqual([0xe2, 0xe0, 0xda, 0xff]);
       }
     });
   }
@@ -230,13 +230,13 @@ describe("what a card shows", () => {
       ...p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 3),
     ];
     const card = await pixels(request("en", "landscape"));
-    expect(at(card, 943, 450)).toEqual([0xc8, 0x35, 0x1d]); // the tower's red band
+    expect(at(card, 943, 450)).toEqual([0xb8, 0x31, 0x1b]); // the tower's red band
     expect(at(card, 600, 545)).toEqual([0x9d, 0xb8, 0xe8]); // sky
     expect(at(card, 600, 620)).toEqual([0x14, 0x26, 0x3b]); // the front wave
     const tall = await pixels(request("en", "tall"));
     expect(at(tall, 110, 129)).toEqual([0x14, 0x26, 0x3b]); // the Night icon's ground
-    expect(at(tall, 1070, 1500)).toEqual([0xf3, 0xd8, 0x84]); // the right beam, to the edge
-    expect(at(tall, 630, 1600)).toEqual([0xc8, 0x35, 0x1d]);
+    expect(at(tall, 1070, 1500)).toEqual([0xec, 0xd1, 0x7f]); // the right beam, to the edge
+    expect(at(tall, 630, 1600)).toEqual([0xb8, 0x31, 0x1b]);
   });
 });
 
@@ -401,7 +401,7 @@ describe("long text", () => {
         const { headerGap, headerTop, wordmark, headerPadding } = SHARE_CARD.landscape;
         for (let y = headerTop; y < headerTop + wordmark + headerPadding; y++) {
           for (let x = 909 - headerGap + 4; x < 909; x++) {
-            expect(named.data[(y * named.width + x) * 4]).toBe(0xf2);
+            expect(named.data[(y * named.width + x) * 4]).toBe(0xe2);
           }
         }
         expect(name?.bottom).toBeLessThanOrEqual(headerTop + wordmark + headerPadding);
