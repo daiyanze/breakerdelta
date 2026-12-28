@@ -23,6 +23,7 @@ import dataDeskStates from "../patterns/DataDesk/DataDesk.states.tsx";
 import dataLinksStates from "../patterns/DataLinks/DataLinks.states.tsx";
 import deskBarStates from "../patterns/DeskBar/DeskBar.states.tsx";
 import deskFieldStates from "../patterns/DeskField/DeskField.states.tsx";
+import deskFindStates from "../patterns/DeskFind/DeskFind.states.tsx";
 import deskListStates from "../patterns/DeskList/DeskList.states.tsx";
 import deskMailStates from "../patterns/DeskMail/DeskMail.states.tsx";
 import deskPreviewStates from "../patterns/DeskPreview/DeskPreview.states.tsx";
@@ -30,6 +31,7 @@ import deskRowStates from "../patterns/DeskRow/DeskRow.states.tsx";
 import deskSettingStates from "../patterns/DeskSetting/DeskSetting.states.tsx";
 import deskSetupStates from "../patterns/DeskSetup/DeskSetup.states.tsx";
 import deskSignInStates from "../patterns/DeskSignIn/DeskSignIn.states.tsx";
+import deskTableStates from "../patterns/DeskTable/DeskTable.states.tsx";
 import deskTabsStates from "../patterns/DeskTabs/DeskTabs.states.tsx";
 import docsPageStates from "../patterns/DocsPage/DocsPage.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
@@ -203,6 +205,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("DeskSignIn", "patterns", deskSignInStates),
   entry("DeskRow", "patterns", deskRowStates),
   entry("DeskField", "patterns", deskFieldStates),
+  entry("DeskFind", "patterns", deskFindStates),
+  entry("DeskTable", "patterns", deskTableStates),
   entry("DeskList", "patterns", deskListStates),
   entry("DeskPreview", "patterns", deskPreviewStates),
 ];

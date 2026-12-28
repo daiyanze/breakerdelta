@@ -28,7 +28,9 @@ describe("/_catalog", () => {
         const res = await get(catalogHref(theme, lang));
         expect(res.status).toBe(200);
         const html = await res.text();
-        expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}" data-theme="${theme}">`);
+        expect(html).toContain(
+          `<html lang="${LANGUAGE_TAGS[lang]}" data-theme="${theme}" data-ui="newspaper">`,
+        );
         for (const e of CATALOG) {
           expect(html).toContain(`<h2 id="catalog-${e.name}">${e.name}</h2>`);
           for (const state of e.states) expect(html).toContain(`data-shot="${e.name}/${state}"`);
@@ -45,7 +47,7 @@ describe("/_catalog", () => {
 
   test("defaults to light and English, and lists every component's states", async () => {
     const html = await (await get(CATALOG_PATH)).text();
-    expect(html).toContain('<html lang="en" data-theme="light">');
+    expect(html).toContain('<html lang="en" data-theme="light" data-ui="newspaper">');
     expect(html).toContain("ThemeSwitch</a> (primitives): default, long, zh, ja");
     expect(html).toContain(
       "Band</a> (patterns): default, note, link, long, zh, ja, art, art-link, front",
@@ -71,7 +73,7 @@ describe("/_catalog", () => {
     for (const e of CATALOG) {
       for (const state of e.states) {
         const html = await (await get(catalogHref("dark", "zh", `${e.name}/${state}`))).text();
-        expect(html).toContain('<html lang="zh-Hans" data-theme="dark">');
+        expect(html).toContain('<html lang="zh-Hans" data-theme="dark" data-ui="newspaper">');
         expect(html.match(/data-shot=/g)).toEqual(["data-shot="]);
         expect(html).toContain(`data-shot="${e.name}/${state}"`);
       }

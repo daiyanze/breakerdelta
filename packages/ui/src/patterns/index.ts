@@ -33,6 +33,7 @@ export type { DeskRow as DataDeskRow } from "./DataDesk/desk.ts";
 export { type DataLink, DataLinks, type DataLinksProps } from "./DataLinks/DataLinks.tsx";
 export { DeskBar, type DeskBarProps, type DeskLanguage } from "./DeskBar/DeskBar.tsx";
 export { DeskField, type DeskFieldControl, type DeskFieldProps } from "./DeskField/DeskField.tsx";
+export { type DeskFindProps, default as DeskFind } from "./DeskFind/DeskFind.island.tsx";
 export { DeskList, type DeskListItem, type DeskListProps } from "./DeskList/DeskList.tsx";
 export {
   DeskMail,
@@ -65,6 +66,11 @@ export {
   type DeskSignInProps,
   type DeskSignInText,
 } from "./DeskSignIn/DeskSignIn.tsx";
+export {
+  type DeskTableProps,
+  type DeskTableRow,
+  default as DeskTable,
+} from "./DeskTable/DeskTable.island.tsx";
 export { type DeskTab, DeskTabs, type DeskTabsProps } from "./DeskTabs/DeskTabs.tsx";
 export {
   type DocsGroup,

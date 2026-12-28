@@ -19,6 +19,7 @@ import dataDesk from "../patterns/DataDesk/DataDesk.css" with { type: "text" };
 import dataLinks from "../patterns/DataLinks/DataLinks.css" with { type: "text" };
 import deskBar from "../patterns/DeskBar/DeskBar.css" with { type: "text" };
 import deskField from "../patterns/DeskField/DeskField.css" with { type: "text" };
+import deskFind from "../patterns/DeskFind/DeskFind.css" with { type: "text" };
 import deskList from "../patterns/DeskList/DeskList.css" with { type: "text" };
 import deskMail from "../patterns/DeskMail/DeskMail.css" with { type: "text" };
 import deskPreview from "../patterns/DeskPreview/DeskPreview.css" with { type: "text" };
@@ -26,6 +27,7 @@ import deskRow from "../patterns/DeskRow/DeskRow.css" with { type: "text" };
 import deskSetting from "../patterns/DeskSetting/DeskSetting.css" with { type: "text" };
 import deskSetup from "../patterns/DeskSetup/DeskSetup.css" with { type: "text" };
 import deskSignIn from "../patterns/DeskSignIn/DeskSignIn.css" with { type: "text" };
+import deskTable from "../patterns/DeskTable/DeskTable.css" with { type: "text" };
 import deskTabs from "../patterns/DeskTabs/DeskTabs.css" with { type: "text" };
 import docsPage from "../patterns/DocsPage/DocsPage.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
@@ -214,6 +216,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/DeskSignIn/DeskSignIn.css", layer: "patterns", text: deskSignIn },
   { path: "patterns/DeskRow/DeskRow.css", layer: "patterns", text: deskRow },
   { path: "patterns/DeskField/DeskField.css", layer: "patterns", text: deskField },
+  { path: "patterns/DeskFind/DeskFind.css", layer: "patterns", text: deskFind },
+  { path: "patterns/DeskTable/DeskTable.css", layer: "patterns", text: deskTable },
   { path: "patterns/DeskList/DeskList.css", layer: "patterns", text: deskList },
   { path: "patterns/DeskPreview/DeskPreview.css", layer: "patterns", text: deskPreview },
 ];

@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `BackIssues` (with its island), `Band`,
-`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DeskBar`, `DeskSetting` (an island), `DeskSignIn`, `DeskTabs` (with its island), `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults` and `SourceTile` (with its island), `primitives` `Button`,
+`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DeskBar`, `DeskFind` (an island), `DeskSetting` (an island), `DeskTable` (an island), `DeskSignIn`, `DeskTabs` (with its island), `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -141,6 +141,15 @@ under no rule and fails `check-deps`.
   island that switches in place (arrow keys, Home, End). Classes
   `.DeskTabs` and `-list`, `-tab`, `-panel`, `-head`, `-title`, `-note`.
   `SPEC.md` in its folder.
+- `DeskTable` (`patterns/DeskTable`, an island, ADR 0046): a record table
+  of the desk (scans, sends) on dicra's `DataTable`, with a search field
+  and one choice filter over it. The server writes the first page of rows, so
+  it reads without script. The words come from the page. `SPEC.md` in its
+  folder.
+- `DeskFind` (`patterns/DeskFind`, an island): a search field over the
+  desk's source groups. It hides the rows that do not match and never
+  removes them, so the form still sends every group. `SPEC.md` in its
+  folder.
 - `DeskSetting` (`patterns/DeskSetting`, an island, board 24, #139): a
   settings row of the desk, the name and its sentences on the left, a
   select on the right; each option has its own help line, which follows

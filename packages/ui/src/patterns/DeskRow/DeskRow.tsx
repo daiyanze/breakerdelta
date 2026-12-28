@@ -170,7 +170,7 @@ export function DeskRow(props: DeskRowProps): JSX.Element {
   const labelled = only !== undefined && (only.kind === "number" || only.kind === "select");
   const by = [nameId, ...(props.unit === undefined ? [] : [unitId])].join(" ");
   return (
-    <div class="DeskRow">
+    <div class="DeskRow" data-row>
       <div class="DeskRow-line">
         {labelled ? (
           <label class="DeskRow-name" id={nameId} for={`${id}-0`}>
