@@ -18,7 +18,7 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
 import { headline } from "./front.tsx";
-import { metaLine } from "./mosaic.tsx";
+import { metaLine } from "./sheet-page.tsx";
 
 /** The section; null when no related wave is up. */
 export function nextWaves(

@@ -177,7 +177,7 @@ describe("the subscribe form's post (issue 81)", () => {
     expect(calls).toEqual([]);
     expect(asked).toEqual([["weekly"]]);
     // The tile's form, which shows the answer, keeps the one tick; the footer's rests with all three.
-    const tile = text.slice(text.indexOf('class="Mosaic-subscribe"'), text.indexOf("<footer"));
+    const tile = text.slice(text.indexOf('class="FrontSheet-subscribe"'), text.indexOf("<footer"));
     expect(tile.match(/name="reports" value="[a-z]+" checked/g)).toEqual([
       'name="reports" value="weekly" checked',
     ]);

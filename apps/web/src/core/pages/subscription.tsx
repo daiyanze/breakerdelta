@@ -30,7 +30,7 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
-import { categoryName } from "./categories.tsx";
+import { categoryName } from "./categories.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";

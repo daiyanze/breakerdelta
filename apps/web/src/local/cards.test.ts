@@ -326,6 +326,8 @@ describe("the site's own cards", () => {
       day: "2026-11-12",
       // A report of the busy set's day.
       kind: "daily",
+      // A category of the busy set.
+      key: "agents",
       period: "2026-11-19",
     };
     const { get } = site();

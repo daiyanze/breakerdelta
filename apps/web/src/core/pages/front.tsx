@@ -5,17 +5,16 @@
  * language (#107). The header is the masthead with the edition in its row
  * (`strip.tsx`).
  *
- * The latest front page (`/`; owner, 2026-12-22) is the tallest wave and
- * the rising ones with the subscribe form (`mosaic.tsx`), then the blocks
- * under them (`front-blocks.tsx`): the waves seen before the mainstream
- * press, the report's guide, the week's tallest, each section's top and
- * the new launches. The tide table is on its own page (`tide-page.tsx`).
+ * The front page (`/`) is a newspaper page (owner, 2026-12-27 and 28): the
+ * edition's waves set in bands of modules with the subscribe form among
+ * them, then the briefs (`sheet-page.tsx`), and under the news the early
+ * signals and the new launches (`front-blocks.tsx`). News only: the
+ * report's guide, the week's tallest and each section's top stood here
+ * until then; the sections have pages of their own (`section.tsx`).
  *
  * The same page at `/edition/<slot>` shows that run's edition in the same
- * layout (owner, 2026-12-19): its lead names the edition and its day, the
- * link under the waves is the way back to the latest edition, and every
- * other wave of that run is listed. A slot with no edition is
- * a 404. The newsstand is off every page for now (owner, 2026-12-19).
+ * layout (owner, 2026-12-19); the nameplate's dateline names it. A slot
+ * with no edition is a 404. The newsstand is off every page for now (owner, 2026-12-19).
  *
  * With nothing to show (#137, boards 17 to 19), the page says so with the
  * `EmptyState`: before the first scan (with the sunrise of boards 17 and
@@ -24,19 +23,19 @@
  */
 import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
 import { Band, EmptyState, type IndexRowProps } from "@bd/ui/patterns";
+import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
-import { sectionNav } from "./categories.tsx";
 import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
-import { frontBlocks, frontReports } from "./front-blocks.tsx";
+import { frontBlocks } from "./front-blocks.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
-import { mosaic } from "./mosaic.tsx";
-import { editionDay, editionPath } from "./newsstand.tsx";
+import { editionDay } from "./newsstand.tsx";
+import { sheet } from "./sheet-page.tsx";
 import { clockOf, localTime, pageStrip } from "./strip.tsx";
 
 /** The model headline in `lang` when there is one, else the source's own headline. */
@@ -215,13 +214,20 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     ...(slot === undefined ? {} : { node: { "@type": "CollectionPage" } }),
   });
   const href = (row: RankRow) => pathIn(`/topic/${row.slug}`, ctx.lang, meta);
-  const tiles = edition === null ? null : mosaic(edition, meta, ctx.lang, t, href, ctx.answer);
-  // The reports: on the latest front page only.
-  const reports =
-    edition !== null && edition.slot === meta.lastSlot && edition.ranking.length > 0
-      ? await frontReports(ctx.queries)
-      : null;
-  // The mosaic's tile shows the subscribe form's answer when it is on the page; the footer's form then rests.
+  const tiles =
+    edition === null
+      ? null
+      : sheet(edition.ranking, {
+          name: t("front.name"),
+          edition,
+          meta,
+          lang: ctx.lang,
+          t,
+          href,
+          subscribe: true,
+          ...(ctx.answer === undefined ? {} : { answer: ctx.answer }),
+        });
+  // The sheet's module shows the subscribe form's answer when it is on the page; the footer's form then rests.
   const { answer: _shown, ...resting } = ctx;
   const footerCtx = tiles !== null && meta.mail.enabled ? resting : ctx;
   const bands =
@@ -240,10 +246,17 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           />
         ) : (
           <>
-            {/* The section bar: over the latest edition's news. */}
-            {edition.slot === meta.lastSlot ? sectionNav(edition, meta, ctx.lang, t, href) : null}
             {tiles}
-            {frontBlocks(edition, reports, meta, ctx.lang, t, href)}
+            {/* An earlier edition's page: the way back to the latest. */}
+            {edition.slot === meta.lastSlot ? null : (
+              <p>
+                <Button variant="secondary" href={pathIn("/", ctx.lang, meta)}>
+                  {t("newsstand.back")}
+                </Button>
+              </p>
+            )}
+            {/* Under the news: the early signals and the new launches. */}
+            {frontBlocks(edition, ctx.lang, t, href)}
             {ctx.fixtures ? fixtureNote(t) : null}
           </>
         )}

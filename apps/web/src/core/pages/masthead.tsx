@@ -16,6 +16,7 @@ import { type Languages, pathIn } from "../languages.ts";
 import { type StringKey, translator } from "../strings/index.ts";
 import { siteAnalytics } from "./analytics.tsx";
 import { type Beats, beatMenu } from "./beats.ts";
+import { categoryName, NAMES, sectionPath } from "./categories.ts";
 import { REPORTS_PATH } from "./reports-path.ts";
 import type { PageStrip } from "./strip.tsx";
 import { TIDE_PATH } from "./tide.tsx";
@@ -48,7 +49,7 @@ export interface MastheadOptions {
    */
   here?: string;
   /** The section the page belongs to, marked in the navigation. */
-  current: Section | null;
+  current: Section | `section-${string}` | null;
   /** The wordmark: the site's name. */
   name: string;
   /**
@@ -75,6 +76,11 @@ export function pageMasthead(o: MastheadOptions): VNode {
   const path = (p: string) => (o.site === undefined ? p : pathIn(p, o.lang, o.site));
   const analytics = o.site?.analytics;
   const menu = beatMenu(o.lang, o.site, o.here);
+  const link = (s: (typeof SECTIONS)[number]) => ({
+    href: path(s.path),
+    label: t(s.label),
+    current: s.section === o.current,
+  });
   const counters =
     o.site === undefined || analytics === undefined
       ? null
@@ -90,11 +96,16 @@ export function pageMasthead(o: MastheadOptions): VNode {
           {...(o.strip?.dateline === undefined ? {} : { dateline: o.strip.dateline })}
           nav={{
             label: t("nav.label"),
-            links: SECTIONS.map((s) => ({
-              href: path(s.path),
-              label: t(s.label),
-              current: s.section === o.current,
-            })),
+            // The front page, the news by section (the default categories, in their own order), then the rest.
+            links: [
+              ...SECTIONS.slice(0, 1).map(link),
+              ...Object.keys(NAMES).map((key) => ({
+                href: path(sectionPath(key)),
+                label: categoryName(key, t),
+                current: o.current === `section-${key}`,
+              })),
+              ...SECTIONS.slice(1).map(link),
+            ],
           }}
         >
           {menu === undefined ? null : <BeatMenu {...menu} />}

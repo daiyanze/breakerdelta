@@ -40,6 +40,10 @@ const TEXT_LINKS: Readonly<Record<string, string>> = {
   "Headline-link": "a headline's title (Headline, issue 119; RelatedWaves, issue 128)",
   "FirstSeen-title": "a report's headline; its link covers the whole row (FirstSeen, 2026-12-22)",
   "FrontBlocks-link": "an item's title; its link covers the whole item (FrontBlocks, 2026-12-22)",
+  "FrontSheet-credit-link":
+    "an image's credit under it, its hit area 44px (FrontSheet, 2026-12-28)",
+  "FrontSheet-link": "a story's headline: text in a column of text (FrontSheet, 2026-12-28)",
+  "FrontSheet-row-link": "a brief's title, its hit area 44px (FrontSheet, 2026-12-28)",
   "Mosaic-credit":
     "an image's credit at the end of a story's line, its hit area 44px (Mosaic, 2026-12-22)",
   "Mosaic-link": "a story's headline; its link covers the whole story (Mosaic, 2026-12-22)",

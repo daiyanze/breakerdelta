@@ -1,0 +1,50 @@
+# The site as a newspaper
+
+The owner asked on 2026-12-26 for the site to read as a printed newspaper
+that is also a data site, and worked the design out on a prototype over
+the next two days. This file records what was decided there; the prototype
+itself is not in the repository. Each component's `SPEC.md` cites the
+section it comes from.
+
+## Decisions (owner, 2026-12-27 and 2026-12-28)
+
+- The front page holds news only. It must read as a newspaper, not as a web
+  page: no grid of equal cards; stories of different sizes in real text
+  columns.
+- One algorithm sets every page: it takes the edition's stories and sets a
+  new page for each edition (`apps/web/src/core/pages/sheet.ts`).
+- No long narrow strips of text: a story's measure grows with its text, and
+  no story is narrower than two of the sheet's six columns.
+- Thin lines separate the columns and the stories ("分栏 细线",
+  2026-12-28). This is the exception to the site-wide rule of 2026-12-13
+  against rules between sections.
+- A story's line under its headline has a small pale area chart of the
+  wave, the sources and the echoes, and no wave height number
+  (2026-12-27). The briefs show the number.
+- The subscribe form is one module of the page, of a fixed size, with no
+  frame, and with Breaker (the gull) (2026-12-27).
+- The stories that do not get a module are briefs: an index by section, a
+  wave height, a headline and one sentence each, unlike the main stories
+  and easy to scan (2026-12-27).
+- A wave with no news image has no picture; an image is shown whole with
+  its credit (the rules of 2026-12-22 and ADR 0031 stand).
+- The nameplate is the landing page's (`LandingNameplate`): Breaker on the
+  first "e", Delta on the "D". Under it the dateline with the tear-off
+  calendar, then one row of sections.
+- The mascots keep their own colours in the dark theme.
+
+## The sheet
+
+Six columns with a 28px gutter from 960px; one column under it. A band is
+a row of modules whose widths are one of 4+2, 2+2+2, 2+4, 3+3. The first
+band is the tallest wave on four columns and the second on two. A wave at
+least two and a half times the next gets a banner headline across the
+sheet. The subscribe module takes a two-column place in the band under
+the lead. A module shorter than its band takes the next stories, set
+smaller, while they fit.
+
+Headlines are `display`; 40px for the lead (58px as a banner), 30, 27 and
+22px for modules of four, three and two columns, 19px for a story under
+another. Text is `body` at 16px, justified, in two columns of its own from
+three columns on; a picture takes one of the two, or floats at the end of
+a two-column module.
