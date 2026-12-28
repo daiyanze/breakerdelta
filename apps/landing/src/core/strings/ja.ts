@@ -89,5 +89,10 @@ export const ja = {
   "landing.art.breaker": "カモメのBreaker",
   "landing.art.delta": "昼寝中の猫のDelta",
   "landing.subscribe.beat": "版",
+  "landing.notFound.title": "このページは波にさらわれました",
+  "landing.notFound.text":
+    "このアドレスにページはありません。リンクの打ち間違いか、ページが取り下げられたのかもしれません。Breaker が呼んでも返事がないので、Delta はその場所で眠ってしまいました。",
+  "landing.notFound.art":
+    "404：ゼロの位置で丸くなって眠る猫の Delta と、4 の上で鳴くカモメの Breaker",
   "landing.copyright": "© {year} Breaker Delta",
 } as const satisfies Table;

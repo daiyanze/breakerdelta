@@ -123,6 +123,10 @@ export {
   type LandingHeroProps,
 } from "./LandingHero/LandingHero.tsx";
 export {
+  LandingNotFound,
+  type LandingNotFoundProps,
+} from "./LandingNotFound/LandingNotFound.tsx";
+export {
   type LanguageLink,
   LanguageMenu,
   type LanguageMenuProps,

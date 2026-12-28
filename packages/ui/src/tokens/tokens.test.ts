@@ -31,6 +31,7 @@ import {
   INDEX,
   INDEX_PHONE_ROWS,
   LANDING_HERO,
+  LANDING_NOT_FOUND,
   LANDING_SCENE,
   LANDING_SECTIONS,
   LEDGER,
@@ -1386,6 +1387,13 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(BEAT_CARD)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--beat-card-${kebab}:${v};`);
+    }
+  });
+
+  test("the landing page's 404 page's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(LANDING_NOT_FOUND)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--landing-not-found-${kebab}:${v};`);
     }
   });
 

@@ -62,6 +62,15 @@ Landing page（breakerdelta.com）" (#477).
 - **Dark mode and narrow screens** are not drawn; they follow ADR 0026,
   sections 7 and 8.
 
+## The 404 page
+
+The boards draw no 404 page. The owner asked for one with both mascots and
+approved the picture on 2026-12-28: a large "404" whose zero is Delta
+curled up asleep, with Breaker calling from the top of the last four; under
+it the heading ("The tide took this page."), a line on why there is nothing
+here, and two buttons, to the landing page's front page and to the first
+beat (`packages/ui/src/patterns/LandingNotFound/SPEC.md`).
+
 ## Open, and settled since
 
 - **The Chinese and Japanese texts were drafts** written with the boards;

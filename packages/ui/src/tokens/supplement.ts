@@ -803,6 +803,30 @@ export const LANDING_SECTIONS = {
 } as const;
 
 /**
+ * The landing page's 404 page (owner, 2026-12-28; `LandingNotFound`): the
+ * number, and the two mascots in it. The mascots' sizes and places are in
+ * the number's em, measured on `display` at the masthead's weight: the cat
+ * as wide as a zero and a little under the baseline, where its round back
+ * meets the digits' feet; the gull's feet on the top of the last four.
+ */
+export const LANDING_NOT_FOUND = {
+  numberMin: "140px",
+  numberFluid: "24vw",
+  numberMax: "280px",
+  numberLine: "0.9",
+  numberTracking: "-0.02em",
+  numberGap: "0.03em",
+  /** Room above the number for the gull, which stands higher than the digits. */
+  headroom: "0.3em",
+  catWidth: "0.8em",
+  catSink: "0.02em",
+  gullWidth: "0.4em",
+  gullEnd: "0.115em",
+  gullRise: "0.8em",
+  measure: "31em",
+} as const;
+
+/**
  * The topic page (owner, 2026-12-22; `design/system/components/TopicHeader`
  * and `FirstSeen`). Its headline and its section names are the front page's
  * sizes (`MOSAIC`). `measure` is the widest the summary runs, `body` its

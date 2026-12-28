@@ -96,10 +96,14 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
     expect(en.status).toBe(404);
     const enHtml = await en.text();
     expect(enHtml).toContain('<html lang="en"');
-    expect(enHtml).toContain('<a href="/">Go to the front page</a>');
+    expect(enHtml).toContain(
+      '<a class="Button" href="/" data-variant="solid">Go to the front page</a>',
+    );
     const zh = await get("/zh-hans/nowhere");
     expect(zh.status).toBe(404);
-    expect(await zh.text()).toContain('<a href="/zh-hans/">去头版</a>');
+    expect(await zh.text()).toContain(
+      '<a class="Button" href="/zh-hans/" data-variant="solid">去头版</a>',
+    );
   });
 
   test("the sitemap lists the front page in each language with its alternates", async () => {

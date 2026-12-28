@@ -29,7 +29,18 @@ describe("the landing page's 404 page (issue 534)", () => {
       expect(html).toContain(`<a class="Masthead-home" href="${home}">`);
       // The sections are the front page's: its address and the anchor.
       expect(html).toContain(`<a class="Masthead-link" href="${home}#beats">`);
-      expect(html.slice(main)).toContain(STRINGS[lang]["notFound.page"]);
+      expect(html).toContain(`<title>${STRINGS[lang]["notFound.page"]} · Breaker Delta</title>`);
+      // The picture, the heading and the two ways out: the front page and the first beat.
+      const body = html.slice(main);
+      expect(body).toContain(`aria-label="${STRINGS[lang]["landing.notFound.art"]}"`);
+      expect(body).toContain(
+        `<h1 class="LandingNotFound-title">${STRINGS[lang]["landing.notFound.title"]}</h1>`,
+      );
+      expect(body).toContain(STRINGS[lang]["landing.notFound.text"]);
+      expect(body).toContain(`data-variant="solid">${STRINGS[lang]["notFound.home"]}</a>`);
+      expect(body).toContain(
+        STRINGS[lang]["landing.cta.beat"].replace("{beat}", BEATS[0]?.name[lang] ?? ""),
+      );
       expect(html.slice(main)).toContain(`href="${home}"`);
     });
   }
