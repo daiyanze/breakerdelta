@@ -46,7 +46,9 @@ import independentSourcesStates from "../patterns/IndependentSources/Independent
 import indexStates from "../patterns/Index/Index.states.tsx";
 import indexRowStates from "../patterns/IndexRow/IndexRow.states.tsx";
 import landingCallStates from "../patterns/LandingCall/LandingCall.states.tsx";
+import landingFrontStates from "../patterns/LandingFront/LandingFront.states.tsx";
 import landingHeroStates from "../patterns/LandingHero/LandingHero.states.tsx";
+import landingNameplateStates from "../patterns/LandingNameplate/LandingNameplate.states.tsx";
 import landingNotFoundStates from "../patterns/LandingNotFound/LandingNotFound.states.tsx";
 import languageMenuStates from "../patterns/LanguageMenu/LanguageMenu.states.tsx";
 import mailAnswerStates from "../patterns/MailAnswer/MailAnswer.states.tsx";
@@ -161,6 +163,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("IndexRow", "patterns", indexRowStates),
   entry("LandingCall", "patterns", landingCallStates),
   entry("LandingHero", "patterns", landingHeroStates),
+  entry("LandingFront", "patterns", landingFrontStates),
+  entry("LandingNameplate", "patterns", landingNameplateStates),
   entry("LandingNotFound", "patterns", landingNotFoundStates),
   entry("LanguageMenu", "patterns", languageMenuStates),
   entry("Mascot", "patterns", mascotStates),

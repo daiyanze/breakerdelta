@@ -803,6 +803,55 @@ export const LANDING_SECTIONS = {
 } as const;
 
 /**
+ * The landing page's nameplate (owner, 2026-12-28; `LandingNameplate`): the
+ * name's clamp and line, the mark beside it, the room above the name for
+ * the gull, and the two mascots' places in the name's em, measured on
+ * `display` at the masthead's weight: the gull's feet on the top of the
+ * first "e", the cat's body on the top of the "D" with its paws on the
+ * serif.
+ */
+export const LANDING_NAMEPLATE = {
+  min: "40px",
+  fluid: "10.5vw",
+  max: "132px",
+  line: "1",
+  tracking: "-0.02em",
+  mark: "0.86em",
+  headroom: "0.32em",
+  gullWidth: "0.4em",
+  gullShift: "-0.19em",
+  gullRise: "0.548em",
+  catWidth: "0.55em",
+  catStart: "-0.035em",
+  catRise: "0.818em",
+} as const;
+
+/**
+ * The landing page's front page (owner, 2026-12-28; `LandingFront`): the
+ * page set as one newspaper front page. The banner headline's clamp, the
+ * deck's size and the short rule under it, the six-column grid's gaps, the
+ * wave figure's chart height, the stamp's size, the coupon's gull and the
+ * big figures of the sea report.
+ */
+export const LANDING_FRONT = {
+  bannerMin: "40px",
+  bannerFluid: "7.5vw",
+  bannerMax: "97px",
+  bannerLine: "1.1",
+  deckRule: "64px",
+  columnGap: "40px",
+  chart: "170px",
+  chartPhone: "120px",
+  stamp: "84px",
+  gull: "104px",
+  figureMin: "36px",
+  figureFluid: "4vw",
+  figureMax: "54px",
+  labelTracking: "0.3em",
+  dots: "7px",
+} as const;
+
+/**
  * The landing page's 404 page (owner, 2026-12-28; `LandingNotFound`): the
  * number, and the two mascots in it. The mascots' sizes and places are in
  * the number's em, measured on `display` at the masthead's weight: the cat

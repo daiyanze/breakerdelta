@@ -44,7 +44,11 @@ import independentSources from "../patterns/IndependentSources/IndependentSource
 import index from "../patterns/Index/Index.css" with { type: "text" };
 import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
 import landingCall from "../patterns/LandingCall/LandingCall.css" with { type: "text" };
+import landingFront from "../patterns/LandingFront/LandingFront.css" with { type: "text" };
 import landingHero from "../patterns/LandingHero/LandingHero.css" with { type: "text" };
+import landingNameplate from "../patterns/LandingNameplate/LandingNameplate.css" with {
+  type: "text",
+};
 import landingNotFound from "../patterns/LandingNotFound/LandingNotFound.css" with { type: "text" };
 import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type: "text" };
 import mailAnswer from "../patterns/MailAnswer/MailAnswer.css" with { type: "text" };
@@ -149,6 +153,12 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/IndexRow/IndexRow.css", layer: "patterns", text: indexRow },
   { path: "patterns/LandingCall/LandingCall.css", layer: "patterns", text: landingCall },
   { path: "patterns/LandingHero/LandingHero.css", layer: "patterns", text: landingHero },
+  { path: "patterns/LandingFront/LandingFront.css", layer: "patterns", text: landingFront },
+  {
+    path: "patterns/LandingNameplate/LandingNameplate.css",
+    layer: "patterns",
+    text: landingNameplate,
+  },
   {
     path: "patterns/LandingNotFound/LandingNotFound.css",
     layer: "patterns",

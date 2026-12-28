@@ -1,0 +1,165 @@
+/*
+ * The landing page's nameplate (owner, 2026-12-28): one centred column.
+ * The tools sit at the end of the row above the name. The name is `display`
+ * at the masthead's weight; the mascots are placed in the name's own em on
+ * a box around their letter, so they keep their feet on the letter at every
+ * width: the gull on the first "e", the cat on the "D", its paws on the
+ * serif. Under the name, the dateline with a double rule over it, the only
+ * rule on the page. The markup is `LandingNameplate.tsx`.
+ */
+@layer patterns {
+  .LandingNameplate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: var(--space-4) 0;
+  }
+
+  .LandingNameplate-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    align-self: flex-end;
+    max-width: 100%;
+  }
+
+  .LandingNameplate-home {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.16em;
+    max-width: 100%;
+    min-height: var(--control-min-height);
+    padding-block-start: var(--landing-nameplate-headroom);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(
+      var(--landing-nameplate-min),
+      var(--landing-nameplate-fluid),
+      var(--landing-nameplate-max)
+    );
+    font-weight: var(--type-masthead-weight);
+    line-height: var(--landing-nameplate-line);
+    letter-spacing: var(--landing-nameplate-tracking);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .LandingNameplate-home .Masthead-mark {
+    flex: none;
+    inline-size: var(--landing-nameplate-mark);
+    block-size: var(--landing-nameplate-mark);
+  }
+
+  .LandingNameplate-letter {
+    position: relative;
+    display: inline-block;
+  }
+
+  .LandingNameplate-gull {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: var(--landing-nameplate-gull-rise);
+    inline-size: var(--landing-nameplate-gull-width);
+    margin-inline-start: var(--landing-nameplate-gull-shift);
+  }
+
+  /* On night paper the cat is the light blue of the page, or it is lost against it. */
+  .LandingNameplate-cat {
+    --night-cat: light-dark(var(--cat), var(--blue));
+
+    position: absolute;
+    inset-inline-start: var(--landing-nameplate-cat-start);
+    inset-block-end: var(--landing-nameplate-cat-rise);
+    inline-size: var(--landing-nameplate-cat-width);
+  }
+
+  .LandingNameplate-cat .Mascot-fill-cat {
+    fill: var(--night-cat);
+  }
+
+  .LandingNameplate-cat .Mascot-stroke-cat {
+    stroke: var(--night-cat);
+  }
+
+  .LandingNameplate-gull .Mascot,
+  .LandingNameplate-cat .Mascot {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .LandingNameplate-dateline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-items: center;
+    gap: var(--space-3);
+    align-self: stretch;
+    margin: var(--space-4) 0 0;
+    padding-block-start: var(--space-2);
+    border-block-start: var(--rule-heavy) double var(--ink);
+    font-size: var(--type-small-size);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+  }
+
+  .LandingNameplate-edition {
+    display: none;
+    justify-self: start;
+
+    @media (min-width: 960px) {
+      display: block;
+    }
+  }
+
+  .LandingNameplate-when {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-weight: bold;
+  }
+
+  .LandingNameplate-note {
+    display: none;
+    justify-self: end;
+    text-align: end;
+
+    @media (min-width: 960px) {
+      display: block;
+    }
+  }
+
+  .LandingNameplate-calendar {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: var(--control-min-height);
+    border: calc(var(--rule-thin) * 1.5) solid var(--ink);
+    background: var(--paper);
+    box-shadow: var(--shadow-paper);
+    text-align: center;
+    transform: rotate(-4deg);
+  }
+
+  .LandingNameplate-month {
+    padding-inline: var(--space-1);
+    background: var(--red);
+    color: var(--paper);
+    font-size: var(--type-label-size);
+    font-weight: bold;
+    line-height: var(--type-body-line);
+    white-space: nowrap;
+  }
+
+  .LandingNameplate-day {
+    padding-inline: var(--space-1);
+    font-family: var(--font-display);
+    font-size: var(--type-kicker-size);
+    font-weight: var(--type-masthead-weight);
+    line-height: var(--type-clip-headline-line);
+  }
+}

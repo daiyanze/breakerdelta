@@ -32,11 +32,17 @@ export interface FooterContext {
   lang: Language;
   /** The first live beat: where the links go. */
   beat: Beat;
+  /** Now, for the copyright year. */
+  now: number;
+}
+
+export interface SignupFormContext {
+  lang: Language;
   /** Every beat in the list; the form offers those that are live with mail on. */
   beats: readonly Beat[];
   /** The answer to the post this page answers. */
   result?: SignupResult;
-  /** Now, for the copyright year and the bot check's render time. */
+  /** Now, for the bot check's render time. */
   now: number;
 }
 
@@ -46,10 +52,8 @@ export function landingFooter(ctx: FooterContext): VNode {
   const on = (path: string) => beatPath(beat.origin, path, lang);
   const about = (section: string) => `${on(ABOUT_PATH)}#${section}`;
   const year = new Date(ctx.now).getUTCFullYear();
-  const subscribe = form(ctx);
   return (
     <Footer
-      {...(subscribe === null ? {} : { subscribe })}
       navLabel={t("footer.nav")}
       brand={{ name: NAME, line: t("landing.tagline") }}
       columns={[
@@ -95,7 +99,12 @@ export function landingFooter(ctx: FooterContext): VNode {
   );
 }
 
-function form(ctx: FooterContext): FooterSubscribe | null {
+/**
+ * The subscribe form's props, for the front page's coupon (owner,
+ * 2026-12-27: the landing page's footer carries no form): null when no
+ * live beat has mail on.
+ */
+export function signupForm(ctx: SignupFormContext): FooterSubscribe | null {
   const choices = mailBeats(ctx.beats);
   const first = choices[0];
   if (first === undefined) return null;
