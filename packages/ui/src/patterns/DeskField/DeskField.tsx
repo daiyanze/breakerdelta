@@ -123,7 +123,7 @@ export function DeskField(props: DeskFieldProps): JSX.Element {
         id={id}
         name={control.name}
         autocomplete="off"
-        spellcheck={false}
+        spellcheck="false"
         {...described}
         {...invalid}
       />

@@ -19,6 +19,7 @@ import {
   createTable,
   DataTable,
   DateRange,
+  effect,
   type Filter,
   localSource,
   MultiSelect,
@@ -122,6 +123,11 @@ export function DataDesk(props: DataDeskProps) {
   const query = signal<Filter>({});
   const across = signal<Filter>({ in: ["week"] });
   const measure = signal<Filter>({ in: ["waves"] });
+  // The cross table always counts something by something: a cleared field goes back to its first choice.
+  effect(() => {
+    if (!across.value.in?.length) across.value = { in: ["week"] };
+    if (!measure.value.in?.length) measure.value = { in: ["waves"] };
+  });
 
   const order = props.categories.map((c) => c.key);
   const nameOf = (key: string | null) =>

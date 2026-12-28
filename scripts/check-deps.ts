@@ -14,6 +14,8 @@ interface Rule {
    * relative path (#209). Its own files are always allowed.
    */
   reach?: string[];
+  /** Areas its `*.test.ts(x)` files may reach besides, and no other file: what tests share. */
+  testsReach?: string[];
   /**
    * Data files outside its own area and the areas it reaches that this
    * area may import by relative path (#269), as globs from the repository
@@ -137,13 +139,15 @@ export const RULES: Rule[] = [
   {
     dir: `${UI}/primitives`,
     allow: [DICRA, /^bun:test$/],
-    reach: [`${UI}/tokens`, `${UI}/runtime`, `${UI}/testing`],
+    reach: [`${UI}/tokens`, `${UI}/runtime`],
+    testsReach: [`${UI}/testing`],
     why: "primitives build on tokens and the runtime only (ADR 0020)",
   },
   {
     dir: `${UI}/patterns`,
     allow: [DICRA, /^@bd\/contracts$/, /^bun:test$/],
-    reach: [`${UI}/tokens`, `${UI}/runtime`, `${UI}/primitives`, `${UI}/testing`],
+    reach: [`${UI}/tokens`, `${UI}/runtime`, `${UI}/primitives`],
+    testsReach: [`${UI}/testing`],
     why: "patterns build on the layers before them and contract types (ADR 0020)",
   },
   {
@@ -588,6 +592,7 @@ export function relativeViolations(root: string, rules: Rule[] = RULES): string[
           continue;
         }
         if (area === rule || rule.reach?.includes(area.dir)) continue;
+        if (/\.test\.tsx?$/.test(from) && rule.testsReach?.includes(area.dir)) continue;
         const may = rule.reach?.length ? `only ${rule.reach.join(", ")}` : "none";
         const limit = `${rule.dir} may reach ${may} by relative path`;
         found.push(`${head}, which is in ${area.dir}; ${limit} (${rule.why})`);

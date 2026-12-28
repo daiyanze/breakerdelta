@@ -529,6 +529,15 @@ describe("check-deps", () => {
       expect(found).not.toContain("patterns/ok.ts");
     });
 
+    test("only a test reaches what the tests share", () => {
+      file("packages/ui/src/testing/dom.ts", "export const dom = 1;");
+      file("packages/ui/src/patterns/a.test.ts", 'import { dom } from "../testing/dom.ts";');
+      file("packages/ui/src/patterns/a.ts", 'import { dom } from "../testing/dom.ts";');
+      const found = all();
+      expect(found).toContain('packages/ui/src/patterns/a.ts imports "../testing/dom.ts"');
+      expect(found).not.toContain("a.test.ts");
+    });
+
     test("tokens import tokens.json and no other JSON file", () => {
       file(
         "packages/ui/src/tokens/other.ts",

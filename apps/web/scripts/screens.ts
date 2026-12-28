@@ -304,6 +304,8 @@ async function open(worker: Worker, side: Side, sheet: Sheet, states: readonly s
         await frame();
       }
       // `decode` fails for a broken image, which then is what the page shows.
+      // A lazy image out of view never starts to load, and its `decode` never ends.
+      for (const image of document.images) image.loading = "eager";
       await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
       // A face starts loading when a layout first needs it, and `fonts.ready`
       // does not wait for one no layout has asked for yet: lay out, then wait,

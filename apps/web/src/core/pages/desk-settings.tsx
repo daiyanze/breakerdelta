@@ -141,7 +141,7 @@ function field(key: string, value: unknown, text: string, invalid: boolean): JSX
         id={key}
         name={key}
         rows={2}
-        spellcheck={false}
+        spellcheck="false"
         aria-invalid={invalid}
         aria-describedby={described}
       >
@@ -168,7 +168,7 @@ function field(key: string, value: unknown, text: string, invalid: boolean): JSX
       name={key}
       type="text"
       value={text}
-      spellcheck={false}
+      spellcheck="false"
       aria-invalid={invalid}
       aria-describedby={described}
     />

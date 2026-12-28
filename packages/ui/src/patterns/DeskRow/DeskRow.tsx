@@ -134,7 +134,7 @@ function Control(props: {
             name={control.name}
             value={control.value}
             autocomplete="off"
-            spellcheck={false}
+            spellcheck="false"
             {...(control.invalid === true ? { "aria-invalid": true as const } : {})}
             {...described}
           />

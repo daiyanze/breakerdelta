@@ -113,6 +113,10 @@ describe("check-ui (issue 259)", () => {
         "export const d = <script>{x}</script>;",
         "export const e = <script defer src={x} />;",
         "export const f = sql.raw(x);",
+        "export const g = <script src={x}>{y}</script>;",
+        'import { type Child, raw as r } from "dicra";',
+        'import * as d from "dicra";',
+        'import { signal, For } from "dicra";',
       ].join("\n")}\n`,
     });
     const at = (line: number, what: string) =>
@@ -122,6 +126,9 @@ describe("check-ui (issue 259)", () => {
       at(3, "<Html"),
       at(4, "html`"),
       at(5, "<script"),
+      at(8, "<script"),
+      `apps/web/src/core/pages/p.tsx:9: inner-html: imports "raw as r" of dicra, which writes unescaped`,
+      `apps/web/src/core/pages/p.tsx:10: inner-html: imports "* as d" of dicra, which writes unescaped`,
     ]);
   });
 
