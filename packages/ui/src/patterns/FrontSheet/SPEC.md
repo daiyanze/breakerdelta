@@ -44,6 +44,10 @@ Finished strings in the page's language.
 - `briefs`: `title`, `note` and `groups` (`name`, `count`, `rows` of
   `href`, `title`, `height` and an optional one-sentence `summary`).
 
+- `peek` (the sheet's and each story's): with both, a story's chart is the
+  `WavePeek` island, which tells the wave's echoes hour by hour when it is
+  pointed at or opened (owner, 2026-12-22); without, the chart only shows.
+
 ## States
 
 - `default`: a full page in English: lead with a picture, modules of every

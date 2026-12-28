@@ -20,6 +20,7 @@ import {
   type FrontSheetStory,
 } from "@bd/ui/patterns";
 import type { VNode } from "preact";
+import { API_PREFIX } from "../api.ts";
 import type { Translate } from "../strings/index.ts";
 import { categoryName } from "./categories.ts";
 import { answered, type FooterAnswer, subscribeForm } from "./footer.tsx";
@@ -95,6 +96,10 @@ export function sheet(rows: readonly RankRow[], o: SheetOptions): VNode | null {
       href: o.href(row),
       title: headline(row, lang),
       trend: row.trend,
+      peek: {
+        api: `${API_PREFIX}/topics/${encodeURIComponent(row.slug)}`,
+        label: t("mosaic.peek", { title: shortTitle(row, lang).text }),
+      },
       meta: t("mosaic.meta", { sources: row.sourceCount, echoes: row.echoCount }),
       ...(dayIn(row.formedAt, meta.timeZone) === today ? { fresh: t("sheet.new") } : {}),
       ...(summary === undefined || words === undefined
@@ -147,6 +152,12 @@ export function sheet(rows: readonly RankRow[], o: SheetOptions): VNode | null {
       banner={plan.banner}
       bands={bands}
       points={Math.max(...edition.ranking.map((row) => row.trend.length))}
+      peek={{
+        until: edition.startsAt,
+        more: t("mosaic.peek.more", { count: "{count}" }),
+        lang,
+        timeZone: meta.timeZone,
+      }}
       {...(form === undefined
         ? {}
         : {

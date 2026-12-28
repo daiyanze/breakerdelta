@@ -14,6 +14,7 @@ import type { VNode } from "preact";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
 import { AreaChart } from "../WavePeek/AreaChart.tsx";
 import { type AreaBox, area } from "../WavePeek/area.ts";
+import WavePeek, { type WavePeekProps } from "../WavePeek/WavePeek.island.tsx";
 
 /** A wave's news image (ADR 0031): the publisher's, hotlinked, shown whole. */
 export interface FrontSheetImage {
@@ -38,6 +39,8 @@ export interface FrontSheetStory {
   text?: { paragraphs: readonly string[]; lang: string };
   /** Its heights over the last day, oldest first: the small area chart. */
   trend: readonly number[];
+  /** Where its echoes are read when its chart is opened, and the chart's name. */
+  peek?: Pick<WavePeekProps, "api" | "label">;
   /** One short line: "6 sources, 31 echoes". */
   meta: string;
   /** "New", for a wave formed on the edition's day. */
@@ -84,6 +87,8 @@ export interface FrontSheetProps {
   bands: readonly (readonly FrontSheetCell[])[];
   /** Heights in a whole day's trend: a chart with fewer is a younger wave's, and shorter. */
   points: number;
+  /** What every chart that opens shares (owner, 2026-12-22); left out, the charts only show. */
+  peek?: Pick<WavePeekProps, "until" | "more" | "lang" | "timeZone">;
   /** The subscribe module's form; with `art`, Breaker carries a letter over it. Left out when the site sends no email. */
   subscribe?: SubscribeFormProps;
   briefs?: FrontSheetBriefs;
@@ -91,18 +96,24 @@ export interface FrontSheetProps {
 
 const CHART: AreaBox = { width: 84, height: 22 };
 
-function byline(story: FrontSheetStory, max: number, points: number): VNode {
+type Charts = Pick<FrontSheetProps, "points" | "peek">;
+
+function byline(story: FrontSheetStory, max: number, { points, peek }: Charts): VNode {
   const drawn = area(story.trend, { max, points, box: CHART });
   return (
     <p class="FrontSheet-by">
-      {drawn === null ? null : <AreaChart drawn={drawn} />}
+      {drawn === null ? null : peek === undefined || story.peek === undefined ? (
+        <AreaChart drawn={drawn} />
+      ) : (
+        <WavePeek drawn={drawn} heights={story.trend} {...peek} {...story.peek} />
+      )}
       <span>{story.meta}</span>
       {story.fresh === undefined ? null : <span class="FrontSheet-fresh">{story.fresh}</span>}
     </p>
   );
 }
 
-function head(story: FrontSheetStory, max: number, points: number, deck: boolean): VNode {
+function head(story: FrontSheetStory, max: number, charts: Charts, deck: boolean): VNode {
   return (
     <>
       <h2 class="FrontSheet-title" lang={story.title.lang}>
@@ -115,7 +126,7 @@ function head(story: FrontSheetStory, max: number, points: number, deck: boolean
           {story.deck.text}
         </p>
       ) : null}
-      {byline(story, max, points)}
+      {byline(story, max, charts)}
     </>
   );
 }
@@ -166,7 +177,7 @@ export function FrontSheet(props: FrontSheetProps): VNode | null {
     const lang = story.text?.lang ?? story.deck?.lang;
     return (
       <article class="FrontSheet-story" data-role={role} key={story.href}>
-        {bannered ? null : head(story, max, props.points, decked)}
+        {bannered ? null : head(story, max, props, decked)}
         <div
           class="FrontSheet-body"
           {...(picture === null ? {} : { "data-picture": "" })}
@@ -188,7 +199,7 @@ export function FrontSheet(props: FrontSheetProps): VNode | null {
     <section class="FrontSheet" aria-label={props.name}>
       {banner ? (
         <div class="FrontSheet-banner">
-          {head(first.story, max, props.points, (first.story.text?.paragraphs.length ?? 0) > 0)}
+          {head(first.story, max, props, (first.story.text?.paragraphs.length ?? 0) > 0)}
         </div>
       ) : null}
       {props.bands.map((band, b) => (
