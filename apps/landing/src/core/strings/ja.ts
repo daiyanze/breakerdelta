@@ -48,7 +48,7 @@ export const ja = {
   "nav.sources": "ソース",
   "footer.github": "GitHub",
   "footer.docs": "ドキュメント",
-  "footer.art": "岩の上の灯台が、うねる波と小さな帆船の上に光を走らせています",
+  "footer.art": "猫の Delta とカモメの Breaker が、灯台のそばの岩場に座って海を眺めています",
   "footer.open": "Breaker Delta はオープンソースです。",
   "footer.privacy": "プライバシー",
   "footer.terms": "利用規約",

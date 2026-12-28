@@ -86,9 +86,9 @@ describe("the landing page's footer (issue 487)", () => {
     expect(html).toContain('name="website"');
     expect(html).toContain(`name="since" value="${NOW}"`);
     expect(html).toContain(`href="${first.origin}/ja/privacy"`);
-    // Breaker carries the letter over the footer's sea, not beside the form (one mascot per picture).
+    // The mascots are in the footer's picture, on the shore, not beside the form.
     expect(html).not.toContain("SubscribeForm-heading");
-    expect(html).toContain('<div class="Footer-gull"><svg class="Mascot"');
+    expect(html.match(/<g class="Footer-watcher"/g)).toHaveLength(2);
   });
 
   test("the beat choice shows only with two or more live beats with mail on", async () => {

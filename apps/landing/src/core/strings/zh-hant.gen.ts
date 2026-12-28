@@ -43,7 +43,7 @@ export const zhHant: Table = {
   "nav.sources": "來源",
   "footer.github": "GitHub",
   "footer.docs": "文件",
-  "footer.art": "礁石上的燈塔把光束掃過起伏的海浪和一艘小帆船",
+  "footer.art": "黑貓 Delta 和海鷗 Breaker 坐在燈塔旁的礁石上，背對著我們看海",
   "footer.open": "Breaker Delta 是開源專案。",
   "footer.privacy": "隱私",
   "footer.terms": "條款",

@@ -80,6 +80,11 @@ export const FOCUS = {
  *   drawing's units: a length in a transform of an SVG element is in its
  *   user units.
  * - `linkWeight`: `.tp .nav a{… font-weight:500}`, the footer's links.
+ *
+ * Since 2026-12-28 the footer's picture is the shore (`FOOTER_SCENE`): its
+ * swells take `FOOTER_SCENE`'s timings and its beams `FOOTER_SCENE`'s
+ * angles, so `waveBack`, `waveMid`, `waveFront`, `beamFrom` and `beamTo`
+ * are the boards' record and no CSS reads them.
  */
 export const FOOTER = {
   beamOpacity: "0.55",
@@ -96,98 +101,78 @@ export const FOOTER = {
 } as const;
 
 /**
- * The footer as one picture (owner, 2026-12-13: an immersive footer, the
- * content inside the lighthouse scene, no rule and no bar; day in the light
- * theme and night in the dark one). No board draws it: the values are the
- * agent's, from the mockups the owner chose ("实心光束"), for the owner to
- * accept.
+ * The footer's layout and its picture (owner, 2026-12-28: the words on
+ * top, the picture last; from the mockups the owner chose, "在海岸边看海").
+ * No board draws it: the values are the agent's, from those mockups, for
+ * the owner to accept.
  *
- * - `skyMin`, `skyTop`, `skyBottom`: the sky's least height, and the room
- *   above and below the form from the two-column breakpoint, which keep the
- *   form inside the beam's wedge.
- * - `skyBottomPhone`: the room under the form on phones, for the lighthouse.
- * - `skyFade`, `skyFadePhone`: the band above the sky where the page's
- *   ground turns into the sky's `tint`, so the footer has no hard top edge
- *   and more open sky (owner, 2026-12-21).
- * - `form`, `formShare`: the form's greatest width beside the lighthouse,
- *   and the most of the column it takes, so its far end stays in the wedge.
- * - `lightWidth`, `lightHeight`: the box of the rock and the lighthouse
- *   (the drawing's 420 × 280 units, one unit a pixel).
- * - `lightEndPhone`: how far that box runs past the window's edge on phones.
- * - `lightSink`: how far the box reaches under the first wave.
- * - `lampEnd`, `lampRise`: the lamp's centre from the box's right edge and
- *   from the sky's bottom edge; the beams start there.
- * - `beamTop`, `beamBottom`: where the wedge's two edges meet the window's
- *   left edge, as shares of the sky's height.
- * - `beamFrom`, `beamTo`: the wedge and the short beam turn together about
- *   the lamp between these two angles and back, so both sides move by the
- *   same amount (owner, 2026-12-18; the boards' -4deg to 6deg swung the short
- *   side too far).
- * - `beamFarUp`, `beamFarDown`, `beamReach`: the short beam on the other
- *   side: how far above and below the lamp it ends, and how far past the
- *   window's edge it is drawn, so its end never shows while it turns.
- * - `beamPhoneUp`, `beamPhoneDown`: on phones, how far above and below the
- *   lamp the wedge's two rays meet the window's left edge; the wedge passes
- *   under the form (owner, 2026-12-21).
- * - `gull`, `gullPhone`, `gullEnd`, `gullRise`: Breaker with the letter:
- *   its width, its distance from the window's right edge (a share of the
- *   width), and on phones its height above the water.
- * - `decorWidth`: the box of the cloud (day) or the moon and stars (night).
- * - `waterHeight`, `waveMid`, `waveNear`: the strip the three waves share,
- *   and where the second and third start below the first.
- * - `boatWidth`, `boatStart`, `boatStartPhone`, `boatLift`: the sailboat's
- *   box, its place along the water, and how far it stands above the strip.
- * - `shimmerWidth`, `shimmerDrop`: the lamp's light on the water at night.
+ * - `leadShare`, `navShare`: the name and the form's block against the
+ *   columns of links, from the two-column breakpoint.
+ * - `brandMeasure`, `titleWeight`: the greatest width of the line under the
+ *   name, and the weight of a column's title (owner, 2026-12-19).
+ * - `sky`, `skyPhone`: the open sky over the horizon.
+ * - `sea`, `seaPhone`: the sea, from the horizon to the page's bottom edge.
+ *   The swells are drawn `sea` tall (`SEA.height` in `Footer.tsx`); a phone
+ *   shows less of the nearest one.
+ * - `seaDrift`: one tile of a swell (`SEA.drift`); a swell drifts that far
+ *   and starts again.
+ * - `swell1` to `swell5`: how long each swell takes to drift one tile, the
+ *   farthest first: the far ones slow, the near ones quick.
+ * - `shoreWidth`, `shoreHeight`: the reef's box (`SHORE`: 1440 × 200
+ *   units), one unit a pixel from the two-column breakpoint.
+ * - `shoreWidthPhone`, `shoreEndPhone`: its width on phones, and how far it
+ *   runs past the window's right edge, so the ledge and the lighthouse
+ *   fill the window.
+ * - `shoreStartRise`, `shoreEndRise`: the reef's height at its box's two
+ *   ends (`SHORE.startRise`, `endRise`), carried on to the window's edges.
+ * - `lampX`, `lampY`: the lamp's middle in the reef's box, in its units
+ *   (`SHORE_LAMP`); the beams turn about it.
+ * - `beamFrom`, `beamTo`: both beams turn together about the lamp between
+ *   these two angles and back (owner, 2026-12-18).
+ * - `decorWidth`, `decorWidthPhone`, `decorEnd`, `decorStartPhone`: the box
+ *   of the cloud (day) or the moon and stars (night), and where it hangs.
+ * - `glintWidth`, `glintEnd`: the moon's light on the water, under the
+ *   moon, from the two-column breakpoint.
+ * - `boatWidth`, `boatWidthPhone`, `boatStart`, `boatStartPhone`,
+ *   `boatLift`: the far sailboat's box, its place along the horizon, and
+ *   how far its box stands above the horizon.
  */
 export const FOOTER_SCENE = {
-  skyMin: "440px",
-  skyTop: "160px",
-  skyBottom: "140px",
-  skyBottomPhone: "300px",
-  skyFade: "220px",
-  skyFadePhone: "120px",
-  form: "460px",
-  formShare: "38%",
-  /** The form's corners toward the lamp are round, so a tall form does not stick out of the narrowing beam. */
-  formCorner: "64px",
-  lightWidth: "420px",
-  lightHeight: "280px",
-  lightEndPhone: "-130px",
-  lightSink: "24px",
-  lampEnd: "220px",
-  lampRise: "209px",
-  beamTop: "8%",
-  beamBottom: "96%",
+  leadShare: "5fr",
+  navShare: "7fr",
+  brandMeasure: "24em",
+  titleWeight: "600",
+  sky: "195px",
+  skyPhone: "160px",
+  sea: "215px",
+  seaPhone: "170px",
+  seaDrift: "600px",
+  swell1: "300s",
+  swell2: "220s",
+  swell3: "150s",
+  swell4: "100s",
+  swell5: "70s",
+  shoreWidth: "1440px",
+  shoreHeight: "200px",
+  shoreWidthPhone: "950px",
+  shoreEndPhone: "-10px",
+  shoreStartRise: "18px",
+  shoreEndRise: "54px",
+  lampX: "1172px",
+  lampY: "-111.32px",
   beamFrom: "-1deg",
   beamTo: "1deg",
-  beamFarUp: "30px",
-  beamFarDown: "22px",
-  beamReach: "240px",
-  beamPhoneUp: "90px",
-  beamPhoneDown: "50px",
-  gull: "128px",
-  gullPhone: "96px",
-  gullEnd: "34%",
-  gullRise: "70px",
-  decorWidth: "300px",
-  waterHeight: "88px",
-  waveMid: "24px",
-  waveNear: "50px",
-  boatWidth: "82px",
-  boatStart: "46%",
-  boatStartPhone: "12%",
-  boatLift: "58px",
-  shimmerWidth: "80px",
-  shimmerDrop: "14px",
-  /**
-   * The deep water's columns (owner, 2026-12-19, from the mockup the owner
-   * chose): the name's block against the columns of links, the greatest
-   * width of the line under the name, and the weight of a column's title.
-   */
-  brandShare: "1fr",
-  navShare: "3fr",
-  brandMeasure: "18em",
-  titleWeight: "700",
+  decorWidth: "240px",
+  decorWidthPhone: "160px",
+  decorEnd: "44%",
+  decorStartPhone: "4%",
+  glintWidth: "100px",
+  glintEnd: "calc(44% + 22px)",
+  boatWidth: "30px",
+  boatWidthPhone: "24px",
+  boatStart: "24%",
+  boatStartPhone: "16%",
+  boatLift: "8px",
 } as const;
 
 /**

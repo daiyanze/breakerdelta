@@ -225,7 +225,7 @@ describe("the footer", () => {
   test("the busy set sends email, so its footer has the form; fresh and quiet do not", async () => {
     const busy = await front(createFixtureReadQueries("busy"));
     expect(busy).toContain(
-      '</main><footer class="Footer"><div class="Footer-sea"><div class="Footer-sky">',
+      '</main><footer class="Footer"><div class="Footer-text"><div class="Footer-columns">',
     );
     expect(busy).toContain(
       '<div class="Footer-top" id="subscribe"><bd-island name="SubscribeForm"',
@@ -234,7 +234,7 @@ describe("the footer", () => {
     expect(busy).toContain(">The new waves, by email.</label>");
     for (const set of ["fresh", "quiet"] as const) {
       const html = await front(createFixtureReadQueries(set));
-      expect(html).toContain('</main><footer class="Footer"><div class="Footer-sea">');
+      expect(html).toContain('</main><footer class="Footer"><div class="Footer-text">');
       expect(html).not.toContain("Footer-top");
       expect(html).not.toContain("<form");
     }

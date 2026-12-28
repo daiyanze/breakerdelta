@@ -56,12 +56,6 @@ const TEXT_PAIRS: readonly { text: Paint; on: ColorToken; where: string }[] = [
   { text: "on-sun", on: "sun", where: "the waves-up label (`on-sun` usage)" },
   { text: "paper", on: "ink", where: "a hovered button and the solid button (Button README)" },
   { text: "paper", on: "red", where: "the calendar page's month, 13px (board 01)" },
-  {
-    // Board 01 writes the footer's text as `#F2EFE4`, the light paper, in both themes.
-    text: { token: "paper", theme: "light" },
-    on: "solid",
-    where: "the footer (board 01)",
-  },
 ];
 
 /** The theme switch's outline and icon, at rest and hovered (#105). */

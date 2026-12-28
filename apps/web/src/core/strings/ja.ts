@@ -489,7 +489,7 @@ export const ja: Table = {
   "footer.mail": "毎日のメール",
   "footer.github": "GitHub",
   "footer.docs": "ドキュメント",
-  "footer.art": "岩の上の灯台が、うねる波と小さな帆船の上に光を走らせています",
+  "footer.art": "猫の Delta とカモメの Breaker が、灯台のそばの岩場に座って海を眺めています",
   "changes.filter.wave_formed": "新しい波",
   "masthead.tagline": "複数の独立したソースが取り上げたニュース。",
   "masthead.subscribe": "購読する",

@@ -469,7 +469,7 @@ export const zh: Table = {
   "footer.mail": "每日邮件",
   "footer.github": "GitHub",
   "footer.docs": "文档",
-  "footer.art": "礁石上的灯塔把光束扫过起伏的海浪和一艘小帆船",
+  "footer.art": "黑猫 Delta 和海鸥 Breaker 坐在灯塔旁的礁石上，背对着我们看海",
   "changes.filter.wave_formed": "新成的浪",
   "masthead.tagline": "多个独立来源都在报道的新闻。",
   "masthead.subscribe": "订阅",
