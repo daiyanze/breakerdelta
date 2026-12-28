@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import mailAnswerStates from "./MailAnswer.states.tsx";
@@ -36,7 +36,7 @@ describe("the unsubscribed page's content", () => {
   test("each button is a form that posts to its action with its hidden fields, and nothing else", () => {
     const html = body(EN);
     expect(html).toContain(
-      '<div class="MailAnswer-actions"><form class="MailAnswer-action" method="post" action="/subscription/weekly"><input type="hidden" name="token" value="sample-token"/><button type="submit" class="Button">Get the weekly edition instead</button></form><form class="MailAnswer-action" method="post" action="/subscription/undo"><input type="hidden" name="token" value="sample-token"/><button type="submit" class="Button">Undo, keep the daily edition</button></form></div>',
+      '<div class="MailAnswer-actions"><form class="MailAnswer-action" method="post" action="/subscription/weekly"><input type="hidden" name="token" value="sample-token"><button type="submit" class="Button">Get the weekly edition instead</button></form><form class="MailAnswer-action" method="post" action="/subscription/undo"><input type="hidden" name="token" value="sample-token"><button type="submit" class="Button">Undo, keep the daily edition</button></form></div>',
     );
     expect(html).not.toContain("<bd-island");
     expect(html).not.toContain("<script");
@@ -81,7 +81,7 @@ describe("the unsubscribed page's content", () => {
     }
     const expired = body(mailAnswerStates.states.expired as MailAnswerProps);
     expect(expired).toContain(
-      '<form class="MailAnswer-action" method="post" action="/confirm/again"><input type="hidden" name="token" value="sample-token"/><button type="submit" class="Button" data-variant="solid">Send a new link</button></form>',
+      '<form class="MailAnswer-action" method="post" action="/confirm/again"><input type="hidden" name="token" value="sample-token"><button type="submit" class="Button" data-variant="solid">Send a new link</button></form>',
     );
     const sent = body(mailAnswerStates.states.sent as MailAnswerProps);
     expect(sent).toContain('<h1 class="MailAnswer-title">Sent.</h1>');

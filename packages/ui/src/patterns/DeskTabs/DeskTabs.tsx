@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The desk's tabs and their panels (#139, board 24;
  * `design/system/components/DeskTabs`): a row of tabs under a heavy rule,
@@ -8,7 +8,7 @@
  * (`DeskTabs.island.tsx`); the panels are drawn here, on the server.
  * Styles: `DeskTabs.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import DeskTabsList from "./DeskTabs.island.tsx";
 
 export { type DeskTabLink, type DeskTabsListProps, moveTo } from "./DeskTabs.island.tsx";
@@ -25,7 +25,7 @@ export interface DeskTab {
   /** The sentence beside the heading. */
   note?: string;
   /** What the panel holds under its heading. */
-  content?: VNode;
+  content?: JSX.Element;
   /** The panel is the wider measure (`DESK_MAIL.measure`): the Mail tab's form and preview side by side (#156). */
   wide?: boolean;
 }
@@ -41,7 +41,7 @@ export interface DeskTabsProps {
 const tabId = (id: string) => `DeskTabs-tab-${id}`;
 const panelId = (id: string) => `DeskTabs-panel-${id}`;
 
-export function DeskTabs(props: DeskTabsProps): VNode {
+export function DeskTabs(props: DeskTabsProps): JSX.Element {
   const selected = props.tabs.some((t) => t.id === props.selected)
     ? props.selected
     : (props.tabs[0]?.id ?? "");
@@ -60,7 +60,6 @@ export function DeskTabs(props: DeskTabsProps): VNode {
       />
       {props.tabs.map((t) => (
         <section
-          key={t.id}
           class={t.wide === true ? "DeskTabs-panel DeskTabs-wide" : "DeskTabs-panel"}
           role="tabpanel"
           id={panelId(t.id)}

@@ -34,7 +34,7 @@ describe("the data page", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain('<h1 class="PageHero-title">The data desk.</h1>');
     expect(html).toContain('data-ui="newspaper"');
-    expect(html).toContain('<link rel="stylesheet" href="/client/dicra.css"/>');
+    expect(html).toContain('<link rel="stylesheet" href="/client/dicra.css">');
     const { rows } = deskProps(html);
     expect(rows.length).toBeGreaterThan(1);
     expect(rows.map((r) => r.peak)).toEqual(rows.map((r) => r.peak).sort((a, b) => b - a));

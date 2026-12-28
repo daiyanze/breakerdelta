@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { Footer, type FooterBeats, type FooterProps } from "./Footer.tsx";
 
@@ -99,7 +99,7 @@ function sisters(lang: "en" | "zh" | "ja"): FooterBeats {
 // and each language's own text are states (ADR 0020, section 12). The form
 // is hidden when the site sends no email (#81): `no-form`. The form's
 // answers are `SubscribeForm`'s states (#145).
-export default states(Footer, {
+const STATES: Readonly<Record<string, FooterProps>> = {
   default: EN,
   "no-form": NO_FORM,
   // A link after the notes (#155): the cookie choice.
@@ -250,4 +250,12 @@ export default states(Footer, {
   },
   beatsZh: { ...EN, beats: sisters("zh") },
   beatsJa: { ...EN, beats: sisters("ja") },
-});
+};
+
+// The catalog shows them all on one page, so each has ids of its own.
+export default states(
+  Footer,
+  Object.fromEntries(
+    Object.entries(STATES).map(([name, props]) => [name, { id: `footer-${name}`, ...props }]),
+  ),
+);

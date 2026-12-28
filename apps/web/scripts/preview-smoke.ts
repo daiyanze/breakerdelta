@@ -7,7 +7,10 @@
  *
  * A page passes when its document answers 200, it shows an `h1`, it throws
  * no uncaught error, and none of its own stylesheets, scripts or images
- * answers 400 or more. The pages are the masthead's sections and search,
+ * answers 400 or more. A page that fails is walked once more, 15 seconds
+ * later and with an empty cache: for some seconds after a deploy the edge
+ * answers from the old version and the new one, so an old island asks for a
+ * chunk the new one no longer has. What is really missing fails twice. The pages are the masthead's sections and search,
  * plus the first topic linked from them, so a topic page is walked whatever
  * the preview database holds. A source group's page is not walked: the
  * fixture sets give it for two groups of eight, so on a local fixture site
@@ -51,10 +54,12 @@ async function launch(): Promise<Browser> {
 
 const failures: string[] = [];
 const browser = await launch();
-const context = await browser.newContext();
+/** How long a deploy may take to reach the whole edge, in milliseconds. */
+const SETTLE = 15_000;
 const links = new Set<string>();
 
-async function walk(path: string): Promise<void> {
+async function visit(path: string): Promise<string[]> {
+  const context = await browser.newContext();
   const page = await context.newPage();
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(`uncaught error: ${error.message}`));
@@ -83,7 +88,17 @@ async function walk(path: string): Promise<void> {
   } catch (error) {
     problems.push(error instanceof Error ? (error.message.split("\n")[0] ?? "") : String(error));
   } finally {
-    await page.close();
+    await context.close();
+  }
+  return problems;
+}
+
+async function walk(path: string): Promise<void> {
+  let problems = await visit(path);
+  if (problems.length > 0) {
+    console.log(`again ${path}: ${problems.join("; ")}`);
+    await Bun.sleep(SETTLE);
+    problems = await visit(path);
   }
   if (problems.length === 0) console.log(`ok   ${path}`);
   else {

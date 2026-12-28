@@ -286,10 +286,12 @@ async function open(worker: Worker, side: Side, sheet: Sheet, states: readonly s
       );
       document.adoptedStyleSheets.push(sheet);
       const end = performance.now() + limit;
-      // Preact keeps its tree on the element it hydrates, as `__k` (its
-      // build's name for `_children`). Were that renamed, every island would
-      // time out here, and say so.
-      const cold = () => [...document.querySelectorAll("bd-island")].filter((e) => !("__k" in e));
+      // The loader sets `hydrated` once an island runs. A side built before
+      // ADR 0046's change of renderer has Preact's tree there instead, as `__k`.
+      const cold = () =>
+        [...document.querySelectorAll("bd-island")].filter(
+          (e) => !("__k" in e || (e as Element & { hydrated?: boolean }).hydrated === true),
+        );
       while (cold().length > 0 && performance.now() < end) {
         await new Promise((done) => setTimeout(done, 2));
       }
@@ -302,6 +304,8 @@ async function open(worker: Worker, side: Side, sheet: Sheet, states: readonly s
         await frame();
       }
       // `decode` fails for a broken image, which then is what the page shows.
+      // A lazy image out of view never starts to load, and its `decode` never ends.
+      for (const image of document.images) image.loading = "eager";
       await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
       // A face starts loading when a layout first needs it, and `fonts.ready`
       // does not wait for one no layout has asked for yet: lay out, then wait,

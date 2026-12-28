@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * One of the sources page's two groups (#136, boards 15 and 16): first-hand
  * ("Where stories start") or relaying ("Where they spread"), a `Band` with a
@@ -6,7 +6,7 @@
  * against the most any group in this list has (SourceRow README, "宽度按本组
  * 最大值等比"). Styles: `SourceList.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 import { SourceRow, type SourceRowProps } from "../SourceRow/SourceRow.tsx";
 
@@ -30,13 +30,13 @@ export function shares(rows: readonly { echoes: number }[]): number[] {
   return rows.map((r) => (most === 0 ? 0 : (r.echoes / most) * 100));
 }
 
-export function SourceList(props: SourceListProps): VNode {
+export function SourceList(props: SourceListProps): JSX.Element {
   const lengths = shares(props.rows);
   return (
     <Band id={props.id} name={props.name} note={props.note}>
       <ul class="SourceList">
         {props.rows.map(({ echoes: _, ...row }, i) => (
-          <li key={row.href} class="SourceList-item">
+          <li class="SourceList-item">
             <SourceRow {...row} share={lengths[i] ?? 0} />
           </li>
         ))}

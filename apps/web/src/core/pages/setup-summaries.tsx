@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * First-run setup's summaries step (#153), apart from the page so the
  * Settings tab can draw the same form to change the choice later: pick a
@@ -8,7 +8,7 @@
 import type { DeskSetupFailure, DeskSetup as SetupState } from "@bd/ports";
 import { DeskField, DeskSetupStatus } from "@bd/ui/patterns";
 import { Button } from "@bd/ui/primitives";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import type { Translate } from "../strings/index.ts";
 
 export const SETUP_NAME_PATH = "/admin/setup/name";
@@ -55,7 +55,7 @@ export function summariesForm(
   setup: SetupState,
   outcome: SummariesOutcome | undefined,
   back: "setup" | "settings",
-): VNode {
+): JSX.Element {
   const failed = outcome !== undefined && !outcome.ok;
   const picked = failed ? outcome.preset : (setup.summaries?.choice ?? setup.presets[0]?.id);
   const failure =
@@ -95,7 +95,7 @@ export function summariesForm(
             {setup.presets
               .filter((p) => p.keyRef !== null)
               .map((p) => (
-                <li key={p.id}>
+                <li>
                   {p.name}: <code>{p.keyRef}</code>
                 </li>
               ))}
@@ -125,7 +125,7 @@ export function summariesForm(
 }
 
 /** The default chains' keys (#451): they are never typed in the form, only named. */
-function recommendedKeys(t: Translate, setup: SetupState): VNode | null {
+function recommendedKeys(t: Translate, setup: SetupState): JSX.Element | null {
   const refs = setup.presets.find((p) => p.id === "recommended")?.keyRefs ?? [];
   if (refs.length === 0) return null;
   return (
@@ -133,7 +133,7 @@ function recommendedKeys(t: Translate, setup: SetupState): VNode | null {
       <p>{t("setup.recKeys")}</p>
       <ul>
         {refs.map((ref) => (
-          <li key={ref}>
+          <li>
             <code>{ref}</code>
           </li>
         ))}

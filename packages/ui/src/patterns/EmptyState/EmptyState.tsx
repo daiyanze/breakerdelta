@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The empty state (#137, `design/system/components/EmptyState`, boards 17
  * to 19): one paragraph in the content area where a page has nothing to
@@ -10,7 +10,7 @@
  * width. The page passes finished text and a ready href. Styles:
  * `EmptyState.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 
 export interface EmptyStateProps {
@@ -32,7 +32,7 @@ export interface EmptyStateProps {
  * colour with `ink` outlines, the board's shapes and line widths. It does
  * not move: the board gives it no motion.
  */
-function Sunrise(props: { label: string }): VNode {
+function Sunrise(props: { label: string }): JSX.Element {
   return (
     <svg class="EmptyState-sunrise" viewBox="0 0 1216 230" role="img" aria-label={props.label}>
       <path class="EmptyState-sun" stroke-width="3" d="M508,150 A100,100 0 0 1 708,150 Z" />
@@ -61,7 +61,7 @@ function Sunrise(props: { label: string }): VNode {
   );
 }
 
-export function EmptyState(props: EmptyStateProps): VNode {
+export function EmptyState(props: EmptyStateProps): JSX.Element {
   return (
     <section class="EmptyState">
       <div class="EmptyState-body">

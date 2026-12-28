@@ -1,7 +1,8 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
+import { unmarked } from "../../testing/html.ts";
 import {
   areaPath,
   HEIGHT,
@@ -19,11 +20,13 @@ import {
 import lifeStates from "./WaveLife.states.tsx";
 import { WaveLife, type WaveLifeProps } from "./WaveLife.tsx";
 
-function body(node: VNode): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
+function body(node: JSX.Element): string {
+  const html = unmarked(
+    renderDocument(
+      <Document lang="en" title="T">
+        {node}
+      </Document>,
+    ),
   );
   return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
 }
@@ -153,7 +156,7 @@ describe("the life of a wave", () => {
     const html = shown("flat");
     expect(number(html)).toBe("142");
     expect(told(html)[1]).toBe("High water");
-    expect(html).toContain('data-flat="true"');
+    expect(html).toContain("data-flat");
     expect(shown("default")).not.toContain("data-flat");
   });
 

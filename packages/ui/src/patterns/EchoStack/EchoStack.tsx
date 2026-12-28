@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The echo stack (#114, `design/system/components/EchoStack`): a stack of
  * thin rounded sheets beside a wave-height number, one sheet per 200 ÷ 12
@@ -10,7 +10,7 @@
  * `viewBox="0 0 120 220"`: each sheet 11 high with a gap of 3, narrower and
  * a little further right the higher it sits, on a baseline rule.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 
 /** The fewest sheets a stack has: component README, "最少 3 层". */
 export const MIN_LAYERS = 3;
@@ -46,14 +46,13 @@ export interface EchoStackProps {
   label: string;
 }
 
-export function EchoStack(props: EchoStackProps): VNode {
+export function EchoStack(props: EchoStackProps): JSX.Element {
   const layers = echoStackLayers(props.height);
   const sheets = Array.from({ length: layers }, (_, k) => {
     const box = sheet(k);
     const tone = k === layers - 1 ? "top" : k % 2 === 0 ? "blue" : "sky";
     return (
       <rect
-        key={k}
         class={`EchoStack-sheet EchoStack-${tone}`}
         x={box.x}
         y={box.y}

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * Every public page's tools over the nameplate (the language menu, the
  * theme switch and the search entry) and the dateline under it: the
@@ -14,7 +14,7 @@
 import type { Edition, SiteMeta } from "@bd/contracts";
 import type { LandingNameplateProps } from "@bd/ui/patterns";
 import { SearchEntry, ThemeSwitch } from "@bd/ui/primitives";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { LOCAL_NAMES, translator } from "../strings/index.ts";
@@ -74,7 +74,7 @@ export const clockOf = (local: Pick<LocalTime, "hour" | "minute">) =>
 
 /** A page's tools over the nameplate, and the dateline under it when the site has an edition. */
 export interface PageStrip {
-  tools: VNode;
+  tools: JSX.Element;
   dateline?: NonNullable<LandingNameplateProps["dateline"]>;
 }
 
@@ -83,7 +83,7 @@ export function pageStrip(
   meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "timeZone">,
   /** The page's edition: the dateline's. None, no dateline. */
   edition: (Pick<Edition, "startsAt"> & Partial<Pick<Edition, "label" | "ranking">>) | null,
-  menu: VNode | null,
+  menu: JSX.Element | null,
 ): PageStrip {
   const t = translator(ctx.lang);
   const local = edition === null ? null : localTime(new Date(edition.startsAt), meta.timeZone);

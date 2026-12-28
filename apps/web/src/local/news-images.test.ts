@@ -88,7 +88,7 @@ describe("news images and the front page (ADR 0031, section 4)", () => {
     expect(html).toContain(
       `<div class="FrontSheet-frame">` +
         `<img class="FrontSheet-image" src="https://img.example.com/${lead.slug}.jpg" alt width="1200" height="675" ` +
-        `loading="eager" decoding="async" referrerpolicy="no-referrer"/></div>`,
+        `loading="eager" decoding="async" referrerpolicy="no-referrer"></div>`,
     );
     expect(html).toContain(
       `<a class="FrontSheet-credit-link" href="https://press.example.com/${second.slug}">Image: press.example.com</a>`,
@@ -105,7 +105,7 @@ describe("news images on the topic page", () => {
     if (top === undefined) throw new Error("no wave");
     const html = await page(withImages(busy), `/topic/${top.slug}`);
     expect(html).toContain(
-      `<img class="TopicHeader-image" src="https://img.example.com/${top.slug}.jpg" alt width="1200" height="675" loading="eager" decoding="async" referrerpolicy="no-referrer"/>`,
+      `<img class="TopicHeader-image" src="https://img.example.com/${top.slug}.jpg" alt width="1200" height="675" loading="eager" decoding="async" referrerpolicy="no-referrer">`,
     );
     expect(html.match(/<img class="TopicHeader-image"/g)).toHaveLength(1);
     expect(html).toContain('<a class="TopicHeader-credit" href="');

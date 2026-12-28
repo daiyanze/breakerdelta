@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The subscribe form itself (#145, board 32), an island for what happens
  * between a press of the button and the server's answer. `SubscribeForm.tsx`
@@ -28,8 +28,8 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import type { VNode } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { listen, onMount, signal } from "dicra";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { island } from "../../runtime/island.ts";
 import { Mascot } from "../Mascot/Mascot.tsx";
@@ -37,7 +37,7 @@ import { onSubmit, type SubscribeFieldProps } from "./form.ts";
 
 type Phase = "resting" | "sending" | "invalid" | "already" | "failed";
 
-function WarningIcon(): VNode {
+function WarningIcon(): JSX.Element {
   // The design system's interface icon: an 18px board, a 1.8px line (board 32).
   return (
     <svg class="SubscribeForm-icon" viewBox="0 0 18 18" aria-hidden="true">
@@ -47,70 +47,59 @@ function WarningIcon(): VNode {
   );
 }
 
-function SubscribeForm(props: SubscribeFieldProps): VNode {
+function SubscribeForm(props: SubscribeFieldProps): JSX.Element {
   const { answer } = props;
-  const [phase, setPhase] = useState<Phase>(
-    props.start === "sending" ? "sending" : (answer?.kind ?? "resting"),
-  );
-  const [value, setValue] = useState(props.value ?? "");
-  // The ticked reports are state: a render after a key press must not tick them again.
-  const [reports, setReports] = useState<readonly string[]>(
-    props.reports?.chosen ?? props.reports?.options.map((o) => o.value) ?? [],
-  );
+  const phase = signal<Phase>(props.start === "sending" ? "sending" : (answer?.kind ?? "resting"));
+  const reports = props.reports?.chosen ?? props.reports?.options.map((o) => o.value) ?? [];
   // Set once the island runs: the browser's own check gives way to `onSubmit`.
-  const [scripted, setScripted] = useState(false);
+  const scripted = signal(false);
 
-  useEffect(() => {
-    setScripted(true);
-    const restored = (e: PageTransitionEvent) => {
-      if (e.persisted) setPhase((p) => (p === "sending" ? "resting" : p));
-    };
-    window.addEventListener("pageshow", restored);
-    return () => window.removeEventListener("pageshow", restored);
-  }, []);
+  onMount(() => {
+    scripted.value = true;
+    listen(window, "pageshow", (e) => {
+      if (e.persisted && phase.peek() === "sending") phase.value = "resting";
+    });
+  });
 
-  const sending = phase === "sending";
+  const sending = () => phase.value === "sending";
   const submit = (e: SubmitEvent) => {
-    if (sending) {
+    if (sending()) {
       e.preventDefault();
       return;
     }
-    // The field as it is now, not the last render's copy: a browser's autofill,
-    // or a press right after typing, may come before that render.
     const field = (e.currentTarget as HTMLFormElement).elements.namedItem("email");
     if (!(field instanceof HTMLInputElement)) return;
-    setValue(field.value);
     const next = onSubmit(field.value);
-    setPhase(next);
+    phase.value = next;
     if (next === "invalid") {
       e.preventDefault();
       field.focus();
     }
   };
 
-  const message =
-    phase === "invalid"
-      ? { error: true, text: props.invalid }
-      : phase === "failed" && answer?.kind === "failed"
-        ? { error: true, text: answer.text }
-        : phase === "already" && answer?.kind === "already"
-          ? { error: false, text: answer.text }
-          : null;
+  const message = () => {
+    if (phase.value === "invalid") return { error: true, text: props.invalid };
+    if (phase.value === "failed" && answer?.kind === "failed")
+      return { error: true, text: answer.text };
+    if (phase.value === "already" && answer?.kind === "already")
+      return { error: false, text: answer.text };
+    return null;
+  };
   const messageId = `${props.id}-message`;
-  const resend = phase === "already" && answer?.kind === "already" ? answer.resend : undefined;
-  const button = sending
-    ? props.sending
-    : phase === "failed" && answer?.kind === "failed"
-      ? answer.retry
-      : props.button;
+  const button = () =>
+    sending()
+      ? props.sending
+      : phase.value === "failed" && answer?.kind === "failed"
+        ? answer.retry
+        : props.button;
 
   return (
-    <div class="SubscribeForm" data-state={phase}>
+    <div class="SubscribeForm" data-state={() => phase.value}>
       <form
         class="SubscribeForm-form"
         method="post"
         action={props.action}
-        noValidate={scripted}
+        novalidate={() => scripted.value}
         onSubmit={submit}
       >
         {props.art === undefined ? (
@@ -132,7 +121,7 @@ function SubscribeForm(props: SubscribeFieldProps): VNode {
             </label>
             <select class="SubscribeForm-choice" id={`${props.id}-choice`} name={props.choice.name}>
               {props.choice.options.map((o) => (
-                <option key={o.value} value={o.value} selected={o.value === props.choice?.value}>
+                <option value={o.value} selected={o.value === props.choice?.value}>
                   {o.label}
                 </option>
               ))}
@@ -146,20 +135,12 @@ function SubscribeForm(props: SubscribeFieldProps): VNode {
               {props.reports.legend}
             </span>
             {props.reports.options.map((o) => (
-              <label key={o.value} class="SubscribeForm-report">
+              <label class="SubscribeForm-report">
                 <input
                   type="checkbox"
                   name="reports"
                   value={o.value}
                   checked={reports.includes(o.value)}
-                  onChange={(e) => {
-                    const ticked = e.currentTarget.checked;
-                    setReports((now) =>
-                      ticked
-                        ? [...now.filter((v) => v !== o.value), o.value]
-                        : now.filter((v) => v !== o.value),
-                    );
-                  }}
                 />
                 <span>{o.label}</span>
               </label>
@@ -175,12 +156,11 @@ function SubscribeForm(props: SubscribeFieldProps): VNode {
           autocomplete="email"
           required
           placeholder={props.placeholder}
-          value={value}
-          onInput={(e) => setValue(e.currentTarget.value)}
-          readOnly={sending}
-          aria-invalid={phase === "invalid" ? "true" : undefined}
-          aria-describedby={message === null ? undefined : messageId}
-          autofocus={answer !== undefined && phase !== "sending"}
+          value={props.value ?? ""}
+          readonly={sending}
+          aria-invalid={() => (phase.value === "invalid" ? "true" : undefined)}
+          aria-describedby={() => (message() === null ? undefined : messageId)}
+          autofocus={answer !== undefined && phase.peek() !== "sending"}
         />
         <button class="SubscribeForm-submit" type="submit" disabled={sending}>
           {button}
@@ -213,24 +193,29 @@ function SubscribeForm(props: SubscribeFieldProps): VNode {
         class="SubscribeForm-message"
         id={messageId}
         role="status"
-        data-error={message?.error === true ? "" : undefined}
+        data-error={() => message()?.error === true}
       >
-        {message === null ? null : (
-          <>
-            {message.error ? <WarningIcon /> : null}
-            <span>{message.text}</span>
-          </>
-        )}
+        {() => {
+          const said = message();
+          return said === null ? null : (
+            <>
+              {said.error ? <WarningIcon /> : null}
+              <span>{said.text}</span>
+            </>
+          );
+        }}
       </p>
-      {resend === undefined ? null : (
-        <form class="SubscribeForm-resend" method="post" action={resend.action}>
-          {/* The address the server answered for, not what the field holds since. */}
-          <input type="hidden" name="email" value={props.value ?? ""} />
-          <Button variant="secondary" type="submit">
-            {resend.text}
-          </Button>
-        </form>
-      )}
+      {() =>
+        phase.value === "already" && answer?.kind === "already" && answer.resend !== undefined ? (
+          <form class="SubscribeForm-resend" method="post" action={answer.resend.action}>
+            {/* The address the server answered for, not what the field holds since. */}
+            <input type="hidden" name="email" value={props.value ?? ""} />
+            <Button variant="secondary" type="submit">
+              {answer.resend.text}
+            </Button>
+          </form>
+        ) : null
+      }
     </div>
   );
 }

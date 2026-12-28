@@ -202,7 +202,7 @@ describe("the subscribe form's post (issue 81)", () => {
     const { text } = await get("/ja/", fake().port);
     const form = text.slice(text.indexOf('<form class="SubscribeForm-form"'));
     expect(form).toContain('action="/ja/subscribe"');
-    expect(form).toMatch(/<input type="hidden" name="since" value="\d+"\/>/);
+    expect(form).toMatch(/<input type="hidden" name="since" value="\d+">/);
     expect(form).toContain('name="website" type="text" tabindex="-1" autocomplete="off"');
     expect(form).toContain('<a class="SubscribeForm-privacy" href="/ja/privacy">');
   });
@@ -217,7 +217,7 @@ describe("the links in the emails (issue 81)", () => {
     expect(calls).toEqual([{ method: "confirm", args: ["c-1"] }]);
     expect(main(text)).toContain("reader@example.org");
     expect(main(text)).toContain(
-      'action="/subscription/weekly"><input type="hidden" name="token" value="manage-1"/>',
+      'action="/subscription/weekly"><input type="hidden" name="token" value="manage-1">',
     );
   });
 
@@ -227,7 +227,7 @@ describe("the links in the emails (issue 81)", () => {
     });
     const expired = await get("/confirm?token=old", port);
     expect(main(expired.text)).toContain(
-      'action="/confirm/again"><input type="hidden" name="token" value="old"/>',
+      'action="/confirm/again"><input type="hidden" name="token" value="old">',
     );
     expect(main(expired.text)).not.toContain("/subscription/weekly");
     const sent = await post("/confirm/again", { token: "old" }, port);

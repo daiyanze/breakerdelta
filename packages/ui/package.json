@@ -18,8 +18,9 @@
   },
   "dependencies": {
     "@bd/contracts": "workspace:*",
-    "dicra": "file:../../vendor/dicra-0.1.0.tgz",
-    "preact": "^11.3.0",
-    "preact-render-to-string": "^6.8.3"
+    "dicra": "file:../../vendor/dicra-0.1.0.tgz"
+  },
+  "devDependencies": {
+    "happy-dom": "21.0.4"
   }
 }

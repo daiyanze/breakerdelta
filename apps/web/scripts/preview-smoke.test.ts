@@ -31,7 +31,7 @@ describe("preview-smoke", () => {
       const site = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => html(PAGE) });
       try {
         const { code, out } = await smoke(site.url.origin);
-        expect(out).toContain("smoke: 7 pages passed");
+        expect(out).toContain("smoke: 5 pages passed");
         expect(code).toBe(0);
       } finally {
         site.stop(true);
@@ -53,7 +53,7 @@ describe("preview-smoke", () => {
         hostname: "127.0.0.1",
         fetch(req) {
           const path = new URL(req.url).pathname;
-          if (path === "/waves") return Response.redirect(`${away.url.origin}/login`, 302);
+          if (path === "/reports") return Response.redirect(`${away.url.origin}/login`, 302);
           if (path === "/missing.css") return new Response("no", { status: 404 });
           if (path === "/search") return html(`<link rel="stylesheet" href="/missing.css">${PAGE}`);
           return html(PAGE);
@@ -62,13 +62,38 @@ describe("preview-smoke", () => {
       try {
         const { code, out } = await smoke(site.url.origin);
         expect(code).toBe(1);
-        expect(out).toContain(`FAIL /waves: left the site for ${away.url.origin}`);
+        expect(out).toContain(`FAIL /reports: left the site for ${away.url.origin}`);
         expect(out).toContain("FAIL /search: stylesheet /missing.css answered 404");
         expect(out).toContain("ok   /sources");
-        expect(out).toContain("smoke: 2 of 7 pages failed");
+        expect(out).toContain("smoke: 2 of 5 pages failed");
       } finally {
         site.stop(true);
         away.stop(true);
+      }
+    },
+    60_000,
+  );
+
+  test.skipIf(!hasBrowser)(
+    "walks a failed page once more: a chunk the edge has a moment later is no failure",
+    async () => {
+      let asked = 0;
+      const site = Bun.serve({
+        port: 0,
+        hostname: "127.0.0.1",
+        fetch(req) {
+          const path = new URL(req.url).pathname;
+          if (path === "/late.js") return new Response("", { status: asked++ === 0 ? 404 : 200 });
+          return html(path === "/search" ? `<script src="/late.js"></script>${PAGE}` : PAGE);
+        },
+      });
+      try {
+        const { code, out } = await smoke(site.url.origin);
+        expect(out).toContain("again /search: script /late.js answered 404");
+        expect(out).toContain("ok   /search");
+        expect(code).toBe(0);
+      } finally {
+        site.stop(true);
       }
     },
     60_000,

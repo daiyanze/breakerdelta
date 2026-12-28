@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The sources page, `/sources` (boards 15 and 16), and a source group's own
  * page, `/sources/<group>` (boards 22 and 23), issue 136. Both read the
@@ -40,7 +40,7 @@ import {
   SourceMembers,
 } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -148,10 +148,10 @@ export function sourcesShell(
   edition: Edition | null,
   title: string,
   description: string,
-  main: VNode,
+  main: JSX.Element,
   /** The page draws dicra's components (the data page). */
   dicra = false,
-): VNode {
+): JSX.Element {
   const full = `${title} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
     title: full,
@@ -175,7 +175,7 @@ export function sourcesShell(
         name: meta.siteName,
         strip: pageStrip(ctx, meta, edition, languages.menu),
       })}
-      <main class="page" id={MAIN_ID} tabIndex={-1}>
+      <main class="page" id={MAIN_ID} tabindex={-1}>
         {main}
       </main>
       {siteFooter(ctx, meta)}
@@ -239,7 +239,7 @@ function waveCard(
   };
 }
 
-function scanBand(detail: SourceDetail, t: Translate): VNode {
+function scanBand(detail: SourceDetail, t: Translate): JSX.Element {
   const count = (r: "reported" | "late" | "missed") =>
     detail.scans.filter((s) => s.result === r).length;
   const counts = { reported: count("reported"), late: count("late"), missed: count("missed") };

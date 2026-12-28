@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The page of a topic imported from Breaker Delta before 1.0 (ADR 0029,
  * decision 8), at its own `/topic/<slug>`: a heading with the line that says
@@ -143,7 +143,7 @@ export async function importedTopicPage(
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           <PageHero
             title={heading.text}
             text={importedLede(topic, ctx.lang, meta.timeZone, t)}

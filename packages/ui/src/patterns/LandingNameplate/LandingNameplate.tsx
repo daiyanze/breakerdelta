@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The newspaper nameplate (owner, 2026-12-28; SPEC.md): the name set
  * large and centred as a newspaper's, the round mark before it, Breaker
@@ -8,7 +8,7 @@
  * too. Server-rendered; the tools are the page's own (`LanguageMenu`,
  * `ThemeSwitch`).
  */
-import type { ComponentChildren, VNode } from "preact";
+import type { Child, JSX } from "dicra/jsx-runtime";
 import { Mascot } from "../Mascot/Mascot.tsx";
 import { MastheadMark } from "../Masthead/Masthead.tsx";
 
@@ -52,10 +52,10 @@ export interface LandingNameplateProps {
   /** The row of sections under the dateline (the site's pages; the landing page has none). */
   nav?: { label: string; links: readonly LandingNameplateLink[] };
   /** The language menu and the theme switch. */
-  children?: ComponentChildren;
+  children?: Child;
 }
 
-export function LandingNameplate(props: LandingNameplateProps): VNode {
+export function LandingNameplate(props: LandingNameplateProps): JSX.Element {
   const mascots = props.mascots !== false;
   const line = props.dateline;
   const nav = props.nav;
@@ -119,7 +119,6 @@ export function LandingNameplate(props: LandingNameplateProps): VNode {
         >
           {nav.links.map((l) => (
             <a
-              key={l.href}
               class="LandingNameplate-link"
               href={l.href}
               {...(l.current === true ? { "aria-current": "page" } : {})}

@@ -22,7 +22,7 @@ const docs = createDocs([
   page("en", "/other", "Other"),
   page("zh", "/other", "其他"),
 ]);
-const NOINDEX = '<meta name="robots" content="noindex"/>';
+const NOINDEX = '<meta name="robots" content="noindex">';
 
 async function head(origin: string, path: string) {
   const html = await (await docs.fetch(new Request(origin + path))).text();
@@ -33,12 +33,12 @@ describe("search engines (issue 647)", () => {
   test("at the docs' own address a page may be indexed, with its description and canonical", async () => {
     const h = await head(DOCS_ORIGIN, "/zh-hans/other");
     expect(h).not.toContain(NOINDEX);
-    expect(h).toContain(`<link rel="canonical" href="${DOCS_ORIGIN}/zh-hans/other"/>`);
-    expect(h).toContain('<meta name="description" content="其他 summary"/>');
-    expect(h).toContain('<meta property="og:description" content="其他 summary"/>');
-    expect(h).toContain(`<meta property="og:url" content="${DOCS_ORIGIN}/zh-hans/other"/>`);
-    expect(h).toContain('<meta property="og:type" content="article"/>');
-    expect(h).toContain(`<link rel="alternate" hreflang="en" href="${DOCS_ORIGIN}/other"/>`);
+    expect(h).toContain(`<link rel="canonical" href="${DOCS_ORIGIN}/zh-hans/other">`);
+    expect(h).toContain('<meta name="description" content="其他 summary">');
+    expect(h).toContain('<meta property="og:description" content="其他 summary">');
+    expect(h).toContain(`<meta property="og:url" content="${DOCS_ORIGIN}/zh-hans/other">`);
+    expect(h).toContain('<meta property="og:type" content="article">');
+    expect(h).toContain(`<link rel="alternate" hreflang="en" href="${DOCS_ORIGIN}/other">`);
     const ld = JSON.parse(
       h.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1] ?? "{}",
     );
@@ -54,7 +54,7 @@ describe("search engines (issue 647)", () => {
   test("at another address the page is noindex and points to the docs' own", async () => {
     const h = await head("https://bd-docs.example.workers.dev", "/other");
     expect(h).toContain(NOINDEX);
-    expect(h).toContain(`<link rel="canonical" href="${DOCS_ORIGIN}/other"/>`);
+    expect(h).toContain(`<link rel="canonical" href="${DOCS_ORIGIN}/other">`);
     expect(h).not.toContain("workers.dev");
   });
 

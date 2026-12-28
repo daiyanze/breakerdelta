@@ -148,7 +148,7 @@ describe("the search page, issue 142", () => {
   test("in Chinese and Japanese: the page's own words and paths", async () => {
     const zh = await page(busy, "/zh-hans/search?q=chipmaker");
     expect(zh).toContain('action="/zh-hans/search"');
-    expect(zh).toContain('<label for="search-q-');
+    expect(zh).toContain('<label for="search-q">');
     expect(zh).toContain(">搜索标题、摘要和来源名称</label>");
     expect(zh).toContain("2 个浪、31 条回波和 1 个来源提到“chipmaker”。");
     expect(zh).toContain('href="/zh-hans/search?q=chipmaker&amp;in=echoes">回波，31</a>');

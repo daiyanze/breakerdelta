@@ -248,7 +248,7 @@ describe("a report's page (owner, 2026-12-22)", () => {
     );
     // The week's report closes its own row.
     expect(out).toContain(
-      '<span class="IssueCalendar-day">22</span></li><li class="IssueCalendar-cell" data-weekly="true">' +
+      '<span class="IssueCalendar-day">22</span></li><li class="IssueCalendar-cell" data-weekly>' +
         '<a class="IssueCalendar-link" href="/zh-hans/reports/weekly/2026-11-16"',
     );
     expect(out).toContain('href="/zh-hans/archive" data-variant="secondary">1.0 之前的旧版</a>');

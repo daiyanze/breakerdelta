@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The top of the topic page (#125; owner, 2026-12-22, the redesign;
  * `design/system/components/TopicHeader`): the headline, the summary under
@@ -9,7 +9,7 @@
  * place. Server-rendered; `CopyLink` in it is an island, the earlier versions
  * are a `<details>`. Every string is finished text. Styles: `TopicHeader.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import CopyLink, { type CopyLinkProps } from "../../primitives/CopyLink/CopyLink.island.tsx";
 
@@ -82,24 +82,16 @@ export interface TopicHeaderProps {
 /** Between two sentences: a full-width stop brings its own space. */
 const gap = (sentence: string) => (/[。）]$/.test(sentence) ? "" : " ");
 
-const note = (runs: readonly TopicNoteRun[], key: number) => (
-  <p key={key} class="TopicHeader-note">
-    {runs.map((run, k) =>
-      typeof run === "string" ? (
-        run
-      ) : (
-        <span key={k} lang={run.lang}>
-          {run.text}
-        </span>
-      ),
-    )}
+const note = (runs: readonly TopicNoteRun[]) => (
+  <p class="TopicHeader-note">
+    {runs.map((run) => (typeof run === "string" ? run : <span lang={run.lang}>{run.text}</span>))}
   </p>
 );
 
 const published = (s: TopicSummary) => (
   <>
     {s.cautions.map((c) => (
-      <p key={c.kind} class="TopicHeader-caution" data-kind={c.kind}>
+      <p class="TopicHeader-caution" data-kind={c.kind}>
         <strong>{c.name}</strong> {c.why}
       </p>
     ))}
@@ -107,7 +99,7 @@ const published = (s: TopicSummary) => (
       {s.body.text}
     </p>
     {s.corrections.map((c) => (
-      <p key={c.id} class="TopicHeader-correction">
+      <p class="TopicHeader-correction">
         <strong>{c.title}</strong> <span lang={c.text.lang}>{c.text.text}</span>
       </p>
     ))}
@@ -120,7 +112,7 @@ const published = (s: TopicSummary) => (
           <summary class="TopicHeader-toggle">{s.earlier.name}</summary>
           <ol class="TopicHeader-versions">
             {s.earlier.versions.map((v) => (
-              <li key={v.version}>
+              <li>
                 {v.text}
                 {gap(v.text)}
                 <span lang={v.reason.lang}>{v.reason.text}</span>
@@ -157,7 +149,7 @@ const picture = (image: TopicImage) => (
   </figure>
 );
 
-export function TopicHeader(props: TopicHeaderProps): VNode {
+export function TopicHeader(props: TopicHeaderProps): JSX.Element {
   const { summary, image, save } = props;
   return (
     <section

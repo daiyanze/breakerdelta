@@ -1,13 +1,13 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import { MASCOT_COLORS, MASCOT_WIDTH } from "../../tokens/index.ts";
 import css from "./Mascot.css" with { type: "text" };
 import mascotStates from "./Mascot.states.tsx";
 import { BREAKER_POSES, DELTA_POSES, Mascot, type MascotProps } from "./Mascot.tsx";
 
-function body(node: VNode): string {
+function body(node: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
       {node}

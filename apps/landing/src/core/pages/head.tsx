@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * What every landing page adds to the `<head>` (#488, #647): the robots
  * rule, the canonical address and the page in each language at the
@@ -9,7 +9,7 @@
 
 import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
 import type { JsonLd } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { AI_CATALOG_PATH, LLMS_PATH } from "../files.ts";
 import { alternates, pathIn } from "../languages.ts";
 import { LANDING } from "../links.ts";
@@ -36,7 +36,7 @@ export function landingHead(
   lang: Language,
   origin: string,
   meta: LandingMeta,
-): VNode {
+): JSX.Element {
   const url = LANDING + pathIn(path, lang);
   return (
     <>
@@ -50,10 +50,10 @@ export function landingHead(
       <meta property="og:site_name" content="Breaker Delta" />
       <meta name="twitter:card" content="summary" />
       {ICON_LINKS.map((link) => (
-        <link key={link.href} {...link} />
+        <link {...link} />
       ))}
       {alternates(path, LANDING).map((l) => (
-        <link key={l.hreflang} rel="alternate" hreflang={l.hreflang} href={l.href} />
+        <link rel="alternate" hreflang={l.hreflang} href={l.href} />
       ))}
       {/* For agents (AgentReady AR-READ-06): llms.txt and the AI Catalog. */}
       <link rel="alternate" type="text/markdown" title="llms.txt" href={LLMS_PATH} />

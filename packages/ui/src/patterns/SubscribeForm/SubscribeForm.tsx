@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The subscribe form in the footer (#145, board 32) in each of its six
  * states: resting, sending, sent, not an email address, already
@@ -7,7 +7,7 @@
  * Breaker the gull flying and the message, drawn here without script.
  * Styles: `SubscribeForm.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
 import type { SubscribeFormProps } from "./form.ts";
@@ -20,7 +20,7 @@ export {
   type SubscribeState,
 } from "./form.ts";
 
-export function SubscribeForm(props: SubscribeFormProps): VNode {
+export function SubscribeForm(props: SubscribeFormProps): JSX.Element {
   const { answer, ...rest } = props;
   if (answer?.kind !== "sent") {
     return <SubscribeFormIsland {...rest} {...(answer === undefined ? {} : { answer })} />;

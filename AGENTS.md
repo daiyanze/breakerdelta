@@ -58,7 +58,7 @@ bun run docs         # the docs site, locally (ADR 0028)
   `primitives`, `patterns`, each importing only the ones before it, and the
   areas `styles`, `catalog`, `build`. `tokens` is the only reader of
   `design/system/tokens.json`. `runtime` holds `Document` and
-  `renderDocument`, the one place HTML text is made (Preact rendered on the
+  `renderDocument`, the one place HTML text is made (dicra's JSX, ADR 0046, rendered on the
   server, so escaping is the renderer's). Imports no app. See its README.
 - `packages/queries` - the read query layer (#57, ADR 0024): the read
   contracts' `ReadQueries` over the Database port. Never writes. The site
@@ -77,7 +77,7 @@ bun run docs         # the docs site, locally (ADR 0028)
   and the desk's mail and subscriber actions are done by `apps/pipeline`
   over the service binding (ADR 0009, 0010). Its routes are
   a table of `URLPattern`s (`src/core/routes.ts`); a route reads through the
-  read contracts and returns a Preact document (`src/core/pages`) or a
+  read contracts and returns a dicra document (`src/core/pages`) or a
   `Response`. It holds no component of its own.
 - `apps/landing` - the official root domain's landing page (ADR 0026), not
   part of an instance: no database; it reads a beat's public read API only.
@@ -153,7 +153,7 @@ repeats, move its rule up this table (`docs/development.md`, "Lessons").
 | `@bd/ui` layers (ADR 0020, section 3) | `check-deps` rules per layer and area; `tokens` has no DOM, Bun or Cloudflare types (`packages/ui/tsconfig.tokens.json`); `tokens.gen.ts` matches `tokens.json` (`packages/ui/scripts/generate-tokens.test.ts`) | check, types, test |
 | Every `.tsx` names its JSX runtime on its first line (ADR 0020, section 3) | `scripts/jsx-pragma.test.ts` | test |
 | Every component folder has a states file and an entry in `CATALOG` (ADR 0020, section 12) | `packages/ui/src/catalog/catalog.test.tsx` | test |
-| UI from Tide Paper tokens and components (ADR 0020, section 12) | `scripts/check-ui.ts`: no literal colour, size or font name in `apps/web/src` or in `packages/ui/src` outside `tokens` (a listed breakpoint in a query excepted); `document` or `window` only in a `*.island.tsx`; `dangerouslySetInnerHTML` only in `Document`; an island imports no island and only types from `@bd/contracts`; no `.css` file, `style=`, `<style>` or class rule in `apps/*`; the JSX pragma; exceptions listed in the script with a reason each | check |
+| UI from Tide Paper tokens and components (ADR 0020, section 12) | `scripts/check-ui.ts`: no literal colour, size or font name in `apps/web/src` or in `packages/ui/src` outside `tokens` (a listed breakpoint in a query excepted); `document` or `window` only in a `*.island.tsx`; text written as code (a `<script>` with text, `raw`, `<Html>`, `html\`\``, `innerHTML`) only in `Document`; an island imports no island and only types from `@bd/contracts`; no `.css` file, `style=`, `<style>` or class rule in `apps/*`; the JSX pragma; exceptions listed in the script with a reason each | check |
 | Component specs (#259) | `scripts/check-ui.ts`: every component folder has `<Name>.states.tsx` and a `SPEC.md` with the sections of `packages/ui/SPEC.md` and a design file that exists | check |
 | `/_catalog` is local only (ADR 0020, section 12) | the `apps/web/src/cloudflare` rule in `check-deps` keeps `@bd/ui/catalog` out of the Worker; `apps/web/src/cloudflare/worker.test.ts` gets 404 | check, test |
 | A UI change shows in screenshots (#258) | `bun run ui:screens` compares every state with where the branch left develop, run by hand: locally, or the `screenshots` job in `screens.yml` from the Actions tab (owner, 2026-12-19: no longer on every pull request, and no nightly run). A component the change does not touch fails it, unless the run allows surprises: on a pull request only the owner says so; an agent never does | by hand |
@@ -203,12 +203,12 @@ text, regular expressions and comments are not strings), and a
 template's `${}` part is read as a variable, so a value built at run time
 from parts passes. A `font` shorthand fails only when something other than
 variables, sizes and its keywords is left. A `.css` file is read whole,
-comments blanked. Globals, `dangerouslySetInnerHTML` and `style=` are
+comments blanked. Globals, text written as code and `style=` are
 matched on the code with comments blanked, strings included. A file the
 parser cannot read fails.
 Other apps' source is
 read for `.css` files, `style=`, class rules, globals and
-`dangerouslySetInnerHTML`, not for sizes or fonts. Tests are not read, and
+text written as code, not for sizes or fonts. Tests are not read, and
 only files git tracks or would add, so ignored build output is left out.
 
 ## Protected paths (CODEOWNERS)

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import NextEdition, { type NextEditionProps } from "./NextEdition.island.tsx";
 

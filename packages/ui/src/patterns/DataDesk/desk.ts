@@ -1,7 +1,7 @@
 /**
  * The data page's arithmetic (owner, 2026-12-27: one page for tables, charts
  * and filters). Pure: the page's rows and the reader's filters in, the rows
- * to show, the bars and the pivot table out. No Preact and no clock, so the
+ * to show, the bars and the pivot table out. No JSX and no clock, so the
  * server and the island give the same answer, and a test needs no DOM.
  */
 

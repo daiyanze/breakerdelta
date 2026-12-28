@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "Run your own" on the about page (#132, boards 09 and 10): a band whose
  * content is the ways to run the same code, each a heading, a sentence, an
@@ -7,7 +7,7 @@
  * repository. The page passes every word, command and href. Styles:
  * `RunYourOwn.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 
 export interface RunWay {
@@ -36,7 +36,7 @@ export interface RunYourOwnProps {
   ways: readonly RunWay[];
 }
 
-export function RunYourOwn(props: RunYourOwnProps): VNode {
+export function RunYourOwn(props: RunYourOwnProps): JSX.Element {
   return (
     <Band
       id={props.id}
@@ -47,7 +47,7 @@ export function RunYourOwn(props: RunYourOwnProps): VNode {
     >
       <div class="RunYourOwn">
         {props.ways.map((w) => (
-          <div key={w.title} class="RunYourOwn-way">
+          <div class="RunYourOwn-way">
             <h3 class="RunYourOwn-title">{w.title}</h3>
             <p class="RunYourOwn-text">{w.text}</p>
             {w.command === undefined ? null : (

@@ -10,7 +10,7 @@
  * props; hover and focus are not states, the screenshot run moves the
  * pointer and the focus (section 12).
  */
-import { type ComponentType, h, type VNode } from "preact";
+import { type JSX, jsx } from "dicra/jsx-runtime";
 import aboutComicStates from "../patterns/AboutComic/AboutComic.states.tsx";
 import backIssuesStates from "../patterns/BackIssues/BackIssues.states.tsx";
 import bandStates from "../patterns/Band/Band.states.tsx";
@@ -86,7 +86,7 @@ import filtersStates from "../primitives/Filters/Filters.states.tsx";
 import noticeStates from "../primitives/Notice/Notice.states.tsx";
 import searchEntryStates from "../primitives/SearchEntry/SearchEntry.states.tsx";
 import themeSwitchStates from "../primitives/ThemeSwitch/ThemeSwitch.states.tsx";
-import type { States } from "../runtime/index.ts";
+import type { Component, States } from "../runtime/index.ts";
 import type { Theme } from "../tokens/index.ts";
 
 /** The layers a component lives in, first to last. */
@@ -104,14 +104,14 @@ export interface CatalogEntry {
   /** The state names, in the order the states file declares them. */
   states: readonly string[];
   /** The component in one of its states. */
-  render(state: string): VNode;
+  render(state: string): JSX.Element;
 }
 
 /** The themes every state is shown in. */
 export const THEMES: readonly Theme[] = ["light", "dark"];
 
 function entry<P>(name: string, layer: ComponentLayer, declared: States<P>): CatalogEntry {
-  const component = declared.component as ComponentType<P> & { islandName?: string };
+  const component = declared.component as Component<P> & { islandName?: string };
   return {
     name,
     layer,
@@ -120,7 +120,10 @@ function entry<P>(name: string, layer: ComponentLayer, declared: States<P>): Cat
     render(state) {
       const props = declared.states[state];
       if (props === undefined) throw new Error(`${name} has no state "${state}"`);
-      return h(declared.component as ComponentType<object>, props as object);
+      return jsx(
+        declared.component as (props: object) => JSX.Element,
+        props as Record<string, unknown>,
+      );
     },
   };
 }

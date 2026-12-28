@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The blocks under an edition's news (owner, 2026-12-22; `FrontBlocks` in
  * `@bd/ui`): the waves this site had before the mainstream press, and the
@@ -10,7 +10,7 @@
  */
 import type { Edition, Language, RankRow } from "@bd/contracts";
 import { FrontBlocks, type FrontBlocksProps } from "@bd/ui/patterns";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import type { Translate } from "../strings/index.ts";
 import { shortTitle } from "./front.tsx";
 
@@ -62,7 +62,7 @@ export function frontBlocks(
   lang: Language,
   t: Translate,
   href: Href,
-): VNode | null {
+): JSX.Element | null {
   const props: FrontBlocksProps = {
     ...early(edition, lang, t, href),
     ...launches(edition, lang, t),

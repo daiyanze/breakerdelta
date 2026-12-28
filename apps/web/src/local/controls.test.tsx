@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { CATALOG } from "@bd/ui/catalog";
 import { Document, renderDocument } from "@bd/ui/runtime";
@@ -62,6 +62,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "Band-link",
       "Button",
       "Clipping",
+      "DataDesk-link",
       "DataLinks-item",
       "DeskBar-button",
       "DeskBar-link",

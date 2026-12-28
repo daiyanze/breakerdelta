@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * A section's page (`/section/<key>`; owner, 2026-12-27: a page for each
  * category): the latest edition's waves of one category (`RankRow.category`,
@@ -54,7 +54,7 @@ export async function sectionPage(ctx: RouteContext): Promise<RouteResult> {
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           {edition === null ? (
             noEdition(meta, ctx.lang, t)
           ) : (

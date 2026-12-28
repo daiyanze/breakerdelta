@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The footer every public page ends with (#111). Its words come first and
  * its picture last (owner, 2026-12-28: "把 footer 的文字提上面，然后底部
@@ -21,8 +21,7 @@
  * (owner, 2026-12-27). The form and its answers are `SubscribeForm` (#145),
  * an island; the rest is not, the motion is CSS only. Styles: `Footer.css`.
  */
-import type { VNode } from "preact";
-import { useId } from "preact/hooks";
+import type { JSX } from "dicra/jsx-runtime";
 import { BREAKER } from "../Mascot/breaker.tsx";
 import { DELTA } from "../Mascot/delta.tsx";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
@@ -79,6 +78,8 @@ export interface FooterBeats {
 }
 
 export interface FooterProps {
+  /** What the ids in it start with, "footer" unless the page has another footer (the catalog's has). */
+  id?: string;
   /** The subscribe form; left out when the site sends no email. */
   subscribe?: FooterSubscribe;
   /**
@@ -106,7 +107,7 @@ export interface FooterProps {
   beats?: FooterBeats;
 }
 
-function SisterBeats(props: FooterBeats & { id: string }): VNode {
+function SisterBeats(props: FooterBeats & { id: string }): JSX.Element {
   const items = props.all === undefined ? props.links : [...props.links, props.all];
   return (
     <section class="Footer-beats" aria-labelledby={props.id}>
@@ -115,7 +116,7 @@ function SisterBeats(props: FooterBeats & { id: string }): VNode {
       </h2>
       <ul class="Footer-beats-list">
         {items.map((b) => (
-          <li key={b.href} class="Footer-beat">
+          <li class="Footer-beat">
             <a class="Footer-beat-name" href={b.href}>
               {b.name}
             </a>
@@ -141,7 +142,7 @@ export const LAMP = { x: 120, y: -256 } as const;
  * Its paint is `Footer.css`'s classes, so another picture that draws it
  * (`WaveArt`, ADR 0031 section 5) gets the same tower, not a second design.
  */
-export function LighthouseShape(): VNode {
+export function LighthouseShape(): JSX.Element {
   return (
     <>
       <rect
@@ -246,7 +247,7 @@ function seat(m: { middle: number; foot: number; x: number; scale: number }): st
  * footer's own drawing: the mascot's poses are board 33's and have none
  * asleep. Painted by `Mascot.css`'s classes, as the poses are.
  */
-function Roosting(): VNode {
+function Roosting(): JSX.Element {
   return (
     <>
       <path
@@ -303,7 +304,7 @@ function Roosting(): VNode {
  * `Mascot.css`) by day, and asleep there at night. Both pairs are drawn,
  * each under a mask `Footer.css` fills in one theme only. The beams are drawn first, so the tower stands over them.
  */
-function Shore(props: { label: string }): VNode {
+function Shore(props: { label: string }): JSX.Element {
   const lamp = `${SHORE_LAMP.x},${SHORE_LAMP.y}`;
   return (
     <svg
@@ -446,13 +447,12 @@ function crestPath(s: Swell, n: number): string {
   return d;
 }
 
-function Sea(props: { id: string }): VNode {
+function Sea(props: { id: string }): JSX.Element {
   return (
     <svg class="Footer-swells" aria-hidden="true">
       <defs>
         {SEA.swells.map((s, i) => (
           <pattern
-            key={s.top}
             id={`${props.id}-${i}`}
             patternUnits="userSpaceOnUse"
             patternTransform={`translate(${s.shift} 0)`}
@@ -465,9 +465,8 @@ function Sea(props: { id: string }): VNode {
         ))}
       </defs>
       <rect class="Footer-water Footer-water-0" width="100%" height="100%" />
-      {SEA.swells.map((s, i) => (
+      {SEA.swells.map((_, i) => (
         <rect
-          key={s.top}
           class={`Footer-swell Footer-swell-${i + 1}`}
           x={-SEA.drift}
           width="400%"
@@ -480,7 +479,7 @@ function Sea(props: { id: string }): VNode {
 }
 
 /** The sky's own things: a cloud by day; the moon and a few stars by night (`Footer.css` shows one set). */
-function Decor(): VNode {
+function Decor(): JSX.Element {
   return (
     <svg class="Footer-decor" viewBox="0 0 300 120" aria-hidden="true">
       <path
@@ -501,7 +500,7 @@ function Decor(): VNode {
 }
 
 /** The moon's light on the water, at night only: dashes that widen toward the shore. */
-function Glint(): VNode {
+function Glint(): JSX.Element {
   return (
     <svg class="Footer-glint" viewBox="-50 0 100 120" aria-hidden="true">
       <path
@@ -513,7 +512,7 @@ function Glint(): VNode {
 }
 
 /** The sailboat (board 01's drawing), in its own box of 84 × 80 units, the waterline at y 0. */
-function Boat(): VNode {
+function Boat(): JSX.Element {
   return (
     <svg class="Footer-boat" viewBox="-42 -62 84 80" aria-hidden="true">
       <g class="Footer-bob">
@@ -530,14 +529,13 @@ function Boat(): VNode {
   );
 }
 
-export function Footer(props: FooterProps): VNode {
+export function Footer(props: FooterProps): JSX.Element {
   const form = props.subscribe;
-  // Ties the label to its field, unique per footer on the page (the catalog shows several).
-  const id = useId();
-  const fieldId = `footer-email-${id}`;
-  const beatsId = `footer-beats-${id}`;
-  const groupId = `footer-group-${id}`;
-  const seaId = `footer-sea-${id}`;
+  const id = props.id ?? "footer";
+  const fieldId = `${id}-email`;
+  const beatsId = `${id}-beats`;
+  const groupId = `${id}-group`;
+  const seaId = `${id}-sea`;
   const columns = props.columns.filter((c) => c.links.length > 0);
   const lead = props.brand !== undefined || form !== undefined;
   return (
@@ -565,13 +563,13 @@ export function Footer(props: FooterProps): VNode {
           ) : null}
           <nav class="Footer-nav" aria-label={props.navLabel}>
             {columns.map((c, i) => (
-              <section key={c.title} class="Footer-group" aria-labelledby={`${groupId}-${i}`}>
+              <section class="Footer-group" aria-labelledby={`${groupId}-${i}`}>
                 <h2 class="Footer-group-title" id={`${groupId}-${i}`}>
                   {c.title}
                 </h2>
                 <ul class="Footer-group-list">
                   {c.links.map((l) => (
-                    <li key={l.href}>
+                    <li>
                       <a
                         class="Footer-link"
                         href={l.href}
@@ -588,12 +586,10 @@ export function Footer(props: FooterProps): VNode {
         </div>
         <div class="Footer-notes">
           {props.notes.map((n) => (
-            <span key={n} class="Footer-note">
-              {n}
-            </span>
+            <span class="Footer-note">{n}</span>
           ))}
           {(props.barLinks ?? []).map((l) => (
-            <a key={l.href} class="Footer-bar-link Footer-note" href={l.href}>
+            <a class="Footer-bar-link Footer-note" href={l.href}>
               {l.label}
             </a>
           ))}

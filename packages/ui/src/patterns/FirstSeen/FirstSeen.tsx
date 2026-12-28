@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "Who had it first" on the topic page (owner, 2026-12-22;
  * `design/system/components/FirstSeen`): one row a source, in the order they
@@ -9,7 +9,7 @@
  * with no address a page may link to is the same row without one. Styles:
  * `FirstSeen.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 
 export interface FirstSeenRow {
   /** The echo's id. */
@@ -42,8 +42,8 @@ export interface FirstSeenProps {
 }
 
 const item = (row: FirstSeenRow) => (
-  <li key={row.id} class="FirstSeen-row">
-    <time class="FirstSeen-time" dateTime={row.at}>
+  <li class="FirstSeen-row">
+    <time class="FirstSeen-time" datetime={row.at}>
       {row.time}
     </time>
     <span class="FirstSeen-source">{row.source}</span>
@@ -60,13 +60,13 @@ const item = (row: FirstSeenRow) => (
   </li>
 );
 
-export function FirstSeen(props: FirstSeenProps): VNode {
+export function FirstSeen(props: FirstSeenProps): JSX.Element {
   const { rows, wave, rest } = props;
   const became =
     wave === undefined ? null : (
-      <li key="wave" class="FirstSeen-wave">
+      <li class="FirstSeen-wave">
         <strong>
-          <time dateTime={wave.at}>{wave.lead}</time>
+          <time datetime={wave.at}>{wave.lead}</time>
         </strong>
         {wave.text === undefined ? null : <span>{wave.text}</span>}
       </li>

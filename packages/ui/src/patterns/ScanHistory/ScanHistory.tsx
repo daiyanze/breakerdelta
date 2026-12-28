@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "Has it missed scans?" on a source group's page (#136, boards 22 and 23):
  * the group's last scans, oldest first, as a strip of cells in rows of
@@ -7,7 +7,7 @@
  * as well as colour. The strip is one image with a finished label; a legend
  * and a sentence say the same in words. Styles: `ScanHistory.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 
 export type ScanResult = "reported" | "late" | "missed";
@@ -42,7 +42,7 @@ export interface ScanHistoryProps {
 }
 
 /** One cell, at the top left corner `x`, `y`. */
-function Cell(props: { result: ScanResult; x: number; y: number }): VNode {
+function Cell(props: { result: ScanResult; x: number; y: number }): JSX.Element {
   const { result, x, y } = props;
   if (result === "reported") {
     return <rect class="ScanHistory-reported" x={x} y={y} width={CELL_W} height={CELL_H} />;
@@ -83,7 +83,7 @@ export function stripBox(count: number): { width: number; height: number } {
 }
 
 /** A legend's small cell. */
-function Key(props: { result: ScanResult }): VNode {
+function Key(props: { result: ScanResult }): JSX.Element {
   return (
     <svg class="ScanHistory-key" viewBox={`0 0 ${CELL_W} ${CELL_H}`} aria-hidden="true">
       <Cell result={props.result} x={0} y={0} />
@@ -91,7 +91,7 @@ function Key(props: { result: ScanResult }): VNode {
   );
 }
 
-export function ScanHistory(props: ScanHistoryProps): VNode {
+export function ScanHistory(props: ScanHistoryProps): JSX.Element {
   const box = stripBox(props.scans.length);
   const results: readonly ScanResult[] = ["reported", "late", "missed"];
   return (
@@ -109,7 +109,6 @@ export function ScanHistory(props: ScanHistoryProps): VNode {
             >
               {props.scans.map((result, i) => (
                 <Cell
-                  key={i}
                   result={result}
                   x={(i % SCANS_PER_ROW) * (CELL_W + GAP)}
                   y={Math.floor(i / SCANS_PER_ROW) * (CELL_H + GAP)}
@@ -118,7 +117,7 @@ export function ScanHistory(props: ScanHistoryProps): VNode {
             </svg>
             <ul class="ScanHistory-legend">
               {results.map((r) => (
-                <li key={r} class="ScanHistory-item">
+                <li class="ScanHistory-item">
                   <Key result={r} />
                   {props.legend[r]}
                 </li>

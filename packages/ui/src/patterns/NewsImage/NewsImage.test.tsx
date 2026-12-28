@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
 import newsStates from "./NewsImage.states.tsx";
@@ -24,7 +24,7 @@ describe("news image (ADR 0031)", () => {
       '<figure class="NewsImage"><div class="NewsImage-frame"><svg class="WaveArt"',
     );
     expect(out).toContain(
-      '</svg><img class="NewsImage-image" src="https://img.example.com/a.jpg" alt width="1200" height="675" loading="lazy" decoding="async" referrerpolicy="no-referrer"/></div>',
+      '</svg><img class="NewsImage-image" src="https://img.example.com/a.jpg" alt width="1200" height="675" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>',
     );
     expect(out).toEndWith(
       '<figcaption class="NewsImage-credit"><a class="NewsImage-source" href="https://example.com/a">Image: example.com</a></figcaption></figure>',

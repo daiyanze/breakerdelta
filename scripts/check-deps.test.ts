@@ -520,13 +520,22 @@ describe("check-deps", () => {
       file("packages/ui/src/primitives/pkg.ts", 'import type { RankRow } from "@bd/contracts";');
       file("packages/ui/src/runtime/pkg.ts", 'import { core } from "@bd/core";');
       file("packages/ui/src/patterns/ok.ts", 'import type { RankRow } from "@bd/contracts";');
-      file("packages/ui/src/primitives/compat.ts", 'import { forwardRef } from "preact/compat";');
+      file("packages/ui/src/primitives/compat.ts", 'import { DataTable } from "dicra/preact";');
       const found = all();
       expect(found).toContain('ui/src/tokens/pkg.ts imports "zod"');
       expect(found).toContain('ui/src/primitives/pkg.ts imports "@bd/contracts"');
       expect(found).toContain('ui/src/runtime/pkg.ts imports "@bd/core"');
-      expect(found).toContain('ui/src/primitives/compat.ts imports "preact/compat"');
+      expect(found).toContain('ui/src/primitives/compat.ts imports "dicra/preact"');
       expect(found).not.toContain("patterns/ok.ts");
+    });
+
+    test("only a test reaches what the tests share", () => {
+      file("packages/ui/src/testing/dom.ts", "export const dom = 1;");
+      file("packages/ui/src/patterns/a.test.ts", 'import { dom } from "../testing/dom.ts";');
+      file("packages/ui/src/patterns/a.ts", 'import { dom } from "../testing/dom.ts";');
+      const found = all();
+      expect(found).toContain('packages/ui/src/patterns/a.ts imports "../testing/dom.ts"');
+      expect(found).not.toContain("a.test.ts");
     });
 
     test("tokens import tokens.json and no other JSON file", () => {
@@ -634,30 +643,30 @@ describe("check-deps", () => {
       );
     });
 
-    test("site pages may use tokens, runtime, patterns and preact, not the renderer itself (#271)", () => {
+    test("site pages may use tokens, runtime, patterns and dicra, not the renderer itself (#271)", () => {
       file("apps/web/src/core/ui-ok.ts", 'import { colorOf } from "@bd/ui/tokens";');
       file(
         "apps/web/src/core/pages/ok.tsx",
         [
           'import { Band } from "@bd/ui/patterns";',
           'import { Document } from "@bd/ui/runtime";',
-          'import type { VNode } from "preact";',
-          'import { jsx } from "preact/jsx-runtime";',
+          'import { signal } from "dicra";',
+          'import { jsx } from "dicra/jsx-runtime";',
         ].join("\n"),
       );
       file("apps/web/src/core/ui-build.ts", 'import { buildClient } from "@bd/ui/build";');
       file("apps/web/src/core/ui-styles.ts", 'import { uiCss } from "@bd/ui/styles";');
-      file("apps/web/src/core/render.ts", 'import { render } from "preact-render-to-string";');
-      file("apps/web/src/core/compat.ts", 'import { useState } from "preact/compat";');
-      file("apps/web/src/local/render.ts", 'import { render } from "preact-render-to-string";');
+      file("apps/web/src/core/render.ts", 'import { renderToString } from "dicra/server";');
+      file("apps/web/src/core/compat.ts", 'import { DataTable } from "dicra/preact";');
+      file("apps/web/src/local/render.ts", 'import { renderToString } from "dicra/server";');
       const found = all();
       expect(found).not.toContain("core/ui-ok.ts");
       expect(found).not.toContain("pages/ok.tsx");
       expect(found).toContain('web/src/core/ui-build.ts imports "@bd/ui/build"');
       expect(found).toContain('web/src/core/ui-styles.ts imports "@bd/ui/styles"');
-      expect(found).toContain('web/src/core/render.ts imports "preact-render-to-string"');
-      expect(found).toContain('web/src/core/compat.ts imports "preact/compat"');
-      expect(found).toContain('web/src/local/render.ts imports "preact-render-to-string"');
+      expect(found).toContain('web/src/core/render.ts imports "dicra/server"');
+      expect(found).toContain('web/src/core/compat.ts imports "dicra/preact"');
+      expect(found).toContain('web/src/local/render.ts imports "dicra/server"');
     });
 
     test("only the local site adapter imports the catalog; the Worker never does (#258, L7)", () => {
@@ -691,7 +700,7 @@ describe("check-deps", () => {
       file("packages/ui/src/patterns/Mail/Mail.tsx", mail);
       file("packages/mail/src/ok.tsx", 'import { render } from "@react-email/render";');
       file("packages/mail/src/tokens.ts", 'import { colorOf } from "@bd/ui/tokens";');
-      file("packages/mail/src/preact.tsx", 'import { h } from "preact";');
+      file("packages/mail/src/dicra.tsx", 'import { signal } from "dicra";');
       file("packages/mail/src/patterns.tsx", 'import { Band } from "@bd/ui/patterns";');
       const found = all();
       expect(found).not.toContain("apps/pipeline/src/core/mail-ok.ts");
@@ -703,7 +712,7 @@ describe("check-deps", () => {
       }
       expect(found).toContain('apps/local/mail.ts imports "@bd/mail"');
       expect(found).toContain('packages/ui/src/patterns/Mail/Mail.tsx imports "@bd/mail"');
-      expect(found).toContain('packages/mail/src/preact.tsx imports "preact"');
+      expect(found).toContain('packages/mail/src/dicra.tsx imports "dicra"');
       expect(found).toContain('packages/mail/src/patterns.tsx imports "@bd/ui/patterns"');
     });
   });

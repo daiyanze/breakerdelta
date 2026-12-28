@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "How tall is a wave?" on the about page (#132, boards 09 and 10): a band
  * whose content is the parts of wave height, each a name and a sentence,
@@ -8,7 +8,7 @@
  * axis ("24 hours", "48 hours") and the chart, and passes every word.
  * Styles: `WaveHeight.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 
 export interface WaveHeightPart {
@@ -66,7 +66,7 @@ const MARKS = [0, 1, 2].map((n) => ({
   height: START / 2 ** n,
 }));
 
-function DecayChart(props: WaveHeightProps["chart"]): VNode {
+function DecayChart(props: WaveHeightProps["chart"]): JSX.Element {
   const [start, one, two] = MARKS as [(typeof MARKS)[0], (typeof MARKS)[0], (typeof MARKS)[0]];
   return (
     <svg class="WaveHeight-chart" viewBox="0 0 520 196" role="img" aria-label={props.label}>
@@ -82,7 +82,7 @@ function DecayChart(props: WaveHeightProps["chart"]): VNode {
       <circle class="WaveHeight-mark" cx={one.x} cy={one.y} r="6" />
       <circle class="WaveHeight-mark" cx={two.x} cy={two.y} r="6" />
       {MARKS.map((m) => (
-        <text key={m.x} class="WaveHeight-height" x={m.x + 14} y={m.y - 4} font-size="22">
+        <text class="WaveHeight-height" x={m.x + 14} y={m.y - 4} font-size="22">
           {m.height}
         </text>
       ))}
@@ -96,7 +96,7 @@ function DecayChart(props: WaveHeightProps["chart"]): VNode {
   );
 }
 
-export function WaveHeight(props: WaveHeightProps): VNode {
+export function WaveHeight(props: WaveHeightProps): JSX.Element {
   return (
     <Band
       id={props.id}
@@ -107,7 +107,7 @@ export function WaveHeight(props: WaveHeightProps): VNode {
       <div class="WaveHeight">
         <dl class="WaveHeight-parts">
           {props.parts.map((p) => (
-            <div key={p.name} class="WaveHeight-part">
+            <div class="WaveHeight-part">
               <dt class="WaveHeight-name">{p.name}</dt>
               <dd class="WaveHeight-text">{p.text}</dd>
             </div>

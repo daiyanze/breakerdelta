@@ -1,11 +1,11 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import whoStates from "./WhoDoesWhat.states.tsx";
 import { WhoDoesWhat, type WhoDoesWhatProps } from "./WhoDoesWhat.tsx";
 
-function body(node: VNode): string {
+function body(node: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
       {node}

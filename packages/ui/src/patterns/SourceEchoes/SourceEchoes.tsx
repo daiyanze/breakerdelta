@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "What it brought today" on a source group's page (#136, boards 22 and 23):
  * the group's echoes of the day, newest first, each a row with the time it
@@ -7,7 +7,7 @@
  * link to the original; one with no address a page may link to is the same
  * row without the link. Styles: `SourceEchoes.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 
 export interface SourceEcho {
@@ -41,7 +41,7 @@ export interface SourceEchoesProps {
   empty: string;
 }
 
-function Row(props: { echo: SourceEcho }): VNode {
+function Row(props: { echo: SourceEcho }): JSX.Element {
   const { echo } = props;
   const inside = (
     <>
@@ -68,7 +68,7 @@ function Row(props: { echo: SourceEcho }): VNode {
   );
 }
 
-export function SourceEchoes(props: SourceEchoesProps): VNode {
+export function SourceEchoes(props: SourceEchoesProps): JSX.Element {
   return (
     <Band id={props.id} name={props.name} note={props.note}>
       <div class="SourceEchoes">
@@ -77,7 +77,7 @@ export function SourceEchoes(props: SourceEchoesProps): VNode {
         ) : (
           <ul class="SourceEchoes-list">
             {props.echoes.map((echo) => (
-              <li key={echo.id} class="SourceEchoes-item">
+              <li class="SourceEchoes-item">
                 <Row echo={echo} />
               </li>
             ))}

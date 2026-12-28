@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * Back issues (#117, boards 01 and 02, `design/system/components/Newsstand`):
  * the Earlier pile at the newsstand's left end, and the drawer it opens
@@ -12,7 +12,7 @@
  * (`BackIssues.css`). The Close button, with Escape and where the focus
  * goes, is the one island (`BackIssues.island.tsx`).
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { type FilterItem, Filters } from "../../primitives/Filters/Filters.tsx";
 import { EditionPaper, type EditionPaperProps } from "../EditionPaper/EditionPaper.tsx";
 import Close from "./BackIssues.island.tsx";
@@ -48,7 +48,7 @@ export interface BackIssuesProps {
   open?: boolean;
 }
 
-function Place({ issue }: { issue: BackIssue }): VNode {
+function Place({ issue }: { issue: BackIssue }): JSX.Element {
   if (issue.kind === "printed") {
     const { kind: _, ...paper } = issue;
     return <EditionPaper {...paper} />;
@@ -61,7 +61,7 @@ function Place({ issue }: { issue: BackIssue }): VNode {
   );
 }
 
-export function BackIssues(props: BackIssuesProps): VNode {
+export function BackIssues(props: BackIssuesProps): JSX.Element {
   const { pile } = props;
   return (
     <details class="BackIssues" open={props.open === true}>
@@ -81,8 +81,8 @@ export function BackIssues(props: BackIssuesProps): VNode {
             <Close label={props.close} />
           </div>
           <ol class="BackIssues-list" aria-label={props.listLabel}>
-            {props.issues.map((issue, i) => (
-              <li key={i} class="BackIssues-place">
+            {props.issues.map((issue) => (
+              <li class="BackIssues-place">
                 <Place issue={issue} />
               </li>
             ))}

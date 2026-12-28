@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The cookie choice bar (#155, board 48): asks whether Google Analytics may
  * count the visit. Only Google Analytics sets cookies, so it is the only
@@ -25,7 +25,7 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import { useEffect, useRef, useState } from "preact/hooks";
+import { effect, listen, onCleanup, onMount, signal } from "dicra";
 import { island } from "../../runtime/island.ts";
 import {
   type Answer,
@@ -97,49 +97,46 @@ function dropGaCookies(): void {
 }
 
 function ConsentBar(props: ConsentBarProps) {
-  const [shown, setShown] = useState(props.shown === true);
-  const [answer, setAnswer] = useState<Answer | null>(null);
-  const bar = useRef<HTMLElement>(null);
-  const first = useRef<HTMLButtonElement | null>(null);
+  const shown = signal(props.shown === true);
+  const answer = signal<Answer | null>(null);
+  let bar: HTMLElement | null = null;
+  let first: HTMLButtonElement | null = null;
 
   // What the browser says: an answer kept, a signal not to track.
-  useEffect(() => {
+  onMount(() => {
     if (props.shown === true) return;
     const kept = readAnswer(() => localStorage, Date.now());
-    const signal = asksNotToTrack(navigator as Navigator & { globalPrivacyControl?: boolean });
-    setAnswer(kept);
-    if (kept === "allow" && !signal) loadGa(props.measurementId);
-    if (kept === null && !signal) setShown(true);
-  }, [props.shown, props.measurementId]);
+    const refused = asksNotToTrack(navigator as Navigator & { globalPrivacyControl?: boolean });
+    answer.value = kept;
+    if (kept === "allow" && !refused) loadGa(props.measurementId);
+    if (kept === null && !refused) shown.value = true;
+  });
 
   // The footer link: its words name the answer; following it opens the bar.
-  useEffect(() => {
+  effect(() => {
     const words =
-      answer === "allow"
+      answer.value === "allow"
         ? props.links.allowed
-        : answer === "no"
+        : answer.value === "no"
           ? props.links.declined
           : props.links.ask;
     const links = [...document.querySelectorAll<HTMLAnchorElement>(`a[href="${CHOICE_HREF}"]`)];
     const open = (event: Event) => {
       event.preventDefault();
-      setShown(true);
-      requestAnimationFrame(() => first.current?.focus());
+      shown.value = true;
+      requestAnimationFrame(() => first?.focus());
     };
     for (const link of links) {
       link.textContent = words;
-      link.addEventListener("click", open);
+      listen(link, "click", open);
     }
-    return () => {
-      for (const link of links) link.removeEventListener("click", open);
-    };
-  }, [answer, props.links]);
+  });
 
   // Room at the page's end as tall as the bar, while it shows.
-  useEffect(() => {
+  effect(() => {
     const root = document.documentElement;
-    const el = bar.current;
-    if (!shown || el === null || props.shown === true) {
+    const el = bar;
+    if (!shown.value || el === null || props.shown === true) {
       root.removeAttribute("data-consent-bar");
       root.style.removeProperty("--consent-bar-space");
       return;
@@ -149,15 +146,15 @@ function ConsentBar(props: ConsentBarProps) {
     root.setAttribute("data-consent-bar", "");
     const watch = new ResizeObserver(fit);
     watch.observe(el);
-    return () => watch.disconnect();
-  }, [shown, props.shown]);
+    onCleanup(() => watch.disconnect());
+  });
 
   const choose = (value: Answer) => {
     writeAnswer(() => localStorage, value, Date.now());
-    setAnswer(value);
-    setShown(false);
-    const signal = asksNotToTrack(navigator as Navigator & { globalPrivacyControl?: boolean });
-    if (value === "allow" && !signal) loadGa(props.measurementId);
+    answer.value = value;
+    shown.value = false;
+    const refused = asksNotToTrack(navigator as Navigator & { globalPrivacyControl?: boolean });
+    if (value === "allow" && !refused) loadGa(props.measurementId);
     if (value === "no") dropGaCookies();
   };
 
@@ -165,8 +162,10 @@ function ConsentBar(props: ConsentBarProps) {
     <section
       class="ConsentBar"
       aria-label={props.label}
-      ref={bar}
-      {...(shown ? {} : { hidden: true })}
+      ref={(el) => {
+        bar = el;
+      }}
+      hidden={() => !shown.value}
     >
       <p class="ConsentBar-text">
         <strong>{props.question}</strong> {props.why}{" "}
@@ -178,16 +177,18 @@ function ConsentBar(props: ConsentBarProps) {
         <button
           type="button"
           class="Button ConsentBar-button"
-          aria-pressed={answer === "allow" ? "true" : "false"}
+          aria-pressed={() => answer.value === "allow"}
           onClick={() => choose("allow")}
-          ref={first}
+          ref={(el) => {
+            first = el;
+          }}
         >
           {props.allow}
         </button>
         <button
           type="button"
           class="Button ConsentBar-button"
-          aria-pressed={answer === "no" ? "true" : "false"}
+          aria-pressed={() => answer.value === "no"}
           onClick={() => choose("no")}
         >
           {props.no}

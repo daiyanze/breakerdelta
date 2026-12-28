@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * A news image in its frame (ADR 0031; `design/system/components/NewsImage`):
  * a 16:9 frame with the wave's own picture (`WaveArt`) at the bottom and,
@@ -9,7 +9,7 @@
  * image that fails to load leaves the picture showing, with no script. Not
  * an island. Styles: `NewsImage.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { WaveArt, type WaveArtProps } from "../WaveArt/WaveArt.tsx";
 
 /** The publisher's preview image: an `https:` address checked by the pipeline. */
@@ -35,7 +35,7 @@ export interface NewsImageProps {
   eager?: boolean;
 }
 
-export function NewsImage(props: NewsImageProps): VNode {
+export function NewsImage(props: NewsImageProps): JSX.Element {
   const image = props.image;
   const credit = props.credit;
   return (

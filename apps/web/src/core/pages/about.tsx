@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The about page, `/about` (#132, boards 09 and 10): what an echo and a
  * wave are, how wave height is made, what counts as an
@@ -33,7 +33,7 @@ import {
   WhoDoesWhat,
 } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { FEED_PATH } from "../files.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
@@ -59,7 +59,7 @@ const LOCAL_COMMAND = "bun install && bun run local";
 /** The README's section on the two ways to run, which points at both guides. */
 const GUIDES = `${REPOSITORY}#two-ways-to-run`;
 
-function aboutMain(meta: SiteMeta, ctx: RouteContext, t: Translate): VNode {
+function aboutMain(meta: SiteMeta, ctx: RouteContext, t: Translate): JSX.Element {
   const hours = DEFAULTS.halfLifeHours;
   return (
     <>
@@ -181,7 +181,7 @@ function aboutMain(meta: SiteMeta, ctx: RouteContext, t: Translate): VNode {
   );
 }
 
-export async function aboutPage(ctx: RouteContext): Promise<{ document: VNode }> {
+export async function aboutPage(ctx: RouteContext): Promise<{ document: JSX.Element }> {
   const [meta, edition] = await Promise.all([ctx.queries.siteMeta(), ctx.queries.edition()]);
   const t = translator(ctx.lang);
   const title = `${t("nav.about")} · ${meta.siteName}`;
@@ -207,7 +207,7 @@ export async function aboutPage(ctx: RouteContext): Promise<{ document: VNode }>
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           {aboutMain(meta, ctx, t)}
         </main>
         {siteFooter(ctx, meta)}

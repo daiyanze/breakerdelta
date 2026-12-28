@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The topic page, `/topic/<slug>` (owner, 2026-12-22, the redesign): the
  * headline with the summary and the news image (`topicHeader`,
@@ -292,7 +292,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           <StorySheet
             id={base.id}
             {...(category === null

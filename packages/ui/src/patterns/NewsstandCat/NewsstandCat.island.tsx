@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * Delta the cat on the newsstand's roof (#118, boards 01 and 02,
  * `design/system/components/Newsstand`): lying with its paws tucked in and
@@ -27,7 +27,7 @@
  * It imports `island.ts` and `supplement.ts` directly, so the renderer and
  * the rest of the tokens never reach its bundle.
  */
-import { useEffect, useRef, useState } from "preact/hooks";
+import { onCleanup, signal } from "dicra";
 import { island } from "../../runtime/island.ts";
 import { NEWSSTAND_CAT } from "../../tokens/supplement.ts";
 import { Mascot } from "../Mascot/Mascot.tsx";
@@ -65,42 +65,32 @@ function reduced(): boolean {
 }
 
 function NewsstandCat(_: Record<string, never>) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [state, show] = useState<CatState>("asleep");
-  // The state and its one timer belong to the listeners: a state's time
-  // counts from the click itself, not from the render after it.
-  useEffect(() => {
-    const at = ref.current;
-    if (at === null) return;
-    let now: CatState = "asleep";
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const go = (next: CatState) => {
-      clearTimeout(timer);
-      timer = undefined;
-      now = next;
-      show(next);
-      const wait = CAT_TIMES[next];
-      if (wait !== null) timer = setTimeout(() => go(nextState(now, "timer")), wait);
-    };
-    const on = (event: CatEvent) => () => {
-      if (reduced()) return;
-      const next = nextState(now, event);
-      // A click that changes nothing (away, coming back) leaves its timer alone;
-      // another click while awake starts the time awake again.
-      if (next !== now || next === "awake") go(next);
-    };
-    const click = on("click");
-    const dblclick = on("dblclick");
-    at.addEventListener("click", click);
-    at.addEventListener("dblclick", dblclick);
-    return () => {
-      at.removeEventListener("click", click);
-      at.removeEventListener("dblclick", dblclick);
-      clearTimeout(timer);
-    };
-  }, []);
+  const state = signal<CatState>("asleep");
+  // A state's time counts from the click itself.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const go = (next: CatState) => {
+    clearTimeout(timer);
+    timer = undefined;
+    state.value = next;
+    const wait = CAT_TIMES[next];
+    if (wait !== null) timer = setTimeout(() => go(nextState(state.peek(), "timer")), wait);
+  };
+  const on = (event: CatEvent) => () => {
+    if (reduced()) return;
+    const next = nextState(state.peek(), event);
+    // A click that changes nothing (away, coming back) leaves its timer alone;
+    // another click while awake starts the time awake again.
+    if (next !== state.peek() || next === "awake") go(next);
+  };
+  onCleanup(() => clearTimeout(timer));
   return (
-    <span class="NewsstandCat" data-state={state} aria-hidden="true" ref={ref}>
+    <span
+      class="NewsstandCat"
+      data-state={() => state.value}
+      aria-hidden="true"
+      onClick={on("click")}
+      onDblclick={on("dblclick")}
+    >
       <span class="NewsstandCat-body">
         <span class="NewsstandCat-pose NewsstandCat-asleep">
           <Mascot mascot="delta" pose="napping" />

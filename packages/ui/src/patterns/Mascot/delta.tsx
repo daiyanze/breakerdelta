@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * Delta the cat's nine poses, board 33's drawings (`Mascots2.dc.html`) in
  * their own `viewBox` units. Flat `cat`, no outline; paws, haunch, mouth
@@ -9,11 +9,11 @@
  * edge with a `paper` rectangle, which leaves a sliver of chin and shows on
  * any other ground; here the head's ellipse ends at the edge.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import type { Drawing } from "./drawing.ts";
 
 /** Tail, body and haunch, lying with the paws tucked in. */
-function Lying(): VNode {
+function Lying(): JSX.Element {
   return (
     <>
       <path
@@ -34,7 +34,7 @@ function Lying(): VNode {
 }
 
 /** Ears and head, seen from the side. */
-function Head(): VNode {
+function Head(): JSX.Element {
   return (
     <>
       <path
@@ -50,7 +50,7 @@ function Head(): VNode {
 }
 
 /** The tucked-in paws. */
-function Paws(): VNode {
+function Paws(): JSX.Element {
   return (
     <>
       <ellipse
@@ -74,7 +74,7 @@ function Paws(): VNode {
 }
 
 /** Nose, mouth and whiskers. */
-function Face(): VNode {
+function Face(): JSX.Element {
   return (
     <>
       <path class="Mascot-fill-pink" d="M62.4,55 h2.8 l-1.4,1.7 Z" />
@@ -95,7 +95,7 @@ function Face(): VNode {
 }
 
 /** Round pupils, as every pose with open eyes has (README). */
-function OpenEyes(): VNode {
+function OpenEyes(): JSX.Element {
   return (
     <>
       <circle class="Mascot-fill-sun" cx="57.8" cy="50" r="4.4" />
@@ -109,7 +109,7 @@ function OpenEyes(): VNode {
 }
 
 /** The body on its legs. */
-function Trunk(): VNode {
+function Trunk(): JSX.Element {
   return (
     <>
       <path

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The step before a desk action that changes public content is sent (#140:
  * "shows how it will look in public before it is submitted"): a heading,
@@ -10,7 +10,7 @@
  *
  * Styles: `DeskPreview.css`.
  */
-import type { ComponentChildren, VNode } from "preact";
+import type { Child, JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/index.ts";
 
 export interface DeskPreviewProps {
@@ -19,7 +19,7 @@ export interface DeskPreviewProps {
   /** What sending does, one sentence. */
   note?: string;
   /** The public look: the public page's own component with what was typed. */
-  children: ComponentChildren;
+  children: Child;
   /** Where the form posts, and what it carries. */
   action: string;
   fields: readonly { name: string; value: string }[];
@@ -29,7 +29,7 @@ export interface DeskPreviewProps {
   back: { href: string; label: string };
 }
 
-export function DeskPreview(props: DeskPreviewProps): VNode {
+export function DeskPreview(props: DeskPreviewProps): JSX.Element {
   return (
     <section class="DeskPreview" aria-labelledby="DeskPreview-title">
       <h2 class="DeskPreview-title" id="DeskPreview-title">
@@ -39,7 +39,7 @@ export function DeskPreview(props: DeskPreviewProps): VNode {
       <div class="DeskPreview-look">{props.children}</div>
       <form class="DeskPreview-form" method="post" action={props.action}>
         {props.fields.map((f) => (
-          <input key={f.name} type="hidden" name={f.name} value={f.value} />
+          <input type="hidden" name={f.name} value={f.value} />
         ))}
         <Button type="submit" variant="solid">
           {props.button}

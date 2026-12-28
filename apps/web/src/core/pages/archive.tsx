@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The archive before 1.0 (ADR 0029, item 9): the old editions the import
  * brought in, one day at a time. The header names the archive and has a
@@ -13,7 +13,7 @@
 import { type Archive, DaySchema, type Language, type SiteMeta } from "@bd/contracts";
 import { ChangeRows, type ChangeRowsProps, PageHero } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -134,7 +134,7 @@ export async function archivePage(ctx: RouteContext): Promise<RouteResult> {
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           <PageHero
             title={t("archive.title")}
             text={t("archive.text", {

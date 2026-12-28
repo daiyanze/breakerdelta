@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * A text with its matched words marked (#142): the query layer gives each
  * match as a range in UTF-16 code units, the unit `String.slice` counts in.
@@ -6,7 +6,7 @@
  * out, so a stale range can never cut a word in the wrong place. The text
  * stays plain strings, escaped by the renderer like any other.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 
 /** A matched range, `[start, end)`. */
 export interface MarkRange {
@@ -51,17 +51,11 @@ export function markedParts(
 }
 
 /** The text's runs, the marked ones in `<mark>`. */
-export function Marked(props: { text: string; marks: readonly MarkRange[] }): VNode {
+export function Marked(props: { text: string; marks: readonly MarkRange[] }): JSX.Element {
   return (
     <>
-      {markedParts(props.text, props.marks).map((p, k) =>
-        p.marked ? (
-          <mark key={k} class="SearchResults-mark">
-            {p.text}
-          </mark>
-        ) : (
-          p.text
-        ),
+      {markedParts(props.text, props.marks).map((p) =>
+        p.marked ? <mark class="SearchResults-mark">{p.text}</mark> : p.text,
       )}
     </>
   );

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "Read next" at the end of the topic page (owner, 2026-12-22;
  * `design/system/components/NextWaves`): other waves, each as a story
@@ -6,7 +6,7 @@
  * one short line. The charts share one scale, so they compare. The whole
  * item is the link. Styles: `NextWaves.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { AreaChart } from "../WavePeek/AreaChart.tsx";
 import { type AreaBox, area } from "../WavePeek/area.ts";
 
@@ -35,7 +35,7 @@ export interface NextWavesProps {
 
 const BOX: AreaBox = { width: 104, height: 34 };
 
-export function NextWaves(props: NextWavesProps): VNode {
+export function NextWaves(props: NextWavesProps): JSX.Element {
   const { waves, points } = props;
   const max = Math.max(0, ...waves.flatMap((w) => w.trend ?? []));
   return (
@@ -51,7 +51,7 @@ export function NextWaves(props: NextWavesProps): VNode {
         {waves.map((w) => {
           const drawn = area(w.trend ?? [], { max, points, box: BOX });
           return (
-            <li key={w.href} class="NextWaves-wave">
+            <li class="NextWaves-wave">
               <p class="NextWaves-figures">
                 <span class="NextWaves-number">{Math.round(w.height)}</span>
                 {drawn === null ? null : <AreaChart drawn={drawn} />}

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { Document, ISLAND_TAG, island, renderDocument } from "./index.ts";
 

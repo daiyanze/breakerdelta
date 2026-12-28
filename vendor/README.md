@@ -1,7 +1,7 @@
 # vendor
 
 `dicra-0.1.0.tgz` is the package dicra's `bun run package` writes, packed
-with `npm pack` from https://github.com/daiyanze/dicra at a7b1f20
+with `npm pack` from https://github.com/daiyanze/dicra at 6f17029
 (ADR 0046). dicra is not on npm yet. Once it is, `packages/ui/package.json`
 names that version and this folder goes.
 

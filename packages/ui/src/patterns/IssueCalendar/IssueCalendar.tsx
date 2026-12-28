@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The back issues as a calendar (owner, 2026-12-28;
  * `design/newspaper/README.md`): a month's own report as a strip, then the
@@ -8,7 +8,7 @@
  * days that have a report. Server-rendered; every string is finished text.
  * Styles: `IssueCalendar.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 
 /** A text with its own language. */
 interface Text {
@@ -49,7 +49,7 @@ export interface IssueCalendarProps {
   months: readonly IssueMonth[];
 }
 
-const link = (issue: IssueLink, body: VNode | string) => (
+const link = (issue: IssueLink, body: JSX.Element | string) => (
   <a
     class="IssueCalendar-link"
     href={issue.href}
@@ -67,18 +67,14 @@ const title = (issue: IssueLink) =>
     </span>
   );
 
-export function IssueCalendar(props: IssueCalendarProps): VNode | null {
+export function IssueCalendar(props: IssueCalendarProps): JSX.Element | null {
   if (props.months.length === 0) return null;
   return (
     <div class="IssueCalendar">
       {props.months.map((month) => {
         const { monthly } = month;
         return (
-          <section
-            class="IssueCalendar-month"
-            key={month.id}
-            aria-labelledby={`issues-${month.id}`}
-          >
+          <section class="IssueCalendar-month" aria-labelledby={`issues-${month.id}`}>
             <header class="IssueCalendar-head">
               <h2 class="IssueCalendar-name" id={`issues-${month.id}`}>
                 {month.name}
@@ -98,21 +94,17 @@ export function IssueCalendar(props: IssueCalendarProps): VNode | null {
             <div class="IssueCalendar-grid">
               <div class="IssueCalendar-days" aria-hidden="true">
                 {props.weekdays.map((name) => (
-                  <span key={name}>{name}</span>
+                  <span>{name}</span>
                 ))}
                 <span>{props.weeklyName}</span>
               </div>
-              {month.weeks.map((week, w) => (
-                <ol class="IssueCalendar-week" key={w}>
-                  {week.days.map((cell, d) => {
+              {month.weeks.map((week) => (
+                <ol class="IssueCalendar-week">
+                  {week.days.map((cell) => {
                     const empty = cell === null || cell.report === undefined;
                     const report = cell?.report;
                     return (
-                      <li
-                        class="IssueCalendar-cell"
-                        key={d}
-                        {...(empty ? { "data-empty": true } : {})}
-                      >
+                      <li class="IssueCalendar-cell" {...(empty ? { "data-empty": true } : {})}>
                         {cell === null ? null : report === undefined ? (
                           <span class="IssueCalendar-day">{cell.day}</span>
                         ) : (

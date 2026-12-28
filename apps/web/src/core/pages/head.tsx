@@ -1,9 +1,9 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /** What every page of the site adds to the `<head>` after the stylesheet, and its language menu. */
 import { LANGUAGE_TAGS, type SiteMeta } from "@bd/contracts";
 import { LanguageMenu } from "@bd/ui/patterns";
 import type { JsonLd, JsonValue } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { CARD_SIZE, cardOrigin, type SiteCardName, siteCardPath } from "../card-path.ts";
 import { AGENT_LINKS, FEED_PATH } from "../files.ts";
 import { ICON_LINKS } from "../icon.ts";
@@ -22,18 +22,18 @@ import { SEARCH_PATH } from "./search.tsx";
 export function siteHead(
   languages: readonly { hreflang: string; href: string }[] = [],
   index = false,
-): VNode {
+): JSX.Element {
   return (
     <>
       {index ? null : <meta name="robots" content="noindex" />}
       {ICON_LINKS.map((link) => (
-        <link key={link.href} {...link} />
+        <link {...link} />
       ))}
       {languages.map((l) => (
-        <link key={l.hreflang} rel="alternate" hreflang={l.hreflang} href={l.href} />
+        <link rel="alternate" hreflang={l.hreflang} href={l.href} />
       ))}
       {AGENT_LINKS.map((l) => (
-        <link key={l.href} rel={l.rel} type={l.type} title={l.title} href={l.href} />
+        <link rel={l.rel} type={l.type} title={l.title} href={l.href} />
       ))}
     </>
   );
@@ -60,7 +60,7 @@ export function siteCardOf(path: string): SiteCardName {
 }
 
 /** The preview image of a shared link: a landscape card (#129, #154). */
-function cardHead(href: string): VNode {
+function cardHead(href: string): JSX.Element {
   const { width, height } = CARD_SIZE.landscape;
   return (
     <>
@@ -207,7 +207,7 @@ export function pageLanguages(
   meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "siteName" | "canonicalOrigin"> &
     Partial<Pick<SiteMeta, "sourceRepository">>,
   page: PageMeta,
-): { head: VNode; menu: VNode | null; data: JsonLd } {
+): { head: JSX.Element; menu: JSX.Element | null; data: JsonLd } {
   const at = locate(ctx.url.pathname, meta);
   const path = (at.kind === "page" ? at.path : at.location) + ctx.url.search;
   const image =

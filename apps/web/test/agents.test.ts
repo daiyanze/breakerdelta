@@ -24,13 +24,13 @@ describe("what an agent finds (AgentReady)", () => {
       if (path === "/no-such-page") continue;
       const html = await res.text();
       expect(html).toContain(
-        '<link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt"/>',
+        '<link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt">',
       );
       expect(html).toContain(
-        '<link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json"/>',
+        '<link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json">',
       );
       expect(html).toContain(
-        '<link rel="ai-catalog" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json"/>',
+        '<link rel="ai-catalog" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json">',
       );
     }
   });

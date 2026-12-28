@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The front page. Every piece of text is a plain string; the renderer
  * escapes it. Interface text comes from the string tables in the page's
@@ -25,7 +25,7 @@ import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
 import { Band, EmptyState, type IndexRowProps } from "@bd/ui/patterns";
 import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -152,7 +152,7 @@ const clock = (instant: string, meta: Pick<SiteMeta, "timeZone">) =>
  * (`lastRunAt`) and points to the sources. Never a
  * first scan to come once one has run.
  */
-export function noEdition(meta: SiteMeta, lang: Language, t: Translate): VNode {
+export function noEdition(meta: SiteMeta, lang: Language, t: Translate): JSX.Element {
   if (meta.lastRunAt === null) {
     return (
       <EmptyState
@@ -181,7 +181,7 @@ export function noEdition(meta: SiteMeta, lang: Language, t: Translate): VNode {
  * any, no summarize chain), the front page says so, so a reader does not
  * wait for summaries that will not come. Null when summaries are written.
  */
-function noWriterBand(meta: SiteMeta, t: Translate): VNode | null {
+function noWriterBand(meta: SiteMeta, t: Translate): JSX.Element | null {
   if (meta.summariesEnabled) return null;
   return (
     <Band id="no-writer" name={t("noWriter.name")}>
@@ -281,7 +281,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           heading: true,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           {bands}
         </main>
         {siteFooter(footerCtx, meta)}

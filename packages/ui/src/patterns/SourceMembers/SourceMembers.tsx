@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "Who is inside" on a source group's page (#136, boards 22 and 23): the
  * names of the feeds, accounts or outlets the group reads, which all count
@@ -7,7 +7,7 @@
  * translated. At most two columns, each at least 260px wide. Styles:
  * `SourceMembers.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 
 export interface SourceMembersProps {
@@ -21,15 +21,13 @@ export interface SourceMembersProps {
   members: readonly string[];
 }
 
-export function SourceMembers(props: SourceMembersProps): VNode {
+export function SourceMembers(props: SourceMembersProps): JSX.Element {
   return (
     <Band id={props.id} name={props.name} note={props.note}>
       <ul class="SourceMembers">
-        {props.members.map((member, i) => (
+        {props.members.map((member) => (
           // Two members may share a name; the list never reorders.
-          <li key={i} class="SourceMembers-item">
-            {member}
-          </li>
+          <li class="SourceMembers-item">{member}</li>
         ))}
       </ul>
     </Band>

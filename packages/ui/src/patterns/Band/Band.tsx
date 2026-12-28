@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * One section of a page (issue #106, design system "版式"): a narrow left
  * rail with the italic section name, and a right column with the content.
@@ -23,7 +23,7 @@
  * (`Band.css`), or under the band that asks for it where the page lays its
  * bands out itself (`tone`, the landing page). Styles: `Band.css`.
  */
-import type { ComponentChildren, VNode } from "preact";
+import type { Child, JSX } from "dicra/jsx-runtime";
 
 export interface BandProps {
   /** Unique on the page; the section name's element id is `band-<id>`. */
@@ -38,21 +38,21 @@ export interface BandProps {
   /** One sentence under the name. */
   note?: string;
   /** More of the rail under the note: a link, an illustration (the fading notices' sunset). */
-  rail?: ComponentChildren;
+  rail?: Child;
   /**
    * The section's one illustration: under the heading on desktop, and
    * under the `link` when there is one (board 01); at the heading's right on
    * phones (design system "版式", boards 02 and 08).
    */
-  art?: ComponentChildren;
+  art?: Child;
   /** The front page's right rail (the newspaper box); the name is then not shown. */
-  aside?: ComponentChildren;
+  aside?: Child;
   /**
    * With `aside`, the front page's third part (the index): under the aside
    * in the right rail from `TWO_COLUMNS_FROM`, and a column of its own on
    * the left from `THREE_COLUMNS_FROM`. On phones it comes last.
    */
-  start?: ComponentChildren;
+  start?: Child;
   /**
    * No rail: the name and note above, the content across the whole width.
    * Not with `aside`, `art` or `link`, which are laid out for a rail.
@@ -69,10 +69,10 @@ export interface BandProps {
    * moves below the content on phones (board 02).
    */
   link?: { href: string; text: string };
-  children?: ComponentChildren;
+  children?: Child;
 }
 
-export function Band(props: BandProps): VNode {
+export function Band(props: BandProps): JSX.Element {
   const headingId = `band-${props.id}`;
   const front = props.aside !== undefined;
   const { link } = props;

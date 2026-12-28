@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
 import { IssueCalendar, type IssueCalendarProps } from "./IssueCalendar.tsx";
@@ -73,13 +73,11 @@ describe("the back issues as a calendar", () => {
     expect(weeks).toHaveLength(2);
     for (const week of weeks) expect(week.match(/<li class="IssueCalendar-cell"/g)).toHaveLength(8);
     expect(weeks[0]).toContain(
-      '<li class="IssueCalendar-cell" data-weekly="true">' +
+      '<li class="IssueCalendar-cell" data-weekly>' +
         '<a class="IssueCalendar-link" href="/reports/weekly/2026-11-16" aria-label="Weekly report, Nov 16 to Nov 22">' +
         '<span class="IssueCalendar-kind">Weekly</span></a></li>',
     );
-    expect(weeks[1]).toContain(
-      '<li class="IssueCalendar-cell" data-weekly="true" data-empty="true"></li>',
-    );
+    expect(weeks[1]).toContain('<li class="IssueCalendar-cell" data-weekly data-empty></li>');
   });
 
   test("a day with a report is a link with its day and its tallest wave; the latest is marked; one without is its number alone", () => {
@@ -93,10 +91,10 @@ describe("the back issues as a calendar", () => {
       'aria-label="Daily report, Wed, Nov 18"><span class="IssueCalendar-day">18</span></a>',
     );
     expect(out).toContain(
-      '<li class="IssueCalendar-cell" data-empty="true"><span class="IssueCalendar-day">17</span></li>',
+      '<li class="IssueCalendar-cell" data-empty><span class="IssueCalendar-day">17</span></li>',
     );
     // A day of another month: an empty cell.
-    expect(out).toContain('<li class="IssueCalendar-cell" data-empty="true"></li>');
+    expect(out).toContain('<li class="IssueCalendar-cell" data-empty></li>');
     expect(out.match(/aria-current/g)).toHaveLength(1);
   });
 

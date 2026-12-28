@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
 import DataDesk from "./DataDesk.island.tsx";
@@ -21,9 +21,10 @@ describe("DataDesk", () => {
     expect(out.match(/<table/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
-  test("every wave's title is in the table the server writes", () => {
-    // dicra writes a custom cell's place on the server and the link itself in the browser.
-    expect(html("default")).toContain(">A sample harbour reopens (1)</span>");
+  test("every wave's title is a link in the table the server writes", () => {
+    expect(html("default")).toContain(
+      '<a class="DataDesk-link" href="#sample-0" lang="en">A sample harbour reopens (1)</a>',
+    );
   });
 
   test("the count says how many waves are shown", () => {

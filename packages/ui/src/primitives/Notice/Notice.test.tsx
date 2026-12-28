@@ -1,12 +1,12 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import noticeStates from "./Notice.states.tsx";
 import { Notice, rippleAmplitude, ripplePath } from "./Notice.tsx";
 
 /** What the notice renders to, through the one renderer the site uses. */
-function html(node: VNode): string {
+function html(node: JSX.Element): string {
   const page = renderDocument(
     <Document lang="en" title="T">
       {node}

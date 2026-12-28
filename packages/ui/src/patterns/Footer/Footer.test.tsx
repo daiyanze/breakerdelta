@@ -1,16 +1,19 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
+import { unmarked } from "../../testing/html.ts";
 import { FOOTER_SCENE } from "../../tokens/index.ts";
 import footerStates from "./Footer.states.tsx";
 import { Footer, type FooterProps, LAMP, SEA, SHORE, SHORE_LAMP } from "./Footer.tsx";
 
-function body(node: VNode): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
+function body(node: JSX.Element): string {
+  const html = unmarked(
+    renderDocument(
+      <Document lang="en" title="T">
+        {node}
+      </Document>,
+    ),
   );
   return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
 }
@@ -34,7 +37,7 @@ describe("footer markup", () => {
     expect(html).toContain('<div class="Footer-scene"><svg class="Footer-decor"');
     expect(html).toContain('<form class="SubscribeForm-form" method="post" action="/subscribe">');
     const id =
-      /<label class="SubscribeForm-label" for="(footer-email-[^"]+)">One email a day, with the new waves.<\/label>/.exec(
+      /<label class="SubscribeForm-label" for="([^"]+-email)">One email a day, with the new waves.<\/label>/.exec(
         html,
       )?.[1];
     expect(id).toBeDefined();
@@ -127,8 +130,8 @@ describe("footer markup", () => {
         <Footer {...state("zh")} />
       </>,
     );
-    const ids = [...html.matchAll(/ id="(footer-email-[^"]+)" name="email"/g)].map((m) => m[1]);
-    const fors = [...html.matchAll(/ for="(footer-email-[^"]+)"/g)].map((m) => m[1]);
+    const ids = [...html.matchAll(/ id="([^"]+-email)" name="email"/g)].map((m) => m[1]);
+    const fors = [...html.matchAll(/ for="([^"]+-email)"/g)].map((m) => m[1]);
     expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(2);
     expect(fors).toEqual(ids);
@@ -315,9 +318,7 @@ describe("Sister beats (issue 491)", () => {
     const list = html.indexOf('<section class="Footer-beats" aria-labelledby="footer-beats-');
     expect(list).toBeGreaterThan(-1);
     expect(list).toBeLessThan(html.indexOf('<div class="Footer-top">'));
-    expect(html).toMatch(
-      /<h2 class="Footer-beats-title" id="footer-beats-[^"]+">Sister beats<\/h2>/,
-    );
+    expect(html).toMatch(/<h2 class="Footer-beats-title" id="[^"]+-beats">Sister beats<\/h2>/);
     expect(html).toContain(
       '<li class="Footer-beat"><a class="Footer-beat-name" href="https://sea.example.org">The sea</a><p class="Footer-beat-line">Tides, ships and the ports between them.</p></li>',
     );
@@ -333,7 +334,7 @@ describe("Sister beats (issue 491)", () => {
         <Footer {...state("beatsZh")} />
       </>,
     );
-    const ids = [...html.matchAll(/id="(footer-beats-[^"]+)"/g)].map((m) => m[1]);
+    const ids = [...html.matchAll(/id="([^"]+-beats)"/g)].map((m) => m[1]);
     expect(ids.length).toBe(2);
     expect(new Set(ids).size).toBe(2);
   });

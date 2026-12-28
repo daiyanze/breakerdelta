@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The masthead every public page opens with: the newspaper nameplate
  * (`LandingNameplate` of `@bd/ui`; owner, 2026-12-28), filled from the
@@ -11,7 +11,7 @@
  */
 import type { Language, SiteMeta } from "@bd/contracts";
 import { BeatMenu, LandingNameplate } from "@bd/ui/patterns";
-import type { ComponentChildren, VNode } from "preact";
+import type { Child, JSX } from "dicra/jsx-runtime";
 import { type Languages, pathIn } from "../languages.ts";
 import { type StringKey, translator } from "../strings/index.ts";
 import { siteAnalytics } from "./analytics.tsx";
@@ -63,7 +63,7 @@ export interface MastheadOptions {
    * strip. A page with the strip passes them to it and leaves this out, so
    * each control is on the page once.
    */
-  tools?: ComponentChildren;
+  tools?: Child;
   /**
    * The tools (`pageStrip`), in the masthead's row. The edition stood
    * there too until the owner took it off the header (2026-12-20).
@@ -71,7 +71,7 @@ export interface MastheadOptions {
   strip?: PageStrip;
 }
 
-export function pageMasthead(o: MastheadOptions): VNode {
+export function pageMasthead(o: MastheadOptions): JSX.Element {
   const t = translator(o.lang);
   const path = (p: string) => (o.site === undefined ? p : pathIn(p, o.lang, o.site));
   const analytics = o.site?.analytics;

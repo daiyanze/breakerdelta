@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import ThemeSwitch from "../../primitives/ThemeSwitch/ThemeSwitch.island.tsx";
 import { states } from "../../runtime/index.ts";
 import type { DeskBarProps, DeskLanguage } from "./DeskBar.tsx";

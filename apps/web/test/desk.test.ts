@@ -270,7 +270,7 @@ describe("password", () => {
     // The sign-in page again (board 45), the field empty and marked invalid.
     expect(html).toContain('<h1 class="DeskSignIn-title">Open the desk</h1>');
     expect(html).toContain(
-      'type="password" name="password" autocomplete="current-password" required aria-invalid="true" aria-describedby="desk-sign-in-alert"/>',
+      'type="password" name="password" autocomplete="current-password" required aria-invalid="true" aria-describedby="desk-sign-in-alert">',
     );
     expect(calls.signIn[0]?.matched).toBe(false);
   });

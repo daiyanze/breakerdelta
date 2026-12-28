@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The docs' documents (ADR 0028, section 2, and its amendment of
  * 2026-12-13): the one-row `bar` masthead (the wordmark, the language menu
@@ -20,7 +20,7 @@ import {
 } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, type JsonLd, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { PAGES } from "./content.gen.ts";
 import { type DocPage, findPage, neighbours, pageGroups, pageLabel } from "./content.ts";
 import { alternates, LANGUAGES, pathIn } from "./languages.ts";
@@ -58,7 +58,7 @@ const ICON_LINKS = [
   { rel: "manifest", href: "/icons/manifest.webmanifest" },
 ] as const;
 
-function masthead(lang: Language, path: string): VNode {
+function masthead(lang: Language, path: string): JSX.Element {
   const local = LOCAL_NAMES[lang];
   return (
     <header class="page">
@@ -135,7 +135,7 @@ export function docPage(
   translated: boolean,
   origin: string,
   pages: readonly DocPage[] = PAGES,
-): VNode {
+): JSX.Element {
   const { prev, next } = neighbours(lang, page.path, pages);
   const step = (p: DocPage, kicker: string) => ({
     href: pathIn(p.path, lang),
@@ -228,7 +228,7 @@ function frame(
   seo: Seo,
   own: Own,
   query?: string,
-): VNode {
+): JSX.Element {
   const groups = pageGroups(lang, pages);
   const url = DOCS_ORIGIN + pathIn(path, lang);
   return (
@@ -249,10 +249,10 @@ function frame(
           <meta property="og:site_name" content={t(lang, "docs.title")} />
           <meta name="twitter:card" content="summary" />
           {ICON_LINKS.map((link) => (
-            <link key={link.href} {...link} />
+            <link {...link} />
           ))}
           {alternates(path, DOCS_ORIGIN).map((l) => (
-            <link key={l.hreflang} rel="alternate" hreflang={l.hreflang} href={l.href} />
+            <link rel="alternate" hreflang={l.hreflang} href={l.href} />
           ))}
           {/* For agents (AgentReady AR-READ-06, AR-READ-09): the page as Markdown, and llms.txt. */}
           {seo.index ? (
@@ -303,7 +303,7 @@ export function searchPage(
   query: string,
   origin: string,
   pages: readonly DocPage[] = PAGES,
-): VNode {
+): JSX.Element {
   const found = query.trim() === "" ? [] : searchDocs(lang, query, pages);
   const summary =
     query.trim() === ""
@@ -334,7 +334,7 @@ export function searchPage(
   );
 }
 
-export function notFoundPage(lang: Language): VNode {
+export function notFoundPage(lang: Language): JSX.Element {
   return (
     <Document
       lang={lang}
@@ -344,7 +344,7 @@ export function notFoundPage(lang: Language): VNode {
         <>
           <meta name="robots" content="noindex" />
           {ICON_LINKS.map((link) => (
-            <link key={link.href} {...link} />
+            <link {...link} />
           ))}
         </>
       }

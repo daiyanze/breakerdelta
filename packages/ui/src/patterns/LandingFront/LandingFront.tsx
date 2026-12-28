@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The landing page's front page (owner, 2026-12-28; SPEC.md): the page set
  * as one newspaper front page about the product. A banner headline and its
@@ -8,7 +8,7 @@
  * beats and pages. Server-rendered; the coupon's form and the notices'
  * copy buttons are the page's own islands.
  */
-import type { ComponentChildren, VNode } from "preact";
+import type { Child, JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import CopyLink from "../../primitives/CopyLink/CopyLink.island.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
@@ -77,7 +77,7 @@ export interface LandingFrontProps {
     /** What to do instead, shown with `feed` when there is no form. */
     text?: string;
     /** The form (`SubscribeForm`), whose label is the coupon's line; absent when no live beat sends mail. */
-    form?: ComponentChildren;
+    form?: Child;
     /** The line under the form. */
     fine: string;
     /** The link shown in place of the form. */
@@ -106,7 +106,7 @@ export interface LandingFrontProps {
   };
 }
 
-function Headline({ headline }: { headline: FrontHeadline }): VNode {
+function Headline({ headline }: { headline: FrontHeadline }): JSX.Element {
   return (
     <a href={headline.href} {...(headline.lang === undefined ? {} : { lang: headline.lang })}>
       {headline.text}
@@ -114,7 +114,7 @@ function Headline({ headline }: { headline: FrontHeadline }): VNode {
   );
 }
 
-function Label({ id, text }: { id: string; text: string }): VNode {
+function Label({ id, text }: { id: string; text: string }): JSX.Element {
   return (
     <h2 class="LandingFront-label" id={id}>
       {text}
@@ -125,7 +125,7 @@ function Label({ id, text }: { id: string; text: string }): VNode {
 /** The chart's own units; the sheet sets its drawn size. */
 const CHART = { width: 640, height: 170 };
 
-function Wave({ wave }: { wave: FrontWave }): VNode {
+function Wave({ wave }: { wave: FrontWave }): JSX.Element {
   const drawn = area(wave.trend, {
     max: Math.max(...wave.trend, 0),
     points: wave.points,
@@ -142,7 +142,7 @@ function Wave({ wave }: { wave: FrontWave }): VNode {
       </p>
       <ul class="LandingFront-facts">
         {wave.facts.map((fact) => (
-          <li key={fact}>{fact}</li>
+          <li>{fact}</li>
         ))}
       </ul>
       {drawn === null ? null : (
@@ -161,13 +161,13 @@ function Wave({ wave }: { wave: FrontWave }): VNode {
   );
 }
 
-export function LandingFront(props: LandingFrontProps): VNode {
+export function LandingFront(props: LandingFrontProps): JSX.Element {
   const { article, wave, news, coupon, sea, notices, index } = props;
   return (
     <div class="LandingFront">
       <h1 class="LandingFront-banner">
         {props.banner.map((part) => (
-          <span key={part}>{part}</span>
+          <span>{part}</span>
         ))}
       </h1>
       <p class="LandingFront-deck">{props.deck}</p>
@@ -178,7 +178,7 @@ export function LandingFront(props: LandingFrontProps): VNode {
             {article.title}
           </h2>
           {article.paragraphs.map((text) => (
-            <p key={text}>{text}</p>
+            <p>{text}</p>
           ))}
           <div class="LandingFront-actions">
             <Button href={article.actions[0].href} variant="solid">
@@ -205,7 +205,7 @@ export function LandingFront(props: LandingFrontProps): VNode {
             </article>
             <ol class="LandingFront-more">
               {news.more.map((story) => (
-                <li key={story.headline.href}>
+                <li>
                   <h3 class="LandingFront-more-headline">
                     <Headline headline={story.headline} />
                   </h3>
@@ -247,7 +247,7 @@ export function LandingFront(props: LandingFrontProps): VNode {
             <Label id="sea" text={sea.title} />
             <dl class="LandingFront-figures">
               {sea.figures.map((figure) => (
-                <div key={figure.label}>
+                <div>
                   <dt>{figure.label}</dt>
                   <dd>{figure.value}</dd>
                 </div>
@@ -264,7 +264,7 @@ export function LandingFront(props: LandingFrontProps): VNode {
           <Label id="run" text={notices.title} />
           <ul class="LandingFront-ads">
             {notices.items.map((item) => (
-              <li class="LandingFront-ad" key={item.code}>
+              <li class="LandingFront-ad">
                 <h3 class="LandingFront-ad-title">{item.title}</h3>
                 <p class="LandingFront-ad-text">{item.text}</p>
                 <section class="LandingFront-code" tabindex={0} aria-label={item.codeLabel}>
@@ -283,7 +283,7 @@ export function LandingFront(props: LandingFrontProps): VNode {
         <Label id="beats" text={index.title} />
         <ul class="LandingFront-rows">
           {index.rows.map((row) => (
-            <li key={row.link.href + row.link.label}>
+            <li>
               <a class="LandingFront-row-name" href={row.link.href}>
                 {row.link.label}
               </a>

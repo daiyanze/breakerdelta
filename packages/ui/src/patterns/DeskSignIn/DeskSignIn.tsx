@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The desk's sign-in page (#152, board 45): Delta the cat sitting on the
  * left and, beside it, the heading "Open the desk" over whatever the
@@ -19,7 +19,7 @@
  * once (`role="alert"`). The password is a plain form that posts to the
  * address the page gives: not an island. Styles: `DeskSignIn.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
 
@@ -62,7 +62,7 @@ export interface DeskSignInProps {
 
 const ALERT_ID = "desk-sign-in-alert";
 
-function text(t: DeskSignInText): VNode | string {
+function text(t: DeskSignInText): JSX.Element | string {
   if (typeof t === "string") return t;
   return (
     <>
@@ -74,7 +74,7 @@ function text(t: DeskSignInText): VNode | string {
 }
 
 /** A failure: the interface warning icon (the subscribe form's), then the words. */
-function Alert(props: { text: DeskSignInText }): VNode {
+function Alert(props: { text: DeskSignInText }): JSX.Element {
   return (
     <p class="DeskSignIn-alert" id={ALERT_ID} role="alert">
       <svg class="DeskSignIn-icon" viewBox="0 0 18 18" aria-hidden="true">
@@ -86,7 +86,7 @@ function Alert(props: { text: DeskSignInText }): VNode {
   );
 }
 
-export function DeskSignIn(props: DeskSignInProps): VNode {
+export function DeskSignIn(props: DeskSignInProps): JSX.Element {
   const { password } = props;
   const alert = props.alert === undefined ? null : <Alert text={props.alert} />;
   return (

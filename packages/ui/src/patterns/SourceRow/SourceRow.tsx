@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * One row of the sources page (#136, `design/system/components/SourceRow`,
  * boards 15 and 16): the group's tile and name, a link to its own page, the
@@ -8,7 +8,7 @@
  * goes under the name. The bar is hidden from screen readers: the number
  * beside it says the same. Styles: `SourceRow.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { SourceTile, type SourceTileProps } from "../SourceTile/SourceTile.tsx";
 
 export interface SourceRowProps {
@@ -33,7 +33,7 @@ export function barShare(share: number): number {
   return Math.min(100, Math.max(0, Math.round(share)));
 }
 
-export function SourceRow(props: SourceRowProps): VNode {
+export function SourceRow(props: SourceRowProps): JSX.Element {
   return (
     <div class="SourceRow">
       <div class="SourceRow-source">

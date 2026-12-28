@@ -20,27 +20,27 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
       const html = await res.text();
       expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}"`);
       const h = head(html);
-      expect(h).toContain(`<link rel="canonical" href="https://breakerdelta.com${path}"/>`);
-      expect(h).toContain('<link rel="alternate" hreflang="en" href="https://breakerdelta.com/"/>');
+      expect(h).toContain(`<link rel="canonical" href="https://breakerdelta.com${path}">`);
+      expect(h).toContain('<link rel="alternate" hreflang="en" href="https://breakerdelta.com/">');
       expect(h).toContain(
-        '<link rel="alternate" hreflang="zh-Hans" href="https://breakerdelta.com/zh-hans/"/>',
+        '<link rel="alternate" hreflang="zh-Hans" href="https://breakerdelta.com/zh-hans/">',
       );
       expect(h).toContain(
-        '<link rel="alternate" hreflang="zh-Hant" href="https://breakerdelta.com/zh-hant/"/>',
+        '<link rel="alternate" hreflang="zh-Hant" href="https://breakerdelta.com/zh-hant/">',
       );
       expect(h).toContain(
-        '<link rel="alternate" hreflang="ja" href="https://breakerdelta.com/ja/"/>',
+        '<link rel="alternate" hreflang="ja" href="https://breakerdelta.com/ja/">',
       );
       expect(h).toContain(
-        '<link rel="alternate" hreflang="x-default" href="https://breakerdelta.com/"/>',
+        '<link rel="alternate" hreflang="x-default" href="https://breakerdelta.com/">',
       );
-      expect(h).toContain(`<meta property="og:url" content="https://breakerdelta.com${path}"/>`);
+      expect(h).toContain(`<meta property="og:url" content="https://breakerdelta.com${path}">`);
       expect(h).toContain('<meta name="description" content="');
       expect(h).toContain('<meta property="og:description" content="');
       expect(h).toContain('<script type="application/ld+json">');
       expect(h).not.toContain("example.org");
       // Not the official address: never indexed.
-      expect(h).toContain('<meta name="robots" content="noindex"/>');
+      expect(h).toContain('<meta name="robots" content="noindex">');
       expect(h).toContain('href="/icons/favicon.svg"');
     }
   });

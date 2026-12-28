@@ -10,7 +10,8 @@ const resumed = mkdtempSync(join(tmpdir(), "bd-simulate-resume-"));
 afterAll(() => {
   rmSync(dir, { recursive: true, force: true });
   rmSync(resumed, { recursive: true, force: true });
-});
+  // Two weeks of files: a slow disk takes longer than a hook's 5 s.
+}, 60_000);
 const script = new URL("./simulate.ts", import.meta.url).pathname;
 
 describe("simulate (#391)", () => {

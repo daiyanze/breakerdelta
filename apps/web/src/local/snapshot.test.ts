@@ -8,7 +8,7 @@ import { handle, type SiteVars } from "../select.ts";
 // before the tokens moved to `@bd/ui`, so the move is shown to change no
 // output. #270 changed it on purpose: each page's inline `<style>` became
 // one `<link rel="stylesheet" href="/client/ui.css">`. #271 changed it on
-// purpose again: pages are rendered by Preact (no line breaks, `&lt;`-style
+// purpose again: pages are rendered from JSX (no line breaks, `&lt;`-style
 // escapes, the `.Band` classes). #107 changed it on purpose: strings come
 // from the tables, each head has hreflang links, a page with more than one
 // language has the language menu, and a language is a path (`/zh-hans/`), not

@@ -1,14 +1,17 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { Document, renderDocument } from "../../runtime/index.ts";
+import { unmarked } from "../../testing/html.ts";
 import prefsStates from "./SubscriptionPrefs.states.tsx";
 import { SubscriptionPrefs, type SubscriptionPrefsProps } from "./SubscriptionPrefs.tsx";
 
 function body(props: SubscriptionPrefsProps): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      <SubscriptionPrefs {...props} />
-    </Document>,
+  const html = unmarked(
+    renderDocument(
+      <Document lang="en" title="T">
+        <SubscriptionPrefs {...props} />
+      </Document>,
+    ),
   );
   return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
 }
@@ -31,7 +34,7 @@ describe("the subscription preferences page's content", () => {
   test("the notice comes first in the column: what changed, and an undo form with the token", () => {
     const html = body(WEEKLY);
     expect(html).toContain(
-      '<div class="SubscriptionPrefs-body"><div class="SubscriptionPrefs-notice" role="status"><p class="SubscriptionPrefs-change">You now get the weekly edition. The next one arrives on Monday at 08:00.</p><form class="SubscriptionPrefs-undo" method="post" action="/subscription/undo"><input type="hidden" name="token" value="sample-token"/><button type="submit" class="SubscriptionPrefs-undo-button">Undo</button></form></div><h2',
+      '<div class="SubscriptionPrefs-body"><div class="SubscriptionPrefs-notice" role="status"><p class="SubscriptionPrefs-change">You now get the weekly edition. The next one arrives on Monday at 08:00.</p><form class="SubscriptionPrefs-undo" method="post" action="/subscription/undo"><input type="hidden" name="token" value="sample-token"><button type="submit" class="SubscriptionPrefs-undo-button">Undo</button></form></div><h2',
     );
   });
 
@@ -42,12 +45,12 @@ describe("the subscription preferences page's content", () => {
       html.lastIndexOf("</form>"),
     );
     expect(form).toStartWith(
-      '<form class="SubscriptionPrefs-form" method="post" action="/subscription"><input type="hidden" name="token" value="sample-token"/><fieldset class="SubscriptionPrefs-editions"><legend class="SubscriptionPrefs-legend">Edition</legend>',
+      '<form class="SubscriptionPrefs-form" method="post" action="/subscription"><input type="hidden" name="token" value="sample-token"><fieldset class="SubscriptionPrefs-editions"><legend class="SubscriptionPrefs-legend">Edition</legend>',
     );
     expect(form.match(/<input type="radio" name="edition"/g)).toHaveLength(3);
-    expect(form).toContain('type="radio" name="edition" value="daily"/>');
-    expect(form).toContain('type="radio" name="edition" value="weekly" checked/>');
-    expect(form).toContain('type="radio" name="edition" value="none"/>');
+    expect(form).toContain('type="radio" name="edition" value="daily">');
+    expect(form).toContain('type="radio" name="edition" value="weekly" checked>');
+    expect(form).toContain('type="radio" name="edition" value="none">');
     expect(form).toContain(
       '<label class="SubscriptionPrefs-label" for="subscription-prefs-weekly-language">Language of the emails</label><select class="SubscriptionPrefs-language" id="subscription-prefs-weekly-language" name="language"><option value="en" lang="en" selected>English</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option></select>',
     );
@@ -60,7 +63,7 @@ describe("the subscription preferences page's content", () => {
 
   test("the daily state chooses every morning and says so", () => {
     const html = body(prefsStates.states.daily as SubscriptionPrefsProps);
-    expect(html).toContain('value="daily" checked/>');
+    expect(html).toContain('value="daily" checked>');
     expect(html).not.toContain('value="weekly" checked');
     expect(html).toContain("You now get the morning edition, every day.");
   });
@@ -82,7 +85,7 @@ describe("the subscription preferences page's content", () => {
       const { chosen } = props.editions;
       // Ticked: the chosen editions, and with alerts (ADR 0041) the chosen categories and every followed wave.
       const alerts = props.alerts ? props.alerts.chosen.length + props.alerts.topics.length : 0;
-      expect(html.match(/ checked[ /]/g)).toHaveLength(
+      expect(html.match(/ checked[ >]/g)).toHaveLength(
         (typeof chosen === "string" ? 1 : chosen.length) + alerts,
       );
     }
@@ -93,7 +96,7 @@ describe("the subscription preferences page's content", () => {
     const part = props?.alerts;
     if (props === undefined || part === undefined) throw new Error("no alerts state");
     const html = body(props);
-    expect(html).toContain('<input type="hidden" name="follows-form" value="1"/>');
+    expect(html).toContain('<input type="hidden" name="follows-form" value="1">');
     expect(html.match(/name="follow-category"/g)).toHaveLength(8);
     expect(html.match(/name="follow-topic"/g)).toHaveLength(2);
     expect(html).toContain('href="/topic/example-one"');

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "Add people by hand" (#156, board 49), an island only so its button counts
  * the addresses as they are typed ("Add 3 people"). The form posts as it is
@@ -10,8 +10,8 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import type { VNode } from "preact";
-import { useState } from "preact/hooks";
+import { signal } from "dicra";
+import type { JSX } from "dicra/jsx-runtime";
 import { island } from "../../runtime/island.ts";
 
 export interface MailAddProps {
@@ -37,10 +37,10 @@ export interface MailAddProps {
 /** The lines that hold something: the addresses the button counts. */
 export const lines = (text: string) => text.split(/\r?\n/).filter((l) => l.trim() !== "").length;
 
-function MailAdd(props: MailAddProps): VNode {
+function MailAdd(props: MailAddProps): JSX.Element {
   const { id, text } = props;
-  const [emails, setEmails] = useState(props.value?.emails ?? "");
-  const [how, setHow] = useState(props.value?.how ?? props.hows[0]?.value ?? "confirm");
+  const emails = signal(props.value?.emails ?? "");
+  const how = props.value?.how ?? props.hows[0]?.value ?? "confirm";
   return (
     <form class="DeskMail-add" method="post" action={props.action}>
       <div class="DeskMail-row DeskMail-top">
@@ -53,8 +53,10 @@ function MailAdd(props: MailAddProps): VNode {
             name="emails"
             class="DeskMail-control"
             rows={4}
-            value={emails}
-            onInput={(e) => setEmails((e.currentTarget as HTMLTextAreaElement).value)}
+            value={emails.peek()}
+            onInput={(e) => {
+              emails.value = e.currentTarget.value;
+            }}
           />
         </div>
         <div class="DeskMail-stack">
@@ -64,7 +66,7 @@ function MailAdd(props: MailAddProps): VNode {
             </label>
             <select id={`${id}-edition`} name="edition" class="DeskMail-control">
               {props.editions.map((o) => (
-                <option key={o.value} value={o.value} selected={o.value === props.value?.edition}>
+                <option value={o.value} selected={o.value === props.value?.edition}>
                   {o.label}
                 </option>
               ))}
@@ -76,7 +78,7 @@ function MailAdd(props: MailAddProps): VNode {
             </label>
             <select id={`${id}-lang`} name="lang" class="DeskMail-control">
               {props.languages.map((o) => (
-                <option key={o.value} value={o.value} selected={o.value === props.value?.lang}>
+                <option value={o.value} selected={o.value === props.value?.lang}>
                   {o.label}
                 </option>
               ))}
@@ -87,14 +89,8 @@ function MailAdd(props: MailAddProps): VNode {
       <fieldset class="DeskMail-set DeskMail-hows">
         <legend class="DeskMail-label">{text.how}</legend>
         {props.hows.map((h) => (
-          <label class="DeskMail-option" key={h.value}>
-            <input
-              type="radio"
-              name="how"
-              value={h.value}
-              checked={h.value === how}
-              onChange={() => setHow(h.value)}
-            />
+          <label class="DeskMail-option">
+            <input type="radio" name="how" value={h.value} checked={h.value === how} />
             <span>
               <strong>{h.label}</strong>
               <br />
@@ -109,7 +105,7 @@ function MailAdd(props: MailAddProps): VNode {
       </fieldset>
       <div>
         <button type="submit" class="Button">
-          {text.button.replace("{n}", lines(emails).toLocaleString("en-US"))}
+          {() => text.button.replace("{n}", lines(emails.value).toLocaleString("en-US"))}
         </button>
       </div>
       <p class="DeskMail-small">{text.note}</p>

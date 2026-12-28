@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The desk's pages under `/admin` (#74). The desk itself is the shell of
  * board 24 (#139): the dark top bar, its tabs and the Settings tab's
@@ -21,7 +21,7 @@ import {
 } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { LANGUAGE_NAMES, STRINGS, type StringKey, translator } from "../strings/index.ts";
 import { type MailPanel, mailTab } from "./desk-mail.tsx";
 import {
@@ -79,7 +79,7 @@ export interface DeskView {
  * The theme switch in the desk's top bar (#454): the site's `ThemeSwitch`
  * with its strings, so a choice made here holds on the site and the reverse.
  */
-function deskTheme(lang: Language): VNode {
+function deskTheme(lang: Language): JSX.Element {
   const t = translator(lang);
   return <ThemeSwitch toDark={t("theme.toDark")} toLight={t("theme.toLight")} />;
 }
@@ -88,7 +88,10 @@ function deskTheme(lang: Language): VNode {
  * The desk's top bar for a signed-in editor: who, the language and theme
  * switches, sign-out, the way back.
  */
-export function deskBar(lang: Language, view: Pick<DeskView, "account" | "canSignOut">): VNode {
+export function deskBar(
+  lang: Language,
+  view: Pick<DeskView, "account" | "canSignOut">,
+): JSX.Element {
   const t = translator(lang);
   return (
     <DeskBar
@@ -123,14 +126,14 @@ export function deskBar(lang: Language, view: Pick<DeskView, "account" | "canSig
  * configuration (`DESK_SIGN_IN`). Without data (no pipeline to read from)
  * each tab shows its title and the board's sentence only.
  */
-export function deskPage(lang: Language, view: DeskView): VNode {
+export function deskPage(lang: Language, view: DeskView): JSX.Element {
   const t = translator(lang);
   const tab = (
     id: string,
     label: string,
     title: string,
     note?: string,
-    content?: VNode,
+    content?: JSX.Element,
     wide?: boolean,
   ) =>
     ({
@@ -158,7 +161,7 @@ export function deskPage(lang: Language, view: DeskView): VNode {
   return (
     <Document lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
       {deskBar(lang, view)}
-      <main class="page" id={MAIN_ID} tabIndex={-1}>
+      <main class="page" id={MAIN_ID} tabindex={-1}>
         <DeskTabs
           label={t("desk.sub")}
           selected={selected}
@@ -256,7 +259,7 @@ function naming(
   return [before, account, after];
 }
 
-function signInDocument(lang: Language, content: DeskSignInProps): VNode {
+function signInDocument(lang: Language, content: DeskSignInProps): JSX.Element {
   const t = translator(lang);
   return (
     <Document lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
@@ -275,7 +278,7 @@ function signInDocument(lang: Language, content: DeskSignInProps): VNode {
         }}
         theme={deskTheme(lang)}
       />
-      <main class="page" id={MAIN_ID} tabIndex={-1}>
+      <main class="page" id={MAIN_ID} tabindex={-1}>
         <DeskSignIn {...content} />
       </main>
     </Document>
@@ -283,7 +286,7 @@ function signInDocument(lang: Language, content: DeskSignInProps): VNode {
 }
 
 /** The sign-in page: the password form and its outcomes, or who the method let in. */
-export function deskSignInPage(lang: Language, view: SignInView): VNode {
+export function deskSignInPage(lang: Language, view: SignInView): JSX.Element {
   const t = translator(lang);
   const password = {
     action: DESK_SIGN_IN_PATH,
@@ -321,7 +324,7 @@ export function deskSignInPage(lang: Language, view: SignInView): VNode {
 }
 
 /** Why the desk did not open: one sentence, or the failure and whom to ask; no way in. */
-export function deskRefusedPage(lang: Language, refusal: Refusal): VNode {
+export function deskRefusedPage(lang: Language, refusal: Refusal): JSX.Element {
   const t = translator(lang);
   const title = t("signin.open");
   switch (refusal.kind) {

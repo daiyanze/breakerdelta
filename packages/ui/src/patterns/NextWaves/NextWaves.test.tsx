@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
 import nextStates from "./NextWaves.states.tsx";
@@ -21,7 +21,7 @@ describe("read next", () => {
   test("stacked, for a page's rail: marked so, the same items", () => {
     const out = html({ stacked: true });
     expect(out).toStartWith(
-      '<section class="NextWaves" aria-labelledby="next-waves" data-stacked="true"><h2',
+      '<section class="NextWaves" aria-labelledby="next-waves" data-stacked><h2',
     );
     expect(out.match(/<li class="NextWaves-wave">/g)).toHaveLength(3);
   });

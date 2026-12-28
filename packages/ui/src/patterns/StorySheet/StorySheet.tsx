@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * A story's page as a newspaper sets it (owner, 2026-12-27;
  * `design/newspaper/README.md`): the section's name, the headline and one
@@ -8,7 +8,7 @@
  * breakpoint. Server-rendered; every string is finished text. Styles:
  * `StorySheet.css`.
  */
-import type { ComponentChildren, VNode } from "preact";
+import type { Child, JSX } from "dicra/jsx-runtime";
 
 export interface StorySheetProps {
   /** The id of the headline, which names the article. */
@@ -24,12 +24,12 @@ export interface StorySheetProps {
   /** What is known of the wave: "High water" and "196, Nov 19 at 14:00". */
   facts: readonly { label: string; value: string }[];
   /** Under the facts, in the rail. */
-  rail?: ComponentChildren;
+  rail?: Child;
   /** The story: the wide column. */
-  children: ComponentChildren;
+  children: Child;
 }
 
-export function StorySheet(props: StorySheetProps): VNode {
+export function StorySheet(props: StorySheetProps): JSX.Element {
   const { kicker } = props;
   return (
     <article class="StorySheet" aria-labelledby={props.id}>
@@ -52,7 +52,7 @@ export function StorySheet(props: StorySheetProps): VNode {
           <h2 class="StorySheet-name">{props.factsName}</h2>
           <dl class="StorySheet-facts">
             {props.facts.map((fact) => (
-              <div class="StorySheet-fact" key={fact.label}>
+              <div class="StorySheet-fact">
                 <dt>{fact.label}</dt>
                 <dd>{fact.value}</dd>
               </div>

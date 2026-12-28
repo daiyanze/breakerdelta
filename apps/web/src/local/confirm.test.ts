@@ -46,7 +46,7 @@ describe("the confirm landing pages, issue 148", () => {
     expect(body).toContain("The first edition arrives tomorrow at 08:00.");
     expect(body).toContain("to reader@example.com every morning");
     expect(body).toContain(
-      '<form class="MailAnswer-action" method="post" action="/subscription/weekly"><input type="hidden" name="token" value="tok-1"/><button type="submit" class="Button">Switch to weekly</button></form>',
+      '<form class="MailAnswer-action" method="post" action="/subscription/weekly"><input type="hidden" name="token" value="tok-1"><button type="submit" class="Button">Switch to weekly</button></form>',
     );
     expect(body).toContain('<a class="MailAnswer-home" href="/">Go to the front page</a>');
     // The site's masthead and footer are around it.
@@ -76,7 +76,7 @@ describe("the confirm landing pages, issue 148", () => {
     expect(known).toContain('data-mascot="breaker" data-pose="post"');
     expect(known).toContain("新しいリンクは reader@example.com に届きます。");
     expect(known).toContain(
-      '<form class="MailAnswer-action" method="post" action="/ja/confirm/again"><input type="hidden" name="token" value="old"/><button type="submit" class="Button" data-variant="solid">新しいリンクを送る</button></form>',
+      '<form class="MailAnswer-action" method="post" action="/ja/confirm/again"><input type="hidden" name="token" value="old"><button type="submit" class="Button" data-variant="solid">新しいリンクを送る</button></form>',
     );
     const unknown = main((await html(expiredPage(ctx(), { token: "old" }))).text);
     expect(unknown).toContain("That link has expired.");
@@ -113,7 +113,7 @@ describe("the confirm landing pages, issue 148", () => {
       expect(res.headers.get("x-robots-tag")).toBe("noindex");
       expect(res.headers.get("cache-control")).toBe("private, no-store");
       const head = text.slice(0, text.indexOf("</head>"));
-      expect(head).toContain('<meta name="robots" content="noindex"/>');
+      expect(head).toContain('<meta name="robots" content="noindex">');
     }
   });
 
