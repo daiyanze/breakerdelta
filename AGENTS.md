@@ -109,8 +109,8 @@ imports and relative imports; see "What enforces each rule" for what it does
 not cover.
 
 UI components are built from the Tide Paper design system. No third-party
-component library but dicra, the owner's own framework, which renders every
-page and island (ADR 0046). An instance (`apps/web`) has no landing page: `/` is its
+component library but dicra, the owner's own framework, which the UI is
+moving to step by step (ADR 0046). An instance (`apps/web`) has no landing page: `/` is its
 front page (ADR 0015). The official root domain's landing page is a separate
 app, not part of an instance (ADR 0026).
 
