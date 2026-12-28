@@ -2234,19 +2234,6 @@ export const PAGES: readonly DocPage[] = [
             },
             ", in the navigation, is a calendar of the reports: each month's report beside the month's name, each day's daily report in its cell, named by its tallest wave, and each week's report at the end of its row. A report ranks its period's waves by the tallest they stood.",
           ],
-          [
-            "The ",
-            {
-              text: "tide table",
-              strong: true,
-            },
-            ' has its own page, "Tide table" in the navigation. It shows what became a wave today, at the hour it formed, or the waves still up from the last 24 hours or 7 days. On a day with fewer than 2 new waves (setting ',
-            {
-              text: "tideMinWaves",
-              code: true,
-            },
-            ") it draws no chart for today and says so.",
-          ],
           "The sea state is calm with fewer than 2 waves formed today, moderate with 2 or 3, and choppy with 4 or more. It is a fixed rule of the design, not a setting.",
         ],
       },
@@ -8329,18 +8316,6 @@ export const PAGES: readonly DocPage[] = [
               strong: true,
             },
             "是一张报告的月历：月份旁边是这个月的月报，每一天的格子打开当天的日报并写着那天最高的浪，每一行的最后是那一周的周报。报告按每个浪在这段时间里的峰值排名。",
-          ],
-          [
-            {
-              text: "潮汐表",
-              strong: true,
-            },
-            "有自己的页面，在导航里的“潮汐表”。它显示今天形成的浪和各自形成的时刻，也可以看最近 24 小时或 7 天里形成、现在还在的浪。当天新浪少于 2 个时（设置 ",
-            {
-              text: "tideMinWaves",
-              code: true,
-            },
-            "），今天的图不画，并写明原因。",
           ],
           "今天形成的浪少于 2 个时海况为“平静”，2 或 3 个为“微浪”，4 个及以上为“有浪”。这是设计里的固定规则，不是设置。",
         ],
@@ -14518,18 +14493,6 @@ export const PAGES: readonly DocPage[] = [
               strong: true,
             },
             "是一張報告的月曆：月份旁邊是這個月的月報，每一天的格子開啟當天的日報並寫著那天最高的浪，每一行的最後是那一週的週報。報告按每個浪在這段時間裡的峰值排名。",
-          ],
-          [
-            {
-              text: "潮汐表",
-              strong: true,
-            },
-            "有自己的頁面，在導航裡的“潮汐表”。它顯示今天形成的浪和各自形成的時刻，也可以看最近 24 小時或 7 天裡形成、現在還在的浪。當天新浪少於 2 個時（設定 ",
-            {
-              text: "tideMinWaves",
-              code: true,
-            },
-            "），今天的圖不畫，並寫明原因。",
           ],
           "今天形成的浪少於 2 個時海況為“平靜”，2 或 3 個為“微浪”，4 個及以上為“有浪”。這是設計裡的固定規則，不是設定。",
         ],
@@ -20721,18 +20684,6 @@ export const PAGES: readonly DocPage[] = [
               strong: true,
             },
             "は、レポートのカレンダーです。月の名前の横にその月の月報、日ごとのマスにその日の日報（その日いちばん高かった波の名前つき）、各行の最後にその週の週報が並びます。レポートは、その期間に波が達した最高の高さで順位を付けます。",
-          ],
-          [
-            {
-              text: "潮汐表",
-              strong: true,
-            },
-            "は独立したページで、ナビゲーションの「潮汐表」から開きます。きょう波になったものをできた時刻とともに示し、直近 24 時間または 7 日間にできていまも立っている波も見られます。その日の新しい波が 2 つ未満なら（設定 ",
-            {
-              text: "tideMinWaves",
-              code: true,
-            },
-            "）、きょうの図は描かず、その理由を書きます。",
           ],
           "海の状態は、きょうできた波が 2 つ未満なら「穏やか」、2 つか 3 つなら「やや波あり」、4 つ以上なら「波あり」です。これはデザインの固定の決まりで、設定ではありません。",
         ],

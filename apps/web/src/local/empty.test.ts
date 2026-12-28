@@ -163,45 +163,15 @@ describe("a scan that found no wave", () => {
 
 describe("a quiet day (board 19)", () => {
   // Quiet seas, the band that stood in for the tide table on the front page,
-  // went with the table's move to its own page (2026-12): that page's band
-  // says why it draws nothing.
-  test("two waves: the sheet as usual and nothing about the tide; the tide page says why it draws none", async () => {
+  // went with the table (2026-12), and the table with its page (owner,
+  // 2026-12-28).
+  test("two waves: the sheet as usual and nothing about the tide", async () => {
     const html = main(await page(createFixtureReadQueries("quiet")));
     expect(html).toContain('<section class="FrontSheet" aria-label="Front page">');
     expect(html.match(/<a class="FrontSheet-link"/g)).toHaveLength(2);
     expect(html).not.toContain("FrontSheet-briefs");
     expect(html).not.toContain('aria-labelledby="band-tide"');
     expect(html).not.toContain('id="band-quiet"');
-    const tide = main(await page(createFixtureReadQueries("quiet"), "/tide"));
-    expect(tide).toContain(
-      '<h2 id="band-tide" class="Band-name">Tide table</h2><p class="Band-note">Fewer than 2 stories became waves today, so there is no tide to draw yet. The other ranges show the waves still up.</p>',
-    );
-    expect(tide).not.toContain("TideTable");
-  });
-
-  test("the tideMinWaves setting is the number named", async () => {
-    const base = quietWith((e) => ({ ...e, ranking: e.ranking.slice(0, 1), waveCount: 1 }));
-    const q: ReadQueries = {
-      ...base,
-      async siteMeta() {
-        return { ...(await base.siteMeta()), tideMinWaves: 3 };
-      },
-    };
-    expect(main(await page(q, "/tide"))).toContain("Fewer than 3 stories became waves today");
-  });
-
-  test("a calm day whose tide table shows has no such note", async () => {
-    const base = createFixtureReadQueries("quiet");
-    const shows: ReadQueries = {
-      ...base,
-      async siteMeta() {
-        return { ...(await base.siteMeta()), tideMinWaves: 1 };
-      },
-    };
-    const html = main(await page(shows, "/tide"));
-    expect(html).toContain('aria-labelledby="band-tide"');
-    expect(html).toContain("TideTable");
-    expect(html).not.toContain("there is no tide to draw yet");
   });
 });
 

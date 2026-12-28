@@ -72,8 +72,8 @@ async function everyPage() {
     const meta = await createFixtureReadQueries(set).siteMeta();
     for (const lang of meta.languages) {
       const prefix = lang === meta.defaultLanguage ? "/" : `/${prefixOf(lang)}/`;
-      // The front page, the waves page and the sources page.
-      for (const page of ["", "waves", "sources"]) {
+      // The front page, the back issues and the sources page.
+      for (const page of ["", "reports", "sources"]) {
         out.push({
           path: `${prefix}${page}?set=${set}`,
           ...meta,
@@ -234,7 +234,7 @@ describe("a visit without a language in the URL goes by the browser's language",
     for (const [path, to] of [
       ["/zh", "/zh-hans/"],
       ["/zh/", "/zh-hans/"],
-      ["/zh/waves?set=fresh", "/zh-hans/waves?set=fresh"],
+      ["/zh/reports?set=fresh", "/zh-hans/reports?set=fresh"],
       ["/zh/topic/a-b", "/zh-hans/topic/a-b"],
     ] as const) {
       const res = await visit(path, { from: "outside", accept: "ja" });

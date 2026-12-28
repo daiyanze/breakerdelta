@@ -84,7 +84,7 @@ describe("the site's addresses before 1.0 (ADR 0029)", () => {
   });
 
   test("v1's own addresses are left alone", async () => {
-    for (const path of ["/", "/waves", "/sources", "/feed.xml", "/api/v1/board", "/about"]) {
+    for (const path of ["/", "/reports", "/sources", "/feed.xml", "/api/v1/board", "/about"]) {
       expect([path, (await call(path)).status]).toEqual([path, 200]);
     }
     // A v1 edition slot and a v1 slug under /en/ take the language's usual path.

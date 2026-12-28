@@ -53,9 +53,10 @@ import { handle, type SiteVars } from "../select.ts";
 // is the clock's, so `render` writes it as `© <year>`. #517 changed it on
 // purpose: `/echoes` has only the rows it shows and a link to the next
 // batch, no `<details>`. The tide page (2026-12) changed it on purpose: the
-// tide table left the latest front page for `/tide`, a page in every set and
-// language; the newsstand stays on an edition's own page only, and "Quiet
-// seas" is gone.
+// tide table left the latest front page for `/tide`; the newsstand stays on
+// an edition's own page only, and "Quiet seas" is gone. The ranking and the
+// tide table left the site (owner, 2026-12-28): `/tide` and `/waves` now go
+// to the front page, like `/record`.
 // Update with
 // `bun test --update-snapshots`
 // only when a change to the output is intended, and say so in the PR.
@@ -88,6 +89,7 @@ describe("rendered output", () => {
       paths.push("/record", ...languages.map((l) => `/${prefixOf(l)}/record`));
       paths.push("/echoes", ...languages.map((l) => `/${prefixOf(l)}/echoes`));
       paths.push("/tide", ...languages.map((l) => `/${prefixOf(l)}/tide`));
+      paths.push("/waves", ...languages.map((l) => `/${prefixOf(l)}/waves`));
       for (const path of paths) {
         expect(await render(path, vars)).toMatchSnapshot(`${set} ${path}`);
       }

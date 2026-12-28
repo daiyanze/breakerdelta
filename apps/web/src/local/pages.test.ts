@@ -3,8 +3,8 @@ import type { Language } from "@bd/contracts";
 import { RankRowSchema, type ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { prefixOf } from "../core/languages.ts";
+import { localClock } from "../core/pages/clock.ts";
 import { change } from "../core/pages/front.tsx";
-import { localClock } from "../core/pages/tide.tsx";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
 
@@ -24,22 +24,6 @@ async function front(q: ReadQueries | null, lang?: string): Promise<string> {
   const path = lang === undefined || lang === "en" ? "/" : `/${prefixOf(lang as Language)}/`;
   return (
     await createSite(() => q, { fixtures: true }).fetch(new Request(`http://x${path}`))
-  ).text();
-}
-
-/** The ranking page (`/waves`), where the index of every wave is. */
-async function wavesPage(q: ReadQueries, lang?: string): Promise<string> {
-  const pre = lang === undefined || lang === "en" ? "" : `/${prefixOf(lang as Language)}`;
-  return (
-    await createSite(() => q, { fixtures: true }).fetch(new Request(`http://x${pre}/waves`))
-  ).text();
-}
-
-/** The tide page (`/tide`), where the tide table is since 2026-12. */
-async function tide(q: ReadQueries, lang?: string): Promise<string> {
-  const pre = lang === undefined || lang === "en" ? "" : `/${prefixOf(lang as Language)}`;
-  return (
-    await createSite(() => q, { fixtures: true }).fetch(new Request(`http://x${pre}/tide`))
   ).text();
 }
 
@@ -79,11 +63,8 @@ describe("every page uses the band", () => {
     expect(busy).toContain('<section class="FrontSheet" aria-label="Front page">');
     expect(busy).toContain('data-role="lead"><h2 class="FrontSheet-title"');
     expect(busy).not.toContain('aria-labelledby="band-front"');
-    // The tide table has its own page (2026-12).
+    // The tide table left the site with its page (owner, 2026-12-28).
     expect(busy).not.toContain('id="band-tide"');
-    expect(await tide(createFixtureReadQueries("busy"))).toContain(
-      '<h2 id="band-tide" class="Band-name">Tide table</h2>',
-    );
     expect(busy).toContain("6 independent sources, 31 echoes");
     // Before the first scan the page's content is the empty state (#137),
     // and, as the fresh set writes no summaries, the one band that says so (#90).
@@ -209,7 +190,10 @@ describe("every page has the masthead", () => {
     expect(zh).toContain(
       '<a class="LandingNameplate-link" href="/zh-hans/" aria-current="page">头版</a>',
     );
-    expect(zh).toContain('<a class="LandingNameplate-link" href="/zh-hans/waves">排名</a>');
+    expect(zh).toContain('<a class="LandingNameplate-link" href="/zh-hans/reports">往期</a>');
+    // The ranking and the tide table are off the site (owner, 2026-12-28).
+    expect(zh).not.toContain("/waves");
+    expect(zh).not.toContain("/tide");
     const ja = masthead(await front(createFixtureReadQueries("busy"), "ja"));
     expect(ja).toContain('<a class="LandingNameplate-link" href="/ja/sources">ソース</a>');
   });
@@ -268,8 +252,6 @@ describe("the footer", () => {
     const all = (pre: string) => [
       `${pre}/`,
       `${pre}/reports`,
-      `${pre}/waves`,
-      `${pre}/tide`,
       `${pre}/sources`,
       "#subscribe",
       `${pre}/feed.xml`,
@@ -416,168 +398,10 @@ describe("the renderer escapes fixture text", () => {
   });
 });
 
-// #121: the tide table, from the edition's `tideTable` and the site's time zone.
-describe("the tide table", () => {
-  test("the tide page is the band alone, one dot and one link per wave", async () => {
-    const html = await tide(createFixtureReadQueries("busy"));
-    const main = html.slice(html.indexOf("<main"));
-    expect(main).not.toContain('<section class="Newsstand"');
-    expect(main).not.toContain('id="band-front"');
-    // The fading notices, "Were we right?" and the classifieds were taken off in 2026-12.
-    for (const gone of ["band-fading", "band-verdicts", "band-classifieds"]) {
-      expect(main).not.toContain(`id="${gone}"`);
-    }
-    expect(main).toContain('<h2 id="band-tide" class="Band-name">Tide table</h2>');
-    expect(main).toContain('aria-label="5 stories became waves today, between 08:00 and 14:00."');
-    expect(main.match(/<circle class="TideTable-dot"/g)?.length).toBe(5);
-    // Latest first; a wave with no summary keeps its source's own headline.
-    expect(main).toContain(
-      '<a class="TideTable-link" href="/topic/open-weights-quarter-price"><span class="TideTable-at">14:00</span><span class="TideTable-title" lang="en">Open-weights model released with pricing at 25% of flagship</span><span class="TideTable-wave">126</span></a>',
-    );
-    expect(main).toContain('<text class="TideTable-nowLabel" x="58.333%" y="22">now</text>');
-  });
-
-  test("in Chinese, its text and links are the page's language", async () => {
-    const html = await tide(createFixtureReadQueries("busy"), "zh");
-    expect(html).toContain('<h2 id="band-tide" class="Band-name">潮汐表</h2>');
-    expect(html).toContain('aria-label="今天有 5 个故事成了浪，时间在 08:00 到 14:00 之间。"');
-    expect(html).toContain(
-      '<a class="TideTable-link" href="/zh-hans/topic/six-banks-offline"><span class="TideTable-at">10:00</span><span class="TideTable-title" lang="zh">美国六家银行同一个下午相继宕机</span>',
-    );
-    expect(html).toContain(">满潮 09:30</text>");
-  });
-
-  test("no chart with one new wave (board 19): the band says why; none on a flat sea or on the front page", async () => {
-    const quiet = await tide(createFixtureReadQueries("quiet"));
-    expect(quiet).not.toContain("TideTable");
-    expect(quiet).toContain(
-      '<p class="Band-note">Fewer than 2 stories became waves today, so there is no tide to draw yet. The other ranges show the waves still up.</p>',
-    );
-    expect(await tide(createFixtureReadQueries("fresh"))).not.toContain('id="band-tide"');
-    for (const set of ["busy", "quiet", "fresh"] as const) {
-      expect(await front(createFixtureReadQueries(set))).not.toContain("TideTable");
-    }
-  });
-
-  test("how many waves it needs is the tideMinWaves setting, issue 303", async () => {
-    const busy = createFixtureReadQueries("busy");
-    const quiet = createFixtureReadQueries("quiet");
-    const needing = (q: ReadQueries, tideMinWaves: number): ReadQueries => ({
-      ...q,
-      siteMeta: async () => ({ ...(await q.siteMeta()), tideMinWaves }),
-    });
-    // Busy has five waves formed today, quiet one.
-    expect(await tide(needing(busy, 5))).toContain("TideTable");
-    expect(await tide(needing(busy, 6))).not.toContain("TideTable");
-    expect(await tide(needing(busy, 6))).toContain("Fewer than 6 stories became waves today");
-    expect(await tide(quiet)).not.toContain("TideTable");
-    expect(await tide(needing(quiet, 1))).toContain("TideTable");
-  });
-
+describe("a clock time", () => {
   test("a formation time is read in the site's time zone", () => {
     expect(localClock("2026-11-19T08:00:00+09:00", "Asia/Tokyo")).toEqual({ at: "08:00", hour: 8 });
     expect(localClock("2026-11-18T23:30:00Z", "Asia/Tokyo")).toEqual({ at: "08:30", hour: 8.5 });
     expect(localClock("2026-11-19T00:45:00+09:00", "UTC")).toEqual({ at: "15:45", hour: 15.75 });
-  });
-});
-
-describe("the index, issue 120", () => {
-  /** The index island's server markup. */
-  const indexOf = (html: string) =>
-    html.slice(html.indexOf('<aside class="Index"'), html.indexOf("</aside>") + 8);
-  const ROW =
-    /<a class="IndexRow" href="([^"]+)"><span class="IndexRow-rank">(\d+)<\/span><span class="IndexRow-title" lang="([\w-]+)">([^<]+)<\/span><span class="IndexRow-leader" aria-hidden="true"><\/span><span class="IndexRow-change( IndexRow-new)?">([^<]*)<\/span><data class="IndexRow-number( IndexRow-new)?" value="([\d.]+)">(\d+)<\/data><\/a>/g;
-  const rowsOf = (html: string) =>
-    [...indexOf(html).matchAll(ROW)].map((m) => ({
-      href: m[1],
-      rank: Number(m[2]),
-      lang: m[3],
-      title: m[4],
-      change: m[6],
-      red: m[5] !== undefined && m[7] !== undefined,
-      number: Number(m[9]),
-    }));
-
-  test("every wave, tallest first, each linking to its topic page, on the ranking page", async () => {
-    const q = createFixtureReadQueries("busy");
-    const edition = await q.edition();
-    if (edition === null) throw new Error("busy has an edition");
-    const en = await wavesPage(q);
-    // Without the spare rows (`indexFillRows`), which show only where the column has room.
-    const rows = rowsOf(en.replace(/<li class="Index-item" data-spare>[\s\S]*?<\/li>/g, ""));
-    const top = edition.ranking;
-    expect(rows).toHaveLength(16);
-    expect(rows.map((r) => r.href)).toEqual(top.map((r) => `/topic/${r.slug}`));
-    expect(rows.map((r) => r.rank)).toEqual(top.map((r) => r.rank));
-    expect(rows.map((r) => r.number)).toEqual(top.map((r) => Math.round(r.height)));
-    // The short title, not the headline.
-    expect(rows[0]?.title).toBe("Founder CEO ousted");
-  });
-
-  test("the change: new (red) for a wave formed today, the rounded percent otherwise, nothing when level", async () => {
-    const en = rowsOf(await wavesPage(createFixtureReadQueries("busy")));
-    const at = (rank: number) => en[rank - 1];
-    expect(at(1)).toMatchObject({ change: "+63%", red: false });
-    expect(at(2)).toMatchObject({ change: "new", red: true });
-    expect(at(5)).toMatchObject({ change: "−18%", red: false });
-    expect(at(7)).toMatchObject({ change: "new", red: true });
-    expect(en.filter((r) => r.red).map((r) => r.rank)).toEqual([2, 3, 4, 6, 7]);
-  });
-
-  test("a null change on a wave that formed before today shows nothing and is not red", async () => {
-    const base = createFixtureReadQueries("busy");
-    const plain = await base.edition();
-    if (plain === null) throw new Error("busy has an edition");
-    const yesterday = { change24h: null, formedAt: "2026-11-18T23:30:00+09:00" };
-    const ranking = plain.ranking.map((r, i) =>
-      i === 7 ? RankRowSchema.parse({ ...r, ...yesterday }) : r,
-    );
-    const rows = rowsOf(await wavesPage({ ...base, edition: async () => ({ ...plain, ranking }) }));
-    expect(rows[7]).toMatchObject({ change: "", red: false });
-  });
-
-  // Review of #301: the change is shown rounded, so a fraction under 0.5 is level.
-  test("the change is the rounded percent: 12.6 is +13%, -12.6 is −13%, ±0.4 is level", async () => {
-    const base = createFixtureReadQueries("busy");
-    const plain = await base.edition();
-    if (plain === null) throw new Error("busy has an edition");
-    const changes = new Map([
-      [0, 12.6],
-      [4, -12.6],
-      [7, 0.4],
-      [8, -0.4],
-    ]);
-    const ranking = plain.ranking.map((r, i) => {
-      const change24h = changes.get(i);
-      return change24h === undefined ? r : RankRowSchema.parse({ ...r, change24h });
-    });
-    const rows = rowsOf(await wavesPage({ ...base, edition: async () => ({ ...plain, ranking }) }));
-    expect([0, 4, 7, 8].map((i) => rows[i]?.change)).toEqual(["+13%", "−13%", "", ""]);
-  });
-
-  test("the text follows the page's language, the titles keep theirs", async () => {
-    const q = createFixtureReadQueries("busy");
-    const en = indexOf(await wavesPage(q));
-    expect(en).toContain('<h2 id="index-name" class="Index-name">The ranking</h2>');
-    expect(en).not.toContain("Index-all");
-    expect(en).toContain(
-      '<p class="Index-note">Red numbers formed today. The change is over 24 hours.</p>',
-    );
-    const zhHtml = await wavesPage(q, "zh");
-    const zh = rowsOf(zhHtml);
-    expect(zh[0]).toMatchObject({ lang: "zh", title: "创始人 CEO 出局", change: "+63%" });
-    expect(zh[1]).toMatchObject({ change: "新", red: true });
-    // Rank 7 has no Chinese short title or headline: its title keeps its own language.
-    expect(zh[6]?.lang).not.toBe("zh");
-    expect(indexOf(await wavesPage(q, "ja"))).toContain(
-      '<h2 id="index-name" class="Index-name">順位</h2>',
-    );
-  });
-
-  test("a quiet sea's two waves: no button; a flat sea: no index", async () => {
-    const quiet = indexOf(await wavesPage(createFixtureReadQueries("quiet")));
-    expect(rowsOf(quiet)).toHaveLength(2);
-    expect(quiet).not.toContain("<button");
-    expect(await wavesPage(createFixtureReadQueries("fresh"))).not.toContain("Index");
   });
 });

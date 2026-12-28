@@ -26,13 +26,13 @@ const rack = (page: string) =>
 
 // The stand of editions is gone; the cat alone is back, on the subscribe button's small newsstand (owner, 2026-12-20).
 describe("the newsstand of editions is on no page (owner, 2026-12-19)", () => {
-  test("not on the latest front page, an edition's page or the tide page, nor with a day in the URL", async () => {
+  test("not on the latest front page, an edition's page or the back issues, nor with a day in the URL", async () => {
     for (const path of [
       "/",
       `/edition/${LATEST}`,
       `/edition/${OLDER}`,
       `/edition/${OLDER}?day=2026-11-18`,
-      "/tide",
+      "/reports",
       "/zh-hans/",
       `/ja/edition/${OLDER}`,
     ]) {

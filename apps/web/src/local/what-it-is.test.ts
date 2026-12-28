@@ -15,7 +15,7 @@ describe("what the site says first (issue 647)", () => {
       "Breaker Delta reads the places where news starts, every hour. When 3 independent sources pick up the same story, it becomes a wave.",
     );
     expect(await html("/zh-hans/about")).toContain("Breaker Delta 每小时");
-    for (const path of ["/", "/zh-hans/", "/edition/20261119T0200", "/tide", "/waves"]) {
+    for (const path of ["/", "/zh-hans/", "/edition/20261119T0200", "/reports"]) {
       expect({ path, line: (await html(path)).includes("Masthead-tagline") }).toEqual({
         path,
         line: false,
