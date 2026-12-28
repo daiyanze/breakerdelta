@@ -78,4 +78,50 @@ describe("the landing page's nameplate", () => {
       html.indexOf("LandingNameplate-home"),
     );
   });
+
+  test("the site's: the name as the heading, the sections after the dateline, one marked", () => {
+    const html = body(
+      <LandingNameplate
+        home="/"
+        name="Breaker Delta"
+        heading
+        dateline={dateline}
+        nav={{
+          label: "Main",
+          links: [
+            { href: "/", label: "Front page", current: true },
+            { href: "/about", label: "About <us>" },
+          ],
+        }}
+      />,
+    );
+    expect(html).toContain('<h1 class="LandingNameplate-title"><a class="LandingNameplate-home"');
+    expect(html).toContain(
+      '<nav class="LandingNameplate-nav" aria-label="Main"><a class="LandingNameplate-link" href="/" aria-current="page">Front page</a><a class="LandingNameplate-link" href="/about">About &lt;us></a></nav>',
+    );
+    expect(html.indexOf("LandingNameplate-dateline")).toBeLessThan(
+      html.indexOf("LandingNameplate-nav"),
+    );
+  });
+
+  test("with no dateline the sections' row says so, and carries the double rule", () => {
+    const html = body(
+      <LandingNameplate
+        home="/"
+        name="Breaker Delta"
+        nav={{ label: "Main", links: [{ href: "/", label: "Front page" }] }}
+      />,
+    );
+    expect(html).toContain('<nav class="LandingNameplate-nav" aria-label="Main" data-first>');
+    expect(html).not.toContain("<h1");
+  });
+
+  test("another name is set plain: no mascots, the name as text", () => {
+    const html = body(<LandingNameplate home="/" name="The <Harbour> Gazette" />);
+    expect(html).not.toContain('class="Mascot"');
+    expect(html).toContain(
+      '<span class="LandingNameplate-name LandingNameplate-own" aria-hidden="true">The &lt;Harbour> Gazette</span>',
+    );
+    expect(html).toContain('aria-label="The &lt;Harbour> Gazette"');
+  });
 });

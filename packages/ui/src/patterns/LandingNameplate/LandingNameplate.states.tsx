@@ -21,6 +21,41 @@ export default states(LandingNameplate, {
   },
   // The 404 page: its own picture holds the mascots, and it has no dateline.
   plain: { home: "/", name: "Breaker Delta", mascots: false },
+  // The site's pages (`apps/web`): the name is the front page's heading, and the sections' row follows the dateline.
+  site: {
+    home: "/",
+    name: "Breaker Delta",
+    heading: true,
+    dateline: {
+      edition: "14:00 edition",
+      month: "Nov",
+      day: "19",
+      date: "Thursday, Nov 19",
+      dateTime: "2026-11-19",
+      note: "16 waves up",
+    },
+    nav: {
+      label: "Main",
+      links: [
+        { href: "/", label: "Front page", current: true },
+        { href: "/reports", label: "Reports" },
+        { href: "/sources", label: "Sources" },
+        { href: "/about", label: "About" },
+      ],
+    },
+  },
+  // An instance under its own name: set plain, no mascots; no edition yet, so the row carries the double rule.
+  own: {
+    home: "/",
+    name: "The Harbour Gazette of Applied Machine Learning",
+    nav: {
+      label: "Main",
+      links: [
+        { href: "/", label: "Front page" },
+        { href: "/about", label: "About", current: true },
+      ],
+    },
+  },
   zh: {
     home: "/zh-hans/",
     name: "Breaker Delta",

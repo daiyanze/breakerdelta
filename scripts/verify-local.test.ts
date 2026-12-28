@@ -60,6 +60,10 @@ test("a page is printed with its masthead shortened, however long the masthead i
     '<div class="Masthead" data-compact data-bar>',
   );
   expect(preview(bar)).toBe(preview(page));
+  // The nameplate (the site's masthead since 2026-12-28) is shortened the same way.
+  expect(preview(page.replace('<div class="Masthead">', '<div class="LandingNameplate">'))).toBe(
+    preview(page),
+  );
   // A header that is not the masthead, the catalog's, is printed as it is.
   const catalog = `<body><header class="page"><h1>Catalog</h1></header><main></main></body>`;
   expect(preview(catalog)).toBe(catalog);

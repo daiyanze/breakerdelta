@@ -157,6 +157,7 @@ export {
   type MascotProps,
 } from "./Mascot/Mascot.tsx";
 export {
+  BeatMenu,
   Masthead,
   type MastheadBeat,
   type MastheadBeats,

@@ -58,10 +58,7 @@ describe("every page uses the band", () => {
       const body = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
       const outside = body
         .replace(SKIP_LINK, "")
-        .replace(
-          /^<header class="page"><div class="Masthead" data-compact data-bar[\s\S]*?<\/header>/,
-          "",
-        )
+        .replace(/^<header class="page"><div class="LandingNameplate">[\s\S]*?<\/header>/, "")
         .replace(
           /^<main class="page" id="main" tabindex="-1">(?:<nav class="SectionNav"[\s\S]*?<\/nav>)?(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState|Mosaic)"[\s\S]*?<\/section>|<div class="FrontBlocks">[\s\S]*?<\/div>(?=<p><small>|<\/main>)|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
           "",
@@ -73,7 +70,9 @@ describe("every page uses the band", () => {
   test("each page has its heading and its bands, named by their rail headings", async () => {
     const { placeholder, busy, fresh } = await pages();
     expect(placeholder).toContain('<html lang="en">');
-    expect(placeholder).toContain('<span class="Masthead-name">Breaker Delta</span></a></h1>');
+    expect(placeholder).toContain(
+      '<h1 class="LandingNameplate-title"><a class="LandingNameplate-home" href="/" aria-label="Breaker Delta">',
+    );
     expect(placeholder).toContain('aria-labelledby="band-scaffold"');
     expect(placeholder).toContain("2.0 scaffold. The site arrives in milestone M3.");
     // The latest front page is the mosaic (2026-12-19), its lead the page's first heading after the masthead.
@@ -135,22 +134,25 @@ describe("every page uses the band", () => {
 });
 
 // The date strip (#109) stood above the masthead until 2026-12-19, and the
-// edition in the masthead's row until 2026-12-20, when the owner took it off
-// the header. The row keeps its tools.
-describe("the masthead's row", () => {
-  test("says nothing of the edition, on a busy site and before the first scan", async () => {
-    for (const set of ["busy", "quiet", "fresh"] as const) {
-      const html = await front(createFixtureReadQueries(set));
-      expect({ set, there: html.includes("Masthead-edition") }).toEqual({ set, there: false });
-      expect(html).not.toContain("DateStrip");
-    }
+// edition in the masthead's row until 2026-12-20. It is the nameplate's
+// dateline now (owner, 2026-12-28), on a site that has an edition.
+describe("the nameplate's tools and dateline", () => {
+  test("the dateline: the edition's time, the calendar with its day, the wave count; none before the first scan", async () => {
+    const busy = await front(createFixtureReadQueries("busy"));
+    expect(busy).toContain(
+      '<p class="LandingNameplate-dateline"><span class="LandingNameplate-edition">14:00 edition</span><span class="LandingNameplate-when"><span class="LandingNameplate-calendar" aria-hidden="true"><span class="LandingNameplate-month">Nov</span><span class="LandingNameplate-day">19</span></span><time datetime="2026-11-19">Thursday, Nov 19</time></span><span class="LandingNameplate-note">16 waves up</span></p>',
+    );
+    const fresh = await front(createFixtureReadQueries("fresh"));
+    expect(fresh).not.toContain("LandingNameplate-dateline");
+    expect(fresh).toContain('<nav class="LandingNameplate-nav" aria-label="Main" data-first>');
+    expect(busy).not.toContain("DateStrip");
   });
 
   test("the row's tools are the language menu, the theme switch and the search link in the page's language", async () => {
     const html = await front(createFixtureReadQueries("busy"), "ja");
-    const at = html.indexOf('<div class="Masthead-tools">');
-    const tools = html.slice(at, html.indexOf("</header>", at));
-    expect(tools).toStartWith('<div class="Masthead-tools"><div class="LanguageMenu">');
+    const at = html.indexOf('<div class="LandingNameplate-tools">');
+    const tools = html.slice(at, html.indexOf("<h1", at));
+    expect(tools).toStartWith('<div class="LandingNameplate-tools"><div class="LanguageMenu">');
     expect(tools).toContain('</details></div><bd-island name="ThemeSwitch"');
     expect(tools).toContain('</bd-island><span class="SearchEntry"><a class="Button');
     expect(tools).toContain('href="/ja/search"');
@@ -162,7 +164,7 @@ describe("the masthead's row", () => {
 describe("every page has the masthead", () => {
   const masthead = (html: string) => {
     // In the page's header, after the skip link (#377) and the date strip where the page has one (#109).
-    const at = html.indexOf('<div class="Masthead" data-compact data-bar');
+    const at = html.indexOf('<div class="LandingNameplate">');
     const body = html.slice(html.indexOf("<body>") + 6).replace(SKIP_LINK, "");
     return body.startsWith('<header class="page">') && at !== -1
       ? html.slice(at, html.indexOf("</header>", at))
@@ -178,44 +180,52 @@ describe("every page has the masthead", () => {
     ];
     for (const html of pages) {
       const m = masthead(html);
-      expect(m).toContain('<h1 class="Masthead-title"><a class="Masthead-home" href="/">');
-      expect(m).toContain('<nav class="Masthead-nav" aria-label="Main">');
-      expect(m).toContain('<a class="Masthead-link" href="/" aria-current="page">Front page</a>');
-      expect(m).toContain('<a class="Masthead-link" href="/sources">Sources</a>');
+      expect(m).toContain(
+        '<h1 class="LandingNameplate-title"><a class="LandingNameplate-home" href="/" aria-label="Breaker Delta">',
+      );
+      expect(m).toContain('<nav class="LandingNameplate-nav" aria-label="Main"');
+      expect(m).toContain(
+        '<a class="LandingNameplate-link" href="/" aria-current="page">Front page</a>',
+      );
+      expect(m).toContain('<a class="LandingNameplate-link" href="/sources">Sources</a>');
       // Changes, Echoes and the track record were taken off the site in 2026-12.
       for (const gone of ["/changes", "/echoes", "/record"]) {
-        expect(m).not.toContain(`class="Masthead-link" href="${gone}"`);
+        expect(m).not.toContain(`class="LandingNameplate-link" href="${gone}"`);
       }
-      // The one-row masthead: one navigation, no "Sections" disclosure, no wave band.
-      expect(m).toContain('<div class="Masthead" data-compact data-bar');
-      expect(m).not.toContain("Masthead-sections");
-      expect(m).not.toContain("Masthead-wave");
+      // The nameplate: one navigation, the two mascots on the name.
+      expect(m.match(/<nav /g)?.length).toBe(1);
+      expect(m.match(/class="Mascot"/g)?.length).toBe(2);
       expect(m.match(/aria-current="page"/g)?.length).toBe(1);
-      expect(html.match(/class="Masthead"/g)?.length).toBe(1);
+      expect(html.match(/class="LandingNameplate"/g)?.length).toBe(1);
     }
   });
 
   test("its links and labels are in the page's language", async () => {
     const zh = masthead(await front(createFixtureReadQueries("busy"), "zh"));
-    expect(zh).toContain('<a class="Masthead-home" href="/zh-hans/">');
-    expect(zh).toContain('<nav class="Masthead-nav" aria-label="主导航">');
-    expect(zh).toContain('<a class="Masthead-link" href="/zh-hans/" aria-current="page">头版</a>');
-    expect(zh).toContain('<a class="Masthead-link" href="/zh-hans/waves">排名</a>');
-    expect(zh).toContain('<span class="Masthead-name">Breaker Delta</span>');
+    expect(zh).toContain(
+      '<a class="LandingNameplate-home" href="/zh-hans/" aria-label="Breaker Delta">',
+    );
+    expect(zh).toContain('<nav class="LandingNameplate-nav" aria-label="主导航">');
+    expect(zh).toContain(
+      '<a class="LandingNameplate-link" href="/zh-hans/" aria-current="page">头版</a>',
+    );
+    expect(zh).toContain('<a class="LandingNameplate-link" href="/zh-hans/waves">排名</a>');
     const ja = masthead(await front(createFixtureReadQueries("busy"), "ja"));
-    expect(ja).toContain('<a class="Masthead-link" href="/ja/sources">ソース</a>');
+    expect(ja).toContain('<a class="LandingNameplate-link" href="/ja/sources">ソース</a>');
   });
 
-  // #147: the wordmark is never translated; the site's own name in the page's language is beside it.
-  test("the Chinese and Japanese pages add the site's name in their language beside the wordmark", async () => {
+  // #147: the wordmark is never translated; the site's own name in the page's language opens the dateline.
+  test("the Chinese and Japanese pages add the site's name in their language, in the dateline", async () => {
     const busy = createFixtureReadQueries("busy");
     expect(masthead(await front(busy, "zh"))).toContain(
-      '<span class="Masthead-name">Breaker Delta</span><span class="Masthead-local">浪尖</span></a>',
+      '<span class="LandingNameplate-edition">浪尖 14:00 版</span>',
     );
     expect(masthead(await front(busy, "ja"))).toContain(
-      '<span class="Masthead-name">Breaker Delta</span><span class="Masthead-local"><ruby>波頭<rt>なみがしら</rt></ruby></span></a>',
+      '<span class="LandingNameplate-edition">波頭 14:00 版</span>',
     );
-    expect(masthead(await front(busy, "en"))).not.toContain("Masthead-local");
+    expect(masthead(await front(busy, "en"))).toContain(
+      '<span class="LandingNameplate-edition">14:00 edition</span>',
+    );
   });
 });
 

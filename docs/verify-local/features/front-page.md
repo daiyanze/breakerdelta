@@ -71,30 +71,24 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   `<script type="module" src="/client/loader.js">` (#272). `get
   /client/loader.js` and `get /client/ThemeSwitch.island.js`: 200
   `text/javascript`.
-- Every page's header holds the masthead (#110), `<div class="Masthead">`:
-  the round mark and the `siteName` setting ("Breaker Delta" by default and in
-  the fixtures) as one link home (the front page's
-  `<h1>`), the navigation (Front page, Changes, Echoes, Track record,
-  Sources, About; the front page's item with `aria-current="page"`), on
-  `/zh/` and `/ja/` in that language with `/zh/…` and `/ja/…` links, then
-  the wave line. On the front page of a fixture set the header opens with
-  the date strip (#109), `<header class="page"><div class="DateStrip">`,
-  and the masthead follows it in the same header; the placeholder's header
-  is the masthead alone. `get` prints a page only when the instance reads
-  fixtures (README, "Fetched content stays out of the session"), and
-  `preview` shortens the masthead to `<!-- masthead -->` and keeps the
-  strip: on `busy` the strip alone fills the 2000 characters (they end
-  inside the theme switch), and the saved file, read through `preview` with
-  no limit, has `…</div></div><!-- masthead --></header><main
-  class="page">`. A site with no database (a Worker with no `DB`) serves the
-  placeholder, whose header is `<header class="page"><!-- masthead
-  --></header>` through `preview`. In a browser at 1440: the navigation at the wordmark's
-  right, a red line under "Front page", a boat sailing the wave. At 390: a
-  "Sections" button that opens the same links. With reduced motion on, the
-  wave and the boat stand still.
-- The date strip's controls hold the theme switch island (#105), once on
-  the page, after the language menu and before the search entry; the
-  masthead has no row of tools on the front page.
+- Every page's header holds the masthead (#110), the newspaper nameplate
+  since 2026-12-28, `<div class="LandingNameplate">`: a row of tools (the
+  language menu, the theme switch, the search entry), the round mark and
+  the `siteName` setting as one link home (the front page's `<h1>`;
+  "Breaker Delta", the default and the fixtures', with Breaker on its first
+  "e" and Delta on its "D"), the dateline of a site that has an edition
+  (the edition's time, the tear-off calendar with its day, the wave
+  count), and the row of sections (the front page's item with
+  `aria-current="page"`), on `/zh-hans/` and `/ja/` in that language with
+  links under them. The placeholder's header has no tools and no dateline.
+  `get` prints a page only when the instance reads fixtures (README,
+  "Fetched content stays out of the session"), and `preview` shortens the
+  masthead to `<header class="page"><!-- masthead --></header>`. In a
+  browser at 1440: the name centred and large, a double rule under it, the
+  sections in one centred row with a red line under "Front page". At 390:
+  the same, the name on one line and the sections wrapping.
+- The nameplate's tools hold the theme switch island (#105), once on
+  the page, after the language menu and before the search entry.
   `<bd-island name="ThemeSwitch" props="…"><button class="ThemeSwitch">`:
   a 44px square with a 1px outline and a half-filled circle (boards 01 and
   02), named "Switch to dark mode" in the light theme and "Switch to light

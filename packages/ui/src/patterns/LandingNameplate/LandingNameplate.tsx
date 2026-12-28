@@ -1,20 +1,39 @@
 /** @jsxImportSource preact */
 /**
- * The landing page's nameplate (owner, 2026-12-28; SPEC.md): the name set
+ * The newspaper nameplate (owner, 2026-12-28; SPEC.md): the name set
  * large and centred as a newspaper's, the round mark before it, Breaker
  * standing on the first "e" and Delta asleep on the "D"; over it the page's
- * tools, under it the dateline. Server-rendered; the tools are the page's
- * own (`LanguageMenu`, `ThemeSwitch`).
+ * tools, under it the dateline and, on the site, the row of sections. The
+ * landing page had it first, hence its name; the site's pages open with it
+ * too. Server-rendered; the tools are the page's own (`LanguageMenu`,
+ * `ThemeSwitch`).
  */
 import type { ComponentChildren, VNode } from "preact";
 import { Mascot } from "../Mascot/Mascot.tsx";
 import { MastheadMark } from "../Masthead/Masthead.tsx";
 
+/** The name the mascots stand on. Another name (an instance's own `siteName`) is set plain. */
+const LETTERED = "Breaker Delta";
+
+export interface LandingNameplateLink {
+  href: string;
+  /** The section's name, in the page's language. */
+  label: string;
+  /** The page this nameplate is on. */
+  current?: boolean;
+}
+
 export interface LandingNameplateProps {
   /** The front page in the page's language. */
   home: string;
-  /** What the name's link is called: "Breaker Delta". */
+  /**
+   * The name, and what its link is called. "Breaker Delta" carries the
+   * mascots on its letters; any other name is set in the same type with
+   * none.
+   */
   name: string;
+  /** The name is the page's `<h1>`: on the site's front page. */
+  heading?: boolean;
   /** False where the page's own picture holds the mascots (the 404 page). */
   mascots?: boolean;
   /** The dateline, absent on a page with none (the 404 page). */
@@ -30,6 +49,8 @@ export interface LandingNameplateProps {
     /** Its last part. */
     note: string;
   };
+  /** The row of sections under the dateline (the site's pages; the landing page has none). */
+  nav?: { label: string; links: readonly LandingNameplateLink[] };
   /** The language menu and the theme switch. */
   children?: ComponentChildren;
 }
@@ -37,14 +58,12 @@ export interface LandingNameplateProps {
 export function LandingNameplate(props: LandingNameplateProps): VNode {
   const mascots = props.mascots !== false;
   const line = props.dateline;
-  return (
-    <div class="LandingNameplate">
-      {props.children === undefined ? null : (
-        <div class="LandingNameplate-tools">{props.children}</div>
-      )}
-      <a class="LandingNameplate-home" href={props.home} aria-label={props.name}>
-        <MastheadMark />
-        {/* The letters are the link's name already; the mascots are decoration. */}
+  const nav = props.nav;
+  const home = (
+    <a class="LandingNameplate-home" href={props.home} aria-label={props.name}>
+      <MastheadMark />
+      {props.name === LETTERED ? (
+        // The letters are the link's name already; the mascots are decoration.
         <span class="LandingNameplate-name" aria-hidden="true">
           Br
           <span class="LandingNameplate-letter">
@@ -66,7 +85,19 @@ export function LandingNameplate(props: LandingNameplateProps): VNode {
           </span>
           elta
         </span>
-      </a>
+      ) : (
+        <span class="LandingNameplate-name LandingNameplate-own" aria-hidden="true">
+          {props.name}
+        </span>
+      )}
+    </a>
+  );
+  return (
+    <div class="LandingNameplate">
+      {props.children === undefined ? null : (
+        <div class="LandingNameplate-tools">{props.children}</div>
+      )}
+      {props.heading === true ? <h1 class="LandingNameplate-title">{home}</h1> : home}
       {line === undefined ? null : (
         <p class="LandingNameplate-dateline">
           <span class="LandingNameplate-edition">{line.edition}</span>
@@ -79,6 +110,24 @@ export function LandingNameplate(props: LandingNameplateProps): VNode {
           </span>
           <span class="LandingNameplate-note">{line.note}</span>
         </p>
+      )}
+      {nav === undefined || nav.links.length === 0 ? null : (
+        <nav
+          class="LandingNameplate-nav"
+          aria-label={nav.label}
+          {...(line === undefined ? { "data-first": "" } : {})}
+        >
+          {nav.links.map((l) => (
+            <a
+              key={l.href}
+              class="LandingNameplate-link"
+              href={l.href}
+              {...(l.current === true ? { "aria-current": "page" } : {})}
+            >
+              {l.label}
+            </a>
+          ))}
+        </nav>
       )}
     </div>
   );
