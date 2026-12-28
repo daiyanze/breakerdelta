@@ -85,5 +85,9 @@ export const zh = {
   "landing.art.breaker": "海鸥 Breaker",
   "landing.art.delta": "打盹的猫 Delta",
   "landing.subscribe.beat": "版面",
+  "landing.notFound.title": "这一页被浪卷走了",
+  "landing.notFound.text":
+    "你要找的页面不在这里。可能是地址打错了，也可能它已经撤下。Breaker 喊了半天没人应，Delta 干脆睡在了它的位置上。",
+  "landing.notFound.art": "404：猫 Delta 蜷成一团睡在 0 的位置，海鸥 Breaker 站在 4 的顶上叫",
   "landing.copyright": "© {year} Breaker Delta",
 } as const satisfies Table;

@@ -83,6 +83,7 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "IndexRow",
   "LandingCall",
   "LandingHero",
+  "LandingNotFound",
   "LanguageMenu",
   "MailAnswer",
   "Masthead",

@@ -87,5 +87,10 @@ export const en = {
   "landing.art.breaker": "Breaker the gull",
   "landing.art.delta": "Delta the cat, napping",
   "landing.subscribe.beat": "Beat",
+  "landing.notFound.title": "The tide took this page.",
+  "landing.notFound.text":
+    "There is no page at this address. The link may be mistyped, or the page was taken down. Breaker called for it and got no answer, so Delta went to sleep in its place.",
+  "landing.notFound.art":
+    "404: Delta the cat asleep, curled up as the zero, and Breaker the gull calling from the top of a four",
   "landing.copyright": "© {year} Breaker Delta",
 } as const;

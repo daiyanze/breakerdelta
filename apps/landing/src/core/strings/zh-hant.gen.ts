@@ -81,5 +81,9 @@ export const zhHant: Table = {
   "landing.art.breaker": "海鷗 Breaker",
   "landing.art.delta": "打盹的貓 Delta",
   "landing.subscribe.beat": "版面",
+  "landing.notFound.title": "這一頁被浪捲走了",
+  "landing.notFound.text":
+    "你要找的頁面不在這裡。可能是地址打錯了，也可能它已經撤下。Breaker 喊了半天沒人應，Delta 乾脆睡在了它的位置上。",
+  "landing.notFound.art": "404：貓 Delta 蜷成一團睡在 0 的位置，海鷗 Breaker 站在 4 的頂上叫",
   "landing.copyright": "© {year} Breaker Delta",
 };
