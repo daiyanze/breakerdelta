@@ -17,47 +17,15 @@ import { STRINGS, type StringKey, type Translate, translator } from "../strings/
 import { categoryName, NAMES } from "./categories.ts";
 import { deskRows } from "./data-rows.ts";
 import { stampDate } from "./dates.ts";
+import { dicraWords } from "./dicra-words.ts";
 import { dayIn, headline } from "./front.tsx";
 import { SOURCES_ID, sourceRow, sourcesShell, sourcesText } from "./sources.tsx";
 import { topicPath } from "./topic.tsx";
-
-/** The page's language as dicra's parts name months and write numbers. */
-const LOCALE: Readonly<Record<string, string>> = { zh: "zh-Hans" };
-
-const WORDS = [
-  "rows",
-  "page",
-  "empty",
-  "none",
-  "first",
-  "previous",
-  "next",
-  "last",
-  "size",
-  "all",
-  "from",
-  "to",
-  "anyDate",
-  "search",
-  "noMatch",
-  "clear",
-  "clearAll",
-  "remove",
-  "previousMonth",
-  "nextMonth",
-  "previousYear",
-  "nextYear",
-  "numbers",
-  "nothing",
-] as const;
 
 /** Everything the desk says, in the page's language. */
 export function deskWords(lang: Language, t: Translate): Omit<DataDeskProps, "id" | "rows"> {
   // Unfilled: the desk fills a `{name}` in the browser, as the reader narrows the rows.
   const raw = STRINGS[lang];
-  const words = Object.fromEntries(
-    WORDS.map((w) => [w, raw[`data.words.${w}` satisfies StringKey]]),
-  ) as Record<(typeof WORDS)[number], string>;
   return {
     categories: Object.keys(NAMES).map((key) => ({ key, label: categoryName(key, t) })),
     uncategorized: t("sheet.other"),
@@ -98,7 +66,7 @@ export function deskWords(lang: Language, t: Translate): Omit<DataDeskProps, "id
       sources: t("data.measure.sources"),
       peak: t("data.measure.peak"),
     },
-    words: { ...words, locale: LOCALE[lang] ?? lang, total: t("data.total") },
+    words: dicraWords(lang),
   };
 }
 

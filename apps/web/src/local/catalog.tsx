@@ -45,7 +45,12 @@ function onePage(theme: Theme, lang: Language, shot: string): string | null {
   const entry = CATALOG.find((e) => e.name === name);
   if (entry === undefined || state === undefined || !entry.states.includes(state)) return null;
   return renderDocument(
-    <Document lang={lang} title={`${translator(lang)("catalog.name")}: ${shot}`} theme={theme}>
+    <Document
+      dicra
+      lang={lang}
+      title={`${translator(lang)("catalog.name")}: ${shot}`}
+      theme={theme}
+    >
       <main class="page">
         <div data-shot={shot}>{entry.render(state)}</div>
       </main>
@@ -56,7 +61,7 @@ function onePage(theme: Theme, lang: Language, shot: string): string | null {
 function page(theme: Theme, lang: Language): string {
   const t = translator(lang);
   return renderDocument(
-    <Document lang={lang} title={t("catalog.name")} theme={theme}>
+    <Document dicra lang={lang} title={t("catalog.name")} theme={theme}>
       <header class="page">
         <h1>{t("catalog.name")}</h1>
         <p>

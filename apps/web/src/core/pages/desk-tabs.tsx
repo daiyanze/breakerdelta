@@ -38,17 +38,21 @@ import type {
 } from "@bd/ports";
 import {
   DeskField,
+  DeskFind,
   DeskList,
   type DeskListItem,
   DeskPreview,
   DeskRow,
   type DeskRowControl,
   DeskSetupStatus,
+  DeskTable,
+  type DeskTableRow,
   WhatHappened,
 } from "@bd/ui/patterns";
 import { Button, Notice } from "@bd/ui/primitives";
 import type { JSX } from "dicra/jsx-runtime";
-import { LANGUAGE_NAMES, type StringKey, type Translate } from "../strings/index.ts";
+import { LANGUAGE_NAMES, STRINGS, type StringKey, type Translate } from "../strings/index.ts";
+import { dicraWords } from "./dicra-words.ts";
 import { chainWarnings, type SummariesOutcome, summariesForm } from "./setup-summaries.tsx";
 
 /** Where each tab's forms post. */
@@ -130,11 +134,6 @@ export interface DeletionPreview {
   max: number;
   /** Where "back" goes. */
   back: string;
-}
-
-/** `HH:MM` in UTC: the desk does not know the editor's time zone. */
-function clock(at: number): string {
-  return new Date(at).toISOString().slice(11, 16);
 }
 
 /** `YYYY-MM-DD HH:MM UTC`. */
@@ -289,6 +288,7 @@ function providersOf(current: Record<string, unknown>): Provider[] {
 
 export function settingsTab(
   t: Translate,
+  lang: Language,
   data: DeskData,
   state: TabState,
   signIn: JSX.Element,
@@ -453,6 +453,14 @@ export function settingsTab(
         })}
         <h2>{t("desktab.groupsT")}</h2>
         <p>{t("desktab.groupsN")}</p>
+        <DeskFind
+          id="find-groups"
+          label={t("desktab.groupsFind")}
+          placeholder={t("desktab.groupsFindHint")}
+          rows={data.groups.map((g) => `group-${g.id}`)}
+          count={STRINGS[lang]["desktab.groupsCount"]}
+          words={dicraWords(lang)}
+        />
         {data.groups.map((g) => (
           <DeskRow
             id={`group-${g.id}`}
@@ -1043,7 +1051,73 @@ export function correctionsTab(
 
 // ---------------------------------------------------------------- Scans
 
-export function scansTab(t: Translate, data: DeskData, state: TabState = {}): JSX.Element {
+/** One scan as a row: its counts, and what went wrong or was left, a line each. */
+function scanRow(t: Translate, scan: DeskScan): DeskTableRow {
+  const lines = [
+    ...(scan.failed.length === 0
+      ? []
+      : [t("desktab.rnMissed", { groups: scan.failed.join(", ") })]),
+    ...(scan.failedStep === null ? [] : [t("desktab.rnStep", scan.failedStep)]),
+    ...scan.models.flatMap((m) => {
+      const task =
+        m.task === "assign"
+          ? t("desktab.rnTaskAssign")
+          : m.task === "summarize"
+            ? t("desktab.rnTaskSummarize")
+            : m.task;
+      const counts = t("desktab.rnModels", {
+        task,
+        ok: m.ok,
+        invalid: m.invalid,
+        error: m.error,
+        fallbacks: m.fallbacks,
+      });
+      if (m.failures.length === 0) return [counts];
+      const list = m.failures.map((f) => t("desktab.rnFailure", f)).join(t("desktab.rnFailSep"));
+      return [counts, t("desktab.rnFailures", { task, list })];
+    }),
+    ...(scan.summarize === null ||
+    scan.summarize.failed + scan.summarize.queued + scan.summarize.noChain === 0
+      ? []
+      : [t("desktab.rnLeft", scan.summarize)]),
+    ...(scan.retries === 0 || scan.retriedAt === null
+      ? []
+      : [
+          t("desktab.rtLine", {
+            count: scan.retries,
+            editor: scan.retriedBy ?? "",
+            at: when(scan.retriedAt),
+          }),
+        ]),
+    ...(scan.retrying ? [t("desktab.rtWaiting")] : []),
+    ...(scan.retryFailed === null ? [] : [t("desktab.rtFailed", { step: scan.retryFailed })]),
+  ];
+  return {
+    id: scan.slot,
+    cells: {
+      at: { value: scan.startedAt, text: when(scan.startedAt).replace(" UTC", "") },
+      state: {
+        value:
+          scan.status === "running" || scan.retrying
+            ? t("desktab.rnRunning")
+            : scan.status === "done"
+              ? t("desk.rnD")
+              : t("desktab.rnFailed"),
+      },
+      groups: { value: scan.groups },
+      echoes: { value: scan.newEchoes },
+      summaries: { value: scan.summaries },
+      notes: { value: scan.failed.length, lines },
+    },
+  };
+}
+
+export function scansTab(
+  t: Translate,
+  lang: Language,
+  data: DeskData,
+  state: TabState = {},
+): JSX.Element {
   if (data.scans.length === 0) return <p>{t("desktab.rnNone")}</p>;
   const retryable = data.scans.find((scan) => scan.retryable);
   return (
@@ -1059,66 +1133,21 @@ export function scansTab(t: Translate, data: DeskData, state: TabState = {}): JS
           </p>
         </form>
       )}
-      <DeskList
-        items={data.scans.map((scan) => ({
-          id: scan.slot,
-          lead: clock(scan.startedAt),
-          title: new Date(scan.startedAt).toISOString().slice(0, 10),
-          badge:
-            scan.status === "running" || scan.retrying
-              ? t("desktab.rnRunning")
-              : scan.status === "done"
-                ? t("desk.rnD")
-                : t("desktab.rnFailed"),
-          lines: [
-            t("desktab.rnLine", {
-              groups: scan.groups,
-              echoes: scan.newEchoes,
-              summaries: scan.summaries,
-            }),
-            ...(scan.failed.length === 0
-              ? []
-              : [t("desktab.rnMissed", { groups: scan.failed.join(", ") })]),
-            ...(scan.failedStep === null ? [] : [t("desktab.rnStep", scan.failedStep)]),
-            ...scan.models.flatMap((m) => {
-              const task =
-                m.task === "assign"
-                  ? t("desktab.rnTaskAssign")
-                  : m.task === "summarize"
-                    ? t("desktab.rnTaskSummarize")
-                    : m.task;
-              const counts = t("desktab.rnModels", {
-                task,
-                ok: m.ok,
-                invalid: m.invalid,
-                error: m.error,
-                fallbacks: m.fallbacks,
-              });
-              if (m.failures.length === 0) return [counts];
-              const list = m.failures
-                .map((f) => t("desktab.rnFailure", f))
-                .join(t("desktab.rnFailSep"));
-              return [counts, t("desktab.rnFailures", { task, list })];
-            }),
-            ...(scan.summarize === null ||
-            scan.summarize.failed + scan.summarize.queued + scan.summarize.noChain === 0
-              ? []
-              : [t("desktab.rnLeft", scan.summarize)]),
-            ...(scan.retries === 0 || scan.retriedAt === null
-              ? []
-              : [
-                  t("desktab.rtLine", {
-                    count: scan.retries,
-                    editor: scan.retriedBy ?? "",
-                    at: when(scan.retriedAt),
-                  }),
-                ]),
-            ...(scan.retrying ? [t("desktab.rtWaiting")] : []),
-            ...(scan.retryFailed === null
-              ? []
-              : [t("desktab.rtFailed", { step: scan.retryFailed })]),
-          ],
-        }))}
+      <DeskTable
+        id="scans"
+        label={t("desk.rnT")}
+        columns={[
+          { key: "at", label: t("desktab.rnC.at"), nowrap: true },
+          { key: "state", label: t("desktab.rnC.state") },
+          { key: "groups", label: t("desktab.rnC.groups"), align: "end" },
+          { key: "echoes", label: t("desktab.rnC.echoes"), align: "end" },
+          { key: "summaries", label: t("desktab.rnC.summaries"), align: "end" },
+          { key: "notes", label: t("desktab.rnC.notes") },
+        ]}
+        rows={data.scans.map((scan) => scanRow(t, scan))}
+        search={{ label: t("desktab.search"), placeholder: t("desktab.rnFind") }}
+        choice={{ column: "state", label: t("desktab.rnC.state") }}
+        words={{ ...dicraWords(lang), none: t("desktab.noRow") }}
       />
     </>
   );

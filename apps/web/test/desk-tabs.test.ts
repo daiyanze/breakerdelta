@@ -226,7 +226,12 @@ describe("desk tabs (#140)", () => {
     expect(html).toContain("Correct: add a note under the summary");
     expect(html).toContain("Six banks go offline, version 1");
     expect(html).toContain("14:00");
-    expect(html).toContain("24 groups scanned, 64 new echoes, 2 summaries written.");
+    // The scan's counts: groups, new echoes, summaries.
+    const scans = html.slice(html.indexOf('id="DeskTabs-panel-scans"'));
+    const cells = [...scans.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((m) =>
+      (m[1] ?? "").replace(/<[^>]*>/g, ""),
+    );
+    expect(cells.slice(0, 4)).toEqual(["Done", "24", "64", "2"]);
     expect(html).toContain("Did not answer: X accounts.");
     expect(html).toContain(
       "Model calls, summaries: 2 answered, 1 failed the checks, 3 got no answer, 1 on a fallback provider.",

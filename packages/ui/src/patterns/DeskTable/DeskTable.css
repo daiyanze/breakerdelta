@@ -1,0 +1,37 @@
+/*
+ * A desk table (ADR 0046, step 3): dicra's table and fields in the newspaper
+ * theme; this sheet sets the fields in a row over it and a cell's lines in
+ * the small type. The markup is `DeskTable.island.tsx`.
+ */
+@layer patterns {
+  .DeskTable {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+
+    & .fld input {
+      min-height: var(--control-min-height);
+    }
+  }
+
+  .DeskTable-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-3) var(--space-5);
+    min-width: 0;
+  }
+
+  .DeskTable-line {
+    max-width: var(--desk-measure);
+    margin: 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    overflow-wrap: anywhere;
+
+    & + & {
+      margin-block-start: var(--space-1);
+    }
+  }
+}
