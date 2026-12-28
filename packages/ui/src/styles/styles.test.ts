@@ -671,11 +671,9 @@ describe("the headlines", () => {
   });
 });
 
-describe("the index rows and the front band (issue 120)", () => {
+describe("the front band (issue 120)", () => {
   const own = rules.filter(
-    (r) =>
-      r.layer === "patterns" &&
-      (r.selector.startsWith(".Index") || r.selector.startsWith('.Band[data-variant="front"]')),
+    (r) => r.layer === "patterns" && r.selector.startsWith('.Band[data-variant="front"]'),
   );
   const desktop = [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)];
   const decl = (selector: string, media: string[] = []) =>

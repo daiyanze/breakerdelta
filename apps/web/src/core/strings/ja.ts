@@ -244,7 +244,6 @@ export const ja: Table = {
   "group.members.name": "中にいるのは",
   "group.members.one": "1 件。",
   "group.members.other": "{count} 件。",
-  // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.meta": "独立した情報源 {sources}、エコー {echoes}。",
   "newsImage.credit": "画像：{host}",
   "mosaic.kicker.past": "{day} {label} 版でいちばん高い波",

@@ -255,7 +255,6 @@ export const en = {
   "group.members.name": "Who is inside",
   "group.members.one": "One name.",
   "group.members.other": "{count} names.",
-  // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.meta": "{sources} independent sources, {echoes} echoes.",
   "newsImage.credit": "Image: {host}",
   "mosaic.kicker.past": "Tallest wave of the {label} edition, {day}",

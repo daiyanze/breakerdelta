@@ -234,7 +234,6 @@ export const zh: Table = {
   "group.members.name": "里面有谁",
   "group.members.one": "只有 1 个。",
   "group.members.other": "共 {count} 个。",
-  // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.meta": "{sources} 个独立来源，{echoes} 条回波。",
   "newsImage.credit": "图片：{host}",
   "mosaic.kicker.past": "{day} {label} 版最高的浪",

@@ -120,8 +120,7 @@ export function isCjk(lang: string): lang is CjkLanguage {
  * file marked `preload`. A Chinese or Japanese page leaves out the italic
  * Fraunces file: its own type is upright where English is italic (weight 500
  * instead, design system README "中文和日文页面"), so its first screen sets
- * at most a few digits in that face (the index's ranks on desktop), while
- * the page already loads its font faces' stylesheet before the first paint.
+ * at most a few digits in that face, while the page already loads its font faces' stylesheet before the first paint.
  * On a slow phone network the italic file's 80 KB took bandwidth from the
  * stylesheets, and the lead headline showed about 300 ms later than on the
  * English page. Not preloaded, the italic face still loads when a page uses

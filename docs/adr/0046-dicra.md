@@ -54,4 +54,5 @@ sends are dicra tables, and its source groups have a dicra search field
   JSON, so using it would need a second address for every save.
 - The tabs are links to the desk with that tab open, for the same reason.
 
-The desk asks before a delete on a page of its own, so it needs no dialog.
+The desk asks before a delete in a second step drawn by the server, so it
+needs no dialog.
