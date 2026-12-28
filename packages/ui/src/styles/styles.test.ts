@@ -799,7 +799,7 @@ describe("the CSS reader", () => {
   });
 });
 
-// #133: the list pages' header. Its markup: `patterns/PageHero/PageHero.test.tsx`.
+// #133: the list pages' header, set as a newspaper's since 2026-12-28. Its markup: `patterns/PageHero/PageHero.test.tsx`.
 describe("the page header (issue 133)", () => {
   const own = rules.filter((r) => r.selector.startsWith(".PageHero"));
   const desktop = [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)];
@@ -809,23 +809,23 @@ describe("the page header (issue 133)", () => {
         [],
     );
 
-  test("the title and the text wrap onto two rows when both columns do not fit", () => {
+  // 2026-12-28: the header as a newspaper sets it, one layout at every width.
+  test("the title and the text are centred, one under the other, over a double rule", () => {
     expect(decl(".PageHero-head")).toMatchObject({
       display: "flex",
-      "flex-wrap": "wrap",
-      "align-items": "flex-end",
+      "flex-direction": "column",
+      "align-items": "center",
+      "text-align": "center",
+      "border-block-end": "var(--rule-heavy) double var(--ink)",
     });
-    expect(decl(".PageHero-title").flex).toBe("1 1 var(--page-hero-title-column)");
-    expect(decl(".PageHero-text").flex).toBe("1 1 var(--page-hero-text-column)");
   });
 
-  // Review of #305: `min-width: 0` on the title broke a word on desktop
-  // instead of stacking the two.
-  test("a wide title word stacks the two; neither column can push the page wider", () => {
-    expect(decl(".PageHero-title")).toMatchObject({ "min-width": "auto", "max-width": "100%" });
+  test("a wide word breaks; nothing can push the page wider", () => {
+    expect(decl(".PageHero-title")).toMatchObject({
+      "min-width": "0",
+      "overflow-wrap": "anywhere",
+    });
     expect(decl(".PageHero-text")["min-width"]).toBe("0");
-    const body = rules.find((r) => r.selector === "body");
-    expect(cssValue(body ?? { declarations: [] }, "overflow-wrap")).toBe("break-word");
     for (const r of own) {
       for (const [p] of r.declarations) {
         expect({ selector: r.selector, p, fixed: /^(width|white-space)$/.test(p) }).toEqual({
@@ -837,44 +837,14 @@ describe("the page header (issue 133)", () => {
     }
   });
 
-  test("the gaps and the padding: between the two parts, above the filters, around the header", () => {
-    expect(decl(".PageHero-head").gap).toBe("var(--space-4) var(--space-8)");
-    expect(decl(".PageHero")).toMatchObject({
-      gap: "var(--space-5)",
-      "padding-block": "var(--space-5)",
-    });
-    expect(decl(".PageHero", desktop)).toEqual({
-      gap: "var(--space-6)",
-      "padding-block": "var(--space-7) var(--space-6)",
-    });
-  });
-
-  test("the phone sizes first, the desktop ones from the breakpoint, the text in ink-2", () => {
-    expect(decl(".PageHero-title")["font-size"]).toBe("var(--page-hero-title-phone)");
-    expect(decl(".PageHero-title", desktop)["font-size"]).toBe(
-      normalize(
-        "clamp(var(--page-hero-title-min), var(--page-hero-title-fluid), var(--page-hero-title-max))",
-      ),
-    );
+  test("the title in the front sheet's sizes, the phone's first; the text in ink-2 within its measure", () => {
+    expect(decl(".PageHero-title")["font-size"]).toBe("var(--front-sheet-phone-lead)");
+    expect(decl(".PageHero-title", desktop)["font-size"]).toBe("var(--front-sheet-banner)");
+    expect(decl(".PageHero-title")["max-inline-size"]).toBe("var(--story-sheet-title-measure)");
     expect(decl(".PageHero-text")).toMatchObject({
       color: "var(--ink-2)",
-      "font-size": "var(--page-hero-text-phone)",
-      "max-width": "var(--page-hero-measure)",
+      "max-inline-size": "var(--page-hero-measure)",
     });
-    expect(decl(".PageHero-text", desktop)["font-size"]).toBe("var(--page-hero-text-size)");
-  });
-
-  test("a Chinese or Japanese title has the CJK line height and no tracking", () => {
-    const cjk = own.filter((r) => r.selector.includes(":lang("));
-    expect(cjk.map((r) => r.selector)).toEqual([
-      ".PageHero-title:lang(zh), .PageHero-title:lang(ja)",
-    ]);
-    for (const r of cjk) {
-      expect(r.declarations).toEqual([
-        ["line-height", "var(--page-hero-cjk-title-line)"],
-        ["letter-spacing", "var(--page-hero-cjk-title-tracking)"],
-      ]);
-    }
   });
 
   // L31: a design value is a token, whatever its unit.

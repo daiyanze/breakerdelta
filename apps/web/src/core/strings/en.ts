@@ -31,12 +31,13 @@ export const en = {
     "Search is limited per reader to keep the site fast for everyone. Wait {seconds} seconds, then search again.",
   "skip.main": "Skip to content",
   "notFound.page": "Not found",
-  "notFound.title": "This wave never formed.",
+  "notFound.title": "The tide took this page.",
   "notFound.text":
-    "There is no page at this address. It may have been an echo that never found a second source, or the link may be mistyped.",
+    "There is no page at this address. The link may be mistyped, or the page was taken down. Breaker called for it and got no answer, so Delta went to sleep in its place.",
   "notFound.home": "Go to the front page",
   "notFound.search": "Search {name}",
-  "notFound.lifebuoy": "A red and white lifebuoy floating on the sea",
+  "notFound.art":
+    "404: Delta the cat asleep, curled up as the zero, and Breaker the gull calling from the top of a four",
   "noWriter.name": "No summaries",
   "noWriter.text":
     "This site does not write summaries. Each wave shows its sources' own headlines.",

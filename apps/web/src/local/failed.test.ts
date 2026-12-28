@@ -53,14 +53,14 @@ describe("an address the site does not have (issue 138)", () => {
     ["ja", "/ja"],
   ];
   for (const [lang, prefix] of LANGS) {
-    test(`${lang}: 404 with the lifebuoy and two ways out in the path's language`, async () => {
+    test(`${lang}: 404 with the two mascots and two ways out in the path's language`, async () => {
       const res = await get(createFixtureReadQueries("busy"), `${prefix}/no-such-page`);
       expect(res.status).toBe(404);
       expect(res.headers.get("content-type")).toStartWith("text/html");
       const html = await res.text();
       expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}"`);
       const m = main(html);
-      expect(m).toContain('class="NotFound"');
+      expect(m).toContain('class="LandingNotFound"');
       expect(m).toContain(`href="${prefix}/"`);
       expect(m).toContain(`href="${prefix}/search"`);
       expect(m.match(/role="img"/g)?.length).toBe(1);
@@ -75,14 +75,14 @@ describe("an address the site does not have (issue 138)", () => {
     ]) {
       const res = await get(createFixtureReadQueries("busy"), path);
       expect(res.status).toBe(404);
-      expect(main(await res.text())).toContain('class="NotFound"');
+      expect(main(await res.text())).toContain('class="LandingNotFound"');
     }
   });
 
   test("with no query layer too, in English", async () => {
     const res = await get(null, "/no-such-page");
     expect(res.status).toBe(404);
-    expect(main(await res.text())).toContain('class="NotFound"');
+    expect(main(await res.text())).toContain('class="LandingNotFound"');
   });
 
   test("when the latest edition cannot be read either, it still answers, without the strip", async () => {
@@ -90,7 +90,7 @@ describe("an address the site does not have (issue 138)", () => {
     expect(res.status).toBe(404);
     const html = await res.text();
     expect(html).not.toContain("DateStrip-when");
-    expect(main(html)).toContain('class="NotFound"');
+    expect(main(html)).toContain('class="LandingNotFound"');
   });
 });
 

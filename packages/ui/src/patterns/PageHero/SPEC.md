@@ -11,6 +11,10 @@ parts that are not built here.
 
 ## Design
 
+- `design/newspaper/README.md` (owner, 2026-12-27/28) is what it looks
+  like now: the title centred in the front sheet's banner size, the
+  explanation centred under it, a double rule closing the head. The boards
+  below are its earlier look; their sizes for the title are no longer used.
 - `design/system/components/PageHero/README.md`: the title in `display` at
   weight 900, clamp(56px, 7.6vw, 116px) on desktop and 52px on phones; the
   explanation 22px (19px on phones) in `ink-2`, at most 30em wide; the two
