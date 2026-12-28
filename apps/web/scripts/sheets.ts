@@ -61,6 +61,7 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "FrontBlocks",
   "FrontSheet",
   "StorySheet",
+  "IssueCalendar",
   "NextWaves",
   "SectionNav",
   "ReportIssue",

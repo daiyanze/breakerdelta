@@ -60,3 +60,15 @@ facts as a dotted list (high water, when it became a wave, how long from
 the first report, how far ahead of the mainstream press) and "Read next"
 stacked. The wave's chart and "Who had it first" keep the full width under
 the columns. On a phone everything is one column, the rail after the story.
+
+## The back issues (2026-12-28)
+
+The owner's decision: the reports are part of the back issues. One page
+(`/reports`, "Back issues" in the navigation): for each month, newest
+first, its name over a double rule with the month's report beside it,
+then a calendar of the month's weeks, Monday first. A day with a daily
+report is a cell with its number and its tallest wave's title, linking to
+that report; a day with none is its number in grey. The eighth column is
+the week's report. Thin lines between cells, no ground. The latest issue's
+day is red, as the tear-off calendar's month. On a phone a week is a list
+of its days that have a report, then the week's report.
