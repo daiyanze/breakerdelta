@@ -1,10 +1,10 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import { FrontSheet, type FrontSheetProps, type FrontSheetStory } from "./FrontSheet.tsx";
 
-function body(node: VNode): string {
+function body(node: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
       {node}
@@ -133,7 +133,7 @@ describe("a newspaper page of stories", () => {
     );
     expect(html.match(/<img /g)?.length).toBe(1);
     expect(html).toContain(
-      '<img class="FrontSheet-image" src="https://img.example.com/a.jpg" alt width="1200" height="630" loading="lazy" decoding="async" referrerpolicy="no-referrer"/>',
+      '<img class="FrontSheet-image" src="https://img.example.com/a.jpg" alt width="1200" height="630" loading="lazy" decoding="async" referrerpolicy="no-referrer">',
     );
     expect(html).toContain(
       '<figcaption class="FrontSheet-credit"><a class="FrontSheet-credit-link" href="https://example.com/a">Image: example.com</a></figcaption>',

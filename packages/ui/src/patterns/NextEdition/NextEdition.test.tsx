@@ -1,6 +1,7 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
+import { unmarked } from "../../testing/html.ts";
 import { countdown, untilChange } from "./countdown.ts";
 import NextEdition, { type NextEditionProps } from "./NextEdition.island.tsx";
 import nextEditionStates from "./NextEdition.states.tsx";
@@ -56,7 +57,7 @@ describe("the countdown", () => {
 
 describe("the next edition", () => {
   test("the server writes the time and no countdown: it has no clock of the reader's", () => {
-    const out = renderDocument(<NextEdition {...props} />);
+    const out = unmarked(renderDocument(<NextEdition {...props} />));
     expect(out).toStartWith('<!doctype html><bd-island name="NextEdition" props="');
     expect(out).toContain(
       '<p class="NextEdition-label"><span class="NextEdition-name">Next edition: </span><time class="NextEdition-time" datetime="2026-11-19T15:00:00+09:00">15:00</time></p>',

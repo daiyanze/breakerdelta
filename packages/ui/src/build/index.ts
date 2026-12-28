@@ -2,7 +2,7 @@
  * `@bd/ui/build` (ADR 0020, section 11): the files the browser loads from
  * `/client/`: `ui.css`, `dicra.css` (ADR 0046), the Chinese and Japanese pages' font faces
  * (`fonts-zh.css`, `fonts-ja.css`, #147), the loader, one module per `*.island.tsx` and their
- * shared chunks (Preact). The only area of `@bd/ui` that may use a Bun API.
+ * shared chunks (dicra). The only area of `@bd/ui` that may use a Bun API.
  *
  * - Local, from source: the site's local adapter calls `buildClient()` at
  *   start and serves the files from memory.
@@ -22,7 +22,7 @@ export interface ClientFile {
   /** Under `/client/`: "ui.css", "loader.js", "ThemeSwitch.island.js", "chunk-ab12.js". */
   path: string;
   type: "text/css; charset=utf-8" | "text/javascript; charset=utf-8";
-  /** ArrayBuffer-backed, so the DOM's `BodyInit` (which Preact's types bring in) takes it. */
+  /** ArrayBuffer-backed, so the DOM's `BodyInit` takes it. */
   body: Uint8Array<ArrayBuffer>;
 }
 

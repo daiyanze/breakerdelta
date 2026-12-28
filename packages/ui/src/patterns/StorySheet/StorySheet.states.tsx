@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { StorySheet, type StorySheetProps } from "./StorySheet.tsx";
 

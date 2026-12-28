@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * One report as a page to read (owner, 2026-12-22, the redesign;
  * `design/system/components/ReportIssue`): the article, each paragraph with
@@ -8,7 +8,7 @@
  * open. The page fills it from the guide a model wrote, or, with none, from
  * the tallest waves' own summaries. Not an island. Styles: `ReportIssue.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { AreaChart } from "../WavePeek/AreaChart.tsx";
 import { type AreaBox, area } from "../WavePeek/area.ts";
 
@@ -112,10 +112,10 @@ export const REPORT_OTHERS = 20;
 const BOX: AreaBox = { width: 78, height: 26 };
 
 /** One wave: the whole row is the link. */
-const waveRow = (wave: ReportWaveRow, max: number, points: number): VNode => {
+const waveRow = (wave: ReportWaveRow, max: number, points: number): JSX.Element => {
   const drawn = area(wave.trend ?? [], { max, points, box: BOX });
   return (
-    <li key={wave.href}>
+    <li>
       <a class="ReportIssue-wave" href={wave.href}>
         <span class="ReportIssue-number">{Math.round(wave.height)}</span>
         <span class="ReportIssue-wave-title" lang={wave.title.lang}>
@@ -132,7 +132,7 @@ const waveRow = (wave: ReportWaveRow, max: number, points: number): VNode => {
 };
 
 /** Whole in its frame, loaded from the publisher with no referrer (ADR 0031). */
-const picture = (image: ReportImage): VNode => (
+const picture = (image: ReportImage): JSX.Element => (
   <figure class="ReportIssue-picture">
     <div class="ReportIssue-frame">
       <img
@@ -154,8 +154,8 @@ const picture = (image: ReportImage): VNode => (
   </figure>
 );
 
-const launch = (it: ReportLaunch): VNode => (
-  <li class="ReportIssue-launch" key={it.href}>
+const launch = (it: ReportLaunch): JSX.Element => (
+  <li class="ReportIssue-launch">
     <h3 class="ReportIssue-launch-title">
       <a class="ReportIssue-link" href={it.href} lang={it.title.lang}>
         {it.title.text}
@@ -176,10 +176,10 @@ const launch = (it: ReportLaunch): VNode => (
   </li>
 );
 
-const issues = (items: readonly ReportArchiveItem[]): VNode => (
+const issues = (items: readonly ReportArchiveItem[]): JSX.Element => (
   <ul class="ReportIssue-issues">
     {items.map((entry) => (
-      <li key={entry.href}>
+      <li>
         <a
           class="ReportIssue-issue"
           href={entry.href}
@@ -197,7 +197,7 @@ const issues = (items: readonly ReportArchiveItem[]): VNode => (
   </ul>
 );
 
-export function ReportIssue(props: ReportIssueProps): VNode {
+export function ReportIssue(props: ReportIssueProps): JSX.Element {
   const { kinds, archive, image, parts, points, others, launches, pager } = props;
   const listed = parts.flatMap((p) => p.waves);
   const max = Math.max(0, ...listed.flatMap((w) => w.trend ?? []));
@@ -208,7 +208,6 @@ export function ReportIssue(props: ReportIssueProps): VNode {
         <nav class="ReportIssue-kinds" aria-label={kinds.label}>
           {kinds.items.map((kind) => (
             <a
-              key={kind.href}
               class="ReportIssue-kind"
               href={kind.href}
               {...(kind.current ? { "aria-current": "page" } : {})}
@@ -243,11 +242,7 @@ export function ReportIssue(props: ReportIssueProps): VNode {
               </ul>
             );
           return (
-            <div
-              // biome-ignore lint/suspicious/noArrayIndexKey: an article's paragraphs, in order, never reordered.
-              key={i}
-              class="ReportIssue-part"
-            >
+            <div class="ReportIssue-part">
               <div class="ReportIssue-words">
                 {part.text === undefined ? null : (
                   <p class="ReportIssue-text" lang={part.text.lang}>
@@ -282,7 +277,7 @@ export function ReportIssue(props: ReportIssueProps): VNode {
         )}
         {launches === undefined || launches.items.length === 0 ? null : (
           <section class="ReportIssue-block">
-            <h2 class="ReportIssue-heading" id={launches.id} tabIndex={-1}>
+            <h2 class="ReportIssue-heading" id={launches.id} tabindex={-1}>
               {launches.name}
             </h2>
             <ul class="ReportIssue-launches">{launches.items.map(launch)}</ul>

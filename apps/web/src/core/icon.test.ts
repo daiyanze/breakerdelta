@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { Masthead } from "@bd/ui/patterns";
 import { Document, renderDocument } from "@bd/ui/runtime";
 import { colorOf, tokensCss } from "@bd/ui/tokens";
-import { h } from "preact";
+import { jsx } from "dicra/jsx-runtime";
 import {
   ICON_FILES,
   ICON_LINKS,
@@ -151,7 +151,7 @@ describe("files and links", () => {
   });
 });
 
-// #110: the masthead draws the One ink mark itself, in Preact, with classes
+// #110: the masthead draws the One ink mark itself, in JSX, with classes
 // for its colours. Its shapes are this module's, compared part by part.
 describe("the masthead's mark is the One ink mark", () => {
   const GEOMETRY = ["x", "y", "width", "height", "cx", "cy", "r", "points", "d"];
@@ -192,17 +192,17 @@ describe("the masthead's mark is the One ink mark", () => {
   }
 
   const html = renderDocument(
-    h(
-      Document,
-      { lang: "en", title: "T" },
-      h(Masthead, {
+    jsx(Document as never, {
+      lang: "en",
+      title: "T",
+      children: jsx(Masthead as never, {
         home: "/",
         name: "Breaker Delta",
         links: [],
         navLabel: "Main",
         sectionsLabel: "Sections",
       }),
-    ),
+    }),
   );
   const mark = /<svg class="Masthead-mark"[\s\S]*?<\/svg>/.exec(html)?.[0] ?? "";
 

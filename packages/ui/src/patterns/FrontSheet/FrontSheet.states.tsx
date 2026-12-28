@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { photo } from "../NewsImage/NewsImage.states.tsx";
 import type { FrontSheetCell, FrontSheetProps, FrontSheetStory } from "./FrontSheet.tsx";

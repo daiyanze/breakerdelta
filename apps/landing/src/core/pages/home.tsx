@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The landing page's front page in one language (owner, 2026-12-28; ADR
  * 0026, #484): the nameplate in a `<header>` outside `<main>`, so the skip
@@ -21,7 +21,7 @@ import {
   SubscribeForm,
 } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import type { Beat } from "../beats.ts";
 import { beatFront, beatPath, docsIn, REPOSITORY, RUN_COMMAND } from "../links.ts";
 import { BOARD_PATH } from "../live.ts";
@@ -48,7 +48,7 @@ export interface HomeContext {
   now: number;
 }
 
-export function homePage(ctx: HomeContext): VNode {
+export function homePage(ctx: HomeContext): JSX.Element {
   const { lang, beat } = ctx;
   const t = translator(lang);
   const meta = { title: t("landing.title"), description: t("landing.intro") };

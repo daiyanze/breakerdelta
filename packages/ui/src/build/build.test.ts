@@ -65,7 +65,7 @@ describe("buildClient (ADR 0020, section 11)", () => {
   test("the loader imports nothing up front: a page without an island loads it alone", () => {
     const loader = text("loader.js");
     expect(loader).not.toMatch(STATIC_IMPORT);
-    // Preact and the island come by dynamic import, only for a <bd-island>.
+    // dicra and the island come by dynamic import, only for a <bd-island>.
     expect(loader).toMatch(/\bimport\(/);
     // The minifier keeps the tag in a variable once the loader holds more
     // than the element (issue 112), so the name and the call are read apart.
@@ -80,7 +80,7 @@ describe("buildClient (ADR 0020, section 11)", () => {
     expect(loader).toContain('"keydown"');
   });
 
-  test("islands share Preact through a chunk, and Document reaches no browser file", () => {
+  test("islands share dicra through a chunk, and Document reaches no browser file", () => {
     const island = text("ThemeSwitch.island.js");
     expect(island).toMatch(/from"\.\/chunk-[a-z0-9]+\.js"/);
     for (const f of files.filter((f) => f.path.endsWith(".js"))) {

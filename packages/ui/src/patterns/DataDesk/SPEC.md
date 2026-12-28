@@ -6,10 +6,9 @@ The data page of `apps/web` (`/data`): a period's waves as a table the
 reader narrows and sorts, two bar charts of the same rows (by peak day, by
 category) and a cross table (category by week or day). An island: the
 fields narrow the rows in the browser. The server writes all of it, so the
-page reads without script (a wave's title becomes a link to its page
-once the island runs: dicra writes a custom cell in the browser).
+page reads without script, each wave's title a link to its page.
 
-The fields, the table and the charts are dicra's (`dicra/preact`, ADR
+The fields, the table and the charts are dicra's (ADR
 0046), in its newspaper theme; the page that shows this component renders
 `<Document dicra>`. dicra has no pivot table: `desk.ts` cross-tabulates
 the rows and the result goes to dicra's table. `desk.ts` is pure (rows in,

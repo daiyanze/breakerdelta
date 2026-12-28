@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * `/data`: the data page (owner, 2026-12-27 and 12-28). The waves of this
  * month and the one before as a table to narrow and sort, two charts and a
@@ -10,7 +10,7 @@
  */
 import { type Language, REPORT_WAVES_MAX, type SourceGroup } from "@bd/contracts";
 import { DataDesk, type DataDeskProps, PageHero, SourceList } from "@bd/ui/patterns";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { STRINGS, type StringKey, type Translate, translator } from "../strings/index.ts";
@@ -102,7 +102,7 @@ export function deskWords(lang: Language, t: Translate): Omit<DataDeskProps, "id
   };
 }
 
-export async function dataPage(ctx: RouteContext): Promise<{ document: VNode }> {
+export async function dataPage(ctx: RouteContext): Promise<{ document: JSX.Element }> {
   const month = (period?: string) =>
     ctx.queries.report({
       kind: "monthly",

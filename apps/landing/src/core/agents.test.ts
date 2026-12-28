@@ -46,10 +46,10 @@ describe("the landing page for agents (AgentReady)", () => {
       expect(res.headers.get("link")).toContain('</.well-known/ai-catalog.json>; rel="ai-catalog"');
       const html = await res.text();
       expect(html).toContain(
-        '<link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt"/>',
+        '<link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt">',
       );
       expect(html).toContain(
-        '<link rel="ai-catalog" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json"/>',
+        '<link rel="ai-catalog" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json">',
       );
     }
   });

@@ -95,9 +95,9 @@ describe("the docs for agents (AgentReady)", () => {
     const res = await get("/ja/api");
     expect(res.headers.get("link")).toBe('</llms.txt>; rel="alternate"; type="text/markdown"');
     const html = await res.text();
-    expect(html).toContain('<link rel="alternate" type="text/markdown" href="/ja/api.md"/>');
+    expect(html).toContain('<link rel="alternate" type="text/markdown" href="/ja/api.md">');
     expect(html).toContain(
-      '<link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt"/>',
+      '<link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt">',
     );
     expect((await get("/api.md")).headers.get("link")).toBeNull();
   });

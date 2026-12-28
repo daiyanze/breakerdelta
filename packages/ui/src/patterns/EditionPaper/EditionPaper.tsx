@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * A small paper: one run as the newsstand shows it (#116, boards 01 and 02,
  * `design/system/components/EditionPaper`), a link that opens the front page
@@ -6,7 +6,7 @@
  * long as the wave's height ÷ 2 in percent of the paper. The selected paper
  * has `aria-current`. Styles: `EditionPaper.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 
 export interface EditionPaperProps {
   /** The front page of this run. */
@@ -33,7 +33,7 @@ export function barLength(height: number): number {
   return Math.min(100, Math.max(0, Math.round(height * 50) / 100));
 }
 
-export function EditionPaper(props: EditionPaperProps): VNode {
+export function EditionPaper(props: EditionPaperProps): JSX.Element {
   return (
     <a
       class="EditionPaper"
@@ -45,7 +45,6 @@ export function EditionPaper(props: EditionPaperProps): VNode {
         <span class="EditionPaper-time">{props.time}</span>
         {props.heights.slice(0, BARS).map((height, i) => (
           <svg
-            key={i}
             class="EditionPaper-bar"
             data-bar={i + 1}
             data-formed={i === 0 && props.formed ? "" : undefined}

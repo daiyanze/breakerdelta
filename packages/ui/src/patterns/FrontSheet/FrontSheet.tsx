@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * A newspaper page of stories (owner, 2026-12-27 and 28; SPEC.md): bands
  * of modules on a six-column sheet, set by the page's layout plan
@@ -10,7 +10,7 @@
  * for the newspaper pages). Server-rendered; only the form is an island.
  * Styles: `FrontSheet.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
 import { AreaChart } from "../WavePeek/AreaChart.tsx";
 import { type AreaBox, area } from "../WavePeek/area.ts";
@@ -98,10 +98,11 @@ const CHART: AreaBox = { width: 84, height: 22 };
 
 type Charts = Pick<FrontSheetProps, "points" | "peek">;
 
-function byline(story: FrontSheetStory, max: number, { points, peek }: Charts): VNode {
+function byline(story: FrontSheetStory, max: number, { points, peek }: Charts): JSX.Element {
   const drawn = area(story.trend, { max, points, box: CHART });
   return (
-    <p class="FrontSheet-by">
+    // Not a <p>: the chart's island holds a <div>, which would end it.
+    <div class="FrontSheet-by">
       {drawn === null ? null : peek === undefined || story.peek === undefined ? (
         <AreaChart drawn={drawn} />
       ) : (
@@ -109,11 +110,11 @@ function byline(story: FrontSheetStory, max: number, { points, peek }: Charts): 
       )}
       <span>{story.meta}</span>
       {story.fresh === undefined ? null : <span class="FrontSheet-fresh">{story.fresh}</span>}
-    </p>
+    </div>
   );
 }
 
-function head(story: FrontSheetStory, max: number, charts: Charts, deck: boolean): VNode {
+function head(story: FrontSheetStory, max: number, charts: Charts, deck: boolean): JSX.Element {
   return (
     <>
       <h2 class="FrontSheet-title" lang={story.title.lang}>
@@ -132,7 +133,7 @@ function head(story: FrontSheetStory, max: number, charts: Charts, deck: boolean
 }
 
 /** The image whole in its frame, nothing over it, and its credit under it (ADR 0031, section 4). */
-function figure(image: FrontSheetImage, eager: boolean): VNode {
+function figure(image: FrontSheetImage, eager: boolean): JSX.Element {
   return (
     <figure class="FrontSheet-figure">
       <div class="FrontSheet-frame">
@@ -156,7 +157,7 @@ function figure(image: FrontSheetImage, eager: boolean): VNode {
   );
 }
 
-export function FrontSheet(props: FrontSheetProps): VNode | null {
+export function FrontSheet(props: FrontSheetProps): JSX.Element | null {
   const all = props.bands.flatMap((band) => band.flatMap((cell) => cell.stories));
   const first = all[0];
   if (first === undefined) return null;
@@ -167,7 +168,7 @@ export function FrontSheet(props: FrontSheetProps): VNode | null {
     role: "lead" | "main" | "sub",
     span: number,
     columns: 1 | 2,
-  ): VNode => {
+  ): JSX.Element => {
     const bannered = banner && story === first.story;
     const wide = role !== "sub" && span >= 3;
     const picture = role === "sub" || story.image === undefined ? null : story.image;
@@ -176,7 +177,7 @@ export function FrontSheet(props: FrontSheetProps): VNode | null {
     const paragraphs = decked || story.deck === undefined ? more : [story.deck.text, ...more];
     const lang = story.text?.lang ?? story.deck?.lang;
     return (
-      <article class="FrontSheet-story" data-role={role} key={story.href}>
+      <article class="FrontSheet-story" data-role={role}>
         {bannered ? null : head(story, max, props, decked)}
         <div
           class="FrontSheet-body"
@@ -187,7 +188,7 @@ export function FrontSheet(props: FrontSheetProps): VNode | null {
           {paragraphs.length === 0 ? null : (
             <div class="FrontSheet-text" lang={lang}>
               {paragraphs.map((p) => (
-                <p key={p}>{p}</p>
+                <p>{p}</p>
               ))}
             </div>
           )}
@@ -202,12 +203,10 @@ export function FrontSheet(props: FrontSheetProps): VNode | null {
           {head(first.story, max, props, (first.story.text?.paragraphs.length ?? 0) > 0)}
         </div>
       ) : null}
-      {props.bands.map((band, b) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: bands have no identity but their place
-        <div class="FrontSheet-band" key={b}>
-          {band.map((cell, c) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: as the bands
-            <div class="FrontSheet-cell" data-span={cell.span} key={c}>
+      {props.bands.map((band) => (
+        <div class="FrontSheet-band">
+          {band.map((cell) => (
+            <div class="FrontSheet-cell" data-span={cell.span}>
               {cell.subscribe === true ? (
                 props.subscribe === undefined ? null : (
                   <div class="FrontSheet-subscribe">
@@ -231,14 +230,14 @@ export function FrontSheet(props: FrontSheetProps): VNode | null {
           </div>
           <div class="FrontSheet-index">
             {props.briefs.groups.map((group) => (
-              <section class="FrontSheet-group" key={group.name}>
+              <section class="FrontSheet-group">
                 <h3 class="FrontSheet-group-name">
                   {group.name}
                   <span class="FrontSheet-group-count">{group.count}</span>
                 </h3>
                 <ol class="FrontSheet-rows">
                   {group.rows.map((row) => (
-                    <li class="FrontSheet-row" key={row.href}>
+                    <li class="FrontSheet-row">
                       <span class="FrontSheet-number">{row.height}</span>
                       <div>
                         <a class="FrontSheet-row-link" href={row.href} lang={row.title.lang}>

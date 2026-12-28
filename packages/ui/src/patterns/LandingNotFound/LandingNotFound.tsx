@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The landing page's 404 page (owner, 2026-12-28): a large "404" whose zero
  * is Delta the cat curled up asleep, with Breaker the gull calling from the
@@ -7,7 +7,7 @@
  * landing page's front page and the first beat's. The page passes finished
  * text and ready hrefs; no island. Styles: `LandingNotFound.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
 
@@ -24,7 +24,7 @@ export interface LandingNotFoundProps {
   art: string;
 }
 
-export function LandingNotFound(props: LandingNotFoundProps): VNode {
+export function LandingNotFound(props: LandingNotFoundProps): JSX.Element {
   return (
     <section class="LandingNotFound">
       <p class="LandingNotFound-number" role="img" aria-label={props.art}>

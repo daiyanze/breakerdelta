@@ -4,15 +4,15 @@
  * states (`NoInfer`), so a state with a prop the component does not take is
  * a compile error.
  */
-import type { ComponentType } from "preact";
+import type { Component } from "./island.ts";
 
 export interface States<P> {
-  component: ComponentType<P>;
+  component: Component<P>;
   states: { readonly [name: string]: P };
 }
 
 export function states<P>(
-  component: ComponentType<P>,
+  component: Component<P>,
   states: { readonly [name: string]: NoInfer<P> },
 ): States<P> {
   return { component, states };

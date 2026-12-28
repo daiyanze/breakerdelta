@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { ScanHistory, type ScanHistoryProps, type ScanResult } from "./ScanHistory.tsx";
 

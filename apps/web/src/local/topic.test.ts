@@ -65,7 +65,7 @@ describe("the topic page", () => {
     );
     expect(m).toContain('<p class="StorySheet-byline">6 independent sources, 31 echoes</p>');
     expect(m).toContain(
-      '<div class="StorySheet-main"><section class="TopicHeader" aria-labelledby="topic-title" data-sheet="true">',
+      '<div class="StorySheet-main"><section class="TopicHeader" aria-labelledby="topic-title" data-sheet>',
     );
     // The rail: what the read model says of the wave.
     const facts = [...m.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map((x) => [x[1], x[2]]);
@@ -144,7 +144,7 @@ describe("the topic page", () => {
     // No category in the latest edition: no section line; flat: no height now.
     expect(m).not.toContain("StorySheet-kicker");
     expect(m).not.toContain("<dt>Height now</dt>");
-    expect(m).toContain('data-flat="true"');
+    expect(m).toContain("data-flat");
     expect(told(m)).toEqual([
       "142",
       "Nov 10, 09:00",

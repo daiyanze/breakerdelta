@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * A field of a desk form (#140, board 24): its name above it, then the
  * control across the column, then a line of help. The Topics tab's search
@@ -13,7 +13,7 @@
  *
  * It saves nothing: a page puts fields in its form. Styles: `DeskField.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 
 type Options = readonly { value: string; label: string }[];
 
@@ -42,7 +42,7 @@ export interface DeskFieldProps {
   control: DeskFieldControl;
 }
 
-export function DeskField(props: DeskFieldProps): VNode {
+export function DeskField(props: DeskFieldProps): JSX.Element {
   const { id, control } = props;
   const helpId = props.help === undefined ? null : `${id}-help`;
   const described = helpId === null ? {} : { "aria-describedby": helpId };
@@ -57,7 +57,7 @@ export function DeskField(props: DeskFieldProps): VNode {
     const options =
       control.kind === "choice"
         ? control.options.map((o, k) => (
-            <label key={o.value} class="DeskField-option">
+            <label class="DeskField-option">
               <input
                 type="radio"
                 id={`${id}-${k}`}
@@ -70,7 +70,7 @@ export function DeskField(props: DeskFieldProps): VNode {
             </label>
           ))
         : control.options.map((o, k) => (
-            <label key={o.value} class="DeskField-option">
+            <label class="DeskField-option">
               <input
                 type="checkbox"
                 id={`${id}-${k}`}
@@ -90,7 +90,7 @@ export function DeskField(props: DeskFieldProps): VNode {
       </fieldset>
     );
   }
-  let field: VNode;
+  let field: JSX.Element;
   if (control.kind === "textarea") {
     field = (
       <textarea
@@ -109,7 +109,7 @@ export function DeskField(props: DeskFieldProps): VNode {
     field = (
       <select class="DeskField-control" id={id} name={control.name} {...described} {...invalid}>
         {control.options.map((o) => (
-          <option key={o.value} value={o.value} selected={o.value === control.value}>
+          <option value={o.value} selected={o.value === control.value}>
             {o.label}
           </option>
         ))}

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The desk's first-run setup (#153, board 46): Delta the cat walking on the
  * left with a line under it and, beside it, the title, a sentence, and the
@@ -16,7 +16,7 @@
  * (`role="status"`, or `alert` for a failure). Plain markup: every form is
  * the page's. Styles: `DeskSetup.css`.
  */
-import type { ComponentChildren, VNode } from "preact";
+import type { Child, JSX } from "dicra/jsx-runtime";
 import { Mascot } from "../Mascot/Mascot.tsx";
 
 export type DeskSetupState = "done" | "now" | "todo";
@@ -28,7 +28,7 @@ export interface DeskSetupStep {
   /** The step's name, "Who writes the summaries". */
   title: string;
   /** Under the name: what was chosen, the controls, or one sentence. */
-  children?: ComponentChildren;
+  children?: Child;
 }
 
 export interface DeskSetupProps {
@@ -45,7 +45,7 @@ export interface DeskSetupProps {
   note?: string;
 }
 
-function Marker(props: { state: DeskSetupState; n: number }): VNode {
+function Marker(props: { state: DeskSetupState; n: number }): JSX.Element {
   return (
     <span class="DeskSetup-marker" data-state={props.state} aria-hidden="true">
       {props.state === "done" ? (
@@ -59,7 +59,7 @@ function Marker(props: { state: DeskSetupState; n: number }): VNode {
   );
 }
 
-export function DeskSetup(props: DeskSetupProps): VNode {
+export function DeskSetup(props: DeskSetupProps): JSX.Element {
   return (
     <div class="DeskSetup">
       <div class="DeskSetup-art">
@@ -76,7 +76,6 @@ export function DeskSetup(props: DeskSetupProps): VNode {
         <ol class="DeskSetup-steps">
           {props.steps.map((step, i) => (
             <li
-              key={step.title}
               class="DeskSetup-step"
               data-state={step.state}
               {...(step.state === "now" ? { "aria-current": "step" } : {})}
@@ -97,7 +96,7 @@ export function DeskSetup(props: DeskSetupProps): VNode {
 }
 
 /** A key test's outcome under the step's fields. */
-export function DeskSetupStatus(props: { ok: boolean; children: ComponentChildren }): VNode {
+export function DeskSetupStatus(props: { ok: boolean; children: Child }): JSX.Element {
   return (
     <p
       class="DeskSetup-result"

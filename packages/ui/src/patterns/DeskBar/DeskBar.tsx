@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The desk's top bar (#139, board 24): a dark band across the page with the
  * name, "the desk", who is signed in, the language switch, sign-out where
@@ -14,7 +14,7 @@
  * (#454), passed as `theme`, the same `ThemeSwitch` island and stored key
  * as the public site's, so one choice holds on both. Styles: `DeskBar.css`.
  */
-import type { ComponentChildren, VNode } from "preact";
+import type { Child, JSX } from "dicra/jsx-runtime";
 import { MENU_ATTRIBUTE } from "../../runtime/menu.ts";
 
 export interface DeskLanguage {
@@ -52,7 +52,7 @@ export interface DeskBarProps {
    * `ThemeSwitch`, as the site's strip does; the bar draws it in its own
    * light outline.
    */
-  theme?: ComponentChildren;
+  theme?: Child;
   /** The sign-out form; left out when the sign-in method has none (the editor signs out elsewhere). */
   signOut?: { action: string; label: string };
   /** The link back to the public site; left out on the sign-in page, as board 45 draws it. */
@@ -69,7 +69,7 @@ export interface DeskBarProps {
   open?: boolean;
 }
 
-export function DeskBar(props: DeskBarProps): VNode {
+export function DeskBar(props: DeskBarProps): JSX.Element {
   const { language } = props;
   const current = language.options.find((o) => o.current);
   return (
@@ -98,7 +98,6 @@ export function DeskBar(props: DeskBarProps): VNode {
             <form class="DeskBar-languages" method="post" action={language.action}>
               {language.options.map((o) => (
                 <button
-                  key={o.lang}
                   class="DeskBar-pick"
                   type="submit"
                   name={language.field}

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The 404 page (#488, #534), in the language of the address: the landing
  * page's masthead outside `<main>` (the language menu, the theme switch, the
@@ -10,7 +10,7 @@
 import type { Language } from "@bd/contracts";
 import { LandingNotFound } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import type { Beat } from "../beats.ts";
 import { pathIn } from "../languages.ts";
 import { beatFront } from "../links.ts";
@@ -19,7 +19,7 @@ import { ICON_LINKS } from "./head.tsx";
 import { landingMasthead } from "./masthead.tsx";
 
 /** `beat` is the first live beat: the second way out. */
-export function notFoundPage(lang: Language, beat: Beat): VNode {
+export function notFoundPage(lang: Language, beat: Beat): JSX.Element {
   const t = translator(lang);
   return (
     <Document
@@ -30,7 +30,7 @@ export function notFoundPage(lang: Language, beat: Beat): VNode {
         <>
           <meta name="robots" content="noindex" />
           {ICON_LINKS.map((link) => (
-            <link key={link.href} {...link} />
+            <link {...link} />
           ))}
         </>
       }

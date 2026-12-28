@@ -1,9 +1,9 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The data page's desk (owner, 2026-12-27; ADR 0046): the period's waves
  * as a table the reader can narrow and sort, two charts of the same rows,
  * and a cross table of them. The fields, the table and the charts are
- * dicra's (`dicra/preact`); the cross table is worked out here (`desk.ts`)
+ * dicra's; the cross table is worked out here (`desk.ts`)
  * and handed to dicra's table, which has no pivot of its own. Everything
  * follows the three fields above the table. An island, because the fields
  * narrow the rows in the browser; the server writes the whole of it, so
@@ -14,20 +14,22 @@
  */
 import {
   BarChart,
+  type Column,
+  computed,
+  createTable,
   DataTable,
   DateRange,
   type Filter,
+  localSource,
   MultiSelect,
-  type TableColumn,
+  signal,
   TextFilter,
-} from "dicra/preact";
-import { useMemo, useState } from "preact/hooks";
+} from "dicra";
 import { island } from "../../runtime/island.ts";
 import {
   bars,
   DESK_MEASURES,
   type DeskDimension,
-  type DeskMeasure,
   type DeskRow,
   filterRows,
   pivot,
@@ -115,11 +117,11 @@ const ACROSS = ["week", "day"] as const satisfies readonly DeskDimension[];
 
 export function DataDesk(props: DataDeskProps) {
   const { words, table, charts, cross } = props;
-  const [day, setDay] = useState<Filter>({});
-  const [category, setCategory] = useState<Filter>({});
-  const [query, setQuery] = useState<Filter>({});
-  const [across, setAcross] = useState<(typeof ACROSS)[number]>("week");
-  const [measure, setMeasure] = useState<DeskMeasure>("waves");
+  const day = signal<Filter>({});
+  const category = signal<Filter>({});
+  const query = signal<Filter>({});
+  const across = signal<Filter>({ in: ["week"] });
+  const measure = signal<Filter>({ in: ["waves"] });
 
   const order = props.categories.map((c) => c.key);
   const nameOf = (key: string | null) =>
@@ -129,18 +131,17 @@ export function DataDesk(props: DataDeskProps) {
   // "" stands for the waves with no category: a field's value is text.
   const NONE = "";
 
-  const shown = useMemo(
-    () =>
-      filterRows(props.rows, {
-        ...(day.from === undefined ? {} : { from: day.from }),
-        ...(day.to === undefined ? {} : { to: day.to }),
-        ...(category.in === undefined
-          ? {}
-          : { categories: category.in.map((v) => (v === NONE ? null : v)) }),
-        ...(query.text === undefined ? {} : { query: query.text }),
-      }),
-    [props.rows, day, category, query],
-  );
+  const shown = computed(() => {
+    const { from, to } = day.value;
+    const { in: chosen } = category.value;
+    const { text } = query.value;
+    return filterRows(props.rows, {
+      ...(from === undefined ? {} : { from }),
+      ...(to === undefined ? {} : { to }),
+      ...(chosen === undefined ? {} : { categories: chosen.map((v) => (v === NONE ? null : v)) }),
+      ...(text === undefined ? {} : { query: text }),
+    });
+  });
 
   const filterWords = {
     locale: words.locale,
@@ -179,8 +180,16 @@ export function DataDesk(props: DataDeskProps) {
     total: words.total,
   };
 
-  const columns: TableColumn<DeskRow>[] = [
-    { key: "title", label: table.title },
+  const columns: Column<DeskRow>[] = [
+    {
+      key: "title",
+      label: table.title,
+      cell: (r) => (
+        <a class="DataDesk-link" href={r.href} lang={r.lang}>
+          {r.title}
+        </a>
+      ),
+    },
     { key: "category", label: table.category, cell: (r) => nameOf(r.category) },
     { key: "peak", label: table.peak, align: "end" },
     { key: "day", label: table.day, nowrap: true },
@@ -188,40 +197,60 @@ export function DataDesk(props: DataDeskProps) {
     { key: "echoes", label: table.echoes, align: "end" },
   ];
 
-  const byDay = bars(shown, "day", "waves");
-  const byCategory = bars(shown, "category", "waves", order).map((b) => ({
-    name: nameOf(b.key),
-    value: b.value,
-  }));
+  const waves = createTable<DeskRow>({
+    columns,
+    key: (r) => r.slug,
+    source: localSource(() => shown.value, columns),
+    sort: { key: "peak", dir: "desc" },
+    size: 25,
+    words: tableWords,
+  });
 
-  const crossed = pivot(shown, "category", across, measure, order);
-  const crossColumns: TableColumn<CrossRow>[] = [
-    { key: "name", label: table.category },
-    ...crossed.columns.map((c, i) => ({
-      key: `c${i}`,
-      label: (c ?? "").slice(5),
-      align: "end" as const,
-    })),
-    { key: "total", label: cross.total, align: "end" },
-  ];
-  const crossRows: CrossRow[] = [
-    ...crossed.rows.map((r) => ({
+  const crossed = computed(() =>
+    pivot(
+      shown.value,
+      "category",
+      ACROSS.find((a) => a === across.value.in?.[0]) ?? "week",
+      DESK_MEASURES.find((m) => m === measure.value.in?.[0]) ?? "waves",
+      order,
+    ),
+  );
+  const crossRows = computed<CrossRow[]>(() => {
+    const { rows, total, totals } = crossed.value;
+    const cells = (values: readonly number[]) =>
+      Object.fromEntries(values.map((value, i) => [`c${i}`, value]));
+    const lines: CrossRow[] = rows.map((r) => ({
       key: r.key ?? NONE,
       name: nameOf(r.key),
       total: r.total,
-      ...Object.fromEntries(r.cells.map((cell, i) => [`c${i}`, cell])),
-    })),
-    ...(crossed.rows.length === 0
-      ? []
-      : [
-          {
-            key: "\u0000total",
-            name: cross.total,
-            total: crossed.total,
-            ...Object.fromEntries(crossed.totals.map((cell, i) => [`c${i}`, cell])),
-          },
-        ]),
-  ];
+      ...cells(r.cells),
+    }));
+    if (lines.length > 0)
+      lines.push({ key: "\u0000total", name: cross.total, total, ...cells(totals) });
+    return lines;
+  });
+  // A table's columns are fixed: other days or weeks across are another table.
+  const crossHeads = computed(() => crossed.value.columns.map((c) => c ?? "").join());
+  const CrossTable = (p: { heads: readonly string[] }) => {
+    const crossColumns: Column<CrossRow>[] = [
+      { key: "name", label: table.category },
+      ...p.heads.map((c, i) => ({ key: `c${i}`, label: c.slice(5), align: "end" as const })),
+      { key: "total", label: cross.total, align: "end" },
+    ];
+    return (
+      <DataTable
+        label={cross.name}
+        table={createTable<CrossRow>({
+          columns: crossColumns,
+          key: (r) => r.key,
+          source: localSource(() => crossRows.value, crossColumns),
+          size: 50,
+          words: tableWords,
+        })}
+        filters="none"
+      />
+    );
+  };
 
   return (
     <div class="DataDesk">
@@ -231,7 +260,6 @@ export function DataDesk(props: DataDeskProps) {
           id={`${props.id}-day`}
           label={props.fields.day}
           value={day}
-          onChange={setDay}
           words={filterWords}
         />
         <MultiSelect
@@ -242,7 +270,6 @@ export function DataDesk(props: DataDeskProps) {
             { value: NONE, label: props.uncategorized },
           ]}
           value={category}
-          onChange={setCategory}
           words={filterWords}
         />
         <TextFilter
@@ -250,11 +277,10 @@ export function DataDesk(props: DataDeskProps) {
           label={props.fields.query}
           placeholder={props.fields.placeholder}
           value={query}
-          onChange={setQuery}
           words={filterWords}
         />
         <p class="DataDesk-count" role="status">
-          {fill(props.count, { count: shown.length })}
+          {() => fill(props.count, { count: shown.value.length })}
         </p>
       </div>
 
@@ -264,7 +290,7 @@ export function DataDesk(props: DataDeskProps) {
           <BarChart
             label={charts.byDay}
             hideLabel
-            data={byDay}
+            data={() => bars(shown.value, "day", "waves")}
             x={(b) => b.key ?? ""}
             xName={charts.day}
             series={[{ label: props.measures.waves, key: "value" }]}
@@ -277,7 +303,12 @@ export function DataDesk(props: DataDeskProps) {
             label={charts.byCategory}
             hideLabel
             across
-            data={byCategory}
+            data={() =>
+              bars(shown.value, "category", "waves", order).map((b) => ({
+                name: nameOf(b.key),
+                value: b.value,
+              }))
+            }
             x="name"
             xName={charts.category}
             series={[{ label: props.measures.waves, key: "value" }]}
@@ -290,24 +321,7 @@ export function DataDesk(props: DataDeskProps) {
         <h2 class="DataDesk-name" id={`${props.id}-table`}>
           {table.name}
         </h2>
-        <DataTable
-          label={table.name}
-          rows={shown}
-          columns={columns}
-          rowKey="slug"
-          sort={{ key: "peak", dir: "desc" }}
-          size={25}
-          filters="none"
-          narrow="cards"
-          cells={{
-            title: (r) => (
-              <a class="DataDesk-link" href={r.href} lang={r.lang}>
-                {r.title}
-              </a>
-            ),
-          }}
-          words={tableWords}
-        />
+        <DataTable label={table.name} table={waves} filters="none" narrow="cards" />
       </section>
 
       <section class="DataDesk-part" aria-labelledby={`${props.id}-cross`}>
@@ -321,8 +335,7 @@ export function DataDesk(props: DataDeskProps) {
             label={cross.across}
             one
             items={ACROSS.map((a) => ({ value: a, label: cross[a] }))}
-            value={{ in: [across] }}
-            onChange={(f) => setAcross(ACROSS.find((a) => a === f.in?.[0]) ?? "week")}
+            value={across}
             words={filterWords}
           />
           <MultiSelect
@@ -330,20 +343,11 @@ export function DataDesk(props: DataDeskProps) {
             label={cross.measure}
             one
             items={DESK_MEASURES.map((m) => ({ value: m, label: props.measures[m] }))}
-            value={{ in: [measure] }}
-            onChange={(f) => setMeasure(DESK_MEASURES.find((m) => m === f.in?.[0]) ?? "waves")}
+            value={measure}
             words={filterWords}
           />
         </div>
-        <DataTable
-          label={cross.name}
-          rows={crossRows}
-          columns={crossColumns}
-          rowKey="key"
-          size={50}
-          filters="none"
-          words={tableWords}
-        />
+        {() => <CrossTable heads={crossHeads.value === "" ? [] : crossHeads.value.split(",")} />}
       </section>
     </div>
   );

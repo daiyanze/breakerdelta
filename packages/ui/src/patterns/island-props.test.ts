@@ -8,7 +8,7 @@
  */
 import { expect, test } from "bun:test";
 import type { Edition, RankRow, SiteMeta } from "@bd/contracts";
-import type { ComponentChildren } from "preact";
+import type { Child } from "dicra/jsx-runtime";
 import { island } from "../runtime/index.ts";
 
 const none = () => null;
@@ -23,7 +23,7 @@ test("island props: what compiles and what does not", () => {
   // @ts-expect-error a callback nested in an array of objects is not JSON
   island("Nested", (_: { rows: readonly { label: string; fmt: () => string }[] }) => null);
   // @ts-expect-error an island is a leaf: children are VNodes, not JSON
-  island("Wrap", (_: { children: ComponentChildren }) => null);
+  island("Wrap", (_: { children: Child }) => null);
   // @ts-expect-error `unknown` is rejected, even when the data is JSON
   island("Loose", (_: { from: unknown }) => null);
 

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The Copy link button (#125; boards 03 and 04, `Button` README: "次要：…话题页的
  * Copy link"): a secondary `Button` that copies a page's address and then
@@ -16,7 +16,7 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import { useState } from "preact/hooks";
+import { signal } from "dicra";
 import { island } from "../../runtime/island.ts";
 import { Button } from "../Button/Button.tsx";
 
@@ -61,25 +61,27 @@ export async function copyText(
 }
 
 function CopyLink(props: CopyLinkProps) {
-  const [state, setState] = useState<CopyState>(props.state ?? "idle");
+  const state = signal<CopyState>(props.state ?? "idle");
   const texts = { idle: props.label, copied: props.copied, failed: props.failed };
   const copy = async () => {
     const value = props.text ?? new URL(props.path ?? "", location.href).href;
-    setState(await copyText(value, () => navigator.clipboard));
+    state.value = await copyText(value, () => navigator.clipboard);
   };
   return (
     <span class="CopyLink">
       <Button variant="secondary" onClick={copy}>
         <span class="CopyLink-texts">
           {(["idle", "copied", "failed"] as const).map((s) => (
-            <span key={s} class={s === state ? "CopyLink-text" : "CopyLink-text CopyLink-other"}>
+            <span
+              class={() => (s === state.value ? "CopyLink-text" : "CopyLink-text CopyLink-other")}
+            >
               {texts[s]}
             </span>
           ))}
         </span>
       </Button>
       <span class="CopyLink-status" role="status">
-        {state === "idle" ? "" : texts[state]}
+        {() => (state.value === "idle" ? "" : texts[state.value])}
       </span>
     </span>
   );

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * A newspaper page of an edition's waves (owner, 2026-12-27 and 28;
  * `FrontSheet` in `@bd/ui`): the front page's, and a section's. The waves
@@ -19,7 +19,7 @@ import {
   type FrontSheetProps,
   type FrontSheetStory,
 } from "@bd/ui/patterns";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { API_PREFIX } from "../api.ts";
 import type { Translate } from "../strings/index.ts";
 import { categoryName } from "./categories.ts";
@@ -80,7 +80,7 @@ export interface SheetOptions {
 }
 
 /** The page of `rows`, the edition's waves or some of them, in the ranking's order; null when there is none. */
-export function sheet(rows: readonly RankRow[], o: SheetOptions): VNode | null {
+export function sheet(rows: readonly RankRow[], o: SheetOptions): JSX.Element | null {
   const { edition, meta, lang, t } = o;
   if (rows.length === 0) return null;
   const summaryOf = (row: RankRow) => row.summaries.find((s) => s.lang === lang);

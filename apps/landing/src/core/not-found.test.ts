@@ -18,7 +18,7 @@ describe("the landing page's 404 page (issue 534)", () => {
       expect(res.status).toBe(404);
       const html = await res.text();
       expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}"`);
-      expect(html).toContain('<meta name="robots" content="noindex"/>');
+      expect(html).toContain('<meta name="robots" content="noindex">');
       const header = html.indexOf('<header class="page">');
       const main = html.indexOf('<main class="page" id="main" tabindex="-1">');
       expect(header).toBeGreaterThan(-1);

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The page header of the list pages (#133;
  * `design/system/components/PageHero`, boards 11 to 16): a large title, a
@@ -6,7 +6,7 @@
  * Each filter is a link to its own URL that the page passes in ready; the
  * header builds no URL and runs no script. Styles: `PageHero.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Filters, type FiltersProps } from "../../primitives/Filters/Filters.tsx";
 
 export interface PageHeroProps {
@@ -20,7 +20,7 @@ export interface PageHeroProps {
   level?: 2;
 }
 
-export function PageHero(props: PageHeroProps): VNode {
+export function PageHero(props: PageHeroProps): JSX.Element {
   return (
     <div class="PageHero">
       <div class="PageHero-head">

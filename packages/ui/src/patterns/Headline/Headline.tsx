@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The front page's headlines in three tiers (#119,
  * `design/system/components/Headline`, boards 01 and 02): the lead story,
@@ -15,7 +15,7 @@
  * clamped to 0 to 200 and written in three digits, which `Headline.css`
  * reads digit by digit (its first two and its last).
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { HEADLINE } from "../../tokens/index.ts";
 import { EchoStack } from "../EchoStack/EchoStack.tsx";
 import { NewsImage, type NewsImageProps } from "../NewsImage/NewsImage.tsx";
@@ -112,7 +112,7 @@ export function trendPath(trend: readonly number[]): string {
   return `M${points.join(" L")}`;
 }
 
-function Title(props: { story: HeadlineStory; tier: HeadlineTier }): VNode {
+function Title(props: { story: HeadlineStory; tier: HeadlineTier }): JSX.Element {
   const { story } = props;
   const cls = `Headline-title Headline-title-${props.tier}${story.fading ? " Headline-fading" : ""}`;
   return (
@@ -124,7 +124,7 @@ function Title(props: { story: HeadlineStory; tier: HeadlineTier }): VNode {
   );
 }
 
-function WaveNumber(props: { height: number; red: boolean; tier: HeadlineTier }): VNode {
+function WaveNumber(props: { height: number; red: boolean; tier: HeadlineTier }): JSX.Element {
   const cls = `Headline-number Headline-number-${props.tier}${props.red ? " Headline-new" : ""}`;
   return (
     <data class={cls} value={props.height}>
@@ -133,7 +133,7 @@ function WaveNumber(props: { height: number; red: boolean; tier: HeadlineTier })
   );
 }
 
-function Story(props: { story: HeadlineStory; tier: "second" | "third" }): VNode {
+function Story(props: { story: HeadlineStory; tier: "second" | "third" }): JSX.Element {
   const { story, tier } = props;
   return (
     <article class={`Headline-story Headline-${tier}`}>
@@ -148,7 +148,7 @@ function Story(props: { story: HeadlineStory; tier: "second" | "third" }): VNode
   );
 }
 
-function Lead(props: { lead: HeadlineLead }): VNode {
+function Lead(props: { lead: HeadlineLead }): JSX.Element {
   const { lead } = props;
   const line = trendPath(lead.trend);
   return (
@@ -175,21 +175,21 @@ function Lead(props: { lead: HeadlineLead }): VNode {
   );
 }
 
-export function Headline(props: HeadlineProps): VNode {
+export function Headline(props: HeadlineProps): JSX.Element {
   return (
     <div class="Headline" data-column={props.column === true ? "" : undefined}>
       <Lead lead={props.lead} />
       {props.second.length === 0 ? null : (
         <div class="Headline-columns Headline-columns-second">
           {props.second.map((s) => (
-            <Story key={s.href} story={s} tier="second" />
+            <Story story={s} tier="second" />
           ))}
         </div>
       )}
       {props.third.length === 0 ? null : (
         <div class="Headline-columns Headline-columns-third">
           {props.third.map((s) => (
-            <Story key={s.href} story={s} tier="third" />
+            <Story story={s} tier="third" />
           ))}
         </div>
       )}

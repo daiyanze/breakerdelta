@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The topic page's "Also up right now" band (#128, boards 03 and 04): a few
  * other waves, each with its height, its headline and its change, side by
@@ -7,7 +7,7 @@
  * A source group's page (#136, boards 22 and 23) uses it for the waves the
  * group took part in, with a note and no link. Styles: `RelatedWaves.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 import { type HeadlineStory, heightDigits } from "../Headline/Headline.tsx";
 
@@ -27,7 +27,7 @@ export interface RelatedWavesProps {
   waves: readonly RelatedWave[];
 }
 
-export function RelatedWaves(props: RelatedWavesProps): VNode {
+export function RelatedWaves(props: RelatedWavesProps): JSX.Element {
   return (
     <Band
       id={props.id}
@@ -37,7 +37,7 @@ export function RelatedWaves(props: RelatedWavesProps): VNode {
     >
       <ul class="RelatedWaves">
         {props.waves.map((w) => (
-          <li key={w.href} class="RelatedWaves-wave">
+          <li class="RelatedWaves-wave">
             <data
               class={w.formedToday ? "RelatedWaves-number RelatedWaves-new" : "RelatedWaves-number"}
               value={w.height}

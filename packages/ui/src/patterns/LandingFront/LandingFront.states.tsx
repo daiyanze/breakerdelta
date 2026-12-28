@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { SubscribeForm } from "../SubscribeForm/SubscribeForm.tsx";
 import { LandingFront, type LandingFrontProps } from "./LandingFront.tsx";

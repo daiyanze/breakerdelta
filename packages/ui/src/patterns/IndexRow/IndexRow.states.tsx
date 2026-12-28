@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { IndexRow, type IndexRowProps } from "./IndexRow.tsx";
 

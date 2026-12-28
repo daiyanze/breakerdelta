@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The language menu (boards 01 and 02, #107): a set of links to the same
  * page in each language, not an in-page switch. A `<details>` disclosure,
@@ -7,7 +7,7 @@
  * (`MENU_ATTRIBUTE`, #112): Esc or a click outside closes it once the
  * loader runs. Styles: `LanguageMenu.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { MENU_ATTRIBUTE } from "../../runtime/menu.ts";
 
 export interface LanguageLink {
@@ -32,7 +32,7 @@ export interface LanguageMenuProps {
   open?: boolean;
 }
 
-export function LanguageMenu(props: LanguageMenuProps): VNode {
+export function LanguageMenu(props: LanguageMenuProps): JSX.Element {
   const current = props.links.find((l) => l.current);
   return (
     <div class="LanguageMenu">
@@ -54,7 +54,6 @@ export function LanguageMenu(props: LanguageMenuProps): VNode {
         <div class="LanguageMenu-list">
           {props.links.map((l) => (
             <a
-              key={l.lang}
               class="LanguageMenu-link"
               href={l.href}
               hreflang={l.lang}

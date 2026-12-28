@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "What counts as independent?" on the about page (#132, boards 09 and
  * 10): a band whose content is a paragraph, the two roles a source group
@@ -8,7 +8,7 @@
  * The page passes every word and the link's href. Styles:
  * `IndependentSources.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 
 export interface SourceRole {
@@ -35,14 +35,14 @@ export interface IndependentSourcesProps {
   link: { href: string; text: string };
 }
 
-export function IndependentSources(props: IndependentSourcesProps): VNode {
+export function IndependentSources(props: IndependentSourcesProps): JSX.Element {
   return (
     <Band id={props.id} name={props.name} link={props.link}>
       <div class="IndependentSources">
         <p class="IndependentSources-text">{props.text}</p>
         <ul class="IndependentSources-roles">
           {props.roles.map((r) => (
-            <li key={r.kind} class="IndependentSources-role">
+            <li class="IndependentSources-role">
               <span class="IndependentSources-swatch" data-kind={r.kind} aria-hidden="true" />
               <span>
                 <strong>{r.name}</strong> {r.text}

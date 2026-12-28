@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The desk's row of tabs (#139, board 24), an island for switching tabs in
  * place. `DeskTabs.tsx` renders it above the panels it controls.
@@ -13,8 +13,8 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import type { VNode } from "preact";
-import { useState } from "preact/hooks";
+import { signal } from "dicra";
+import type { JSX } from "dicra/jsx-runtime";
 import { island } from "../../runtime/island.ts";
 
 export interface DeskTabLink {
@@ -46,10 +46,10 @@ export function moveTo(key: string, at: number, count: number): number | null {
   return null;
 }
 
-function DeskTabs(props: DeskTabsListProps): VNode {
-  const [selected, setSelected] = useState(props.selected);
+function DeskTabs(props: DeskTabsListProps): JSX.Element {
+  const selected = signal(props.selected);
   const pick = (tab: DeskTabLink, focus: boolean) => {
-    setSelected(tab.id);
+    selected.value = tab.id;
     for (const t of props.tabs) {
       const panel = document.getElementById(t.panelId);
       if (panel !== null) panel.hidden = t.id !== tab.id;
@@ -58,7 +58,7 @@ function DeskTabs(props: DeskTabsListProps): VNode {
     if (focus) document.getElementById(tab.tabId)?.focus();
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    const at = props.tabs.findIndex((t) => t.id === selected);
+    const at = props.tabs.findIndex((t) => t.id === selected.value);
     const next = moveTo(event.key, at, props.tabs.length);
     const tab = next === null ? undefined : props.tabs[next];
     if (tab === undefined) return;
@@ -68,17 +68,16 @@ function DeskTabs(props: DeskTabsListProps): VNode {
   return (
     <div class="DeskTabs-list" role="tablist" aria-label={props.label} onKeyDown={onKeyDown}>
       {props.tabs.map((t) => {
-        const on = t.id === selected;
+        const on = () => t.id === selected.value;
         return (
           <a
-            key={t.id}
             class="DeskTabs-tab"
             role="tab"
             id={t.tabId}
             href={t.href}
-            aria-selected={on ? "true" : "false"}
+            aria-selected={on}
             aria-controls={t.panelId}
-            tabindex={on ? 0 : -1}
+            tabindex={() => (on() ? 0 : -1)}
             onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();

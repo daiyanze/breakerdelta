@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The daily, weekly and monthly reports (owner, 2026-12-20): what code
  * compiles from the runs' records. The read contracts' `report` gives
@@ -300,7 +300,7 @@ export async function reportsPage(ctx: RouteContext): Promise<RouteResult> {
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           <PageHero title={t("reports.page.title")} text={t("reports.page.text")} />
           {months.length === 0 ? (
             <EmptyState title={t("empty.title")} text={t("reports.none")} />
@@ -429,7 +429,7 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           <ReportIssue
             id="report"
             kinds={{

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * One row of the index (#120, `design/system/components/IndexRow`, boards
  * 01 and 02): the rank, the short title, a dotted leader that leads the eye
@@ -9,7 +9,7 @@
  * It imports nothing but types, so the index island (`Index.island.tsx`)
  * can carry it to the browser.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 
 export interface IndexRowProps {
   /** The topic page. */
@@ -26,7 +26,7 @@ export interface IndexRowProps {
   change: string;
 }
 
-export function IndexRow(props: IndexRowProps): VNode {
+export function IndexRow(props: IndexRowProps): JSX.Element {
   const red = props.formedToday ? " IndexRow-new" : "";
   return (
     <a class="IndexRow" href={props.href}>

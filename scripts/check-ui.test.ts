@@ -19,7 +19,7 @@ function tree(files: Record<string, string>): string {
   return root;
 }
 
-const PRAGMA = "/** @jsxImportSource preact */\n";
+const PRAGMA = "/** @jsxImportSource dicra */\n";
 const spec = (name: string, design = "`design/system/README.md`") =>
   [
     `# ${name}`,
@@ -104,12 +104,24 @@ describe("check-ui (issue 259)", () => {
     ]);
   });
 
-  test("dangerouslySetInnerHTML fails outside an exception", () => {
+  test("text written unescaped fails outside an exception", () => {
     const r = tree({
-      "apps/web/src/core/pages/p.tsx": `${PRAGMA}export const p = <div dangerouslySetInnerHTML={{ __html: "" }} />;\n`,
+      "apps/web/src/core/pages/p.tsx": `${PRAGMA}${[
+        "export const a = <p>{raw(x)}</p>;",
+        "export const b = <Html html={x} />;",
+        "export const c = html`<p>${x}</p>`;",
+        "export const d = <script>{x}</script>;",
+        "export const e = <script defer src={x} />;",
+        "export const f = sql.raw(x);",
+      ].join("\n")}\n`,
     });
+    const at = (line: number, what: string) =>
+      `apps/web/src/core/pages/p.tsx:${line}: inner-html: "${what}" is written unescaped`;
     expect(uiProblems(r, undefined, none)).toEqual([
-      "apps/web/src/core/pages/p.tsx:2: inner-html: dangerouslySetInnerHTML outside Document",
+      at(2, "raw("),
+      at(3, "<Html"),
+      at(4, "html`"),
+      at(5, "<script"),
     ]);
   });
 
@@ -193,16 +205,16 @@ describe("check-ui (issue 259)", () => {
 
   test("an exception with a text pattern allows only the uses it matches (#71)", () => {
     const r = tree({
-      "packages/ui/src/runtime/Document.tsx": `${PRAGMA}export const a = <script dangerouslySetInnerHTML={{ __html: jsonLd(props.data) }} />;\nexport const b = <div dangerouslySetInnerHTML={{ __html: other }} />;\n`,
+      "packages/ui/src/runtime/Document.tsx": `${PRAGMA}export const a = <script>{jsonLd(props.data)}</script>;\nexport const b = <script>{other}</script>;\n`,
     });
     const one: Exception = {
       file: "packages/ui/src/runtime/Document.tsx",
       rule: "inner-html",
-      text: /__html: jsonLd\(props\.data\)/,
+      text: /jsonLd\(props\.data\)/,
       reason: "test",
     };
     expect(uiProblems(r, undefined, [one])).toEqual([
-      "packages/ui/src/runtime/Document.tsx:3: inner-html: dangerouslySetInnerHTML outside Document",
+      'packages/ui/src/runtime/Document.tsx:3: inner-html: "<script" is written unescaped',
     ]);
   });
 
@@ -210,51 +222,46 @@ describe("check-ui (issue 259)", () => {
   const DOC = "packages/ui/src/runtime/Document.tsx";
   const ALLOWED = [
     "export const a = (",
-    "  <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />",
+    "  <script>{THEME_SCRIPT}</script>",
     ");",
     "export const b = (",
-    "  <script",
-    '    type="application/ld+json"',
-    "    dangerouslySetInnerHTML={{ __html: jsonLd(props.data) }}",
-    "  />",
+    '  <script type="application/ld+json">{jsonLd(props.data)}</script>',
     ");",
   ];
   const innerHtml = (lines: readonly string[]) =>
     uiProblems(tree({ [DOC]: `${PRAGMA}${lines.join("\n")}\n` })).filter(
       (l) => l.includes(": inner-html: ") || l.includes(": parse: "),
     );
-  const at = (line: number) =>
-    `${DOC}:${line}: inner-html: dangerouslySetInnerHTML outside Document`;
+  const at = (line: number) => `${DOC}:${line}: inner-html: "<script" is written unescaped`;
 
   test("the repository's exceptions allow the theme script and jsonLd in Document (#71)", () => {
     expect(innerHtml(ALLOWED)).toEqual([]);
   });
 
   test("any other use in Document fails (#71)", () => {
-    const other = "export const c = <script dangerouslySetInnerHTML={{ __html: props.raw }} />;";
-    expect(innerHtml([...ALLOWED, other])).toEqual([at(11)]);
+    const other = "export const c = <script>{props.raw}</script>;";
+    expect(innerHtml([...ALLOWED, other])).toEqual([at(8)]);
   });
 
   test("a second use on the allowed line fails (#378 review)", () => {
     const lines = [...ALLOWED];
-    lines[1] =
-      "  <><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /><i dangerouslySetInnerHTML={{ __html: page.data }} /></>";
-    // The page data's use is read on its own; the line is no longer the allowed one either.
-    expect(innerHtml(lines)).toEqual([at(3), at(3)]);
+    lines[1] = "  <><script>{THEME_SCRIPT}</script><script>{page.data}</script></>";
+    // The page data's use is read on its own.
+    expect(innerHtml(lines)).toEqual([at(3)]);
   });
 
   test("a string holding the allowed text does not allow a use beside it (#378 review)", () => {
     const line =
-      'export const d = ["dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />", <i dangerouslySetInnerHTML={{ __html: page.data }} />];';
+      'export const d = ["<script>{THEME_SCRIPT}</script>", <script>{page.data}</script>];';
     const found = innerHtml([...ALLOWED, line]);
-    expect(found).toContain(at(11));
-    expect(found.filter((f) => f === at(11)).length).toBe(2);
+    expect(found).toContain(at(8));
+    expect(found.filter((f) => f === at(8)).length).toBe(2);
   });
 
   test("an allowed use with more after it on its line fails (#378 review)", () => {
     const lines = [...ALLOWED];
-    lines[6] = "    dangerouslySetInnerHTML={{ __html: jsonLd(props.data) }} data-x={page.data}";
-    expect(innerHtml(lines)).toEqual([at(8)]);
+    lines[4] = '  <script type="application/ld+json">{jsonLd(props.data)}{page.data}</script>';
+    expect(innerHtml(lines)).toEqual([at(6)]);
   });
 
   test("a style string that spans lines is read on every line (#284 review)", () => {
@@ -329,7 +336,7 @@ describe("check-ui (issue 259)", () => {
   test("a .tsx without its pragma fails", () => {
     const r = tree({ "apps/web/src/core/pages/n.tsx": "export const n = 1;\n" });
     expect(uiProblems(r, undefined, none)).toEqual([
-      "apps/web/src/core/pages/n.tsx: pragma: the first line is not /** @jsxImportSource preact */ (ADR 0020)",
+      "apps/web/src/core/pages/n.tsx: pragma: the first line is not /** @jsxImportSource dicra */ (ADR 0020)",
     ]);
   });
 });

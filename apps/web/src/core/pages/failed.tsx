@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * What a reader sees when something fails (#138, boards 20 and 21).
  *
@@ -27,7 +27,7 @@ import type { Edition, Language, SiteMeta } from "@bd/contracts";
 import { EmptyState, LandingNotFound } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -51,9 +51,9 @@ export interface FailedContext {
 function page(
   ctx: FailedContext,
   title: string,
-  content: VNode,
+  content: JSX.Element,
   edition: Edition | null | undefined,
-): VNode {
+): JSX.Element {
   const { meta } = ctx;
   const t = translator(ctx.lang);
   const name = meta?.siteName ?? NAME;
@@ -89,7 +89,7 @@ function page(
           ? { tools }
           : { strip: pageStrip(ctx, meta, edition, languages.menu) }),
       })}
-      <main class="page" id={MAIN_ID} tabIndex={-1}>
+      <main class="page" id={MAIN_ID} tabindex={-1}>
         {content}
       </main>
       {meta === null ? null : siteFooter(ctx, meta)}

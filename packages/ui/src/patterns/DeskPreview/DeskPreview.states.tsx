@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { Notice } from "../../primitives/index.ts";
 import { states } from "../../runtime/index.ts";
 import { DeskPreview, type DeskPreviewProps } from "./DeskPreview.tsx";

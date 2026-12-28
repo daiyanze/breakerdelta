@@ -5,7 +5,7 @@
  */
 import type { Language } from "@bd/contracts";
 import { renderDocument } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { type Beat, liveBeats } from "./beats.ts";
 import {
   AI_CATALOG_PATH,
@@ -119,7 +119,7 @@ async function answer(
   return page(url, at.lang, site, await boards(), undefined, 200, at.path);
 }
 
-const html = (document: VNode, status: number) =>
+const html = (document: JSX.Element, status: number) =>
   new Response(renderDocument(document), {
     status,
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },

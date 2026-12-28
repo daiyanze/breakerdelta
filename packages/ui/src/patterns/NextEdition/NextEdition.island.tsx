@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The next edition on the newsstand (#116, boards 01 and 02): a tied bundle
  * on desktop, a dashed ghost paper on phones (`NextEdition.css`), with the
@@ -11,7 +11,7 @@
  *
  * It imports `island.ts` directly, so the renderer never reaches its bundle.
  */
-import { useEffect, useState } from "preact/hooks";
+import { onCleanup, onMount, signal } from "dicra";
 import { island } from "../../runtime/island.ts";
 import { type CountdownTexts, countdown, untilChange } from "./countdown.ts";
 
@@ -29,19 +29,19 @@ export interface NextEditionProps extends CountdownTexts {
 function NextEdition(props: NextEditionProps) {
   const at = Date.parse(props.at);
   const fixed = props.now === undefined ? null : Date.parse(props.now);
-  const [now, setNow] = useState<number | null>(fixed);
-  useEffect(() => {
+  const now = signal<number | null>(fixed);
+  onMount(() => {
     if (fixed !== null) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tick = () => {
       const clock = Date.now();
-      setNow(clock);
+      now.value = clock;
       const wait = untilChange(at, clock);
       if (wait !== null) timer = setTimeout(tick, wait);
     };
+    onCleanup(() => clearTimeout(timer));
     tick();
-    return () => clearTimeout(timer);
-  }, [at, fixed]);
+  });
   return (
     <div class="NextEdition">
       <svg class="NextEdition-bundle" aria-hidden="true">
@@ -53,10 +53,14 @@ function NextEdition(props: NextEditionProps) {
       </svg>
       <p class="NextEdition-label">
         <span class="NextEdition-name">{props.name} </span>
-        <time class="NextEdition-time" dateTime={props.at}>
+        <time class="NextEdition-time" datetime={props.at}>
           {props.time}
         </time>
-        {now === null ? null : <span class="NextEdition-in"> {countdown(at, now, props)}</span>}
+        {() =>
+          now.value === null ? null : (
+            <span class="NextEdition-in"> {countdown(at, now.value, props)}</span>
+          )
+        }
       </p>
     </div>
   );

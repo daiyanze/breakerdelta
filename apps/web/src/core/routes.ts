@@ -6,7 +6,7 @@
  */
 import type { Language, ReadQueries } from "@bd/contracts";
 import { renderDocument } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "./languages.ts";
 import { ABOUT_PATH, aboutPage } from "./pages/about.tsx";
 import { ARCHIVE_PATH, archivePage } from "./pages/archive.tsx";
@@ -38,7 +38,7 @@ export interface RouteContext {
 /** A document with its status and headers (a 404 page, cache tags), or any other Response. */
 export type RouteResult =
   | Response
-  | { document: VNode; status?: number; headers?: Readonly<Record<string, string>> };
+  | { document: JSX.Element; status?: number; headers?: Readonly<Record<string, string>> };
 
 export interface Route {
   pattern: URLPattern;

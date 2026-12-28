@@ -1,6 +1,6 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import { echoStackLayers } from "../EchoStack/EchoStack.tsx";
 import headlineStates from "./Headline.states.tsx";
@@ -16,7 +16,7 @@ import {
 
 // The headlines' styles and their tests: `packages/ui/src/styles/styles.test.ts`.
 
-function renderToString(node: VNode): string {
+function renderToString(node: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
       {node}

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The landing page's masthead (owner, 2026-12-28; ADR 0026, sections 6 to
  * 8): the nameplate (`LandingNameplate`) in a `<header class="page">` that
@@ -20,7 +20,7 @@
 import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
 import { LandingNameplate, LanguageMenu } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { LANGUAGES, pathIn } from "../languages.ts";
 import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
 
@@ -37,7 +37,7 @@ export interface MastheadOptions {
 }
 
 /** The nameplate in a `<header>` before `<main>`, with the language menu and the theme switch. */
-export function landingMasthead(lang: Language, options: MastheadOptions = {}): VNode {
+export function landingMasthead(lang: Language, options: MastheadOptions = {}): JSX.Element {
   const t = translator(lang);
   const tag = LANGUAGE_TAGS[lang];
   const day = options.front === undefined ? undefined : new Date(options.front.now);

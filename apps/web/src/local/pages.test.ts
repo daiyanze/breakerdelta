@@ -12,7 +12,7 @@ import { translator } from "../core/strings/index.ts";
 const SKIP_LINK = /^<a class="skip-link" href="#main">[^<]+<\/a>/;
 
 // The site core cannot import fixtures (check-deps), so the pages it renders
-// from fixture data are checked here. The pages are Preact (#271): the
+// from fixture data are checked here. The pages are dicra's JSX (ADR 0046): the
 // renderer writes no line breaks and escapes `<`, `&` and, in attributes, `"`.
 
 /**

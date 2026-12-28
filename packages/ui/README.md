@@ -15,11 +15,11 @@ other data file, not even one in `src/tokens`.
 | Folder (`src/`) | Holds | May import |
 | --- | --- | --- |
 | `tokens` | values and CSS variables from `design/system/tokens.json`, the font faces | `design/system/tokens.json` |
-| `runtime` | `Document`, `renderDocument`, `island`, `states`, the loader | `tokens`, `preact`, `preact-render-to-string` |
-| `primitives` | Button, Menu, Tabs, Notice, form fields, Icon | the two above, `preact` |
-| `patterns` | Band, Masthead, Newsstand and the other Tide Paper parts | the three above, `preact`, `@bd/contracts` types |
+| `runtime` | `Document`, `renderDocument`, `island`, `states`, the loader | `tokens`, `dicra`, `dicra/jsx-runtime`, `dicra/server`, `dicra/hydrate` |
+| `primitives` | Button, Menu, Tabs, Notice, form fields, Icon | the two above, `dicra`, `dicra/jsx-runtime`, `dicra/filters` |
+| `patterns` | Band, Masthead, Newsstand and the other Tide Paper parts | the three above, `dicra` as in `primitives`, `@bd/contracts` types |
 | `styles` | `uiCss()`: the whole stylesheet as text | `tokens`, the components' `.css` |
-| `catalog` | every component's states, for `/_catalog` | the layers, `preact` |
+| `catalog` | every component's states, for `/_catalog` | the layers, `dicra` as in `primitives` |
 | `build` | `buildClient()`: the client files, bundled with Bun | everything above, `bun`, `node:` |
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
@@ -31,8 +31,10 @@ under no rule and fails `check-deps`.
 
 ## `@bd/ui/runtime` and `@bd/ui/patterns`
 
-- Components are Preact, rendered on the server. Every `.tsx` file starts
-  with `/** @jsxImportSource preact */` on its first line
+- Components are dicra's JSX (ADR 0046), rendered on the server: a component runs once,
+  attributes have their HTML names (`class`, `for`, `tabindex`), and in an island what changes is a
+  signal or a function that reads one. Every `.tsx` file starts
+  with `/** @jsxImportSource dicra */` on its first line
   (`scripts/jsx-pragma.test.ts` fails otherwise): Bun reads JSX settings
   from the working directory's tsconfig, not the file's. This package's
   `tsconfig.json` extends the base (`jsx: react-jsx`); wrangler's bundler
@@ -42,8 +44,8 @@ under no rule and fails `check-deps`.
   paint), the font preloads, the
   stylesheet at `CLIENT.css`, the loader at `CLIENT.loader` as a module,
   the page's own `head`, its structured data `data` as JSON-LD, then its
-  children. The theme script and the JSON-LD are the two uses of
-  `dangerouslySetInnerHTML` (ADR 0020, section 2, amended for #71): the
+  children. The theme script and the JSON-LD are the only two texts
+  written as code (ADR 0020, section 2, amended for #71): the
   JSON-LD's text is written only by `jsonLd`, which escapes `<`, `>`, `&`,
   U+2028 and U+2029, so page data cannot close the script. `renderDocument` turns it into
   HTML with its doctype. It is the only place HTML text is made, so
@@ -59,7 +61,7 @@ under no rule and fails `check-deps`.
   `runtime/island.ts` and `runtime/theme.ts` directly, never the runtime's
   index, so the renderer stays out of its bundle.
 - The loader (`runtime/loader.ts`, `/client/loader.js`) defines
-  `<bd-island>`. It imports nothing up front: Preact and an island's
+  `<bd-island>`. It imports nothing up front: dicra and an island's
   module come by dynamic import, so a page without an island loads the
   loader alone.
 - Drop-down menus (`runtime/menu.ts`, #112): a `<details>` with
@@ -201,7 +203,7 @@ under no rule and fails `check-deps`.
   with `heading`), the navigation with the `current` page marked, and the
   wave with its boat, moved by CSS alone and still under reduced motion. On
   phones the navigation is a `<details>` "Sections" disclosure. Its mark is
-  `oneInkMark` of `apps/web/src/core/icon.ts` redrawn in Preact;
+  `oneInkMark` of `apps/web/src/core/icon.ts` redrawn as a component;
   `icon.test.ts` compares the shapes. `SPEC.md` in its folder.
 - `Mascot` (`patterns/Mascot`, board 33, #146): Delta the cat or Breaker the
   gull in one of nine poses each, an inline SVG that takes the theme.
@@ -300,7 +302,7 @@ under no rule and fails `check-deps`.
   sizes and swell timings are `--footer-scene-*` (`FOOTER_SCENE`), its
   beam and boat timings
   and link weight are `--footer-*` (`FOOTER` in `supplement.ts`); the
-  field's id is unique per footer (`useId`). `SPEC.md` in its folder.
+  field's id is `footer`, or the `id` prop where a page has a second footer. `SPEC.md` in its folder.
 - `SubscribeForm` (`patterns/SubscribeForm`, an island, board 32, #145):
   the footer's form in its six states. The island checks the address on
   submit (`isEmailAddress`, never while typing), keeps what was typed, and
@@ -457,7 +459,7 @@ under no rule and fails `check-deps`.
 - `buildClient()` returns the files served under `/client/`: `ui.css`,
   `fonts-zh.css` and `fonts-ja.css` (the Noto Serif faces only Chinese and
   Japanese pages link, #147, #376), `loader.js`, one `<Name>.island.js` per island and the shared
-  `chunk-<hash>.js` files (Preact), bundled with `Bun.build` from
+  `chunk-<hash>.js` files (dicra), bundled with `Bun.build` from
   the package folder (`packages/ui`), so the names do not depend on the working directory.
   `scripts/write-client.ts <dir>/client` writes them: `build:local` embeds
   `dist/client` in the executable, and wrangler's build command writes
