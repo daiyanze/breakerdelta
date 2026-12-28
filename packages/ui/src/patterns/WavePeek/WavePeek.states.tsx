@@ -1,6 +1,6 @@
 /** @jsxImportSource preact */
 import { states } from "../../runtime/index.ts";
-import { area } from "../Mosaic/area.ts";
+import { area } from "./area.ts";
 import WavePeek, { type WavePeekProps } from "./WavePeek.island.tsx";
 
 // The chart closed: what it tells is read from the API when it is opened,

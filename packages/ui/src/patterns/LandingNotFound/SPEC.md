@@ -7,7 +7,7 @@ What a reader sees at an address the landing page does not have (owner,
 page's heading, a line on why there is nothing here, and two ways out.
 `apps/landing` serves it with status 404 for every unknown path, in the
 path's language, under its masthead. Server-rendered, not an island. The
-site's own 404 is `NotFound` (the lifebuoy).
+site's own 404 uses it too (`apps/web`, owner, 2026-12-28).
 
 ## Design
 
@@ -31,8 +31,8 @@ site's own 404 is `NotFound` (the lifebuoy).
   the CJK headline weight and title line on a Chinese or Japanese page.
   The text is `body` in `ink-2`.
 - Two buttons, as the approved picture shows: the front page is the
-  `solid` `Button`, the beat the outlined one. `NotFound` and the
-  `EmptyState` README allow one button; this page is the owner's exception.
+  `solid` `Button`, the beat the outlined one. The
+  `EmptyState` README allows one button; this page is the owner's exception.
 - Nothing moves.
 
 ## Props
@@ -54,7 +54,6 @@ Finished strings in the page's language.
 
 ## Do not
 
-- Use it on the site (`apps/web`): its 404 is `NotFound`.
 - Add a third way out.
 - Pass other poses or put the mascots elsewhere: the cat is the zero and
   the gull stands on the last four.

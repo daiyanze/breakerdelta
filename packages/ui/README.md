@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `BackIssues` (with its island), `Band`,
-`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DateStrip`, `DeskBar`, `DeskSetting` (an island), `DeskSignIn`, `DeskTabs` (with its island), `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults`, `TideTable`, `WaveEchoes` and `SourceTile` (with its island), `primitives` `Button`,
+`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DeskBar`, `DeskSetting` (an island), `DeskSignIn`, `DeskTabs` (with its island), `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -126,15 +126,6 @@ under no rule and fails `check-deps`.
   `-item`, `-rest`, `-more`, `-bottle`; in the drawing
   `-line`, `-far`, `-float`, `-glass`,
   `-paper`, `-writing`, `-seal`, `-shine`, `-cork`, `-near`, `-ripple`.
-- `DateStrip` (`patterns/DateStrip`, boards 01 and 02, #109): the row
-  above the masthead: a tear-off calendar, the date with the issue number
-  and the sea state, the yellow wave-count tag, then the page's controls
-  (children: the language menu and the theme switch) and the `SearchEntry`.
-  All its text is finished text; the site fills the numbers in from data.
-  On phones the date is clipped, not removed, and the tag keeps its short
-  line. Classes `.DateStrip` and `-when`, `-calendar`, `-month`, `-day`,
-  `-text`, `-date`, `-line`, `-tag`, `-count`, `-note`, `-short`,
-  `-controls`. `SPEC.md` in its folder.
 - `DeskBar` (`patterns/DeskBar`, board 24, #139): the desk's dark top
   bar: name, "the desk", account, the in-page language switch (a
   drop-down whose buttons post the language), sign-out, back to the site.
@@ -193,16 +184,11 @@ under no rule and fails `check-deps`.
   finished text. Classes `.Headline`, `-lead`, `-story`, `-second`,
   `-third`, `-columns`, `-title`, `-fading`, `-link`, `-number`, `-new`,
   `-kicker`, `-figures`, `-trend`, `-chart`, `-note`, `-meta`, `-key`.
-- `Index` (`patterns/Index`, an island, boards 01 and 02, #120) and
-  `IndexRow` (`patterns/IndexRow`): the whole ranking beside the headlines,
-  one row per wave (rank, short title, dotted leader, change, height), the
-  row a link. Desktop shows every row and fills the front band's right
-  rail; phones show the first `INDEX_PHONE_ROWS` (8) and a button that
-  shows the rest, the one thing the island does. A wave formed today has a
-  red number and change. Values the type scale lacks are `INDEX` in the
-  supplement (`--index-*`). Classes `.Index`, `-head`, `-name`, `-order`,
-  `-list`, `-open`, `-item`, `-note`, `-more`; `.IndexRow`, `-rank`,
-  `-title`, `-leader`, `-change`, `-number`, `-new`.
+- `IndexRow` (`patterns/IndexRow`, boards 01 and 02, #120): one wave of a
+  ranking, the row a link (rank, short title, dotted leader, change,
+  height). A wave formed today has a red number and change. Values the type
+  scale lacks are `INDEX` in the supplement (`--index-*`). Classes
+  `.IndexRow`, `-rank`, `-title`, `-leader`, `-change`, `-number`, `-new`.
 - `LanguageMenu` (`patterns/LanguageMenu`, boards 01 and 02, #107): links to
   the same page in each language inside a `<details>`, so it opens without
   JavaScript; the current one has `aria-current`. It takes finished text:
@@ -448,17 +434,6 @@ under no rule and fails `check-deps`.
   `-call`, `-criterion`, `-topic`, `-evidence`, `-dates`, `-empty`,
   `-more`, `-showAll`, `-showFewer`; `.WriterScores`, `-list`, `-row`,
   `-text`, `-bar`, `-track`, `-rate`, `-empty`. `SPEC.md` in each folder.
-- `WaveEchoes` (`patterns/WaveEchoes`, boards 13 and 14, #135): the Echoes
-  page's "Already in a wave", in a `Band`: one row per echo, the row a link
-  to the wave's topic page, with the source tile (drawn as in a
-  `ClassifiedAd`), name and time, the source's own title, the wave it is
-  part of and its height. Three lines on phones. The page passes only the
-  rows it shows (`ECHOES_SHOWN.rows`, 4, at first), and `more` is a link
-  with `.Button`'s class to the next batch (`ECHOES_MORE.rows`, #517).
-  Finished text, no island. Values: `ECHOES` (`--echoes-*`).
-  Classes `.WaveEchoes`, `-empty`, `-list`, `-item`, `-row`, `-source`,
-  `-time`, `-title`, `-wave`, `-part`, `-height`, `-more`. `SPEC.md` in its
-  folder.
 
 ## `@bd/ui/styles` and `@bd/ui/build`
 

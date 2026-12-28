@@ -11,9 +11,9 @@
  * Styles: `FrontSheet.css`.
  */
 import type { VNode } from "preact";
-import { type AreaBox, area } from "../Mosaic/area.ts";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
 import { AreaChart } from "../WavePeek/AreaChart.tsx";
+import { type AreaBox, area } from "../WavePeek/area.ts";
 
 /** A wave's news image (ADR 0031): the publisher's, hotlinked, shown whole. */
 export interface FrontSheetImage {

@@ -45,7 +45,7 @@ motion is CSS only.
   eye shut and three z's over its head (the footer's own drawing from the
   gull's side view). Both pairs are in the picture, each under a mask
   filled in one theme only. The lighthouse is the landing page's design
-  (`LandingHero/scene.tsx`), seen level, with no hut (owner, 2026-12-13).
+  (`scene.tsx`), seen level, with no hut (owner, 2026-12-13).
   The reef's box is a fixed size, in the middle of the window from the
   two-column breakpoint; on phones it is smaller and runs past the right
   edge, so the ledge and the lighthouse fill the window.

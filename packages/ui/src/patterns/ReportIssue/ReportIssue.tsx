@@ -9,8 +9,8 @@
  * the tallest waves' own summaries. Not an island. Styles: `ReportIssue.css`.
  */
 import type { VNode } from "preact";
-import { type AreaBox, area } from "../Mosaic/area.ts";
 import { AreaChart } from "../WavePeek/AreaChart.tsx";
+import { type AreaBox, area } from "../WavePeek/area.ts";
 
 /** A text with its own language. */
 export interface ReportText {

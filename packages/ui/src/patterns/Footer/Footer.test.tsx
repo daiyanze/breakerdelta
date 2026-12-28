@@ -3,9 +3,8 @@ import { describe, expect, test } from "bun:test";
 import type { VNode } from "preact";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import { FOOTER_SCENE } from "../../tokens/index.ts";
-import { LAMP } from "../LandingHero/scene.tsx";
 import footerStates from "./Footer.states.tsx";
-import { Footer, type FooterProps, SEA, SHORE, SHORE_LAMP } from "./Footer.tsx";
+import { Footer, type FooterProps, LAMP, SEA, SHORE, SHORE_LAMP } from "./Footer.tsx";
 
 function body(node: VNode): string {
   const html = renderDocument(

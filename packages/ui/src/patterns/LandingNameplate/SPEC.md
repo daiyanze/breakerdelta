@@ -33,7 +33,7 @@ island.
 - The dateline has a double rule over it, the one rule on the page (the
   owner's choice with this design; the site-wide rule of 2026-12-13 against
   rules between sections stands everywhere else). Its three parts are the
-  edition's line, the tear-off calendar (the site's `DateStrip` calendar)
+  edition's line, the tear-off calendar
   with the date, and a note; on phones only the calendar and the date.
 - The row of sections (the site's): `small`, bold, centred, wrapping on
   phones, a `rule-thin` line over and under it (the owner chose thin lines
