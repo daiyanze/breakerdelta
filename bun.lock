@@ -585,7 +585,7 @@
 
     "devtools-protocol": ["devtools-protocol@0.0.1182435", "", {}, "sha512-EmlkWb62wSbQNE1gRZZsi4KZYRaF5Skpp183LhRU7+sadKR06O1dHCjZmFSEG6Kv7P6S/UYLxcY3NlYwqKM99w=="],
 
-    "dicra": ["dicra@../../vendor/dicra-0.1.0.tgz", { "peerDependencies": { "preact": ">=10", "react": ">=18", "react-dom": ">=18", "svelte": ">=5.29", "vue": ">=3.3" }, "optionalPeers": ["preact", "react", "react-dom", "svelte", "vue"] }, "sha512-qHdoK62WH6gNh8l8mAg3ETSwjyFW5Noo8xfJO51iC8G0ZmkleHiozJaYO4GVAmDHdAjgL/oy2le8AfbQaMGlaw=="],
+    "dicra": ["dicra@../../vendor/dicra-0.1.0.tgz", { "peerDependencies": { "preact": ">=10", "react": ">=18", "react-dom": ">=18", "svelte": ">=5.29", "vue": ">=3.3" }, "optionalPeers": ["preact", "react", "react-dom", "svelte", "vue"] }, "sha512-zNFeiiE6B2rw32fVRVv7KXV4OSCrzGSYr+inFkMy/HtlU1YFiTe378MiaLScsa8XmNtPDoqlo3a9jquxoNnPdA=="],
 
     "dom-serializer": ["dom-serializer@2.0.0", "", { "dependencies": { "domelementtype": "^2.3.0", "domhandler": "^5.0.2", "entities": "^4.2.0" } }, "sha512-wIkAryiqt/nV5EQKqQpo3SToSOV9J0DnbJqwK7Wv/Trc92zIAYZ4FlMu+JPFW1DfGFt81ZTCGgDEabffXeLyJg=="],
 
