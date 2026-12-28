@@ -41,7 +41,7 @@ import { type Translate, translator } from "../strings/index.ts";
 import { REPOSITORY, siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
-import { SOURCES_PATH } from "./sources.tsx";
+import { DATA_PATH, SOURCES_ID } from "./sources.tsx";
 import { pageStrip } from "./strip.tsx";
 import { whatItIs } from "./what-it-is.ts";
 
@@ -111,7 +111,10 @@ function aboutMain(meta: SiteMeta, ctx: RouteContext, t: Translate): VNode {
           },
         ]}
         rule={t("about.independent.rule", { count: DEFAULTS.waveThreshold })}
-        link={{ href: pathIn(SOURCES_PATH, ctx.lang, meta), text: t("about.independent.link") }}
+        link={{
+          href: `${pathIn(DATA_PATH, ctx.lang, meta)}#${SOURCES_ID}`,
+          text: t("about.independent.link"),
+        }}
       />
       <WhoDoesWhat
         id="who"

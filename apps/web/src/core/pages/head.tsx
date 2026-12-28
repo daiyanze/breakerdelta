@@ -46,7 +46,7 @@ export function siteHead(
  * give it the About card. Showing the front page's is the agent's choice,
  * left for the owner.
  */
-const FRONT_SECTIONS = ["", "edition", "sources", "search"];
+const FRONT_SECTIONS = ["", "edition", "sources", "data", "search"];
 
 /**
  * Which of the site's own cards a page without one of its own shows (#154):

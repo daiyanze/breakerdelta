@@ -3,8 +3,6 @@
  * and filters). Pure: the page's rows and the reader's filters in, the rows
  * to show, the bars and the pivot table out. No Preact and no clock, so the
  * server and the island give the same answer, and a test needs no DOM.
- * It moves beside the page's pattern in `@bd/ui` when that is written; no
- * page reads it yet.
  */
 
 /** One wave of the period, as the page's table lists it. */

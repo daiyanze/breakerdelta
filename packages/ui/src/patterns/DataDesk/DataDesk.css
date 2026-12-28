@@ -1,0 +1,106 @@
+/*
+ * The data page's desk (owner, 2026-12-27; `design/newspaper/README.md`).
+ * The fields, the table and the charts are dicra's, in its newspaper theme
+ * (`src/styles/dicra.ts`); this sheet only sets them on the page: the
+ * fields in a row over a thin line, the two charts side by side with a
+ * thin line between them, each part under its own name. The markup is
+ * `DataDesk.island.tsx`.
+ */
+@layer patterns {
+  .DataDesk {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+    margin-block-start: var(--space-5);
+  }
+
+  .DataDesk-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-3) var(--space-5);
+    min-width: 0;
+  }
+
+  .DataDesk > .DataDesk-fields {
+    padding-block-end: var(--space-4);
+    border-block-end: var(--rule-thin) solid var(--ink);
+  }
+
+  /* How many waves the fields leave: at the row's end. */
+  .DataDesk-count {
+    margin: 0;
+    margin-inline-start: auto;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .DataDesk-charts {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+
+      & > .DataDesk-chart + .DataDesk-chart {
+        padding-inline-start: var(--space-5);
+        border-inline-start: var(--rule-thin) solid var(--hair);
+      }
+
+      & > .DataDesk-chart:first-child {
+        padding-inline-end: var(--space-5);
+      }
+    }
+  }
+
+  .DataDesk-chart {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .DataDesk-caption,
+  .DataDesk-name {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-sub);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+  }
+
+  .DataDesk-part {
+    min-width: 0;
+    padding-block-start: var(--space-4);
+    border-block-start: var(--rule-thin) solid var(--ink);
+
+    & > .DataDesk-fields {
+      margin-block-end: var(--space-3);
+    }
+  }
+
+  /* dicra's fields, at the site's control height (issue 112). */
+  .fld-btn {
+    min-height: var(--control-min-height);
+  }
+
+  .DataDesk .fld input {
+    min-height: var(--control-min-height);
+  }
+
+  .DataDesk-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+  }
+}

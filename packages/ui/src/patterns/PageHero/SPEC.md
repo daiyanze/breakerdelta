@@ -60,6 +60,8 @@ parts that are not built here.
   filter's ready `href`, label and whether it is `current`. The page builds
   each URL, with whatever else its query holds. Left out on a page without
   filters (Sources, boards 15 and 16).
+- `level`: 2 makes the heading an `h2`, for a second part of a page that
+  has its `h1` already (the sources on the data page).
 
 ## States
 

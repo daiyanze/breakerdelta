@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { bars, type DeskRow, filterRows, measureOf, pivot, sortRows, weekOf } from "./data-desk.ts";
+import { bars, type DeskRow, filterRows, measureOf, pivot, sortRows, weekOf } from "./desk.ts";
 
 const row = (slug: string, over: Partial<DeskRow>): DeskRow => ({
   slug,

@@ -119,7 +119,7 @@ describe("the search page, issue 142", () => {
     expect(html).not.toContain("Filters");
     expect(html).toContain('<svg class="SearchNone-art"');
     expect(html).toContain(
-      '<a class="Button" href="/">See the 16 waves up now</a><a class="SearchNone-link" href="/sources">Check the sources</a>',
+      '<a class="Button" href="/">See the 16 waves up now</a><a class="SearchNone-link" href="/data#sources">Check the sources</a>',
     );
   });
 

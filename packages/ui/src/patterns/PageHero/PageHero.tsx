@@ -16,13 +16,19 @@ export interface PageHeroProps {
   text: string;
   /** The filters under both; left out on a page that has none (boards 15 and 16). */
   filters?: FiltersProps;
+  /** 2 for a second part of a page that has its `h1` already (the sources on the data page). */
+  level?: 2;
 }
 
 export function PageHero(props: PageHeroProps): VNode {
   return (
     <div class="PageHero">
       <div class="PageHero-head">
-        <h1 class="PageHero-title">{props.title}</h1>
+        {props.level === 2 ? (
+          <h2 class="PageHero-title">{props.title}</h2>
+        ) : (
+          <h1 class="PageHero-title">{props.title}</h1>
+        )}
         <p class="PageHero-text">{props.text}</p>
       </div>
       {props.filters === undefined ? null : <Filters {...props.filters} />}

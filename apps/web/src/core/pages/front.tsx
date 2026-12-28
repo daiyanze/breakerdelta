@@ -158,7 +158,7 @@ export function noEdition(meta: SiteMeta, lang: Language, t: Translate): VNode {
       <EmptyState
         title={t("empty.title")}
         text={t("empty.first", { time: clock(meta.nextRunAt, meta) })}
-        action={{ href: pathIn("/sources", lang, meta), label: t("empty.sources") }}
+        action={{ href: `${pathIn("/data", lang, meta)}#sources`, label: t("empty.sources") }}
         sunrise={t("empty.sunrise")}
       />
     );
@@ -170,7 +170,7 @@ export function noEdition(meta: SiteMeta, lang: Language, t: Translate): VNode {
         date: stampDate(meta.lastRunAt, lang, meta.timeZone),
         time: clock(meta.lastRunAt, meta),
       })}
-      action={{ href: pathIn("/sources", lang, meta), label: t("empty.sources") }}
+      action={{ href: `${pathIn("/data", lang, meta)}#sources`, label: t("empty.sources") }}
     />
   );
 }

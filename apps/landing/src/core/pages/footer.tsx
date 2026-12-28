@@ -61,7 +61,7 @@ export function landingFooter(ctx: FooterContext): VNode {
           title: t("footer.col.read"),
           links: [
             { href: on("/"), label: t("nav.front") },
-            { href: on("/sources"), label: t("nav.sources") },
+            { href: on("/data"), label: t("nav.sources") },
           ],
         },
         {

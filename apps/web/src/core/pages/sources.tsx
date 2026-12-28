@@ -55,6 +55,9 @@ import { localTime, pageStrip } from "./strip.tsx";
 import { topicPath } from "./topic.tsx";
 
 export const SOURCES_PATH = "/sources";
+/** The data page, which lists the sources (owner, 2026-12-28), and where on it. */
+export const DATA_PATH = "/data";
+export const SOURCES_ID = "sources";
 export const sourcePath = (groupId: string) => `${SOURCES_PATH}/${encodeURIComponent(groupId)}`;
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -112,7 +115,12 @@ const tileOf = (group: SourceGroup, t: Translate) =>
     ? { fill: "solid" as const, kind: kindOf(group.category), label: t("source.started") }
     : { fill: "outline" as const, kind: kindOf(group.category), label: t("source.later") };
 
-function row(group: SourceGroup, meta: SiteMeta, lang: Language, t: Translate): SourceListRow {
+export function sourceRow(
+  group: SourceGroup,
+  meta: SiteMeta,
+  lang: Language,
+  t: Translate,
+): SourceListRow {
   return {
     href: pathIn(sourcePath(group.id), lang, meta),
     name: group.name,
@@ -134,13 +142,15 @@ export function sourcesText(list: SourceListData, meta: SiteMeta, t: Translate):
   return t("sources.text", { reporting: list.reporting, total, time });
 }
 
-function shell(
+export function sourcesShell(
   ctx: RouteContext,
   meta: SiteMeta,
   edition: Edition | null,
   title: string,
   description: string,
   main: VNode,
+  /** The page draws dicra's components (the data page). */
+  dicra = false,
 ): VNode {
   const full = `${title} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
@@ -155,12 +165,13 @@ function shell(
       title={full}
       head={languages.head}
       data={languages.data}
+      {...(dicra ? { dicra: true as const } : {})}
     >
       {pageMasthead({
         lang: ctx.lang,
         site: meta,
         here: ctx.url.origin,
-        current: "sources",
+        current: "data",
         name: meta.siteName,
         strip: pageStrip(ctx, meta, edition, languages.menu),
       })}
@@ -170,47 +181,6 @@ function shell(
       {siteFooter(ctx, meta)}
     </Document>
   );
-}
-
-export async function sourcesPage(ctx: RouteContext): Promise<{ document: VNode }> {
-  const [meta, edition, list] = await Promise.all([
-    ctx.queries.siteMeta(),
-    ctx.queries.edition(),
-    ctx.queries.sources(),
-  ]);
-  const t = translator(ctx.lang);
-  const rows = (role: SourceGroup["role"]) =>
-    list.groups.filter((g) => g.role === role).map((g) => row(g, meta, ctx.lang, t));
-  const started = rows("first_hand");
-  const spread = rows("relaying");
-  return {
-    document: shell(
-      ctx,
-      meta,
-      edition,
-      t("nav.sources"),
-      t("meta.sources", { site: meta.siteName }),
-      <>
-        <PageHero title={t("sources.title")} text={sourcesText(list, meta, t)} />
-        {started.length === 0 ? null : (
-          <SourceList
-            id="started"
-            name={t("sources.started.name")}
-            note={t("sources.started.note")}
-            rows={started}
-          />
-        )}
-        {spread.length === 0 ? null : (
-          <SourceList
-            id="spread"
-            name={t("sources.spread.name")}
-            note={t("sources.spread.note")}
-            rows={spread}
-          />
-        )}
-      </>,
-    ),
-  };
 }
 
 /** One of the day's echoes as a row: its time, its own headline, and whether it is in a wave. */
@@ -306,7 +276,7 @@ export async function sourcePage(ctx: RouteContext): Promise<RouteResult> {
   const waves = detail.waves.length;
   const members = detail.memberNames.length;
   return {
-    document: shell(
+    document: sourcesShell(
       ctx,
       meta,
       edition,
@@ -315,7 +285,7 @@ export async function sourcePage(ctx: RouteContext): Promise<RouteResult> {
       <>
         <SourceHeader
           breadcrumb={t("topic.breadcrumb")}
-          home={{ href: pathIn(SOURCES_PATH, lang, meta), label: t("nav.sources") }}
+          home={{ href: `${pathIn(DATA_PATH, lang, meta)}#${SOURCES_ID}`, label: t("nav.sources") }}
           here={t(group.role === "first_hand" ? "sources.started.name" : "sources.spread.name")}
           name={group.name}
           tile={tileOf(group, t)}

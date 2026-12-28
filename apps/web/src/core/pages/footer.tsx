@@ -149,7 +149,7 @@ export function siteFooter(
           links: [
             { href: at("/"), label: t("nav.front") },
             { href: at(REPORTS_PATH), label: t("nav.reports") },
-            { href: at("/sources"), label: t("nav.sources") },
+            { href: at("/data"), label: t("nav.data") },
           ],
         },
         {

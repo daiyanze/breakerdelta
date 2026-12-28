@@ -68,7 +68,7 @@ function graph(head: string): Node[] {
 }
 
 /** The routes of pages, not of the redirects that stand where pages were taken off (2026-12). */
-const removed: ReadonlySet<string> = new Set(REMOVED_PATHS);
+const removed: ReadonlySet<string> = new Set([...REMOVED_PATHS, "/sources"]); // and the sources' old address, which goes to the data page
 const PAGES = ROUTES.filter((route) => !removed.has(route.pattern.pathname));
 
 /** One path per page route, in `lang`. */
@@ -186,7 +186,7 @@ describe("each page type's structured data", () => {
     for (const [path, type] of [
       ["/edition/20261119T0500", "CollectionPage"],
       ["/reports", "CollectionPage"],
-      ["/sources", "CollectionPage"],
+      ["/data", "CollectionPage"],
       ["/sources/google_news", "CollectionPage"],
       ["/search?q=chip", "SearchResultsPage"],
     ] as const) {

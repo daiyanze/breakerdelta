@@ -19,14 +19,14 @@ fixture's edition and site meta.
 - `get /` on `fresh`: `<main>` holds only `<section class="EmptyState">`,
   the heading "No waves yet.", "The first scan runs at 15:00." (the set's
   `nextRunAt`, 15:00 in Tokyo) and one link, `<a class="Button"
-  href="/sources">Check the sources</a>`, then the sunrise, `<svg
+  href="/data#sources">Check the sources</a>`, then the sunrise, `<svg
   class="EmptyState-sunrise"` named "A calm sea at sunrise with a small
   sailboat" (boards 17 and 18). The strip: "Sea state: flat.",
   "No waves yet", "first scan at 15:00". No standalone 0 anywhere between
   the strip and the footer.
 - `get /zh/` and `get /ja/` on `fresh`: the same in Chinese ("还没有浪。",
-  "第一次扫描在 15:00", the button to `/zh/sources`) and Japanese
-  ("まだ波はありません。", "最初のスキャンは 15:00", `/ja/sources`).
+  "第一次扫描在 15:00", the button to `/zh/data#sources`) and Japanese
+  ("まだ波はありません。", "最初のスキャンは 15:00", `/ja/data#sources`).
 - `get "/?set=quiet"`: the front band with its two headlines and the index,
   then `<h2 id="band-quiet" class="Band-name">Quiet seas</h2>` and "2 waves
   are up. The tide table is left out until 2 or more form in a day.". No

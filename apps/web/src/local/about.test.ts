@@ -46,7 +46,9 @@ describe("the about page, issue 132", () => {
     expect(html).toContain(`every hour. When ${defaults.waveThreshold} independent sources`);
     expect(html).toContain(`halves every ${defaults.halfLifeHours} hours.`);
     expect(html).not.toContain("14 days later");
-    expect(html).toContain('<a class="Band-link" href="/sources">See every source we read</a>');
+    expect(html).toContain(
+      '<a class="Band-link" href="/data#sources">See every source we read</a>',
+    );
     expect(html).toContain(
       '<code class="RunYourOwn-command">bun install &amp;&amp; bun run local</code>',
     );

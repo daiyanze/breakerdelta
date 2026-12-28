@@ -6,7 +6,7 @@
  * rows out.
  */
 import type { Report, ReportWave } from "@bd/contracts";
-import type { DeskRow } from "./data-desk.ts";
+import type { DataDeskRow as DeskRow } from "@bd/ui/patterns";
 
 export interface DeskRowsOptions {
   /** The wave's headline in the page's language, and that text's own language. */

@@ -101,7 +101,7 @@ describe("a section's page", () => {
       "/section/security",
       "/section/policy-business",
       "/reports",
-      "/sources",
+      "/data",
     ]);
   });
 

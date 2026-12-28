@@ -8,7 +8,7 @@ import { siteCardOf } from "../core/pages/head.tsx";
 import { REMOVED_PATHS, ROUTES } from "../core/routes.ts";
 import { createSite } from "../core/site.ts";
 
-const REMOVED: ReadonlySet<string> = new Set(REMOVED_PATHS);
+const REMOVED: ReadonlySet<string> = new Set([...REMOVED_PATHS, "/sources"]); // and the sources' old address, which goes to the data page
 
 // #129 and #154: a share card as the site answers it. The drawing is the
 // pipeline's (`apps/pipeline/test/cards.test.ts`); here the port is a stand-in.
@@ -220,7 +220,7 @@ describe("the topic page", () => {
 
   test("other pages' previews are titled by their own <title> (#71)", async () => {
     const { get } = site();
-    for (const path of ["/", "/reports", "/ja/", "/sources"]) {
+    for (const path of ["/", "/reports", "/ja/", "/data"]) {
       const html = await (await get(path)).text();
       const own = /<title>([^<]*)<\/title>/.exec(html)?.[1];
       expect([path, metas(html).filter(([name]) => name === "og:title")]).toEqual([
@@ -306,7 +306,7 @@ describe("the site's own cards", () => {
       ["/", "front"],
       ["/edition/20261119T0500", "front"],
       ["/topic/anything", "about"],
-      ["/sources", "front"],
+      ["/data", "front"],
       ["/sources/github-trending", "front"],
       ["/search", "front"],
       ["/about", "about"],

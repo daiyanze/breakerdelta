@@ -50,6 +50,9 @@ async function scripts(): Promise<ClientFile[]> {
     target: "browser",
     format: "esm",
     splitting: true,
+    // No preload helper: with one, the loader would import a chunk up front,
+    // and a page without an island loads the loader alone.
+    modulePreload: false,
     minify: true,
     // dicra's production build: its messages are numbers (ADR 0046)
     conditions: ["production"],

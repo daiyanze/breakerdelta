@@ -10,13 +10,14 @@ import type { VNode } from "preact";
 import { pathIn } from "./languages.ts";
 import { ABOUT_PATH, aboutPage } from "./pages/about.tsx";
 import { ARCHIVE_PATH, archivePage } from "./pages/archive.tsx";
+import { dataPage } from "./pages/data.tsx";
 import type { FooterAnswer } from "./pages/footer.tsx";
 import { frontPage } from "./pages/front.tsx";
 import { editionPath } from "./pages/newsstand.tsx";
 import { REPORTS_PATH, reportPage, reportsPage } from "./pages/reports.tsx";
 import { SEARCH_PATH, searchPage } from "./pages/search.tsx";
 import { SECTION_PATTERN, sectionPage } from "./pages/section.tsx";
-import { SOURCES_PATH, sourcePage, sourcesPage } from "./pages/sources.tsx";
+import { DATA_PATH, SOURCES_ID, SOURCES_PATH, sourcePage } from "./pages/sources.tsx";
 import { PRIVACY_PATH, privacyPage, TERMS_PATH, termsPage } from "./pages/text.tsx";
 import { topicPage } from "./pages/topic.tsx";
 
@@ -57,13 +58,21 @@ async function removed(ctx: RouteContext): Promise<RouteResult> {
   return new Response(null, { status: 302, headers: { location: pathIn("/", ctx.lang, meta) } });
 }
 
+/** The sources' own page is part of the data page (owner, 2026-12-28): its address goes there for good. */
+async function sourcesMoved(ctx: RouteContext): Promise<RouteResult> {
+  const meta = await ctx.queries.siteMeta();
+  const location = `${pathIn(DATA_PATH, ctx.lang, meta)}#${SOURCES_ID}`;
+  return new Response(null, { status: 301, headers: { location } });
+}
+
 export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: "/" }), handle: frontPage },
   { pattern: new URLPattern({ pathname: editionPath(":slot") }), handle: frontPage },
   { pattern: new URLPattern({ pathname: "/topic/:slug" }), handle: topicPage },
   { pattern: new URLPattern({ pathname: SECTION_PATTERN }), handle: sectionPage },
   { pattern: new URLPattern({ pathname: SEARCH_PATH }), handle: searchPage },
-  { pattern: new URLPattern({ pathname: SOURCES_PATH }), handle: sourcesPage },
+  { pattern: new URLPattern({ pathname: DATA_PATH }), handle: dataPage },
+  { pattern: new URLPattern({ pathname: SOURCES_PATH }), handle: sourcesMoved },
   { pattern: new URLPattern({ pathname: `${SOURCES_PATH}/:group` }), handle: sourcePage },
   { pattern: new URLPattern({ pathname: REPORTS_PATH }), handle: reportsPage },
   { pattern: new URLPattern({ pathname: `${REPORTS_PATH}/:kind` }), handle: reportPage },

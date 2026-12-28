@@ -164,6 +164,8 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "WavePeek-chart",
       "WaveScrub-range",
       "WhatHappened-toggle",
+      // dicra's field button, given the control height in DataDesk.css.
+      "fld-btn",
     ]);
     expect(controlHeights(uiCss(), classes)).toEqual([]);
   });
