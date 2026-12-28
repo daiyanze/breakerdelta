@@ -72,3 +72,14 @@ that report; a day with none is its number in grey. The eighth column is
 the week's report. Thin lines between cells, no ground. The latest issue's
 day is red, as the tear-off calendar's month. On a phone a week is a list
 of its days that have a report, then the week's report.
+
+## Page headers and the 404 page (2026-12-28)
+
+Every list or text page (`PageHero`: about, privacy, terms, sources, the
+ranking, the back issues, the archive before 1.0) opens as the story page
+does: its title centred in the banner size, one or two lines of
+explanation centred under it in grey, and a double rule that closes the
+head. The 404 page is the approved picture with the two mascots
+(`LandingNotFound`): a large "404" whose zero is Delta asleep and whose
+last four carries Breaker calling; the two ways out are the front page and
+search.

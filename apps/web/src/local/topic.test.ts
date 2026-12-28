@@ -275,7 +275,7 @@ describe("a slug that is not a topic's page", () => {
         expect({ slug, status: res.status }).toEqual({ slug, status: 404 });
         // The not-found page (#138), never a page about another topic.
         const html = await res.text();
-        expect(html).toContain('class="NotFound"');
+        expect(html).toContain('class="LandingNotFound"');
         expect(html).not.toContain("TopicHeader");
       }
     }

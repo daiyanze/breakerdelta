@@ -4,8 +4,9 @@
  *
  * - Not found: an address the site does not have, or one a page's read
  *   says does not exist (an unknown topic, source or edition). Status 404,
- *   in the path's language: the masthead, the lifebuoy and two ways out,
- *   the front page and search (`NotFound`).
+ *   in the path's language: the masthead, the picture with the two mascots
+ *   (`LandingNotFound`; owner, 2026-12-28) and two ways out, the front page
+ *   and search.
  * - Did not load: a page whose own read failed. The masthead stays, and in
  *   the content one paragraph and a retry button that loads the same
  *   address again (`EmptyState`), board 20's "The page did not load" row.
@@ -23,7 +24,7 @@
  * Board 20 itself is a reference sheet and is not built as a page.
  */
 import type { Edition, Language, SiteMeta } from "@bd/contracts";
-import { EmptyState, NotFound } from "@bd/ui/patterns";
+import { EmptyState, LandingNotFound } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
@@ -106,15 +107,15 @@ const path = (ctx: FailedContext, p: string) =>
 export function notFoundPage(ctx: FailedContext, edition?: Edition | null): RouteResult {
   const t = translator(ctx.lang);
   const content = (
-    <NotFound
+    <LandingNotFound
       title={t("notFound.title")}
       text={t("notFound.text")}
       home={{ href: path(ctx, "/"), text: t("notFound.home") }}
-      search={{
+      beat={{
         href: path(ctx, SEARCH_PATH),
         text: t("notFound.search", { name: ctx.meta?.siteName ?? NAME }),
       }}
-      lifebuoy={t("notFound.lifebuoy")}
+      art={t("notFound.art")}
     />
   );
   return { document: page(ctx, t("notFound.page"), content, edition), status: 404 };

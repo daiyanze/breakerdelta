@@ -52,9 +52,10 @@ page links to has a page in the fixture set.
 - `get /topic/chipmaker-arizona-plant-delay` (flat): "This wave went flat on
   Nov 12." under the headline; pale water, the mark at 142, "Nov 10, 09:00",
   "at its peak".
-- `get /topic/nope`: 404, the not-found page (#138): the masthead, "This
-  wave never formed.", the lifebuoy, and links to the front page and to
-  search.
+- `get /topic/nope`: 404, the not-found page (#138): the masthead, a large
+  "404" whose zero is the cat asleep and whose last four carries the gull
+  (2026-12-28), "The tide took this page.", and links to the front page and
+  to search.
 - With no fixtures (`up`, the site reading `content.db`), `get /topic/nope`
   is 404 with the same not-found page, and `get /topic/<slug>` is 200 for
   each topic `up` in `content.db`, saved, not printed.
