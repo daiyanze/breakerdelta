@@ -22,10 +22,9 @@ const main = (html: string) =>
     html.indexOf("</main>") + 7,
   );
 
-/** The date strip's tag and line. */
-// The edition in the masthead's row (the date strip's place until 2026-12-19).
+/** The nameplate's dateline (the date strip's place until 2026-12-19). */
 const strip = (html: string) => {
-  const at = html.indexOf('<p class="Masthead-edition">');
+  const at = html.indexOf('<p class="LandingNameplate-dateline">');
   return at === -1 ? "" : html.slice(at, html.indexOf("</p>", at) + 4);
 };
 
@@ -140,15 +139,14 @@ describe("a scan that found no wave", () => {
     };
   };
 
-  test("the front band gives way to one honest sentence, and the header says nothing of the edition", async () => {
+  test("the front band gives way to one honest sentence, and the dateline says so in words", async () => {
     const html = await page(none());
     expect(main(html)).toContain(
       '<section class="EmptyState"><div class="EmptyState-body"><h2 class="EmptyState-title">No waves yet.</h2>' +
         '<p class="EmptyState-text">No story in the 14:00 edition has enough independent sources yet to be a wave. The next scan runs at 14:30.</p></div></section>',
     );
     expect(main(html)).not.toContain('id="band-front"');
-    // The header says nothing of the edition (owner, 2026-12-20).
-    expect(html).not.toContain("Masthead-edition");
+    expect(strip(html)).toContain('<span class="LandingNameplate-note">No waves up</span>');
     const text = visible(html);
     const at = ZERO.exec(text)?.index;
     expect(at === undefined ? null : text.slice(at - 60, at + 20)).toBeNull();
@@ -241,7 +239,7 @@ describe("a site stopped longer than it keeps editions (issue 330)", () => {
 
   test("the header has no edition line, and the page no 0", async () => {
     const html = await page(stopped());
-    expect(html).not.toContain("Masthead-edition");
+    expect(html).not.toContain("LandingNameplate-dateline");
     expect(ZERO.test(visible(html))).toBe(false);
     const ja = await page(stopped(), "/ja/");
     expect(main(ja)).toContain("最後のスキャンは 11月12日 14:02 でした。");

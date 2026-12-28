@@ -1,25 +1,21 @@
 /** @jsxImportSource preact */
 /**
- * The masthead every public page opens with (#110): the `Masthead` of
- * `@bd/ui`, filled from the string tables in the page's language, each
- * section's link in that language too. Pages that are not built yet are
- * linked already, at the paths their issues will serve them on. A page with
- * the date strip (#109) puts it first in the same header. Before it come the
- * visit counters switched on, and the cookie choice bar (#155).
- *
- * It is the one-row masthead (`bar`; front page redesign, 2026-12): the
- * navigation and a subscribe link sit in the wordmark's row. The link jumps
- * to the footer's form on the same page, so it shows only where the site
- * sends email, as the form does.
+ * The masthead every public page opens with: the newspaper nameplate
+ * (`LandingNameplate` of `@bd/ui`; owner, 2026-12-28), filled from the
+ * string tables in the page's language: the tools over the name, the
+ * edition's dateline under it (`strip.tsx`), then the row of sections,
+ * each link in that language too. Before it come the visit counters
+ * switched on, and the cookie choice bar (#155). The one-row `Masthead`
+ * (#110) stood here before, with a subscribe link; the page's own
+ * subscribe forms are that now.
  */
 import type { Language, SiteMeta } from "@bd/contracts";
-import { Masthead } from "@bd/ui/patterns";
+import { BeatMenu, LandingNameplate } from "@bd/ui/patterns";
 import type { ComponentChildren, VNode } from "preact";
 import { type Languages, pathIn } from "../languages.ts";
-import { LOCAL_NAMES, type StringKey, translator } from "../strings/index.ts";
+import { type StringKey, translator } from "../strings/index.ts";
 import { siteAnalytics } from "./analytics.tsx";
 import { type Beats, beatMenu } from "./beats.ts";
-import { SUBSCRIBE_ANCHOR } from "./footer.tsx";
 import { REPORTS_PATH } from "./reports-path.ts";
 import type { PageStrip } from "./strip.tsx";
 import { TIDE_PATH } from "./tide.tsx";
@@ -87,25 +83,23 @@ export function pageMasthead(o: MastheadOptions): VNode {
     <>
       {counters}
       <header class="page">
-        <Masthead
+        <LandingNameplate
           home={path("/")}
           name={o.name}
-          {...(LOCAL_NAMES[o.lang] === undefined ? {} : { localName: LOCAL_NAMES[o.lang] })}
-          navLabel={t("nav.label")}
-          sectionsLabel={t("nav.sections")}
-          links={SECTIONS.map((s) => ({
-            href: path(s.path),
-            label: t(s.label),
-            current: s.section === o.current,
-          }))}
           heading={o.heading === true}
-          tools={o.strip?.tools ?? o.tools}
-          bar
-          {...(o.site?.mail?.enabled === true
-            ? { action: { href: `#${SUBSCRIBE_ANCHOR}`, label: t("masthead.subscribe") } }
-            : {})}
-          {...(menu === undefined ? {} : { beats: menu })}
-        />
+          {...(o.strip?.dateline === undefined ? {} : { dateline: o.strip.dateline })}
+          nav={{
+            label: t("nav.label"),
+            links: SECTIONS.map((s) => ({
+              href: path(s.path),
+              label: t(s.label),
+              current: s.section === o.current,
+            })),
+          }}
+        >
+          {menu === undefined ? null : <BeatMenu {...menu} />}
+          {o.strip?.tools ?? o.tools}
+        </LandingNameplate>
       </header>
     </>
   );

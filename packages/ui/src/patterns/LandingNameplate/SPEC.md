@@ -2,12 +2,15 @@
 
 ## Purpose
 
-The landing page's nameplate (owner, 2026-12-28): the name set large and
+The newspaper nameplate (owner, 2026-12-28): the name set large and
 centred, as a newspaper's, with the two mascots on its letters, and the
 dateline under it. `apps/landing` puts it in the `<header>` before `<main>`
 on the front page, and without mascots or dateline on the 404 page, whose
-own picture holds the mascots. Server-rendered, not an island. The site's
-own masthead is `Masthead`.
+own picture holds the mascots. The site (`apps/web`) opens every public
+page with it too (owner, 2026-12-28: the site's pages are set as a
+newspaper), with the edition as the dateline and the row of sections under
+it; it keeps the name it had on the landing page. Server-rendered, not an
+island.
 
 ## Design
 
@@ -32,6 +35,10 @@ own masthead is `Masthead`.
   rules between sections stands everywhere else). Its three parts are the
   edition's line, the tear-off calendar (the site's `DateStrip` calendar)
   with the date, and a note; on phones only the calendar and the date.
+- The row of sections (the site's): `small`, bold, centred, wrapping on
+  phones, a `rule-thin` line over and under it (the owner chose thin lines
+  for the newspaper pages on 2026-12-28); the current section has the
+  `red` line of `Masthead`. With no dateline the double rule is the row's.
 - Nothing moves.
 
 ## Props
@@ -39,8 +46,12 @@ own masthead is `Masthead`.
 Finished strings in the page's language.
 
 - `home`: the front page's address in the page's language.
-- `name`: the link's accessible name, "Breaker Delta". The letters
-  themselves are fixed: the mascots stand on two of them.
+- `name`: the name and the link's accessible name. "Breaker Delta" is set
+  in the fixed letters the mascots stand on; any other (an instance's
+  `siteName`) is set plain, with none, and may wrap.
+- `heading`: the name is the page's `<h1>` (the site's front page).
+- `nav`: `label` and `links` (`href`, `label`, `current`), the site's
+  sections. Absent on the landing page.
 - `mascots`: false leaves the mascots off (the 404 page). Default true.
 - `dateline`: `edition`, `month` and `day` for the calendar, `date` and
   `dateTime`, `note`. Absent on a page with no dateline.
@@ -50,10 +61,12 @@ Finished strings in the page's language.
 
 - `default`: English, with the mascots and the dateline.
 - `plain`: the 404 page's: the name alone.
+- `site`: the site's front page: the name as the heading, the edition's
+  dateline, the sections with the current one marked.
+- `own`: an instance's own long name, and the sections with no dateline.
 - `zh`, `ja`: each language's dateline.
 
 ## Do not
 
-- Use it on the site (`apps/web`): its masthead is `Masthead`.
 - Put other poses on the name, or move the mascots to other letters.
-- Add section links: the front page's index names where to go.
+- Add section links on the landing page: its index names where to go.

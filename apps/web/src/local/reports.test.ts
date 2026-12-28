@@ -96,7 +96,7 @@ describe("a report's page (owner, 2026-12-22)", () => {
     if (report === null) throw new Error("busy has a weekly report");
     const html = await page(busy, "/reports/weekly/2026-11-16");
     expect(html).toContain("<title>Weekly, Nov 16 to Nov 22 · ");
-    expect(html).toContain('<a class="Masthead-link" href="/reports" aria-current="page">');
+    expect(html).toContain('<a class="LandingNameplate-link" href="/reports" aria-current="page">');
     const out = main(html);
     expect(out).toContain('<p class="ReportIssue-period">Nov 16 to Nov 22</p>');
     // The page's own kind keeps its period; the others open their latest.

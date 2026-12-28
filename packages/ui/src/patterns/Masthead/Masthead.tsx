@@ -274,7 +274,8 @@ function links(list: readonly MastheadLink[], className: string): VNode[] {
   ));
 }
 
-function BeatMenu(props: MastheadBeats): VNode {
+/** The beat menu alone, for the nameplate's row of tools (`LandingNameplate`). */
+export function BeatMenu(props: MastheadBeats): VNode {
   const current = props.links.find((b) => b.current === true);
   return (
     <details class="Masthead-beats" {...{ [MENU_ATTRIBUTE]: "" }} open={props.open === true}>

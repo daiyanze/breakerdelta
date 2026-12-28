@@ -66,7 +66,7 @@ describe("the subscription preferences page, issue 149", () => {
     expect(body).toContain("Weekly at 08:00: the seven tallest waves");
     expect(body).toContain('<option value="en" lang="en" selected>English</option>');
     // The site's masthead and footer are around it.
-    expect(text.indexOf('class="Masthead')).toBeLessThan(text.indexOf("<main"));
+    expect(text.indexOf('class="LandingNameplate')).toBeLessThan(text.indexOf("<main"));
     expect(text.indexOf('class="Footer')).toBeGreaterThan(text.indexOf("</main>"));
   });
 

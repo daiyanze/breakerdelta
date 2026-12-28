@@ -8,8 +8,7 @@ Fraunces and Instrument Sans so numbers and Latin text stay in those. Body text 
 weight 900 with no tracking, lines of 1.16 to 1.3, and from the 960px
 breakpoint their own sizes. Where English is italic (kickers, section
 notes) these pages use upright weight 500. Lines break strictly, and the
-masthead puts the site's local name beside the wordmark: 浪尖, or 波頭 with
-its reading なみがしら.
+nameplate's dateline opens with the site's local name: 浪尖, or 波頭.
 
 **How to reach it.** `/zh/` and `/ja/` and every page under them, on the
 `busy` or `fresh` fixtures (`languages.md`).
@@ -17,9 +16,8 @@ its reading なみがしら.
 **Correct looks like:**
 
 - `get /zh/`: the head links `/client/fonts-zh.css` after `ui.css`, and
-  the masthead holds `<span class="Masthead-local">浪尖</span>`. `get /ja/`
-  links `/client/fonts-ja.css` and holds
-  `<ruby>波頭<rt>なみがしら</rt></ruby>`. `get /` links neither and names
+  the dateline holds `<span class="LandingNameplate-edition">浪尖 14:00 版</span>`.
+  `get /ja/` links `/client/fonts-ja.css` and holds `波頭 14:00 版`. `get /` links neither and names
   no Noto.
 - In a browser, an English page requests no file under `/fonts/noto/`. A
   Chinese page requests only `noto-*-sc` slices and a Japanese one only

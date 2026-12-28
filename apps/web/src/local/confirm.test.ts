@@ -50,7 +50,7 @@ describe("the confirm landing pages, issue 148", () => {
     );
     expect(body).toContain('<a class="MailAnswer-home" href="/">Go to the front page</a>');
     // The site's masthead and footer are around it.
-    expect(text.indexOf('class="Masthead')).toBeLessThan(text.indexOf("<main"));
+    expect(text.indexOf('class="LandingNameplate')).toBeLessThan(text.indexOf("<main"));
     expect(text.indexOf('class="Footer')).toBeGreaterThan(text.indexOf("</main>"));
   });
 
