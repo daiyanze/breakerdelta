@@ -1051,6 +1051,20 @@ export function correctionsTab(
 
 // ---------------------------------------------------------------- Scans
 
+/**
+ * How badly a scan went, for sorting: a step that failed comes before any
+ * number of silent source groups, failed model calls and unwritten summaries.
+ */
+function trouble(scan: DeskScan): number {
+  const steps = [scan.failedStep, scan.retryFailed].filter((s) => s !== null).length;
+  const calls = scan.models.reduce((sum, m) => sum + m.invalid + m.error, 0);
+  const left =
+    scan.summarize === null
+      ? 0
+      : scan.summarize.failed + scan.summarize.queued + scan.summarize.noChain;
+  return steps * 1_000_000 + scan.failed.length + calls + left;
+}
+
 /** One scan as a row: its counts, and what went wrong or was left, a line each. */
 function scanRow(t: Translate, scan: DeskScan): DeskTableRow {
   const lines = [
@@ -1107,7 +1121,7 @@ function scanRow(t: Translate, scan: DeskScan): DeskTableRow {
       groups: { value: scan.groups },
       echoes: { value: scan.newEchoes },
       summaries: { value: scan.summaries },
-      notes: { value: scan.failed.length, lines },
+      notes: { value: trouble(scan), lines },
     },
   };
 }

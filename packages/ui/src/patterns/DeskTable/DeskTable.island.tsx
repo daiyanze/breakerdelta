@@ -115,7 +115,15 @@ function DeskTable(props: DeskTableProps): JSX.Element {
           )}
         </div>
       )}
-      <DataTable label={props.label} table={table} filters="none" narrow="cards" />
+      <DataTable
+        label={props.label}
+        table={table}
+        filters="none"
+        narrow="cards"
+        // The rows are filtered here, before dicra sees them, so only this
+        // knows a table with no match from one with no rows at all.
+        empty={props.rows.length === 0 ? props.words.empty : props.words.none}
+      />
     </div>
   );
 }
