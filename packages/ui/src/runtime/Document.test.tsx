@@ -75,6 +75,19 @@ describe("Document and renderDocument", () => {
     expect(marked.some((f) => f.style === "italic")).toBe(true);
   });
 
+  test("a page with dicra's components links its stylesheet and names the theme; no other page does (ADR 0046)", () => {
+    const html = (dicra?: true) =>
+      renderDocument(
+        <Document lang="en" title="T" {...(dicra === undefined ? {} : { dicra })}>
+          {null}
+        </Document>,
+      );
+    expect(html(true)).toContain('<html lang="en" data-ui="newspaper">');
+    expect(html(true)).toContain(`<link rel="stylesheet" href="${CLIENT.dicra}"/>`);
+    expect(html()).not.toContain("dicra");
+    expect(html()).not.toContain("data-ui");
+  });
+
   test("a theme sets data-theme on <html>", () => {
     const html = renderDocument(
       <Document lang="en" title="T" theme="dark">

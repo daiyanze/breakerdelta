@@ -41,6 +41,10 @@ const DB_BUN = /^@bd\/db\/bun$/;
 const DB_D1 = /^@bd\/db\/d1$/;
 /** Preact itself, its hooks and its JSX runtime; not `preact/compat` (ADR 0020, section 2). */
 const PREACT = /^preact(\/hooks|\/jsx-runtime)?$/;
+/** dicra beside Preact: its table, filter fields and charts as Preact components (ADR 0046). */
+const DICRA = /^dicra\/(preact|filters)$/;
+/** dicra's style sheets, which `@bd/ui/styles` serves as `dicra.css` (ADR 0046). */
+const DICRA_CSS = /^dicra\/(shapes|themes)\/[a-z-]+\.css$/;
 const UI = "packages/ui/src";
 /** The parts of `@bd/ui` the site's pages are made from (ADR 0020, sections 1 and 3). */
 const UI_SITE = /^@bd\/ui\/(tokens|runtime|primitives|patterns)$/;
@@ -138,13 +142,13 @@ export const RULES: Rule[] = [
   },
   {
     dir: `${UI}/patterns`,
-    allow: [PREACT, /^@bd\/contracts$/, /^bun:test$/],
+    allow: [PREACT, DICRA, /^@bd\/contracts$/, /^bun:test$/],
     reach: [`${UI}/tokens`, `${UI}/runtime`, `${UI}/primitives`],
     why: "patterns build on the layers before them and contract types (ADR 0020)",
   },
   {
     dir: `${UI}/styles`,
-    allow: [/^bun:test$/],
+    allow: [DICRA_CSS, /^bun:test$/],
     reach: [`${UI}/tokens`],
     data: [`${UI}/primitives/**/*.css`, `${UI}/patterns/**/*.css`],
     why: "styles join the tokens and the components' .css files (ADR 0020)",
