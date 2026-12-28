@@ -32,7 +32,7 @@ buttons (`CopyLink`) are islands.
   leaders from 960px.
 - The picture is the beat's tallest wave: its headline, a round red stamp,
   its sources, echoes and height, and its heights over the last day as an
-  area chart (`area` of `Mosaic`, in `blue`). It is real data from the
+  area chart (`area` of `WavePeek`, in `blue`). It is real data from the
   beat's board, never a sample.
 - The article opens with a large first letter, except in Japanese, where a
   kana set large reads as a mark. Chinese and Japanese paragraphs are

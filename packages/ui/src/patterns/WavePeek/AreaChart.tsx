@@ -6,7 +6,7 @@
  * Shared by `WavePeek` and the blocks whose charts only show.
  */
 import type { Ref, VNode } from "preact";
-import type { Area } from "../Mosaic/area.ts";
+import type { Area } from "./area.ts";
 
 export interface AreaChartProps {
   drawn: Area;

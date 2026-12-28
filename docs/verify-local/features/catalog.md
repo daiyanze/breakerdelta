@@ -23,11 +23,9 @@ page (default light, English); the links at its top go to the other five.
   long, zh, ja`, `Band (patterns): default, note, link, long, zh, ja, art,
   art-link, front`,
   `Clipping (patterns): default, later, no-link, long, zh, ja`, `Clippings
-  (patterns): default, open, one, long, zh, ja`, `DateStrip (patterns):
-  default, calm, flat, long, zh, ja`,
+  (patterns): default, open, one, long, zh, ja`,
   `EchoStack (patterns): default, mid, low, tallest`, `Headline (patterns):
-  default, formed, fading, tallest, long, zh, ja`, `Index (patterns):
-  default, open, quiet, long, zh, ja`, `IndexRow (patterns): default, new,
+  default, formed, fading, tallest, long, zh, ja`, `IndexRow (patterns): default, new,
   down, level, long, zh, ja`, `LanguageMenu (patterns): default, open, long,
   zh, ja`, `Mascot (patterns):
   delta-napping, delta-half-awake, delta-standing, delta-walking,
@@ -47,11 +45,10 @@ page (default light, English); the links at its top go to the other five.
   `SourceMembers (patterns): default, few, long, zh, ja`, `Footer
   (patterns): default, no-form, long, zh, ja`, `SubscribeForm (patterns):
   resting, sending, sent, invalid, already, failed, long, zh, ja`,
-  `MailAnswer (patterns): default, long, zh, ja`, `TideTable (patterns): default, two,
-  late, long, zh, ja`, `TopicHeader (patterns): default, plain,
+  `MailAnswer (patterns): default, long, zh, ja`, `TopicHeader (patterns): default, plain,
   corrected, open, unverified, flat, merged, withdrawn, none, save, long, zh,
   ja`, `FirstSeen (patterns): default, open, wave-last, no-link, long, zh`,
-  `NextWaves (patterns): default, one, bare, long, zh`, `WaveEchoes (patterns): default, folded, open, empty, long, zh, ja`,
+  `NextWaves (patterns): default, one, bare, long, zh`,
   `WaveLife
   (patterns): default, one, none, skewed, flat, long, zh`,
   `WhatHappened (patterns): default, open, unverified, unread, both, short,

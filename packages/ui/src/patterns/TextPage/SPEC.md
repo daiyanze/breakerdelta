@@ -29,7 +29,7 @@ island.
   a row a row heading, in bold. It scrolls sideways in its frame on a
   narrow screen.
 - Code, inline or a block (#563, not on the boards): the browser's code
-  face, since the tokens name no monospace family (as in `LandingCall`), at
+  face, since the tokens name no monospace family, at
   the `body` size. A block sits in a `rule-thin` frame in `ink`, padded
   `space-3` by `space-4`, and scrolls sideways rather than wrap; it takes
   focus so the keyboard can scroll it. A swipe that reaches its end, or a

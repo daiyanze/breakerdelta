@@ -1,10 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  FOOTER_SCENE,
-  INDEX_PHONE_ROWS,
-  THREE_COLUMNS_FROM,
-  TWO_COLUMNS_FROM,
-} from "../tokens/index.ts";
+import { FOOTER_SCENE, THREE_COLUMNS_FROM, TWO_COLUMNS_FROM } from "../tokens/index.ts";
 import { COLORS, SHADOWS, TYPE_STYLES } from "../tokens/tokens.gen.ts";
 import { bandColumns, fontLoading, smallType, tabularFigures } from "./checks.ts";
 import { cssRules, cssValue, normalize, parseCss } from "./css.ts";
@@ -256,21 +251,19 @@ describe("the band: one column on phones, two from the breakpoint", () => {
 
 // Review of #278: the media queries hold the breakpoint as a literal (a
 // query cannot use a variable), so each one is tied to the supplement here.
-describe("every width query in every file is TWO_COLUMNS_FROM; the band, the docs page, the mosaic and the report alone also name THREE_COLUMNS_FROM", () => {
+describe("every width query in every file is TWO_COLUMNS_FROM; the band, the docs page and the report alone also name THREE_COLUMNS_FROM", () => {
   const widthQueries = (text: string) =>
     cssRules(parseCss(text)).flatMap((r) => r.media.filter((m) => m.includes("width")));
 
   test("each .css file switches at the same width", () => {
     const want = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
     // The front band's three columns (front page redesign, 2026-12) and the
-    // docs page's (ADR 0028, amendment of 2026-12-13), and the mosaic's six
-    // columns (owner, 2026-12-19), and the waves beside a report's
+    // docs page's (ADR 0028, amendment of 2026-12-13), and the waves beside a report's
     // paragraph (owner, 2026-12-22): those files only.
     const three = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
     const wider = [
       "patterns/Band/Band.css",
       "patterns/DocsPage/DocsPage.css",
-      "patterns/Mosaic/Mosaic.css",
       "patterns/ReportIssue/ReportIssue.css",
     ];
     for (const f of CSS_FILES) {
@@ -678,7 +671,7 @@ describe("the headlines", () => {
   });
 });
 
-describe("the index and the front band (issue 120)", () => {
+describe("the index rows and the front band (issue 120)", () => {
   const own = rules.filter(
     (r) =>
       r.layer === "patterns" &&
@@ -732,36 +725,7 @@ describe("the index and the front band (issue 120)", () => {
     expect(start(wider)).toEqual({ "grid-column": "1", "grid-row": "1" });
   });
 
-  test("phones show the first INDEX_PHONE_ROWS rows until the button is pressed; desktop shows all, no button", () => {
-    const hidden = own.filter((r) => r.selector.includes(":nth-child("));
-    expect(hidden.map((r) => [r.selector, r.media])).toEqual([
-      [`.Index-list:not(.Index-open) > .Index-item:nth-child(n + ${INDEX_PHONE_ROWS + 1})`, []],
-      [
-        `.Index-list:not(.Index-open) > .Index-item:nth-child(n + ${INDEX_PHONE_ROWS + 1})`,
-        desktop,
-      ],
-    ]);
-    expect(cssValue(hidden[0] ?? { declarations: [] }, "display")).toBe("none");
-    expect(cssValue(hidden[1] ?? { declarations: [] }, "display")).toBe("block");
-    expect(decl(".Index-more", desktop).display).toBe("none");
-  });
-
   // Review of #301: `space-between` set a two-wave ranking ~550px apart.
-  test("on desktop the rows stack from the top and share out the column, each growing to a capped height", () => {
-    expect(decl(".Index-list", desktop)).toEqual({
-      flex: "1 1 auto",
-      display: "grid",
-      "grid-auto-rows": "minmax(min-content,calc(var(--control-min-height) + var(--space-5)))",
-      "align-content": "start",
-    });
-    expect(decl(".Index", desktop).flex).toBe("1 1 auto");
-    for (const r of own) expect(cssValue(r, "justify-content")).not.toBe("space-between");
-  });
-
-  test("the phone button's outline is the control outline", () => {
-    expect(decl(".Index-more").border).toBe("var(--control-outline) solid var(--ink)");
-  });
-
   test("a row: the leader a 2px dotted hair line, the number in a fixed column, red only when formed today", () => {
     expect(decl(".IndexRow-leader")["border-bottom"]).toBe(
       "var(--index-leader) dotted var(--hair)",

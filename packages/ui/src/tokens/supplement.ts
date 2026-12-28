@@ -314,18 +314,6 @@ export const ECHO_STACK = {
 } as const;
 
 /**
- * The tide table's chart (#121): boards 01 and 02 draw it in an SVG 270
- * high (`viewBox="0 0 860 270"`), the sea surface with `stroke-width: 3`
- * and each wave's dot with `r="5.5"` (board 01). The design system names
- * none of them. `tokens.test.ts` checks that board 01 still says so.
- */
-export const TIDE = {
-  height: "270px",
-  surface: "3px",
-  dot: "5.5px",
-} as const;
-
-/**
  * The front page's three tiers of headlines (#119,
  * `design/system/components/Headline/README.md`). A headline's size is
  * `base + height ÷ 200 × span`: the README's table, desktop and phone. On
@@ -364,7 +352,8 @@ export const HEADLINE = {
 } as const;
 
 /**
- * The front page's news (`Mosaic`, `design/system/components/Mosaic`;
+ * The front page's news and the headings shared with the topic and report pages
+ * (`design/system/components/Mosaic`;
  * owner, 2026-12-22, the sixth design of the redesign). Sizes come in
  * pairs, `…Phone` under the two-column breakpoint. The lead: its headline
  * `frontTitle`, its wave height `frontNumber`, its chart's height
@@ -470,24 +459,6 @@ export const FRONT_BLOCKS = {
 } as const;
 
 /**
- * The front page's section bar (`SectionNav`,
- * `design/system/components/SectionNav`; owner, 2026-12-20): a panel waits
- * `wait` under the pointer before it opens, so a pointer on its way across
- * the row opens none, and stays as long after the pointer left, so one on
- * its way down into the panel does not lose it. It fades in over `move`,
- * sliding `rise` down into place. `leadMeasure` is the widest the panel's
- * lead wave runs, `summaryLines` where its summary is cut. The agent's
- * choice.
- */
-export const SECTION_NAV = {
-  wait: "0.1s",
-  move: "0.16s",
-  rise: "6px",
-  leadMeasure: "400px",
-  summaryLines: "3",
-} as const;
-
-/**
  * A report's page (`ReportIssue`, `design/system/components/ReportIssue`;
  * owner, 2026-12-22, the redesign): `measure` is the widest a line of the
  * article runs, `shelf` the column of kinds and past issues, `kind` a
@@ -528,13 +499,6 @@ export const INDEX = {
   rankColumn: "24px",
   phoneRankColumn: "22px",
 } as const;
-
-/**
- * The rows the index shows on phones before its "Show all" button: the
- * IndexRow README, "手机只显示前 8 行" (phones show the first 8 rows).
- * `tokens.test.ts` checks that the README still says so.
- */
-export const INDEX_PHONE_ROWS = 8;
 
 /**
  * The classifieds (#124), from
@@ -604,124 +568,6 @@ export const PAGE_HERO = {
 } as const;
 
 /**
- * The landing page's first screen (`design/landing/LandingEn.dc.html`,
- * ADR 0026, #484): no token's usage names these roles. The first screen is
- * one window high, at most `firstScreenMax` (the brief); the rest are the
- * board's: the italic tagline, the title's clamp (the `headline-lead`
- * style's 96px at most), the introduction and the copy's column (the
- * picture beside it is `LANDING_SCENE`'s). The tagline, title and
- * introduction copy the `kicker`, `headline-lead` and `lead-body` values on
- * purpose, as the board sets them: a later change to those styles does not
- * reach this component. `masthead` and `mastheadPhone` are measurements of
- * the compact masthead (one row; a 390px phone), not values it reads; the
- * phone value is an upper bound (116px between 640px and 960px).
- */
-export const LANDING_HERO = {
-  firstScreenMax: "900px",
-  /**
-   * The compact masthead's height, which the page draws above the hero,
-   * outside its <main>: measured 124px in one row and 164px on a phone (it
-   * is taller where it wraps, 960px to about 1050px, and the hero then
-   * grows by that much). The first screen is the masthead plus the hero.
-   */
-  masthead: "124px",
-  mastheadPhone: "164px",
-  kickerSize: "22px",
-  kickerLine: "1.3",
-  titleMin: "46px",
-  titleFluid: "7vw",
-  titleMax: "96px",
-  titleLine: "0.95",
-  titleTracking: "-0.03em",
-  introSize: "22px",
-  introLine: "1.6",
-  introMeasure: "620px",
-  copyColumn: "520px",
-  /** The Chinese and Japanese boards' title and introduction. */
-  cjkTitleMin: "40px",
-  cjkTitleFluid: "5.8vw",
-  cjkTitleMax: "76px",
-  cjkTitleLine: "1.2",
-  cjkIntroSize: "19px",
-  cjkIntroLine: "1.75",
-} as const;
-
-/**
- * The landing page's scene (owner, 2026-12-12: an open sea seen from above
- * behind the first screen, an island with the lighthouse, the newspaper
- * box, Delta and Breaker; the beam moves up and down, Breaker flies across
- * and back, Delta is the newsstand's cat). No board draws it; the values
- * are the agent's, from the picture the owner approved, each measured in
- * Chromium.
- *
- * - `seaRise`: how far the sea reaches up from the hero, behind the
- *   masthead (taller than the masthead at any width; what is above the
- *   page's top is not drawn).
- * - `islandWidth`, `islandWidthPhone`, `islandBottom`: the island's box,
- *   at the window's right on desktop and centred under the copy on phones,
- *   and its distance from the hero's bottom edge.
- * - `copyShare`: the most of the column the copy takes beside the island.
- * - `beamSweep`, `beamFrom`, `beamTo`: the beam turns about the lamp
- *   between two angles, there and back.
- * - `gullWidth`, `gullWidthPhone`, `flight`, `flap`, `flapDown`,
- *   `flapOrigin`, `bob`, `bobRise`, `rest`: Breaker's size, one round trip
- *   (out with the letter, back without), one wing beat, how far the wings
- *   come down (a share of their height, turned over at the shoulder,
- *   `flapOrigin` in the drawing's units), its rise and fall on the way, and
- *   where it hangs when motion is reduced (a share of the window's width).
- * - `cat…`: the newsstand cat's own values (`NEWSSTAND_CAT`: 112px wide)
- *   as shares of the island's box (`cqi`), so the cat keeps its place on
- *   the box at every width: 92 of the scene's 840 units wide.
- * - `boatBob`, `boatRise`, `buoyTilt`: the boat and the buoy on the swell.
- * - `shoreFar`, `shoreMid`, `shoreNear`: the three lines of surf the sea
- *   ends in, each one's height from the hero's bottom edge.
- */
-export const LANDING_SCENE = {
-  seaRise: "480px",
-  islandWidth: "min(58vw, 820px)",
-  islandWidthPhone: "min(116vw, 600px)",
-  islandBottom: "40px",
-  copyShare: "46%",
-  beamSweep: "9s",
-  beamFrom: "-2.5deg",
-  beamTo: "3.5deg",
-  gullWidth: "150px",
-  gullWidthPhone: "104px",
-  flight: "32s",
-  flap: "0.5s",
-  flapDown: "-0.5",
-  flapOrigin: "80px 60px",
-  bob: "3.2s",
-  bobRise: "-10px",
-  rest: "54%",
-  catWidth: "10.95cqi",
-  catRoof: "4.7cqi",
-  catSinkLying: "0.29cqi",
-  catSinkStanding: "0.39cqi",
-  catHopUp: "-3.13cqi",
-  catHopDown: "6.26cqi",
-  catHopBackUp: "-2.54cqi",
-  boatBob: "4s",
-  boatRise: "5px",
-  buoyTilt: "5deg",
-  shoreFar: "62px",
-  shoreMid: "44px",
-  shoreNear: "26px",
-} as const;
-
-/**
- * A wave for an edge (owner, 2026-12-12: no rule between the landing
- * page's sections): one period of a sine, `period` by `height`, the curve
- * in the tile's upper half and solid below it, as a mask repeated along
- * the edge. The element behind the mask gives the colour.
- */
-export const WAVE_EDGE = {
-  height: "26px",
-  period: "180px",
-  mask: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 26' preserveAspectRatio='none'%3E%3Cpath d='M0 8Q45-4 90 8T180 8V26H0Z'/%3E%3C/svg%3E")`,
-} as const;
-
-/**
  * The landing page's beat directory (`design/landing/LandingEn.dc.html`,
  * the "Beats" section; ADR 0026, sections 3 and 4; #485): no token's usage
  * names these roles. The big card's two columns, Delta napping on its top
@@ -765,26 +611,6 @@ export const BEAT_CARD = {
   tileNameLine: "1.2",
   /** The narrowest small card before the row drops a column (the boards: three across, one under 760px). */
   tileMin: "220px",
-} as const;
-
-/**
- * The landing page's middle sections (`design/landing/LandingEn.dc.html`,
- * "How a wave forms", "Were we right?" and "Run your own"; ADR 0026; #486):
- * no token's usage names these roles. Each step's drawing (its title is
- * `headline-3`), the track record's statement (its weight and tracking are
- * `headline-lead`'s) and the measure of the sentences under it.
- */
-export const LANDING_SECTIONS = {
-  /** The narrowest step before the row drops a column (the boards: three across, one under 760px). */
-  stepMin: "220px",
-  stepArtWidth: "120px",
-  stepArtHeight: "90px",
-  statementMin: "36px",
-  statementFluid: "5vw",
-  statementMax: "64px",
-  statementLine: "1.16",
-  measure: "640px",
-  commandLine: "1.5",
 } as const;
 
 /**
@@ -1047,16 +873,6 @@ export const EMPTY_STATE = {
 } as const;
 
 /**
- * The not-found page's lifebuoy (#138), as board 21 (`NotFound2`) draws it:
- * `flex: 0 1 360px` with `max-width: 360px`, beside the text on desktop and
- * under it on phones. No token's usage names this role. `tokens.test.ts`
- * checks that the board still says so.
- */
-export const NOT_FOUND = {
-  art: "360px",
-} as const;
-
-/**
  * Below this width a band is one column: the rail becomes a heading above
  * the content. The design system names no breakpoint; this is the agent's
  * choice (#106): the narrowest width where the rail at its full `rail` width,
@@ -1072,9 +888,8 @@ export const TWO_COLUMNS_FROM = "960px";
  * with the index at 4/5 of `rail`, the rail at `rail` and two `space-7`
  * gaps, the headlines keep about 430px. The docs page (`DocsPage`, ADR 0028
  * amendment of 2026-12-13) shows its third column, the page's own contents,
- * from the same width, and the front page's mosaic (`Mosaic`, owner
- * 2026-12-19) is six columns from it, four below. The only other width a
- * query may name; every other component keeps to `TWO_COLUMNS_FROM`.
+ * from the same width. The only other width a query may name; every other
+ * component keeps to `TWO_COLUMNS_FROM`.
  */
 export const THREE_COLUMNS_FROM = "1200px";
 

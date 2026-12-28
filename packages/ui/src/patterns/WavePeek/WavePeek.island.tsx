@@ -15,8 +15,8 @@
  */
 import { useEffect, useRef, useState } from "preact/hooks";
 import { island } from "../../runtime/island.ts";
-import type { Area } from "../Mosaic/area.ts";
 import { AreaChart } from "./AreaChart.tsx";
+import type { Area } from "./area.ts";
 import { PEEK_ECHOES, type PeekHour, peekHours, topicOf } from "./peek.ts";
 
 export interface WavePeekProps {

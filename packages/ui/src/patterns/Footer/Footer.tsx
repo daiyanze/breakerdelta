@@ -23,7 +23,6 @@
  */
 import type { VNode } from "preact";
 import { useId } from "preact/hooks";
-import { LAMP } from "../LandingHero/scene.tsx";
 import { BREAKER } from "../Mascot/breaker.tsx";
 import { DELTA } from "../Mascot/delta.tsx";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
@@ -128,17 +127,17 @@ function SisterBeats(props: FooterBeats & { id: string }): VNode {
   );
 }
 
+/** The lamp of `LighthouseShape`, in its own units: where the beams start and turn. */
+export const LAMP = { x: 120, y: -256 } as const;
+
 /**
- * The lighthouse, seen level from the sea (owner, 2026-12-13). It is the
- * landing page's lighthouse (`LandingHero/scene.tsx`) in that drawing's
- * own units and measures, so the two are one design: the tower 46 a side
- * at its foot and 28 at the gallery, the red band from 0.2 to 0.68 of its
- * height with the delta on it, the railed gallery, the lamp and the red
- * roof with its ball. The landing page looks down on it, so its rings are
- * ellipses there; here they are straight.
+ * The lighthouse, seen level from the sea (owner, 2026-12-13): the tower 46
+ * a side at its foot and 28 at the gallery, the red band from 0.2 to 0.68 of
+ * its height with the delta on it, the railed gallery, the lamp and the red
+ * roof with its ball.
  *
- * The shapes are in the landing page's units: its foot at y 0, its middle
- * at x 120, the lamp at `LAMP` (`LandingHero/scene.tsx`), the ball on its roof at y -348.
+ * In its own units its foot is at y 0, its middle at x 120, the lamp at
+ * `LAMP` and the ball on its roof at y -348.
  * Its paint is `Footer.css`'s classes, so another picture that draws it
  * (`WaveArt`, ADR 0031 section 5) gets the same tower, not a second design.
  */

@@ -551,7 +551,7 @@ between keep their links; `bd-web` still answers on both addresses.
    ```sh
    L=https://bd-landing.<your-subdomain>.workers.dev
    for p in / /zh-hans/ /ja/; do curl -sI "$L$p" | sed -n 1p; done           # 200 each
-   curl -s "$L/" | grep -o 'class="BeatCard-value"' | wc -l             # 3 (2 with no wave up); 0: the binding failed
+   curl -s "$L/" | grep -c 'class="LandingFront-figures"'              # 1; 0: the binding failed
    curl -sI "$L/topic/anything" | sed -n '1p;/^location/Ip'              # 301 to the beat
    curl -sI -X POST "$L/unsubscribe?token=x" | sed -n '1p;/^location/Ip' # 308 to the beat
    curl -sI "$L/nowhere" | sed -n 1p                                    # 404
