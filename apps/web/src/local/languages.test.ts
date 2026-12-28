@@ -72,8 +72,8 @@ async function everyPage() {
     const meta = await createFixtureReadQueries(set).siteMeta();
     for (const lang of meta.languages) {
       const prefix = lang === meta.defaultLanguage ? "/" : `/${prefixOf(lang)}/`;
-      // The front page, the back issues and the sources page.
-      for (const page of ["", "reports", "sources"]) {
+      // The front page, the back issues and the data page.
+      for (const page of ["", "reports", "data"]) {
         out.push({
           path: `${prefix}${page}?set=${set}`,
           ...meta,

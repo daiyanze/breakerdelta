@@ -24,6 +24,12 @@ export {
   default as ConsentBar,
 } from "./ConsentBar/ConsentBar.island.tsx";
 export { CHOICE_HREF } from "./ConsentBar/consent.ts";
+export {
+  type DataDeskProps,
+  type DataDeskWords,
+  default as DataDesk,
+} from "./DataDesk/DataDesk.island.tsx";
+export type { DeskRow as DataDeskRow } from "./DataDesk/desk.ts";
 export { type DataLink, DataLinks, type DataLinksProps } from "./DataLinks/DataLinks.tsx";
 export { DeskBar, type DeskBarProps, type DeskLanguage } from "./DeskBar/DeskBar.tsx";
 export { DeskField, type DeskFieldControl, type DeskFieldProps } from "./DeskField/DeskField.tsx";

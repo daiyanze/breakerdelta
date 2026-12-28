@@ -98,7 +98,7 @@ describe("a page whose own read fails (issue 138)", () => {
   const CASES: readonly [string, keyof ReadQueries][] = [
     ["/", "edition"],
     ["/topic/chipmaker-board-founder-ceo", "topic"],
-    ["/sources", "sources"],
+    ["/data", "sources"],
     ["/ja/", "edition"],
   ];
   for (const [path, read] of CASES) {

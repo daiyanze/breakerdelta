@@ -15,6 +15,7 @@ import changeRows from "../patterns/ChangeRows/ChangeRows.css" with { type: "tex
 import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
 import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
 import consentBar from "../patterns/ConsentBar/ConsentBar.css" with { type: "text" };
+import dataDesk from "../patterns/DataDesk/DataDesk.css" with { type: "text" };
 import dataLinks from "../patterns/DataLinks/DataLinks.css" with { type: "text" };
 import deskBar from "../patterns/DeskBar/DeskBar.css" with { type: "text" };
 import deskField from "../patterns/DeskField/DeskField.css" with { type: "text" };
@@ -189,6 +190,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   },
   { path: "patterns/WhoDoesWhat/WhoDoesWhat.css", layer: "patterns", text: whoDoesWhat },
   { path: "patterns/RunYourOwn/RunYourOwn.css", layer: "patterns", text: runYourOwn },
+  { path: "patterns/DataDesk/DataDesk.css", layer: "patterns", text: dataDesk },
   { path: "patterns/DataLinks/DataLinks.css", layer: "patterns", text: dataLinks },
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/SubscribeForm/SubscribeForm.css", layer: "patterns", text: subscribeForm },

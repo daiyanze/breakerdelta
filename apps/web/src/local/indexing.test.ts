@@ -58,8 +58,8 @@ describe("indexing (issue 647)", () => {
   });
 
   test("the canonical link leaves the query out", async () => {
-    const { head } = await site(CANONICAL)(CANONICAL, "/sources?type=wave_formed");
-    expect(head).toContain(`<link rel="canonical" href="${CANONICAL}/sources"/>`);
+    const { head } = await site(CANONICAL)(CANONICAL, "/data?type=wave_formed");
+    expect(head).toContain(`<link rel="canonical" href="${CANONICAL}/data"/>`);
   });
 
   test("search results, an unknown page and the desk are never indexed", async () => {

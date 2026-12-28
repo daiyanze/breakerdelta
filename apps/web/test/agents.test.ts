@@ -15,7 +15,7 @@ const get = (path: string) => site.fetch(new Request(BASE + path));
 
 describe("what an agent finds (AgentReady)", () => {
   test("every page names llms.txt, the OpenAPI document and the AI Catalog, in its head and a Link header", async () => {
-    for (const path of ["/", "/about", "/ja/sources", "/no-such-page"]) {
+    for (const path of ["/", "/about", "/ja/data", "/no-such-page"]) {
       const res = await get(path);
       const link = res.headers.get("link") ?? "";
       expect(link).toContain('</llms.txt>; rel="alternate"; type="text/markdown"');

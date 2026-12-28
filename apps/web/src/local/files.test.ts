@@ -50,7 +50,7 @@ describe("the site's machine-readable files (#67)", () => {
 
   test("the sitemap lists each page in every enabled language", async () => {
     const body = await (await get("/sitemap.xml")).text();
-    for (const loc of ["http://x/", "http://x/zh-hans/", "http://x/ja/", "http://x/ja/sources"]) {
+    for (const loc of ["http://x/", "http://x/zh-hans/", "http://x/ja/", "http://x/ja/data"]) {
       expect(body).toContain(`<loc>${loc}</loc>`);
     }
     expect(body).not.toContain("/search");

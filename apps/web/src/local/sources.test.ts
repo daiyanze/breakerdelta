@@ -28,8 +28,8 @@ const statuses = (html: string) =>
 
 describe("the sources page, issue 136", () => {
   test("two groups, first-hand then relaying, each with its own rows (boards 15 and 16)", async () => {
-    const html = await page(busy(), "/sources");
-    expect(html).toContain('<h1 class="PageHero-title">Where we listen.</h1>');
+    const html = await page(busy(), "/data");
+    expect(html).toContain('<h2 class="PageHero-title">Where we listen.</h2>');
     const started = html.indexOf('id="band-started"');
     const spread = html.indexOf('id="band-spread"');
     expect(started).toBeGreaterThan(-1);
@@ -42,14 +42,14 @@ describe("the sources page, issue 136", () => {
   });
 
   test("the header says how many groups reported at the last scan, in the site's time", async () => {
-    const html = await page(busy(), "/sources");
+    const html = await page(busy(), "/data");
     expect(html).toContain(
       '<p class="PageHero-text">6 of 8 source groups reported at 14:00. A group counts as a single source',
     );
   });
 
   test("every status is words, and a problem says since when (README)", async () => {
-    expect(statuses(await page(busy(), "/sources"))).toEqual([
+    expect(statuses(await page(busy(), "/data"))).toEqual([
       ["Healthy", false],
       ["Healthy", false],
       ["Healthy", false],
@@ -79,7 +79,7 @@ describe("the sources page, issue 136", () => {
       ...(groups[7] as SourceGroup),
       status: { ...(groups[7] as SourceGroup).status, state: "not_scanned" },
     };
-    const html = await page({ ...q, sources: async () => ({ ...list, groups }) }, "/sources");
+    const html = await page({ ...q, sources: async () => ({ ...list, groups }) }, "/data");
     expect(statuses(html).slice(5)).toEqual([
       ["Failing since Nov 18, 23:00", true],
       ["Paused", false],
@@ -88,7 +88,7 @@ describe("the sources page, issue 136", () => {
   });
 
   test("each bar has its number beside it, against the most in its own group", async () => {
-    const html = await page(busy(), "/sources");
+    const html = await page(busy(), "/data");
     const rows = [
       ...html.matchAll(
         /class="SourceRow-value" width="(\d+)" height="1"><\/rect><\/svg><span class="SourceRow-number">([^<]*)<\/span>/g,
@@ -108,7 +108,7 @@ describe("the sources page, issue 136", () => {
   });
 
   test("a fresh install: none scanned, every bar empty, and it says so", async () => {
-    const html = await page(createFixtureReadQueries("fresh"), "/sources");
+    const html = await page(createFixtureReadQueries("fresh"), "/data");
     expect(html).toContain("8 source groups are set up and none has been scanned yet.");
     expect(statuses(html).every(([text, problem]) => text === "Not scanned yet" && !problem)).toBe(
       true,
@@ -117,7 +117,7 @@ describe("the sources page, issue 136", () => {
   });
 
   test("in Japanese, the strings and the links are the language's", async () => {
-    const html = await page(busy(), "/ja/sources");
+    const html = await page(busy(), "/ja/data");
     expect(html).toContain("どこに耳を澄ませているか。");
     expect(html).toContain('href="/ja/sources/official_blogs"');
     expect(html).toContain("11:00 から失敗");
@@ -128,7 +128,7 @@ describe("a source group's page, issue 136", () => {
   test("the header: breadcrumb, the large tile and name as the one h1, and the status figure", async () => {
     const html = await page(busy(), "/sources/google_news");
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain('<a class="SourceHeader-home" href="/sources">Sources</a>');
+    expect(html).toContain('<a class="SourceHeader-home" href="/data#sources">Sources</a>');
     expect(html).toContain('aria-current="page">Where they spread</span>');
     expect(html).toContain('<span class="SourceTile" data-size="large">');
     expect(html).toContain(

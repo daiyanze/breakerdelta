@@ -70,7 +70,7 @@ describe("before the first scan (boards 17 and 18)", () => {
       '<main class="page" id="main" tabindex="-1"><section class="EmptyState"><div class="EmptyState-body">' +
         '<h2 class="EmptyState-title">No waves yet.</h2>' +
         '<p class="EmptyState-text">A story becomes a wave when a second independent source picks it up. The first scan runs at 15:00.</p>' +
-        '<a class="Button" href="/sources">Check the sources</a></div>' +
+        '<a class="Button" href="/data#sources">Check the sources</a></div>' +
         '<svg class="EmptyState-sunrise" viewBox="0 0 1216 230" role="img" aria-label="A calm sea at sunrise with a small sailboat">',
     );
     // The sunrise (boards 17 and 18) is the page's one drawing, and the last
@@ -110,7 +110,9 @@ describe("before the first scan (boards 17 and 18)", () => {
         lang,
         buttons: 1,
       });
-      expect(main(html)).toContain(`href="${lang === "en" ? "" : `/${prefixOf(lang)}`}/sources"`);
+      expect(main(html)).toContain(
+        `href="${lang === "en" ? "" : `/${prefixOf(lang)}`}/data#sources"`,
+      );
       expect(main(html)).toContain("15:00");
     }
   });
@@ -203,7 +205,7 @@ describe("a site stopped longer than it keeps editions (issue 330)", () => {
     expect(main(html)).toBe(
       '<main class="page" id="main" tabindex="-1"><section class="EmptyState"><div class="EmptyState-body"><h2 class="EmptyState-title">No recent edition.</h2>' +
         '<p class="EmptyState-text">The last scan ran on Nov 12 at 14:02, and nothing newer has come in since, so there is no edition to show.</p>' +
-        '<a class="Button" href="/sources">Check the sources</a></div></section></main>',
+        '<a class="Button" href="/data#sources">Check the sources</a></div></section></main>',
     );
   });
 

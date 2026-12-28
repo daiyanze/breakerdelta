@@ -312,7 +312,7 @@ async function results(
           title={title}
           text={t("search.none.text")}
           primary={{ href: pathIn("/", lang, meta), text: front }}
-          secondary={{ href: pathIn("/sources", lang, meta), text: t("empty.sources") }}
+          secondary={{ href: `${pathIn("/data", lang, meta)}#sources`, text: t("empty.sources") }}
         />
       ),
     };

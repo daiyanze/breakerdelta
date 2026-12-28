@@ -168,7 +168,7 @@ describe("every page has the masthead", () => {
       expect(m).toContain(
         '<a class="LandingNameplate-link" href="/" aria-current="page">Front page</a>',
       );
-      expect(m).toContain('<a class="LandingNameplate-link" href="/sources">Sources</a>');
+      expect(m).toContain('<a class="LandingNameplate-link" href="/data">Data</a>');
       // Changes, Echoes and the track record were taken off the site in 2026-12.
       for (const gone of ["/changes", "/echoes", "/record"]) {
         expect(m).not.toContain(`class="LandingNameplate-link" href="${gone}"`);
@@ -195,7 +195,7 @@ describe("every page has the masthead", () => {
     expect(zh).not.toContain("/waves");
     expect(zh).not.toContain("/tide");
     const ja = masthead(await front(createFixtureReadQueries("busy"), "ja"));
-    expect(ja).toContain('<a class="LandingNameplate-link" href="/ja/sources">ソース</a>');
+    expect(ja).toContain('<a class="LandingNameplate-link" href="/ja/data">データ</a>');
   });
 
   // #147: the wordmark is never translated; the site's own name in the page's language opens the dateline.
@@ -252,7 +252,7 @@ describe("the footer", () => {
     const all = (pre: string) => [
       `${pre}/`,
       `${pre}/reports`,
-      `${pre}/sources`,
+      `${pre}/data`,
       "#subscribe",
       `${pre}/feed.xml`,
       `${pre}/about#open`,

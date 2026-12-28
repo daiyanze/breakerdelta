@@ -86,3 +86,22 @@ head. The 404 page is the approved picture with the two mascots
 (`LandingNotFound`): a large "404" whose zero is Delta asleep and whose
 last four carries Breaker calling; the two ways out are the front page and
 search.
+
+## The data page (2026-12-27, 2026-12-28)
+
+The owner's decisions: one page holds the data (tables, charts, fields
+that filter), and the sources are listed on it instead of on a page of
+their own. `/data`, "Data" in the navigation where "Sources" was. Under
+the page's head: three fields in a row over a thin line (peak day,
+category, words in the title) with the number of waves they leave at the
+row's end; two bar charts side by side with a thin line between them
+(waves by peak day, waves by category); the table of every wave, sorted
+by a click on a column's head, as cards on a phone; a cross table of
+category by week or day, counting waves, echoes, sources or the tallest
+peak. Everything follows the three fields. Then the sources under their
+own head, as their page had them; `/sources` goes to `/data#sources`.
+
+The fields, the table and the charts are dicra's, in its newspaper theme
+(ADR 0046); the component is `DataDesk`. The rows are the waves of the
+two latest monthly reports, at most the tallest fifty of each: the read
+contracts as they are.

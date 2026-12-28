@@ -26,6 +26,7 @@ export const BEAT_SECTIONS: readonly string[] = [
   "record",
   "search",
   "sources",
+  "data",
   "echoes",
   "reports",
   "waves",

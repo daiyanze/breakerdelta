@@ -24,7 +24,7 @@ import type { PageStrip } from "./strip.tsx";
 export const SECTIONS = [
   { section: "front", path: "/", label: "nav.front" },
   { section: "reports", path: REPORTS_PATH, label: "nav.reports" },
-  { section: "sources", path: "/sources", label: "nav.sources" },
+  { section: "data", path: "/data", label: "nav.data" },
 ] as const satisfies readonly { section: string; path: string; label: StringKey }[];
 
 /**
