@@ -53,15 +53,20 @@ describe("an edition has its own URL", () => {
     expect(res.status).toBe(200);
     const page = await res.text();
     expect(page).toContain("<title>The 11:00 edition, Nov 19 · Breaker Delta</title>");
-    expect(page).toContain("Tallest wave of the 11:00 edition, Nov 19");
-    expect(page).toContain('<a class="Mosaic-all" href="/">Back to the latest edition</a>');
+    // The dateline names the edition; under the news, the way back.
+    expect(page).toContain('<span class="LandingNameplate-edition">11:00 edition</span>');
+    expect(page).toContain(
+      '<a class="Button" href="/" data-variant="secondary">Back to the latest edition</a>',
+    );
     // The whole page is that edition's: its waves, not the latest ones.
     const then = (await busy.edition({ slot: OLDER }))?.ranking.map((r) => r.slug) ?? [];
     const now = (await busy.edition())?.ranking.map((r) => r.slug) ?? [];
-    // The tiles, then the list under them.
+    // The modules, then the briefs under them: every wave once.
     const waves = (p: string) =>
-      [...p.matchAll(/<a class="Mosaic-(?:link|row)" href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
-    expect(waves(page)).toEqual(then);
+      [...p.matchAll(/<a class="FrontSheet-(?:link|row-link)" href="\/topic\/([^"]+)"/g)].map(
+        (m) => m[1],
+      );
+    expect([...waves(page)].sort()).toEqual([...then].sort());
     // The latest edition's own page shows its own.
     const latest = waves(await html(busy, `/edition/${LATEST}`));
     expect(latest).toEqual(waves(await html(busy, "/")));

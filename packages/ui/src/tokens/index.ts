@@ -32,6 +32,7 @@ import {
   FOOTER,
   FOOTER_SCENE,
   FRONT_BLOCKS,
+  FRONT_SHEET,
   HEADLINE,
   ICON,
   ILLUSTRATION,
@@ -128,6 +129,7 @@ export {
   FOOTER,
   FOOTER_SCENE,
   FRONT_BLOCKS,
+  FRONT_SHEET,
   HEADLINE,
   ICON,
   ILLUSTRATION,
@@ -333,6 +335,9 @@ function staticVars(): string {
   }
   for (const [name, v] of Object.entries(LANDING_FRONT)) {
     out.push(decl(`landing-front-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(FRONT_SHEET)) {
+    out.push(decl(`front-sheet-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(LANDING_NOT_FOUND)) {
     out.push(decl(`landing-not-found-${kebab(name)}`, v));

@@ -20,15 +20,23 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   `/topic/<slug>` for the topics `up` in `content.db` (`sql "SELECT slug
   FROM topics WHERE state = 'up'"`). The fixture note shows only over a
   fixture set.
-- `up --fixtures busy`, `get /`: the front page of 2026-12-22. The lead
-  "Chipmaker board rules out…" with 196, a small area chart and "Up 63% in
-  24 hours"; "Rising now" with five stories (181, 171, 151, 131, 126), the
-  subscribe tile and "See all 16 waves" to `/waves`; "Before the mainstream
-  press" with 63, 43, 21 and 9 hours; the guide's headline with links to
-  `/reports/daily`, `/reports/weekly` and `/reports/monthly`; "Tallest this
-  week" beside "Top of each section" (eight, each `id="section-<key>"`);
-  "New launches" (`id="band-launches"`). At 390 wide the third story on is
-  compact: number and chart, title, image. No news image in the fixtures.
+- `up --fixtures busy`, `get /`: the newspaper sheet of 2026-12-28
+  (`class="FrontSheet"`). The lead "Chipmaker board rules out…" with its
+  summary, a small area chart and "6 independent sources, 31 echoes", and
+  no height number; under it rows of two or three columns with thin lines
+  between, one column the subscribe form with the gull; then "Briefs", the
+  waves with no summary by category, each with its height. Every wave of
+  the edition is on the page once, and nothing links to `/waves`. Under
+  the news, "Before the mainstream press" with 63, 43, 21 and 9 hours and
+  "New launches" (`id="band-launches"`); no report guide, no "Tallest this
+  week", no "Top of each section", no section bar. At 390 wide everything
+  is one column and the page does not scroll sideways. No news image in
+  the fixtures.
+- `get /section/agents`: the same sheet with that category's waves of the
+  latest edition only, "Agents" as the heading and marked in the
+  nameplate's navigation, no subscribe form. `get /section/models` on a
+  set with no such wave says "No wave in this section in the 14:00
+  edition."; `get /section/nope` is a 404.
 - `get "/?set=fresh"`: the strip with "Sea state: flat.", "No waves yet"
   and "first scan at 15:00"; the empty state (`empty-states.md`, #137).
 - `get /zh/` on `busy`: the strip reads "2026年11月19日 星期四" and
@@ -39,9 +47,8 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   `class="Newsstand`, `BackIssues` or a link to `#newsstand`, and `?day=`
   changes nothing. The components stay in `@bd/ui` (`/_catalog`).
   `get /edition/20261119T0200`: the front page of 11:00 in the same
-  layout, its lead under "Tallest wave of the 11:00 edition, Nov 19",
-  every other wave of that run after it, "Back to the latest edition" to
-  `/`, and no reports or sections; `/zh/edition/20261119T0200` the same in
+  layout, "11:00 edition" in the dateline, every wave of that run, and
+  "Back to the latest edition" to `/` under the news; `/zh/edition/20261119T0200` the same in
   Chinese, back to `/zh/`.
   `/edition/20261119T0500` is the latest: no way back. `get /edition/nope`
   is a 404. On a database an edition's page answers while its day is among

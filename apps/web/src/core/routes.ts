@@ -15,6 +15,7 @@ import { frontPage } from "./pages/front.tsx";
 import { editionPath } from "./pages/newsstand.tsx";
 import { REPORTS_PATH, reportPage, reportsPage } from "./pages/reports.tsx";
 import { SEARCH_PATH, searchPage } from "./pages/search.tsx";
+import { SECTION_PATTERN, sectionPage } from "./pages/section.tsx";
 import { SOURCES_PATH, sourcePage, sourcesPage } from "./pages/sources.tsx";
 import { PRIVACY_PATH, privacyPage, TERMS_PATH, termsPage } from "./pages/text.tsx";
 import { TIDE_PATH } from "./pages/tide.tsx";
@@ -63,6 +64,7 @@ export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: "/" }), handle: frontPage },
   { pattern: new URLPattern({ pathname: editionPath(":slot") }), handle: frontPage },
   { pattern: new URLPattern({ pathname: "/topic/:slug" }), handle: topicPage },
+  { pattern: new URLPattern({ pathname: SECTION_PATTERN }), handle: sectionPage },
   { pattern: new URLPattern({ pathname: SEARCH_PATH }), handle: searchPage },
   { pattern: new URLPattern({ pathname: SOURCES_PATH }), handle: sourcesPage },
   { pattern: new URLPattern({ pathname: `${SOURCES_PATH}/:group` }), handle: sourcePage },

@@ -18,7 +18,7 @@ v doctor
 
 front="$(v get /)"
 # The front page's news: the lead's number says how it moved (2026-12-22).
-if ! grep -q "Up 63% in 24 hours" <<<"$front"; then fail "front page has no lead"; fi
+if ! grep -q "6 independent sources, 31 echoes" <<<"$front"; then fail "front page has no lead"; fi
 
 v tick
 # The instance's own timer may have started this slot first: the tick then

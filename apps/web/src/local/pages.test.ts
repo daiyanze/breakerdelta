@@ -60,7 +60,7 @@ describe("every page uses the band", () => {
         .replace(SKIP_LINK, "")
         .replace(/^<header class="page"><div class="LandingNameplate">[\s\S]*?<\/header>/, "")
         .replace(
-          /^<main class="page" id="main" tabindex="-1">(?:<nav class="SectionNav"[\s\S]*?<\/nav>)?(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState|Mosaic)"[\s\S]*?<\/section>|<div class="FrontBlocks">[\s\S]*?<\/div>(?=<p><small>|<\/main>)|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
+          /^<main class="page" id="main" tabindex="-1">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>|<section class="FrontSheet"[\s\S]*?<\/section>(?=<div class="FrontBlocks">|<p><small>|<\/main>)|<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>|<div class="FrontBlocks">[\s\S]*?<\/div>(?=<p><small>|<\/main>)|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
           "",
         );
       expect({ name, outside }).toEqual({ name, outside: "" });
@@ -75,16 +75,16 @@ describe("every page uses the band", () => {
     );
     expect(placeholder).toContain('aria-labelledby="band-scaffold"');
     expect(placeholder).toContain("2.0 scaffold. The site arrives in milestone M3.");
-    // The latest front page is the mosaic (2026-12-19), its lead the page's first heading after the masthead.
-    expect(busy).toContain('<section class="Mosaic" aria-label="Front page">');
-    expect(busy).toContain('<h2 class="Mosaic-lead-title">');
+    // The front page is a newspaper sheet (2026-12-28), its lead the page's first heading after the masthead.
+    expect(busy).toContain('<section class="FrontSheet" aria-label="Front page">');
+    expect(busy).toContain('data-role="lead"><h2 class="FrontSheet-title"');
     expect(busy).not.toContain('aria-labelledby="band-front"');
     // The tide table has its own page (2026-12).
     expect(busy).not.toContain('id="band-tide"');
     expect(await tide(createFixtureReadQueries("busy"))).toContain(
       '<h2 id="band-tide" class="Band-name">Tide table</h2>',
     );
-    expect(busy).toContain("Up 63% in 24 hours");
+    expect(busy).toContain("6 independent sources, 31 echoes");
     // Before the first scan the page's content is the empty state (#137),
     // and, as the fresh set writes no summaries, the one band that says so (#90).
     expect(fresh).toContain('<h2 class="EmptyState-title">No waves yet.</h2>');
@@ -102,7 +102,7 @@ describe("every page uses the band", () => {
       },
     };
     const html = await front(none);
-    expect(html).toContain('<section class="Mosaic" aria-label="Front page">');
+    expect(html).toContain('<section class="FrontSheet" aria-label="Front page">');
     expect(html).toContain('<h2 id="band-no-writer" class="Band-name">No summaries</h2>');
     expect(html).toContain("This site does not write summaries.");
   });

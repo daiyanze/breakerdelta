@@ -837,6 +837,42 @@ export const LANDING_FRONT = {
 } as const;
 
 /**
+ * A newspaper page of stories (owner, 2026-12-27 and 28; `FrontSheet`):
+ * the gutter between two of the six columns, the headline's size by a
+ * story's place (the lead, a banner across the sheet, a module of four,
+ * three or two columns, a shorter story under another, and each on a
+ * phone), the text's size and line, the small chart beside the sources,
+ * a floated picture's share of a two-column module, the subscribe
+ * module's fixed box, and the briefs' columns and number gutter.
+ */
+export const FRONT_SHEET = {
+  gutter: "28px",
+  bandGap: "16px",
+  lead: "40px",
+  banner: "58px",
+  wide: "30px",
+  half: "27px",
+  narrow: "22px",
+  sub: "19px",
+  phoneLead: "27px",
+  phoneTitle: "22px",
+  titleLine: "1.2",
+  deck: "17px",
+  text: "16px",
+  textLine: "1.7",
+  indent: "2em",
+  chartWidth: "84px",
+  chartHeight: "22px",
+  float: "42%",
+  subscribeWidth: "340px",
+  subscribeHeight: "300px",
+  briefColumn: "300px",
+  briefGap: "36px",
+  briefNumber: "2.2em",
+  briefNumberSize: "19px",
+} as const;
+
+/**
  * The landing page's 404 page (owner, 2026-12-28; `LandingNotFound`): the
  * number, and the two mascots in it. The mascots' sizes and places are in
  * the number's em, measured on `display` at the masthead's weight: the cat

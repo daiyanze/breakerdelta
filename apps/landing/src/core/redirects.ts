@@ -22,6 +22,7 @@ import { LANGUAGE_TAGS, LanguageSchema } from "@bd/contracts";
 export const BEAT_SECTIONS: readonly string[] = [
   "topic",
   "edition",
+  "section",
   "record",
   "search",
   "sources",

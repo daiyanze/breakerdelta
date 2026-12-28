@@ -145,15 +145,15 @@ describe("a page whose own read fails (issue 138)", () => {
 
 describe("a section whose own read fails (issue 138)", () => {
   const EDITION = "/edition/20261119T0500";
-  test("editionList failing: the mosaic does not read it any more, and is whole", async () => {
+  test("editionList failing: the front page does not read it any more, and is whole", async () => {
     for (const path of ["/", EDITION]) {
       const good = main(await (await get(createFixtureReadQueries("busy"), path)).text());
       const res = await quiet(() => get(failing("editionList"), path));
       expect(res.status).toBe(200);
       const bad = main(await res.text());
       for (const kept of [
-        'class="Mosaic-lead"',
-        'class="Mosaic-subscribe"',
+        'class="FrontSheet-story" data-role="lead"',
+        'class="FrontSheet-subscribe"',
         'class="FrontBlocks"',
       ]) {
         expect(good).toContain(kept);

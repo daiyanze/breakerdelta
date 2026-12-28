@@ -55,7 +55,7 @@ describe("bd-web", () => {
 
   test("renders the front page from fixtures, with no database", async () => {
     const body = await (await get("/", { READ_SOURCE: "fixtures" })).text();
-    expect(body).toContain("Up 63% in 24 hours");
+    expect(body).toContain("6 independent sources, 31 echoes");
     expect(body).toContain("Chipmaker board rules out bringing back its founder CEO");
     expect(body).toContain("Fixture data.");
   });

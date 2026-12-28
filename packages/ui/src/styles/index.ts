@@ -37,6 +37,7 @@ import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "tex
 import firstSeen from "../patterns/FirstSeen/FirstSeen.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
 import frontBlocks from "../patterns/FrontBlocks/FrontBlocks.css" with { type: "text" };
+import frontSheet from "../patterns/FrontSheet/FrontSheet.css" with { type: "text" };
 import headline from "../patterns/Headline/Headline.css" with { type: "text" };
 import independentSources from "../patterns/IndependentSources/IndependentSources.css" with {
   type: "text",
@@ -153,6 +154,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/IndexRow/IndexRow.css", layer: "patterns", text: indexRow },
   { path: "patterns/LandingCall/LandingCall.css", layer: "patterns", text: landingCall },
   { path: "patterns/LandingHero/LandingHero.css", layer: "patterns", text: landingHero },
+  { path: "patterns/FrontSheet/FrontSheet.css", layer: "patterns", text: frontSheet },
   { path: "patterns/LandingFront/LandingFront.css", layer: "patterns", text: landingFront },
   {
     path: "patterns/LandingNameplate/LandingNameplate.css",

@@ -2150,7 +2150,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/front-page",
     title: "The front page and a topic page.",
     summary: "Wave height, rising waves, waves going flat, and summary labels.",
-    updated: "2026-12-11",
+    updated: "2026-12-28",
     group: "reading",
     order: 11,
     sections: [
@@ -2159,6 +2159,7 @@ export const PAGES: readonly DocPage[] = [
         heading: "The front page",
         body: [
           "The front page is the latest edition: what the site saw at its last run.",
+          "The page is set like a newspaper's front page. Every wave of the edition is on it once.",
           {
             list: [
               [
@@ -2166,24 +2167,31 @@ export const PAGES: readonly DocPage[] = [
                   text: "The lead",
                   strong: true,
                 },
-                " is the tallest wave: its headline, one sentence of its summary, how many independent sources it has, its height, and a small chart of its height over the last 24 hours (setting ",
+                " is the tallest wave: its headline, its summary, how many independent sources and echoes it has, and a small chart of its height over the last 24 hours (setting ",
                 {
                   text: "trendHours",
                   code: true,
                 },
-                "). Hover over a chart, or tap it, to see the height at that hour and the latest echoes collected by then, each a link to its source.",
+                "). A short chart is a young wave.",
               ],
               [
                 {
-                  text: "Rising now",
+                  text: "The stories",
                   strong: true,
                 },
-                " holds the waves that are up from 24 hours ago or were not waves then, by height, each with the same small chart: five with a sentence of their summary, then up to nine as a number and a title. A short chart is a young wave. When no wave is rising, the next tallest stand there as ",
+                " after it are the next waves that have a summary, up to twenty with the lead, tallest first. The page sets them in rows of two or three columns with thin lines between, and gives the longest text the widest column, so the layout changes with the news. A wave that formed on the edition's day is marked ",
                 {
-                  text: "More waves",
+                  text: "New",
                   strong: true,
                 },
-                ". The link under them opens the whole ranking. One tile is the subscribe form, when the site sends email.",
+                ". A story shows no height number.",
+              ],
+              [
+                {
+                  text: "Briefs",
+                  strong: true,
+                },
+                " are every other wave, grouped by category: the wave's height, its title and one sentence of its summary when it has one.",
               ],
               [
                 "On a site that shows news images (setting ",
@@ -2191,8 +2199,9 @@ export const PAGES: readonly DocPage[] = [
                   text: "newsImages",
                   code: true,
                 },
-                "), the lead and the five waves after it show the publisher's own image, loaded from the publisher, shown whole, with a link to where it came from. A wave with no image has none.",
+                "), a story shows the publisher's own image, loaded from the publisher, shown whole, with a link to where it came from. A wave with no image has none.",
               ],
+              "One column of the row under the lead is the subscribe form, when the site sends email.",
               [
                 {
                   text: "Before the mainstream press",
@@ -2202,57 +2211,22 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "The report's guide",
-                  strong: true,
-                },
-                ": the headline a model wrote for today's report (or this week's, before today's is written) and the first sentence of up to two of its paragraphs, each with the waves it is about. The links beside it open the ",
-                {
-                  text: "daily, weekly and monthly reports",
-                  strong: true,
-                },
-                ", which rank each period's waves by the tallest they stood. They are also under ",
-                {
-                  text: "Reports",
-                  strong: true,
-                },
-                " in the navigation.",
-              ],
-              [
-                {
-                  text: "Tallest this week",
-                  strong: true,
-                },
-                " is the weekly report's first five, by that peak.",
-              ],
-              [
-                {
-                  text: "Top of each section",
-                  strong: true,
-                },
-                " is the tallest wave of each category that has one now. A wave with no category is in none.",
-              ],
-              [
-                {
                   text: "New launches",
                   strong: true,
                 },
                 " are new things to try from the launch sites, up to six; one source is enough, so they are not waves.",
               ],
-              [
-                {
-                  text: "The section bar",
-                  strong: true,
-                },
-                " under the masthead names the categories that have a wave now, always in the same order. A name jumps to that category under ",
-                {
-                  text: "Top of each section",
-                  strong: true,
-                },
-                ". Resting the pointer on a name, or pressing the arrow beside it (also with a tap or the keyboard), opens a panel: the category's tallest wave with its summary and height, and up to five more of its waves. Esc or a click elsewhere closes it. On a phone the bar is the row of names alone.",
-              ],
             ],
           },
-          "A block with nothing to show is left out. An earlier edition's own page shows that run in the same layout, without the reports and the sections: its lead names the edition and its day, every other wave of that run is listed, and the link under them leads back to the latest edition.",
+          "A block with nothing to show is left out. An earlier edition's own page shows that run in the same layout, and a link under the news leads back to the latest edition.",
+          [
+            "Each category has ",
+            {
+              text: "its own page",
+              strong: true,
+            },
+            ", linked from the navigation under the nameplate: the latest edition's waves of that category, set the same way.",
+          ],
           [
             "The ",
             {
@@ -8256,7 +8230,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/front-page",
     title: "头版和话题页。",
     summary: "浪高、快速上升的浪、平息的浪，以及摘要的标签。",
-    updated: "2026-12-11",
+    updated: "2026-12-28",
     group: "reading",
     order: 11,
     sections: [
@@ -8265,6 +8239,7 @@ export const PAGES: readonly DocPage[] = [
         heading: "头版",
         body: [
           "头版是最新一期：站点上一次运行时看到的内容。",
+          "版面按报纸头版的样子排。这一期的每个浪都在上面，各出现一次。",
           {
             list: [
               [
@@ -8272,24 +8247,32 @@ export const PAGES: readonly DocPage[] = [
                   text: "头条",
                   strong: true,
                 },
-                "是最高的浪：标题、摘要的第一句、独立来源的数量、浪高，以及一张小图，画出它最近 24 小时的浪高（设置 ",
+                "是最高的浪：标题、摘要、独立来源和回波的数量，以及一张小图，画出它最近 24 小时的浪高（设置 ",
                 {
                   text: "trendHours",
                   code: true,
                 },
-                "）。把鼠标停在小图上或点一下，可以看那个时刻的浪高和当时已收录的最新几条回波，每条都链接到来源。",
+                "）。小图越短，浪越年轻。",
+              ],
+              [
+                "后面的",
+                {
+                  text: "新闻",
+                  strong: true,
+                },
+                "是接下来有摘要的浪，连头条最多二十条，从高到低。版面把它们排成两栏或三栏的行，栏之间是细线，文字最长的一条占最宽的一栏，所以版面随新闻变化。在这一期当天形成的浪标着",
+                {
+                  text: "新",
+                  strong: true,
+                },
+                "。新闻上不显示浪高数字。",
               ],
               [
                 {
-                  text: "新起的浪",
+                  text: "简讯",
                   strong: true,
                 },
-                "是比 24 小时前更高、或那时还不是浪的浪，按浪高排，每个都有同样的小图：前五个带摘要的一句话，后面最多九个只有浪高和标题。小图越短，浪越年轻。没有浪在涨时，这里换成接下来最高的浪，标题是",
-                {
-                  text: "更多的浪",
-                  strong: true,
-                },
-                "。下面的链接通往完整排名。站点发邮件时，其中一格是订阅表单。",
+                "是其余所有的浪，按分类排：浪高、标题，有摘要时加摘要的一句话。",
               ],
               [
                 "站点显示新闻图片时（设置 ",
@@ -8297,8 +8280,9 @@ export const PAGES: readonly DocPage[] = [
                   text: "newsImages",
                   code: true,
                 },
-                "），头条和它后面五个浪显示发布方自己的图：直接从发布方加载，完整显示不裁切，并附有来源链接。没有图片的浪就不放图。",
+                "），新闻显示发布方自己的图：直接从发布方加载，完整显示不裁切，并附有来源链接。没有图片的浪就不放图。",
               ],
+              "站点发邮件时，头条下面那一行里有一栏是订阅表单。",
               [
                 {
                   text: "比主流媒体早",
@@ -8308,57 +8292,22 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "报告的导读",
-                  strong: true,
-                },
-                "：模型为当天日报写的标题（日报的还没写出来时用周报的），以及其中最多两段的第一句，每句下面是它讲的浪。旁边的链接打开",
-                {
-                  text: "日报、周报、月报",
-                  strong: true,
-                },
-                "，它们按每个浪在这一期里的峰值排名。导航里的",
-                {
-                  text: "报告",
-                  strong: true,
-                },
-                "也能找到这三份。",
-              ],
-              [
-                {
-                  text: "本周最高",
-                  strong: true,
-                },
-                "是周报里峰值最高的五个浪。",
-              ],
-              [
-                {
-                  text: "各板块第一",
-                  strong: true,
-                },
-                "是现在有浪的每个分类里最高的那个浪。没有分类的浪不在其中。",
-              ],
-              [
-                {
                   text: "新品",
                   strong: true,
                 },
                 "是发布渠道上可以试用的新东西，最多六个；一个来源就够，所以它们不是浪。",
               ],
-              [
-                {
-                  text: "板块导航条",
-                  strong: true,
-                },
-                "在报头下面，列出现在有浪的分类，顺序固定不变。点一个名字会跳到",
-                {
-                  text: "各板块第一",
-                  strong: true,
-                },
-                "里的那一行。把鼠标停在名字上，或者按名字旁边的箭头（触屏点按、键盘都可以），会展开一块面板：这个分类里最高的浪和它的摘要、浪高，以及最多五个其他的浪。按 Esc 或点别处收起。手机上只有一行名字。",
-              ],
             ],
           },
-          "没有内容的一块不会出现。更早某一期自己的页面用同样的版式显示那次运行，但没有报告和板块：头条上写明是哪一天的哪一版，下面列出那次运行其余所有的浪，再下面的链接回到最新一版。",
+          "没有内容的一块不会出现。更早某一期自己的页面用同样的版式显示那次运行，新闻下面的链接回到最新一版。",
+          [
+            "每个分类有",
+            {
+              text: "自己的页面",
+              strong: true,
+            },
+            "，入口在报头下面的导航里：最新一期里这个分类的浪，排法相同。",
+          ],
           [
             {
               text: "潮汐表",
@@ -14455,7 +14404,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/front-page",
     title: "頭版和話題頁。",
     summary: "浪高、快速上升的浪、平息的浪，以及摘要的標籤。",
-    updated: "2026-12-11",
+    updated: "2026-12-28",
     group: "reading",
     order: 11,
     sections: [
@@ -14464,6 +14413,7 @@ export const PAGES: readonly DocPage[] = [
         heading: "頭版",
         body: [
           "頭版是最新一期：站點上一次執行時看到的內容。",
+          "版面按報紙頭版的樣子排。這一期的每個浪都在上面，各出現一次。",
           {
             list: [
               [
@@ -14471,24 +14421,32 @@ export const PAGES: readonly DocPage[] = [
                   text: "頭條",
                   strong: true,
                 },
-                "是最高的浪：標題、摘要的第一句、獨立來源的數量、浪高，以及一張小圖，畫出它最近 24 小時的浪高（設定 ",
+                "是最高的浪：標題、摘要、獨立來源和回波的數量，以及一張小圖，畫出它最近 24 小時的浪高（設定 ",
                 {
                   text: "trendHours",
                   code: true,
                 },
-                "）。把滑鼠停在小圖上或點一下，可以看那個時刻的浪高和當時已收錄的最新幾條回波，每條都連結到來源。",
+                "）。小圖越短，浪越年輕。",
+              ],
+              [
+                "後面的",
+                {
+                  text: "新聞",
+                  strong: true,
+                },
+                "是接下來有摘要的浪，連頭條最多二十條，從高到低。版面把它們排成兩欄或三欄的行，欄之間是細線，文字最長的一條佔最寬的一欄，所以版面隨新聞變化。在這一期當天形成的浪標著",
+                {
+                  text: "新",
+                  strong: true,
+                },
+                "。新聞上不顯示浪高數字。",
               ],
               [
                 {
-                  text: "新起的浪",
+                  text: "簡訊",
                   strong: true,
                 },
-                "是比 24 小時前更高、或那時還不是浪的浪，按浪高排，每個都有同樣的小圖：前五個帶摘要的一句話，後面最多九個只有浪高和標題。小圖越短，浪越年輕。沒有浪在漲時，這裡換成接下來最高的浪，標題是",
-                {
-                  text: "更多的浪",
-                  strong: true,
-                },
-                "。下面的連結通往完整排名。站點發郵件時，其中一格是訂閱表單。",
+                "是其餘所有的浪，按分類排：浪高、標題，有摘要時加摘要的一句話。",
               ],
               [
                 "站點顯示新聞圖片時（設定 ",
@@ -14496,8 +14454,9 @@ export const PAGES: readonly DocPage[] = [
                   text: "newsImages",
                   code: true,
                 },
-                "），頭條和它後面五個浪顯示發布方自己的圖：直接從發布方載入，完整顯示不裁切，並附有來源連結。沒有圖片的浪就不放圖。",
+                "），新聞顯示發布方自己的圖：直接從發布方載入，完整顯示不裁切，並附有來源連結。沒有圖片的浪就不放圖。",
               ],
+              "站點發郵件時，頭條下面那一行裡有一欄是訂閱表單。",
               [
                 {
                   text: "比主流媒體早",
@@ -14507,57 +14466,22 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "報告的導讀",
-                  strong: true,
-                },
-                "：模型為當天日報寫的標題（日報的還沒寫出來時用週報的），以及其中最多兩段的第一句，每句下面是它講的浪。旁邊的連結開啟",
-                {
-                  text: "日報、週報、月報",
-                  strong: true,
-                },
-                "，它們按每個浪在這一期裡的峰值排名。導航裡的",
-                {
-                  text: "報告",
-                  strong: true,
-                },
-                "也能找到這三份。",
-              ],
-              [
-                {
-                  text: "本週最高",
-                  strong: true,
-                },
-                "是週報裡峰值最高的五個浪。",
-              ],
-              [
-                {
-                  text: "各板塊第一",
-                  strong: true,
-                },
-                "是現在有浪的每個分類裡最高的那個浪。沒有分類的浪不在其中。",
-              ],
-              [
-                {
                   text: "新品",
                   strong: true,
                 },
                 "是發布渠道上可以試用的新東西，最多六個；一個來源就夠，所以它們不是浪。",
               ],
-              [
-                {
-                  text: "板塊導航條",
-                  strong: true,
-                },
-                "在報頭下面，列出現在有浪的分類，順序固定不變。點一個名字會跳到",
-                {
-                  text: "各板塊第一",
-                  strong: true,
-                },
-                "裡的那一行。把滑鼠停在名字上，或者按名字旁邊的箭頭（觸屏點按、鍵盤都可以），會展開一塊麵板：這個分類裡最高的浪和它的摘要、浪高，以及最多五個其他的浪。按 Esc 或點別處收起。手機上只有一行名字。",
-              ],
             ],
           },
-          "沒有內容的一塊不會出現。更早某一期自己的頁面用同樣的版式顯示那次執行，但沒有報告和板塊：頭條上寫明是哪一天的哪一版，下面列出那次執行其餘所有的浪，再下面的連結回到最新一版。",
+          "沒有內容的一塊不會出現。更早某一期自己的頁面用同樣的版式顯示那次執行，新聞下面的連結回到最新一版。",
+          [
+            "每個分類有",
+            {
+              text: "自己的頁面",
+              strong: true,
+            },
+            "，入口在報頭下面的導航裡：最新一期裡這個分類的浪，排法相同。",
+          ],
           [
             {
               text: "潮汐表",
@@ -20668,7 +20592,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/front-page",
     title: "一面と話題のページ。",
     summary: "波高、急上昇する波、凪になる波、そして要約のラベル。",
-    updated: "2026-12-11",
+    updated: "2026-12-28",
     group: "reading",
     order: 11,
     sections: [
@@ -20677,6 +20601,7 @@ export const PAGES: readonly DocPage[] = [
         heading: "一面",
         body: [
           "一面は最新の版です。サイトが前回の実行で見たものです。",
+          "紙面は新聞の一面のように組まれます。その版の波はどれも一度ずつ載ります。",
           {
             list: [
               [
@@ -20684,24 +20609,32 @@ export const PAGES: readonly DocPage[] = [
                   text: "トップ",
                   strong: true,
                 },
-                "は最も高い波です。見出し、要約の最初の一文、独立したソースの数、波高、そして直近 24 時間の波高を描いた小さなグラフ（設定 ",
+                "は最も高い波です。見出し、要約、独立したソースとエコーの数、そして直近 24 時間の波高を描いた小さなグラフ（設定 ",
                 {
                   text: "trendHours",
                   code: true,
                 },
-                "）を示します。グラフにマウスを重ねるかタップすると、その時刻の波高と、それまでに集めた最新のエコーがソースへのリンク付きで表示されます。",
+                "）が付きます。グラフが短いほど若い波です。",
+              ],
+              [
+                "続く",
+                {
+                  text: "記事",
+                  strong: true,
+                },
+                "は、要約のある次の波で、トップを含めて 20 本まで、高い順です。2 段または 3 段の行に組まれ、段の間は細い線で区切られます。本文の最も長い記事が最も広い段に入るので、紙面はニュースに合わせて変わります。その版の日にできた波には",
+                {
+                  text: "新着",
+                  strong: true,
+                },
+                "の印が付きます。記事には波高の数字を出しません。",
               ],
               [
                 {
-                  text: "いま立ち上がる波",
+                  text: "短信",
                   strong: true,
                 },
-                "は、24 時間前より高い波と、そのときはまだ波でなかった波です。波高順に並び、どれにも同じ小さなグラフが付きます。最初の 5 つには要約の一文があり、続く最大 9 つは波高と題だけです。グラフが短いほど若い波です。上がっている波がないときは、次に高い波が",
-                {
-                  text: "ほかの波",
-                  strong: true,
-                },
-                "として並びます。下のリンクからすべての順位を開けます。サイトがメールを送る場合、ひとつのマスは購読フォームです。",
+                "は残りのすべての波で、カテゴリーごとに並びます。波高、見出し、要約があればその一文です。",
               ],
               [
                 "サイトがニュース画像を表示する場合（設定 ",
@@ -20709,8 +20642,9 @@ export const PAGES: readonly DocPage[] = [
                   text: "newsImages",
                   code: true,
                 },
-                "）、トップと続く 5 つの波に配信元の画像が出ます。配信元から直接読み込み、切り抜かずに全体を表示し、出典へのリンクが付きます。画像のない波には何も置きません。",
+                "）、記事に配信元の画像が出ます。配信元から直接読み込み、切り抜かずに全体を表示し、出どころへのリンクを付けます。画像のない波には何も出しません。",
               ],
+              "サイトがメールを送る場合、トップの下の行の一段が購読フォームです。",
               [
                 {
                   text: "主要メディアより早く",
@@ -20720,57 +20654,22 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "レポートのガイド",
-                  strong: true,
-                },
-                "：モデルがその日の日報に付けた見出し（まだ書かれていなければ週報のもの）と、そのうち最大 2 段落の最初の一文です。それぞれの下に、扱う波が並びます。横のリンクから",
-                {
-                  text: "日報・週報・月報",
-                  strong: true,
-                },
-                "を開けます。レポートは、その期間に最も高く立った高さの順に波を並べます。ナビゲーションの",
-                {
-                  text: "レポート",
-                  strong: true,
-                },
-                "からも開けます。",
-              ],
-              [
-                {
-                  text: "今週いちばん高い波",
-                  strong: true,
-                },
-                "は、週報の上位 5 つです。",
-              ],
-              [
-                {
-                  text: "各セクションの一番",
-                  strong: true,
-                },
-                "は、いま波のあるカテゴリーごとの最も高い波です。カテゴリーのない波はどこにも入りません。",
-              ],
-              [
-                {
                   text: "新着プロダクト",
                   strong: true,
                 },
                 "は、ローンチの場に出た新しく試せるもので、6 つまでです。ソースは一つで足りるので、波ではありません。",
               ],
-              [
-                {
-                  text: "セクションバー",
-                  strong: true,
-                },
-                "は題字の下にあり、いま波のあるカテゴリーをいつも同じ順で並べます。名前を選ぶと、",
-                {
-                  text: "各セクションの一番",
-                  strong: true,
-                },
-                "のその行へ移動します。名前にマウスを重ねるか、横の矢印を押す（タップやキーボードでも可）とパネルが開き、そのカテゴリーで最も高い波とその要約・高さ、ほかの波を 5 件まで示します。Esc かほかの場所のクリックで閉じます。スマートフォンでは名前の行だけです。",
-              ],
             ],
           },
-          "載せるもののない欄は出ません。過去の版それぞれのページも、その実行を同じ形で示しますが、レポートとセクションはありません。トップにはどの日のどの版かが書かれ、その実行の残りの波がすべて並び、その下に最新の版へ戻るリンクがあります。",
+          "載せるもののない欄は出ません。過去の版それぞれのページも、その実行を同じ形で示し、ニュースの下のリンクで最新の版に戻れます。",
+          [
+            "カテゴリーごとに",
+            {
+              text: "専用のページ",
+              strong: true,
+            },
+            "があり、題字の下のナビゲーションから開けます。最新の版のそのカテゴリーの波を、同じ組み方で示します。",
+          ],
           [
             {
               text: "潮汐表",

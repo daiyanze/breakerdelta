@@ -24,63 +24,6 @@ async function page(q: ReadQueries, path: string): Promise<string> {
 const main = (html: string) => html.slice(html.indexOf("<main"), html.indexOf("</main>"));
 const count = (text: string, part: string) => text.split(part).length - 1;
 
-describe("the reports on the latest front page", () => {
-  test("the guide's headline and links to the three reports, and the week's tallest waves (owner, 2026-12-22)", async () => {
-    const weekly = await busy.report({ kind: "weekly", limit: 5 });
-    if (weekly === null) throw new Error("busy has a weekly report");
-    const html = main(await page(busy, "/"));
-    for (const kind of ["daily", "weekly", "monthly"]) {
-      expect(html).toContain(`<a class="FrontBlocks-report" href="/reports/${kind}">`);
-    }
-    const block = html.slice(html.indexOf(">Tallest this week<"), html.indexOf(">Top of each"));
-    const peaks = [...block.matchAll(/FrontBlocks-number">(\d+)</g)].map((m) => Number(m[1]));
-    expect(peaks).toEqual(weekly.waves.slice(0, 5).map((w) => Math.round(w.peak)));
-    const zh = main(await page(busy, "/zh-hans/"));
-    expect(zh).toContain('<a class="FrontBlocks-report" href="/zh-hans/reports/daily">日报</a>');
-  });
-
-  test("the guide: a paragraph's first sentence with the waves it cites, never the lead alone; no guide, the reports' name", async () => {
-    const zh = main(await page(busy, "/zh-hans/"));
-    expect(zh).toContain(">创始人不回归，智能体第一次碰到边界</h2>");
-    expect(count(zh, '<p class="FrontBlocks-text"')).toBe(2);
-    const guide = zh.slice(zh.indexOf("FrontBlocks-guide-head"), zh.indexOf("FrontBlocks-pair"));
-    expect(guide).not.toContain("/topic/chipmaker-board-founder-ceo");
-    expect(guide).toContain("/zh-hans/topic/six-banks-offline");
-    const bare: ReadQueries = {
-      ...busy,
-      report: async (q) => {
-        const report = await busy.report(q);
-        return report === null ? null : { ...report, guide: null };
-      },
-    };
-    const none = main(await page(bare, "/zh-hans/"));
-    expect(none).toContain(">日报、周报、月报</h2>");
-    expect(none).not.toContain("FrontBlocks-text");
-  });
-
-  test("an earlier edition's page has no reports; a site whose reports cannot be read keeps its front page", async () => {
-    expect(await page(busy, "/edition/20261119T0200")).not.toContain("FrontBlocks-report");
-    const broken: ReadQueries = {
-      ...busy,
-      report: async () => {
-        throw new Error("no reports today");
-      },
-    };
-    const logged: unknown[][] = [];
-    const error = console.error;
-    console.error = (...args: unknown[]) => logged.push(args);
-    try {
-      const html = await page(broken, "/");
-      expect(html).toContain('<section class="Mosaic"');
-      expect(html).toContain("Top of each section");
-      expect(html).not.toContain("FrontBlocks-report");
-    } finally {
-      console.error = error;
-    }
-    expect(logged).toHaveLength(2);
-  });
-});
-
 /** The busy set with a change to its reports. */
 const changed = (change: (r: Report) => Report): ReadQueries => ({
   ...busy,

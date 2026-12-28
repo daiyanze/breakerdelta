@@ -101,6 +101,14 @@ export {
 } from "./Footer/Footer.tsx";
 export { FrontBlocks, type FrontBlocksProps } from "./FrontBlocks/FrontBlocks.tsx";
 export {
+  FrontSheet,
+  type FrontSheetBriefs,
+  type FrontSheetCell,
+  type FrontSheetImage,
+  type FrontSheetProps,
+  type FrontSheetStory,
+} from "./FrontSheet/FrontSheet.tsx";
+export {
   FULL_HEIGHT as HEADLINE_FULL_HEIGHT,
   Headline,
   type HeadlineLead,

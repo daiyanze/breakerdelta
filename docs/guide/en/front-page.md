@@ -1,7 +1,7 @@
 ---
 title: The front page and a topic page.
 summary: Wave height, rising waves, waves going flat, and summary labels.
-updated: 2026-12-11
+updated: 2026-12-28
 group: reading
 order: 11
 ---
@@ -10,47 +10,37 @@ order: 11
 
 The front page is the latest edition: what the site saw at its last run.
 
-- **The lead** is the tallest wave: its headline, one sentence of its
-  summary, how many independent sources it has, its height, and a small
-  chart of its height over the last 24 hours (setting `trendHours`). Hover
-  over a chart, or tap it, to see the height at that hour and the latest
-  echoes collected by then, each a link to its source.
-- **Rising now** holds the waves that are up from 24 hours ago or were not
-  waves then, by height, each with the same small chart: five with a
-  sentence of their summary, then up to nine as a number and a title. A
-  short chart is a young wave. When no wave is rising, the next tallest
-  stand there as **More waves**. The link under them opens the whole
-  ranking. One tile is the subscribe form, when the site sends email.
-- On a site that shows news images (setting `newsImages`), the lead and the
-  five waves after it show the publisher's own image, loaded from the
-  publisher, shown whole, with a link to where it came from. A wave with no
-  image has none.
+The page is set like a newspaper's front page. Every wave of the edition is
+on it once.
+
+- **The lead** is the tallest wave: its headline, its summary, how many
+  independent sources and echoes it has, and a small chart of its height
+  over the last 24 hours (setting `trendHours`). A short chart is a young
+  wave.
+- **The stories** after it are the next waves that have a summary, up to
+  twenty with the lead, tallest first. The page sets them in rows of two or
+  three columns with thin lines between, and gives the longest text the
+  widest column, so the layout changes with the news. A wave that formed
+  on the edition's day is marked **New**. A story shows no height number.
+- **Briefs** are every other wave, grouped by category: the wave's height,
+  its title and one sentence of its summary when it has one.
+- On a site that shows news images (setting `newsImages`), a story shows
+  the publisher's own image, loaded from the publisher, shown whole, with a
+  link to where it came from. A wave with no image has none.
+- One column of the row under the lead is the subscribe form, when the
+  site sends email.
 - **Before the mainstream press** lists up to four waves the site saw
   before the first mainstream outlet carried them, with how many hours
   earlier.
-- **The report's guide**: the headline a model wrote for today's report (or
-  this week's, before today's is written) and the first sentence of up to
-  two of its paragraphs, each with the waves it is about. The links beside
-  it open the **daily, weekly and monthly reports**, which rank each
-  period's waves by the tallest they stood. They are also under **Reports**
-  in the navigation.
-- **Tallest this week** is the weekly report's first five, by that peak.
-- **Top of each section** is the tallest wave of each category that has one
-  now. A wave with no category is in none.
 - **New launches** are new things to try from the launch sites, up to six;
   one source is enough, so they are not waves.
-- **The section bar** under the masthead names the categories that have a
-  wave now, always in the same order. A name jumps to that category under
-  **Top of each section**. Resting the pointer on a name, or pressing the
-  arrow beside it (also with a tap or the keyboard), opens a panel: the
-  category's tallest wave with its summary and height, and up to five more
-  of its waves. Esc or a click elsewhere closes it. On a phone the bar is
-  the row of names alone.
 
 A block with nothing to show is left out. An earlier edition's own page
-shows that run in the same layout, without the reports and the sections:
-its lead names the edition and its day, every other wave of that run is
-listed, and the link under them leads back to the latest edition.
+shows that run in the same layout, and a link under the news leads back to
+the latest edition.
+
+Each category has **its own page**, linked from the navigation under the
+nameplate: the latest edition's waves of that category, set the same way.
 
 The **tide table** has its own page, "Tide table" in the navigation. It
 shows what became a wave today, at the hour it formed, or the waves still

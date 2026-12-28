@@ -24,6 +24,7 @@ import {
   FOCUS,
   FONT_FILES,
   FOOTER,
+  FRONT_SHEET,
   fontFaceCss,
   HEADLINE,
   ICON,
@@ -1400,6 +1401,13 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(LANDING_FRONT)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--landing-front-${kebab}:${v};`);
+    }
+  });
+
+  test("the newspaper sheet's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(FRONT_SHEET)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--front-sheet-${kebab}:${v};`);
     }
   });
 
