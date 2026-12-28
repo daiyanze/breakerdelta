@@ -31,6 +31,7 @@ import {
   ILLUSTRATION,
   INDEX,
   INDEX_PHONE_ROWS,
+  ISSUE_CALENDAR,
   LANDING_FRONT,
   LANDING_HERO,
   LANDING_NAMEPLATE,
@@ -1413,6 +1414,10 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(STORY_SHEET)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--story-sheet-${kebab}:${v};`);
+    }
+    for (const [name, v] of Object.entries(ISSUE_CALENDAR)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--issue-calendar-${kebab}:${v};`);
     }
   });
 

@@ -46,6 +46,7 @@ import headlineStates from "../patterns/Headline/Headline.states.tsx";
 import independentSourcesStates from "../patterns/IndependentSources/IndependentSources.states.tsx";
 import indexStates from "../patterns/Index/Index.states.tsx";
 import indexRowStates from "../patterns/IndexRow/IndexRow.states.tsx";
+import issueCalendarStates from "../patterns/IssueCalendar/IssueCalendar.states.tsx";
 import landingCallStates from "../patterns/LandingCall/LandingCall.states.tsx";
 import landingFrontStates from "../patterns/LandingFront/LandingFront.states.tsx";
 import landingHeroStates from "../patterns/LandingHero/LandingHero.states.tsx";
@@ -167,6 +168,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("LandingHero", "patterns", landingHeroStates),
   entry("FrontSheet", "patterns", frontSheetStates),
   entry("StorySheet", "patterns", storySheetStates),
+  entry("IssueCalendar", "patterns", issueCalendarStates),
   entry("LandingFront", "patterns", landingFrontStates),
   entry("LandingNameplate", "patterns", landingNameplateStates),
   entry("LandingNotFound", "patterns", landingNotFoundStates),

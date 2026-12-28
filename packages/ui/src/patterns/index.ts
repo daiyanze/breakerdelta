@@ -124,6 +124,12 @@ export {
 } from "./IndependentSources/IndependentSources.tsx";
 export { default as Index, type IndexProps } from "./Index/Index.island.tsx";
 export { IndexRow, type IndexRowProps } from "./IndexRow/IndexRow.tsx";
+export {
+  IssueCalendar,
+  type IssueCalendarProps,
+  type IssueLink,
+  type IssueMonth,
+} from "./IssueCalendar/IssueCalendar.tsx";
 export { LandingCall, type LandingCallProps } from "./LandingCall/LandingCall.tsx";
 export {
   type FrontHeadline,

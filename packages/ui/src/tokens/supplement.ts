@@ -1973,3 +1973,15 @@ export const CONSENT_BAR = {
 export const STORY_SHEET = {
   titleMeasure: "1100px",
 } as const;
+
+/**
+ * The back issues as a calendar (owner, 2026-12-28;
+ * `design/newspaper/README.md`): the week's report's column, a cell's
+ * least height, and the room a day's number takes in a phone's list. The
+ * agent's choice.
+ */
+export const ISSUE_CALENDAR = {
+  weekly: "190px",
+  cell: "112px",
+  day: "44px",
+} as const;

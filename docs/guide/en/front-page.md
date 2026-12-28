@@ -42,6 +42,11 @@ the latest edition.
 Each category has **its own page**, linked from the navigation under the
 nameplate: the latest edition's waves of that category, set the same way.
 
+**Back issues**, in the navigation, is a calendar of the reports: each
+month's report beside the month's name, each day's daily report in its
+cell, named by its tallest wave, and each week's report at the end of its
+row. A report ranks its period's waves by the tallest they stood.
+
 The **tide table** has its own page, "Tide table" in the navigation. It
 shows what became a wave today, at the hour it formed, or the waves still
 up from the last 24 hours or 7 days. On a day with fewer than 2 new waves

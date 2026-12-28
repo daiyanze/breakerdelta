@@ -2228,6 +2228,13 @@ export const PAGES: readonly DocPage[] = [
             ", linked from the navigation under the nameplate: the latest edition's waves of that category, set the same way.",
           ],
           [
+            {
+              text: "Back issues",
+              strong: true,
+            },
+            ", in the navigation, is a calendar of the reports: each month's report beside the month's name, each day's daily report in its cell, named by its tallest wave, and each week's report at the end of its row. A report ranks its period's waves by the tallest they stood.",
+          ],
+          [
             "The ",
             {
               text: "tide table",
@@ -8314,6 +8321,14 @@ export const PAGES: readonly DocPage[] = [
               strong: true,
             },
             "，入口在报头下面的导航里：最新一期里这个分类的浪，排法相同。",
+          ],
+          [
+            "导航里的",
+            {
+              text: "往期",
+              strong: true,
+            },
+            "是一张报告的月历：月份旁边是这个月的月报，每一天的格子打开当天的日报并写着那天最高的浪，每一行的最后是那一周的周报。报告按每个浪在这段时间里的峰值排名。",
           ],
           [
             {
@@ -14495,6 +14510,14 @@ export const PAGES: readonly DocPage[] = [
               strong: true,
             },
             "，入口在報頭下面的導航裡：最新一期裡這個分類的浪，排法相同。",
+          ],
+          [
+            "導航裡的",
+            {
+              text: "往期",
+              strong: true,
+            },
+            "是一張報告的月曆：月份旁邊是這個月的月報，每一天的格子開啟當天的日報並寫著那天最高的浪，每一行的最後是那一週的週報。報告按每個浪在這段時間裡的峰值排名。",
           ],
           [
             {
@@ -20690,6 +20713,14 @@ export const PAGES: readonly DocPage[] = [
               strong: true,
             },
             "があり、題字の下のナビゲーションから開けます。最新の版のそのカテゴリーの波を、同じ組み方で示します。",
+          ],
+          [
+            "ナビゲーションの",
+            {
+              text: "バックナンバー",
+              strong: true,
+            },
+            "は、レポートのカレンダーです。月の名前の横にその月の月報、日ごとのマスにその日の日報（その日いちばん高かった波の名前つき）、各行の最後にその週の週報が並びます。レポートは、その期間に波が達した最高の高さで順位を付けます。",
           ],
           [
             {

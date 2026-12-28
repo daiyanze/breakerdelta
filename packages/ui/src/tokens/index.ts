@@ -37,6 +37,7 @@ import {
   ICON,
   ILLUSTRATION,
   INDEX,
+  ISSUE_CALENDAR,
   LANDING_FRONT,
   LANDING_HERO,
   LANDING_NAMEPLATE,
@@ -136,6 +137,7 @@ export {
   ILLUSTRATION,
   INDEX,
   INDEX_PHONE_ROWS,
+  ISSUE_CALENDAR,
   LANDING_FRONT,
   LANDING_HERO,
   LANDING_NAMEPLATE,
@@ -343,6 +345,9 @@ function staticVars(): string {
   }
   for (const [name, v] of Object.entries(STORY_SHEET)) {
     out.push(decl(`story-sheet-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(ISSUE_CALENDAR)) {
+    out.push(decl(`issue-calendar-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(LANDING_NOT_FOUND)) {
     out.push(decl(`landing-not-found-${kebab(name)}`, v));

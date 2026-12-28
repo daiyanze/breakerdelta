@@ -104,6 +104,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "Index-all",
       "Index-more",
       "IndexRow",
+      "IssueCalendar-link",
       "LandingFront-go",
       "LandingFront-row-name",
       "LandingNameplate-home",
