@@ -20,8 +20,8 @@ own masthead is `Masthead`.
   masthead this replaces.
 - The round mark is the masthead's own drawing (`MastheadMark`), coloured
   by `Masthead.css`. The mascots are `Mascot` `breaker` `standing` and
-  `delta` `napping`, board 33's poses; on night paper the cat is `blue`,
-  since its own colour is lost against the paper.
+  `delta` `napping`, board 33's poses, in the mascots' own colours in both themes
+  (owner, 2026-12-28: a lighter cat at night was too pale).
 - `LANDING_NAMEPLATE` (`--landing-nameplate-*`) in
   `src/tokens/supplement.ts`: the name's clamp (40px, 10.5vw, 132px), its
   line and tracking, the mark's size, the room above the name for the gull,
