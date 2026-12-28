@@ -30,14 +30,10 @@ import {
   ICON,
   ILLUSTRATION,
   INDEX,
-  INDEX_PHONE_ROWS,
   ISSUE_CALENDAR,
   LANDING_FRONT,
-  LANDING_HERO,
   LANDING_NAMEPLATE,
   LANDING_NOT_FOUND,
-  LANDING_SCENE,
-  LANDING_SECTIONS,
   LEDGER,
   LEDGER_ROWS,
   LIFE,
@@ -49,7 +45,6 @@ import {
   NEWSSTAND,
   NEWSSTAND_CAT,
   NEWSSTAND_PAPERS,
-  NOT_FOUND,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -67,12 +62,10 @@ import {
   SUMMARY,
   size,
   TEXT_PAGE,
-  TIDE,
   TOPIC,
   tokensCss,
   typeClassesCss,
   typeStyle,
-  WAVE_EDGE,
 } from "./index.ts";
 import { TYPE_STYLES, type TypeStyle } from "./tokens.gen.ts";
 
@@ -178,9 +171,6 @@ describe("design tokens as CSS", () => {
     expect(root).toContain(`--icon-size:${ICON.size};`);
     expect(root).toContain(`--icon-stroke:${ICON.stroke};`);
     expect(root).toContain(`--icon-theme-switch:${ICON.themeSwitch};`);
-    expect(root).toContain(`--tide-height:${TIDE.height};`);
-    expect(root).toContain(`--tide-surface:${TIDE.surface};`);
-    expect(root).toContain(`--tide-dot:${TIDE.dot};`);
     expect(root).toContain(`--control-outline:${CONTROL.outline};`);
   });
 
@@ -830,20 +820,6 @@ describe("supplement: values the design states only in prose", () => {
     expect(phone).toContain(`.sail{animation-duration:${MASTHEAD.sailPhone}}`);
   });
 
-  test("the tide table's height, surface and dot are the ones board 01 draws", async () => {
-    const html = await Bun.file(
-      `${import.meta.dir}/../../../../design/boards/Front2.dc.html`,
-    ).text();
-    const n = (v: string) => Number.parseFloat(v);
-    expect(html).toContain(
-      `<svg viewBox="0 0 860 ${n(TIDE.height)}" role="img" aria-label="{{ tideAria }}"`,
-    );
-    expect(html).toContain(
-      `<path d="{{ tideLine }}" style="fill: none; stroke: var(--blue); stroke-width: ${n(TIDE.surface)};`,
-    );
-    expect(html).toContain(`<circle cx="{{ c.x }}" cy="{{ c.y }}" r="${n(TIDE.dot)}"`);
-  });
-
   test("the echo stack's sizes are the boards', its timing the README's", async () => {
     const dir = `${import.meta.dir}/../../../../design`;
     const svg = (size: string) =>
@@ -1240,22 +1216,12 @@ describe("supplement: values the design states only in prose", () => {
     expect(root).toContain(`--empty-state-measure:${EMPTY_STATE.measure};`);
   });
 
-  test("the lifebuoy's width is board 21's, and a variable for its CSS (#138)", async () => {
-    const board = await Bun.file(
-      `${import.meta.dir}/../../../../design/boards/NotFound2.dc.html`,
-    ).text();
-    expect(board).toContain(`flex: 0 1 ${NOT_FOUND.art}`);
-    expect(board).toContain(`max-width: ${NOT_FOUND.art}`);
-    expect(root).toContain(`--not-found-art:${NOT_FOUND.art};`);
-  });
-
   test("the index values are the IndexRow README's and the boards'", async () => {
     const dir = `${import.meta.dir}/../../../../design`;
     const readme = await Bun.file(`${dir}/system/components/IndexRow/README.md`).text();
     expect(readme).toContain(`短标题 ${INDEX.titleWeight} 字重`);
     expect(readme).toContain(`${INDEX.leader} \`hair\` 点线`);
     expect(readme).toContain(`占固定 ${INDEX.numberColumn}`);
-    expect(readme).toContain(`手机只显示前 ${INDEX_PHONE_ROWS} 行`);
     const desk = await Bun.file(`${dir}/boards/Front2.dc.html`).text();
     const phone = await Bun.file(`${dir}/boards/FrontMobile.dc.html`).text();
     const number = `flex: 0 0 ${INDEX.numberColumn}; text-align: right; font-size: ${INDEX.numberSize}; font-weight: 900; color: {{ r.fg }}">{{ r.wave }}`;
@@ -1356,38 +1322,6 @@ describe("supplement: values the design states only in prose", () => {
     expect(preview).toContain(`line-height:${h.textLine};color:var(--ink-2)`);
   });
 
-  test("the landing page's first screen's values are variables for its CSS (#484)", () => {
-    for (const [name, v] of Object.entries(LANDING_HERO)) {
-      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-      expect(root).toContain(`--landing-hero-${kebab}:${v};`);
-    }
-  });
-
-  test("the landing page's scene: its values are variables, and the cat's are the newsstand cat's as shares of the island", () => {
-    const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-    for (const [name, v] of Object.entries(LANDING_SCENE)) {
-      expect(root).toContain(`--landing-scene-${kebab(name)}:${v};`);
-    }
-    for (const [name, v] of Object.entries(WAVE_EDGE)) {
-      expect(root).toContain(`--wave-edge-${kebab(name)}:${v};`);
-    }
-    // The cat is 92 of the scene's 840 units wide; every other size keeps its ratio to the 112px cat.
-    const s = LANDING_SCENE;
-    const cqi = (v: string) => Number.parseFloat(v);
-    const px = (v: string) => Number.parseFloat(v);
-    expect(cqi(s.catWidth)).toBeCloseTo((92 / 840) * 100, 2);
-    const share = cqi(s.catWidth) / px(NEWSSTAND_CAT.width);
-    expect(cqi(s.catSinkLying)).toBeCloseTo(px(NEWSSTAND_CAT.sinkLying) * share, 2);
-    expect(cqi(s.catSinkStanding)).toBeCloseTo(px(NEWSSTAND_CAT.sinkStanding) * share, 2);
-    expect(cqi(s.catHopUp)).toBeCloseTo(px(NEWSSTAND_CAT.hopUp) * share, 2);
-    expect(cqi(s.catHopDown)).toBeCloseTo(px(NEWSSTAND_CAT.hopDown) * share, 2);
-    expect(cqi(s.catHopBackUp)).toBeCloseTo(px(NEWSSTAND_CAT.hopBackUp) * share, 2);
-    // The mask is one period of the wave, and its tile is the period by the height.
-    expect(WAVE_EDGE.mask).toContain(
-      `viewBox='0 0 ${px(WAVE_EDGE.period)} ${px(WAVE_EDGE.height)}'`,
-    );
-  });
-
   test("the landing page's beat cards' values are variables for their CSS (#485)", () => {
     for (const [name, v] of Object.entries(BEAT_CARD)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
@@ -1425,13 +1359,6 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(LANDING_NOT_FOUND)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--landing-not-found-${kebab}:${v};`);
-    }
-  });
-
-  test("the landing page's middle sections' values are variables for their CSS (#486)", () => {
-    for (const [name, v] of Object.entries(LANDING_SECTIONS)) {
-      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-      expect(root).toContain(`--landing-sections-${kebab}:${v};`);
     }
   });
 

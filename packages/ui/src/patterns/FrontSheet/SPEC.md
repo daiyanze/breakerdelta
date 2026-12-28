@@ -20,7 +20,7 @@ Server-rendered, not an island; the subscribe form inside it is
   `small` and `label`. From `src/tokens/supplement.ts`: `FRONT_SHEET`
   (`--front-sheet-*`), the two-column breakpoint (`TWO_COLUMNS_FROM`), the
   CJK headline weight and tracking, `--control-hit-pad`.
-- The small chart is `WavePeek`'s `AreaChart` on `Mosaic`'s `area`
+- The small chart is `WavePeek`'s `AreaChart` on its `area`
   geometry: pale water, one blue line, all of a page's charts on one scale.
 - A news image follows ADR 0031: the publisher's, hotlinked with no
   referrer, whole in a 16:9 frame, nothing over it, its credit under it.

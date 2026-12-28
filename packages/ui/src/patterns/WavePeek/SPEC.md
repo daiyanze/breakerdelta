@@ -4,7 +4,7 @@
 
 A wave's small area chart that tells what is under it: the height at an
 hour and the echoes collected by then. An island, used beside the numbers
-of the front page's stories (`Mosaic`). `AreaChart` is the drawing alone,
+of the front page's stories (`FrontSheet`). `AreaChart` is the drawing alone,
 for the blocks where a chart sits in a link or only shows (`NextWaves`,
 `ReportIssue`).
 
@@ -18,7 +18,7 @@ for the blocks where a chart sits in a link or only shows (`NextWaves`,
 
 ## Props
 
-- `drawn`: the chart, from `Mosaic/area.ts`.
+- `drawn`: the chart, from `area.ts`.
 - `heights`: the heights, oldest first; `until`: the last one's run.
 - `api`: the wave's address in the site's API, read once, when it is first
   opened.

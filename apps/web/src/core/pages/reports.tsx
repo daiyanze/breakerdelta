@@ -31,7 +31,6 @@ import {
   type IssueLink,
   type IssueMonth,
   PageHero,
-  REPORT_LINES,
   type ReportArchiveItem,
   ReportIssue,
   type ReportPart,
@@ -158,6 +157,9 @@ export function articleOf(report: Pick<Report, "waves" | "guide">, lang: Languag
     ],
   };
 }
+
+/** How many waves of a report are read after its tallest. */
+const REPORT_LINES = 3;
 
 /** The current report of each kind; a kind with none is left out. */
 async function current(queries: Pick<ReadQueries, "report">): Promise<Report[]> {

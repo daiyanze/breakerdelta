@@ -9,7 +9,7 @@
  * `src/tokens/supplement.ts`. The boards' 14px between blocks and 6px
  * between items take the nearest spacing tokens, `space-3` and `space-2`.
  * Code (#563), inline or a block, is in the browser's code face (the tokens
- * name no monospace family, as in `LandingCall`) at the text's own size; a
+ * name no monospace family) at the text's own size; a
  * block sits in a `rule-thin` frame and scrolls sideways rather than wrap.
  * A table (the docs' comparisons) has `rule-thin` `hair` lines between
  * rows, headings in `ink-2` at `small` size, the first cell of a row in

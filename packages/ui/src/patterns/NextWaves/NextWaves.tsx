@@ -7,8 +7,8 @@
  * item is the link. Styles: `NextWaves.css`.
  */
 import type { VNode } from "preact";
-import { type AreaBox, area } from "../Mosaic/area.ts";
 import { AreaChart } from "../WavePeek/AreaChart.tsx";
+import { type AreaBox, area } from "../WavePeek/area.ts";
 
 export interface NextWave {
   href: string;

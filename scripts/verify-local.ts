@@ -275,8 +275,6 @@ export function preview(body: string, limit = 2000): string {
       /<header class="page">((?:(?!<\/header>)[\s\S])*?)<div class="(?:LandingNameplate|Masthead)"[\s>][\s\S]*?<\/header>/,
       (_, before: string) => MASTHEAD_SHOWN.replace("<!--", `${before}<!--`),
     )
-    // The front page's section bar: every category's panel, before the news.
-    .replace(/<nav class="SectionNav"[\s>][\s\S]*?<\/nav>/, SECTION_NAV_SHOWN)
     // An island's props say again what its own HTML shows.
     .replace(/(<bd-island name="[^"]*") props="[^"]*"/g, "$1");
   return page.slice(0, limit);
@@ -284,9 +282,6 @@ export function preview(body: string, limit = 2000): string {
 
 /** What `preview` prints in place of the site's masthead. */
 export const MASTHEAD_SHOWN = '<header class="page"><!-- masthead --></header>';
-
-/** What `preview` prints in place of the front page's section bar. */
-export const SECTION_NAV_SHOWN = '<nav class="SectionNav"><!-- section bar --></nav>';
 
 async function sql(args: string[]) {
   const state = need();

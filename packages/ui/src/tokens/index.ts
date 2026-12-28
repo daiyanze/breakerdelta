@@ -39,11 +39,8 @@ import {
   INDEX,
   ISSUE_CALENDAR,
   LANDING_FRONT,
-  LANDING_HERO,
   LANDING_NAMEPLATE,
   LANDING_NOT_FOUND,
-  LANDING_SCENE,
-  LANDING_SECTIONS,
   LEDGER,
   LIFE,
   MAIL_ANSWER,
@@ -54,7 +51,6 @@ import {
   MOSAIC,
   NEWSSTAND,
   NEWSSTAND_CAT,
-  NOT_FOUND,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -62,7 +58,6 @@ import {
   REPORT_ISSUE,
   RIPPLE,
   SEARCH,
-  SECTION_NAV,
   SOURCE_TILE,
   SOURCES,
   STAMP,
@@ -72,9 +67,7 @@ import {
   SUBSCRIPTION_PREFS,
   SUMMARY,
   TEXT_PAGE,
-  TIDE,
   TOPIC,
-  WAVE_EDGE,
 } from "./supplement.ts";
 import {
   COLORS,
@@ -136,14 +129,10 @@ export {
   ICON,
   ILLUSTRATION,
   INDEX,
-  INDEX_PHONE_ROWS,
   ISSUE_CALENDAR,
   LANDING_FRONT,
-  LANDING_HERO,
   LANDING_NAMEPLATE,
   LANDING_NOT_FOUND,
-  LANDING_SCENE,
-  LANDING_SECTIONS,
   LEDGER,
   LEDGER_ROWS,
   LIFE,
@@ -156,7 +145,6 @@ export {
   NEWSSTAND,
   NEWSSTAND_CAT,
   NEWSSTAND_PAPERS,
-  NOT_FOUND,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -165,7 +153,6 @@ export {
   RIPPLE,
   SEARCH,
   SEARCH_ECHOES_FIRST,
-  SECTION_NAV,
   SHARE_CARD,
   SITE_CARD,
   SOURCE_TILE,
@@ -178,10 +165,8 @@ export {
   SUMMARY,
   TEXT_PAGE,
   THREE_COLUMNS_FROM,
-  TIDE,
   TOPIC,
   TWO_COLUMNS_FROM,
-  WAVE_EDGE,
 } from "./supplement.ts";
 export type {
   ColorToken,
@@ -307,9 +292,6 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(FRONT_BLOCKS)) {
     out.push(decl(`front-blocks-${kebab(name)}`, v));
   }
-  for (const [name, v] of Object.entries(SECTION_NAV)) {
-    out.push(decl(`section-nav-${kebab(name)}`, v));
-  }
   for (const [name, v] of Object.entries(CLASSIFIED)) {
     out.push(decl(`classified-${kebab(name)}`, v));
   }
@@ -318,22 +300,11 @@ function staticVars(): string {
     out.push(decl(`footer-scene-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(FOCUS)) out.push(decl(`focus-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(TIDE)) out.push(decl(`tide-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(PAGE_HERO)) out.push(decl(`page-hero-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(REPORT_ISSUE)) {
     out.push(decl(`report-issue-${kebab(name)}`, v));
   }
-  for (const [name, v] of Object.entries(LANDING_HERO)) {
-    out.push(decl(`landing-hero-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(LANDING_SCENE)) {
-    out.push(decl(`landing-scene-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(WAVE_EDGE)) out.push(decl(`wave-edge-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(BEAT_CARD)) out.push(decl(`beat-card-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(LANDING_SECTIONS)) {
-    out.push(decl(`landing-sections-${kebab(name)}`, v));
-  }
   for (const [name, v] of Object.entries(LANDING_NAMEPLATE)) {
     out.push(decl(`landing-nameplate-${kebab(name)}`, v));
   }
@@ -373,7 +344,6 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(NEWSSTAND_CAT)) {
     if (typeof v === "string") out.push(decl(`newsstand-cat-${kebab(name)}`, v));
   }
-  for (const [name, v] of Object.entries(NOT_FOUND)) out.push(decl(`not-found-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(BACK_ISSUES)) {
     out.push(decl(`back-issues-${kebab(name)}`, v));
   }

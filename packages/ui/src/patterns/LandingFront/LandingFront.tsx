@@ -12,7 +12,7 @@ import type { ComponentChildren, VNode } from "preact";
 import { Button } from "../../primitives/Button/Button.tsx";
 import CopyLink from "../../primitives/CopyLink/CopyLink.island.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
-import { area } from "../Mosaic/area.ts";
+import { area } from "../WavePeek/area.ts";
 
 export interface FrontLink {
   href: string;
