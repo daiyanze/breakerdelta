@@ -1503,12 +1503,26 @@ export const CJK = {
  * letter beside the landing page's form (`design/landing/LandingEn.dc.html`,
  * `width: 104px`; ADR 0026, section 12; #487). `tokens.test.ts` checks that
  * the boards still say so.
+ *
+ * The reports to get are three small drawn newspapers (owner, 2026-12-27;
+ * `design/newspaper/README.md`): `paper` and `paperHeight` one sheet's
+ * size, `paperStep` how far each sheet under it shows (two more for the
+ * weekly, four more for the monthly), `paperRule` the double rule under its
+ * nameplate, `paperLine` and `paperLineGap` its lines of greeked text,
+ * `stamp` the round mark on its corner.
  */
 export const SUBSCRIBE = {
   gull: "96px",
   invalidRule: "3px",
   messageWeight: "600",
   letterGull: "104px",
+  paper: "88px",
+  paperHeight: "100px",
+  paperStep: "3px",
+  paperRule: "3px",
+  paperLine: "2px",
+  paperLineGap: "7px",
+  stamp: "26px",
 } as const;
 
 /**
