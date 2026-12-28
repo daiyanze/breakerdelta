@@ -275,6 +275,7 @@ export {
   SourceTile,
   type SourceTileProps,
 } from "./SourceTile/SourceTile.tsx";
+export { StorySheet, type StorySheetProps } from "./StorySheet/StorySheet.tsx";
 export {
   isEmailAddress,
   type SubscribeAnswer,

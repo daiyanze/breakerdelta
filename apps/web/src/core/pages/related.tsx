@@ -35,6 +35,7 @@ export function nextWaves(
   return (
     <NextWaves
       id="next-waves"
+      stacked
       title={t("next.title")}
       points={Math.max(1, ...ranking.map((row) => row.trend.length))}
       waves={up.map((ref) => {

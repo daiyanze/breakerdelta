@@ -83,7 +83,11 @@ brings it back up.
 
 ## A topic page
 
-Each wave has its own page.
+Each wave has its own page, set like a newspaper story: its section, its
+headline and its count of sources and echoes on top, the story in the wide
+column, and beside it **the wave in figures**: its height now, its high
+water, when it became a wave, how long that took from the first report,
+and how far ahead of the mainstream press the site saw it.
 
 - **The summary** is right under the headline, in the reader's language,
   with the wave's news image beside it when it has one, then any

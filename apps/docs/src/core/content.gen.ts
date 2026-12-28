@@ -2329,7 +2329,14 @@ export const PAGES: readonly DocPage[] = [
         id: "a-topic-page",
         heading: "A topic page",
         body: [
-          "Each wave has its own page.",
+          [
+            "Each wave has its own page, set like a newspaper story: its section, its headline and its count of sources and echoes on top, the story in the wide column, and beside it ",
+            {
+              text: "the wave in figures",
+              strong: true,
+            },
+            ": its height now, its high water, when it became a wave, how long that took from the first report, and how far ahead of the mainstream press the site saw it.",
+          ],
           {
             list: [
               [
@@ -8409,7 +8416,14 @@ export const PAGES: readonly DocPage[] = [
         id: "s4",
         heading: "话题页",
         body: [
-          "每个浪都有自己的页面。",
+          [
+            "每个浪都有自己的页面，按报纸上一篇报道的样子排：最上面是它的分类、标题、来源和回波的数量，宽的一栏是正文，旁边是",
+            {
+              text: "这道浪的数字",
+              strong: true,
+            },
+            "：现在的浪高、最高的浪高、什么时候成浪、从第一条报道到成浪用了多久，以及站点比主流媒体早看到多久。",
+          ],
           {
             list: [
               [
@@ -14583,7 +14597,14 @@ export const PAGES: readonly DocPage[] = [
         id: "s4",
         heading: "話題頁",
         body: [
-          "每個浪都有自己的頁面。",
+          [
+            "每個浪都有自己的頁面，按報紙上一篇報導的樣子排：最上面是它的分類、標題、來源和回波的數量，寬的一欄是正文，旁邊是",
+            {
+              text: "這道浪的數字",
+              strong: true,
+            },
+            "：現在的浪高、最高的浪高、什麼時候成浪、從第一條報導到成浪用了多久，以及站點比主流媒體早看到多久。",
+          ],
           {
             list: [
               [
@@ -20771,7 +20792,14 @@ export const PAGES: readonly DocPage[] = [
         id: "s4",
         heading: "話題のページ",
         body: [
-          "波にはそれぞれのページがあります。",
+          [
+            "波にはそれぞれのページがあり、新聞の記事のように組まれます。上にカテゴリー、見出し、ソースとエコーの数があり、広い段が本文、その横が",
+            {
+              text: "この波の数字",
+              strong: true,
+            },
+            "です。いまの波高、最高の波高、波になった時刻、最初の報道から波になるまでの時間、主要メディアよりどれだけ早く見つけたかを示します。",
+          ],
           {
             list: [
               [

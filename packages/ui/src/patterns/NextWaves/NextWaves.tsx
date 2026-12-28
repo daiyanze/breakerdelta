@@ -29,6 +29,8 @@ export interface NextWavesProps {
   waves: readonly NextWave[];
   /** Heights in a whole day's trend, as on the front page. */
   points: number;
+  /** One under another at every width: in a page's rail. */
+  stacked?: boolean;
 }
 
 const BOX: AreaBox = { width: 104, height: 34 };
@@ -37,7 +39,11 @@ export function NextWaves(props: NextWavesProps): VNode {
   const { waves, points } = props;
   const max = Math.max(0, ...waves.flatMap((w) => w.trend ?? []));
   return (
-    <section class="NextWaves" aria-labelledby={props.id}>
+    <section
+      class="NextWaves"
+      aria-labelledby={props.id}
+      {...(props.stacked === true ? { "data-stacked": true } : {})}
+    >
       <h2 class="NextWaves-name" id={props.id}>
         {props.title}
       </h2>

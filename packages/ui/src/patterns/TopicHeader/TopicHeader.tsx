@@ -62,8 +62,12 @@ export interface TopicImage {
 export interface TopicHeaderProps {
   /** The id of the headline, which names the section. */
   id: string;
-  /** The headline, in its own language. */
-  title: TopicText;
+  /**
+   * The headline, in its own language. Left out inside a `StorySheet`,
+   * which sets the headline with this `id` over the columns: then the
+   * picture comes first and the summary under it, in one column.
+   */
+  title?: TopicText;
   /** Lines under the headline: that the wave went flat, that another topic was merged into it. */
   notes?: readonly (readonly TopicNoteRun[])[];
   summary: TopicSummary | TopicNotice;
@@ -160,11 +164,15 @@ export function TopicHeader(props: TopicHeaderProps): VNode {
       class="TopicHeader"
       aria-labelledby={props.id}
       {...(image === undefined ? {} : { "data-picture": true })}
+      {...(props.title === undefined ? { "data-sheet": true } : {})}
     >
+      {props.title !== undefined || image === undefined ? null : picture(image)}
       <div class="TopicHeader-words">
-        <h1 id={props.id} class="TopicHeader-title" lang={props.title.lang}>
-          {props.title.text}
-        </h1>
+        {props.title === undefined ? null : (
+          <h1 id={props.id} class="TopicHeader-title" lang={props.title.lang}>
+            {props.title.text}
+          </h1>
+        )}
         {(props.notes ?? []).map(note)}
         {summary.kind === "published" ? (
           published(summary)
@@ -176,7 +184,7 @@ export function TopicHeader(props: TopicHeaderProps): VNode {
           </p>
         )}
       </div>
-      {image === undefined ? null : picture(image)}
+      {props.title === undefined || image === undefined ? null : picture(image)}
       <div class="TopicHeader-actions">
         <CopyLink {...props.copy} />
         {save === undefined ? null : (

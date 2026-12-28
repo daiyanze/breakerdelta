@@ -1964,3 +1964,12 @@ export const CONSENT_BAR = {
   gapX: "32px",
   gapY: "14px",
 } as const;
+
+/**
+ * A story's page as a newspaper sets it (owner, 2026-12-27;
+ * `design/newspaper/README.md`): how wide its centred headline runs. The
+ * rest is the front sheet's (`FRONT_SHEET`). The agent's choice.
+ */
+export const STORY_SHEET = {
+  titleMeasure: "1100px",
+} as const;

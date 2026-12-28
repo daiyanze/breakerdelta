@@ -80,6 +80,7 @@ import sourceList from "../patterns/SourceList/SourceList.css" with { type: "tex
 import sourceMembers from "../patterns/SourceMembers/SourceMembers.css" with { type: "text" };
 import sourceRow from "../patterns/SourceRow/SourceRow.css" with { type: "text" };
 import sourceTile from "../patterns/SourceTile/SourceTile.css" with { type: "text" };
+import storySheet from "../patterns/StorySheet/StorySheet.css" with { type: "text" };
 import subscribeForm from "../patterns/SubscribeForm/SubscribeForm.css" with { type: "text" };
 import subscriptionPrefs from "../patterns/SubscriptionPrefs/SubscriptionPrefs.css" with {
   type: "text",
@@ -155,6 +156,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/LandingCall/LandingCall.css", layer: "patterns", text: landingCall },
   { path: "patterns/LandingHero/LandingHero.css", layer: "patterns", text: landingHero },
   { path: "patterns/FrontSheet/FrontSheet.css", layer: "patterns", text: frontSheet },
+  { path: "patterns/StorySheet/StorySheet.css", layer: "patterns", text: storySheet },
   { path: "patterns/LandingFront/LandingFront.css", layer: "patterns", text: landingFront },
   {
     path: "patterns/LandingNameplate/LandingNameplate.css",

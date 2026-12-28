@@ -80,6 +80,7 @@ import sourceListStates from "../patterns/SourceList/SourceList.states.tsx";
 import sourceMembersStates from "../patterns/SourceMembers/SourceMembers.states.tsx";
 import sourceRowStates from "../patterns/SourceRow/SourceRow.states.tsx";
 import sourceTileStates from "../patterns/SourceTile/SourceTile.states.tsx";
+import storySheetStates from "../patterns/StorySheet/StorySheet.states.tsx";
 import subscribeFormStates from "../patterns/SubscribeForm/SubscribeForm.states.tsx";
 import subscriptionPrefsStates from "../patterns/SubscriptionPrefs/SubscriptionPrefs.states.tsx";
 import textPageStates from "../patterns/TextPage/TextPage.states.tsx";
@@ -165,6 +166,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("LandingCall", "patterns", landingCallStates),
   entry("LandingHero", "patterns", landingHeroStates),
   entry("FrontSheet", "patterns", frontSheetStates),
+  entry("StorySheet", "patterns", storySheetStates),
   entry("LandingFront", "patterns", landingFrontStates),
   entry("LandingNameplate", "patterns", landingNameplateStates),
   entry("LandingNotFound", "patterns", landingNotFoundStates),

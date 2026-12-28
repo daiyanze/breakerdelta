@@ -18,6 +18,14 @@ describe("read next", () => {
     expect(out).toContain('<p class="NextWaves-meta">5 sources, up 18%</p>');
   });
 
+  test("stacked, for a page's rail: marked so, the same items", () => {
+    const out = html({ stacked: true });
+    expect(out).toStartWith(
+      '<section class="NextWaves" aria-labelledby="next-waves" data-stacked="true"><h2',
+    );
+    expect(out.match(/<li class="NextWaves-wave">/g)).toHaveLength(3);
+  });
+
   test("a wave whose day is not known has no chart and no line", () => {
     const wave = { href: "/topic/x", title: { text: "<b>", lang: "ja" }, height: 12.6 };
     const out = html({ waves: [wave] });

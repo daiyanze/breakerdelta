@@ -48,3 +48,15 @@ Headlines are `display`; 40px for the lead (58px as a banner), 30, 27 and
 another. Text is `body` at 16px, justified, in two columns of its own from
 three columns on; a picture takes one of the two, or floats at the end of
 a two-column module.
+
+## The story page (2026-12-28)
+
+A wave's own page keeps the sheet's look: the section's name in blue, the
+headline centred in the banner's size over a double rule, and one line of
+sources and echoes under it. Below, two columns with a thin line between:
+the story in two thirds (the news image whole, then the summary, its
+corrections and who wrote it) and a rail in one third with the wave's
+facts as a dotted list (high water, when it became a wave, how long from
+the first report, how far ahead of the mainstream press) and "Read next"
+stacked. The wave's chart and "Who had it first" keep the full width under
+the columns. On a phone everything is one column, the rail after the story.

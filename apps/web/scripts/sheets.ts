@@ -60,6 +60,7 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "FirstSeen",
   "FrontBlocks",
   "FrontSheet",
+  "StorySheet",
   "NextWaves",
   "SectionNav",
   "ReportIssue",
