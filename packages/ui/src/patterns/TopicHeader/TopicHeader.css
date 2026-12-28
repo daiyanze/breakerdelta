@@ -18,7 +18,11 @@
     @media (min-width: 960px) {
       margin-block-start: var(--space-6);
 
-      &[data-picture] {
+      &[data-sheet] {
+        margin-block-start: 0;
+      }
+
+      &[data-picture]:not([data-sheet]) {
         grid-template-columns: minmax(0, 1fr) var(--mosaic-lead-picture);
         grid-template-rows: auto 1fr;
 

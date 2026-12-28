@@ -65,6 +65,7 @@ import {
   SOURCE_TILE,
   SOURCES,
   STAMP,
+  STORY_SHEET,
   STUB,
   SUBSCRIBE,
   SUBSCRIPTION_PREFS,
@@ -168,6 +169,7 @@ export {
   SOURCE_TILE,
   SOURCES,
   STAMP,
+  STORY_SHEET,
   STUB,
   SUBSCRIBE,
   SUBSCRIPTION_PREFS,
@@ -338,6 +340,9 @@ function staticVars(): string {
   }
   for (const [name, v] of Object.entries(FRONT_SHEET)) {
     out.push(decl(`front-sheet-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(STORY_SHEET)) {
+    out.push(decl(`story-sheet-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(LANDING_NOT_FOUND)) {
     out.push(decl(`landing-not-found-${kebab(name)}`, v));

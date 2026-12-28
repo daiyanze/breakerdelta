@@ -147,6 +147,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "SourceEchoes-row",
       "SourceHeader-home",
       "SourceRow-link",
+      "StorySheet-section",
       "SubscribeForm-choice",
       "SubscribeForm-field",
       "SubscribeForm-submit",

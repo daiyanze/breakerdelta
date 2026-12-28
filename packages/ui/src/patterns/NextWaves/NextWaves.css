@@ -11,6 +11,10 @@
 
     min-width: 0;
     margin-block-start: var(--mosaic-section-gap);
+
+    &[data-stacked] {
+      margin-block-start: var(--space-6);
+    }
   }
 
   .NextWaves-name {
@@ -35,6 +39,11 @@
 
     @media (min-width: 960px) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    [data-stacked] > & {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5);
     }
   }
 

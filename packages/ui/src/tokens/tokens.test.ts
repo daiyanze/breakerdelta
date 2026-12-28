@@ -59,6 +59,7 @@ import {
   SOURCE_TILE,
   SOURCES,
   STAMP,
+  STORY_SHEET,
   STUB,
   SUBSCRIBE,
   SUBSCRIPTION_PREFS,
@@ -1408,6 +1409,10 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(FRONT_SHEET)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--front-sheet-${kebab}:${v};`);
+    }
+    for (const [name, v] of Object.entries(STORY_SHEET)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--story-sheet-${kebab}:${v};`);
     }
   });
 

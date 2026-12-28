@@ -48,7 +48,7 @@ const told = (html: string) => {
 };
 
 describe("the topic page", () => {
-  test("in this order: the headline and the summary, the wave, who had it first, what to read next", async () => {
+  test("in this order: the headline; the summary and the wave beside the facts and what to read next; who had it first", async () => {
     const res = await get(createFixtureReadQueries("busy"), `/topic/${SLUG}`);
     expect(res.status).toBe(200);
     const html = await res.text();
@@ -57,13 +57,31 @@ describe("the topic page", () => {
       "<title>Chipmaker board rules out bringing back its founder CEO · Breaker Delta</title>",
     );
     expect(m).toStartWith(
-      '<main class="page" id="main" tabindex="-1"><section class="TopicHeader" aria-labelledby="topic-title">',
+      '<main class="page" id="main" tabindex="-1"><article class="StorySheet" aria-labelledby="topic-title">',
     );
+    // The newspaper's story page (2026-12-28): the section, the headline and one line, centred.
+    expect(m).toContain(
+      '<a class="StorySheet-section" href="/section/infrastructure-chips">Infrastructure and chips</a>',
+    );
+    expect(m).toContain('<p class="StorySheet-byline">6 independent sources, 31 echoes</p>');
+    expect(m).toContain(
+      '<div class="StorySheet-main"><section class="TopicHeader" aria-labelledby="topic-title" data-sheet="true">',
+    );
+    // The rail: what the read model says of the wave.
+    const facts = [...m.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map((x) => [x[1], x[2]]);
+    expect(facts).toEqual([
+      ["Height now", "196"],
+      ["High water", "205, Nov 13"],
+      ["Became a wave", "Nov 12"],
+      ["From first report to wave", "1 h"],
+      ["Ahead of the mainstream press", "3 h"],
+    ]);
     expect([...m.matchAll(/aria-labelledby="([^"]+)"/g)].map((x) => x[1])).toEqual([
       "topic-title",
+      "topic-title",
       "topic-life",
-      "first-seen",
       "next-waves",
+      "first-seen",
     ]);
     expect(m).toContain('lang="en">Chipmaker board rules out bringing back its founder CEO</h1>');
     // The page's one h1 is the headline; the wordmark is not a heading, and
@@ -120,7 +138,12 @@ describe("the topic page", () => {
   test("a flat topic (issue 151): a line under the headline, and its peak on pale water", async () => {
     const q = createFixtureReadQueries("busy");
     const m = main(await (await get(q, "/topic/chipmaker-arizona-plant-delay")).text());
-    expect(m).toContain('</h1><p class="TopicHeader-note">This wave went flat on Nov 12.</p>');
+    expect(m).toContain(
+      '<div class="TopicHeader-words"><p class="TopicHeader-note">This wave went flat on Nov 12.</p>',
+    );
+    // No category in the latest edition: no section line; flat: no height now.
+    expect(m).not.toContain("StorySheet-kicker");
+    expect(m).not.toContain("<dt>Height now</dt>");
     expect(m).toContain('data-flat="true"');
     expect(told(m)).toEqual([
       "142",
@@ -392,8 +415,9 @@ describe("model and source text renders as text", () => {
     const m = main(html);
     expect(m).not.toContain("<script");
     expect(m).not.toContain('href="javascript');
-    const header = m.slice(0, m.indexOf('aria-labelledby="first-seen"'));
+    const header = m.slice(0, m.indexOf('aria-labelledby="topic-life"'));
     expect([...header.matchAll(/href="([^"]+)"/g)].map((x) => x[1])).toEqual([
+      "/section/infrastructure-chips",
       "/about#who",
       `/api/v1/topics/${SLUG}`,
     ]);
