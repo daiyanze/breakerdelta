@@ -1,16 +1,18 @@
 /** @jsxImportSource react */
 /**
- * The frame every email shares (EmailTemplate README, board 29): the site's
- * name, a heavy rule, an optional tag, the content, and the dark footer with
- * why the reader gets this email and its links, the unsubscribe link among
- * them. 600px, one column, light only, inline styles; no images, so nothing
+ * The frame every email shares (EmailTemplate README, board 29), set as a
+ * newspaper since 2026-12-28 (`design/newspaper/README.md`): the site's
+ * name as the nameplate, centred over a double rule, the dateline between
+ * rules, an optional tag, the content, and under a second double rule the
+ * colophon: why the reader gets this email and its links, the unsubscribe
+ * link among them. 600px, one column, light only, inline styles; no images, so nothing
  * is lost with images off, and no motion. It writes no text of its own.
  */
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import {
   BLUE,
-  DARK_TEXT,
   font,
+  GAP,
   INK,
   INK_2,
   ON_SUN,
@@ -161,8 +163,11 @@ export function Shell({ frame, children }: { frame: Frame; children: ReactNode }
               </tr>
             ) : null}
             <tr>
-              <td style={{ padding: `${SPACE.lg} ${SPACE.xl} 0` }}>
-                <p style={{ margin: 0, ...font("clip-headline"), fontWeight: 900, color: INK }}>
+              <td
+                align="center"
+                style={{ padding: `${SPACE.xl} ${SPACE.xl} 0`, textAlign: "center" }}
+              >
+                <p style={{ margin: 0, ...font("headline-2"), fontWeight: 900, color: INK }}>
                   {frame.siteName}
                 </p>
               </td>
@@ -172,8 +177,27 @@ export function Shell({ frame, children }: { frame: Frame; children: ReactNode }
                 <div style={{ borderTop: `${RULE} solid ${INK}`, lineHeight: 0, fontSize: 0 }}>
                   &nbsp;
                 </div>
+                <div
+                  style={{
+                    marginTop: GAP,
+                    borderTop: `${THIN} solid ${INK}`,
+                    lineHeight: 0,
+                    fontSize: 0,
+                  }}
+                >
+                  &nbsp;
+                </div>
                 {frame.dateline ? (
-                  <p style={{ margin: `${SPACE.xs} 0 0`, ...small, color: INK_2 }}>
+                  <p
+                    style={{
+                      margin: 0,
+                      padding: `${SPACE.xs} 0`,
+                      borderBottom: `${THIN} solid ${INK}`,
+                      textAlign: "center",
+                      ...small,
+                      color: INK_2,
+                    }}
+                  >
                     {frame.dateline}
                   </p>
                 ) : null}
@@ -197,25 +221,32 @@ export function Shell({ frame, children }: { frame: Frame; children: ReactNode }
             ) : null}
             {children}
             <tr>
-              <td
-                style={{
-                  background: INK,
-                  color: DARK_TEXT,
-                  padding: `${SPACE.lg} ${SPACE.xl}`,
-                  ...small,
-                }}
-              >
-                <p style={{ margin: `0 0 ${SPACE.sm}` }}>{frame.footer}</p>
-                <p style={{ margin: 0 }}>
-                  {frame.links.map((link, i) => (
-                    <span key={link.href}>
-                      {i > 0 ? " · " : null}
-                      <a href={link.href} style={{ color: DARK_TEXT }}>
-                        {link.label}
-                      </a>
-                    </span>
-                  ))}
-                </p>
+              <td style={{ padding: `0 ${SPACE.xl} ${SPACE.xl}` }}>
+                <div style={{ borderTop: `${RULE} solid ${INK}`, lineHeight: 0, fontSize: 0 }}>
+                  &nbsp;
+                </div>
+                <div
+                  style={{
+                    marginTop: GAP,
+                    borderTop: `${THIN} solid ${INK}`,
+                    paddingTop: SPACE.md,
+                    textAlign: "center",
+                    ...small,
+                    color: INK_2,
+                  }}
+                >
+                  <p style={{ margin: `0 0 ${SPACE.sm}` }}>{frame.footer}</p>
+                  <p style={{ margin: 0 }}>
+                    {frame.links.map((link, i) => (
+                      <span key={link.href}>
+                        {i > 0 ? " · " : null}
+                        <a href={link.href} style={{ color: INK }}>
+                          {link.label}
+                        </a>
+                      </span>
+                    ))}
+                  </p>
+                </div>
               </td>
             </tr>
           </tbody>

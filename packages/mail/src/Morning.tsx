@@ -50,6 +50,7 @@ export interface MorningData extends Frame {
     /** "Tallest wave this morning". */
     kicker: string;
     title: string;
+    /** Not shown since 2026-12-28: a newspaper's lead has no number over its headline. */
     height: string;
     /** The summary's text; null when there is none to show. */
     summary: string | null;
@@ -152,12 +153,7 @@ export function Morning({ data }: { data: MorningData }): ReactElement {
       {lead ? (
         <Block>
           <Kicker>{lead.kicker}</Kicker>
-          <p
-            style={{ margin: `0 0 ${SPACE.sm}`, ...font("wave-number"), lineHeight: 1, color: INK }}
-          >
-            {lead.height}
-          </p>
-          <h1 style={{ margin: `0 0 ${SPACE.md}`, ...font("section"), color: INK }}>
+          <h1 style={{ margin: `0 0 ${SPACE.md}`, ...font("headline-3"), color: INK }}>
             {lead.title}
           </h1>
           {lead.summary ? (
