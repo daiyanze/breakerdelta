@@ -26,9 +26,12 @@ describe("the landing page's 404 page (issue 534)", () => {
       expect(html.slice(header, main)).toContain('<bd-island name="ThemeSwitch"');
       for (const href of ['href="/"', 'href="/zh-hans/"', 'href="/ja/"'])
         expect(html).toContain(href);
-      expect(html).toContain(`<a class="Masthead-home" href="${home}">`);
-      // The sections are the front page's: its address and the anchor.
-      expect(html).toContain(`<a class="Masthead-link" href="${home}#beats">`);
+      expect(html).toContain(
+        `<a class="LandingNameplate-home" href="${home}" aria-label="Breaker Delta">`,
+      );
+      // The mascots are in the page's own picture, so the name carries none, and no dateline.
+      expect(html.slice(header, main)).not.toContain('class="Mascot"');
+      expect(html.slice(header, main)).not.toContain("LandingNameplate-dateline");
       expect(html).toContain(`<title>${STRINGS[lang]["notFound.page"]} · Breaker Delta</title>`);
       // The picture, the heading and the two ways out: the front page and the first beat.
       const body = html.slice(main);
@@ -44,10 +47,4 @@ describe("the landing page's 404 page (issue 534)", () => {
       expect(html.slice(main)).toContain(`href="${home}"`);
     });
   }
-
-  test("the front page's links stay bare anchors", async () => {
-    expect(await (await get("/zh-hans/")).text()).toContain(
-      '<a class="Masthead-link" href="#beats">',
-    );
-  });
 });

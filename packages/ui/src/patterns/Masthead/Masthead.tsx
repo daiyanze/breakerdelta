@@ -168,7 +168,7 @@ const CREST =
   "C450,436 492,404 532,372";
 const TO_BOTTOM = " L532,532 L-20,532 Z";
 
-function Mark(): VNode {
+export function MastheadMark(): VNode {
   return (
     <svg class="Masthead-mark" viewBox="0 0 512 512" aria-hidden="true">
       <defs>
@@ -329,7 +329,7 @@ export function Masthead(props: MastheadProps): VNode {
       <div class="Masthead-row">
         <Title class="Masthead-title">
           <a class="Masthead-home" href={props.home}>
-            <Mark />
+            <MastheadMark />
             <span class="Masthead-name">{props.name}</span>
             {props.localName === undefined ? null : (
               <span class="Masthead-local">
