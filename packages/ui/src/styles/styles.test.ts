@@ -40,11 +40,11 @@ describe("uiCss() joins every .css file", () => {
 });
 
 describe("the layers", () => {
-  test("declared first, in the order tokens, base, primitives, patterns", () => {
-    expect(LAYERS).toEqual(["tokens", "base", "primitives", "patterns"]);
+  test("declared first, in the order tokens, base, dicra, primitives, patterns", () => {
+    expect(LAYERS).toEqual(["tokens", "base", "dicra", "primitives", "patterns"]);
     const [first] = sheet.children;
     expect(first?.statement).toBe(true);
-    expect(first?.prelude).toBe("@layer tokens, base, primitives, patterns");
+    expect(first?.prelude).toBe("@layer tokens, base, dicra, primitives, patterns");
     expect(sheet.children.filter((b) => b.prelude.startsWith("@layer")).length).toBeGreaterThan(1);
   });
 

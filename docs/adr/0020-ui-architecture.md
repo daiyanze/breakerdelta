@@ -1,6 +1,7 @@
 # 0020 UI architecture: Preact on the server, islands, one UI package
 
 Date: 2026-11-26. Status: proposed; the owner accepts it by merging it.
+Amended by 0046 (2026-12-28): the renderer changes from Preact to dicra.
 Builds on 0015 and 0018; answers the "choose" half of #56.
 
 ## Goal
