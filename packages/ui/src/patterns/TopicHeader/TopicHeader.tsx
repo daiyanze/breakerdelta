@@ -9,8 +9,8 @@
  * place. Server-rendered; `CopyLink` in it is an island, the earlier versions
  * are a `<details>`. Every string is finished text. Styles: `TopicHeader.css`.
  */
+import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
 import CopyLink, { type CopyLinkProps } from "../../primitives/CopyLink/CopyLink.island.tsx";
 
 /** A text with its own language. */
@@ -181,7 +181,7 @@ export function TopicHeader(props: TopicHeaderProps): JSX.Element {
         <CopyLink {...props.copy} />
         {save === undefined ? null : (
           <span class="TopicHeader-save">
-            <Button variant="secondary" href={save.href} download={save.file}>
+            <Button size="small" href={save.href} download={save.file}>
               {save.label}
             </Button>
           </span>

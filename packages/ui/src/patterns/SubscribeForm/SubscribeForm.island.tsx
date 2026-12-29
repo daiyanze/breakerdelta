@@ -28,9 +28,8 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import { listen, onMount, signal } from "dicranum";
+import { Button, listen, onMount, signal } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
 import { island } from "../../runtime/island.ts";
 import { Mascot } from "../Mascot/Mascot.tsx";
 import { onSubmit, type SubscribeFieldProps } from "./form.ts";
@@ -216,7 +215,7 @@ function SubscribeForm(props: SubscribeFieldProps): JSX.Element {
           <form class="SubscribeForm-resend" method="post" action={answer.resend.action}>
             {/* The address the server answered for, not what the field holds since. */}
             <input type="hidden" name="email" value={props.value ?? ""} />
-            <Button variant="secondary" type="submit">
+            <Button size="small" type="submit">
               {answer.resend.text}
             </Button>
           </form>

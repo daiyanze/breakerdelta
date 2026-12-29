@@ -245,14 +245,15 @@ function MailComposer(props: MailComposerProps): JSX.Element {
     const required = t.required.includes(f) && l === "en";
     if (f === "message") {
       return (
-        <div class="DeskMail-field DeskMail-wide">
+        <div class="DeskMail-field fld DeskMail-wide">
           <label class="DeskMail-label" for={fieldId}>
             {label}
           </label>
           <div class="DeskMail-bar" role="toolbar" aria-label={text.toolbar}>
             <button
               type="button"
-              class="DeskMail-tool DeskMail-bold"
+              class="btn DeskMail-bold"
+              data-size="small"
               aria-label={text.bold}
               onClick={() => tool("bold")}
             >
@@ -260,7 +261,8 @@ function MailComposer(props: MailComposerProps): JSX.Element {
             </button>
             <button
               type="button"
-              class="DeskMail-tool DeskMail-link"
+              class="btn DeskMail-link"
+              data-size="small"
               aria-label={text.link}
               onClick={() => tool("link")}
             >
@@ -268,7 +270,8 @@ function MailComposer(props: MailComposerProps): JSX.Element {
             </button>
             <button
               type="button"
-              class="DeskMail-tool"
+              class="btn"
+              data-size="small"
               aria-label={text.list}
               onClick={() => tool("list")}
             >
@@ -280,7 +283,6 @@ function MailComposer(props: MailComposerProps): JSX.Element {
               message = el;
             }}
             id={fieldId}
-            class="DeskMail-control DeskMail-message"
             rows={7}
             lang={l}
             value={value}
@@ -292,14 +294,13 @@ function MailComposer(props: MailComposerProps): JSX.Element {
     }
     const short = f === "buttonLabel" || f === "buttonHref";
     return (
-      <div class={`DeskMail-field ${short ? "" : "DeskMail-wide"}`}>
+      <div class={`DeskMail-field fld ${short ? "" : "DeskMail-wide"}`}>
         <label class="DeskMail-label" for={fieldId}>
           {label}
         </label>
         {f === "wrote" || f === "should" ? (
           <textarea
             id={fieldId}
-            class="DeskMail-control"
             rows={2}
             lang={l}
             value={value}
@@ -309,7 +310,6 @@ function MailComposer(props: MailComposerProps): JSX.Element {
         ) : (
           <input
             id={fieldId}
-            class="DeskMail-control"
             type={f === "buttonHref" ? "url" : "text"}
             lang={l}
             value={value}
@@ -377,13 +377,12 @@ function MailComposer(props: MailComposerProps): JSX.Element {
           </div>
         </fieldset>
         <div class="DeskMail-row">
-          <div class="DeskMail-field">
+          <div class="DeskMail-field fld">
             <label class="DeskMail-label" for={`${id}-to`}>
               {text.to}
             </label>
             <select
               id={`${id}-to`}
-              class="DeskMail-control"
               value={to.peek()}
               onChange={(e) => {
                 to.value = e.currentTarget.value as MailDraftValue["to"];
@@ -394,13 +393,12 @@ function MailComposer(props: MailComposerProps): JSX.Element {
               ))}
             </select>
           </div>
-          <div class="DeskMail-field">
+          <div class="DeskMail-field fld">
             <label class="DeskMail-label" for={`${id}-subject`}>
               {text.subject}
             </label>
             <input
               id={`${id}-subject`}
-              class="DeskMail-control"
               type="text"
               value={subject.peek()}
               aria-required={true}
@@ -410,20 +408,21 @@ function MailComposer(props: MailComposerProps): JSX.Element {
             />
           </div>
         </div>
-        <div class="DeskMail-langs" role="tablist" aria-label={text.languages}>
-          {props.languages.map((l) => (
-            <button
-              type="button"
-              role="tab"
-              class="DeskMail-lang"
-              aria-selected={() => l.lang === lang.value}
-              onClick={() => {
-                lang.value = l.lang;
-              }}
-            >
-              {() => fill(l.label, audience.value?.byLang[l.lang] ?? 0)}
-            </button>
-          ))}
+        <div class="tabs">
+          <div class="tabs-list" data-kind="group" role="tablist" aria-label={text.languages}>
+            {props.languages.map((l) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={() => l.lang === lang.value}
+                onClick={() => {
+                  lang.value = l.lang;
+                }}
+              >
+                {() => fill(l.label, audience.value?.byLang[l.lang] ?? 0)}
+              </button>
+            ))}
+          </div>
         </div>
         <div class="DeskMail-fields" role="tabpanel">
           {() => {
@@ -444,10 +443,10 @@ function MailComposer(props: MailComposerProps): JSX.Element {
             <div class="DeskMail-ask">
               <p class="DeskMail-askText">{() => fill(text.confirm, total())}</p>
               <div class="DeskMail-actions">
-                <button type="button" class="Button" onClick={write}>
+                <button type="button" class="btn" onClick={write}>
                   {text.cancel}
                 </button>
-                <button type="submit" class="Button" data-variant="solid">
+                <button type="submit" class="btn" data-kind="main">
                   {text.confirmYes}
                 </button>
               </div>
@@ -457,23 +456,17 @@ function MailComposer(props: MailComposerProps): JSX.Element {
         {() =>
           step.value === "test" ? (
             <div class="DeskMail-ask">
-              <div class="DeskMail-field">
+              <div class="DeskMail-field fld">
                 <label class="DeskMail-label" for={`${id}-test`}>
                   {text.testTo}
                 </label>
-                <input
-                  id={`${id}-test`}
-                  class="DeskMail-control"
-                  type="email"
-                  name="testTo"
-                  autocomplete="email"
-                />
+                <input id={`${id}-test`} type="email" name="testTo" autocomplete="email" />
               </div>
               <div class="DeskMail-actions">
-                <button type="button" class="Button" onClick={write}>
+                <button type="button" class="btn" onClick={write}>
                   {text.cancel}
                 </button>
-                <button type="submit" class="Button" formaction={props.testAction}>
+                <button type="submit" class="btn" formaction={props.testAction}>
                   {text.testGo}
                 </button>
               </div>
@@ -483,14 +476,14 @@ function MailComposer(props: MailComposerProps): JSX.Element {
         <div class="DeskMail-actions">
           <button
             type="button"
-            class="Button"
+            class="btn"
             onClick={() => {
               step.value = "test";
             }}
           >
             {text.test}
           </button>
-          <button type="button" class="Button DeskMail-danger" onClick={trySend}>
+          <button type="button" class="btn DeskMail-danger" onClick={trySend}>
             {() => fill(text.send, total())}
           </button>
         </div>

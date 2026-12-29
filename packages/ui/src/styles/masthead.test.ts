@@ -61,8 +61,8 @@ describe("the masthead's stylesheet", () => {
     // hidden label keep to one line; the name and the navigation wrap.
     expect(
       rules.filter((r) => r.declarations.some(([q]) => q === "white-space")).map((r) => r.selector),
-    ).toEqual([".Masthead[data-bar][data-edition] .SearchEntry-label", ".Masthead-edition-text"]);
-    expect(wraps("white-space").map(([, v]) => v)).toEqual(["nowrap", "nowrap"]);
+    ).toEqual([".Masthead-edition-text"]);
+    expect(wraps("white-space").map(([, v]) => v)).toEqual(["nowrap"]);
     expect(decls(".Masthead-name")).toEqual({ "min-width": "0", "overflow-wrap": "anywhere" });
   });
 

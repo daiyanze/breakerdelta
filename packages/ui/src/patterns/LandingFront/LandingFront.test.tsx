@@ -44,10 +44,10 @@ describe("the landing page's newspaper front page", () => {
   test("the article's first button is the main action", () => {
     const html = body(<LandingFront {...state("default")} />);
     expect(html).toContain(
-      '<a class="Button" href="https://ai-tech.example.org/" data-variant="solid">Open the AI and tech beat</a>',
+      '<a class="btn" data-kind="main" href="https://ai-tech.example.org/">Open the AI and tech beat</a>',
     );
     expect(html).toContain(
-      '<a class="Button" href="https://ai-tech.example.org/about#height">How height is computed</a>',
+      '<a class="btn" href="https://ai-tech.example.org/about#height">How height is computed</a>',
     );
   });
 
@@ -85,7 +85,7 @@ describe("the landing page's newspaper front page", () => {
     // No form: the line and the feed.
     expect(html).not.toContain("<form");
     expect(html).toContain(
-      '<a class="Button" href="https://ai-tech.example.org/feed.xml">Atom feed</a>',
+      '<a class="btn" href="https://ai-tech.example.org/feed.xml">Atom feed</a>',
     );
   });
 

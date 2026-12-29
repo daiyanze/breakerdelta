@@ -93,7 +93,7 @@ function Published(s: PublishedSummary): JSX.Element {
       )}
       {s.caution === undefined ? null : <p class="WhatHappened-aside">{s.caution}</p>}
       {s.corrections.map((c) => (
-        <Notice correction={{ title: c.title, text: c.text, kept: c.kept }} />
+        <Notice title={c.title} text={c.text} kept={c.kept} />
       ))}
       <p
         class={unverified ? "WhatHappened-body" : "WhatHappened-body WhatHappened-drop"}

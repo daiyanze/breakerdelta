@@ -10,8 +10,8 @@
  *
  * Styles: `DeskPreview.css`.
  */
+import { Button } from "dicranum";
 import type { Child, JSX } from "dicranum/jsx-runtime";
-import { Button } from "../../primitives/index.ts";
 
 export interface DeskPreviewProps {
   /** "How it will look in public". */
@@ -41,7 +41,7 @@ export function DeskPreview(props: DeskPreviewProps): JSX.Element {
         {props.fields.map((f) => (
           <input type="hidden" name={f.name} value={f.value} />
         ))}
-        <Button type="submit" variant="solid">
+        <Button type="submit" kind="main">
           {props.button}
         </Button>
         <a class="DeskPreview-back" href={props.back.href}>

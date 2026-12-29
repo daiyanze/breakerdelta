@@ -16,7 +16,7 @@
     "@bd/ports": "workspace:*",
     "@bd/queries": "workspace:*",
     "@bd/ui": "workspace:*",
-    "dicranum": "0.2.0",
+    "dicranum": "0.2.1",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {

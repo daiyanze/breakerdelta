@@ -263,7 +263,7 @@ describe("a report's page (owner, 2026-12-22)", () => {
       '<span class="IssueCalendar-day">22</span></li><li class="IssueCalendar-cell" data-weekly>' +
         '<a class="IssueCalendar-link" href="/zh-hans/reports/weekly/2026-11-16"',
     );
-    expect(out).toContain('href="/zh-hans/archive" data-variant="secondary">1.0 之前的旧版</a>');
+    expect(out).toContain('href="/zh-hans/archive">1.0 之前的旧版</a>');
     expect(await page(busy, "/reports")).toContain(
       '<a class="LandingNameplate-link" href="/reports" aria-current="page">Back issues</a>',
     );

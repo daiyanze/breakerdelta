@@ -12,8 +12,8 @@
  * link to more of it, and a note. Finished text and ready hrefs; no island.
  * Styles: `SearchResults.css`.
  */
+import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
 import type { SourceKind } from "../SourceTile/tile.tsx";
 import { Tile } from "../SourceTile/tile.tsx";
 import { Marked, type MarkedText } from "./marked.tsx";

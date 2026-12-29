@@ -15,14 +15,12 @@ const correction: DeskPreviewProps = {
   back: { href: "/admin?tab=corrections", label: "Change it" },
   children: (
     <Notice
-      correction={{
-        title: "Corrected Dec 4, 14:20",
-        text: {
-          lang: "en",
-          text: "The outage report count now reads “more than 500”. Version 1 said 5,000.",
-        },
-        kept: "The original stays beside it.",
+      title="Corrected Dec 4, 14:20"
+      text={{
+        lang: "en",
+        text: "The outage report count now reads “more than 500”. Version 1 said 5,000.",
       }}
+      kept="The original stays beside it."
     />
   ),
 };

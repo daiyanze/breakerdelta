@@ -141,7 +141,7 @@ describe("this machine only", () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain(
-      '<p class="DeskSignIn-message">Opened from this computer. No password is needed.</p><a class="Button" href="/admin" data-variant="solid">Go to the desk</a>',
+      '<p class="DeskSignIn-message">Opened from this computer. No password is needed.</p><a class="btn" data-kind="main" href="/admin">Go to the desk</a>',
     );
     expect(html).not.toContain('type="password"');
   });
@@ -287,7 +287,7 @@ describe("password", () => {
     // Without a query layer the time is UTC's; no field, the button disabled.
     expect(html).toContain("Too many attempts. Try again at 09:15.");
     expect(html).not.toContain('type="password"');
-    expect(html).toContain('data-variant="solid" disabled>Open the desk</button>');
+    expect(html).toContain('data-kind="main" disabled>Open the desk</button>');
   });
 
   test("the time to try again is the site's time zone's (issue 152)", async () => {
@@ -467,7 +467,7 @@ describe("Cloudflare Access", () => {
     )("/admin/sign-in", { headers: { "cf-access-jwt-assertion": t } });
     expect(res.status).toBe(200);
     expect(await res.text()).toContain(
-      'Signed in through Cloudflare Access as <strong>editor@example.org</strong>.</p><a class="Button" href="/admin" data-variant="solid">Go to the desk</a>',
+      'Signed in through Cloudflare Access as <strong>editor@example.org</strong>.</p><a class="btn" data-kind="main" href="/admin">Go to the desk</a>',
     );
   });
 });
@@ -490,7 +490,7 @@ describe("sign-in proxy", () => {
     });
     expect(res.status).toBe(200);
     expect(await res.text()).toContain(
-      'Signed in through your proxy as <strong>ana</strong>.</p><a class="Button" href="/admin"',
+      'Signed in through your proxy as <strong>ana</strong>.</p><a class="btn" data-kind="main" href="/admin"',
     );
   });
   test("someone not on the list can switch the language, and still has no way in", async () => {

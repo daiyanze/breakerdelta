@@ -163,18 +163,18 @@ function Next(props: DeskMailProps["next"] & { off: boolean }): JSX.Element {
           <div class="DeskMail-actions">
             <form method="get" action={props.preview.action} target="_blank" rel="noopener">
               <input type="hidden" name="lang" value={props.preview.lang} />
-              <button type="submit" class="Button">
+              <button type="submit" class="btn">
                 {props.preview.label}
               </button>
             </form>
             <form method="get" action={props.test.action}>
               {hiddenFields(props.test.fields)}
-              <button type="submit" class="Button">
+              <button type="submit" class="btn">
                 {props.test.label}
               </button>
             </form>
             <form method="post" action={props.hold.action}>
-              <button type="submit" class="Button">
+              <button type="submit" class="btn">
                 {props.hold.label}
               </button>
             </form>
@@ -182,21 +182,14 @@ function Next(props: DeskMailProps["next"] & { off: boolean }): JSX.Element {
         )}
         {props.asking === undefined || props.off ? null : (
           <form class="DeskMail-row DeskMail-ask" method="post" action={props.asking.action}>
-            <div class="DeskMail-field">
+            <div class="DeskMail-field fld">
               <label class="DeskMail-label" for="DeskMail-test-to">
                 {props.asking.label}
               </label>
-              <input
-                id="DeskMail-test-to"
-                class="DeskMail-control"
-                type="email"
-                name="to"
-                autocomplete="email"
-                required
-              />
+              <input id="DeskMail-test-to" type="email" name="to" autocomplete="email" required />
             </div>
             <div class="DeskMail-actions">
-              <button type="submit" class="Button">
+              <button type="submit" class="btn">
                 {props.asking.go}
               </button>
               <a class="DeskMail-cancel" href={props.asking.cancel.href}>
@@ -217,13 +210,12 @@ function Delivery(props: DeskMailProps["delivery"]): JSX.Element {
     f: { label: string; value: string },
     type: "text" | "email" | "time" = "text",
   ) => (
-    <div class="DeskMail-field">
+    <div class="DeskMail-field fld">
       <label class="DeskMail-label" for={`DeskMail-${id}`}>
         {f.label}
       </label>
       <input
         id={`DeskMail-${id}`}
-        class="DeskMail-control"
         type={type}
         name={id}
         value={f.value}
@@ -236,11 +228,11 @@ function Delivery(props: DeskMailProps["delivery"]): JSX.Element {
     f: { label: string; value: string },
     options: readonly DeskMailChoice[],
   ) => (
-    <div class="DeskMail-field">
+    <div class="DeskMail-field fld">
       <label class="DeskMail-label" for={`DeskMail-${id}`}>
         {f.label}
       </label>
-      <select id={`DeskMail-${id}`} class="DeskMail-control" name={id}>
+      <select id={`DeskMail-${id}`} name={id}>
         {options.map((o) => (
           <option value={o.value} selected={o.value === f.value}>
             {o.label}
@@ -296,14 +288,14 @@ function Delivery(props: DeskMailProps["delivery"]): JSX.Element {
             {props.domain.checked === undefined ? null : (
               <span class="DeskMail-small">{props.domain.checked}</span>
             )}
-            <button type="submit" class="Button" formaction={props.domain.button.action}>
+            <button type="submit" class="btn" formaction={props.domain.button.action}>
               {props.domain.button.label}
             </button>
           </div>
         </div>
         <p class="DeskMail-small">{props.small}</p>
         <div>
-          <button type="submit" class="Button" data-variant="solid">
+          <button type="submit" class="btn" data-kind="main">
             {props.save}
           </button>
         </div>
@@ -335,20 +327,19 @@ function Subscribers(props: DeskMailProps["subscribers"] & { off: boolean }): JS
       </ul>
       {props.off ? null : (
         <form class="DeskMail-row DeskMail-find" method="post" action={props.find.action}>
-          <div class="DeskMail-field DeskMail-grow">
+          <div class="DeskMail-field fld DeskMail-grow">
             <label class="DeskMail-label" for="DeskMail-find">
               {props.find.label}
             </label>
             <input
               id="DeskMail-find"
-              class="DeskMail-control"
               type="email"
               name="email"
               value={props.find.value}
               autocomplete="off"
             />
           </div>
-          <button type="submit" class="Button">
+          <button type="submit" class="btn">
             {props.find.button}
           </button>
         </form>
@@ -361,21 +352,21 @@ function Subscribers(props: DeskMailProps["subscribers"] & { off: boolean }): JS
           <div class="DeskMail-actions">
             <form method="post" action={props.person.export.action}>
               <input type="hidden" name="id" value={props.person.id} />
-              <button type="submit" class="Button">
+              <button type="submit" class="btn">
                 {props.person.export.label}
               </button>
             </form>
             {props.person.resume === undefined ? null : (
               <form method="post" action={props.person.resume.action}>
                 <input type="hidden" name="id" value={props.person.id} />
-                <button type="submit" class="Button">
+                <button type="submit" class="btn">
                   {props.person.resume.label}
                 </button>
               </form>
             )}
             <form method="post" action={props.person.delete.action}>
               <input type="hidden" name="id" value={props.person.id} />
-              <button type="submit" class="Button DeskMail-danger">
+              <button type="submit" class="btn DeskMail-danger">
                 {props.person.delete.label}
               </button>
             </form>
@@ -389,7 +380,7 @@ function Subscribers(props: DeskMailProps["subscribers"] & { off: boolean }): JS
           <input type="hidden" name="step" value="yes" />
           <p>{props.ask.text}</p>
           <div class="DeskMail-actions">
-            <button type="submit" class="Button DeskMail-danger">
+            <button type="submit" class="btn DeskMail-danger">
               {props.ask.yes}
             </button>
             <a class="DeskMail-cancel" href={props.ask.cancel.href}>
@@ -400,7 +391,7 @@ function Subscribers(props: DeskMailProps["subscribers"] & { off: boolean }): JS
       )}
       {props.off ? null : (
         <form method="post" action={props.exportList.action}>
-          <button type="submit" class="Button">
+          <button type="submit" class="btn">
             {props.exportList.label}
           </button>
         </form>

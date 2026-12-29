@@ -322,9 +322,9 @@ async function results(
   }
   const list = countList(result.counts, t);
   const filter = (section: SearchSectionId | null, label: string) => ({
+    value: section ?? "all",
     href: searchHref(query, section, lang, meta),
     label,
-    current: section === only,
   });
   const { groups } = await q.sources();
   return {
@@ -335,6 +335,7 @@ async function results(
       ),
       filters: {
         label: t("search.filter"),
+        now: only ?? "all",
         items: [
           filter(null, t("search.filter.all")),
           ...SEARCH_SECTIONS.map((s) =>

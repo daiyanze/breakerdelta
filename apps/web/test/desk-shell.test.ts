@@ -80,9 +80,9 @@ const choose = (lang: string, origin = LOCAL): RequestInit => ({
 
 /** Each tab's name and whether it is selected, in order. */
 const tabs = (html: string) =>
-  [
-    ...html.matchAll(/<a class="DeskTabs-tab" role="tab"[^>]*aria-selected="(\w+)"[^>]*>([^<]*)</g),
-  ].map(([, selected, name]) => `${name}${selected === "true" ? " (selected)" : ""}`);
+  [...html.matchAll(/<a role="tab"[^>]*aria-selected="(\w+)"[^>]*>([^<]*)</g)].map(
+    ([, selected, name]) => `${name}${selected === "true" ? " (selected)" : ""}`,
+  );
 
 /** The sign-in select's options, the picked one marked. */
 const methods = (html: string) =>

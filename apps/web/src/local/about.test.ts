@@ -23,7 +23,7 @@ describe("the about page, issue 132", () => {
       ["/ja/about", "ja"],
     ] as const) {
       const html = await page(q, path);
-      expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}" data-sheet>`);
+      expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}" data-ui="newspaper" data-sheet>`);
       expect(html).not.toContain(`<a class="LandingNameplate-link" href="${path}"`);
       expect(html).toContain(`<a class="Footer-link" href="${path}">`);
       const ids = [...main(html).matchAll(/<section class="Band" id="(\w+)"/g)].map((m) => m[1]);

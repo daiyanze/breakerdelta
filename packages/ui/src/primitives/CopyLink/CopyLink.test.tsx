@@ -76,7 +76,7 @@ describe("markup", () => {
   test("an island around a secondary button and an empty status", () => {
     expect(html()).toStartWith('<!doctype html><bd-island name="CopyLink" props="');
     expect(html()).toEndWith(
-      '><span class="CopyLink"><button type="button" class="Button" data-variant="secondary"><span class="CopyLink-texts"><span class="CopyLink-text">Copy link</span><span class="CopyLink-text CopyLink-other">Copied</span><span class="CopyLink-text CopyLink-other">Not copied</span></span></button><span class="CopyLink-status" role="status"></span></span></bd-island>',
+      '><span class="CopyLink"><button type="button" class="btn" data-size="small"><span class="CopyLink-texts"><span class="CopyLink-text">Copy link</span><span class="CopyLink-text CopyLink-other">Copied</span><span class="CopyLink-text CopyLink-other">Not copied</span></span></button><span class="CopyLink-status" role="status"></span></span></bd-island>',
     );
     expect(html("idle")).toContain('role="status"></span>');
   });

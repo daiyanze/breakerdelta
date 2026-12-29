@@ -13,7 +13,7 @@ the page's own address, so a result page is a URL that can be shared.
 - Boards 26 (`Search2.dc.html`), 27
   (`Search2Mobile.dc.html`) and 28
   (`SearchNone2.dc.html`), the first section of `<main>`.
-- The filters are the `Filters` primitive, the button a `solid` `Button`.
+- The filters are dicranum's `LinkTabs` of kind `group`, the button its main `Button`.
 - Tokens: the label `small` in `ink-2`; the box in the display family over a
   `rule-heavy` `ink` rule; the sentence `lead-body`'s size on desktop and
   line in `ink-2`; `space-3` to `space-7` for the gaps and the padding (board
@@ -37,7 +37,7 @@ the page's own address, so a result page is a URL that can be shared.
 - `button`: the button's text.
 - `summary`: how much matched, finished text; left out with no query or
   nothing found. Rendered with `role="status"`, as board 26's `aria-live`.
-- `filters`: `Filters`' props; left out with no query or nothing found.
+- `filters`: `LinkTabs`' props (label, the open one's value, the links); left out with no query or nothing found.
 
 ## States
 

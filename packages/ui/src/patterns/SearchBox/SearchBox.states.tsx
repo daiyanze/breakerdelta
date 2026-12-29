@@ -4,11 +4,12 @@ import { SearchBox, type SearchBoxProps } from "./SearchBox.tsx";
 
 const filters = (q: string, counts: readonly [number, number, number]) => ({
   label: "Filter",
+  now: "all",
   items: [
-    { href: `/search?q=${q}`, label: "Everything", current: true },
-    { href: `/search?q=${q}&in=waves`, label: `Waves, ${counts[0]}`, current: false },
-    { href: `/search?q=${q}&in=echoes`, label: `Echoes, ${counts[1]}`, current: false },
-    { href: `/search?q=${q}&in=sources`, label: `Sources, ${counts[2]}`, current: false },
+    { value: "all", href: `/search?q=${q}`, label: "Everything" },
+    { value: "waves", href: `/search?q=${q}&in=waves`, label: `Waves, ${counts[0]}` },
+    { value: "echoes", href: `/search?q=${q}&in=echoes`, label: `Echoes, ${counts[1]}` },
+    { value: "sources", href: `/search?q=${q}&in=sources`, label: `Sources, ${counts[2]}` },
   ],
 });
 
@@ -46,11 +47,12 @@ const STATES: Readonly<Record<string, SearchBoxProps>> = {
     summary: "3 个浪、31 条回波和 1 个来源提到“芯片厂商”。回波标题按来源发布时的原文搜索。",
     filters: {
       label: "筛选",
+      now: "all",
       items: [
-        { href: "/zh/search?q=x", label: "全部", current: true },
-        { href: "/zh/search?q=x&in=waves", label: "浪，3", current: false },
-        { href: "/zh/search?q=x&in=echoes", label: "回波，31", current: false },
-        { href: "/zh/search?q=x&in=sources", label: "来源，1", current: false },
+        { value: "all", href: "/zh/search?q=x", label: "全部" },
+        { value: "waves", href: "/zh/search?q=x&in=waves", label: "浪，3" },
+        { value: "echoes", href: "/zh/search?q=x&in=echoes", label: "回波，31" },
+        { value: "sources", href: "/zh/search?q=x&in=sources", label: "来源，1" },
       ],
     },
   },
@@ -63,11 +65,12 @@ const STATES: Readonly<Record<string, SearchBoxProps>> = {
       "「半導体メーカー」を含むのは波 3 件、エコー 31 件、ソース 1 件。エコーの見出しはソースが公開したままの言葉で検索します。",
     filters: {
       label: "絞り込み",
+      now: "all",
       items: [
-        { href: "/ja/search?q=x", label: "すべて", current: true },
-        { href: "/ja/search?q=x&in=waves", label: "波、3", current: false },
-        { href: "/ja/search?q=x&in=echoes", label: "エコー、31", current: false },
-        { href: "/ja/search?q=x&in=sources", label: "ソース、1", current: false },
+        { value: "all", href: "/ja/search?q=x", label: "すべて" },
+        { value: "waves", href: "/ja/search?q=x&in=waves", label: "波、3" },
+        { value: "echoes", href: "/ja/search?q=x&in=echoes", label: "エコー、31" },
+        { value: "sources", href: "/ja/search?q=x&in=sources", label: "ソース、1" },
       ],
     },
   },
