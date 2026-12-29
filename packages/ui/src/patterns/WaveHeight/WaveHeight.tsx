@@ -1,65 +1,41 @@
 /** @jsxImportSource dicranum */
-/**
- * "How tall is a wave?" on the about page (#132, boards 09 and 10): a band
- * whose content is the parts of wave height, each a name and a sentence,
- * then the decay chart and a line under it. The chart draws a sample
- * height of 200 halving with each half-life: 100 after one, 50 after two,
- * on an exact exponential curve. The page names the two marks on the time
- * axis ("24 hours", "48 hours") and the chart, and passes every word.
- * Styles: `WaveHeight.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 
 export interface WaveHeightPart {
-  /** "Echoes". */
   name: string;
-  /** What it counts. */
   text: string;
 }
 
 export interface WaveHeightProps {
-  /** Unique on the page: the band's id. */
   id: string;
-  /** The section's own id, for links into it (`/about#height`). */
   anchor?: string;
-  /** The section's name in the rail. */
   name: string;
-  /** One sentence under the name. */
   note?: string;
-  /** The parts of the height, in order. */
   parts: readonly WaveHeightPart[];
   chart: {
-    /** The chart's accessible name: what the curve shows. */
     label: string;
-    /** The time axis at one half-life and at two ("24 hours", "48 hours"). */
     first: string;
     second: string;
   };
-  /** The line under the chart. */
   caption: string;
 }
 
-/** The chart's frame, in its own units: where time starts and ends, and the baseline. */
 const LEFT = 20;
 const RIGHT = 500;
 const BASE = 160;
-/** One half-life along the time axis, and the sample start height's rise above the baseline. */
 const HALF = 120;
 const RISE = 140;
-/** The sample start height the labels name. */
 const START = 200;
 
 const yAt = (x: number) => BASE - RISE * 0.5 ** ((x - LEFT) / HALF);
 const round = (n: number) => Math.round(n * 10) / 10;
 
-/** The curve from the start to the right edge, a point every 10 units. */
 const CURVE = Array.from(
   { length: (RIGHT - LEFT) / 10 + 1 },
   (_, k) => `${k === 0 ? "M" : "L"}${LEFT + k * 10},${round(yAt(LEFT + k * 10))}`,
 ).join(" ");
 
-/** The start and the two half-lives: x, y and the height there. */
 const MARKS = [0, 1, 2].map((n) => ({
   x: LEFT + n * HALF,
   y: round(yAt(LEFT + n * HALF)),

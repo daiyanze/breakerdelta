@@ -1,13 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The desk's pages under `/admin` (#74). The desk itself is the shell of
- * board 24 (#139): the dark top bar, its tabs and the Settings tab's
- * sign-in option; the other tabs' content comes with their own issues. The
- * sign-in page and the pages that say why the desk did not open are board
- * 45's (#152). Strings: `desk.*`, the shell's under the keys of
- * `design/strings/desk-shell.json`; `signin.*`, the sign-in page's, of
- * `design/strings/desk-signin.json`.
- */
 import { type Language, LanguageSchema } from "@bd/contracts";
 import type { DeskSignInMethod, DeskTopic } from "@bd/ports";
 import {
@@ -37,16 +28,12 @@ import { siteHead } from "./head.tsx";
 export const DESK_PATH = "/admin";
 export const DESK_SIGN_IN_PATH = "/admin/sign-in";
 export const DESK_SIGN_OUT_PATH = "/admin/sign-out";
-/** Where the top bar's language switch posts (#139). */
 export const DESK_LANGUAGE_PATH = "/admin/language";
 
-/** The name in the top bar: board 24 draws the wordmark in every language. */
 const WORDMARK = "Breaker Delta";
 
-/** The desk speaks every language, whichever the site publishes. */
 const LANGUAGES: readonly Language[] = LanguageSchema.options;
 
-/** The four sign-in methods, in board 24's order, each with its name and help line. */
 const METHODS = [
   { method: "local", name: "desk.ac1", help: "desk.ac1H" },
   { method: "password", name: "desk.ac2", help: "desk.ac2H" },
@@ -55,39 +42,22 @@ const METHODS = [
 ] as const satisfies readonly { method: DeskSignInMethod; name: StringKey; help: StringKey }[];
 
 export interface DeskView {
-  /** Who is signed in. */
   account: string;
-  /** How they got in: the configured sign-in method, which the Settings tab shows picked. */
   method: DeskSignInMethod;
-  /** The method has a sign-out (the password's session). */
   canSignOut: boolean;
-  /** The tab asked for (`?tab=`); Settings when it names none. */
   tab: string | null;
-  /** What the tabs show (#140); null where there is no pipeline to read from. */
   data?: DeskData | null;
-  /** The open tab's notice, refused form or preview. */
   state?: TabState;
-  /** The topic a merge or a move goes into, for its preview. */
   into?: DeskTopic | null;
-  /** Now, epoch ms: the time a correction's preview says. */
   now?: number;
-  /** The Mail tab's view and what the last action left (#156); null without a pipeline to ask. */
   mail?: MailPanel | null;
 }
 
-/**
- * The theme switch in the desk's top bar (#454): the site's `ThemeSwitch`
- * with its strings, so a choice made here holds on the site and the reverse.
- */
 function deskTheme(lang: Language): JSX.Element {
   const t = translator(lang);
   return <ThemeSwitch toDark={t("theme.toDark")} toLight={t("theme.toLight")} />;
 }
 
-/**
- * The desk's top bar for a signed-in editor: who, the language and theme
- * switches, sign-out, the way back.
- */
 export function deskBar(
   lang: Language,
   view: Pick<DeskView, "account" | "canSignOut">,
@@ -117,15 +87,6 @@ export function deskBar(
   );
 }
 
-/**
- * The desk itself, for a signed-in editor (#139, board 24): the top bar and
- * the tabs, Settings first, each with its content (#140,
- * `desk-tabs.tsx`). Settings also holds who can open the desk, the
- * configured method picked and its help line; picking another shows that
- * method's help, and nothing is saved: the method is set in the
- * configuration (`DESK_SIGN_IN`). Without data (no pipeline to read from)
- * each tab shows its title and the board's sentence only.
- */
 export function deskPage(lang: Language, view: DeskView): JSX.Element {
   const t = translator(lang);
   const tab = (
@@ -156,7 +117,6 @@ export function deskPage(lang: Language, view: DeskView): JSX.Element {
   );
   const data = view.data ?? null;
   const selected = view.tab ?? "settings";
-  // A notice, refused form or preview belongs to the open tab only.
   const state = (id: string): TabState => (id === selected ? (view.state ?? {}) : {});
   return (
     <Document lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
@@ -214,16 +174,6 @@ export function deskPage(lang: Language, view: DeskView): JSX.Element {
   );
 }
 
-/**
- * The sign-in page (#152, board 45), by method and outcome, under the
- * desk's bar with only the name and the language switch:
- *
- * - `password`: the form; `triesLeft` after a wrong try;
- * - `paused`: after too many tries, until `until` (epoch ms), said as a
- *   clock time in `timeZone`, the site's (`SiteMeta.timeZone`);
- * - `in`: this machine, Cloudflare Access or a sign-in proxy let the
- *   editor in: who they are, and the button that goes to the desk.
- */
 export type SignInView =
   | { kind: "password"; triesLeft: number | null }
   | { kind: "paused"; until: number; timeZone: string }
@@ -234,7 +184,6 @@ export type Refusal =
   | { kind: "unlisted"; account: string }
   | { kind: "closed" };
 
-/** `HH:MM` in `timeZone`; in UTC when the zone is not one the runtime knows. */
 export function clockIn(at: number, timeZone: string): string {
   const format = (zone: string) =>
     new Intl.DateTimeFormat("en-GB", {
@@ -250,7 +199,6 @@ export function clockIn(at: number, timeZone: string): string {
   }
 }
 
-/** A sentence that names someone, split around its `{account}` so the name is drawn strong. */
 function naming(
   lang: Language,
   key: "signin.cf" | "signin.px" | "signin.nl",
@@ -286,7 +234,6 @@ function signInDocument(lang: Language, content: DeskSignInProps): JSX.Element {
   );
 }
 
-/** The sign-in page: the password form and its outcomes, or who the method let in. */
 export function deskSignInPage(lang: Language, view: SignInView): JSX.Element {
   const t = translator(lang);
   const password = {
@@ -324,7 +271,6 @@ export function deskSignInPage(lang: Language, view: SignInView): JSX.Element {
   }
 }
 
-/** Why the desk did not open: one sentence, or the failure and whom to ask; no way in. */
 export function deskRefusedPage(lang: Language, refusal: Refusal): JSX.Element {
   const t = translator(lang);
   const title = t("signin.open");

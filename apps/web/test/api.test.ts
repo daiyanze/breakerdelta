@@ -1,8 +1,3 @@
-/**
- * The public read-only API (#68): the four read models it serves pass the
- * same contract checks as the query layer behind it (#162), it has no write
- * endpoint, and a client past the rate gets a 429.
- */
 import { describe, expect, test } from "bun:test";
 import { type ReadQueries, SettingsSchema } from "@bd/contracts";
 import { createFixtureReadQueries, FIXTURE_SET_NAMES } from "@bd/fixtures";
@@ -12,16 +7,11 @@ import { createSite } from "../src/core/site.ts";
 
 const BASE = "https://bd.test";
 
-/** The query layer with its `apiRateLimit` setting at `limit`. */
 const limitedTo = (q: ReadQueries, limit: number): ReadQueries => ({
   ...q,
   siteMeta: async () => ({ ...(await q.siteMeta()), apiRateLimit: limit }),
 });
 
-/**
- * A site with a fake clock, so the window is the test's to move. `limit`
- * overrides the `apiRateLimit` setting; omitted, the set's own setting holds.
- */
 function siteOver(q: ReadQueries | null, limit?: number, edge: EdgeRateLimit | null = null) {
   let now = 0;
   const layer = q === null || limit === undefined ? q : limitedTo(q, limit);
@@ -36,7 +26,6 @@ function siteOver(q: ReadQueries | null, limit?: number, edge: EdgeRateLimit | n
   };
 }
 
-/** The fixture layer, with the four the API serves read back over HTTP. */
 function overApi(q: ReadQueries): ReadQueries {
   const site = siteOver(q, 1000);
   const json = async (path: string) => {
@@ -135,7 +124,6 @@ describe("/api/v1 rate limit", () => {
     const limited = await site.get("/search?q=chip");
     expect(limited.status).toBe(429);
     expect(limited.headers.get("retry-after")).toBe("60");
-    // A page in the reader's language, not the API's JSON (#419).
     expect(limited.headers.get("content-type")).toContain("text/html");
     expect(limited.headers.get("cache-control")).toBe("no-store");
     expect(await limited.text()).toContain('lang="en"');

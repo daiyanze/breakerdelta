@@ -1,30 +1,3 @@
-/**
- * Withdrawing and correcting a summary at the desk (#78, ADR 0006).
- *
- * A published summary is never edited (invariant 4). Either action adds a
- * `corrections` row (`withdrawal` or `correction`) naming the version, its
- * notes to readers in `correction_texts`, its change event (`withdrawn` or
- * `corrected`, ADR 0014) and its `desk_audit` row (`summary_withdraw`,
- * `summary_correct`), in one batch. Any published version can be withdrawn
- * or corrected, the latest or an earlier one (ADR 0006).
- *
- * The site already reads these rows: a withdrawn latest version shows as
- * withdrawn with no text, a correction's note shows under its version
- * (`packages/queries/src/summaries.ts`). So that a reader stops seeing the
- * text at once, the action then purges the site's cached pages for the topic
- * through the `SiteCache` port, as the publish steps do. A purge that fails
- * leaves the change saved; the site then serves a page cached before it for
- * `siteCacheSeconds` (at most 60) locally, and on Cloudflare for
- * `siteSharedCacheSeconds` (the shared cache, ADR 0027) and no longer.
- *
- * Every row is written only while the version is not withdrawn, read in the
- * same statement: SQLite and D1 run one statement at a time, so two editors
- * withdrawing at once add one withdrawal, and the later one hears
- * `withdrawn`. Each call makes a fresh random id, so it can tell its own
- * row from another's: the same editor acting twice in one millisecond
- * writes two corrections, or hears `withdrawn` for a second withdrawal,
- * never `ok` for a row it did not write (#78 review).
- */
 import { LanguageSchema } from "@bd/contracts";
 import { slotId } from "@bd/core";
 import { corrections, type Db, summaries } from "@bd/db";
@@ -40,7 +13,6 @@ const ACTIONS = {
   correction: { audit: "summary_correct", event: "corrected" },
 } as const;
 
-/** The notes, checked; null when one is malformed or a language repeats. */
 function notesOf(texts: unknown): { lang: string; text: string }[] | null {
   if (texts === undefined) return [];
   if (!Array.isArray(texts)) return null;
@@ -91,14 +63,11 @@ async function fixSummary(
   });
   const { runIntervalMinutes } = await peekSettings(db);
   const slot = slotId(nowMs, runIntervalMinutes);
-  // The correction row last: every other row reads the same "not withdrawn
-  // yet", which a withdrawal row would end.
   await db.batch([
     db.run(sql`INSERT INTO desk_audit (editor, method, action, detail, at)
       SELECT ${editor.id}, ${editor.method}, ${audit}, ${detail}, ${nowMs} WHERE ${open}`),
     db.run(sql`INSERT INTO events (type, topic_id, slot, at, summary_id, correction_id)
       SELECT ${event}, ${target.topicId}, ${slot}, ${nowMs}, ${target.id}, ${id} WHERE ${open}`),
-    // The Traditional note with the Simplified one (ADR 0032), unless the editor wrote it.
     ...withTraditional(notes).map((n) =>
       db.run(sql`INSERT INTO correction_texts (correction_id, lang, text)
         SELECT ${id}, ${n.lang}, ${n.text} WHERE ${open}`),

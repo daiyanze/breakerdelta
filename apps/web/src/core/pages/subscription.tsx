@@ -1,28 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The subscription preferences page (#149, boards 39 and 40): where the
- * "Switch to weekly" and "Switch to daily" links in the emails, and the
- * confirmation page's button, land once the change is made. The site's
- * masthead and footer around a `SubscriptionPrefs` of `@bd/ui`, in the
- * page's language: a yellow notice that says what changed and when the
- * next email arrives, with undo, then the three editions, the emails'
- * language and a save button.
- *
- * A renderer only. The routes are `subscribe.ts` (#81): `WEEKLY_PATH`
- * (the emails' link and the confirmed page's button) and the two the
- * forms post to, `SUBSCRIPTION_PATH` and `SUBSCRIPTION_UNDO_PATH`. They
- * pass the token to the pipeline (the `Subscriptions` port), which makes
- * the change first and says what the page shows; "not at all" leads to the
- * unsubscribed page (`unsubscribedPage` in `confirm.tsx`) instead. Nothing
- * here reads a token or writes anything; both forms post the `token` they
- * are given back as a hidden field, and the save form posts the ticked
- * `reports` (`daily`, `weekly`, `monthly`; ADR 0040: any of them, none unsubscribes)
- * with `reports-form`, and `language`.
- *
- * No search engine indexes it: it sends an `x-robots-tag: noindex` header
- * of its own, and its head has the site's robots `noindex` (`siteHead`).
- * It is never cached, since it shows the reader's address.
- */
 import type { Language } from "@bd/contracts";
 import { SubscriptionPrefs } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
@@ -36,46 +12,30 @@ import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { pageStrip } from "./strip.tsx";
 
-/** Where the page's save form posts the edition and the language (board 39). */
 export const SUBSCRIPTION_PATH = "/subscription";
-/** Where the notice's undo button posts. */
 export const SUBSCRIPTION_UNDO_PATH = "/subscription/undo";
 
-/** What the route passes once the pipeline has made the change the link asked for. */
 export interface Preferences {
-  /** The address the editions go to. */
   address: string;
-  /** The first report the subscriber gets now, after the change. */
   edition: "daily" | "weekly";
-  /** Every report they get now (ADR 0040). */
   reports: { daily: boolean; weekly: boolean; monthly: boolean };
-  /** When the next one arrives: today, tomorrow, or on the weekly edition's day. */
   next: "today" | "tomorrow" | "weekday";
-  /** The mail send time, in the site's time zone: "08:00". */
   time: string;
-  /** The weekly edition's day, 0 Sunday to 6 Saturday. */
   weeklyDay: number;
-  /** The emails' language now. */
   language: Language;
-  /** What they follow for alerts (ADR 0041): category keys, and waves by id and slug. */
   follows: { categories: string[]; topics: { id: string; slug: string }[] };
-  /** The categories one may follow (`topicCategories`). */
   categories: string[];
-  /** What both forms post back as `token`. */
   token: string;
 }
 
-/** What the response carries besides its document. */
 const HEADERS = { "x-robots-tag": "noindex", "cache-control": "private, no-store" } as const;
 
-/** The preferences page after a change: board 39, and board 40 on a phone. */
 export async function subscriptionPage(
   ctx: RouteContext,
   prefs: Preferences,
 ): Promise<{ document: JSX.Element; headers: Readonly<Record<string, string>> }> {
   const [meta, edition] = await Promise.all([ctx.queries.siteMeta(), ctx.queries.edition()]);
   const t = translator(ctx.lang);
-  // The waves they follow (ADR 0041), named as the site names them now.
   const followed = await Promise.all(
     prefs.follows.topics.map(async (f) => {
       const found = await ctx.queries.topic(f.slug).catch(() => null);
@@ -95,7 +55,6 @@ export async function subscriptionPage(
   });
   const day = t(`weekday.${prefs.weeklyDay % 7}` as "weekday.1");
   const title = t("prefs.title");
-  // The site's own description: this page is one reader's, so its tags name no address or schedule.
   const languages = pageLanguages(ctx, meta, {
     title: `${title} · ${meta.siteName}`,
     description: t("meta.front"),
@@ -145,7 +104,6 @@ export async function subscriptionPage(
             form={{ action: pathIn(SUBSCRIPTION_PATH, ctx.lang, meta), fields }}
             editions={{
               legend: t("prefs.reports"),
-              // Checkboxes (ADR 0040).
               options: [
                 {
                   value: "daily",
@@ -168,7 +126,6 @@ export async function subscriptionPage(
               ],
               chosen: (["daily", "weekly", "monthly"] as const).filter((r) => prefs.reports[r]),
               hint: t("prefs.reports.hint"),
-              // Each report a small drawn newspaper, as on the subscribe form.
               stamp: t("footer.stamp"),
             }}
             alerts={{
@@ -185,7 +142,6 @@ export async function subscriptionPage(
             }}
             language={{
               label: t("prefs.language"),
-              // The site's languages, and the reader's own if the site no longer has it.
               options: (Object.keys(LANGUAGE_NAMES) as Language[])
                 .filter((l) => meta.languages.includes(l) || l === prefs.language)
                 .map((l) => ({ value: l, text: LANGUAGE_NAMES[l], lang: l })),

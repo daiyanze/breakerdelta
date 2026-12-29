@@ -1,30 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The cookie choice bar (#155, board 48): asks whether Google Analytics may
- * count the visit. Only Google Analytics sets cookies, so it is the only
- * counter that asks; Umami and Plausible run either way and are not here.
- *
- * The server renders it hidden, right after the skip link, so it is the
- * next stop when tabbing. In the browser it shows itself only when the
- * visitor has not answered in the last 6 months (`consent.ts`) and the
- * browser sends neither Do Not Track nor Global Privacy Control. Before an
- * answer nothing of Google Analytics loads and no cookie is set. Allow
- * keeps the answer and loads Google Analytics from that page on; No thanks
- * keeps the answer and it never loads. Either way the bar goes away.
- *
- * It sits at the bottom of the window, not over the page: no overlay, the
- * page scrolls behind it, and while it shows the page gets room at its end
- * as tall as the bar (`--consent-bar-space` on `<html>`), so nothing stays
- * under it. The two buttons are the same size and style: the system's
- * `Button`, by its class, since they carry `aria-pressed`.
- *
- * The footer's "Cookie choice" link (`href="#cookie-choice"`) names the
- * current answer and brings the bar back, the current answer marked with
- * `aria-pressed`. Styles: `ConsentBar.css`.
- *
- * It imports `island.ts` directly, not the runtime's index, so the renderer
- * never reaches its browser bundle.
- */
 import { effect, listen, onCleanup, onMount, signal } from "dicranum";
 import { island } from "../../runtime/island.ts";
 import {
@@ -37,21 +11,14 @@ import {
 } from "./consent.ts";
 
 export interface ConsentBarProps {
-  /** The bar's name, read out when it is reached: "Cookie choice". */
   label: string;
-  /** The question, in bold: "May Google Analytics count your visit?". */
   question: string;
-  /** Why it asks, after the question. */
   why: string;
-  /** The privacy policy, linked at the end of the sentence. */
   privacy: { href: string; label: string };
   allow: string;
   no: string;
-  /** The footer link's words for each answer: not asked, allowed, declined. */
   links: { ask: string; allowed: string; declined: string };
-  /** Google Analytics' measurement ID. */
   measurementId: string;
-  /** Shown from the start, for the catalog; on a page the browser decides. */
   shown?: boolean;
 }
 
@@ -65,7 +32,6 @@ function loadGa(id: string): void {
   if (document.querySelector("script[data-consent-ga]")) return;
   window.dataLayer = window.dataLayer ?? [];
   const layer = window.dataLayer;
-  // gtag's own queue: it reads `arguments` objects, not arrays.
   function gtag(..._args: unknown[]) {
     // biome-ignore lint/complexity/noArguments: gtag reads the arguments object itself.
     layer.push(arguments);
@@ -79,10 +45,7 @@ function loadGa(id: string): void {
   document.head.appendChild(script);
 }
 
-/** Google Analytics' cookies, dropped after No thanks. */
 function dropGaCookies(): void {
-  // GA sets its cookies on the widest domain it can (`.example.com` from
-  // `www.example.com`): try the host and every parent domain.
   const labels = location.hostname.split(".");
   const domains = [""];
   for (let i = 0; i < labels.length - 1; i++) {
@@ -102,7 +65,6 @@ function ConsentBar(props: ConsentBarProps) {
   let bar: HTMLElement | null = null;
   let first: HTMLButtonElement | null = null;
 
-  // What the browser says: an answer kept, a signal not to track.
   onMount(() => {
     if (props.shown === true) return;
     const kept = readAnswer(() => localStorage, Date.now());
@@ -112,7 +74,6 @@ function ConsentBar(props: ConsentBarProps) {
     if (kept === null && !refused) shown.value = true;
   });
 
-  // The footer link: its words name the answer; following it opens the bar.
   effect(() => {
     const words =
       answer.value === "allow"
@@ -132,7 +93,6 @@ function ConsentBar(props: ConsentBarProps) {
     }
   });
 
-  // Room at the page's end as tall as the bar, while it shows.
   effect(() => {
     const root = document.documentElement;
     const el = bar;

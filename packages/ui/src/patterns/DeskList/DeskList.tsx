@@ -1,38 +1,19 @@
 /** @jsxImportSource dicranum */
-/**
- * A list on the desk (#140, board 24): the summary providers in the order
- * they are tried, the topics a search found, a topic's recent corrections,
- * the scan log. Each item may have, on its left, a time (the scan's
- * `HH:MM`) or a number (a provider's place); then its title, a framed badge
- * ("Done", "Working"), lines in small type, and links that go to an action
- * (dicranum's `Button` as links).
- *
- * Text is finished, in the page's language, except an item's `lang` names
- * the title's own language (a topic's title may be in another). Styles:
- * `DeskList.css`.
- */
 import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 
 export interface DeskListItem {
   id: string;
-  /** On the left: a time or a place, short. */
   lead?: string;
   title?: string;
-  /** The title's own language, when it is not the page's. */
   lang?: string;
-  /** A short word in a frame after the title. */
   badge?: string;
-  /** Lines in small type under the title. */
   lines?: readonly string[];
-  /** Actions, each a link. */
   actions?: readonly { href: string; label: string }[];
 }
 
 export interface DeskListProps {
-  /** The list's accessible name, when the panel has more than one list. */
   label?: string;
-  /** A numbered list (`ol`): the providers, tried in this order. */
   ordered?: boolean;
   items: readonly DeskListItem[];
 }

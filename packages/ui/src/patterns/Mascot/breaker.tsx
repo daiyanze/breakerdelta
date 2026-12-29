@@ -1,19 +1,7 @@
 /** @jsxImportSource dicranum */
-/**
- * Breaker the gull's nine poses, board 33's drawings (`Mascots2.dc.html`) in
- * their own `viewBox` units. Which class paints what: `Mascot.css`.
- *
- * Where this differs from the board, the design system or the issue wins:
- * the cheek is solid pink (no translucent colour but the lighthouse beam's,
- * design system README), the letter is `pale` (pure white is the gull's
- * alone), and the lines drawn on the page itself, not on the gull (the far
- * arcs, the call marks), are `ink`: `gull-line` is the same in both themes
- * and does not show on the dark `paper`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import type { Drawing } from "./drawing.ts";
 
-/** Legs, with the line around the yellow so they read on paper (README). */
 function Legs(): JSX.Element {
   return (
     <>
@@ -29,7 +17,6 @@ function Legs(): JSX.Element {
   );
 }
 
-/** Tail, body, wing and wing tip, from the side. */
 function Body(): JSX.Element {
   return (
     <>
@@ -62,7 +49,6 @@ function Body(): JSX.Element {
   );
 }
 
-/** Beak with its red spot. */
 function Beak(): JSX.Element {
   return (
     <>
@@ -77,7 +63,6 @@ function Beak(): JSX.Element {
   );
 }
 
-/** Eye and cheek. */
 function Eye(): JSX.Element {
   return (
     <>
@@ -88,7 +73,6 @@ function Eye(): JSX.Element {
   );
 }
 
-/** The whole gull in flight. */
 function Flying(): JSX.Element {
   return (
     <>
@@ -138,7 +122,6 @@ function Flying(): JSX.Element {
   );
 }
 
-/** Legs, from the front and from behind. */
 function FrontLegs(): JSX.Element {
   return (
     <>
@@ -154,7 +137,6 @@ function FrontLegs(): JSX.Element {
   );
 }
 
-/** The body, from the front and from behind. */
 function Round(): JSX.Element {
   return (
     <>

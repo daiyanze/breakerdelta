@@ -1,38 +1,12 @@
-/**
- * The desk's "Retry this slot" (#453, ADR 0018 amendment): an editor repairs
- * the latest slot without waiting for the next one. This marks the retry and
- * audits it; the run is `retry.ts`, at the pipeline's next tick.
- *
- * - **Which slot.** Only the latest run, by start time, checked again in the
- *   mark itself. An older slot's later steps would rebuild a board that
- *   newer runs have moved past.
- * - **Not alongside a run.** Refused while a runner holds the run's lease (a
- *   tick or a retry) or a retry of it is pending. The mark is one
- *   conditional statement, so of two retries sent at once one is marked and
- *   the other answers `running`.
- * - **Nothing to do.** A done run with no missed group (`scan_results.ok =
- *   0`, the groups the Scans tab lists as not answering) and no failed step
- *   answers `nothing` and marks nothing. A missed group switched off at the
- *   desk is not counted: a retry does not fetch it.
- * - **How often.** At most `deskSlotRetriesPerHour` retries are marked in any
- *   60 minutes (invariant 9), counted from the audit log. Only a marked
- *   retry is audited, in the same transaction as the mark.
- *
- * `RetryPorts.start` then asks the adapter for a tick: locally it runs the
- * retry at once; on Cloudflare the next cron tick does (`NO_RETRY`).
- */
 import type { Db } from "@bd/db";
 import type { Database, DeskEditor, DeskRetryResult } from "@bd/ports";
 import { sql } from "drizzle-orm";
 import { peekSettings } from "./settings.ts";
 
-/** What the action needs from the adapter. */
 export interface RetryPorts {
-  /** Starts a tick now without waiting for it; it runs the pending retry. */
   start: () => void;
 }
 
-/** The next scheduled tick runs the retry (Cloudflare, tests, previews). */
 export const NO_RETRY: RetryPorts = { start: () => {} };
 
 const HOUR = 60 * 60 * 1000;
@@ -82,17 +56,11 @@ export async function retryDeskSlot(
     limit,
   );
   if (recent.length >= limit) {
-    // The oldest retry of the last `limit` leaves the window first.
     return { kind: "limited", until: Number(recent.at(-1)?.at ?? now) + HOUR };
   }
 
-  // `request` tells this call's audit row from one sent in the same
-  // millisecond by the same editor.
   const request = crypto.randomUUID();
   const detail = JSON.stringify({ slot, groups, request });
-  // One transaction: the mark, then its audit row only when this mark took.
-  // A run that finished at `now` or later is not marked: its retry would not
-  // be pending.
   await db.batch([
     db.run(sql`UPDATE runs SET retries = retries + 1, retried_at = ${now}, retried_by = ${editor.id}
       WHERE slot = ${slot} AND (lease_until IS NULL OR lease_until < ${now})
@@ -114,7 +82,6 @@ export async function retryDeskSlot(
     request,
   );
   if (Number(marked?.n ?? 0) !== 1) {
-    // Not marked: a newer slot opened since the read above, or a runner took it.
     const latestNow = await database.first<{ slot: string }>(LATEST);
     return latestNow?.slot === slot ? { kind: "running" } : { kind: "unknown" };
   }

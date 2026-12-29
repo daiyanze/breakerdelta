@@ -1,54 +1,26 @@
 /** @jsxImportSource dicranum */
-/**
- * A long text page (#150, boards 41 to 43: privacy, terms): the page
- * header (`PageHero`: a large title and a one-sentence summary beside it),
- * a line with the date the text was last updated, then one `Band` per
- * section, the small heading in the rail and the text beside it, stacked on
- * phones. The text is paragraphs, lists (bulleted or numbered) and code
- * blocks, each line at most `--text-page-measure` long; a part of a line
- * may be a link, bold or code (#563: the docs site's commands). The page
- * passes finished text; nothing here runs a script. Styles:
- * `TextPage.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import CopyLink from "../../primitives/CopyLink/CopyLink.island.tsx";
 import { Band } from "../Band/Band.tsx";
 import { PageHero } from "../PageHero/PageHero.tsx";
 
-/** A part of a line: plain text, a link, bold text (the lead of a list item), or code. */
 export type TextPart =
   | string
   | { text: string; href: string }
   | { text: string; strong: true }
   | { text: string; code: true };
 
-/** One paragraph or list item: plain text, or parts in order. */
 export type TextLine = string | readonly TextPart[];
 
-/** A table: a row of column headings, then rows of cells, as many cells as headings. */
 export interface TextTable {
   head: readonly TextLine[];
   rows: readonly (readonly TextLine[])[];
 }
 
-/**
- * What a part of a code block is, for its colour: a command or a section
- * (`keyword`), a quoted string, a number or `true` (`literal`), a flag, a
- * variable or a key (`name`), or a comment.
- */
 export type CodeKind = "keyword" | "string" | "literal" | "name" | "comment";
 
-/** A part of a code block: plain text, or text of one kind. */
 export type CodePart = string | { text: string; kind: CodeKind };
 
-/**
- * A paragraph, a list of items (numbered when `ordered`), a code block
- * (lines kept as written, in the browser's code face; with `parts`, the
- * same text cut into coloured parts, worked out before the page is made),
- * a table (the docs
- * site's comparisons), or a note set apart from the text: paragraphs, a
- * `warning` one for what can go wrong.
- */
 export type TextBlock =
   | TextLine
   | { list: readonly TextLine[]; ordered?: boolean }
@@ -56,7 +28,6 @@ export type TextBlock =
   | { table: TextTable }
   | { note: readonly TextLine[]; tone?: "warning" };
 
-/** The words on a code block's copy button, in the page's language. */
 export interface CopyWords {
   label: string;
   copied: string;
@@ -64,24 +35,14 @@ export interface CopyWords {
 }
 
 export interface TextSection {
-  /** Unique on the page; the heading's id is `band-<id>` (`Band`). */
   id: string;
-  /** The small heading in the rail. */
   heading: string;
-  /** The section's text, in order. */
   body: readonly TextBlock[];
 }
 
 export interface TextPageProps {
-  /** The page's one `h1`: "Privacy." */
   title: string;
-  /** One sentence beside the title. */
   summary: string;
-  /**
-   * When the text last changed: the words before the date ("Last updated"),
-   * the date as an ISO day for `<time datetime>`, and the date as written
-   * in the page's language.
-   */
   updated: { label: string; date: string; text: string };
   sections: readonly TextSection[];
 }
@@ -109,11 +70,6 @@ const isTable = (b: TextBlock): b is { table: TextTable } =>
 const isNote = (b: TextBlock): b is { note: readonly TextLine[]; tone?: "warning" } =>
   typeof b === "object" && !Array.isArray(b) && "note" in b;
 
-/**
- * One block of text as `TextPage` draws it: a paragraph, a list or a code
- * block. `DocsPage` draws its sections' text with it, so the two pages set
- * text the same way.
- */
 export function textBlock(b: TextBlock, copy?: CopyWords): JSX.Element {
   if (isNote(b))
     return (
@@ -131,9 +87,6 @@ export function textBlock(b: TextBlock, copy?: CopyWords): JSX.Element {
       <ul class="TextPage-list">{items}</ul>
     );
   }
-  // A table scrolls sideways on a narrow screen rather than squeeze its
-  // columns, so its frame takes focus to be scrolled from the keyboard. The
-  // first cell of each row names the row.
   if (isTable(b))
     return (
       <div class="TextPage-tableFrame" tabindex={0}>
@@ -155,12 +108,9 @@ export function textBlock(b: TextBlock, copy?: CopyWords): JSX.Element {
         </table>
       </div>
     );
-  // A code block scrolls sideways rather than wrap a command, so it takes
-  // focus to be scrolled from the keyboard.
   if (isCode(b)) {
     const pre = (
       <pre class="TextPage-pre" tabindex={0}>
-        {/* The fence's language, as Markdown renderers mark it, for a reader that lifts the code (AgentReady AR-READ-05). */}
         <code class={b.lang === undefined ? undefined : `language-${b.lang}`}>
           {b.parts === undefined
             ? b.code
@@ -170,7 +120,6 @@ export function textBlock(b: TextBlock, copy?: CopyWords): JSX.Element {
         </code>
       </pre>
     );
-    // With the words for it, a button over the block copies its text.
     return copy === undefined ? (
       pre
     ) : (

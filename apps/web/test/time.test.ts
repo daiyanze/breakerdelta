@@ -39,7 +39,6 @@ describe("the site's calendar", () => {
     };
     expect(length("2026-03-08", "America/New_York")).toBe(23);
     expect(length("2026-11-01", "America/New_York")).toBe(25);
-    // Midnight itself is skipped (Santiago) or comes twice (Havana).
     expect(length("2026-09-06", "America/Santiago")).toBe(23);
     expect(length("2025-11-02", "America/Havana")).toBe(25);
     expect(length("2026-11-19", "Pacific/Kiritimati")).toBe(24);

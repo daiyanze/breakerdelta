@@ -69,7 +69,6 @@ describe("the back issues as a calendar", () => {
         '<span class="IssueCalendar-note">16 waves, tallest 196</span></div>' +
         '<span class="IssueCalendar-go">Read the monthly report</span></a></header>',
     );
-    // A month with no report of its own: its name alone.
     const [month] = props.months;
     if (month === undefined) throw new Error("no month");
     const { monthly: _monthly, ...bare } = month;
@@ -122,7 +121,6 @@ describe("the back issues as a calendar", () => {
     expect(out).toContain(
       '<li class="IssueCalendar-cell" data-empty><span class="IssueCalendar-day">17</span></li>',
     );
-    // A day of another month: an empty cell.
     expect(out).toContain('<li class="IssueCalendar-cell" data-empty></li>');
     expect(out.match(/aria-current/g)).toHaveLength(1);
   });

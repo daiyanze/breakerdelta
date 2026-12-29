@@ -1,8 +1,3 @@
-/**
- * The docs' core (ADR 0028, ADR 0018): standard Web APIs only, the same on
- * Bun and on Cloudflare. No database, no binding. Every answer carries the
- * baseline headers; pages are cached at the edge for an hour (section 6).
- */
 import { renderDocument } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import { PAGES } from "./content.gen.ts";
@@ -25,20 +20,17 @@ export interface Docs {
   fetch(request: Request): Promise<Response>;
 }
 
-/** An hour at the edge and in the browser (ADR 0028, section 6). */
 export const PAGE_CACHE = "public, max-age=3600";
 
 export function createDocs(pages: readonly DocPage[] = PAGES): Docs {
   return {
     async fetch(request) {
       const res = withBaseline(answer(request, pages));
-      // HEAD gets the headers of GET and no body.
       return request.method === "HEAD" ? new Response(null, res) : res;
     },
   };
 }
 
-/** `res` kept as long as a page (`PAGE_CACHE`). */
 function cached(res: Response): Response {
   res.headers.set("cache-control", PAGE_CACHE);
   return res;
@@ -67,7 +59,6 @@ function answer(request: Request, pages: readonly DocPage[]): Response {
   if (at.kind === "redirect") {
     return new Response(null, { status: 301, headers: { location: at.location + url.search } });
   }
-  // A page's Markdown (AgentReady AR-READ-09): its address with `.md`.
   const md = pagePathOf(at.path);
   if (md !== null) {
     const found = findPage(at.lang, md, pages);
@@ -75,7 +66,6 @@ function answer(request: Request, pages: readonly DocPage[]): Response {
     return cached(serveMarkdown(found.page, at.lang, url.origin));
   }
   if (at.path === SEARCH_PATH) {
-    // A query longer than this is no one's search; it is cut, not refused.
     const query = (url.searchParams.get("q") ?? "").slice(0, 200);
     return html(searchPage(at.lang, query, url.origin, pages), 200, PAGE_CACHE);
   }

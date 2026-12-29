@@ -1,35 +1,17 @@
 /** @jsxImportSource dicranum */
-/**
- * One row of the sources page (#136, `design/system/components/SourceRow`,
- * boards 15 and 16): the group's tile and name, a link to its own page, the
- * line under the name, its echoes over the last 14 days as a bar with the
- * number beside it, and its status as text. A status that is a problem is
- * `red` and says since when; the page writes that text. On phones the bar
- * goes under the name. The bar is hidden from screen readers: the number
- * beside it says the same. Styles: `SourceRow.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import { SourceTile, type SourceTileProps } from "../SourceTile/SourceTile.tsx";
 
 export interface SourceRowProps {
-  /** The group's own page. */
-  /** Where the name leads; left out, the name is plain (the groups have no page of their own, owner 2026-12-29). */
   href?: string;
-  /** The group's name, as stored. */
   name: string;
-  /** The line under the name: what the group reads ("Topic feeds"). */
   description: { text: string; lang: string };
-  /** The tile: solid for a first-hand group, outlined for a relaying one. */
   tile: Pick<SourceTileProps, "fill" | "kind" | "label">;
-  /** The number beside the bar, finished text: "456 echoes". */
   count: string;
-  /** The bar's length in percent of the longest in its list, 0 to 100. */
   share: number;
-  /** The status as finished text ("Healthy", "Failing since 11:00"); `problem` sets it in red. */
   status: { text: string; problem: boolean };
 }
 
-/** A share as a bar length: a whole percent from 0 to 100. */
 export function barShare(share: number): number {
   return Math.min(100, Math.max(0, Math.round(share)));
 }

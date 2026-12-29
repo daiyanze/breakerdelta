@@ -1,44 +1,3 @@
-/**
- * The job runner (ADR 0025, decision 5; #457): `bun run jobs` on the owner's
- * machine answers the hosted pipeline's summarize jobs, and its assign jobs
- * (ADR 0030, #603), with his own agent.
- *
- * Every `BD_JOBS_POLL_SECONDS` it asks
- * `GET /__jobs?prompt=<summarize version>&assign=<assign version>` for jobs
- * of this checkout's prompt versions and answers them one at a time:
- * `@bd/judge`'s summarize or assign, with one provider, the model bridge
- * (`bridge.ts`), started here in process on 127.0.0.1. So the prompt, the
- * validation and the one retry are the same code as on Cloudflare, and the
- * agent CLI runs once per call with its tools off, in a new empty folder.
- * The answer, or a failure code, goes back with `POST /__jobs/<id>`.
- *
- * It is plain code, not an agent session, and the rules for fetched text
- * hold here (invariant 6):
- *
- * - **Claude Code only, for now.** `BD_BRIDGE_COMMAND` must be a `claude`
- *   command that passes `toollessProblem`; any other CLI is refused, since
- *   nobody watches these calls. Codex comes when its tool-less flags are
- *   checked the same way.
- * - Job requests and answers live in memory only. Nothing is written to
- *   disk here, and the log holds job ids, counts and outcome codes only.
- * - `BD_JOBS_TOKEN` and the Access token are `BD_` names, which the bridge
- *   never passes to the agent (`APP_SECRETS`). Keep them out of the
- *   repository folder and out of any coding agent's environment.
- *
- *   BD_JOBS_URL               the pipeline's origin, e.g. https://bd-pipeline.<account>.workers.dev
- *   BD_JOBS_TOKEN             the pipeline's BD_JOBS_TOKEN
- *   BD_JOBS_ACCESS_ID         a Cloudflare Access service token's client id (production)
- *   BD_JOBS_ACCESS_SECRET     and its secret; both or neither
- *   BD_JOBS_POLL_SECONDS      how often to ask (default 60, 10 to 600)
- *   BD_JOBS_MODEL             the model name reported with each answer (default claude-code)
- *   BD_BRIDGE_COMMAND         the agent CLI, as for the local bridge (docs/providers.md)
- *   BD_BRIDGE_TIMEOUT_SECONDS a call running longer is killed (default 120)
- *   BD_BRIDGE_ENV             more variable names the agent may see
- *
- *   bun run jobs              poll until stopped
- *   bun run jobs --once       one poll, then exit (0: done; 1: the pipeline was unreachable,
- *                             refused the token, or runs another prompt version; 2: bad configuration)
- */
 import {
   type AssignInput,
   type ChainExhaustedError,
@@ -50,7 +9,6 @@ import {
 } from "@bd/judge";
 import { agentEnv, bridgeConfig, isClaudeCommand, startBridge } from "./bridge.ts";
 
-/** Why a job could not be answered, as the pipeline takes it. */
 export type FailureCode = "timeout" | "cli-exit" | "invalid";
 
 export interface RunnerConfig {
@@ -61,26 +19,14 @@ export interface RunnerConfig {
   model: string;
 }
 
-/** How long one request to the pipeline may take. */
 const REQUEST_MS = 30_000;
 
-/** A job id as the pipeline makes it: `createJob` (summarize) or `createAssignJob`. */
 const JOB_ID = /^[ja][0-9a-f]{24}$/;
 
-/**
- * The longest bridge timeout the runner takes: a call and its retry must
- * fit well inside the shortest `queueFallbackMinutes` (10), or every job
- * would be skipped while the polls keep the queue on.
- */
 export const MAX_CALL_SECONDS = 280;
 
-/** A model name the pipeline keeps (its `REPORTED_MODEL`). */
 const MODEL_NAME = /^[A-Za-z0-9._:/-]{1,64}$/;
 
-/**
- * The runner's configuration from its environment. Throws, naming the
- * variable, on a value it cannot use.
- */
 export function runnerConfig(env: Readonly<Record<string, string | undefined>>): RunnerConfig {
   const url = (env.BD_JOBS_URL ?? "").replace(/\/+$/, "");
   let parsed: URL;
@@ -122,10 +68,6 @@ export function runnerConfig(env: Readonly<Record<string, string | undefined>>):
   };
 }
 
-/**
- * The bridge command, refused unless it is a tool-less `claude` command
- * (ADR 0025, decision 5). Returns the bridge's configuration.
- */
 export function runnerBridge(env: Readonly<Record<string, string | undefined>>) {
   const config = bridgeConfig(env);
   if (config === null)
@@ -143,7 +85,6 @@ export function runnerBridge(env: Readonly<Record<string, string | undefined>>) 
   return config;
 }
 
-/** The failure code for a summarize or assign call that gave no valid answer. */
 export function failureCode(err: unknown): FailureCode {
   const attempts = (err as Partial<ChainExhaustedError> | null)?.attempts;
   if (!Array.isArray(attempts) || attempts.length === 0) return "cli-exit";
@@ -157,20 +98,16 @@ interface Job {
   id: string;
   task: string;
   promptVersion: string | null;
-  /** After this the pipeline refuses an answer. */
   expiresAt?: number;
   request: SummarizeInput | AssignInput;
 }
 
 export interface PollResult {
-  /** False: the pipeline could not be reached or refused the token. */
   reached: boolean;
-  /** The pipeline's prompt version, when it differs from this checkout's. */
   outdated?: string | null;
   answered: number;
   failed: number;
   refused: number;
-  /** Jobs left alone: they would expire before a call could end. */
   skipped?: number;
 }
 
@@ -178,16 +115,13 @@ export interface RunnerDeps {
   config: RunnerConfig;
   driver: Pick<ModelDriver, "summarize"> & Partial<Pick<ModelDriver, "assign">>;
   promptVersion: string | null;
-  /** The assign prompt's version (ADR 0030); null or left out: no assign jobs asked for. */
   assignPromptVersion?: string | null;
-  /** How long one call may take; a job expiring sooner is skipped. Default 0. */
   callMs?: number;
   now?: () => number;
   fetch?: typeof fetch;
   log?: (line: string) => void;
 }
 
-/** One poll: ask for jobs, answer each, post the answers. */
 export async function pollOnce(deps: RunnerDeps): Promise<PollResult> {
   const { config } = deps;
   const doFetch = deps.fetch ?? fetch;
@@ -232,11 +166,7 @@ export async function pollOnce(deps: RunnerDeps): Promise<PollResult> {
     return result;
   }
   const now = deps.now ?? Date.now;
-  // One poll's jobs are worked through before the next poll, so no job is
-  // worked twice; one that would expire before its call could end is left
-  // to the pipeline's fallback.
   for (const job of body.jobs ?? []) {
-    // Only well-formed jobs: the id goes into a URL and the log.
     if (job === null || typeof job !== "object" || typeof job.id !== "string") continue;
     if (!JOB_ID.test(job.id) || job.request === null || typeof job.request !== "object") continue;
     const assign = deps.driver.assign;
@@ -290,8 +220,6 @@ async function main() {
   let config: RunnerConfig;
   let bridgeConf: ReturnType<typeof runnerBridge>;
   try {
-    // Never inside a coding agent's session: the jobs hold fetched text
-    // (invariant 6). Claude Code sets CLAUDECODE in the shells it runs.
     if (env.CLAUDECODE) throw new Error("run it from your own terminal, not inside a coding agent");
     config = runnerConfig(env);
     bridgeConf = runnerBridge(env);
@@ -317,7 +245,6 @@ async function main() {
     driver,
     promptVersion: prompts.versions?.summarize ?? null,
     assignPromptVersion: prompts.versions?.assign ?? null,
-    // The chain may ask twice (the retry), each up to the chain's timeout.
     callMs: 2 * (bridgeConf.timeoutMs + 10_000),
   };
   console.log(`[jobs] polling ${config.url} every ${config.pollMs / 1000}s`);

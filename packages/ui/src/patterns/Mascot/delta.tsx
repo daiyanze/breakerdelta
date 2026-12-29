@@ -1,18 +1,7 @@
 /** @jsxImportSource dicranum */
-/**
- * Delta the cat's nine poses, board 33's drawings (`Mascots2.dc.html`) in
- * their own `viewBox` units. Flat `cat`, no outline; paws, haunch, mouth
- * and whiskers in `ink-2`. Which class paints what: `Mascot.css`.
- *
- * Board 33 draws the eyes' glint pure white; the issue keeps pure white for
- * the gull, so it is `pale` here. The board hides the peeking head below the
- * edge with a `paper` rectangle, which leaves a sliver of chin and shows on
- * any other ground; here the head's ellipse ends at the edge.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import type { Drawing } from "./drawing.ts";
 
-/** Tail, body and haunch, lying with the paws tucked in. */
 function Lying(): JSX.Element {
   return (
     <>
@@ -33,7 +22,6 @@ function Lying(): JSX.Element {
   );
 }
 
-/** Ears and head, seen from the side. */
 function Head(): JSX.Element {
   return (
     <>
@@ -49,7 +37,6 @@ function Head(): JSX.Element {
   );
 }
 
-/** The tucked-in paws. */
 function Paws(): JSX.Element {
   return (
     <>
@@ -73,7 +60,6 @@ function Paws(): JSX.Element {
   );
 }
 
-/** Nose, mouth and whiskers. */
 function Face(): JSX.Element {
   return (
     <>
@@ -94,7 +80,6 @@ function Face(): JSX.Element {
   );
 }
 
-/** Round pupils, as every pose with open eyes has (README). */
 function OpenEyes(): JSX.Element {
   return (
     <>
@@ -108,7 +93,6 @@ function OpenEyes(): JSX.Element {
   );
 }
 
-/** The body on its legs. */
 function Trunk(): JSX.Element {
   return (
     <>

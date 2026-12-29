@@ -1,18 +1,3 @@
-/**
- * A stand-in agent CLI for the bridge's tests. Never a real agent: it reads
- * stdin and prints an answer, and calls no model.
- *
- *   --log <file>   append one JSON line per call: argv, cwd, files in cwd, stdin length
- *   --pid <file>   write its pid there first
- *   --sleep <ms>   wait that long before answering
- *   --exit <n>     exit with that code, printing nothing
- *   --empty        print nothing
- *   --echo         print stdin back
- *
- * By default it prints the text after the last `ANSWER: ` in stdin, to the
- * end of that line: the tests' stand-in prompts put the answer there.
- * Any other argument (the tool-less flags of a real command) is ignored.
- */
 import { appendFileSync, readdirSync, writeFileSync } from "node:fs";
 
 const args = process.argv.slice(2);

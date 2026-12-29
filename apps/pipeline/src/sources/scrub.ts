@@ -1,12 +1,3 @@
-/**
- * Scrubbing a recorded response into a test fixture (M1-04).
- *
- * Fixtures never hold fetched text (AGENTS.md), so a recording keeps a
- * response's shape and replaces its words: every string becomes a
- * placeholder unless it is a date or a number, URLs become example URLs,
- * and long lists are cut to `maxItems`. Keys, tag and attribute names, and
- * numbers are kept: they are what an adapter reads.
- */
 import { XMLBuilder, XMLParser } from "fast-xml-parser";
 import { ParseError } from "./adapter.ts";
 import { parseJson } from "./parse.ts";
@@ -15,10 +6,8 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d
 const RFC822_DATE =
   /^([A-Z][a-z]{2}, )?\d{1,2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}(:\d{2})? ([A-Z]{1,4}|[+-]\d{4})$/;
 const NUMBER = /^-?\d+(\.\d+)?$/;
-// No dots: a host name (`domain="news.example.org"`) is not vocabulary.
 const TOKEN = /^[A-Za-z][\w/+-]{0,39}$/;
 
-/** Numbers the placeholders, so each scrubbed string is distinct and stable. */
 class Scrubber {
   private n = 0;
   constructor(private readonly maxItems: number) {}
@@ -31,11 +20,6 @@ class Scrubber {
     return /^https?:\/\//.test(t) ? `https://example.com/item/${this.n}` : `text ${this.n}`;
   }
 
-  /**
-   * Attribute values are mostly vocabulary an adapter reads (`rel="alternate"`,
-   * `type="html"`, `isPermaLink="false"`), so a single token is kept. URLs and
-   * anything with spaces are scrubbed; namespace URIs are kept.
-   */
   attr(name: string, value: string): string {
     if (name.startsWith("@_xmlns")) return value;
     return TOKEN.test(value) ? value : this.string(value);
@@ -50,7 +34,6 @@ class Scrubber {
     return v;
   }
 
-  /** One `preserveOrder` children list: at most `maxItems` elements per tag name. */
   xml(children: unknown[]): unknown[] {
     const seen = new Map<string, number>();
     const out: unknown[] = [];
@@ -66,7 +49,7 @@ class Scrubber {
         } else if (key === "#text") {
           entry[key] = typeof value === "string" ? this.string(value) : value;
         } else if (key.startsWith("?")) {
-          entry[key] = value; // processing instruction: `<?xml ...?>`
+          entry[key] = value;
         } else {
           const count = (seen.get(key) ?? 0) + 1;
           seen.set(key, count);
@@ -92,7 +75,6 @@ const ORDERED = {
   textNodeName: "#text",
   parseTagValue: false,
   parseAttributeValue: false,
-  // Kept as text, so the builder writes it back escaped instead of as CDATA.
   cdataPropName: false,
   commentPropName: false,
   trimValues: true,

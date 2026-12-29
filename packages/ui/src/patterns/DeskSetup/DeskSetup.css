@@ -1,20 +1,3 @@
-/*
- * The desk's first-run setup (#153, board 46). On phones one column, the cat
- * above at board 33's width for Delta walking; from the two-column
- * breakpoint the cat and its line in a rail on the left
- * (`--desk-setup-rail`, the cat `--desk-setup-art`) and the steps beside it,
- * at most `--desk-setup-column` wide. The title is the sign-in page's
- * (`--desk-sign-in-title` at `headline-lead`, the page header's phone size on
- * phones; the CJK title line in Chinese and Japanese). The steps are a list
- * between `ink` rules; each has its 40px square (`--desk-setup-marker`):
- * `ink` with a `paper` tick when done, `sun` with the number now, an
- * outlined `ink-2` number not yet. A step's name is the display face at
- * `--desk-setup-step-size`, `-weight` and `-line`, `ink-2` when not yet; the state
- * word above it in `type-small`, `ink-2`. A key that works is a 12px `blue`
- * square before the words; a failure is `red` with the warning icon. The
- * board's 72px, 20px, 22px and 14px gaps are `space-8`, `space-5`,
- * `space-5` and `space-4`. The markup is `DeskSetup.tsx`.
- */
 @layer patterns {
   .DeskSetup {
     display: grid;
@@ -150,7 +133,6 @@
     }
   }
 
-  /* The state word sits on the name, as the board's wrapper holds them; the step's gap follows. */
   .DeskSetup-status {
     margin-bottom: calc(-1 * var(--space-4));
     color: var(--ink-2);

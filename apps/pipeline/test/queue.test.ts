@@ -1,10 +1,3 @@
-/**
- * The summarize job queue (ADR 0025, #457): the summarize step hands a wave
- * to the owner's machine as a job, uses a checked answer, and goes down the
- * chain when the job is too old, failed, invalid or the runner is away.
- * Assertions compare ids, statuses and counts; the echoes are made-up
- * headlines, never fetched text (invariant 6).
- */
 import { describe, expect, test } from "bun:test";
 import { QUEUE_URL, SettingsSchema, type SummarizeResult } from "@bd/contracts";
 import { slotStart } from "@bd/core";
@@ -88,13 +81,11 @@ function setup({ chain = fakeDriver() as ModelDriver | null, queue = QUEUE } = {
       .get(slot) as { output: string } | null;
     return { outcome, summarize: JSON.parse(row?.output ?? "null") as SummarizeOutput };
   };
-  /** The runner polled at `at`, with `promptVersion`. */
   const poll = (at: number, promptVersion: string | null = QUEUE.promptVersion) =>
     blobs.put(LAST_POLL_KEY, JSON.stringify({ at, promptVersion }));
   const all = (q: string, ...p: unknown[]) =>
     sqlite.query(q).all(...(p as (string | number | null)[])) as Row[];
   const jobs = () => all("SELECT * FROM model_jobs ORDER BY created_at");
-  /** The runner's answer, as the jobs API will store it (#457, a later PR). */
   const answer = async (
     id: string,
     edit: (r: SummarizeResult) => unknown = (r) => r,
@@ -157,7 +148,7 @@ describe("summarize with the job queue (ADR 0025)", () => {
     expect(JSON.stringify(job)).not.toContain("headline");
     const request = JSON.parse(t.store.get(jobRequestKey(SLOT, String(job?.id))) ?? "");
     expect(request.echoes.map((e: { id: string }) => e.id)).toEqual(["e1", "e2", "e3"]);
-    expect(jobRequestKey(SLOT, "x")).toStartWith(`raw/${SLOT}/`); // removed by retention
+    expect(jobRequestKey(SLOT, "x")).toStartWith(`raw/${SLOT}/`);
     expect(t.all("SELECT * FROM summaries")).toEqual([]);
   });
 
@@ -210,7 +201,6 @@ describe("summarize with the job queue (ADR 0025)", () => {
     await t.run();
     const [a] = t.jobs();
     await t.answer(String(a?.id));
-    // No poll since: the queue is off for the next run.
     t.wave("t1", 1, NEXT);
     t.wave("t2", 1, NEXT);
     const { summarize } = await t.run(NEXT, NEXT_NOW);
@@ -230,7 +220,7 @@ describe("summarize with the job queue (ADR 0025)", () => {
     await t.poll(NOW);
     t.wave("t1");
     await t.run();
-    await t.poll(NEXT_NOW - MINUTE); // the runner is there, but did not answer
+    await t.poll(NEXT_NOW - MINUTE);
     t.wave("t1", 1, NEXT);
     const { summarize } = await t.run(NEXT, NEXT_NOW);
     expect(summarize.drafted).toEqual([{ topicId: "t1", reason: "formed" }]);
@@ -391,7 +381,6 @@ describe("summarize with the job queue (ADR 0025)", () => {
     await t.run();
     const id = String(t.jobs()[0]?.id);
     await t.answer(id);
-    // A second post writes its own key; the row still names the first.
     await t.blobs.put(
       jobAnswerKey(SLOT, id, "late"),
       JSON.stringify({ answer: { texts: [] }, model: "x" }),
@@ -408,7 +397,6 @@ describe("summarize with the job queue (ADR 0025)", () => {
     t.wave("t1");
     await t.run();
     await t.answer(String(t.jobs()[0]?.id));
-    // Between the step's read and its update, the job is used elsewhere.
     t.sqlite.run(`CREATE TRIGGER steal BEFORE UPDATE ON model_jobs
       WHEN NEW.status = 'used' AND OLD.status = 'answered'
       BEGIN SELECT RAISE(IGNORE); END`);

@@ -1,4 +1,3 @@
-/** The ingest step (M1-11, #27) on an in-memory database and fake blobs. */
 import { describe, expect, test } from "bun:test";
 import { drizzleOver } from "@bd/db";
 import type { Blobs } from "@bd/ports";
@@ -38,7 +37,6 @@ function memoryBlobs() {
   return { blobs, store };
 }
 
-/** An adapter whose responses are JSON arrays of `SourceItem`s. */
 function adapter(id: string): Adapter {
   return {
     groupId: id,
@@ -61,7 +59,6 @@ const item = (url: string, title: string, heat: number | null = null): SourceIte
 
 function setup() {
   const { db, sqlite } = migratedDatabase();
-  /** Statements in each batch the step sends, to check it stays within D1's limits. */
   const batches: number[] = [];
   const orm = drizzleOver({
     ...db,
@@ -72,7 +69,6 @@ function setup() {
   });
   const { blobs, store } = memoryBlobs();
   const adapters = { a: adapter("a"), b: adapter("b") };
-  /** Store raw responses for `slot` as the scan step would. */
   const scanned = (
     slot: string,
     groups: Record<string, SourceItem[][]>,
@@ -227,11 +223,9 @@ describe("ingest step", () => {
     const data = { a: [[item("https://a.test/1", "One", 5)]] };
     scanned(SLOT, data);
     await run(SLOT, NOW, ["a"]);
-    // 11 hours later: still inside the half day, no record.
     const almost = "20261119T1600";
     scanned(almost, data, NOW + 11 * 3_600_000);
     await run(almost, NOW + 11 * 3_600_000, ["a"]);
-    // 12 hours after the last record: the sighting is recorded again.
     const half = "20261119T1700";
     scanned(half, data, NOW + 12 * 3_600_000);
     await run(half, NOW + 12 * 3_600_000, ["a"]);
@@ -252,7 +246,6 @@ describe("ingest step", () => {
     });
     const first = await run(NEXT_SLOT, NEXT_NOW, ["a"]);
     const rows = metrics();
-    // The first attempt's own row for the slot does not count as the earlier heat.
     const again = await run(NEXT_SLOT, NEXT_NOW + 5 * 60_000, ["a"]);
     expect(again).toEqual(first);
     expect(metrics()).toEqual(rows);
@@ -264,7 +257,6 @@ describe("ingest step", () => {
   test("a retried attempt in the same slot, minutes later, leaves the same rows and output", async () => {
     const { scanned, run, echoes, metrics } = setup();
     scanned(SLOT, { a: [[item("https://a.test/1", "One", 5)]] });
-    // Ingest runs a little after the scan; its times are the scan's.
     const first = await run(SLOT, NOW + 60_000, ["a"]);
     const rows = [echoes(), metrics()];
     expect(echoes()[0]?.first_seen_at).toBe(NOW);
@@ -372,7 +364,6 @@ describe("ingest step", () => {
 
   test("reads a scan stored in parts, in URL order, as it read one stored inline", async () => {
     const { store, run, echoes } = setup();
-    // Scans since 2026-12-21: an index naming the parts, each response in its own blob.
     store.set(
       rawKey(SLOT, "a"),
       JSON.stringify({ groupId: "a", slot: SLOT, fetchedAt: NOW, responses: [], parts: [0, 2, 3] }),
@@ -389,7 +380,6 @@ describe("ingest step", () => {
       );
     part(0, [item("https://a.test/1", "One")]);
     part(2, [item("https://a.test/2", "Two"), item("https://a.test/1", "One again")]);
-    // Part 3 is listed but gone: skipped, the others still read.
     const out = await run(SLOT, NOW, ["a"]);
     expect(out.unreadable).toEqual([]);
     expect(out.newEchoes).toBe(2);
@@ -408,8 +398,6 @@ describe("ingest step", () => {
     expect(out.newEchoes).toBe(1_200);
     expect(echoes()).toHaveLength(1_200);
     expect(metrics()).toHaveLength(1_200);
-    // Reading settings seeds them first (a batch of its own); then the
-    // writes: 500 rows per statement, three for the echoes, three for their heat.
     expect(batches.at(-1)).toBe(6);
   });
 

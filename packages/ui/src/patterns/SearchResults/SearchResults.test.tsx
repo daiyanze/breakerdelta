@@ -54,7 +54,6 @@ describe("marked text, issue 142", () => {
   });
 
   test("counts in UTF-16 code units, as the read contract does", () => {
-    // "🌊" is two code units: the word after it starts at 3.
     expect(markedParts("🌊 wave", [{ start: 3, end: 7 }])).toEqual([
       { text: "🌊 ", marked: false },
       { text: "wave", marked: true },

@@ -1,34 +1,19 @@
-/**
- * The data page's arithmetic over echoes (owner's prototype, 2026-12-27):
- * which source groups reported most, which reported early, how long a
- * story stays warm and how it spread from group to group. Pure: echoes in,
- * numbers out. An echo here is a wave, a source group and when the site
- * first saw it, which is when it was scanned, not when it was published.
- */
-
-/** The echoes as the page sends them: names once, then a row of indexes per echo. */
 export interface DeskEchoes {
   slugs: readonly string[];
   groups: readonly { id: string; name: string }[];
-  /** The calendar days in the site's time zone, as "2026-11-19". */
   days: readonly string[];
-  /** The companies the echoes' titles name, each with its name in the page's language. */
   companies?: readonly { id: string; name: string }[];
-  /** A wave's index, a group's index, minutes since 1970, a day's index, then the indexes of the companies it names, if any. */
   rows: readonly (readonly [number, number, number, number, (readonly number[])?])[];
 }
 
 export interface DeskEcho {
   slug: string;
   group: string;
-  /** Minutes since 1970. */
   at: number;
   day: string;
-  /** The ids of the companies its title names. */
   companies: readonly string[];
 }
 
-/** How many stories a group reports before its lag is told, and the span and step of a story's first days. */
 export const DESK_ECHOES = {
   stories: 4,
   hours: 72,
@@ -36,7 +21,6 @@ export const DESK_ECHOES = {
   spreads: 4,
   groups: 8,
   companies: 8,
-  /** The days of "lately", and of the span before it that it is set against. */
   shift: 7,
 } as const;
 
@@ -55,13 +39,10 @@ export function decode(packed: DeskEchoes): DeskEcho[] {
 }
 
 export interface EchoFilter {
-  /** Only echoes of these waves. */
   slugs?: ReadonlySet<string>;
   from?: string;
   to?: string;
-  /** Only echoes of these groups; none chosen is every group. */
   groups?: readonly string[];
-  /** Only echoes that name one of these companies; none chosen is every echo. */
   companies?: readonly string[];
 }
 
@@ -96,7 +77,6 @@ export interface GroupBar {
   stories: number;
 }
 
-/** Each group's echoes and the stories they are of, the most echoes first. */
 export function groupBars(echoes: readonly DeskEcho[]): GroupBar[] {
   const groups = new Map<string, { echoes: number; stories: Set<string> }>();
   for (const e of echoes) {
@@ -112,7 +92,6 @@ export function groupBars(echoes: readonly DeskEcho[]): GroupBar[] {
 
 export interface GroupLag {
   group: string;
-  /** The median hours between a story's first echo and this group's first of it. */
   hours: number;
   stories: number;
 }
@@ -124,11 +103,6 @@ function median(values: readonly number[]): number {
   return sorted.length % 2 === 1 ? upper : ((sorted[mid - 1] ?? upper) + upper) / 2;
 }
 
-/**
- * Who reports early: a group's median hours behind each story's first
- * echo, over the stories two groups or more reported; a group with fewer
- * than `least` such stories is left out. The earliest first.
- */
 export function lags(echoes: readonly DeskEcho[], least: number = DESK_ECHOES.stories): GroupLag[] {
   const behind = new Map<string, number[]>();
   for (const story of bySlug(echoes).values()) {
@@ -148,7 +122,6 @@ export function lags(echoes: readonly DeskEcho[], least: number = DESK_ECHOES.st
     .sort((a, b) => a.hours - b.hours || b.stories - a.stories || byText(a.group, b.group));
 }
 
-/** The steps of a story's first days, as hours from its first echo: 0, 6, 12 and so on. */
 export function steps(
   hours: number = DESK_ECHOES.hours,
   step: number = DESK_ECHOES.step,
@@ -156,11 +129,6 @@ export function steps(
   return Array.from({ length: Math.ceil(hours / step) }, (_, i) => i * step);
 }
 
-/**
- * How long a story stays warm: of all echoes in the stories' first
- * `hours`, the share that came in each step after the story's first one.
- * No echo gives no shares.
- */
 export function warmth(
   echoes: readonly DeskEcho[],
   hours: number = DESK_ECHOES.hours,
@@ -183,16 +151,10 @@ export function warmth(
 
 export interface Spread {
   slug: string;
-  /** How many groups had reported by the end of each step. */
   joined: number[];
   groups: number;
 }
 
-/**
- * How a story spread: the groups that had joined by each step of its
- * first `hours`, for the stories the most groups reported (`limit` of
- * them, and only those two groups or more reported).
- */
 export function spreads(
   echoes: readonly DeskEcho[],
   limit: number = DESK_ECHOES.spreads,
@@ -215,7 +177,6 @@ export function spreads(
     .slice(0, Math.max(0, limit));
 }
 
-/** Each wave's echoes on each of `days`, in their order. */
 export function sparks(
   echoes: readonly DeskEcho[],
   days: readonly string[],
@@ -232,7 +193,6 @@ export function sparks(
   return out;
 }
 
-/** The days from the first to the last of `days`, every one, as "2026-11-19". */
 export function daySpan(days: readonly string[]): string[] {
   const sorted = [...days].sort();
   const first = sorted[0];
@@ -240,7 +200,6 @@ export function daySpan(days: readonly string[]): string[] {
   if (first === undefined || last === undefined) return [];
   const out: string[] = [];
   const at = new Date(`${first}T00:00:00Z`);
-  // A span is a month or two; the limit only stops a wrong date from running on.
   for (let i = 0; i < 400; i += 1) {
     const day = at.toISOString().slice(0, 10);
     out.push(day);
@@ -256,7 +215,6 @@ export interface CompanyBar {
   stories: number;
 }
 
-/** Each company's echoes and the stories they are of, the most echoes first; `order` breaks a tie. */
 export function companyBars(
   echoes: readonly DeskEcho[],
   order: readonly string[] = [],
@@ -284,23 +242,15 @@ export function companyBars(
 
 export interface CompanyShift {
   company: string;
-  /** Its echoes in the days before the last ones, and in the last ones. */
   was: number;
   now: number;
 }
 
-/** The calendar day `days` after `day`, both as "2026-11-19". */
 function dayAfter(day: string, days: number): string {
   const at = Date.parse(`${day}T00:00:00Z`);
   return Number.isNaN(at) ? day : new Date(at + days * 86_400_000).toISOString().slice(0, 10);
 }
 
-/**
- * Who is named more lately: a company's echoes in the `days` days that end
- * on `last`, set against the `days` days before those. The company with
- * the larger of its two counts first; `order` breaks a tie. One named in
- * neither span is left out.
- */
 export function shifts(
   echoes: readonly DeskEcho[],
   last: string,

@@ -1,9 +1,3 @@
-/**
- * The headers every answer of the landing page carries, as the site's
- * (`apps/web/src/core/site.ts`, #411), without the visit counters' hosts:
- * the landing page loads nothing from another origin (ADR 0026).
- */
-
 import { THEME_SCRIPT_HASH } from "@bd/ui/runtime";
 import { AGENT_LINK_HEADER } from "./files.ts";
 
@@ -28,7 +22,6 @@ export const BASELINE_HEADERS: Readonly<Record<string, string>> = {
   "content-security-policy": CONTENT_SECURITY_POLICY,
 };
 
-/** `res` with every baseline header it does not set itself. */
 export function withBaseline(res: Response): Response {
   const headers = new Headers(res.headers);
   for (const [name, value] of Object.entries(BASELINE_HEADERS)) {

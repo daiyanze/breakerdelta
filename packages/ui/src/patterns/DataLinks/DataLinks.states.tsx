@@ -2,10 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { DataLinks } from "./DataLinks.tsx";
 
-// Board 09's items and the site's Chinese and Japanese for them. The number
-// of items sets the grid's rows, so a site without email is a state; so
-// are long text and each language (ADR 0020, section 12). The hrefs are
-// samples.
 const REPOSITORY = "https://github.com/daiyanze/breakerdelta";
 
 export default states(DataLinks, {

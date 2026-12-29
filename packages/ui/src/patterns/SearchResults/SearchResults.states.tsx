@@ -2,7 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { SearchResults, type SearchResultsProps, type SearchSection } from "./SearchResults.tsx";
 
-/** The marks of every place `word` is in `text`, case aside, as the query layer gives them. */
 const marked = (text: string, word: string, lang = "en") => {
   const marks: { start: number; end: number }[] = [];
   const hay = text.toLowerCase();
@@ -12,7 +11,6 @@ const marked = (text: string, word: string, lang = "en") => {
   return { text, lang, marks };
 };
 
-// Board 26's sample: "chipmaker".
 const WAVES: SearchSection = {
   id: "waves",
   name: "Waves",
@@ -108,7 +106,6 @@ const LONG_WORD =
 
 export default states(SearchResults, {
   default: EN,
-  // A filter: one section, every row, and the note that more matched than are listed.
   echoes: {
     sections: [
       {
@@ -118,7 +115,6 @@ export default states(SearchResults, {
       },
     ],
   },
-  // A filter with nothing in it.
   empty: { sections: [{ ...SOURCES, rows: [] }] },
   long: {
     sections: [

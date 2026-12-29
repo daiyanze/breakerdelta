@@ -1,4 +1,3 @@
-/** The belong step (ADR 0047) on an in-memory database, with a scripted model. */
 import { describe, expect, test } from "bun:test";
 import { drizzleOver } from "@bd/db";
 import { type BelongInput, fakeDriver, type ModelDriver } from "@bd/judge";
@@ -13,7 +12,6 @@ import { attended, d1Limited, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 const SLOTS = [SLOT, "20261119T0600", "20261119T0700", "20261119T0800", "20261119T0900"];
 const THREE = ["hn", "lobsters", "github"];
 
-/** `off` names the ids out of a call's input; a throw fails the call. */
 function scripted(off: (input: BelongInput) => string[]) {
   const inputs: BelongInput[] = [];
   const fake = fakeDriver();
@@ -112,7 +110,6 @@ describe("belong step", () => {
       known: [],
       echoes: [0, 1, 2].map((i) => ({ id: `ready-${i}`, title: `Title ready-${i}` })),
     });
-    // A new echo is asked about alone, beside titles found to belong.
     t.echo("wave", "late", "reddit");
     await t.run(m.driver, SLOTS[1]);
     expect(m.inputs).toHaveLength(3);
@@ -134,7 +131,6 @@ describe("belong step", () => {
     expect(await t.run(m.driver)).toMatchObject({ checked: 0, removed: 1 });
     expect(m.inputs).toHaveLength(1);
     expect(t.topicOf("a-1")).toBeNull();
-    // Two sources left: no wave.
     expect((await t.compute()).formed).toEqual([]);
   });
 
@@ -153,7 +149,6 @@ describe("belong step", () => {
     expect(await t.run(m.driver)).toMatchObject({ off: 4, removed: 0, mostlyOff: 1, waiting: 0 });
     expect(t.holds()).toEqual([{ slot: SLOT, topic_id: "a", reason: "mostly_off" }]);
     expect((await t.compute()).formed).not.toContain("a");
-    // Still so next run, with no new call.
     expect(await t.run(m.driver, SLOTS[1])).toMatchObject({ mostlyOff: 1, checked: 0 });
     expect(m.inputs).toHaveLength(2);
   });

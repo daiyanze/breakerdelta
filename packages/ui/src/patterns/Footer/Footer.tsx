@@ -1,26 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The footer every public page ends with (#111). Its words come first and
- * its picture last (owner, 2026-12-28: "把 footer 的文字提上面，然后底部
- * 追加插画"): on the page's own ground the site's name with one line about
- * it and the subscribe form, beside them the links in columns by subject,
- * each a titled list read downwards (owner, 2026-12-19), then the short
- * notes and the links that belong to no column (the cookie choice).
- *
- * Under them, as the last thing on the page, the shore (owner, 2026-12-28,
- * from the mockups the owner chose, "在海岸边看海"): Delta and Breaker sit
- * on a reef with their backs to us and look at the sea; the lighthouse
- * stands on the reef beside them. The sea is seen from the shore: a level
- * horizon, then swells that grow wider, taller and deeper in colour the
- * nearer they are, a small sailboat far out. The light theme draws the day
- * (a cloud), the dark theme the night (the moon and stars, the moon's light
- * on the water, the lamp's beam over the sea).
- *
- * The form is left out when the page passes none: the site hides it when
- * no delivery method is set up (#81), and the landing page has its own
- * (owner, 2026-12-27). The form and its answers are `SubscribeForm` (#145),
- * an island; the rest is not, the motion is CSS only. Styles: `Footer.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import { BREAKER } from "../Mascot/breaker.tsx";
 import { DELTA } from "../Mascot/delta.tsx";
@@ -28,82 +6,44 @@ import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/Subscri
 
 export interface FooterLink {
   href: string;
-  /** The link's text, in the page's language. */
   label: string;
-  /** The link's `rel`, for one that leaves the site: `me` on the project's own account elsewhere. */
   rel?: string;
 }
 
-/** One subject's links: a title and the list under it. */
 export interface FooterColumn {
-  /** The column's title: "Read", "Subscribe", "About". */
   title: string;
-  /** Its links, read downwards. A column with none is left out. */
   links: readonly FooterLink[];
 }
 
-/** The site's name and one line about it, before the columns. */
 export interface FooterBrand {
   name: string;
   line: string;
 }
 
-/**
- * The subscribe form (`SubscribeForm`): where it posts, its texts, and the
- * server's answer to the last post if this page is one. The field's id is
- * the footer's own.
- */
 export type FooterSubscribe = Omit<SubscribeFormProps, "id">;
 
-/** A beat in the footer's "Sister beats" list (#491), or the "All beats" entry after them. */
 export interface FooterBeat {
   href: string;
-  /** Its name, in the page's language where it has one. */
   name: string;
-  /** One line on what it watches. */
   line: string;
 }
 
-/**
- * The "Sister beats" list (`design/landing/BeatSite.dc.html`, ADR 0026
- * section 11, #491): the project's other beats, then "All beats".
- */
 export interface FooterBeats {
-  /** The list's heading: "Sister beats". */
   title: string;
-  /** The other beats; never this site's own. */
   links: readonly FooterBeat[];
-  /** The page that lists every beat. */
   all?: FooterBeat;
 }
 
 export interface FooterProps {
-  /** What the ids in it start with, "footer" unless the page has another footer (the catalog's has). */
   id?: string;
-  /** The subscribe form; left out when the site sends no email. */
   subscribe?: FooterSubscribe;
-  /**
-   * An id for the block that holds the form, so a link elsewhere on the page
-   * (the masthead's subscribe action) can jump to it. A page has one footer;
-   * the catalog, which shows several, leaves it out.
-   */
   anchor?: string;
-  /** The links' landmark name: "Footer". */
   navLabel: string;
-  /** The site's name and its line, before the columns; left out, the columns take the row. */
   brand?: FooterBrand;
-  /** The links, in columns by subject. */
   columns: readonly FooterColumn[];
-  /** The illustration's accessible name. */
   art: string;
-  /**
-   * The short lines under the columns, the first at the start and the rest
-   * after it, by the links: "© 2026 Breaker Delta", "Breaker Delta is open source." (#519).
-   */
   notes: readonly string[];
-  /** Links after the notes that belong to no column: the cookie choice (#155). */
   barLinks?: readonly FooterLink[];
-  /** The "Sister beats" list above the footer's own words (#491); left out on a site with none. */
   beats?: FooterBeats;
 }
 
@@ -128,20 +68,8 @@ function SisterBeats(props: FooterBeats & { id: string }): JSX.Element {
   );
 }
 
-/** The lamp of `LighthouseShape`, in its own units: where the beams start and turn. */
 export const LAMP = { x: 120, y: -256 } as const;
 
-/**
- * The lighthouse, seen level from the sea (owner, 2026-12-13): the tower 46
- * a side at its foot and 28 at the gallery, the red band from 0.2 to 0.68 of
- * its height with the delta on it, the railed gallery, the lamp and the red
- * roof with its ball.
- *
- * In its own units its foot is at y 0, its middle at x 120, the lamp at
- * `LAMP` and the ball on its roof at y -348.
- * Its paint is `Footer.css`'s classes, so another picture that draws it
- * (`WaveArt`, ADR 0031 section 5) gets the same tower, not a second design.
- */
 export function LighthouseShape(): JSX.Element {
   return (
     <>
@@ -191,46 +119,25 @@ export function LighthouseShape(): JSX.Element {
   );
 }
 
-/**
- * The shore's drawing: a box of 1440 × 200 units (`FOOTER_SCENE.shoreWidth`;
- * one unit a pixel from the two-column breakpoint), the
- * page's bottom edge at y 200. The reef's ends are `startRise` and
- * `endRise` high, where `Footer.css` carries it on to the window's edges.
- */
 export const SHORE = {
   width: 1440,
   height: 200,
-  /** The flat rock Delta and Breaker sit on. */
   ledge: 128,
-  /** The rock the lighthouse stands on, and the tower's middle. */
   crown: 73,
   towerX: 1172,
   towerScale: 0.72,
-  /** The reef's height at the box's two ends. */
   startRise: 18,
   endRise: 54,
 } as const;
 
-/** The lamp's middle in the shore's units: the beams start and turn there. */
 export const SHORE_LAMP = {
   x: SHORE.towerX + (LAMP.x - 120) * SHORE.towerScale,
   y: SHORE.crown + LAMP.y * SHORE.towerScale,
 } as const;
 
-/**
- * Where a mascot's drawing touches the ground, in its own units, and how
- * it is placed on the ledge: its middle, and its scale. Each sinks
- * `SEAT_SINK` units into the rock, so no line of sea shows under it (owner,
- * 2026-12-28: "猫和海鸥没有完全站在礁石表面上，现在有缝隙").
- */
 const SEAT_SINK = 1.5;
 const CAT = { middle: 50, foot: 108, x: 926, scale: 0.88 } as const;
 const GULL = { middle: 50, foot: 116.5, x: 1012, scale: 0.7 } as const;
-/**
- * At night the two are asleep (owner, 2026-12-28: "页脚 深色模式的两只动物需要
- * 改成睡眠姿态"): Delta curled up (`Mascot`'s `curled-up`) and Breaker roosting.
- * A round body touches the flat ledge at one point, so these sink deeper.
- */
 const CAT_ASLEEP = { middle: 57, foot: 78, x: 918, scale: 0.62 } as const;
 const GULL_ASLEEP = { middle: 66, foot: 93.5, x: 1000, scale: 0.6 } as const;
 
@@ -240,13 +147,6 @@ function seat(m: { middle: number; foot: number; x: number; scale: number }): st
   return `translate(${x} ${y}) scale(${m.scale})`;
 }
 
-/**
- * Breaker asleep on the rock, for the night: the gull's side view from
- * `Mascot` (`breaker.tsx`, `Body` and `Beak`, in the same units) sitting on
- * its legs, the eye shut, and three small z's rising from its head. The
- * footer's own drawing: the mascot's poses are board 33's and have none
- * asleep. Painted by `Mascot.css`'s classes, as the poses are.
- */
 function Roosting(): JSX.Element {
   return (
     <>
@@ -298,12 +198,6 @@ function Roosting(): JSX.Element {
   );
 }
 
-/**
- * The reef with the lighthouse on it, and Delta and Breaker on the ledge
- * with their backs to us (`Mascot`'s `behind` drawings, painted by
- * `Mascot.css`) by day, and asleep there at night. Both pairs are drawn,
- * each under a mask `Footer.css` fills in one theme only. The beams are drawn first, so the tower stands over them.
- */
 function Shore(props: { label: string }): JSX.Element {
   const lamp = `${SHORE_LAMP.x},${SHORE_LAMP.y}`;
   return (
@@ -375,13 +269,6 @@ function Shore(props: { label: string }): JSX.Element {
   );
 }
 
-/**
- * The sea from the shore: under a level horizon five swells, each a strip
- * with a wave for its top edge, the far ones low and close together and
- * the near ones tall and wide, with short crests that grow the same way.
- * Each is one tile `SEA.drift` wide, repeated, so a strip can drift one
- * tile and start again without a seam; every period divides the tile.
- */
 export const SEA = {
   height: 215,
   drift: 600,
@@ -434,7 +321,6 @@ function swellPath(s: Swell): string {
   return `${d}V${SEA.height}H0Z`;
 }
 
-/** The crests of one swell: short arcs spread over the tile, none across its edge. */
 function crestPath(s: Swell, n: number): string {
   const c = s.crest;
   const step = SEA.drift / c.count;
@@ -478,7 +364,6 @@ function Sea(props: { id: string }): JSX.Element {
   );
 }
 
-/** The sky's own things: a cloud by day; the moon and a few stars by night (`Footer.css` shows one set). */
 function Decor(): JSX.Element {
   return (
     <svg class="Footer-decor" viewBox="0 0 300 120" aria-hidden="true">
@@ -499,7 +384,6 @@ function Decor(): JSX.Element {
   );
 }
 
-/** The moon's light on the water, at night only: dashes that widen toward the shore. */
 function Glint(): JSX.Element {
   return (
     <svg class="Footer-glint" viewBox="-50 0 100 120" aria-hidden="true">
@@ -511,7 +395,6 @@ function Glint(): JSX.Element {
   );
 }
 
-/** The sailboat (board 01's drawing), in its own box of 84 × 80 units, the waterline at y 0. */
 function Boat(): JSX.Element {
   return (
     <svg class="Footer-boat" viewBox="-42 -62 84 80" aria-hidden="true">

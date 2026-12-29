@@ -1,43 +1,3 @@
-/**
- * Freeze eval cases from a stored run (#50): rebuild the inputs the assign
- * and summarize steps gave the model in one slot, from the local-mode
- * database, and write them as case files (`scripts/eval-cases.ts`).
- *
- *   bun scripts/freeze-cases.ts --slot <slot> [--data-dir .bd-data] [--out <dir>]
- *                               [--task assign|summarize]
- *
- * Frozen cases hold fetched titles and excerpts, so they never go into git
- * (owner, #253): the output folder defaults to `<data-dir>/eval-cases`, and
- * a folder git would track is refused (`git check-ignore`). Committed cases
- * in `evals/cases/` are synthetic only (`scripts/eval-cases.ts`). Evaluate
- * frozen cases locally with `bun scripts/eval.ts --cases <dir>`.
- *
- * - **assign:** the echoes first seen in the slot, in the order and batch
- *   size the step uses, each batch with the shortlist the step would build
- *   (`shortlist`) from the topics that existed when the run started and
- *   were active within `assignActivityDays`. Topics the run itself created
- *   are not in it, so a later batch's shortlist can be shorter than it was.
- * - **summarize:** one case per topic the slot wrote a summary for (published
- *   or discarded), with the topic's name, its echoes first seen in the slot
- *   or earlier, and the languages. When the
- *   summary was written with source text (`summaries.source_text_read`),
- *   each echo whose page the enrich step read gets that text as `page`,
- *   from the slot's enrich blob (`enrichKey`) under `<data-dir>/blobs`, as
- *   the step gave it to the model (#45). Retention removes those blobs
- *   after `rawRetentionDays`; a summary whose pages are gone cannot be
- *   rebuilt as the model saw it, so it is skipped and counted, never frozen
- *   without its pages.
- *
- * Settings are the ones in force when the run started (`settings_history`).
- * A case holds only what the model sees: echo ids, titles, excerpts and page
- * texts, topic ids, names and aliases. No URL, no source, nothing else from the
- * database. Labels are never written: they are the owner's.
- *
- * The database is opened query-only: it is never written. A case file that exists is left as it
- * is, so a case is frozen once. The output names files and counts only, never
- * fetched text (invariant 6). Only the owner runs this on real data, on
- * their own machine, outside a session that can write code.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -62,7 +22,6 @@ function driverEcho(e: EchoRow): DriverEcho {
     : { id: e.id, title: e.title };
 }
 
-/** The settings in force at `at`: the last change at or before it, else the row, else defaults. */
 function settingsAt(db: SQLite, at: number): Settings {
   const row =
     (db
@@ -72,7 +31,6 @@ function settingsAt(db: SQLite, at: number): Settings {
   return SettingsSchema.parse(row ? JSON.parse(row.json) : {});
 }
 
-/** Topics the assign step could shortlist at `startedAt` (its `loadPool`, as of then). */
 function poolAt(db: SQLite, startedAt: number, activityDays: number): PoolTopic[] {
   const since = startedAt - activityDays * 86_400_000;
   const rows = db
@@ -131,11 +89,6 @@ export function assignCases(db: SQLite, slot: string, startedAt: number): Assign
   return out;
 }
 
-/**
- * A wave's page texts by echo id, as the enrich step stored them for `slot`
- * under `blobsDir` (a local-mode `directoryBlobs` root); null when the blob
- * is gone.
- */
 export function readPages(
   blobsDir: string,
   slot: string,
@@ -149,7 +102,6 @@ export function readPages(
 
 export interface SummarizeFreeze {
   cases: SummarizeCase[];
-  /** Ids of cases not frozen: written with page text that is no longer stored. */
   missingPages: string[];
 }
 
@@ -159,7 +111,6 @@ export function summarizeCases(
   startedAt: number,
   blobsDir: string,
 ): SummarizeFreeze {
-  // The model writes Simplified only; Traditional is converted from it (ADR 0032).
   const languages = modelLanguages(settingsAt(db, startedAt).languages);
   const rows = db
     .query(
@@ -178,7 +129,6 @@ export function summarizeCases(
     if (cited.length === 0) continue;
     if (r.withPages === 1) {
       const pages = readPages(blobsDir, slot, r.topicId);
-      // The summarize step marks a draft as read only when an offered echo had a page.
       if (pages === null || !cited.some((e) => pages.has(e.id))) {
         out.missingPages.push(id);
         continue;
@@ -197,7 +147,6 @@ export function summarizeCases(
   return out;
 }
 
-/** A slot as a file-name part. */
 function slug(slot: string): string {
   return slot.replace(/[^A-Za-z0-9._-]+/g, "-");
 }
@@ -205,14 +154,9 @@ function slug(slot: string): string {
 export interface FreezeResult {
   written: string[];
   kept: string[];
-  /** Summarize cases not frozen because their page text is gone (`summarizeCases`). */
   missingPages: string[];
 }
 
-/**
- * Write the slot's cases under `out/<task>/`; a file that exists is kept.
- * `blobsDir` is where the run's blobs are (local mode: `<data-dir>/blobs`).
- */
 export function freeze(
   db: SQLite,
   slot: string,
@@ -237,7 +181,6 @@ export function freeze(
     mkdirSync(join(out, task), { recursive: true });
     for (const c of cases) {
       const { id, ...body } = c;
-      // Through the parser, so a frozen case is one the eval reads.
       parseCase(task, id, body);
       const file = join(out, task, `${id}.json`);
       if (existsSync(file)) {
@@ -251,14 +194,6 @@ export function freeze(
   return result;
 }
 
-/**
- * Whether git would track files written under `dir`: it is in a working tree
- * and not ignored. Asked of the nearest folder that exists, so it holds for
- * a folder not made yet, and of a file inside, since an ignored folder
- * ignores its files. Fails closed: when git cannot run or answers anything
- * else, the folder counts as tracked and the write is refused. Only a folder
- * git says is in no repository at all is allowed without being ignored.
- */
 export function gitTracks(dir: string, git = "git"): boolean {
   let at = resolve(dir);
   while (!existsSync(at) && dirname(at) !== at) at = dirname(at);
@@ -270,7 +205,6 @@ export function gitTracks(dir: string, git = "git"): boolean {
   if (inside.stdout.trim() !== "true") return true;
   const probe = join(resolve(dir), "assign", "case.json");
   const r = spawnSync(git, ["-C", at, "check-ignore", "-q", "--no-index", probe]);
-  // 0: ignored. Anything else (1: not ignored, or an error): tracked.
   return r.status !== 0;
 }
 
@@ -315,9 +249,6 @@ export async function main(argv: readonly string[], io: Io = defaultIo): Promise
     io.out(`no database at ${path}`);
     return 2;
   }
-  // Not `readonly`: on macOS a read-only handle cannot read a WAL file whose
-  // app is stopped (no -shm file), "unable to open database file".
-  // `query_only` refuses every write instead.
   const db = new SQLite(path, { readwrite: true, create: false });
   db.exec("PRAGMA query_only = ON");
   try {

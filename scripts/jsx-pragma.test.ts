@@ -10,7 +10,6 @@ test("every .tsx in this repository starts with its JSX pragma", () => {
   expect(pragmaProblems(root)).toEqual([]);
 });
 
-// Lesson L7: a violation in every place the check covers.
 test("a .tsx whose first line is not its pragma is reported", () => {
   const dir = mkdtempSync(join(tmpdir(), "bd-pragma-"));
   const file = (path: string, text: string) => {

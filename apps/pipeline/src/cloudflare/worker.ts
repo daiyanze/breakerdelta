@@ -1,9 +1,3 @@
-/**
- * Cloudflare adapter for bd-pipeline (ADR 0018): maps the bindings onto the
- * ports and hands every request and cron tick to the app core. The cron
- * handler runs the core's step runner; Cloudflare Workflows are not used.
- */
-
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { drizzleOver } from "@bd/db";
 import { d1Database } from "@bd/db/d1";
@@ -89,48 +83,20 @@ import { r2Blobs } from "./r2.ts";
 export interface Env {
   DB: D1Database;
   BLOBS: R2Bucket;
-  /**
-   * The site's cache (#35): RPC over the service binding to bd-web's
-   * `SiteCacheEntrypoint`, used as the publish step's `SiteCache` port as it
-   * is. Previews do not bind it; the core then purges nothing (`NO_SITE`).
-   */
   SITE?: SiteCache;
-  /**
-   * Workers AI (#447, wrangler.jsonc `ai`): the assign chain's first
-   * provider is answered through it, with no token. Unbound: that provider
-   * is left out of its chain.
-   */
   AI?: { run(model: string, inputs: object): Promise<unknown> };
-  /** Guards /__probe, /__tick and /__images. Unset = those routes do not exist. */
   PROBE_TOKEN?: string;
-  /** The owner's extra provider keys, `NAME=host,...` (#414). */
   BD_PROVIDER_KEYS?: string;
-  /** Guards /__report, the read-only run report (#53). Unset = it does not exist. */
   REPORT_TOKEN?: string;
-  /** Guards /__jobs, the summarize job queue (ADR 0025). Unset = it does not exist. */
   BD_JOBS_TOKEN?: string;
-  /** The model driver (`src/core/model.ts`). Unset = the provider chains from settings. */
   MODEL_DRIVER?: string;
-  /**
-   * The private database `bd-private` (ADR 0012, #82): the mailing list,
-   * sends and deliveries. Previews do not bind it; mail is then off.
-   */
   PRIVATE_DB?: D1Database;
-  /**
-   * Cloudflare Email Sending's `send_email` binding (#82). The owner adds it
-   * once the sending domain is verified (docs/deploy-cloudflare.md, "Email");
-   * unbound, the `cloudflare` delivery method counts as off.
-   */
   EMAIL?: EmailSendingBinding;
-  /** Signs confirm links and subscriber tokens (#81). Unset = mail is off. */
   SUBSCRIBE_SECRET?: string;
-  /** The site's origin, where the emails' links go (wrangler.jsonc `vars`). */
   SITE_ORIGIN?: string;
-  /** The subscribe form's limit across isolates (wrangler.jsonc `ratelimits`). */
   SUBSCRIBE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
-/** The binding as the core's port: `run` with the model and the messages only. */
 const workersAiOf = (ai: NonNullable<Env["AI"]>): WorkersAi => ({
   run: (model, inputs) => ai.run(model, inputs),
 });
@@ -142,10 +108,6 @@ const transportOf = (env: Env) => (settings: Parameters<typeof transportFor>[0])
     ...(env.EMAIL ? { emailBinding: env.EMAIL } : {}),
   });
 
-/**
- * The mail ports (#157, #82), as local mode builds them: present only with
- * the private database bound and the links' secret set.
- */
 function mailDeps(env: Env): MailDeps | undefined {
   if (!env.PRIVATE_DB || !env.SUBSCRIBE_SECRET) return undefined;
   return {
@@ -166,55 +128,33 @@ function pipeline(env: Env): Pipeline {
       clock: { now: () => Date.now() },
       blobs: r2Blobs(env.BLOBS),
       ...(env.SITE ? { site: env.SITE } : {}),
-      // A provider key is the Worker secret its `apiKeyRef` names (#42).
       secret: secretsOf(env),
       ...(env.AI ? { workersAi: workersAiOf(env.AI) } : {}),
       ...(mail ? { mail } : {}),
-      // The forget step (#150) needs only the private database, not the mail secret.
       ...(env.PRIVATE_DB ? { privateDb: d1Database(env.PRIVATE_DB) } : {}),
     },
     pipelineConfig(env),
   );
 }
 
-/**
- * The `ShareCards` port for bd-web (#129, ADR 0022). A named entrypoint, not
- * a route: only a Worker with a service binding to it (`entrypoint:
- * "ShareCardsEntrypoint"`) can call it; the public URL cannot.
- */
 export class ShareCardsEntrypoint extends WorkerEntrypoint<Env> implements ShareCards {
   card(request: ShareCardRequest): Promise<Uint8Array> {
     return createShareCards(r2Blobs(this.env.BLOBS), engine).card(request);
   }
 }
 
-/**
- * The `DeskActions` port for bd-web (#74, ADR 0010): every desk write, each
- * audited in `desk_audit`. A named entrypoint, not a route: only a Worker
- * with a service binding to it (`entrypoint: "DeskEntrypoint"`) can call it.
- */
 export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions, DeskMail {
   private actions(): DeskActions {
     const env = this.env;
-    return createDeskActions(
-      d1Database(env.DB),
-      { now: () => Date.now() },
-      env.SITE,
-      {
-        // A key is a Worker secret the editor sets by its name; setup only tests it.
-        keys: { kind: "secret", put: async () => {} },
-        secret: stringVars(env as unknown as Record<string, unknown>),
-        modelFetch: fetch,
-        // The run goes on after the desk's answer; the runner's lease keeps it single.
-        startRun: () => this.ctx.waitUntil(pipeline(env).tick()),
-        localModel: null,
-        // The desk's chain warning (#451) resolves providers as a run does.
-        providerKeyHosts: parseProviderKeyHosts(env.BD_PROVIDER_KEYS),
-        workersAi: env.AI !== undefined,
-      },
-      // A desk retry (#453) runs at the next cron tick, not in this call's
-      // waitUntil, which ends 30 seconds after the answer (NO_RETRY).
-    );
+    return createDeskActions(d1Database(env.DB), { now: () => Date.now() }, env.SITE, {
+      keys: { kind: "secret", put: async () => {} },
+      secret: stringVars(env as unknown as Record<string, unknown>),
+      modelFetch: fetch,
+      startRun: () => this.ctx.waitUntil(pipeline(env).tick()),
+      localModel: null,
+      providerKeyHosts: parseProviderKeyHosts(env.BD_PROVIDER_KEYS),
+      workersAi: env.AI !== undefined,
+    });
   }
   signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {
     return this.actions().signIn(attempt);
@@ -304,8 +244,6 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   startScan(editor: DeskEditor): Promise<DeskScanStart> {
     return this.actions().startScan(editor);
   }
-  // The Mail tab (#156). Without the private database bound (bd-private,
-  // ADR 0012) the view says so and every action answers "unavailable".
   private mail(): DeskMail {
     const env = this.env;
     return createDeskMail({
@@ -375,16 +313,7 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
 }
 
-/**
- * The `Subscriptions` port for bd-web (#81, #82): the subscribe form, the
- * confirm link and the subscriber's links, over a service binding (ADR
- * 0010), so bd-web never binds the private database. The confirm mail is
- * sent in the background, kept alive with `ctx.waitUntil`.
- */
 export class SubscriptionsEntrypoint extends WorkerEntrypoint<Env> implements Subscriptions {
-  // Only the `Subscriptions` methods are on this class: every public member
-  // of an entrypoint is callable over RPC, so the flow (which can also list
-  // recipients) is built by a module function, never returned.
   subscribe(request: SubscribeRequest): Promise<SubscribeResult> {
     return subscriptionFlow(this.env, this.ctx).subscribe(request);
   }
@@ -417,17 +346,8 @@ export class SubscriptionsEntrypoint extends WorkerEntrypoint<Env> implements Su
   }
 }
 
-/**
- * `subscribeLimitPerHour` per client, counted in this isolate for as long
- * as it lives (a flow is built per call, so it cannot hold the counts).
- */
 const isolateLimit = createSubscribeLimit(() => Date.now());
 
-/**
- * The subscribe form's limit: the edge's binding first (`SUBSCRIBE_LIMITER`,
- * counted across isolates, a burst ceiling), then the hourly setting in
- * this isolate. A binding that throws counts as not refusing.
- */
 function subscribeLimit(env: Env): SubscribeLimit {
   return {
     async take(client, limit) {
@@ -465,7 +385,6 @@ function subscriptionFlow(env: Env, ctx: ExecutionContext): Subscriptions {
     limit: subscribeLimit(env),
     contentDb: d1Database(env.DB),
   });
-  // The port's methods only: `recipients` stays in this Worker.
   return {
     subscribe: (r) => flow.subscribe(r),
     confirm: (t) => flow.confirm(t),
@@ -480,10 +399,6 @@ function subscriptionFlow(env: Env, ctx: ExecutionContext): Subscriptions {
   };
 }
 
-/**
- * Without the private database or the links' secret there is no mailing
- * list: the form is refused and no token is accepted.
- */
 const CLOSED: Subscriptions = {
   subscribe: async () => ({ kind: "refused" }),
   confirm: async () => ({ kind: "invalid" }),
@@ -497,28 +412,17 @@ const CLOSED: Subscriptions = {
   unsubscribe: async () => ({ kind: "invalid" }),
 };
 
-/**
- * The emails, rendered (#273): a named entrypoint like the cards', so only a
- * Worker bound to it can call it. The subscribe flow (#81) builds on it; the
- * Cloudflare smoke run renders through it in the Workers runtime.
- */
 export class MailEntrypoint extends WorkerEntrypoint<Env> {
   confirmEmail(input: ConfirmInput): Promise<Rendered> {
     return confirmEmail(input);
   }
 
-  /**
-   * The morning edition (#143). `input.queries` is the caller's read
-   * queries, over RPC; the `risingPercent24h` setting is read here, where
-   * the settings live.
-   */
   async morningEmail(input: MorningInput): Promise<Rendered> {
     const db = drizzleOver(d1Database(this.env.DB));
     const settings = await peekSettings(db);
     return morningEmail({ ...input, risingPercent24h: settings.risingPercent24h });
   }
 
-  /** The weekly edition (#143). `input.queries` is the caller's read queries, over RPC. */
   weeklyEmail(input: WeeklyInput): Promise<Rendered> {
     return weeklyEmail(input);
   }
@@ -529,7 +433,6 @@ export default {
     return pipeline(env).fetch(request);
   },
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
-    // The run continues after the handler returns, until it finishes.
     ctx.waitUntil(pipeline(env).tick());
   },
 } satisfies ExportedHandler<Env>;

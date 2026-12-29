@@ -1,8 +1,3 @@
-/**
- * Echo items: stored rows, with their own URL and their source's name from
- * code (invariant 2). An echo is in a wave when its topic is up at the run
- * asked for.
- */
 import type { EchoItem } from "@bd/contracts";
 import { type echoes as echoTable, wavePoints } from "@bd/db";
 import { and, eq, type SQL, sql } from "drizzle-orm";
@@ -25,7 +20,6 @@ export type EchoRow = Pick<
   | "imageHeight"
 >;
 
-/** The echoes that match, newest first, and how many there are in all. */
 export async function echoRows(
   ctx: QueryContext,
   where: SQL,
@@ -67,13 +61,11 @@ export async function echoRows(
   return { total: count?.[0] ?? found.length, rows: found };
 }
 
-/** A fetch group's name: its row's in `source_groups`, listed or not, else its id. */
 export async function groupNames(ctx: QueryContext): Promise<(id: string) => string> {
   const names = new Map((await ctx.sources()).map((r) => [r.id, r.name]));
   return (id) => names.get(id) || id;
 }
 
-/** Rows as read-model items, each with the up wave it belongs to at `slot`. */
 export async function echoItems(
   ctx: QueryContext,
   slot: string,

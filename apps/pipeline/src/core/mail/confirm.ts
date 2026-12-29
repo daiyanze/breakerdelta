@@ -1,20 +1,9 @@
-/**
- * The confirmation email (#81, double opt-in): sent at once when the form
- * stores an address that waits for confirmation, and again on "send a new
- * link". Not queued: the reader is waiting for it on the page that said
- * "check your email". It goes over the transport the settings choose
- * (#157); a send that fails is not retried, and the reader can ask again.
- *
- * The message: `confirmEmail` (`mail.ts`, #143) in the reader's language,
- * with the link `/confirm?token=`, good for `pendingDeleteHours`, and the unsubscribe link.
- */
 import type { Language, Settings } from "@bd/contracts";
 import type { MailOutcome, MailTransport } from "@bd/ports";
 import { makeConfirmToken, makeSubscriberToken } from "../confirm-link.ts";
 import { confirmEmail } from "../mail.ts";
 import { MAIL_STRINGS } from "../mail-strings.ts";
 
-/** One address waiting for confirmation. */
 export interface PendingReader {
   id: string;
   email: string;
@@ -23,15 +12,11 @@ export interface PendingReader {
 }
 
 export interface ConfirmMailDeps {
-  /** The transport for these settings; null when mail cannot go out. */
   transport: (settings: Settings) => MailTransport | null;
-  /** Signs the links (`SUBSCRIBE_SECRET`). */
   secret: string;
-  /** The site's origin, where the links go. */
   origin: string;
 }
 
-/** Sends the confirmation email; resolves to what became of it. */
 export async function sendConfirmMail(
   reader: PendingReader,
   settings: Settings,

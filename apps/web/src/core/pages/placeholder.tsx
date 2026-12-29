@@ -1,9 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The page the site serves when no query layer is configured. Without one
- * the site knows no languages, so the page is English and has no menu. It
- * stands at `/`, so its masthead marks the front page; it has no island.
- */
 import { Band } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";

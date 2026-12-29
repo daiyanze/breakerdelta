@@ -1,27 +1,17 @@
 /** @jsxImportSource dicranum */
-/**
- * A text with its matched words marked (#142): the query layer gives each
- * match as a range in UTF-16 code units, the unit `String.slice` counts in.
- * Ranges are sorted and merged here; one that does not fit the text is left
- * out, so a stale range can never cut a word in the wrong place. The text
- * stays plain strings, escaped by the renderer like any other.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 
-/** A matched range, `[start, end)`. */
 export interface MarkRange {
   start: number;
   end: number;
 }
 
-/** A text in its language, and the ranges to mark in it. */
 export interface MarkedText {
   text: string;
   lang: string;
   marks: readonly MarkRange[];
 }
 
-/** The text cut into runs, each marked or not, in order; touching ranges are one run. */
 export function markedParts(
   text: string,
   marks: readonly MarkRange[],
@@ -50,7 +40,6 @@ export function markedParts(
   return parts;
 }
 
-/** The text's runs, the marked ones in `<mark>`. */
 export function Marked(props: { text: string; marks: readonly MarkRange[] }): JSX.Element {
   return (
     <>

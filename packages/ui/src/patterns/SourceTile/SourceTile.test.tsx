@@ -6,8 +6,6 @@ import sourceTileStates from "./SourceTile.states.tsx";
 import { kindOf, SOURCE_KINDS, type SourceKind, SourceTile } from "./SourceTile.tsx";
 import { faviconLoaded } from "./tile.tsx";
 
-// The tile's styles and their tests: `packages/ui/src/styles/styles.test.ts`.
-
 describe("source tile markup", () => {
   test("without a favicon, plain markup: the tile and the name, no island", () => {
     const html = body(
@@ -43,10 +41,7 @@ describe("source tile markup", () => {
     const img = html.indexOf('<img class="SourceTile-favicon" src="https://example.com/f.ico"');
     expect(img).toBeGreaterThan(-1);
     expect(html.indexOf('class="SourceTile-glyph"')).toBeGreaterThan(img);
-    // Not marked loaded on the server, so the stylesheet keeps it hidden and
-    // the generic icon shown until the island sees it load (styles.test.ts).
     expect(html).not.toContain("data-loaded");
-    // Eager, since a hidden lazy image would never load. No referrer goes to the site.
     expect(html).not.toContain("loading=");
     expect(html).toContain('referrerpolicy="no-referrer"');
   });
@@ -55,7 +50,6 @@ describe("source tile markup", () => {
     expect(faviconLoaded(null)).toBe(false);
     expect(faviconLoaded({ complete: false, naturalWidth: 0 })).toBe(false);
     expect(faviconLoaded({ complete: false, naturalWidth: 32 })).toBe(false);
-    // How a failed image reads in a browser: complete, no width.
     expect(faviconLoaded({ complete: true, naturalWidth: 0 })).toBe(false);
     expect(faviconLoaded({ complete: true, naturalWidth: 32 })).toBe(true);
   });
@@ -85,7 +79,6 @@ describe("source tile markup", () => {
 
 describe("kind of a source group", () => {
   test("every category has a kind, and the README's named ones their own icon", () => {
-    // A `Record` over the contract's categories: a new category fails the type check here.
     const want: Record<SourceGroup["category"], SourceKind> = {
       lab_blog: "press",
       code_host: "code",

@@ -1,4 +1,3 @@
-/** Test helpers: an in-memory SQLite database with every migration applied. */
 import { Database as SQLite } from "bun:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,11 +15,9 @@ export function migratedDatabase() {
   return { sqlite, db: sqliteDatabase(sqlite) };
 }
 
-/** 14:07 JST on Nov 19, inside slot 20261119T0500. */
 export const NOW = Date.UTC(2026, 10, 19, 5, 7);
 export const SLOT = "20261119T0500";
 
-/** The Blobs port in memory; `store` holds each key's text. */
 export function memoryBlobs() {
   const store = new Map<string, string>();
   const blobs: Blobs = {
@@ -41,17 +38,10 @@ export function memoryBlobs() {
   return { blobs, store };
 }
 
-/** Cloudflare D1's limit on bound values in one statement. */
 export const D1_MAX_PARAMS = 100;
 
-/** Cloudflare D1's limit on the terms of one compound SELECT (lesson L40; SQLite's is 500). */
 export const D1_MAX_COMPOUND_TERMS = 5;
 
-/**
- * The most terms any one compound SELECT in `sql` has: `UNION`, `UNION ALL`,
- * `INTERSECT` and `EXCEPT` counted at each level of parentheses, outside
- * quoted text.
- */
 export function compoundTerms(sql: string): number {
   const levels = [0];
   let most = 1;
@@ -76,12 +66,6 @@ export function compoundTerms(sql: string): number {
   return Math.max(most, (levels[0] ?? 0) + 1);
 }
 
-/**
- * `db` that throws, as D1 does, on a statement binding more than
- * `D1_MAX_PARAMS` values or with a compound SELECT of more than
- * `D1_MAX_COMPOUND_TERMS` terms, so a bun:sqlite test catches what only D1
- * refuses.
- */
 export function d1Limited(
   db: ReturnType<typeof sqliteDatabase>,
 ): ReturnType<typeof sqliteDatabase> {
@@ -116,10 +100,6 @@ export function d1Limited(
   };
 }
 
-/**
- * A passing attention round for `topicId` (#675), in a slot before every
- * slot the tests run, so the attention gate lets the topic form.
- */
 export function attended(
   sqlite: SQLite,
   topicId: string,

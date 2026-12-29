@@ -1,14 +1,7 @@
-/**
- * The drawn parts of a share card, as SVG text (#129): the lighthouse and
- * the sea along the bottom (boards 05 and 34 share the drawing and show
- * different parts of it) and the QR code. Constants and numbers only: no
- * text from outside is written into SVG here.
- */
 import { colorOf, FOOTER, SHARE_CARD } from "@bd/ui/tokens";
 import { encode } from "uqr";
 import type { CardFormat } from "./layout.ts";
 
-/** A card is one image in one theme, the light one (boards 05 and 34). */
 export const PAINT = {
   paper: colorOf("paper", "light"),
   ink: colorOf("ink", "light"),
@@ -19,15 +12,11 @@ export const PAINT = {
   onSun: colorOf("on-sun", "light"),
 } as const;
 
-/** One layer of the sea: crests every 240 units, down to the bottom of the drawing. */
 const wave = (y: number, crest: number) =>
   `M-240,${y} ${Array.from({ length: 8 }, () => `q60,${-crest} 120,0 t120,0`).join(" ")} V380 H-240 Z`;
 
-/** The band along the bottom of a card. */
 export function band({ width, height, bandHeight, bandView }: CardFormat): string {
   const { paper, ink, red, blue, sky, sun } = PAINT;
-  // Not `opacity`: resvg then draws the shape into a layer, and on the tall
-  // card it cut most of the right beam off.
   const beam = `fill="${sun}" fill-opacity="${FOOTER.beamOpacity}"`;
   return (
     `<svg x="0" y="${height - bandHeight}" width="${width}" height="${bandHeight}" viewBox="${bandView}">` +
@@ -51,7 +40,6 @@ export function band({ width, height, bandHeight, bandView }: CardFormat): strin
   );
 }
 
-/** The QR code of `url` in its frame, at the bottom left of a card. */
 export function qr(
   url: string,
   { height, side, qr: size, qrBorder, qrBottom }: CardFormat,

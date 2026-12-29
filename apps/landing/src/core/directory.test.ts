@@ -33,7 +33,6 @@ function row(
   };
 }
 
-/** A test board: every figure and headline here is the test's, none the boards'. */
 function board(ranking: RankRow[], waveCount = ranking.length, formedToday = 2): Edition {
   return EditionSchema.parse({
     slot: "20261210T0300",
@@ -70,20 +69,17 @@ const between = (html: string) => html.slice(html.indexOf("<main"), html.indexOf
 describe("what the front page takes from the board (issue 485; owner, 2026-12-28)", () => {
   test("with the board: the tallest wave's picture, today's news and the sea report's three figures", async () => {
     const html = between(await page("/", async () => FULL));
-    // The picture: the tallest wave, its sources, echoes and height (whole and ungrouped, as the site's).
     expect(html).toContain(
       `<p class="LandingFront-wave-headline"><a href="${beat.origin}/topic/wave-1">Alpha wave</a></p>`,
     );
     expect(html).toContain("<li>2 independent sources, 3 echoes</li><li>Height 1235</li>");
     expect(html).toContain('class="LandingFront-chart"');
-    // The news: the same wave as the lead, then the next ones.
     expect(html).toContain(
       `<h3 class="LandingFront-lead-headline"><a href="${beat.origin}/topic/wave-1">Alpha wave</a></h3>`,
     );
     expect(html).toContain(`<a href="${beat.origin}/topic/wave-2">Beta wave</a>`);
     expect(html).toContain(`<a href="${beat.origin}/topic/wave-3" lang="fr">Vague gamma</a>`);
     expect(html).toContain("Delta wave");
-    // The sea report.
     expect(html).toContain(`<dt>${STRINGS.en["landing.beat.waves"]}</dt><dd>4</dd>`);
     expect(html).toContain(`<dt>${STRINGS.en["landing.beat.formed"]}</dt><dd>2</dd>`);
     expect(html).toContain(`<dt>${STRINGS.en["landing.beat.tallest"]}</dt><dd>1235</dd>`);
@@ -113,7 +109,7 @@ describe("what the front page takes from the board (issue 485; owner, 2026-12-28
     expect(html).toContain(STRINGS.ja["landing.beat.waves"]);
     expect(html).toContain(beat.name.ja);
     expect(html).toContain("<dd>1235</dd>");
-    expect(html).toContain(`href="${beat.origin}/ja/"`); // the beat's front page in Japanese
+    expect(html).toContain(`href="${beat.origin}/ja/"`);
     expect(html).toContain(`href="${beat.origin}/ja/topic/wave-1"`);
   });
 
@@ -190,7 +186,6 @@ describe("what the front page takes from the board (issue 485; owner, 2026-12-28
     const { createBoardReader } = await import("./live.ts");
     const read = createBoardReader({
       reach: () => async () => Response.json(FULL),
-      // A write that never ends: awaited, the answer would never come.
       cache: { get: async () => undefined, put: () => new Promise<void>(() => {}) },
     });
     const landing = createLanding({ beats: BEATS, boards: read });

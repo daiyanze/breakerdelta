@@ -2,7 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { TopicHeader, type TopicHeaderProps, type TopicSummary } from "./TopicHeader.tsx";
 
-// A drawn stand-in for a publisher's photo, 4:3, so its frame shows around it.
 const PHOTO = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><path fill="gray" d="M0 0h4v3H0z"/><path fill="silver" d="M0 3l1.4-1.6L2.4 2.4 3 1.8 4 3z"/></svg>',
 )}`;

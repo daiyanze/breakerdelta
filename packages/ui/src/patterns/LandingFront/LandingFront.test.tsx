@@ -72,7 +72,6 @@ describe("the landing page's newspaper front page", () => {
     for (const part of ["LandingFront-wave", "LandingFront-news", "LandingFront-sea"])
       expect(html).not.toContain(`class="${part}"`);
     expect(html.match(/data-alone/g)?.length).toBe(3);
-    // No form: the line and the feed.
     expect(html).not.toContain("<form");
     expect(html).toContain(
       '<a class="btn" href="https://ai-tech.example.org/feed.xml">Atom feed</a>',

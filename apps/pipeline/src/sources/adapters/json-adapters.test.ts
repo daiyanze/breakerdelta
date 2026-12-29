@@ -1,8 +1,3 @@
-/**
- * The JSON API adapters (M1-05). Each reads its recorded fixture
- * (`bun run record-fixture <group>`, scrubbed), and each rule it adds on top
- * of the fixture is tested with a hand-written body in the source's own form.
- */
 import { describe, expect, test } from "bun:test";
 import { type Adapter, ParseError, type SourceItem } from "../adapter.ts";
 import { LAUNCH_GROUPS } from "../launch-groups.ts";
@@ -28,7 +23,6 @@ const groupOf = (a: Adapter) => {
 
 const urls = (items: SourceItem[]) => items.map((i) => i.url);
 
-/** The first item each recorded fixture yields. Five are recorded per group. */
 const FIRST: [Adapter, SourceItem][] = [
   [
     appStore,
@@ -44,7 +38,6 @@ const FIRST: [Adapter, SourceItem][] = [
     {
       url: "https://huggingface.co/papers/2611.15449",
       title: "text 9",
-      // Featured on 2026-11-23; its arXiv date is days earlier.
       publishedAt: Date.UTC(2026, 10, 23),
       heat: 3,
     },
@@ -136,7 +129,6 @@ describe("JSON adapters refuse a body of the wrong shape", () => {
   for (const [adapter] of FIRST) {
     test(adapter.groupId, () => {
       expect(() => adapter.parse("<html>rate limited</html>", "")).toThrow(ParseError);
-      // An array where an object is expected, or the other way round.
       const wrong = Array.isArray(JSON.parse(adapterSample(adapter))) ? "{}" : "[]";
       expect(() => adapter.parse(wrong, "")).toThrow(ParseError);
       expect(() => adapter.parse("null", "")).toThrow(ParseError);
@@ -144,7 +136,6 @@ describe("JSON adapters refuse a body of the wrong shape", () => {
   }
 });
 
-/** The smallest body of the right shape for each adapter, with no items. */
 function adapterSample(a: Adapter): string {
   switch (a.groupId) {
     case "github":
@@ -187,7 +178,6 @@ describe("URLs", () => {
     expect(wikipedia.urls(groupOf(wikipedia), now)).toEqual([
       "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/11/22",
     ]);
-    // Month and year boundaries.
     expect(wikipedia.urls(groupOf(wikipedia), Date.UTC(2027, 0, 1, 12))[0]).toEndWith(
       "/2026/12/31",
     );
@@ -213,7 +203,6 @@ describe("hackernews", () => {
           created_at: "2026-11-20T09:00:00Z",
         },
         { objectID: "46002", title: "Show HN: a tool", url: "https://example.org/tool", points: 3 },
-        // No link and an ID that is not a number: no page to point to.
         { objectID: "abc", title: "odd", url: "" },
         { objectID: "46003", title: "", url: "https://example.org/untitled" },
       ],
@@ -235,7 +224,6 @@ describe("IDs become pages on the source's own site", () => {
     const repos = JSON.stringify([
       { id: "org/model-7B", likes: 10, createdAt: "2026-11-20T00:00:00.000Z" },
       { id: "solo-model" },
-      // An ID that would leave the site is not an item.
       { id: "//evil.example/x" },
       { id: "" },
       { likes: 3 },
@@ -249,7 +237,6 @@ describe("IDs become pages on the source's own site", () => {
       "https://huggingface.co/spaces/solo-model",
     ]);
     const papers = JSON.stringify([
-      // Dated the day it was featured, not its arXiv date.
       {
         paper: {
           id: "2611.01234",
@@ -260,7 +247,6 @@ describe("IDs become pages on the source's own site", () => {
         },
         publishedAt: "2026-11-10T19:00:00Z",
       },
-      // No featured date: the arXiv date, from the entry or else the paper.
       {
         paper: { id: "2611.05678", title: "B", publishedAt: "2026-11-18T00:00:00Z" },
         publishedAt: "2026-11-19T00:00:00Z",
@@ -306,7 +292,6 @@ describe("IDs become pages on the source's own site", () => {
         publishedAt: 1795000000000,
         heat: null,
       },
-      // No name: the ID is the title. A date that is not a number is no date.
       {
         url: "https://openrouter.ai/vendor/plain",
         title: "vendor/plain",

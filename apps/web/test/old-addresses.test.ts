@@ -1,9 +1,3 @@
-/**
- * The site's addresses before 1.0 (ADR 0029, item 7): each answers 301 to
- * the v1 page with the same content, keeping the language as v1 spells it,
- * or 410 where v1 has nothing of the same shape. v1's own pages are left
- * alone.
- */
 import { describe, expect, test } from "bun:test";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { createSite } from "../src/core/site.ts";
@@ -65,12 +59,10 @@ describe("the site's addresses before 1.0 (ADR 0029)", () => {
   });
 
   test("the prefix is kept, and the site moves it on by its own languages", async () => {
-    // English is the default here: /en/ goes on to the bare path (302), as for any page.
     const first = await call("/en/submit");
     expect([first.status, first.headers.get("location")]).toEqual([301, "/en/about"]);
     const then = await call("/en/about");
     expect([then.status, then.headers.get("location")]).toEqual([302, "/about"]);
-    // An old topic under /en/ takes the same way, then its lookup's 301.
     const old = `/topic/${encodeURIComponent("旧话题")}`;
     const topic = await call(`/en${old}`);
     expect([topic.status, topic.headers.get("location")]).toEqual([302, old]);
@@ -87,11 +79,9 @@ describe("the site's addresses before 1.0 (ADR 0029)", () => {
     for (const path of ["/", "/reports", "/data", "/feed.xml", "/api/v1/board", "/about"]) {
       expect([path, (await call(path)).status]).toEqual([path, 200]);
     }
-    // A v1 edition slot and a v1 slug under /en/ take the language's usual path.
     expect((await call("/edition/20261119T0500")).status).not.toBe(301);
     const v1 = await call("/en/topic/chipmaker-board");
     expect([v1.status, v1.headers.get("location")]).toEqual([302, "/topic/chipmaker-board"]);
-    // An unknown path near an old one is still a 404.
     expect((await call("/data/x.csv")).status).toBe(404);
     expect((await call("/edition/2026-11-20-noon")).status).not.toBe(301);
   });

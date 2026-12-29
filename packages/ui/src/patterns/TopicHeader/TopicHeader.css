@@ -1,12 +1,3 @@
-/*
- * The top of the topic page (owner, 2026-12-22;
- * `design/system/components/TopicHeader`). The values are `--topic-*`
- * (`TOPIC` in `src/tokens/supplement.ts`) and the front page's lead's
- * (`--mosaic-*`), so a headline is the same size on both. One column under
- * the two-column breakpoint; from it a news image has a column of its own,
- * with the actions under it. No rule, ground or frame. The markup is
- * `TopicHeader.tsx`.
- */
 @layer patterns {
   .TopicHeader {
     display: grid;
@@ -93,8 +84,6 @@
     }
   }
 
-  /* --------------------------------------- who wrote it, and what before */
-
   .TopicHeader-by {
     display: flex;
     flex-wrap: wrap;
@@ -130,7 +119,6 @@
     }
   }
 
-  /* Unfolded, the list has the whole line. */
   .TopicHeader-earlier[open] {
     flex-basis: 100%;
   }
@@ -145,8 +133,6 @@
     list-style: none;
     overflow-wrap: anywhere;
   }
-
-  /* ------------------------------------------------------ the news image */
 
   .TopicHeader-picture {
     min-width: 0;
@@ -164,7 +150,6 @@
     background: var(--tint);
   }
 
-  /* Whole in its frame, never cropped (owner, 2026-12-20). */
   .TopicHeader-image {
     position: absolute;
     inset: 0;
@@ -174,7 +159,6 @@
     color: transparent;
   }
 
-  /* An image that fails to load: a block takes the broken-image sign's place (as `NewsImage`). */
   .TopicHeader-image::before {
     content: "";
     display: block;
@@ -196,8 +180,6 @@
     }
   }
 
-  /* --------------------------------------------------------- the actions */
-
   .TopicHeader-actions {
     display: flex;
     flex-wrap: wrap;
@@ -207,7 +189,6 @@
     min-width: 0;
   }
 
-  /* Save image: on phones only. */
   .TopicHeader-save {
     display: inline-flex;
 

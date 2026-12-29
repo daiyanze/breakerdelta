@@ -1,4 +1,3 @@
-/** The compute step (M1-13, #29) on an in-memory database. */
 import { describe, expect, test } from "bun:test";
 import { slotStart } from "@bd/core";
 import { drizzleOver } from "@bd/db";
@@ -9,7 +8,6 @@ import { attended, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
-/** The time the step computes at: the slot's start, not the clock. */
 const T = slotStart(SLOT);
 const EARLIER = "20261118T0500";
 const LATER = "20261119T0600";
@@ -23,7 +21,6 @@ function setup() {
     now: () => now,
     outputs: new Map(),
   });
-  /** The output without radar's counts (`events`), which events.test.ts tests. */
   const run = async (slot = SLOT, now = NOW): Promise<Omit<ComputeOutput, "events">> => {
     const { events: _, ...rest } = (await computeStep().run(ctx(slot, now))) as ComputeOutput;
     return rest;
@@ -36,7 +33,6 @@ function setup() {
       formedAt?: number;
       wentFlatAt?: number;
       mergedInto?: string;
-      /** Its attention score (#675); null for none. Default: a passing one. */
       attention?: number | null;
     } = {},
   ) => {
@@ -48,7 +44,6 @@ function setup() {
     const score = o.attention === undefined ? 80 : o.attention;
     if (score !== null) attended(sqlite, id, score);
   };
-  /** An echo in `group`, first seen at `seenAt` in `slot`, with heat rows by slot. */
   const echo = (
     id: string,
     topicId: string | null,
@@ -95,7 +90,6 @@ function setup() {
   return { sqlite, orm, run, topic, echo, points, topicRows, allPoints };
 }
 
-/** Three echoes from three groups: a wave under the default threshold of 3. */
 function threeSources(t: ReturnType<typeof setup>, topicId: string, seenAt = T + 60_000) {
   t.echo(`${topicId}-a`, topicId, "hn", seenAt);
   t.echo(`${topicId}-b`, topicId, "lobsters", seenAt);
@@ -129,17 +123,13 @@ describe("state transitions", () => {
   test("a signal group's echoes and stale echoes do not form a wave (issue 655)", async () => {
     const t = setup();
     for (const id of ["t1", "t2", "t3", "t4"]) t.topic(id);
-    // t1: the third group is a signal group by the default groupRoles.
     t.echo("t1-a", "t1", "hn", T + 60_000);
     t.echo("t1-b", "t1", "lobsters", T + 60_000);
     t.echo("t1-c", "t1", "wikipedia", T + 60_000);
-    // t2: the Hacker News echo was dated three days before it was seen.
     threeSources(t, "t2");
     t.sqlite.run("UPDATE echoes SET published_at = ?1 WHERE id = 't2-a'", [T - 3 * DAY]);
-    // t3: same, but the date is a repository's creation (github): not stale.
     threeSources(t, "t3");
     t.sqlite.run("UPDATE echoes SET published_at = ?1 WHERE id = 't3-c'", [T - 300 * DAY]);
-    // t4: dated a day before: within staleHours (48).
     threeSources(t, "t4");
     t.sqlite.run("UPDATE echoes SET published_at = ?1 WHERE id = 't4-a'", [T - DAY]);
     expect((await t.run()).formed).toEqual(["t3", "t4"]);
@@ -168,7 +158,6 @@ describe("state transitions", () => {
   test("the latest round counts, its score the floor of its votes' mean", async () => {
     const t = setup();
     t.topic("t1", { attention: 90 });
-    // A later round, two votes: mean 54.5 -> 54, below 55.
     attended(t.sqlite, "t1", 50, EARLIER);
     t.sqlite.run(
       `INSERT INTO topic_attention (topic_id, slot, vote, participants, content_type, significance,
@@ -178,7 +167,6 @@ describe("state transitions", () => {
     );
     threeSources(t, "t1");
     expect((await t.run()).formed).toEqual([]);
-    // A round after the slot is not read.
     attended(t.sqlite, "t1", 80, LATER);
     expect((await t.run()).formed).toEqual([]);
   });
@@ -300,11 +288,9 @@ describe("echo points only on change (#449)", () => {
     await t.run();
     expect(t.points().map((p) => p.topic_id)).toEqual(["e", "w"]);
 
-    // Nothing new for `e`: the wave gets its point, the echo topic none.
     expect(await t.run(NEXT, NOW + HOUR)).toEqual({ topics: 1, up: 1, formed: [], wentFlat: [] });
     expect(t.points(NEXT).map((p) => p.topic_id)).toEqual(["w"]);
 
-    // A second echo from another group: the counts change, so a point.
     t.echo("e2", "e", "lobsters", slotStart(AFTER) + 60_000, AFTER);
     await t.run(AFTER, NOW + 2 * HOUR);
     expect(t.points(AFTER).map((p) => [p.topic_id, p.state, p.source_count, p.echo_count])).toEqual(

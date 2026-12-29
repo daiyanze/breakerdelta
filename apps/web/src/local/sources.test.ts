@@ -3,9 +3,6 @@ import type { ReadQueries, SourceGroup } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { createSite } from "../core/site.ts";
 
-// The sources page and a group's page (issue 136), as the site serves them.
-// The site core cannot import fixtures (check-deps), so they are checked here.
-
 async function get(q: ReadQueries, path: string): Promise<Response> {
   return createSite(() => q).fetch(new Request(`http://x${path}`));
 }
@@ -19,7 +16,6 @@ async function page(q: ReadQueries, path: string): Promise<string> {
 
 const busy = () => createFixtureReadQueries("busy");
 
-/** The rows' statuses in page order: [text, problem]. */
 const statuses = (html: string) =>
   [...html.matchAll(/<p class="SourceRow-status"( data-problem)?>([^<]*)<\/p>/g)].map((m) => [
     m[2],
@@ -94,7 +90,6 @@ describe("the sources page, issue 136", () => {
         /class="SourceRow-value" width="(\d+)" height="1"><\/rect><\/svg><span class="SourceRow-number">([^<]*)<\/span>/g,
       ),
     ].map((m) => [m[1], m[2]]);
-    // First-hand: 456, 252, 108, 204 echoes (most 456); relaying: 624, 276, 528, 120 (most 624).
     expect(rows).toEqual([
       ["100", "456 echoes"],
       ["55", "252 echoes"],

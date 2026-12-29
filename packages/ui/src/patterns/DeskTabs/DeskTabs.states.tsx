@@ -2,10 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { type DeskTab, DeskTabs, type DeskTabsProps } from "./DeskTabs.tsx";
 
-// Board 24's tabs less Verdicts (ADR 0033), each panel with its title and sentence. Which tab
-// is open is chosen by a click, so it is a starting prop; the row wraps, so
-// long names and each language are states (ADR 0020, section 12).
-
 type Texts = readonly (readonly [label: string, title: string, note?: string])[];
 
 const IDS = ["settings", "topics", "corrections", "scans"];

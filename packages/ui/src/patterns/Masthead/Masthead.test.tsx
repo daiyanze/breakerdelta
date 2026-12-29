@@ -33,7 +33,6 @@ describe("masthead", () => {
     expect(ja).toContain(
       '<span class="Masthead-name">Breaker Delta</span><span class="Masthead-local"><ruby>波頭<rt>なみがしら</rt></ruby></span></a>',
     );
-    // English has none: the wordmark is the name, and it is never translated.
     expect(body(<Masthead {...state("default")} />)).not.toContain("Masthead-local");
     expect(state("zh").name).toBe("Breaker Delta");
     expect(state("ja").name).toBe("Breaker Delta");
@@ -91,7 +90,6 @@ describe("masthead", () => {
       body(<Masthead {...state("default")} />),
     )?.[1];
     const periods = (d?.match(/ q15,-8 30,0 t30,0/g) ?? []).length;
-    // From x = -240, 60 a period: past the 1280 view box after drifting 240.
     expect(-240 + periods * 60).toBeGreaterThanOrEqual(1280 + 240);
   });
 
@@ -142,14 +140,11 @@ describe("masthead", () => {
     ]);
     for (const name of Object.keys(mastheadStates.states)) {
       const props = state(name);
-      // The landing page's sections are anchors on one page: none is current.
-      // The docs' masthead lists no sections at all.
       const current = props.compact === true || props.links.length === 0 ? 0 : 1;
       expect(props.links.filter((l) => l.current === true)).toHaveLength(current);
     }
   });
 });
-// Its stylesheet's rules: `src/styles/masthead.test.ts`.
 
 describe("the one-row masthead of the site's pages (front page redesign, 2026-12)", () => {
   test("one box after the wordmark holds the navigation and the action; no disclosure, no wave band", () => {

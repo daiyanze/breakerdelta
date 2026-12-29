@@ -2,12 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { DocsPage, type DocsPageProps } from "./DocsPage.tsx";
 
-// Sample text after the docs site's own pages (`docs/guide`). What sets the
-// layout: the number of groups and pages in the left column, the number of
-// sections in the right one, a page with no previous page, an untranslated
-// page, and each language's own text (ADR 0020, section 12). The pages' real
-// text is the docs site's (`apps/docs`).
-
 const GROUPS: DocsPageProps["nav"]["groups"] = [
   { label: "Start", links: [{ href: "/", label: "Breaker Delta docs" }] },
   {
@@ -120,7 +114,6 @@ const CLOUDFLARE: DocsPageProps = {
   ],
 };
 
-// The search page has no group, date or neighbours.
 const { group: _group, updated: _updated, pager: _pager, ...SEARCH_BASE } = CLOUDFLARE;
 
 const ZH_GROUPS: DocsPageProps["nav"]["groups"] = [

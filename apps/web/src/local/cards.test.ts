@@ -8,10 +8,7 @@ import { siteCardOf } from "../core/pages/head.tsx";
 import { REMOVED_PATHS, ROUTES } from "../core/routes.ts";
 import { createSite } from "../core/site.ts";
 
-const REMOVED: ReadonlySet<string> = new Set([...REMOVED_PATHS, "/sources", "/sources/:group"]); // and the sources' old addresses, which go to the data page
-
-// #129 and #154: a share card as the site answers it. The drawing is the
-// pipeline's (`apps/pipeline/test/cards.test.ts`); here the port is a stand-in.
+const REMOVED: ReadonlySet<string> = new Set([...REMOVED_PATHS, "/sources", "/sources/:group"]);
 
 const SLUG = "chipmaker-board-founder-ceo";
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
@@ -66,7 +63,6 @@ describe("the card's own URL", () => {
 
   const missing = [
     "/og/topic/nope/en-landscape.png",
-    // Merged into another topic: `ReadQueries.shareCard` has none for it.
     "/og/topic/chipmaker-founder-ousted/en-landscape.png",
     `/og/topic/${SLUG}/fr-landscape.png`,
     `/og/topic/${SLUG}/en-wide.png`,
@@ -178,7 +174,6 @@ describe("the topic page", () => {
 
   test("a topic with no card shows the About card, and offers none to save (issue 154)", async () => {
     const { get } = site();
-    // The fixture set has no card for this one.
     const html = await (await get("/zh-hans/topic/ai-lab-sued-over-agents")).text();
     expect(html).toContain("TopicHeader-actions");
     expect(metas(html)[0]).toEqual(["og:image", "https://news.example/og/site/about/zh.png"]);
@@ -191,7 +186,6 @@ describe("the topic page", () => {
       const html = await (await bare.fetch(new Request(`https://news.example${path}`))).text();
       expect(html).toContain("</head>");
       expect(metas(html).filter(([name]) => name?.startsWith("og:image"))).toEqual([]);
-      // Without an image, the small Twitter card (#71).
       expect(metas(html).filter(([name]) => name === "twitter:card")).toEqual([
         ["twitter:card", "summary"],
       ]);
@@ -231,7 +225,6 @@ describe("the topic page", () => {
   });
 });
 
-// #154: the site's own cards, and the preview image of every other page.
 describe("the site's own cards", () => {
   const metas = (html: string) =>
     [
@@ -321,16 +314,12 @@ describe("the site's own cards", () => {
       slug: SLUG,
       slot: "20261119T0500",
       group: "google_news",
-      // A day of the busy set's imported topic (ADR 0029, item 9).
       day: "2026-11-12",
-      // A report of the busy set's day.
       kind: "daily",
-      // A category of the busy set.
       key: "agents",
       period: "2026-11-19",
     };
     const { get } = site();
-    // The pages taken off in 2026-12 only redirect.
     for (const route of ROUTES.filter((r) => !REMOVED.has(r.pattern.pathname))) {
       const path = route.pattern.pathname.replace(/:(\w+)/g, (_, name: string) => {
         const value = values[name];
@@ -373,7 +362,6 @@ describe("the site's own cards", () => {
   });
 });
 
-// #338: one site at two addresses shares one card when the canonical origin is set.
 describe("the canonicalOrigin setting (issue 338)", () => {
   function twoOrigins(canonicalOrigin: string) {
     const q = createFixtureReadQueries("busy");
@@ -403,8 +391,6 @@ describe("the canonicalOrigin setting (issue 338)", () => {
     const [topicA, siteA, topicB, siteB] = asked;
     expect(topicA?.url).toBe(`https://news.example/zh-hans/topic/${SLUG}`);
     expect(siteA?.url).toBe("https://news.example/");
-    // The same request is the same stamp, so the pipeline draws once and
-    // stores one file (`apps/pipeline/test/cards.test.ts`, "storage").
     expect(topicB).toEqual(topicA as ShareCardRequest);
     expect(siteB).toEqual(siteA as ShareCardRequest);
   });

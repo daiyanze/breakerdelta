@@ -1,15 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The desk's Mail tab (#156, board 49): the props of `DeskMail` from what
- * the pipeline's `mailView` says and what the last action left
- * (`MailState`). Strings: `mail.*`, from `design/strings/desk-mail.json`
- * and the reviewed table (`design/strings/reviewed-tables.zh.md`). Counts
- * are written with thousands commas in every language, as the approved
- * strings write them; times are the site's time zone.
- *
- * Every form posts to a path under `/admin/tab/mail/` (`desk/mail.ts`);
- * nothing here puts an address in a link.
- */
 import type { Language } from "@bd/contracts";
 import type {
   DeskDomainCheck,
@@ -29,25 +18,18 @@ import type { Translate } from "../strings/index.ts";
 import { dicranumWords } from "./dicranum-words.ts";
 
 export const MAIL_PATH = "/admin/tab/mail";
-/** The next edition as it would go out now, in a window of its own. */
 export const MAIL_EDITION_PATH = "/admin/mail/edition";
 const BACK = "/admin?tab=mail";
 
-/** Which block a notice belongs to. */
 export type MailBlock = "nx" | "wr" | "dl" | "sb" | "ad";
 
-/** What the last action left on the tab. */
 export interface MailState {
   notice?: DeskMailNotice & { block: MailBlock };
-  /** "Send me a test" of the next edition was pressed: ask for the address. */
   askTest?: boolean;
-  /** The email being written, drawn again after a test or a refusal. */
   draft?: DeskMailDraft;
   domain?: DeskDomainCheck;
-  /** The address typed into Find, and who it found (null: nobody). */
   find?: string;
   person?: DeskMailPerson | null;
-  /** The id a delete asks about. */
   askDelete?: string;
   add?: {
     value: { emails: string; edition: string; lang: string; how: string; asked: boolean };
@@ -86,7 +68,6 @@ const WEEKDAYS = [
   "mail.d7",
 ] as const;
 
-/** A language's name, as the language tabs start: "English", "中文", "日本語" in English. */
 function languageName(t: Translate, lang: string): string {
   const label =
     lang === "zh"
@@ -117,7 +98,6 @@ function day(at: number, timeZone: string, lang: Language): string {
 const stamp = (at: number, timeZone: string, lang: Language) =>
   `${day(at, timeZone, lang)} ${clock(at, timeZone)}`;
 
-/** Every time zone the runtime knows, the one in use first if it is not among them. */
 function zones(current: string): string[] {
   const all =
     typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
@@ -224,7 +204,6 @@ export function domainLines(
         : l.record === "dkim"
           ? "mail.dkimFail"
           : "mail.dmarcFail";
-    // The pipeline marks what the editor fills in; the page words it in its language.
     const fill = (text: string) =>
       text
         .replace("{service}", `<${t("mail.phService")}>`)
@@ -234,7 +213,6 @@ export function domainLines(
   });
 }
 
-/** The Mail tab's content. */
 export function mailTab(t: Translate, lang: Language, panel: MailPanel): JSX.Element {
   const { view, state } = panel;
   const zone = view.delivery.timeZone;
@@ -380,7 +358,6 @@ export function mailTab(t: Translate, lang: Language, panel: MailPanel): JSX.Ele
       weekday: {
         label: t("mail.wk"),
         value: String(view.delivery.weeklyDay),
-        // Monday first, as board 49 lists them; the setting counts from Sunday (0).
         options: WEEKDAYS.map((key, i) => ({ value: String((i + 1) % 7), label: t(key) })),
       },
       zone: { label: t("mail.tz"), value: zone, options: zones(zone) },

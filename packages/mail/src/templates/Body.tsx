@@ -1,17 +1,4 @@
 /** @jsxImportSource react */
-/**
- * A hand-written message's body (#156): bold, links and lists, nothing else.
- * The text is parsed here into those three and plain text, and React escapes
- * every character of it, so markup the author types (a heading, a styled
- * block, a table, an image, a script) arrives as the characters typed and
- * takes no effect.
- *
- * - `**words**` is bold;
- * - `[words](https://...)` is a link, to an `https:`, `http:` or `mailto:`
- *   address only (anything else stays text);
- * - a line starting with `- ` or `* ` is an item of a list;
- * - a blank line ends a paragraph; other line breaks are kept.
- */
 import type { ReactElement, ReactNode } from "react";
 import { BLUE, font, INK, SPACE } from "../style.ts";
 
@@ -28,7 +15,6 @@ const INLINE = /\*\*([^*\n]+?)\*\*|\[([^\]\n]+)\]\(([^)\s]+)\)/g;
 const SAFE_HREF = /^(https?:\/\/[^\s"'<>]+|mailto:[^\s"'<>]+)$/i;
 const ITEM = /^\s*[-*]\s+(.*)$/;
 
-/** One line's bold words, links and plain text. */
 export function parseInline(line: string): Inline[] {
   const out: Inline[] = [];
   let at = 0;
@@ -50,7 +36,6 @@ export function parseInline(line: string): Inline[] {
   return out;
 }
 
-/** The message as paragraphs and lists. */
 export function parseBody(message: string): BodyBlock[] {
   const blocks: BodyBlock[] = [];
   for (const raw of message.replace(/\r\n?/g, "\n").split("\n")) {
@@ -97,7 +82,6 @@ function Line({ parts }: { parts: Inline[] }): ReactElement {
   );
 }
 
-/** The message, drawn in the email's body type. */
 export function Body({ message }: { message: string }): ReactElement {
   const blocks = parseBody(message);
   const style = { margin: `0 0 ${SPACE.md}`, ...font("body"), color: INK };

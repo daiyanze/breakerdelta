@@ -3,9 +3,6 @@ import rowCss from "../patterns/SourceRow/SourceRow.css" with { type: "text" };
 import { TWO_COLUMNS_FROM } from "../tokens/index.ts";
 import { cssRules, normalize, parseCss } from "./css.ts";
 
-// The styles of the sources page and a group's page (issue 136) that their
-// markup tests cannot see.
-
 const DESKTOP = [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)];
 
 const decl = (css: string, selector: string, media: string[] = []) =>
@@ -20,7 +17,6 @@ describe("a source row", () => {
     expect(decl(rowCss, ".SourceRow")["flex-wrap"]).toBe("wrap");
     expect(decl(rowCss, ".SourceRow-source").flex).toBe("1 1 100%");
     expect(decl(rowCss, ".SourceRow-source", DESKTOP).flex).toBe("1 1 var(--sources-name-column)");
-    // On phones the bar's column does not grow, so a wrapped status leaves every bar one length.
     expect(decl(rowCss, ".SourceRow-count").flex).toBe("0 1 var(--sources-count-column)");
     expect(decl(rowCss, ".SourceRow-count", DESKTOP).flex).toBe("1 1 var(--sources-count-column)");
     expect(decl(rowCss, ".SourceRow-status", DESKTOP).flex).toBe(

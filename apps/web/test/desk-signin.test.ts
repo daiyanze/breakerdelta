@@ -4,18 +4,10 @@ import { STRINGS } from "../src/core/strings/index.ts";
 const LANGS = ["en", "zh", "ja"] as const;
 type Tables = Record<(typeof LANGS)[number], Readonly<Record<string, string>>>;
 
-/** `design/strings/desk-signin.json`: the sign-in page's approved strings, 16 in each language. */
 const approved: Tables = await Bun.file(
   `${import.meta.dir}/../../../design/strings/desk-signin.json`,
 ).json();
 
-/**
- * What each table key must say, from the approved strings: each simple key
- * is `signin.<its key>`, the sample values (4 tries, 14:32) as `{left}` and
- * `{time}`; the sentences that name someone are one key each, the parts
- * joined around `{account}` (`cfA` + name + `end`, name + `nl`), since
- * Japanese's `end` is empty and a table holds no empty string.
- */
 function wanted(lang: (typeof LANGS)[number]): Record<string, string> {
   const a = approved[lang];
   const simple = ["bar", "lang", "open", "intro", "pw", "forgot", "local", "localx", "go", "ask"];
@@ -43,7 +35,6 @@ function drift(tables: Tables): string[] {
 describe("the sign-in page's approved strings (issue 152)", () => {
   test("all 16 are in each language's table", () => {
     for (const lang of LANGS) expect(Object.keys(approved[lang]).length).toBe(16);
-    // Every approved key is used: the 16 make 15 table keys (`end` joins two).
     const used = new Set(["cfA", "pxA", "end", "nl", "wrong", "many"]);
     for (const key of Object.keys(approved.en)) {
       expect(

@@ -1,4 +1,3 @@
-/** The retention step (M1-22, #38) on an in-memory database and fake blobs. */
 import { describe, expect, test } from "bun:test";
 import { drizzleOver } from "@bd/db";
 import type { Blobs } from "@bd/ports";
@@ -34,9 +33,7 @@ function memoryBlobs() {
 
 function setup() {
   const { db: plain, sqlite } = migratedDatabase();
-  // Refuses what D1 refuses (lessons L39, L40).
   const db = d1Limited(plain);
-  /** Every write statement the step sends, and the size of each batch. */
   const writes: string[] = [];
   const batches: number[] = [];
   const orm = drizzleOver({
@@ -59,14 +56,12 @@ function setup() {
     outputs: new Map(),
   });
   const run = async (now = NOW) => {
-    // The first settings read stores the defaults; count only the step's own writes.
     await readSettings(orm, now);
     writes.length = 0;
     batches.length = 0;
     return (await retentionStep({ blobs }).run(ctx(now))) as RetentionOutput;
   };
 
-  /** An echo first seen `daysAgo` days before NOW, optionally in a topic. */
   const echo = (id: string, daysAgo: number, topicId: string | null = null) =>
     sqlite.run(
       `INSERT INTO echoes (id, url, group_id, title, first_seen_at, first_slot, topic_id)
@@ -261,7 +256,6 @@ describe("echoes", () => {
     await t.run();
     expect(t.ids()).toEqual(["cited"]);
     expect(counts()).toEqual(before);
-    // Whatever is seeded, the step writes to no table but these two.
     expect(t.writes.length).toBeGreaterThan(0);
     for (const q of t.writes) {
       expect(q).toMatch(/^\s*DELETE FROM (echoes|echo_metrics)\s/);
@@ -291,7 +285,6 @@ describe("echoes", () => {
     const out = await t.run();
     expect(out.echoesRemoved).toBe(1203);
     expect(t.ids()).toEqual(["young"]);
-    // 500 ids per statement: three chunks, two deletes each, in one batch.
     expect(t.batches).toEqual([6]);
   });
 });
@@ -354,11 +347,9 @@ describe("with the real ingest step", () => {
     await t.ingest("20261019T0500", old, ["a"]);
     t.topic("quiet");
     t.sqlite.run("UPDATE echoes SET topic_id = 'quiet'");
-    // b lists it now; ingest records nothing for b, since a owns the echo.
     expect((await t.ingest(SLOT, NOW, ["b"])).dropped.otherGroup).toBe(1);
     expect((await t.run()).echoesRemoved).toBe(1);
     expect(t.ids()).toEqual([]);
-    // Next run, c is read before b: c owns the echo again, with no topic.
     await t.ingest("20261119T0600", NOW + 3_600_000, ["c", "b"]);
     expect(t.owner()).toEqual([{ group_id: "c", topic_id: null }]);
   });
@@ -406,7 +397,6 @@ describe("raw responses", () => {
   test("a slot exactly 30 days old is kept; the boundary is strict", async () => {
     const t = setup();
     t.store.set(rawKey(slotDaysAgo(30), "a"), "{}");
-    // The clock at the top of the slot, so the cutoff equals the old slot's start.
     const out = await t.run(Date.UTC(2026, 10, 19, 5));
     expect(out.rawRemoved).toBe(0);
   });
@@ -496,7 +486,6 @@ describe("emptied topics (#459)", () => {
   test("an empty topic one of whose former echoes a summary cites stays (the purge checks again)", async () => {
     const t = setup();
     t.topic("cited");
-    // The echo is cited, so retention keeps it; the topic is not empty.
     t.echo("c", 400, "cited");
     t.sqlite.run("INSERT INTO summary_evidence (summary_id, echo_id) VALUES ('s', 'c')");
     await t.run();
@@ -540,7 +529,6 @@ describe("emptied topics (#459)", () => {
 });
 
 describe("run logs (#459)", () => {
-  /** The slot `days` days before NOW, at NOW's hour. */
   const slotAgo = (days: number) => {
     const d = new Date(NOW - days * DAY);
     const p = (n: number) => String(n).padStart(2, "0");
@@ -611,7 +599,6 @@ describe("run logs (#459)", () => {
 
   test("the oldest edition's trend runs are kept: editionDays plus trendHours", async () => {
     const t = setup();
-    // 48 hours reach 2 days before the oldest edition day.
     await changeSettings(t.orm, NOW, {
       runLogRetentionDays: 1,
       reportWindowDays: 1,
@@ -662,23 +649,19 @@ describe("run logs (#459)", () => {
     const t = setup();
     await changeSettings(t.orm, NOW, { recentScans: 1 });
     runRow(t, slotAgo(0));
-    // "good": missed at 300, good since 200: keeps 100 days' worth from the miss on.
-    scanRow(t, slotAgo(400), "good", true); // first row
-    scanRow(t, slotAgo(350), "good", true); // removed
-    scanRow(t, slotAgo(300), "good", false); // last miss: the streak starts here
+    scanRow(t, slotAgo(400), "good", true);
+    scanRow(t, slotAgo(350), "good", true);
+    scanRow(t, slotAgo(300), "good", false);
     scanRow(t, slotAgo(200), "good", true);
     scanRow(t, slotAgo(100), "good", true);
-    // "missing": good at 300, missing since: keeps from the last good on.
-    scanRow(t, slotAgo(400), "missing", false); // first row
-    scanRow(t, slotAgo(350), "missing", true); // removed
-    scanRow(t, slotAgo(300), "missing", true); // last good
+    scanRow(t, slotAgo(400), "missing", false);
+    scanRow(t, slotAgo(350), "missing", true);
+    scanRow(t, slotAgo(300), "missing", true);
     scanRow(t, slotAgo(200), "missing", false);
     scanRow(t, slotAgo(100), "missing", false);
-    // "steady": never missed: its first and latest rows.
     scanRow(t, slotAgo(400), "steady", true);
-    scanRow(t, slotAgo(300), "steady", true); // removed
+    scanRow(t, slotAgo(300), "steady", true);
     scanRow(t, slotAgo(200), "steady", true);
-    // "never": never good: every row stays.
     scanRow(t, slotAgo(400), "never", false);
     scanRow(t, slotAgo(300), "never", false);
     const out = await t.run();
@@ -710,18 +693,14 @@ describe("run logs (#459)", () => {
   test("scans: decided up to the board; scans after the latest finished run stay", async () => {
     const t = setup();
     await changeSettings(t.orm, NOW, { recentScans: 1 });
-    // The board is 300 days back; the 200-day run did not finish.
     runRow(t, slotAgo(300));
     runRow(t, slotAgo(200), "failed");
-    // Missing since 400 up to the board; good in the unfinished run after it.
-    scanRow(t, slotAgo(500), "g", true); // first row
-    scanRow(t, slotAgo(450), "g", true); // last good up to the board
+    scanRow(t, slotAgo(500), "g", true);
+    scanRow(t, slotAgo(450), "g", true);
     scanRow(t, slotAgo(400), "g", false);
     scanRow(t, slotAgo(300), "g", false);
-    scanRow(t, slotAgo(200), "g", true); // after the board
+    scanRow(t, slotAgo(200), "g", true);
     await t.run();
-    // Seen from the board the streak starts at 450, so nothing goes; deciding
-    // over every row would have dropped the misses the page still counts.
     expect(slots(t, "SELECT slot FROM scan_results ORDER BY slot")).toEqual([
       slotAgo(500),
       slotAgo(450),

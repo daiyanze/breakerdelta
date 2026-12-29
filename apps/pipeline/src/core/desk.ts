@@ -1,52 +1,3 @@
-/**
- * The desk's actions (#74, ADR 0010, 0011): the site signs editors in and
- * shows the desk, but every write a desk action makes happens here, over
- * the service binding (`DeskEntrypoint`) or in process locally. Each action
- * writes its row in `desk_audit` in the same call, so none goes unaudited.
- *
- * Password sign-in keeps no state of its own: it reads its failures back
- * from the audit log. `deskSignInTries` failures within
- * `deskSignInPauseMinutes`, counted since the last success or pause, pause
- * sign-in for `deskSignInPauseMinutes` (ADR 0011 gives the defaults, 5 and
- * 15; invariant 9 puts them in settings).
- *
- * A source group's switch and minimum interval (#76) are the desk's columns
- * of `source_groups` (ADR 0021, section 2): this changes them by UPDATE
- * only, in the same batch as its audit row, and never adds a group; the
- * sources step (`syncSources`, #325) adds rows. The next run's scan reads
- * them (`scan.ts`).
- *
- * Topic corrections (#77: merge, split, rename, reassign) are
- * `topic-corrections.ts`; each audits itself in the batch that makes it.
- *
- * Every other desk write a page can show (`PAGE_WRITES`: settings, source
- * groups, topic corrections, setup's choices) purges the
- * site's pages after it too, whatever it answered (ADR 0027): the shared
- * cache on Cloudflare keeps a page for `siteSharedCacheSeconds`, so without
- * a purge a change would wait that long to show. A purge that fails is
- * dropped; the pages then age out.
- *
- * Withdrawing and correcting a summary (#78) is `summary-corrections.ts`:
- * each adds a `corrections` row, then purges the site's cached pages
- * through `site` (the publish step's `SiteCache`; `NO_SITE` where none).
- *
- * The tabs' reads (#140: source groups, topics, summaries, runs) are
- * `desk-reads.ts`; they write nothing.
- *
- * Retrying the latest slot (#453) is `desk-retry.ts`; `retry` gives it a
- * way to start the run.
- *
- * Deleting topics that were never summarized (#460) is `desk-delete.ts`;
- * a topic found by `findTopics` says whether it may be deleted.
- *
- * First-run setup (#153) is `setup.ts`; `setup` gives it the adapter's key
- * store, a way to start a run, and the local model if there is one.
- *
- * Each attempt is written before it is judged, in one statement that reads
- * only the rows before it (smaller `id`): SQLite and D1 run one statement
- * at a time, so attempts sent at once are judged one after another, and at
- * most `deskSignInTries` of them are evaluated per pause window.
- */
 import { type Db, deskAudit, drizzleOver, sourceGroups } from "@bd/db";
 import type {
   Clock,
@@ -75,7 +26,6 @@ import { createSetup, NO_SETUP, type SetupPorts } from "./setup.ts";
 import { createSummaryCorrections } from "./summary-corrections.ts";
 import { createTopicCorrections } from "./topic-corrections.ts";
 
-/** No site bound (tests, previews): nothing is cached, so nothing is dropped. */
 const NO_SITE: SiteCache = { purge: async () => ({ purged: 0 }) };
 
 const MINUTE = 60 * 1000;
@@ -97,17 +47,9 @@ async function audit(
   });
 }
 
-/** The id of the last password success or pause matching `where`, or 0. */
 const lastReset = (where: string) => `(SELECT COALESCE(MAX(id), 0) FROM desk_audit
   WHERE method = 'password' AND action IN ('sign_in', 'sign_in_paused') AND ${where})`;
 
-/**
- * Writes the attempt and judges it in one statement, from the rows already
- * there: refused while a pause is in force, or once ?4 failures since the
- * last success or pause fall within the window (?5 ms) even if the pause row
- * is not written yet. Params: ?1 editor, ?2 matched (0/1), ?3 now, ?4 tries,
- * ?5 window ms.
- */
 const ATTEMPT = `INSERT INTO desk_audit (editor, method, action, detail, at)
 SELECT ?1, 'password',
   CASE WHEN b.blocked THEN 'sign_in_refused' WHEN ?2 = 1 THEN 'sign_in' ELSE 'sign_in_failed' END,
@@ -125,24 +67,13 @@ FROM (
 ) AS b
 RETURNING id, action, detail`;
 
-/**
- * Failures up to and including attempt ?3, since the last success or pause
- * before it, in the window. Params: ?1 now, ?2 window ms, ?3 the attempt's id.
- */
 const FAILURES = `SELECT COUNT(*) AS n FROM desk_audit
 WHERE method = 'password' AND action = 'sign_in_failed' AND at > ?1 - ?2
   AND id <= ?3 AND id > ${lastReset("id < ?3")}`;
 
-/** The latest pause still in force at ?1, or null. A read: it writes nothing. */
 const PAUSED_UNTIL = `SELECT MAX(json_extract(detail, '$.until')) AS until FROM desk_audit
 WHERE method = 'password' AND action = 'sign_in_paused' AND json_extract(detail, '$.until') > ?1`;
 
-/**
- * The desk writes a page can show, which purge the site's pages after them
- * (ADR 0027). Withdrawing or correcting a summary and deleting topics purge
- * on their own; mail purges after a delivery change (`mail/desk.ts`); a
- * retried slot is a run, whose publish steps purge.
- */
 export const PAGE_WRITES = [
   "setSourceGroup",
   "changeSettings",
@@ -158,7 +89,6 @@ export const PAGE_WRITES = [
   "setupSources",
 ] as const satisfies readonly (keyof DeskActions)[];
 
-/** `actions` with each of `PAGE_WRITES` followed by a purge of every page. */
 function purgingAfterWrites(
   actions: DeskActions,
   site: SiteCache,
@@ -243,8 +173,6 @@ export function createDeskActions(
       }
       const where = eq(sourceGroups.id, change.groupId);
       const detail = JSON.stringify({ groupId: change.groupId, ...set });
-      // One transaction: the change and its audit row are written together,
-      // and the audit row only when the group exists (it reads the same row).
       await db.batch([
         db.update(sourceGroups).set(set).where(where),
         db.run(sql`INSERT INTO desk_audit (editor, method, action, detail, at)

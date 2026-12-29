@@ -58,7 +58,6 @@ describe("withDatabaseId on the real configs", () => {
       expect(after.d1_databases[0]?.database_id).toBe(NEW_ID);
       expect(after.previews).toEqual(before.previews);
       expect({ ...after, d1_databases: before.d1_databases }).toEqual(before);
-      // Comments stay: one line differs.
       const changed = next.split("\n").filter((line, i) => line !== text.split("\n")[i]);
       expect(changed).toHaveLength(1);
       expect(withDatabaseId(next, NEW_ID)).toBe(next);

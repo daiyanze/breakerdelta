@@ -2,9 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { WhoDoesWhat } from "./WhoDoesWhat.tsx";
 
-// Board 09's lists and the site's Chinese and Japanese for them. The lists'
-// length sets the box's height, so long text and each language are states
-// (ADR 0020, section 12); so is a side without its line.
 export default states(WhoDoesWhat, {
   default: {
     id: "who",

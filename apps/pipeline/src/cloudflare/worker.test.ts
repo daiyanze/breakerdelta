@@ -1,7 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
 
-// `cloudflare:workers` exists only in the Workers runtime: a stand-in base
-// class with the runtime's constructor shape (ctx, env), imported first.
 mock.module("cloudflare:workers", () => ({
   WorkerEntrypoint: class {
     constructor(
@@ -10,8 +8,6 @@ mock.module("cloudflare:workers", () => ({
     ) {}
   },
 }));
-// Imported through a variable: this file is typechecked with Bun's types
-// (tsconfig.bun.json), and worker.ts needs the Workers' types.
 const WORKER = "./worker.ts";
 const { SubscriptionsEntrypoint } = (await import(WORKER)) as {
   SubscriptionsEntrypoint: new (
@@ -23,7 +19,6 @@ const { SubscriptionsEntrypoint } = (await import(WORKER)) as {
   };
 };
 
-/** The `Subscriptions` port's methods (`@bd/ports`): all bd-web may call. */
 const PORT = [
   "confirm",
   "confirmAgain",
@@ -39,9 +34,6 @@ const PORT = [
 
 describe("SubscriptionsEntrypoint (#82)", () => {
   test("offers bd-web the port's methods and nothing else over RPC", () => {
-    // Every public member of an entrypoint is callable over RPC, including a
-    // TypeScript `private` one: a member that returned the flow would hand
-    // bd-web `recipients`, the whole mailing list (review of #443).
     const own = Object.getOwnPropertyNames(SubscriptionsEntrypoint.prototype)
       .filter((n) => n !== "constructor")
       .sort();

@@ -1,8 +1,3 @@
-/**
- * Desk read contracts: what the desk reads from `apps/pipeline` (ADR 0010).
- * Subscriber addresses are never part of these shapes; the Mail tab's
- * look-up and export are separate actions for a signed-in editor.
- */
 import { z } from "zod";
 import { SettingsSchema } from "./model.ts";
 import {
@@ -24,7 +19,6 @@ const TopicNameFields = {
 export const DeskSettingsSchema = z.object({
   current: SettingsSchema,
   updatedAt: InstantSchema.nullable(),
-  /** Newest first. Values are the settings JSON before and after. */
   history: z.array(
     z.object({
       changedAt: InstantSchema,
@@ -56,7 +50,6 @@ export const CorrectionTopicsSchema = z.object({
 export type CorrectionTopics = z.infer<typeof CorrectionTopicsSchema>;
 
 export const DeskCorrectionsSchema = z.object({
-  /** Newest first. */
   items: z.array(
     z.object({
       id: IdSchema,
@@ -71,7 +64,6 @@ export const DeskCorrectionsSchema = z.object({
 export type DeskCorrections = z.infer<typeof DeskCorrectionsSchema>;
 
 export const ScanLogSchema = z.object({
-  /** Newest first. */
   runs: z.array(
     z.object({
       slot: SlotSchema,
@@ -83,7 +75,6 @@ export const ScanLogSchema = z.object({
       newEchoes: z.number().int().nonnegative(),
       wavesFormed: z.number().int().nonnegative(),
       summariesWritten: z.number().int().nonnegative(),
-      /** A short error class, never fetched text. */
       error: z.string().max(200).nullable(),
     }),
   ),
@@ -112,9 +103,7 @@ export const DeskMailSchema = z.object({
     name: z.string().min(1).nullable(),
     configured: z.boolean(),
   }),
-  /** Null when mail is off. */
   next: MailNextSchema.nullable(),
-  /** Newest first. Counts only, no addresses. */
   recentSends: z.array(
     z.object({
       id: IdSchema,
@@ -131,13 +120,11 @@ export const DeskMailSchema = z.object({
     confirmed: z.number().int().nonnegative(),
     pending: z.number().int().nonnegative(),
     unsubscribed30d: z.number().int().nonnegative(),
-    /** Stopped after three bounces in a row. */
     stopped: z.number().int().nonnegative(),
   }),
 });
 export type DeskMail = z.infer<typeof DeskMailSchema>;
 
-/** The desk's query layer, served by `apps/pipeline` (ADR 0010). */
 export interface DeskQueries {
   settings(): Promise<DeskSettings>;
   correctionTopics(): Promise<CorrectionTopics>;

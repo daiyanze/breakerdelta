@@ -4,13 +4,6 @@ import { states } from "../../runtime/index.ts";
 import type { DeskBarProps, DeskLanguage } from "./DeskBar.tsx";
 import { DeskBar } from "./DeskBar.tsx";
 
-// Board 24's top bar. Its parts wrap, so the account's length and each
-// language's words are states; sign-out shows only for the password method,
-// so a state leaves it out; the language list opens by a click, so its open
-// state is a starting prop (ADR 0020, section 12). The theme switch sits
-// after the language switch on every bar, the sign-in page's too (#454).
-// The account is sample data.
-
 const languages = (current: string): DeskLanguage[] =>
   [
     { lang: "en", name: "English" },
@@ -40,7 +33,6 @@ export default states(DeskBar, {
   default: en,
   "no-sign-out": { ...withoutSignOut, signedIn: "Signed in as this-machine" },
   open: { ...en, open: true },
-  // Board 45: the sign-in page's bar, the whole name and the switch only.
   "sign-in": {
     ...signInBar,
     name: "Breaker Delta, the desk",

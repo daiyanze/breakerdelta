@@ -1,13 +1,3 @@
-/**
- * #327: the launcher's site reads the content database the pipeline writes.
- * Starts the real launcher (`apps/local/start.ts`) as a separate process with
- * fixture sources, the fake model and the start-up tick only, as
- * `local-full-run.ts` does, on a data folder that holds only a migrated
- * database whose settings store a time zone in which it is day (near
- * midnight an edition has no classifieds, ADR 0021 P20). After the first
- * run it reads the site's pages and the same file. Offline: the fixture
- * sources fetch nothing (invariant 6), and no page is printed.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -24,7 +14,6 @@ import { createDatabaseReadQueries } from "../packages/queries/src/index.ts";
 const root = join(import.meta.dir, "..");
 const NOTES = ["Fixture data.", "示例数据。", "サンプルデータです。"];
 
-/** Minutes since midnight in `timeZone`, now. */
 function minutesIn(timeZone: string): number {
   const [h, m] = new Intl.DateTimeFormat("en-GB", {
     timeZone,
@@ -38,7 +27,6 @@ function minutesIn(timeZone: string): number {
   return (h ?? 0) * 60 + (m ?? 0);
 }
 
-/** Asia/Tokyo or America/Los_Angeles, whichever is between 03:00 and 20:59 now (P20: one always is). */
 function dayZone(): string {
   const zones = ["Asia/Tokyo", "America/Los_Angeles"];
   const tz = zones.find((z) => minutesIn(z) >= 3 * 60 && minutesIn(z) < 21 * 60);
@@ -46,7 +34,6 @@ function dayZone(): string {
   return tz;
 }
 
-/** Reads the launcher's stdout until its start line names both URLs, then keeps draining it. */
 async function urls(stdout: ReadableStream<Uint8Array>) {
   const decoder = new TextDecoder();
   const reader = stdout.getReader();
@@ -57,7 +44,6 @@ async function urls(stdout: ReadableStream<Uint8Array>) {
     out += decoder.decode(value, { stream: true });
     const m = /\[local\] pipeline (http:\/\/\S+?), site (http:\/\/\S+?),/.exec(out);
     if (m?.[1] && m[2]) {
-      // The launcher must never block on a full pipe.
       (async () => {
         while (!(await reader.read()).done);
       })().catch(() => {});
@@ -84,7 +70,6 @@ test("the launcher's site shows the first run from content.db, and reads its set
     BD_WEB_PORT: "0",
     BD_DATA_DIR: dataDir,
     BD_TICK_SECONDS: "3600",
-    // Run at start, without waiting for the desk's first-run setup (#153).
     BD_SETUP: "skip",
     BD_SOURCES: "fixtures",
     MODEL_DRIVER: "fake",
@@ -143,7 +128,6 @@ test("the launcher's site shows the first run from content.db, and reads its set
       expect(linked).toEqual(up);
       for (const slug of linked) expect((await get(`/topic/${slug}`)).status).toBe(200);
 
-      // A query layer over the same file passes every contract check.
       const q = createDatabaseReadQueries({
         db: sqliteDatabase(reading),
         clock: { now: () => Date.now() },
@@ -175,9 +159,6 @@ test("the launcher's site shows the first run from content.db, and reads its set
       reading.close();
     }
 
-    // The settings are read per request: the next `/` follows them.
-    // The site's name is: the front page's tiles (the mosaic, 2026-12-19) hold
-    // the first ten waves whatever `indexShown` says.
     const writer = new SQLite(file);
     try {
       writer.exec("PRAGMA busy_timeout = 10000");

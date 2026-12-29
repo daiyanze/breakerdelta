@@ -3,10 +3,6 @@ import { states } from "../../runtime/index.ts";
 import { SubscribeForm } from "../SubscribeForm/SubscribeForm.tsx";
 import { LandingFront, type LandingFrontProps } from "./LandingFront.tsx";
 
-// Text from the landing strings (`apps/landing/src/core/strings/`); the
-// waves, their figures and the addresses are invented samples. The text's
-// length sets the layout, so long text and each language are states (ADR
-// 0020, section 12).
 const BEAT = "https://ai-tech.example.org";
 const TREND = [0, 12, 40, 96, 131, 150, 158, 160, 161, 163, 166, 170, 172, 175, 180, 184, 188, 190];
 
@@ -137,7 +133,6 @@ const en: LandingFrontProps = {
   },
 };
 
-// The board did not answer: no picture, no news, no sea report; no beat sends mail.
 const { wave: _wave, news: _news, sea: _sea, ...bare } = en;
 
 export default states(LandingFront, {
@@ -160,7 +155,6 @@ export default states(LandingFront, {
         text: "A sample harbour with an internationalisation-length name reopens after the longest storm anyone in the invented town can remember",
         href: `${BEAT}/topic/a`,
       },
-      // A wave three runs old: the chart is narrower.
       trend: [40, 96, 131],
     },
     index: {

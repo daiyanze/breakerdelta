@@ -2,7 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { SearchNone, type SearchNoneProps } from "./SearchNone.tsx";
 
-// Board 28.
 const EN: SearchNoneProps = {
   title: "Nothing on the horizon for “quantum toaster”.",
   text: "No wave, echo or source from the last 14 days mentions it. Echo headlines are searched exactly as published, so one word or a company name usually works better than a phrase.",

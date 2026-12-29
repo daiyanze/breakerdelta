@@ -1,23 +1,3 @@
-/**
- * Points both Workers at your own databases (#94,
- * `docs/deploy-cloudflare.md`). Both `wrangler.jsonc` files name the
- * database bound as `DB` by its ID, the pipeline's also the private one
- * bound as `PRIVATE_DB`, and the IDs checked in are this project's own,
- * which no other account has.
- *
- * Usage, from the repository root:
- *   bun x --bun wrangler d1 list --json | bun scripts/use-database.ts
- *
- * It reads the database name from the `DB` entry of `d1_databases` in
- * `apps/pipeline/wrangler.jsonc` (`bd-content` unless you renamed it), takes
- * that database's ID from wrangler's list on stdin, and writes it into the
- * top-level `DB` entry of `apps/pipeline/wrangler.jsonc` and
- * `apps/web/wrangler.jsonc`. Both files must name the same database. A
- * file with a top-level `PRIVATE_DB` entry gets that database's ID the same
- * way (`bd-private` unless you renamed it), so the account needs both. The
- * `previews` blocks are left as they are: `wrangler deploy` does not read
- * them. Nothing else in the files changes, comments included.
- */
 import { join } from "node:path";
 
 export const BINDING = "DB";
@@ -32,13 +12,11 @@ interface D1Entry {
   database_id?: unknown;
 }
 
-/** Whether a wrangler.jsonc has a top-level d1_databases entry bound as `binding`. */
 export function binds(text: string, binding: string): boolean {
   const config = Bun.JSONC.parse(text) as { d1_databases?: D1Entry[] };
   return (config.d1_databases ?? []).some((d) => d.binding === binding);
 }
 
-/** The top-level entry bound as `binding` of a wrangler.jsonc; throws when it has none. */
 function entryOf(text: string, binding: string = BINDING): { name: string; id: string } {
   const config = Bun.JSONC.parse(text) as { d1_databases?: D1Entry[] };
   const entry = (config.d1_databases ?? []).find((d) => d.binding === binding);
@@ -53,12 +31,10 @@ function entryOf(text: string, binding: string = BINDING): { name: string; id: s
   return { name, id };
 }
 
-/** The database name a wrangler.jsonc binds as `binding` (`DB` by default). */
 export function databaseName(text: string, binding: string = BINDING): string {
   return entryOf(text, binding).name;
 }
 
-/** The ID of the database `name` in `wrangler d1 list --json` output; throws when it is not there. */
 export function databaseId(listOutput: string, name: string): string {
   const start = listOutput.indexOf("[");
   if (start < 0) throw new Error("no JSON list on stdin: pipe `wrangler d1 list --json` into it");
@@ -79,7 +55,6 @@ export function databaseId(listOutput: string, name: string): string {
   return found.uuid;
 }
 
-/** `text` (a wrangler.jsonc) with the top-level entry bound as `binding` set to `id`. */
 export function withDatabaseId(text: string, id: string, binding: string = BINDING): string {
   const { id: old } = entryOf(text, binding);
   if (old === id) return text;
@@ -90,10 +65,6 @@ export function withDatabaseId(text: string, id: string, binding: string = BINDI
   return text.replace(quoted, `"${id}"`);
 }
 
-/**
- * The new texts of `configs` (path -> text), each bound to the database
- * `listOutput` names, and those with a `PRIVATE_DB` entry to that one too.
- */
 export function useDatabase(
   configs: Record<string, string>,
   listOutput: string,

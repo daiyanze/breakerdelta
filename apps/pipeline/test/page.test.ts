@@ -1,8 +1,6 @@
-/** Reading one evidence page for the enrich step (#45): fetch with caps, extract its text. */
 import { describe, expect, test } from "bun:test";
 import { fetchPage, headMeta, htmlText, isPublicHost, pageText } from "../src/sources/page.ts";
 
-/** Hand-written markup in the shapes real pages use; no fetched text (invariant 6). */
 const ARTICLE = `<!doctype html>
 <html><head><title>Ignored head</title>
 <meta charset="utf-8"><style>p { color: red } </p></style>
@@ -151,7 +149,7 @@ describe("isPublicHost", () => {
       "http://x.home.arpa/",
       "http://127.0.0.1/",
       "http://127.1.2.3/",
-      "http://2130706433/", // 127.0.0.1 as one number; the URL parser normalises it
+      "http://2130706433/",
       "http://0x7f.1/",
       "http://0.0.0.0/",
       "http://10.0.0.1/",
@@ -170,15 +168,15 @@ describe("isPublicHost", () => {
       "http://[ff02::1]/",
       "http://[::ffff:127.0.0.1]/",
       "http://[::ffff:192.168.0.1]/",
-      "http://[::127.0.0.1]/", // IPv4-compatible, ::/96
+      "http://[::127.0.0.1]/",
       "http://[::8.8.8.8]/",
-      "http://[::ffff:0:127.0.0.1]/", // IPv4-translated
+      "http://[::ffff:0:127.0.0.1]/",
       "http://[::ffff:0:8.8.8.8]/",
-      "http://[64:ff9b::127.0.0.1]/", // NAT64
+      "http://[64:ff9b::127.0.0.1]/",
       "http://[64:ff9b::8.8.8.8]/",
-      "http://[64:ff9b:1::1]/", // local-use NAT64, /48
+      "http://[64:ff9b:1::1]/",
       "http://[64:ff9b:1:ffff::1]/",
-      "http://[fec0::1]/", // deprecated site-local
+      "http://[fec0::1]/",
       "http://[feff::1]/",
     ]) {
       expect([url, isPublicHost(new URL(url))]).toEqual([url, false]);
@@ -326,7 +324,7 @@ describe("fetchPage", () => {
   });
 
   test("decodes the charset the response names, utf-8 when unknown", async () => {
-    const latin1 = new Uint8Array([0x63, 0x61, 0x66, 0xe9]); // "café" in ISO-8859-1
+    const latin1 = new Uint8Array([0x63, 0x61, 0x66, 0xe9]);
     const named = fakeFetch(
       () => new Response(latin1, { headers: { "content-type": "text/plain; charset=iso-8859-1" } }),
     );

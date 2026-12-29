@@ -1,4 +1,3 @@
-/** Fixture sources (#36): what verify-local's instances scan instead of the real sources. */
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { drizzleOver } from "@bd/db";

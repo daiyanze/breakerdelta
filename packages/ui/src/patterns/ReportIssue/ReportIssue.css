@@ -1,12 +1,3 @@
-/*
- * One report as a page to read (owner, 2026-12-22, the redesign;
- * `design/system/components/ReportIssue`). From the two-column breakpoint
- * the kinds and the past issues are a column at its start; from 1200 a
- * paragraph's waves, and the first one's image, stand beside it. The parts
- * are told apart by space: no rule, no frame, and only the current kind has
- * a ground. The values are `--report-issue-*` (`REPORT_ISSUE` in
- * `src/tokens/supplement.ts`). The markup is `ReportIssue.tsx`.
- */
 @layer patterns {
   .ReportIssue {
     --wave-peek-area: var(--report-issue-area);
@@ -24,8 +15,6 @@
       margin-block-start: var(--space-6);
     }
   }
-
-  /* ----------------------------------- the kinds and the past issues */
 
   .ReportIssue-side {
     display: flex;
@@ -135,8 +124,6 @@
     -webkit-line-clamp: 2;
   }
 
-  /* ------------------------------------------------------- the article */
-
   .ReportIssue-body {
     min-width: 0;
   }
@@ -195,7 +182,6 @@
     }
   }
 
-  /* The first paragraph opens the article. */
   .ReportIssue-title + .ReportIssue-part .ReportIssue-text {
     font-size: var(--report-issue-opening-phone);
     line-height: var(--report-issue-opening-line);
@@ -212,8 +198,6 @@
     line-height: var(--type-small-line);
   }
 
-  /* ----------------------------------------------------------- the image */
-
   .ReportIssue-picture {
     min-width: 0;
     max-inline-size: var(--report-issue-measure);
@@ -227,7 +211,6 @@
     background: var(--tint);
   }
 
-  /* Whole in its frame, never cropped (owner, 2026-12-20). */
   .ReportIssue-image {
     position: absolute;
     inset: 0;
@@ -237,7 +220,6 @@
     color: transparent;
   }
 
-  /* An image that fails to load: a block takes the broken-image sign's place (as `NewsImage`). */
   .ReportIssue-image::before {
     content: "";
     display: block;
@@ -258,8 +240,6 @@
       color: var(--blue);
     }
   }
-
-  /* ------------------------------------------------------------- a wave */
 
   .ReportIssue-waves,
   .ReportIssue-others,
@@ -302,7 +282,6 @@
     overflow-wrap: anywhere;
   }
 
-  /* In the article a wave is cited: its title looks like the link it is. */
   .ReportIssue-waves .ReportIssue-wave-title {
     text-decoration: underline;
     text-decoration-color: var(--blue);
@@ -313,8 +292,6 @@
     flex: none;
     margin-inline-start: auto;
   }
-
-  /* ------------------------------------ the other waves, the launches */
 
   .ReportIssue-block {
     min-width: 0;
@@ -415,7 +392,6 @@
     color: var(--blue);
   }
 
-  /* The issues just before and after: one at each end of the last line. */
   .ReportIssue-pager {
     display: flex;
     flex-wrap: wrap;
@@ -436,12 +412,6 @@
     }
   }
 
-  /*
-   * The newspaper's page (owner's prototype, 2026-12-28; `data-sheet`): a
-   * page's head, one sentence, the kinds on a line, then the article with
-   * the ranked waves in a wide column and the counts in a rail behind a
-   * thin rule.
-   */
   .ReportIssue[data-sheet] {
     gap: var(--space-3) var(--space-5);
     margin-block-start: var(--space-3);
@@ -512,7 +482,6 @@
     border-block-end: var(--rule-thin) solid var(--hair);
   }
 
-  /* The past issues open from one line under the kinds, at every width. */
   .ReportIssue[data-sheet] .ReportIssue-shelf {
     display: none;
   }
@@ -616,7 +585,6 @@
     white-space: nowrap;
   }
 
-  /* ------------------------------------------------------------ the rail */
   .ReportIssue-rail {
     display: flex;
     flex-direction: column;

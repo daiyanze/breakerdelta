@@ -21,7 +21,6 @@ describe("the unsubscribed page's content", () => {
     expect(html).toStartWith(
       '<div class="MailAnswer"><h1 class="MailAnswer-title">You are unsubscribed.</h1><section class="MailAnswer-band" aria-labelledby="mail-answer-unsubscribed"><div class="MailAnswer-art"><svg class="Mascot"',
     );
-    // The heading says who Breaker is, so the drawing is not read out twice.
     expect(html).toContain('data-mascot="breaker" data-pose="flying" aria-hidden="true">');
     expect(html).toContain(
       '<h2 class="MailAnswer-heading" id="mail-answer-unsubscribed">Breaker the gull has stopped delivering.</h2>',

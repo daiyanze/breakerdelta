@@ -1,38 +1,21 @@
-/**
- * Search over the docs (ADR 0028, amendment of 2026-12-13): the pages are
- * in the Worker already (`content.gen.ts`), so the search page looks
- * through them on each request. No index to build, no script, no other
- * service; a search is a page at `/search?q=`, so it can be shared.
- *
- * A section matches when every word of the query is in the page's name, the
- * section's heading or its text, case ignored; the words are split on
- * spaces, so Chinese and Japanese match as written. Sections whose heading
- * or page name holds a word come first, then the list's order.
- */
 import type { Language } from "@bd/contracts";
 import type { DocsResult, TextBlock, TextLine } from "@bd/ui/patterns";
 import { PAGES } from "./content.gen.ts";
 import { type DocPage, listedPages, pageLabel } from "./content.ts";
 import { pathIn } from "./languages.ts";
 
-/** The search page's path, without a language. */
 export const SEARCH_PATH = "/search";
 
-/** The most results a search shows. */
 export const MOST_RESULTS = 30;
 
-/** The most words of a query that count; the rest are left out. */
 const MOST_WORDS = 8;
 
-/** Characters of text shown before the first matched word. */
 const BEFORE = 40;
-/** Characters of text shown in all. */
 const SHOWN = 160;
 
 const lineText = (l: TextLine): string =>
   typeof l === "string" ? l : l.map((p) => (typeof p === "string" ? p : p.text)).join("");
 
-/** A block's words as plain text. */
 export function blockText(b: TextBlock): string {
   if (typeof b === "object" && !Array.isArray(b)) {
     if ("list" in b) return b.list.map(lineText).join(" ");
@@ -43,12 +26,10 @@ export function blockText(b: TextBlock): string {
   return lineText(b as TextLine);
 }
 
-/** The query's words, lower case, at most `MOST_WORDS`. */
 export function wordsOf(query: string): string[] {
   return query.toLowerCase().split(/\s+/u).filter(Boolean).slice(0, MOST_WORDS);
 }
 
-/** A line of `text` around the first of `words`, each of them marked. */
 export function snippet(text: string, words: readonly string[]): DocsResult["text"] {
   const lower = text.toLowerCase();
   const first = Math.min(
@@ -84,7 +65,6 @@ export function snippet(text: string, words: readonly string[]): DocsResult["tex
   return parts;
 }
 
-/** The sections of the docs in `lang` (English where untranslated) that match `query`. */
 export function searchDocs(
   lang: Language,
   query: string,

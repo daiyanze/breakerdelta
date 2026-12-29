@@ -4,8 +4,6 @@ import { renderDocument } from "../../runtime/index.ts";
 import whatHappenedStates from "./WhatHappened.states.tsx";
 import { WhatHappened, type WhatHappenedProps } from "./WhatHappened.tsx";
 
-// Its styles and their tests: `packages/ui/src/styles/what-happened.test.ts`.
-
 const all = whatHappenedStates.states as Readonly<Record<string, WhatHappenedProps>>;
 const render = (props: WhatHappenedProps) =>
   renderDocument(<WhatHappened {...props} />).replace("<!doctype html>", "");

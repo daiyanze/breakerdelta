@@ -1,10 +1,4 @@
 /// <reference path="./assets.d.ts" />
-/**
- * The self-hosted font files, embedded in the local executable (`with {
- * type: "file" }` makes `bun build --compile` bundle them). On Cloudflare the
- * same folder is served as static assets (`assets` in wrangler.jsonc). The
- * Chinese and Japanese pages' Noto slices (#147) are in `cjk-fonts.gen.ts`.
- */
 
 import frauncesItalicLatin from "../../public/fonts/fraunces-italic-latin.woff2" with {
   type: "file",
@@ -22,7 +16,6 @@ import instrumentSansLatinExt from "../../public/fonts/instrument-sans-latin-ext
 };
 import { CJK_FONT_PATHS } from "./cjk-fonts.gen.ts";
 
-/** File name under `/fonts/` to its embedded path. */
 export const FONT_PATHS: Readonly<Record<string, string>> = {
   "fraunces-latin.woff2": frauncesLatin,
   "fraunces-latin-ext.woff2": frauncesLatinExt,
@@ -33,7 +26,6 @@ export const FONT_PATHS: Readonly<Record<string, string>> = {
   ...CJK_FONT_PATHS,
 };
 
-/** Serves `/fonts/<file>`, or null for any other path. */
 export function serveFont(request: Request): Response | null {
   const { pathname } = new URL(request.url);
   if (!pathname.startsWith("/fonts/")) return null;

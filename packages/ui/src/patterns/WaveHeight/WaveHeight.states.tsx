@@ -2,10 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { WaveHeight } from "./WaveHeight.tsx";
 
-// Board 09's text, with the half-life at the settings' default (24 hours),
-// and the site's Chinese and Japanese for it. A part's name sets the
-// rows' layout and the time labels the chart's, so long text and each
-// language are states (ADR 0020, section 12).
 export default states(WaveHeight, {
   default: {
     id: "height",

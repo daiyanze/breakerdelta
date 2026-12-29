@@ -12,14 +12,11 @@ function state(name: string): FooterProps {
 }
 
 const props = state("default");
-// The footer's motion (the drift, the short beam's turn, the boat, reduced
-// motion) is checked in `styles/styles.test.ts`.
 
 describe("footer markup", () => {
   test("a footer landmark: the form, the named links, the drawing, the notes", () => {
     const html = body(<Footer {...props} />);
     expect(html).toStartWith('<footer class="Footer">');
-    // The form is the SubscribeForm island (#145), with the footer's field id.
     expect(html).toContain('<div class="Footer-top"><bd-island name="SubscribeForm"');
     expect(html).toContain('<div class="Footer-scene"><svg class="Footer-decor"');
     expect(html).toContain('<form class="SubscribeForm-form" method="post" action="/subscribe">');
@@ -45,7 +42,6 @@ describe("footer markup", () => {
     );
     const titles = [...html.matchAll(/<h2 class="Footer-group-title" id="([^"]+)">([^<]+)<\/h2>/g)];
     expect(titles.map((m) => m[2])).toEqual(["Read", "Subscribe", "Data and open source", "About"]);
-    // Each list is named by its title.
     for (const m of titles) expect(html).toContain(`aria-labelledby="${m[1]}"`);
     expect(html).toContain(
       '<ul class="Footer-group-list"><li><a class="Footer-link" href="/">Front page</a></li>' +
@@ -126,7 +122,6 @@ describe("the words first, the picture last (owner, 2026-12-28)", () => {
   const html = body(<Footer {...props} />);
 
   test("no rule and no bar: the name and the form, the links, the notes, then the shore", () => {
-    // Only the sister beats' tiles keep a rule, each over its own name.
     expect(css.split("  .Footer {")[1]).not.toContain("border");
     expect(html).not.toContain("data-rule");
     const order = [
@@ -152,7 +147,6 @@ describe("the words first, the picture last (owner, 2026-12-28)", () => {
     expect(px(FOOTER_SCENE.shoreWidth)).toBe(SHORE.width);
     expect(px(FOOTER_SCENE.shoreStartRise)).toBe(SHORE.startRise);
     expect(px(FOOTER_SCENE.shoreEndRise)).toBe(SHORE.endRise);
-    // The reef's outline starts and ends at those heights.
     const rock = /<path class="Footer-rock" d="M0 200V(\d+)L[^"]*L1440 (\d+)V200Z">/.exec(html);
     expect(rock?.slice(1).map(Number)).toEqual([
       SHORE.height - SHORE.startRise,
@@ -161,7 +155,6 @@ describe("the words first, the picture last (owner, 2026-12-28)", () => {
   });
 
   test("the lamp in the drawing is where the beams start and where the supplement turns them", () => {
-    // The shared lighthouse, moved and scaled onto the reef.
     const at =
       /<g transform="translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)"><rect class="Footer-stone/.exec(
         html,
@@ -183,16 +176,12 @@ describe("the words first, the picture last (owner, 2026-12-28)", () => {
   });
 
   test("Delta and Breaker sit on the ledge with no gap under them, and are not read out apart", () => {
-    // Owner, 2026-12-28: no line of sea between a mascot and the rock.
     const seats = [
       ...html.matchAll(
         /<g class="Footer-watcher" transform="translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)">/g,
       ),
     ];
-    // Two awake for the day, two asleep for the night.
     expect(seats).toHaveLength(4);
-    // The lowest point of each drawing, in its own units: the cat's body, the gull's feet,
-    // the curled-up cat's tail, the roosting gull's belly.
     const foot = [108, 116.5, 78, 93.5];
     seats.forEach((m, i) => {
       const bottom = Number(m[2]) + (foot[i] ?? 0) * Number(m[3]);
@@ -203,7 +192,6 @@ describe("the words first, the picture last (owner, 2026-12-28)", () => {
   });
 
   test("the two watch the sea by day and sleep at night: each pair shows in one theme only", () => {
-    // Owner, 2026-12-28: in the dark theme both are asleep.
     const day = html.slice(html.indexOf('<g mask="url(#Footer-by-day)">'));
     const night = html.slice(html.indexOf('<g mask="url(#Footer-by-night)">'));
     expect(day.length).toBeGreaterThan(night.length);
@@ -246,7 +234,6 @@ describe("the words first, the picture last (owner, 2026-12-28)", () => {
         ),
       ),
     ).toHaveLength(SEA.swells.length);
-    // Each strip starts one tile before the sea and is wide enough for a phone.
     expect(html.match(new RegExp(`x="-${SEA.drift}" width="400%"`, "g"))).toHaveLength(
       SEA.swells.length,
     );

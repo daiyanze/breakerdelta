@@ -1,13 +1,3 @@
-/**
- * The pipeline's app core (ADR 0018). It depends only on the ports and on
- * standard Web APIs, so the same code runs locally on Bun and on Cloudflare.
- * Adapters build the ports, then call `fetch` for each request and `tick` on
- * their schedule.
- *
- * `tsconfig.json` compiles `src/core` and `src/sources` with standard Web
- * APIs only (lib WebWorker, no `types`), so using a Bun or Cloudflare API
- * here is a compile error. `scripts/check-deps.ts` rejects the imports.
- */
 import type { Settings } from "@bd/contracts";
 import { slotId } from "@bd/core";
 import { drizzleOver } from "@bd/db";
@@ -44,93 +34,28 @@ import type { WorkersAi } from "./workers-ai.ts";
 export interface PipelinePorts {
   db: Database;
   clock: Clock;
-  /** Raw responses, page texts and drafts (scan, ingest, enrich, summarize, validate, commit, retention). */
   blobs: Blobs;
-  /**
-   * The site's cache, for the publish step. Absent where no site is bound
-   * (Cloudflare previews have no `SITE`): the run then purges nothing and
-   * publish still finishes (`NO_SITE`).
-   */
   site?: SiteCache;
-  /** Outbound HTTP for the scan step. Defaults to the global `fetch`. */
   fetch?: typeof fetch;
-  /**
-   * Outbound HTTP for model calls. Defaults to the global `fetch`, not to
-   * `fetch` above, which local mode may point at recorded source fixtures.
-   */
   modelFetch?: typeof fetch;
-  /**
-   * Workers AI's `AI` binding (#447), on Cloudflare only. Absent: a provider
-   * with the binding's base URL is left out of its chain.
-   */
   workersAi?: WorkersAi;
-  /**
-   * Reads the secret a provider's `apiKeyRef` names (`model.ts`): an
-   * environment variable locally, a Worker secret on Cloudflare. Absent: no
-   * secret is set, so only providers without a key are called.
-   */
   secret?: SecretReader;
-  /**
-   * The mail step's ports (#157): the private database, the transport and
-   * the links' secret. Absent: no private database here, mail stays off.
-   */
   mail?: MailDeps;
-  /**
-   * The private database, for the forget step (#150). Absent: the mail
-   * ports' one, if any; with neither, nothing is deleted.
-   */
   privateDb?: Database;
 }
 
-/** The site where there is none: nothing is cached, so nothing is dropped. */
 export const NO_SITE: SiteCache = { purge: async () => ({ purged: 0 }) };
 
-/**
- * What the adapter passes in. Behaviour (the run interval, step attempts,
- * the lease) is not here: each tick reads it from the settings table
- * (invariant 9), so a change applies at the next tick.
- */
 export interface PipelineConfig {
-  /** Guards /__probe, /__tick and /__images. Null means those routes do not exist. */
   probeToken: string | null;
-  /**
-   * Guards /__report (#53), the read-only run report. Separate from
-   * `probeToken`, which can start a run. Null: the route does not exist.
-   */
   reportToken: string | null;
-  /**
-   * Guards the jobs API, `/__jobs` (ADR 0025, #457): the owner's machine
-   * asks for summarize jobs and posts answers. It reads fetched text, so it
-   * is its own secret (`BD_JOBS_TOKEN`). Null or absent: the routes do not
-   * exist.
-   */
   jobsToken?: string | null;
-  /** The model driver (`MODEL_DRIVER`, `model.ts`). Null: the chains from settings. */
   model: ModelDriverName | null;
-  /**
-   * The messages the chains send (`model.ts`): the shipped `PROMPTS` from
-   * `@bd/judge` (`pipelineConfig`). A task with no prompt here has its step
-   * skipped; absent: every model step is skipped. Tests pass their own.
-   */
   prompts?: DriverPrompts;
-  /**
-   * The owner's extra provider keys and their hosts (`BD_PROVIDER_KEYS`,
-   * `parseProviderKeyHosts`), on top of `PROVIDER_KEY_HOSTS` (#414).
-   */
   providerKeyHosts?: ProviderKeyHosts;
-  /**
-   * First-run setup (#153): a new install runs nothing until the desk's
-   * setup asks for the first scan (`BD_SETUP`, `wait` in local mode by
-   * default, `skip` to run at once). An install that has run, or whose
-   * setup is finished, is not held. Absent: never held (tests, Cloudflare).
-   */
   awaitSetup?: boolean;
 }
 
-/**
- * Configuration from plain string variables; the same names in every
- * adapter. Throws on an unknown `MODEL_DRIVER`.
- */
 export function pipelineConfig(vars: {
   PROBE_TOKEN?: string | undefined;
   REPORT_TOKEN?: string | undefined;
@@ -152,30 +77,18 @@ export function pipelineConfig(vars: {
 
 export interface TickResult {
   slot: string;
-  /** True when this tick ran the slot, from the start or resumed. */
   started: boolean;
-  /** The run ended in `done` or `failed`; absent when nothing ran. */
   status?: "done" | "failed";
   resumed?: boolean;
-  /** True when this tick ran the desk's pending retry of the slot (#453), not the slot itself. */
   retried?: boolean;
   reason?: string;
 }
 
 export interface Pipeline {
   fetch(request: Request): Promise<Response>;
-  /**
-   * Run the current slot unless it already finished or another runner holds
-   * it. Resolves when the run ends.
-   */
   tick(): Promise<TickResult>;
 }
 
-/**
- * `steps` replaces the run's steps (tests, scripts); by default they are the
- * full run (`buildSteps`) over these ports and this config, built at each
- * tick with that tick's settings, which hold the provider chains.
- */
 export function createPipeline(
   ports: PipelinePorts,
   config: PipelineConfig,
@@ -212,7 +125,6 @@ export function createPipeline(
   }
   const notFound = () => new Response("not found", { status: 404 });
 
-  /** Mails new alerts to the owner (`alert-mail.ts`); never fails the tick. */
   async function mailOwner(found: Alert[]): Promise<void> {
     if (found.length === 0 || !ports.mail) return;
     const { settings } = await readSettings(db, ports.clock.now());
@@ -226,12 +138,6 @@ export function createPipeline(
     });
   }
 
-  /**
-   * Purges every page once a run is marked done (ADR 0027): pages read the
-   * latest done run, and the publish step purges while the run is still
-   * running, so a page rendered in between shows the previous edition and
-   * the shared cache would keep it. Never fails the tick.
-   */
   async function purgeDone(slot: string): Promise<void> {
     try {
       await (ports.site ?? NO_SITE).purge({ slot: `${slot} done`, topicIds: [] });
@@ -255,9 +161,6 @@ export function createPipeline(
       leaseMs: settings.runLeaseMinutes * 60_000,
       ...(ports.db.rowsWritten ? { rowsWritten: () => ports.db.rowsWritten?.() ?? 0 } : {}),
     };
-    // A retry the desk asked for (#453, `retry.ts`) runs first, and the next
-    // slot waits while it runs: it repairs the latest slot, so it must end
-    // before a later slot moves the board on.
     const retrying = await pendingRetry(db);
     if (retrying !== null) {
       const scan = {
@@ -282,7 +185,6 @@ export function createPipeline(
           : {}),
       };
     }
-    // A gap with no run shows only before the run that ends it (#84).
     const queueAlerts = {
       blobs: ports.blobs,
       promptVersion: config.prompts?.versions?.summarize ?? null,
@@ -316,7 +218,6 @@ export function createPipeline(
       return Response.json({ ok: true, lastRun: await lastRun(db) });
     }
     if (pathname === "/__report") {
-      // Not configured, no token or a wrong one: the route does not exist.
       if (request.method !== "GET" || !(await bearerMatches(request, config.reportToken))) {
         return notFound();
       }
@@ -328,7 +229,6 @@ export function createPipeline(
       );
     }
     if (pathname === "/__jobs" || pathname.startsWith("/__jobs/")) {
-      // Not configured, no token or a wrong one: the routes do not exist.
       if (!(await bearerMatches(request, config.jobsToken ?? null))) return notFound();
       return jobsApi(request, {
         db,
@@ -340,8 +240,6 @@ export function createPipeline(
       });
     }
     if (pathname === "/__images") {
-      // The news image backfill (`image-backfill.ts`): it fetches pages and
-      // writes, so it is a POST, behind the token that can start a run.
       if (request.method !== "POST" || !(await bearerMatches(request, config.probeToken))) {
         return notFound();
       }
@@ -358,7 +256,6 @@ export function createPipeline(
       );
     }
     if (pathname === "/__probe" || pathname === "/__tick") {
-      // Compared in constant time, as /__report is (security review, #97).
       if (!(await bearerMatches(request, config.probeToken))) return notFound();
       if (pathname === "/__tick") return Response.json(await tick());
       return Response.json(await probeAll(PROBE_TARGETS, ports.fetch ?? fetch));

@@ -1,41 +1,25 @@
 /** @jsxImportSource dicranum */
-/**
- * One report as a page to read (owner, 2026-12-22, the redesign;
- * `design/system/components/ReportIssue`): the article, each paragraph with
- * the waves it is about beside it, then the period's other waves and its new
- * launches. At the start of a wide page, the three kinds of report and the
- * past issues to pick from; on a phone the kinds, and the issues in a list to
- * open. The page fills it from the guide a model wrote, or, with none, from
- * the tallest waves' own summaries. Not an island. Styles: `ReportIssue.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import { AreaChart } from "../WavePeek/AreaChart.tsx";
 import { type AreaBox, area } from "../WavePeek/area.ts";
 
-/** A text with its own language. */
 export interface ReportText {
   text: string;
   lang: string;
 }
 
-/** A wave: its number, its title, and its last day as a small area chart. */
 export interface ReportWaveRow {
   href: string;
   title: ReportText;
-  /** The tallest it stood in the period. */
   height: number;
-  /** Its heights over the last day, oldest first; left out for no chart. */
   trend?: readonly number[];
 }
 
 export interface ReportPart {
-  /** The paragraph; left out for a wave with no summary. */
   text?: ReportText;
-  /** The waves it is about. */
   waves: readonly ReportWaveRow[];
 }
 
-/** A publisher's image (ADR 0031): hotlinked, shown whole, credited under it. */
 export interface ReportImage {
   src: string;
   width: number | null;
@@ -43,101 +27,58 @@ export interface ReportImage {
   credit: { text: string; href: string };
 }
 
-/**
- * A new launch (新品, owner 2026-12-21): something new to try, first seen
- * in the period on a launch site. Not a wave, so no number: its source's
- * own title, linked to where it was seen.
- */
 export interface ReportLaunch {
-  /** Where it was seen: an address outside the site. */
   href: string;
   title: ReportText;
-  /** One line on what it is and how to try it; left out with none. */
   note?: ReportText;
-  /** One line under it: "Product Hunt. Seen Nov 19, 12:40". */
   meta: string;
-  /** The wave it became, when it did: a link after the line. */
   wave?: { href: string; label: string };
 }
 
-/** A past issue in the archive. */
 export interface ReportArchiveItem {
   href: string;
-  /** Its period: "Thu, Nov 19". */
   period: string;
-  /** Its lead wave's title; left out when that wave is gone. */
   title?: ReportText;
-  /** This report's own issue: marked, and named the current page. */
   current: boolean;
 }
 
 export interface ReportIssueProps {
-  /** The id of the headline, which names the article. */
   id: string;
-  /** Daily, weekly, monthly; `label` names the navigation. */
   kinds: { label: string; items: readonly { href: string; label: string; current: boolean }[] };
-  /**
-   * The issues near this one, newest first: a column on a wide page, a list
-   * to open on a phone, whose closed line is `toggle`. Left out with none.
-   */
   archive?: { title: string; toggle: string; items: readonly ReportArchiveItem[] };
-  /** The period: "Thu, Nov 19". */
   period: string;
   title: ReportText;
-  /** Beside the first paragraph; left out, there is no picture. */
   image?: ReportImage;
-  /** The article; the first paragraph is set larger. */
   parts: readonly ReportPart[];
-  /** What a paragraph's list of waves is, read out: "About". */
   wavesLabel: string;
-  /** Heights in a whole day's trend, as on the front page. */
   points: number;
-  /** Who wrote it, one line; left out when nothing in it was written. */
   note?: string;
-  /** The period's waves the article is not about, tallest first; left out with none. */
   others?: { title: string; waves: readonly ReportWaveRow[]; all: string; fewer: string };
-  /** The period's new launches; left out with none. */
   launches?: { id: string; name: string; items: readonly ReportLaunch[] };
-  /** The issues just before and after this one; left out with neither. */
   pager?: {
     label: string;
     earlier?: { href: string; label: string };
     later?: { href: string; label: string };
   };
-  /**
-   * The page's head as a newspaper page's (owner's prototype, 2026-12-28):
-   * a way back to the back issues, the kind's name as the page's first
-   * heading, and the period. With it the article's title is a second
-   * heading, and the article and the rail stand in two columns.
-   */
   heading?: { back: { href: string; label: string }; title: string; note: string };
-  /** One sentence of the period's figures, under the head. */
   lede?: string;
-  /** The period's tallest waves, ranked, each with one sentence and its figures. */
   top?: { title: string; rows: readonly ReportTopRow[] };
-  /** How many of the period's waves each category has, the most first. */
   categories?: { title: string; rows: readonly { name: string; count: number }[] };
-  /** The waves that formed in the period. */
   fresh?: { title: string; rows: readonly ReportWaveRow[] };
 }
 
 export interface ReportTopRow {
   href: string;
   title: ReportText;
-  /** One sentence of its summary, where it has one. */
   summary?: ReportText;
-  /** "Agents, height 173, 9 sources". */
   meta: string;
-  /** "New": it formed in the period. */
   tag?: string;
 }
 
-/** Other waves shown before the button that opens the rest. */
 export const REPORT_OTHERS = 20;
 
 const BOX: AreaBox = { width: 78, height: 26 };
 
-/** One wave: the whole row is the link. */
 const waveRow = (wave: ReportWaveRow, max: number, points: number): JSX.Element => {
   const drawn = area(wave.trend ?? [], { max, points, box: BOX });
   return (
@@ -157,7 +98,6 @@ const waveRow = (wave: ReportWaveRow, max: number, points: number): JSX.Element 
   );
 };
 
-/** Whole in its frame, loaded from the publisher with no referrer (ADR 0031). */
 const picture = (image: ReportImage): JSX.Element => (
   <figure class="ReportIssue-picture">
     <div class="ReportIssue-frame">

@@ -1,16 +1,4 @@
 /// <reference path="./css.d.ts" />
-/**
- * dicranum's stylesheet (ADR 0046): the shapes of the components the site
- * uses, and its newspaper theme. Served at `/client/dicranum.css` and linked by every
- * page (`Document`). All of it is in the `dicranum` layer, which `LAYERS`
- * puts under this package's own components: a pattern can set a `--ui-*` or
- * a component's variable without a stronger selector.
- *
- * The theme holds the newspaper's colours and sizes. `ours` joins it to the
- * tokens: the families this site serves (and each language's), and, on the
- * pages that are not on newsprint (landing, docs, desk), Tide Paper's
- * colours.
- */
 import base from "dicranum/shapes/base.css" with { type: "text" };
 import button from "dicranum/shapes/button.css" with { type: "text" };
 import chart from "dicranum/shapes/chart.css" with { type: "text" };
@@ -22,10 +10,6 @@ import table from "dicranum/shapes/table.css" with { type: "text" };
 import tabs from "dicranum/shapes/tabs.css" with { type: "text" };
 import newspaper from "dicranum/themes/newspaper.css" with { type: "text" };
 
-/**
- * The shapes by name: every one `dicranum/shapes/data.css` imports, in its
- * order (`dicranum.test.ts`), then the controls'.
- */
 export const DICRANUM_SHAPES = {
   base,
   chart,

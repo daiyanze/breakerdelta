@@ -5,18 +5,8 @@ import { prefixOf } from "../core/languages.ts";
 import { localClock } from "../core/pages/clock.ts";
 import { createSite } from "../core/site.ts";
 
-/** Every page opens its body with the skip link to `<main id="main">` (#377). */
 const SKIP_LINK = /^<a class="skip-link" href="#main">[^<]+<\/a>/;
 
-// The site core cannot import fixtures (check-deps), so the pages it renders
-// from fixture data are checked here. The pages are dicranum's JSX (ADR 0046): the
-// renderer writes no line breaks and escapes `<`, `&` and, in attributes, `"`.
-
-/**
- * The front page the site serves from `q`, as HTML; `/` is English, the
- * default. The layer is the fixtures', so the site is told so, as
- * `select.ts` tells it (ADR 0021).
- */
 async function front(q: ReadQueries | null, lang?: string): Promise<string> {
   const path = lang === undefined || lang === "en" ? "/" : `/${prefixOf(lang as Language)}/`;
   return (
@@ -24,7 +14,6 @@ async function front(q: ReadQueries | null, lang?: string): Promise<string> {
   ).text();
 }
 
-/** The page after its `<head>`, which holds the document's own two scripts (#272). */
 const body = (html: string) => html.slice(html.indexOf("</head>"));
 
 describe("every page uses the band", () => {
@@ -56,15 +45,11 @@ describe("every page uses the band", () => {
     );
     expect(placeholder).toContain('aria-labelledby="band-scaffold"');
     expect(placeholder).toContain("2.0 scaffold. The site arrives in milestone M3.");
-    // The front page is a newspaper sheet (2026-12-28), its lead the page's first heading after the masthead.
     expect(busy).toContain('<section class="FrontSheet" aria-label="Front page">');
     expect(busy).toContain('data-role="lead"><h2 class="FrontSheet-title"');
     expect(busy).not.toContain('aria-labelledby="band-front"');
-    // The tide table left the site with its page (owner, 2026-12-28).
     expect(busy).not.toContain('id="band-tide"');
     expect(busy).toContain("6 independent sources, 31 echoes");
-    // Before the first scan the page's content is the empty state (#137),
-    // and, as the fresh set writes no summaries, the one band that says so (#90).
     expect(fresh).toContain('<h2 class="EmptyState-title">No waves yet.</h2>');
     expect(fresh.match(/class="Band"/g)).toHaveLength(1);
     expect(fresh).toContain('aria-labelledby="band-no-writer"');
@@ -91,12 +76,10 @@ describe("every page uses the band", () => {
       expect(html).toContain(
         '</details></div><bd-island name="ThemeSwitch" props="{&quot;toDark&quot;:&quot;Switch to dark mode&quot;,&quot;toLight&quot;:&quot;Switch to light mode&quot;}"><button type="button" class="ThemeSwitch">',
       );
-      // The last of the tools: the search is in the row of sections (owner's prototype, 2026-12-28).
       expect(html).toContain(
         '<span class="ThemeSwitch-name ThemeSwitch-to-dark">Switch to dark mode</span><span class="ThemeSwitch-name ThemeSwitch-to-light">Switch to light mode</span></button></bd-island></div>',
       );
     }
-    // Its names come from the string tables (#107), so they follow the page's language.
     const zh = await front(createFixtureReadQueries("busy"), "zh");
     expect(zh).toContain(
       '<bd-island name="ThemeSwitch" props="{&quot;toDark&quot;:&quot;切换到深色模式&quot;,&quot;toLight&quot;:&quot;切换到浅色模式&quot;}"><button type="button" class="ThemeSwitch">',
@@ -111,16 +94,12 @@ describe("every page uses the band", () => {
   });
 });
 
-// The date strip (#109) stood above the masthead until 2026-12-19, and the
-// edition in the masthead's row until 2026-12-20. It is the nameplate's
-// dateline now (owner, 2026-12-28), on a site that has an edition.
 describe("the nameplate's tools and dateline", () => {
   test("the dateline: the edition's time, the calendar with its day, the wave count; none before the first scan", async () => {
     const busy = await front(createFixtureReadQueries("busy"));
     expect(busy).toContain(
       '<div class="LandingNameplate-dateline"><span class="LandingNameplate-edition">No. 42 14:00 edition</span><span class="LandingNameplate-when"><span class="LandingNameplate-calendar" aria-hidden="true"><span class="LandingNameplate-month">Nov</span><span class="LandingNameplate-day">19</span></span><time datetime="2026-11-19">Thursday, Nov 19</time><details class="LandingNameplate-picker"><summary class="LandingNameplate-pick">Editions</summary>',
     );
-    // The day's editions (owner's prototype, 2026-12-28): each finished run a link, this one marked, the latest the front page itself.
     expect(busy.match(/<a class="LandingNameplate-pick-link"/g)).toHaveLength(14);
     expect(busy).toContain(
       '<li><a class="LandingNameplate-pick-link" href="/edition/20261119T0400">13:00</a></li><li><a class="LandingNameplate-pick-link" href="/" aria-current="true">14:00</a></li></ul></details></span><span class="LandingNameplate-pager"><span class="LandingNameplate-note">16 waves up</span><a class="LandingNameplate-step" href="/edition/20261119T0400">Previous edition</a><span class="LandingNameplate-step" aria-disabled="true">Next edition</span></span></div>',
@@ -142,10 +121,8 @@ describe("the nameplate's tools and dateline", () => {
   });
 });
 
-// #110: every public page opens with the same masthead, in its own language.
 describe("every page has the masthead", () => {
   const masthead = (html: string) => {
-    // In the page's header, after the skip link (#377) and the date strip where the page has one (#109).
     const at = html.indexOf('<div class="LandingNameplate">');
     const body = html.slice(html.indexOf("<body>") + 6).replace(SKIP_LINK, "");
     return body.startsWith('<header class="page">') && at !== -1
@@ -170,11 +147,9 @@ describe("every page has the masthead", () => {
         '<a class="LandingNameplate-link" href="/" aria-current="page">Front page</a>',
       );
       expect(m).toContain('<a class="LandingNameplate-link" href="/data">Data</a>');
-      // Changes, Echoes and the track record were taken off the site in 2026-12.
       for (const gone of ["/changes", "/echoes", "/record"]) {
         expect(m).not.toContain(`class="LandingNameplate-link" href="${gone}"`);
       }
-      // The nameplate: one navigation, the two mascots on the name.
       expect(m.match(/<nav /g)?.length).toBe(1);
       expect(m.match(/class="Mascot"/g)?.length).toBe(2);
       expect(m.match(/aria-current="page"/g)?.length).toBe(1);
@@ -192,14 +167,12 @@ describe("every page has the masthead", () => {
       '<a class="LandingNameplate-link" href="/zh-hans/" aria-current="page">头版</a>',
     );
     expect(zh).toContain('<a class="LandingNameplate-link" href="/zh-hans/reports">往期</a>');
-    // The ranking and the tide table are off the site (owner, 2026-12-28).
     expect(zh).not.toContain("/waves");
     expect(zh).not.toContain("/tide");
     const ja = masthead(await front(createFixtureReadQueries("busy"), "ja"));
     expect(ja).toContain('<a class="LandingNameplate-link" href="/ja/data">データ</a>');
   });
 
-  // #147: the wordmark is never translated; the site's own name in the page's language opens the dateline.
   test("the Chinese and Japanese pages add the site's name in their language, in the dateline", async () => {
     const busy = createFixtureReadQueries("busy");
     expect(masthead(await front(busy, "zh"))).toContain(
@@ -214,15 +187,12 @@ describe("every page has the masthead", () => {
   });
 });
 
-// #111: every page ends with the footer, in the page's language. The form
-// shows only when the site sends email (#81 hides it otherwise).
 describe("the footer", () => {
   test("the busy set sends email, so its footer has the form; fresh and quiet do not", async () => {
     const busy = await front(createFixtureReadQueries("busy"));
     expect(busy).toContain(
       '</div><footer class="Footer"><div class="Footer-text"><div class="Footer-columns">',
     );
-    // Over it, the colophon: the paper's pages by number, and the edition.
     expect(busy).toContain('</main><div class="Colophon"><p class="Colophon-part">');
     expect(busy).toContain(
       '<a class="Colophon-link" href="/data">Data</a><span class="Colophon-leader" aria-hidden="true"></span><span>Page 11</span>',
@@ -246,12 +216,10 @@ describe("the footer", () => {
     expect(zh).toContain(">新成的浪，用邮件寄给你。</label>");
     expect(zh).toContain('<nav class="Footer-nav" aria-label="页脚">');
     expect(zh).toContain('<a class="Footer-link" href="/zh-hans/about#height">浪高是怎么算的</a>');
-    // The columns' titles, in order (owner, 2026-12-19).
     expect(
       [...zh.matchAll(/<h2 class="Footer-group-title" id="[^"]+">([^<]+)<\/h2>/g)].map((m) => m[1]),
     ).toEqual(["阅读", "订阅", "数据与开源", "关于"]);
     expect(zh).toContain('<span class="Footer-note">Breaker Delta 是开源项目。</span>');
-    // Every link, column by column, in the page's language; the repository ends the third.
     const links = (html: string) =>
       [...html.matchAll(/<a class="Footer-link" href="([^"]+)"/g)].map((m) => m[1]);
     const repo = "https://github.com/daiyanze/breakerdelta";
@@ -285,7 +253,6 @@ describe("the footer bar, issue 519", () => {
     const q = createFixtureReadQueries("busy");
     const { timeZone } = await q.siteMeta();
     expect(timeZone).toBe("Asia/Tokyo");
-    // 15:30 UTC on Dec 31 is already the new year in Tokyo.
     setSystemTime(new Date("2026-12-31T15:30:00Z"));
     try {
       for (const lang of ["en", "zh", "ja"]) {
@@ -300,9 +267,6 @@ describe("the footer bar, issue 519", () => {
   });
 });
 
-// #46: a model-written headline that holds markup renders as text. The
-// pipeline refuses such text before storing it (`writesNoMarkup`); this is
-// the second guard, at render.
 describe("model text renders as text", () => {
   test("a headline with markup adds no element and no link", async () => {
     const base = createFixtureReadQueries("busy");
@@ -325,9 +289,6 @@ describe("model text renders as text", () => {
     expect(body(html)).not.toContain("<script");
     expect(html).not.toContain("<img");
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
-    // The site's own links: topics, the changes that went flat (#122), the
-    // track record (#123), the echoes and the site's own ad (#124), and the
-    // box's editions (#116).
     expect(main).not.toMatch(
       /href="(?!\/topic\/|#section-[a-z-]+"|#band-launches"|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}(?:#newsstand)?"|https:\/\/|\/changes\?type=went_flat"|\/changes"|\/record"|\/echoes"|\/reports\/(?:daily|weekly|monthly)"|\/waves"|\/privacy"|\/about#own")/,
     );
@@ -336,8 +297,6 @@ describe("model text renders as text", () => {
   });
 });
 
-// #271: escaping is the renderer's. Fixture text with `<script>` and `&`, and
-// an attribute with `"`, appear only in their escaped forms.
 describe("the renderer escapes fixture text", () => {
   test("<script>, & and an attribute's quote appear only escaped", async () => {
     const base = createFixtureReadQueries("busy");

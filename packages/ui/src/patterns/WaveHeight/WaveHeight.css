@@ -1,13 +1,3 @@
-/*
- * "How tall is a wave?" (#132, boards 09 and 10): the parts of the height
- * as rows, each a name in a fixed column (`ABOUT.partName`,
- * `partNamePhone` on phones) and its sentence beside it, over a `hair`
- * rule; then the decay chart, at most `ABOUT.chart` wide, and a small line.
- * A part's name is the `clip-headline` style ("潮汐表对照行里的标题", the
- * title of a comparison row). The chart's shapes take token colours by
- * class: the area `tint`, the curve `blue`, the axis `ink`, the guides
- * `ink-2`, the start `red`. The markup is `WaveHeight.tsx`.
- */
 @layer patterns {
   .WaveHeight {
     display: flex;

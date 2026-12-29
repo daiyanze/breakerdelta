@@ -1,37 +1,3 @@
-/**
- * Alerts (M4-11, #84): the conditions the owner must hear about, worked out
- * from what the database holds at `nowMs`. The run report (`/__report`,
- * `report.ts`) lists them as `alerts`, one entry per condition:
- *
- * - `no-run`: no run has started for more than `alertMissedRuns` run
- *   intervals. One entry, naming the last run's slot. Before the first run
- *   there is none. A run that is stuck holding its slot counts as
- *   started; it shows as `running` in the report's totals instead.
- * - `run-failed`: a run ended failed and no run has finished `done` since.
- *   "Since" is by finishing time, so runs that overlap are judged by when
- *   they ended. One entry per such run, naming its slot and the step that failed. A
- *   step that failed and then passed on a retry is not a failed run. The
- *   next run that finishes clears them; the failure stays in the report's
- *   `runs.failed` count.
- *
- * - `queue-silent` (ADR 0025, #457; ADR 0030 for assign, one entry per task
- *   whose chain starts with the queue): the job queue is first in the summarize
- *   chain, but the runner has made no valid poll (one with the current
- *   prompt version) for more than `queueFallbackMinutes`. One entry, naming
- *   the last valid poll, if any, and the current prompt version, so a new
- *   version that the runner has not caught up with is mailed again.
- * - `queue-misses`: of the jobs made in the last day that have ended, at
- *   least `alertQueueMissMin` and more than half ended failed, rejected or
- *   expired (an expiry for a changed reason counts too). One entry per UTC
- *   day.
- *
- * Nothing is stored: an alert exists while its condition holds, so reading
- * the report twice gives the same list, and nothing has to be cleared by
- * hand. Each alert is mailed to the owner once (`mail/alert-mail.ts`).
- *
- * Only slots, step names, ids and times are read, never `run_steps.error`
- * or other text (invariant 6).
- */
 import { QUEUE_URL, type Settings, SettingsSchema } from "@bd/contracts";
 import { assignJobs, type Db, modelJobs, runs } from "@bd/db";
 import type { Blobs } from "@bd/ports";
@@ -51,10 +17,6 @@ export type Alert =
     }
   | { kind: "queue-misses"; day: string; missed: number; ended: number; since: number };
 
-/**
- * The `alertQueueMissMin` default: the fewest ended jobs in a day before
- * `queue-misses` can be raised, when the settings leave it out.
- */
 export const QUEUE_MISS_MIN = SettingsSchema.parse({}).alertQueueMissMin;
 
 type AlertSettings = Pick<Settings, "runIntervalMinutes" | "alertMissedRuns"> &
@@ -65,12 +27,9 @@ type AlertSettings = Pick<Settings, "runIntervalMinutes" | "alertMissedRuns"> &
     >
   >;
 
-/** What the queue alerts read besides the database; absent: no queue alerts. */
 export interface QueueAlertInput {
   blobs: Blobs;
-  /** The summarize prompt's version: a poll with another counts as none. */
   promptVersion: string | null;
-  /** The assign prompt's version (ADR 0030); left out: no assign queue alerts. */
   assignPromptVersion?: string | null;
 }
 
@@ -89,8 +48,6 @@ export async function alerts(
     .limit(1)
     .get();
   const allowedGap = settings.alertMissedRuns * settings.runIntervalMinutes * 60_000;
-  // With no run ever there is nothing to measure from: a new install that
-  // waits for its first-run setup is not an outage.
   if (last && nowMs - last.startedAt > allowedGap) {
     out.push({
       kind: "no-run",
@@ -168,7 +125,6 @@ async function queueAlerts(
     poll = null;
   }
   const fallbackMs = fallbackMinutes * 60_000;
-  /** A silence alert for one task's prompt version, read from the same poll. */
   const silence = (asked: unknown, version: string | null) => {
     const valid =
       poll !== null && typeof poll.at === "number" && (asked ?? null) === version ? poll.at : null;
@@ -182,7 +138,6 @@ async function queueAlerts(
     }
   };
   if (tasks.summarize) silence(poll?.promptVersion, queue.promptVersion);
-  // An assign poll records its version only when the runner asked for it.
   if (tasks.assign) silence(poll?.assignPromptVersion, queue.assignPromptVersion ?? null);
   const counts = async (table: typeof modelJobs | typeof assignJobs) =>
     db

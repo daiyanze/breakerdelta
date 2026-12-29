@@ -20,7 +20,6 @@ describe("the landing page's nameplate", () => {
     );
     expect(html).toContain('<span class="LandingNameplate-name" aria-hidden="true">');
     expect(html.match(/<a /g)?.length).toBe(1);
-    // The letters spell the name.
     const name = html.slice(html.indexOf("LandingNameplate-name"));
     expect(name.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, "")).toContain(
       "Breaker Delta",

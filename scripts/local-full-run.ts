@@ -1,52 +1,27 @@
-/**
- * One full local run end to end (#40): starts the real launcher (`bun run
- * local`, or the built executable) on a fresh data folder with fixture
- * sources and the fake model, waits until its start-up tick has finished,
- * fetches the site's front page, stops it, and reads what the run left in
- * `content.db`. The front page must be the run's, not the placeholder: the
- * site reads the same file (#327).
- *
- * Fixture sources fetch nothing and the fake model calls no provider, so this
- * runs offline and no fetched text reaches the caller (invariant 6). It
- * returns counts and statuses only.
- *
- * Used by `local-full-run.test.ts` (in `bun run check`, with `bun run
- * local`) and by `spike-local.ts` (in `spike-local.yml`, with `bun run local`
- * and with the executable, on Linux, macOS and Windows).
- */
 import { Database as SQLite } from "bun:sqlite";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { STEP_NAMES } from "../apps/pipeline/src/core/steps.ts";
 
-/** The tables the acceptance criterion names (#40). */
 export const FULL_RUN_TABLES = ["echoes", "topics", "wave_points", "events"] as const;
 export type FullRunTable = (typeof FULL_RUN_TABLES)[number];
 
 export interface FullRunOptions {
-  /** The launcher command, e.g. `[process.execPath, "apps/local/start.ts"]` or `[exe]`. */
   command: string[];
   cwd: string;
-  /** Extra environment (e.g. a PATH without Bun for the executable). */
   env?: Record<string, string>;
-  /** Seconds to wait for the launcher and for its first run. */
   timeoutSeconds?: number;
 }
 
 export interface FullRunResult {
-  /** The first run's status, or null if none finished in time. */
   status: string | null;
-  /** Step name and status, in run order. */
   steps: { step: string; status: string }[];
   counts: Record<FullRunTable, number>;
-  /** Event type to count. */
   events: Record<string, number>;
-  /** The site's `/` after the run: its status and whether it was the placeholder; null if not fetched. */
   front: { status: number; placeholder: boolean } | null;
 }
 
-/** The placeholder page's band (`apps/web/src/core/pages/placeholder.tsx`). */
 const PLACEHOLDER_MARK = 'id="band-scaffold"';
 
 interface Health {
@@ -68,7 +43,6 @@ interface Urls {
   site: string;
 }
 
-/** Reads the launcher's stdout until it prints the pipeline and site URLs; keeps draining after. */
 async function launcherUrls(stdout: ReadableStream<Uint8Array>, output: string[]) {
   const decoder = new TextDecoder();
   let resolveUrl: (urls: Urls | null) => void = () => {};
@@ -97,13 +71,10 @@ export async function fullRun(options: FullRunOptions): Promise<FullRunResult> {
     env: {
       ...process.env,
       ...options.env,
-      // Port 0: the launcher picks free ports and prints the URLs.
       BD_PORT: "0",
       BD_WEB_PORT: "0",
       BD_DATA_DIR: dataDir,
-      // The start-up tick only.
       BD_TICK_SECONDS: "3600",
-      // Run at start, without waiting for the desk's first-run setup (#153).
       BD_SETUP: "skip",
       BD_SOURCES: "fixtures",
       MODEL_DRIVER: "fake",
@@ -127,7 +98,6 @@ export async function fullRun(options: FullRunOptions): Promise<FullRunResult> {
       if (run && run.status !== "running") status = run.status;
       else await Bun.sleep(1000);
     }
-    // Status and a mark only: the page is not kept (invariant 6).
     const res = await fetch(`${urls.site}/`, { headers: { "accept-language": "en" } }).catch(
       () => null,
     );
@@ -161,13 +131,10 @@ export async function fullRun(options: FullRunOptions): Promise<FullRunResult> {
     db.close();
     try {
       rmSync(dataDir, { recursive: true, force: true });
-    } catch {
-      // A file may still be held on Windows; the temp dir is cleaned by the OS.
-    }
+    } catch {}
   }
 }
 
-/** Why a result is not one full run, or null when it is. */
 export function fullRunProblem(result: FullRunResult): string | null {
   if (result.status !== "done") return `run status ${result.status ?? "none"}, not done`;
   const notDone = result.steps.filter((s) => s.status !== "done");

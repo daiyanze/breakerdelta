@@ -4,8 +4,6 @@ import { renderDocument } from "../../runtime/index.ts";
 import topicHeaderStates from "./TopicHeader.states.tsx";
 import { TopicHeader, type TopicHeaderProps } from "./TopicHeader.tsx";
 
-// Its styles and their tests: `packages/ui/src/styles/topic-header.test.ts`.
-
 const html = (props: TopicHeaderProps) =>
   renderDocument(<TopicHeader {...props} />).replace("<!doctype html>", "");
 function state(name: string): TopicHeaderProps {

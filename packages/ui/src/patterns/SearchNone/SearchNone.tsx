@@ -1,28 +1,14 @@
 /** @jsxImportSource dicranum */
-/**
- * What the search page shows when nothing matched (#142, board 28): a
- * telescope over the sea in the rail, one sentence as the heading, a line
- * of advice, and two ways out. The `EmptyState` README allows one button, so
- * the first way out is a button and the second a link (board 28 draws two
- * buttons). The section opens under a heavy rule, as the box above it closes
- * the page's header. Finished text and ready hrefs; no island. Styles:
- * `SearchNone.css`.
- */
 import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 
 export interface SearchNoneProps {
-  /** "Nothing on the horizon for “quantum toaster”." */
   title: string;
-  /** The advice under it. */
   text: string;
-  /** The first way out, a button: "See the 16 waves up now". */
   primary: { href: string; text: string };
-  /** The second, a link: "Browse today’s 214 echoes". */
   secondary: { href: string; text: string };
 }
 
-/** Board 28's telescope on two lines of sea, drawn in the theme's colours. Decoration. */
 function Telescope(): JSX.Element {
   const sea = (y: number) => `M0,${y} q15,-7 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0`;
   return (

@@ -1,10 +1,4 @@
 /// <reference path="./cards.d.ts" />
-/**
- * Share cards on this machine (#129): the same core as on Cloudflare over a
- * directory of blobs. The fonts, the two wasm files and the icon are
- * embedded in the local executable (`with { type: "file" }`), and read at
- * the first card.
- */
 import { join } from "node:path";
 import type { ShareCards } from "@bd/ports";
 import resvg from "@resvg/resvg-wasm/index_bg.wasm" with { type: "file" };
@@ -84,13 +78,8 @@ async function loadAssets(): Promise<CardAssets> {
 
 export const engine = cardEngineFrom(loadAssets);
 
-/** Where the local pipeline keeps its blobs, under its data directory. */
 export const blobsDir = (dataDir: string) => join(dataDir, "blobs");
 
-/**
- * The `ShareCards` port the local site calls in process. It needs no
- * database, so it exists before the pipeline starts.
- */
 export function localShareCards(dataDir: string): ShareCards {
   return createShareCards(directoryBlobs(blobsDir(dataDir)), engine);
 }

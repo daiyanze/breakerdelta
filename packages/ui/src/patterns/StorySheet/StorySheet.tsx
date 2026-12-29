@@ -1,88 +1,52 @@
 /** @jsxImportSource dicranum */
-/**
- * A story's page as a newspaper sets it (owner's prototype, 2026-12-28;
- * `design/newspaper/README.md`): a line with the section and the way back,
- * the headline, its deck and one line under it, centred over a double
- * rule; then the story in the wide column with what each source wrote
- * under it, day by day, and beside a thin line a rail: the wave's height
- * over its life with its echoes under the same span, its facts, who
- * reported first, where the echoes came from, and the section's other
- * stories. The stories beside it in the edition close the page. One column
- * under the two-column breakpoint. Server-rendered; every string is
- * finished text. Styles: `StorySheet.css`.
- */
 import type { Child, JSX } from "dicranum/jsx-runtime";
 import StoryChart from "./StoryChart.island.tsx";
 
 type Text = { text: string; lang: string };
 
 export interface StorySheetDay {
-  /** "Thursday, Dec 17". */
   day: string;
   rows: readonly {
     time: string;
     source: string;
-    /** "First", on the wave's earliest echo. */
     tag?: string;
-    /** The source's own headline; none when the echo has no words. */
     title: Text;
     href?: string;
   }[];
 }
 
 export interface StorySheetProps {
-  /** The id of the headline, which names the article. */
   id: string;
-  /** The story's section, "Page 4, Policy", a link to its page; left out for a wave with no category. */
   kicker?: { text: string; href: string };
-  /** The way back to the front page, at the end of the kicker's line. */
   back?: { text: string; href: string };
-  /** The headline, in its own language. */
   title: Text;
-  /** The summary's first sentence, under the headline. */
   deck?: Text;
-  /** "6 independent sources, 31 echoes"; empty for none. */
   byline: string;
-  /** A note in a box under the head: what the page is, when it is not a wave's (an imported topic). */
   note?: string;
-  /**
-   * The wave's height over its life, oldest first, and where in that span
-   * (0 to 1) each echo was first seen; the ends of the span in words.
-   */
   chart?: {
     name: string;
     heights: readonly number[];
     echoes: readonly number[];
     from: string;
     to: string;
-    /** When each height was measured, in words, and the line that tells one: "{height} at {time}". */
     times?: readonly string[];
     told?: string;
   };
-  /** The rail's name, "The wave in figures". */
   factsName: string;
-  /** What is known of the wave: "High water" and "196, Nov 19 at 14:00". */
   facts: readonly { label: string; value: string; href?: string }[];
-  /** Who reported first: the earliest sources in order, the first with its time, the others with how much later. */
   first?: { name: string; rows: readonly { source: string; when: string }[] };
-  /** Where the echoes came from: a bar a source, `share` of the largest (0 to 1). */
   sources?: { name: string; rows: readonly { source: string; count: string; share: number }[] };
-  /** The section's other stories. */
   same?: { name: string; items: readonly { href: string; title: Text; note: string }[] };
-  /** Under those, in the rail. */
   rail?: Child;
-  /** What each source wrote, by day; `rest` opens under the first days. */
   reports?: {
     name: string;
     days: readonly StorySheetDay[];
     rest?: { all: string; days: readonly StorySheetDay[] };
   };
-  /** The stories before and after this one in the edition. */
   pager?: {
     previous?: { label: string; href: string; title: Text };
     next?: { label: string; href: string; title: Text };
   };
-  /** The story: the wide column. */
   children: Child;
 }
 

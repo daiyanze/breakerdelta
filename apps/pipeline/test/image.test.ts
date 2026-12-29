@@ -1,4 +1,3 @@
-/** News images (ADR 0031): address checks, robots rules and the HEAD check. Hand-written values only (invariant 6). */
 import { describe, expect, test } from "bun:test";
 import {
   checkImage,
@@ -33,7 +32,6 @@ describe("imageAddress", () => {
       expect(imageAddress(raw, "https://news.example.com/")).toBeNull();
     }
     expect(imageAddress(null, "https://news.example.com/")).toBeNull();
-    // A relative address on a page read over http becomes http: refused.
     expect(imageAddress("/a.jpg", "http://news.example.com/")).toBeNull();
   });
 });

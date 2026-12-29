@@ -1,4 +1,3 @@
-/** The assign step (M1-16, #32) on an in-memory database with the fake driver. */
 import { describe, expect, test } from "bun:test";
 import type { AssignResult } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
@@ -68,7 +67,6 @@ function setup() {
   return { orm, sqlite, echo, topic, alias, ctx, run, placed, topicRows };
 }
 
-/** A driver that records its inputs and answers with `answer`. */
 function scripted(answer: (input: AssignInput) => AssignResult | Promise<AssignResult>) {
   const inputs: AssignInput[] = [];
   const driver: ModelDriver = {
@@ -155,7 +153,6 @@ describe("validateAssignments", () => {
       ["e1", { topicId: "t1", scope: "block" }],
       ["e2", { newTopic: "Rust 2.0", category: "agents", scope: "unknown" }],
     ]);
-    // A category not offered is dropped, the topic kept; a bad scope fails the contract.
     const other = validateAssignments(
       batch,
       ["t1"],
@@ -195,7 +192,6 @@ describe("validateAssignments", () => {
     expect(r.rejected).toBe(2);
   });
 
-  /** Rejections for `name` proposed as a new topic for an echo titled `title`. */
   const named = (name: string, title = "Release notes") =>
     validateAssignments([{ id: "e1", title }], [], {
       assignments: [{ echoId: "e1", newTopic: { name } }],
@@ -251,10 +247,8 @@ describe("validateAssignments", () => {
     for (const text of [
       "新功能已发布。服务将于下月推出。",
       "新機能が公開された。提供は来月始まる。",
-      // Japanese academic style uses the fullwidth full stop.
       "新機能が公開された．提供は来月始まる．",
       "新機能が公開された｡提供は来月始まる｡",
-      // A sentence that ends or starts with a Latin word or a number.
       "发布了 Rust 2.0。新版本更快。",
       "新版本已发布。Rust 团队表示将继续维护。",
       "Apple が発表した。iPhone の新型だ。",
@@ -273,7 +267,6 @@ describe("validateAssignments", () => {
       "詳細は evil。example で。",
       "例子.com",
       "新功能已发布。详情见 news.example。",
-      // A capital after the stop: URL parsers read these as example.com too.
       "Example。COM/docs",
       "Example．Com",
       "详情见 Example｡Com",
@@ -292,7 +285,6 @@ describe("validateAssignments", () => {
     ]) {
       expect([text, nameCitesNoAddress(text, "")]).toEqual([text, true]);
     }
-    // A name the echo's title has passes with prose on either side.
     expect(nameCitesNoAddress("团队使用Node.js重写了服务", "Rewriting it in Node.js")).toBe(true);
     expect(nameCitesNoAddress("Node.jsで書き直した", "Rewriting it in Node.js")).toBe(true);
   });
@@ -311,7 +303,6 @@ describe("validateAssignments", () => {
   });
 
   test("a stop between a Latin word or number and a capital fails closed", () => {
-    // Rare prose such as this is refused, the price of catching Example。Com.
     expect(nameCitesNoAddress("OpenAI 推出 GPT-5。OpenAI 表示……", "")).toBe(false);
   });
 
@@ -355,7 +346,6 @@ describe("a new topic's name length", () => {
 });
 
 describe("lopsidedGroups", () => {
-  /** Echoes e0, e1, ... with these titles, all placed at `to`. */
   const check = (titles: string[], to: Placement, texts: string[] = [], min = 5) =>
     lopsidedGroups(
       new Map(titles.map((_, i) => [`e${i}`, to])),
@@ -384,7 +374,6 @@ describe("lopsidedGroups", () => {
     const zh = ["雀鸟模型发布", "新款雀鸟四号", "雀鸟四号上线", "雀鸟模型评测"];
     const texts = ["Finch 4 model released"];
     expect(check([...zh, "Finch 4 is out"], old, texts)).toBe(0);
-    // With Chinese text in the topic they can be compared again.
     expect(check([...zh, "Finch 4 is out"], old, [...texts, "蚊子叮咬"])).toBe(5);
   });
 
@@ -518,7 +507,6 @@ describe("assign step", () => {
     expect(s.placed()).toEqual({ e1: null, e2: null });
     expect(JSON.stringify(first)).not.toContain("quoted");
 
-    // A model that leaves an echo out leaves it for the next run too.
     const partial = scripted(() => ({
       assignments: [{ echoId: "e1", newTopic: { name: "Rust compiler announced" } }],
     }));
@@ -625,7 +613,6 @@ describe("assign step", () => {
   test("batches follow the settings; later batches see topics earlier ones created", async () => {
     const s = setup();
     await changeSettings(s.orm, NOW, { assignBatchSize: 2 });
-    // Newest first: e1, e2, then e3.
     s.echo("e1", "Rust 2.0 compiler announced", { at: NOW - 1 });
     s.echo("e2", "Weather is nice", { at: NOW - 2 });
     s.echo("e3", "Rust compiler 2.0: what changes", { at: NOW - 3 });
@@ -645,10 +632,8 @@ describe("assign step", () => {
     s.echo("seenOld", "Seen four days ago", { at: NOW - 4 * DAY });
     s.echo("older", "Seen two days ago", { at: NOW - 2 * DAY });
     s.echo("newer", "Seen an hour ago", { at: NOW - 3_600_000 });
-    // First seen now, but published sixty days ago: an archive, not news.
     s.echo("archive", "From a new source's archive");
     s.sqlite.run("UPDATE echoes SET published_at = ? WHERE id = 'archive'", [NOW - 60 * DAY]);
-    // A date in the future does not make an echo younger than when it was seen.
     s.echo("future", "Dated next year", { at: NOW - 30 * 60_000 });
     s.sqlite.run("UPDATE echoes SET published_at = ? WHERE id = 'future'", [NOW + 365 * DAY]);
     const fake = fakeDriver();

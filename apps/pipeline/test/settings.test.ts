@@ -1,4 +1,3 @@
-/** The settings row, its history, and the tick reading it (#19). */
 import { describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
@@ -146,7 +145,6 @@ describe("changeSettings", () => {
   test("a change against settings another writer just changed fails and writes nothing", async () => {
     const { sqlite, port, db } = setup();
     await readSettings(db, NOW);
-    // Another writer changes the row after this change has read it.
     const racing = drizzleOver({
       ...port,
       async batch(statements) {
@@ -165,7 +163,6 @@ describe("changeSettings", () => {
   test("a change that applied is not reported as a conflict when another change follows it", async () => {
     const { sqlite, port, db } = setup();
     await readSettings(db, NOW);
-    // Another writer changes the row right after this change's batch.
     const followed = drizzleOver({
       ...port,
       async batch(statements) {
@@ -187,7 +184,7 @@ describe("tick reads the settings", () => {
 
   test("a new interval takes effect at the next tick", async () => {
     const { port, db } = setup();
-    let now = NOW; // 05:07 UTC
+    let now = NOW;
     const pipeline = createPipeline(
       { db: port, clock: { now: () => now }, blobs: memoryBlobs().blobs },
       pipelineConfig({}),
@@ -195,7 +192,7 @@ describe("tick reads the settings", () => {
     );
     expect(await pipeline.tick()).toMatchObject({ slot: SLOT, started: true });
 
-    now = NOW + 30 * 60_000; // 05:37: same hourly slot, a new half-hour slot
+    now = NOW + 30 * 60_000;
     expect(await pipeline.tick()).toMatchObject({ slot: SLOT, started: false });
     await changeSettings(db, now, { runIntervalMinutes: 30 });
     expect(await pipeline.tick()).toMatchObject({ slot: "20261119T0530", started: true });

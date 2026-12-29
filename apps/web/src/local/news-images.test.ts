@@ -3,10 +3,6 @@ import type { Image, ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { createSite } from "../core/site.ts";
 
-// News images (ADR 0031) as the site serves them, on the busy fixtures with
-// images added here: addresses on example hosts, never a real news image.
-// The site core cannot import fixtures (check-deps), so they are checked here.
-
 const busy = createFixtureReadQueries("busy");
 
 const imageOf = (slug: string): Image => ({
@@ -18,7 +14,6 @@ const imageOf = (slug: string): Image => ({
   height: 675,
 });
 
-/** The busy set with news images on; every wave but the third has one, and the topic's clippings too. */
 function withImages(q: ReadQueries, on = true): ReadQueries {
   return {
     ...q,
@@ -66,8 +61,6 @@ describe("news images and the front page (ADR 0031, section 4)", () => {
     expect(res.headers.get("content-security-policy")).not.toContain("https:;");
   });
 
-  // The front page (owner, 2026-12-22): the lead and the stories show the
-  // wave's image, on the latest front page and on an edition's own page.
   test("on: the lead and the stories carry the wave's image, hotlinked and credited; a wave with none has no picture", async () => {
     const edition = await busy.edition();
     if (edition === null) throw new Error("busy has an edition");
@@ -77,13 +70,11 @@ describe("news images and the front page (ADR 0031, section 4)", () => {
     }
     for (const path of ["/", EDITION, `/zh-hans${EDITION}`]) {
       const html = await page(withImages(busy), path);
-      // No `NewsImage` frame with a drawn picture under it: the sheet has its own.
       expect({ path, frames: frames(html) }).toEqual({ path, frames: 0 });
       expect(html).not.toContain("WaveArt");
     }
     const res = await fetchPage(withImages(busy));
     const html = await res.text();
-    // A wave set as a module's own story can; the third wave has no image.
     expect(html.match(/<img class="FrontSheet-image"/g)?.length).toBeGreaterThanOrEqual(2);
     expect(html).toContain(
       `<div class="FrontSheet-frame">` +
@@ -94,7 +85,6 @@ describe("news images and the front page (ADR 0031, section 4)", () => {
       `<a class="FrontSheet-credit-link" href="https://press.example.com/${second.slug}">Image: press.example.com</a>`,
     );
     expect(html).not.toContain(`https://img.example.com/${third.slug}.jpg`);
-    // The site lets the publishers' images load.
     expect(res.headers.get("content-security-policy")).toContain("https:;");
   });
 });

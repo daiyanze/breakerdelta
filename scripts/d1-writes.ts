@@ -1,19 +1,3 @@
-/**
- * Rows written on D1, per step (#449): runs the pipeline `--runs` times
- * (default 24), `--interval` minutes apart (default 60), over the scrubbed
- * fixture sources with the fake model, on a D1 database in the Workers
- * runtime (miniflare, no account), and prints what the runner recorded:
- * per step (`run_steps.rows_written`), per run and in all
- * (`runs.rows_written`, which adds the runner's own records). D1 bills every index entry a
- * statement writes as a row written, and miniflare counts them the same way.
- *
- *   bun scripts/d1-writes.ts [--runs 24] [--interval 60]
- *
- * The fixture sources list the same items with the same heat at every run,
- * so steady-state numbers here are a floor: a real source changes some heats
- * and adds some echoes each run. The first run creates every echo and topic.
- * Fetches nothing, calls no model, and prints counts only (invariant 6).
- */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -27,7 +11,6 @@ import type { Blobs } from "../packages/ports/src/index.ts";
 
 const root = join(import.meta.dir, "..");
 
-/** Split a migration file into statements; D1 runs one statement at a time. */
 function statements(sql: string): string[] {
   return sql
     .split("\n")
@@ -57,9 +40,7 @@ function memoryBlobs(): Blobs {
 }
 
 export interface WritesReport {
-  /** Per step name, summed over every run. */
   steps: Record<string, number>;
-  /** Per run, in order: its slot and the rows its steps wrote. */
   runs: { slot: string; rowsWritten: number }[];
   total: number;
 }
@@ -82,7 +63,6 @@ export async function measureWrites(runs: number, intervalMinutes: number): Prom
         await d1.prepare(sql).run();
       }
     }
-    // The interval is a setting (invariant 9); the run's own clock picks the slot.
     await d1
       .prepare("INSERT INTO settings (id, json, updated_at) VALUES (1, ?1, 0)")
       .bind(JSON.stringify(SettingsSchema.parse({ runIntervalMinutes: intervalMinutes })))

@@ -3,11 +3,9 @@ import { TWO_COLUMNS_FROM } from "../tokens/index.ts";
 import { cssRules, cssValue, normalize, parseCss } from "./css.ts";
 import { uiCss } from "./index.ts";
 
-// #127: "What happened" and the correction notice, as the stylesheet sets them.
 const rules = cssRules(parseCss(uiCss()));
 const WIDE = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
 
-/** The last value `selector` gives `property`, under exactly this media query. */
 function value(selector: string, property: string, media = ""): string | undefined {
   return rules
     .filter((r) => r.selector === selector && r.media.join() === normalize(media))

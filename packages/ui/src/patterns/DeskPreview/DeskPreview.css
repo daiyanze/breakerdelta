@@ -1,11 +1,3 @@
-/*
- * The preview step of a desk action (#140): the heading in the section
- * type, a sentence in `ink-2`, then the public look in a `hair` frame on
- * the page's own background with `space-5` round it, as it sits on the
- * public page; then the send button and the link back on one line that
- * wraps. The link back is at least `control-min-height` high. The markup is
- * `DeskPreview.tsx`.
- */
 @layer patterns {
   .DeskPreview {
     display: flex;

@@ -2,9 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { AboutComic } from "./AboutComic.tsx";
 
-// The text of boards 09 and 10, and the site's Chinese and Japanese for it.
-// The sentences' length sets each panel's height, so long text and each
-// language are states (ADR 0020, section 12).
 export default states(AboutComic, {
   default: {
     echo: {

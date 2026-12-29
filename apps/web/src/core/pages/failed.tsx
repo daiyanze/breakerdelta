@@ -1,28 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * What a reader sees when something fails (#138, boards 20 and 21).
- *
- * - Not found: an address the site does not have, or one a page's read
- *   says does not exist (an unknown topic, source or edition). Status 404,
- *   in the path's language: the masthead, the picture with the two mascots
- *   (`LandingNotFound`; owner, 2026-12-28) and two ways out, the front page
- *   and search.
- * - Did not load: a page whose own read failed. The masthead stays, and in
- *   the content one paragraph and a retry button that loads the same
- *   address again (`EmptyState`), board 20's "The page did not load" row.
- *   Status 503, never cached.
- *
- * - Too many searches (#419): a reader past `/search`'s rate limit (#410).
- *   Status 429 with `Retry-After`, in the reader's language: the masthead,
- *   one paragraph saying how long to wait, and a retry of the same search
- *   (`EmptyState`). Never cached.
- *
- * Neither page reads more than it must: with no site settings (the query
- * layer is missing or its first read failed) the page is English with no
- * language menu, as the placeholder is. The not-found page shows the date
- * strip when the latest edition can be read, else the masthead's own tools.
- * Board 20 itself is a reference sheet and is not built as a page.
- */
 import type { Edition, Language, SiteMeta } from "@bd/contracts";
 import { EmptyState, LandingNotFound } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
@@ -37,17 +13,14 @@ import { pageMasthead } from "./masthead.tsx";
 import { SEARCH_PATH } from "./search.tsx";
 import { pageStrip } from "./strip.tsx";
 
-/** The site's name when there are no settings to read it from. */
 const NAME = "Breaker Delta";
 
 export interface FailedContext {
   url: URL;
   lang: Language;
-  /** The site's settings; null when they could not be read. */
   meta: SiteMeta | null;
 }
 
-/** The document around the content: masthead, the content, the footer. */
 function page(
   ctx: FailedContext,
   title: string,
@@ -101,10 +74,6 @@ function page(
 const path = (ctx: FailedContext, p: string) =>
   ctx.meta === null ? p : pathIn(p, ctx.lang, ctx.meta);
 
-/**
- * The not-found page. `edition` is the latest edition for the date strip;
- * left out when it could not be read.
- */
 export function notFoundPage(ctx: FailedContext, edition?: Edition | null): RouteResult {
   const t = translator(ctx.lang);
   const content = (
@@ -122,16 +91,10 @@ export function notFoundPage(ctx: FailedContext, edition?: Edition | null): Rout
   return { document: page(ctx, t("notFound.page"), content, edition), status: 404 };
 }
 
-/**
- * The same address again, always on this site: leading slashes are folded
- * into one, so a path like `//evil.example/x` cannot become a link to
- * another host.
- */
 export function retryHref(url: URL): string {
   return `/${url.pathname.replace(/^\/+/, "")}${url.search}`;
 }
 
-/** The page that did not load: the masthead, one paragraph and a retry. */
 export function failedPage(ctx: FailedContext): RouteResult {
   const t = translator(ctx.lang);
   const content = (
@@ -148,7 +111,6 @@ export function failedPage(ctx: FailedContext): RouteResult {
   };
 }
 
-/** Past `/search`'s rate limit: how long to wait, and search again after. */
 export function tooManySearchesPage(ctx: FailedContext, retryAfter: string): RouteResult {
   const t = translator(ctx.lang);
   const content = (

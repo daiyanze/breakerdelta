@@ -1,4 +1,3 @@
-/** The scan step (M1-10, #26) on an in-memory database, fake blobs and a fake fetch. */
 import { describe, expect, test } from "bun:test";
 import { slotId } from "@bd/core";
 import { drizzleOver, runSteps } from "@bd/db";
@@ -39,7 +38,6 @@ function memoryBlobs() {
       return [...store.keys()].filter((k) => k.startsWith(prefix)).sort();
     },
   };
-  /** A group's stored scan with its parts read back into `responses`. */
   const raw = (slot: string, groupId: string): RawScan | null => {
     const v = store.get(rawKey(slot, groupId));
     if (v === undefined) return null;
@@ -52,14 +50,12 @@ function memoryBlobs() {
     );
     return { ...index, responses: [...index.responses, ...parts] };
   };
-  /** The groups' index keys, sorted: the parts are left out. */
   const indexes = () => [...store.keys()].filter((k) => !k.includes("/scan/")).sort();
   return { blobs, store, raw, indexes };
 }
 
 type Answer = Response | Error | (() => Promise<Response>);
 
-/** A fetch that answers per URL (one answer per call, in order) and records each call. */
 function fakeFetch(answers: Record<string, Answer[]>) {
   const calls: string[] = [];
   const f = (async (input: string) => {
@@ -89,7 +85,6 @@ function group(id: string, minIntervalMinutes = 0, members?: string[]): LaunchGr
   };
 }
 
-/** An adapter that fetches the group's members, or `https://<id>.test/feed`, and reads `{ items: [...] }`. */
 function adapter(id: string, parse?: Adapter["parse"]): Adapter {
   return {
     groupId: id,
@@ -152,7 +147,6 @@ describe("slots and due groups", () => {
     expect(isGroupDue(daily, SLOT, null)).toBe(true);
     expect(isGroupDue(daily, SLOT, slotId(NOW - 23 * HOUR, 60))).toBe(false);
     expect(isGroupDue(daily, SLOT, slotId(NOW - 24 * HOUR, 60))).toBe(true);
-    // A run that started late in its slot does not push the next one back an hour.
     expect(isGroupDue(daily, "20261120T0500", SLOT)).toBe(true);
     const always = group("always", 0);
     expect(isGroupDue(always, SLOT, slotId(NOW - HOUR, 60))).toBe(true);
@@ -162,7 +156,6 @@ describe("slots and due groups", () => {
 describe("scan step", () => {
   test("fetches due groups in parallel, stores the raw responses and writes a row each", async () => {
     const { ctx, rows, blobs, indexes } = setup();
-    // Each answer waits until both requests are in flight: a sequential scan never finishes.
     let started = 0;
     let release: () => void = () => {};
     const both = new Promise<void>((resolve) => {
@@ -277,7 +270,6 @@ describe("scan step", () => {
       adapters: { x: adapter("x") },
       sleep: noWait,
     }).run(ctx());
-    // The first body is in its blob while the second is still on its way.
     for (let i = 0; i < 50 && !storedFirst; i++) {
       await new Promise((r) => setTimeout(r, 1));
       storedFirst = store.has(rawPartKey(SLOT, "x", 0));
@@ -340,7 +332,6 @@ describe("scan step", () => {
   test("a group that is not due is skipped, not fetched and not counted as missing", async () => {
     const { ctx, rows, addRow, blobs, store } = setup();
     addRow(slotId(NOW - 5 * HOUR, 60), "daily", true);
-    // A failed scan since then does not count as the last good one.
     addRow(slotId(NOW - HOUR, 60), "daily", false);
     const { f, calls } = fakeFetch({ "https://hourly.test/feed": [json({ items: [1] })] });
     const output = (await scanStep({
@@ -408,7 +399,6 @@ describe("scan step", () => {
       ),
       sleep: noWait,
     });
-    // Default settings: two retries after the first attempt.
     const output = (await step.run(ctx())) as ScanOutput;
     expect(output).toEqual({
       fetched: ["ok"],
@@ -437,7 +427,6 @@ describe("scan step", () => {
   test("at most fetchConcurrency bodies are held at once, from read to store (exceededMemory since #750)", async () => {
     const { ctx, orm, blobs, rows } = setup();
     await changeSettings(orm, NOW, { fetchConcurrency: 2 });
-    // A body is held from its parse until its part is stored; storing is slow.
     let held = 0;
     let peak = 0;
     const slowBlobs: Blobs = {
@@ -471,7 +460,6 @@ describe("scan step", () => {
       sleep: noWait,
     }).run(ctx())) as ScanOutput;
     expect(output.fetched).toEqual(ids);
-    // Every request went out at once; only the bodies waited for a place.
     expect(calls).toHaveLength(5);
     expect(peak).toBe(2);
     expect(rows()).toHaveLength(5);
@@ -638,7 +626,6 @@ describe("scan step", () => {
       sleep: noWait,
     };
     await scanStep({ ...deps, fetch: fakeFetch(answers()).f }).run(ctx());
-    // Earlier rows of the same slot do not make a group "not due" for that slot.
     const again = (await scanStep({ ...deps, fetch: fakeFetch(answers()).f }).run(
       ctx(),
     )) as ScanOutput;

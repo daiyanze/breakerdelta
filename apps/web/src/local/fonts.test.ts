@@ -6,7 +6,6 @@ const site = startSite({ port: 0, vars: {} });
 afterAll(() => site.stop());
 
 const folder = `${import.meta.dir}/../../public/fonts`;
-// The Latin files and the Chinese and Japanese pages' Noto slices (#147).
 const ALL = [...FONT_FILES, ...CJK_FONT_FILES];
 
 describe("self-hosted fonts on local mode", () => {

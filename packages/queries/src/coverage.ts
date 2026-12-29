@@ -1,11 +1,3 @@
-/**
- * The data page's echoes (the read contracts' `coverage`): every echo of a
- * topic that was ever a wave, first seen in the last days up to the latest
- * run, as its wave, its fetch group, when it was first seen and the companies
- * its title names (`companiesIn` over the `companies` setting; the title
- * itself is not given on). One statement; a topic merged away is read as
- * its survivor.
- */
 import {
   COVERAGE_DAYS,
   COVERAGE_DAYS_MAX,
@@ -31,7 +23,6 @@ export async function coverage(
   const from = addDays(to, -(days - 1));
   const first = dayRange(from, timeZone).from;
   const last = dayRange(to, timeZone).to;
-  // One more than the most, to know whether the span holds more.
   const [rows, survivor] = await Promise.all([
     ctx.db.values<[string, string, number, string]>(sql`
       SELECT e.topic_id, e.group_id, e.first_seen_at, e.title
@@ -68,10 +59,8 @@ export async function coverage(
   };
 }
 
-/** The most ids one statement names: under D1's limit of bound values. */
 const IDS_PER_STATEMENT = 90;
 
-/** The slug of each topic that was ever a wave and is on the site. */
 async function slugsOf(ctx: QueryContext, ids: readonly string[]): Promise<Map<string, string>> {
   const groups: string[][] = [];
   for (let i = 0; i < ids.length; i += IDS_PER_STATEMENT) {

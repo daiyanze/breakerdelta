@@ -1,13 +1,3 @@
-/**
- * Model usage records (M2-07, #48). The assign and summarize steps record
- * every HTTP call their driver made, answered or not, as `model_calls` rows:
- * the provider and model, the prompt version, the outcome, whether the chain
- * had fallen back to a later provider, and the token counts the response's
- * `usage` gave. A call a retried step attempt makes again is a new row: it
- * was a real call. Nothing here holds a key, a message or an error text.
- *
- * `usageByDay` totals them per day of the run's slot (UTC, as `slotId`).
- */
 import { type Db, type MODEL_TASKS, modelCalls } from "@bd/db";
 import type { ModelCall } from "@bd/judge";
 import { asc, sql } from "drizzle-orm";
@@ -15,10 +5,6 @@ import type { StepContext } from "./runner.ts";
 
 export type ModelTask = (typeof MODEL_TASKS)[number];
 
-/**
- * Write one row per call, in one batch. Each row is its own statement, so a
- * long chain stays under D1's 100 bound values per statement.
- */
 export async function recordCalls(
   ctx: StepContext,
   task: ModelTask,
@@ -47,30 +33,20 @@ export async function recordCalls(
   if (head) await ctx.db.batch([head, ...rest]);
 }
 
-/** One day's calls to one model for one task. */
 export interface DailyUsage {
-  /** The slot's day, `YYYYMMDD` in UTC. */
   day: string;
   task: ModelTask;
   provider: string;
   model: string;
   calls: number;
-  /** Calls that gave no valid answer (`invalid` or `error`). */
   failed: number;
-  /** Calls made after an earlier provider of the same chain call failed. */
   fallbacks: number;
-  /** Token sums over the calls whose response reported them. */
   promptTokens: number;
   completionTokens: number;
   totalTokens: number;
-  /** Calls whose response reported no `total_tokens`, so the sums leave them out. */
   withoutUsage: number;
 }
 
-/**
- * Usage per day, task, provider and model, oldest day first. `fromDay` and
- * `toDay` (`YYYYMMDD`, inclusive) narrow it.
- */
 export async function usageByDay(
   db: Db,
   range: { fromDay?: string; toDay?: string } = {},

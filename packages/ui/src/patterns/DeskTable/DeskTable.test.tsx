@@ -5,8 +5,6 @@ import { enterDom, settle } from "../../testing/dom.ts";
 import DeskTable, { type DeskTableProps } from "./DeskTable.island.tsx";
 import tableStates from "./DeskTable.states.tsx";
 
-// A search with no match and a table with no rows say different things.
-
 const props = (name: "default" | "empty") => tableStates.states[name] as unknown as DeskTableProps;
 
 let dom: ReturnType<typeof enterDom>;

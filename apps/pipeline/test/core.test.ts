@@ -1,10 +1,8 @@
-/** The app core, run on the bun:sqlite Database adapter. */
 import { describe, expect, test } from "bun:test";
 import { PROMPTS, SUMMARIZE_PROMPT } from "@bd/judge";
 import { createPipeline, type PipelinePorts, pipelineConfig } from "../src/core/app.ts";
 import { memoryBlobs, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
-/** No network in tests: every source answers 404, which is not retried. */
 const offline = (async () => new Response("", { status: 404 })) as unknown as typeof fetch;
 
 function setup(overrides: Partial<PipelinePorts> = {}) {

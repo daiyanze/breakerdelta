@@ -1,8 +1,5 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-// Its styles and their tests: `packages/ui/src/styles/topic-header.test.ts`.
-// The click runs here in happy-dom; a browser's clipboard, by
-// hand, is `docs/verify-local/features/topic-page.md`.
 import { render } from "dicranum";
 import { renderDocument } from "../../runtime/index.ts";
 import { enterDom, settle } from "../../testing/dom.ts";
@@ -34,7 +31,6 @@ describe("copying", () => {
   });
 });
 
-/** Renders the island's component, clicks its button, and says what it reads before and after. */
 async function click(clipboard: Pick<Clipboard, "writeText"> | undefined) {
   const { root, leave } = enterDom({ navigator: { clipboard } });
   try {

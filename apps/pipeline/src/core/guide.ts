@@ -1,48 +1,3 @@
-/**
- * The guide step (ADR 0039; owner, 2026-12-20): the article that leads a
- * reader through a period's report, written by a model from the waves'
- * published summaries. Runs after commit and before publish, with the
- * run's other model work. It reads the report through the read query layer
- * (`@bd/queries`), as the mail step reads an edition: the report as the
- * site shows it while this run is going, which is the board of the latest
- * finished run. The site shows a version once the run that wrote it has
- * finished.
- *
- * 1. **Off.** A kind whose `guideHours` is 0 gets no guide. With no guide
- *    model (no summarize chain, or no guide prompt) or no read handle the
- *    step is skipped. The job queue (ADR 0025) does not answer guides.
- * 2. **Due.** For each kind (daily, weekly, monthly), in this order:
- *    - the period before the current one that has a report (`recent[0]`),
- *      when it has no version marked `final` yet: its last version;
- *    - the current period, when it has no version, or its latest version
- *      (published or discarded) is from a run at least `guideHours` of
- *      that kind before this one.
- *    Last versions go first. At most `guidesPerRun` calls a run; the rest
- *    are due again next run (`deferred`).
- * 3. **Input.** That report's first
- *    `guideWaves` waves by peak: those with a published summary, each by a
- *    ref (`w1`, `w2`, ...), its title, that summary, its category and
- *    whether it formed in the period. No height, rank, count, source or
- *    address (invariants 1 and 2). A period with fewer than
- *    `GUIDE_MIN_WAVES` such waves gets no call.
- * 4. **Checks** (`validateGuide`). The answer is published only when one
- *    text per asked language is there, every ref is one it was given and
- *    none is written inside a text, no text holds an address or markup
- *    (`nameCitesNoAddress`, `writesNoMarkup`), and no name or figure is
- *    missing from the titles and summaries it was given
- *    (`unsupportedFacts`, #659). Otherwise the version is recorded as
- *    discarded with the check's name and no text; the site keeps showing
- *    the period's latest published version, or none.
- * 5. **Write.** One `report_guides` row and its `report_guide_texts`
- *    (Traditional Chinese with the Simplified, ADR 0032). Rows are only
- *    added (invariant 4). The id is derived from the slot, kind and period,
- *    so a retried attempt writes nothing twice.
- *
- * A failed call writes no row: the guide is due again next run. The calls
- * are recorded in `model_calls` under the task `summarize`, whose chain
- * they use; their prompt version (`GUIDE_VERSION`) tells them apart. The output
- * holds kinds, periods, counts and check names only (invariant 6).
- */
 import {
   GUIDE_MIN_WAVES,
   type GuideResult,
@@ -70,28 +25,20 @@ const HOUR_MS = 3_600_000;
 const KINDS = ReportKindSchema.options;
 
 export interface GuideDeps {
-  /** The summarize chain with the guide prompt; null or without `guide`: no model. */
   driver: ModelDriver | null;
-  /** The content database, for the read queries; null: the step is skipped. */
   db: Database | null;
 }
 
-/** Why a guide was discarded: the first check it failed. */
 export type GuideCheck = "contract" | "languages" | "ref" | "address" | "markup" | "facts";
 
-/** What the step returns; the runner stores it in `run_steps.output`. No model text. */
 export interface GuideOutput {
   written: { kind: ReportKind; period: string; final: boolean }[];
   discarded: { kind: ReportKind; period: string; check: GuideCheck }[];
-  /** Model calls that failed (their guides are due again next run). */
   failed: number;
-  /** Guides left for the next run by `guidesPerRun`. */
   deferred: number;
-  /** Set when every kind is off (`off`) or there is no guide model (`no-model`). */
   skipped?: "off" | "no-model";
 }
 
-/** One wave as offered: what the model saw of it, and the topic a ref stands for. */
 export interface OfferedWave {
   ref: string;
   slug: string;
@@ -99,20 +46,13 @@ export interface OfferedWave {
   summary: string;
   category: string | null;
   formed: boolean;
-  /** Every title and summary of the wave the site holds, the texts facts are checked against. */
   reference: string;
 }
 
-/** The first language of `order` a wave has a summary in; `en` first when it is among them. */
 function pick<T extends { lang: string }>(texts: readonly T[], order: readonly string[]) {
   return order.map((lang) => texts.find((t) => t.lang === lang)).find((t) => t !== undefined);
 }
 
-/**
- * The waves of a report the writer is shown: those with a published
- * summary, in the report's order, each under its ref. Pure; exported for
- * tests and the eval.
- */
 export function offeredWaves(report: Report, languages: readonly Language[]): OfferedWave[] {
   const order = ["en", ...languages.filter((l) => l !== "en")];
   const out: OfferedWave[] = [];
@@ -140,15 +80,8 @@ export function offeredWaves(report: Report, languages: readonly Language[]): Of
 
 export type GuideVerdict = { ok: true; value: GuideResult } | { ok: false; check: GuideCheck };
 
-/** A ref written out in a text: `w3`, `(w12)`. */
 const REF_IN_TEXT = /(?<![A-Za-z0-9])w\d{1,2}(?![A-Za-z0-9])/;
 
-/**
- * Whether a guide may be published. `refs` are the refs the call offered,
- * `languages` the languages it asked for, `reference` the titles and
- * summaries it was given: the only text an address-like word, a name or a
- * figure may come from. Pure; exported for tests and the eval.
- */
 export function validateGuide(
   answer: unknown,
   refs: readonly string[],
@@ -182,12 +115,10 @@ export function validateGuide(
   return { ok: true, value };
 }
 
-/** The id of a period's guide written at one slot. */
 export async function guideId(slot: string, kind: ReportKind, period: string): Promise<string> {
   return `g${(await sha256(`${slot}:${kind}:${period}`)).slice(0, 24)}`;
 }
 
-/** The model's input for the offered waves. */
 export function guideInput(
   kind: ReportKind,
   final: boolean,
@@ -227,7 +158,6 @@ export function guideStep(deps: GuideDeps): Step {
       const at = slotStart(ctx.slot);
       const limit = settings.guideWaves;
 
-      // What is due: last versions of the periods just over, then the open ones.
       type Work = { kind: ReportKind; period: string; final: boolean; report: Report };
       const finals: Work[] = [];
       const open: Work[] = [];
@@ -263,7 +193,6 @@ export function guideStep(deps: GuideDeps): Step {
         const due =
           latest === undefined ||
           at - slotStart(latest.slot) >= settings.guideHours[kind] * HOUR_MS ||
-          // A retried attempt of this slot goes on from the row it wrote.
           latest.slot === ctx.slot;
         if (due && !current.complete)
           open.push({ kind, period: current.period, final: false, report: current });
@@ -281,7 +210,6 @@ export function guideStep(deps: GuideDeps): Step {
           .where(eq(reportGuides.id, id))
           .get();
         if (was !== undefined) {
-          // An earlier attempt of this slot wrote it; report what it was.
           if (was.status === "published")
             output.written.push({ kind: work.kind, period: work.period, final: work.final });
           else
@@ -301,7 +229,6 @@ export function guideStep(deps: GuideDeps): Step {
         try {
           result = await guide(guideInput(work.kind, work.final, offered, languages));
         } catch (err) {
-          // The error may quote the model's answer: count it, keep only its calls.
           await recordCalls(ctx, "summarize", callsOf(err));
           output.failed++;
           continue;
@@ -331,7 +258,6 @@ export function guideStep(deps: GuideDeps): Step {
           output.discarded.push({ kind: work.kind, period: work.period, check: verdict.check });
           continue;
         }
-        // Refs to topic ids: the model never names a topic (invariant 2).
         const slugs = new Map(offered.map((w) => [w.ref, w.slug]));
         const rows = await ctx.db
           .select({ id: topics.id, slug: topics.slug })
@@ -367,9 +293,6 @@ export function guideStep(deps: GuideDeps): Step {
             failed: null,
           }),
           ctx.db.insert(reportGuideTexts).values(
-            // The Traditional text with the Simplified, in the same write
-            // (ADR 0032). The paragraphs are JSON text: its topic ids are
-            // ASCII, which the conversion leaves as they are.
             withTraditional(
               verdict.value.texts.map((t) => ({
                 lang: t.lang as string,

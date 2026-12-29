@@ -254,6 +254,10 @@ before starting a task.
 Keep the coding session away from fetched content: do not paste scan output,
 raw responses or `.bd-data/` into a session that can write code (invariant 6).
 
+- Write no comments in TypeScript or CSS (owner, 2026-12-30), except
+  directives (`@jsxImportSource`, `biome-ignore`, `@ts-expect-error`). A
+  decision goes in an ADR, and names say the rest. The older reasons are in
+  the git history before that date.
 - One concern per PR. Include tests for rules in `packages/core`.
 - A schema change needs a migration. Migrations only add (tables, columns,
   indexes). Drops and type changes take two releases.

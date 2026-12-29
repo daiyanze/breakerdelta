@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { composeSheet, measure, type Sheet, type SheetStory } from "./sheet.ts";
 
-/** Stories whose lengths differ, by a fixed rule: no randomness in a test. */
 const stories = (count: number, top = 100): SheetStory[] =>
   Array.from({ length: count }, (_, i) => ({
     height: Math.max(top - i * 3, 1),
@@ -80,7 +79,6 @@ describe("setting a page", () => {
     const sheet = composeSheet(stories(40), { modules: 40, subscribe: true });
     const patterns = sheet.bands.map((band) => band.map((cell) => cell.span).join());
     expect(sheet.bands.length).toBeGreaterThan(4);
-    // The last band may be whatever is left.
     for (let i = 1; i < patterns.length - 1; i++) expect(patterns[i]).not.toBe(patterns[i - 1]);
   });
 

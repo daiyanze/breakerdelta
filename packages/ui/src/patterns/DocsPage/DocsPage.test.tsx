@@ -7,7 +7,6 @@ import { DocsPage, type DocsPageProps } from "./DocsPage.tsx";
 const page = (over: Partial<DocsPageProps> = {}) =>
   body(<DocsPage {...(docsPageStates.states.default as DocsPageProps)} {...over} />);
 
-/** The default state without one of its props. */
 function without(key: keyof DocsPageProps): string {
   const props = { ...(docsPageStates.states.default as DocsPageProps) };
   delete props[key];
@@ -29,7 +28,6 @@ describe("the docs page (ADR 0028, amendment of 2026-12-13)", () => {
 
   test("the current page is marked, and only it", () => {
     const html = page();
-    // Drawn twice, the column and the phone disclosure.
     expect(html.match(/aria-current="page"/g)?.length).toBe(2);
     expect(html).toContain(
       '<a class="DocsPage-link" href="/cloudflare" aria-current="page">Deploying to Cloudflare</a>',

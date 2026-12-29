@@ -1,4 +1,3 @@
-/** drizzleOver (from @bd/db) on the bun:sqlite Database adapter. */
 import { describe, expect, test } from "bun:test";
 import { drizzleOver, runs } from "@bd/db";
 import { eq } from "drizzle-orm";
@@ -42,7 +41,6 @@ describe("drizzle over the Database port", () => {
       { slot: "a" },
       { slot: "b" },
     ]);
-    // The second insert repeats a primary key, so neither row is written.
     const failing = db.batch([
       db.insert(runs).values({ slot: "c", status: "done", startedAt: 3 }),
       db.insert(runs).values({ slot: "a", status: "done", startedAt: 4 }),

@@ -2,11 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { EmptyState } from "./EmptyState.tsx";
 
-// Sample text from the component's README and preview and from board 17. The
-// title's and the text's length set the layout, so long text and each
-// language are states (ADR 0020, section 12); so is the state without a
-// button, which a page passes when there is nothing to do. The hrefs are
-// samples.
 export default states(EmptyState, {
   default: {
     title: "No waves yet.",

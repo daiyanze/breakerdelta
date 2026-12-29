@@ -31,11 +31,9 @@ describe("search page helpers, issue 142", () => {
 
   test("the source's headline carries marks only when the wave has no headline", () => {
     const sourceHeadline = { lang: "en", text: "Chips: the ban widens" };
-    // No headline at all: the source's own was searched.
     expect(
       waveTitle({ headlines: [], sourceHeadline, matches: [headline(0, 4)] }, "zh").marks,
     ).toEqual([{ start: 0, end: 4 }]);
-    // A headline in another language only: that was searched, not the source's.
     expect(
       waveTitle(
         { headlines: [{ lang: "en", text: "Bans" }], sourceHeadline, matches: [headline(0, 4)] },

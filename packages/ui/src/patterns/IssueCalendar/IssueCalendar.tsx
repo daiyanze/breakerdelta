@@ -1,63 +1,38 @@
 /** @jsxImportSource dicranum */
-/**
- * The back issues as a calendar (owner's prototype, 2026-12-28;
- * `design/newspaper/README.md`): a month's own report as a strip with a
- * drawn paper, then the month's weeks, a day a cell with its number large
- * that opens that day's report and names its tallest wave, and an eighth
- * column on a tone for the week's report. Thin lines
- * between cells. Under the two-column breakpoint a week is a list of its
- * days that have a report. Server-rendered; every string is finished text.
- * Styles: `IssueCalendar.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 
-/** A text with its own language. */
 interface Text {
   text: string;
   lang: string;
 }
 
-/** A report to open: its address, and its tallest wave when it is still on the site. */
 export interface IssueLink {
   href: string;
-  /** What a reader of the link alone hears: "Daily report, Thu, Nov 19". */
   label: string;
   title?: Text;
-  /** A small line under the title: "60 waves, tallest 173". */
   note?: string;
-  /** The report of the period the latest run is in. */
   current?: boolean;
 }
 
 export interface IssueMonth {
-  /** The month's key ("2026-12"), for the heading's id. */
   id: string;
-  /** "December 2026". */
   name: string;
-  /** The month's report, with "Monthly report" as its name. */
   monthly?: IssueLink & {
-    name: string /** "Read the monthly report", at the strip's end. */;
+    name: string;
     go?: string;
   };
   weeks: readonly {
-    /** Monday to Sunday; null for a day of another month. */
     days: readonly ({ day: number; report?: IssueLink } | null)[];
     weekly?: IssueLink;
   }[];
 }
 
 export interface IssueCalendarProps {
-  /** The page's name as its first heading; left out where the page has one. */
   heading?: string;
-  /** The eighth column's own name over the weeks: "This week"; `weeklyName` when left out. */
   weekName?: string;
-  /** One line under the last month on how to read the calendar. */
   hint?: string;
-  /** Monday to Sunday, short: "Mon". */
   weekdays: readonly string[];
-  /** The eighth column's name: "Weekly". */
   weeklyName: string;
-  /** Newest first. */
   months: readonly IssueMonth[];
 }
 

@@ -11,7 +11,6 @@ describe("local mode's data folder (#89)", () => {
     expect(at("darwin")).toBe(join(home, "Library", "Application Support", "breakerdelta"));
     expect(at("linux")).toBe(join(home, ".local", "share", "breakerdelta"));
     expect(at("linux", { XDG_DATA_HOME: "/data/x" })).toBe(join("/data/x", "breakerdelta"));
-    // A relative XDG_DATA_HOME is invalid by the spec and ignored.
     expect(at("linux", { XDG_DATA_HOME: "rel" })).toBe(
       join(home, ".local", "share", "breakerdelta"),
     );

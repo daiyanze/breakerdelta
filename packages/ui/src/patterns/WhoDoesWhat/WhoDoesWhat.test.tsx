@@ -6,7 +6,6 @@ import { WhoDoesWhat, type WhoDoesWhatProps } from "./WhoDoesWhat.tsx";
 
 const props = whoStates.states.default as WhoDoesWhatProps;
 
-/** Each side: who, its heading, its items and its line. */
 const sides = (html: string) =>
   [
     ...html.matchAll(

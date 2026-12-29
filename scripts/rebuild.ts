@@ -1,22 +1,3 @@
-/**
- * `bun run rebuild`: recompute every wave point and topic state from the
- * echoes, heat, assignments and settings in the local-mode database, and
- * compare with what is stored (#37). Exits 0 when they match; otherwise
- * prints one line per difference and exits 1.
- *
- * Usage:
- *   bun run rebuild                  # <BD_DATA_DIR or .bd-data>/content.db
- *   bun run rebuild --data-dir path  # <path>/content.db
- *
- * The database is opened read-only and replayed on an in-memory copy
- * (`apps/pipeline/src/local/rebuild.ts`). The output holds slot and topic
- * ids and numbers only, never fetched text. Inputs that changed after a slot
- * ran (a late assignment, retention, a topic edit) show as differences:
- * see `apps/pipeline/src/core/rebuild.ts`.
- *
- * CI runs the same replay in `apps/pipeline/test/rebuild.test.ts`, on a
- * database built by the compute step from synthetic rows.
- */
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -30,7 +11,6 @@ export interface Io {
 
 const defaultIo: Io = { out: (line) => console.log(line), env: process.env };
 
-/** Runs the command; resolves to the exit code. */
 export async function main(argv: readonly string[], io: Io = defaultIo): Promise<number> {
   const { values } = parseArgs({
     args: [...argv],

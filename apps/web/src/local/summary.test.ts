@@ -11,9 +11,6 @@ import { createFixtureReadQueries } from "@bd/fixtures";
 import { prefixOf } from "../core/languages.ts";
 import { createSite } from "../core/site.ts";
 
-// #127: the summary under the topic page's headline, from the read contracts. The site
-// core cannot import fixtures (check-deps), so it is checked here.
-
 const BOARD = "chipmaker-board-founder-ceo";
 const UNVERIFIED = "ai-lab-sued-over-agents";
 const UNREAD = "six-banks-offline";
@@ -38,7 +35,6 @@ async function topic(slug: string): Promise<TopicPage> {
   return lookup.topic;
 }
 
-/** The page of `slug` with `change` made to its topic and `meta` to the site. */
 async function changed(
   slug: string,
   change: Partial<TopicPage>,
@@ -53,7 +49,6 @@ async function changed(
   return page(q, slug, opts.lang);
 }
 
-/** The top of a page: its headline, the summary under it, the actions. */
 function section(html: string): string {
   const from = html.indexOf('<section class="TopicHeader"');
   return html.slice(from, html.indexOf("</section>", from));
@@ -63,7 +58,6 @@ const published = async (slug: string) => {
   if (summary.status !== "published") throw new Error(slug);
   return summary;
 };
-/** What each source wrote, which holds every echo of the topic. */
 const reports = (html: string) => {
   const from = html.indexOf('<section class="StorySheet-wire"');
   expect(from).toBeGreaterThan(html.indexOf('<section class="TopicHeader"'));
@@ -96,7 +90,6 @@ describe("a model-written summary", () => {
     const html = await page(busy, BOARD);
     const s = section(html);
     const en = (await published(BOARD)).texts[0];
-    // The first sentence is the line under the headline; the text goes on after it.
     const deck = /<p class="StorySheet-deck" lang="en">([^<]+)<\/p>/.exec(html)?.[1] ?? "";
     const text = /<p class="TopicHeader-body" lang="en">([^<]+)<\/p>/.exec(s)?.[1] ?? "";
     expect(deck).not.toBe("");
@@ -202,7 +195,6 @@ describe("what to know before reading", () => {
       );
       expect(caution).toBeGreaterThan(-1);
       expect(s.indexOf("TopicHeader-body")).toBeGreaterThan(caution);
-      // `UNVERIFIED_WORDING`: "Nothing may show this note until …".
       expect(s).not.toContain(UNVERIFIED_WORDING[lang].note.split("{min}")[1] as string);
       expect(s).not.toContain("{min}");
     }
@@ -251,9 +243,7 @@ describe("what to know before reading", () => {
   });
 });
 
-/** Words only the model wrote, planted wherever the read contracts could hold them. */
 const MARK = "Zebrafish";
-/** A source's words as the page writes them. */
 const text = (words: string) => words.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 const planted = (lang: Language = "en") => [{ lang, text: `${MARK} headline` }];
 
@@ -299,7 +289,6 @@ describe("a withdrawn summary", () => {
       expect(html).toMatch(new RegExp(`<h1 [^>]*lang="en">${t.sourceHeadline.text}</h1>`));
       expect(html.match(/withdrew|撤回/g)?.length).toBe(1);
     }
-    // The same plants show while the summary is published, so the test reads them.
     const html = await changed(BOARD, { headlines: planted(), shortTitles: planted() });
     expect(html).toContain(`<title>${MARK} headline`);
   });
@@ -307,7 +296,6 @@ describe("a withdrawn summary", () => {
 
 describe("the reports and the stories beside this one", () => {
   const OTHER = "Pangolin headline";
-  /** A topic whose every field the model writes is planted, in a state of its summary. */
   async function plant(state: string, lang: Language) {
     const t = await topic(BOARD);
     const { summary } = await topic(state);

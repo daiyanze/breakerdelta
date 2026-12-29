@@ -43,7 +43,6 @@ describe("the archive before 1.0 (owner's prototype, 2026-12-29)", () => {
     );
     expect(html).toContain('<li class="OldIssues-more-item" lang="zh">Two</li>');
     expect(html).toContain('<span class="OldIssues-count">2 topics</span>');
-    // A day with no title has no lead and no line of others.
     expect(html.split("OldIssues-lead").length - 1).toBe(1);
     expect(html.split('OldIssues-more"').length - 1).toBe(1);
     expect(html).not.toContain("OldIssues-head");

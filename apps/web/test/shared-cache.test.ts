@@ -1,8 +1,3 @@
-/**
- * The shared cache's settings on the site (ADR 0027): at 0 the public side
- * forwards nothing, and the shared side does not count searches against the
- * reader's limit a second time.
- */
 import { describe, expect, test } from "bun:test";
 import type { ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
@@ -61,12 +56,10 @@ describe("the shared side", () => {
   });
 });
 
-// #554: a cached page's form says when the reader got the page.
 describe("the subscribe form's time on a cached page", () => {
   const sinceOf = (html: string) => /name="since" value="(\d+)"/.exec(html)?.[1] ?? null;
 
   test("a page from the shared cache gets the time it was handed out", async () => {
-    // The real footer, as the shared side renders and stores it.
     const stored = createSite(() => withMeta({}), { shared: true });
     const page = await stored.fetch(new Request(`${BASE}/data`));
     const old = await page.text();
@@ -79,7 +72,6 @@ describe("the subscribe form's time on a cached page", () => {
     });
     const html = await (await site.fetch(new Request(`${BASE}/data`))).text();
     expect(Number(sinceOf(html))).toBeGreaterThanOrEqual(before);
-    // Nothing else changed.
     expect(html.replace(/name="since" value="\d+"/, "")).toBe(
       stale.replace(/name="since" value="\d+"/, ""),
     );

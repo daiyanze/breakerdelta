@@ -1,9 +1,3 @@
-/**
- * The lines of a read model that code writes (`reason`, a new wave's
- * `detail`, a correction's or withdrawal's note): the tables hold a code (`formed`, `new_echoes`) or numbers, and
- * the site words it per language (`docs/schema.md`). No model text and no
- * fetched text goes in, only numbers.
- */
 import type { Language, LocalizedText } from "@bd/contracts";
 
 const WORDS = {
@@ -54,7 +48,6 @@ const WORDS = {
 export type WordKey = keyof typeof WORDS;
 export const WORD_KEYS = Object.keys(WORDS) as WordKey[];
 
-/** A line in each of `languages`; `{name}` is a value filled in. */
 export function say(
   key: WordKey,
   languages: readonly Language[],

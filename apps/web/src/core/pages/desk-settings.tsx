@@ -1,14 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The desk's Settings tab (#75): every setting in one form, the reasons a
- * change was refused beside the values it named, and the change history.
- * The plain frame of the desk (#74); the tab's drawn rows come with #140.
- *
- * Each field is named by its settings key and shown by the kind of its
- * value: a number field, a text field, a yes/no choice, and JSON for lists
- * and objects. `readSettingsForm` turns a submitted form back into values of
- * the same kinds; the pipeline's schema decides what is valid.
- */
 
 import type { Language } from "@bd/contracts";
 import type { DeskSettingIssue, DeskSettingsView } from "@bd/ports";
@@ -21,13 +11,11 @@ import { siteHead } from "./head.tsx";
 
 export const DESK_SETTINGS_PATH = "/admin/settings";
 
-/** What the page says above the form. */
 export type SettingsNotice = "saved" | "unchanged" | "invalid" | "conflict" | null;
 
 export interface SettingsPageProps {
   view: DeskSettingsView;
   notice: SettingsNotice;
-  /** The values as submitted, shown again when the change was refused. */
   submitted?: Record<string, string>;
   issues?: DeskSettingIssue[];
 }
@@ -48,21 +36,10 @@ function shown(value: unknown): string {
   return String(value);
 }
 
-/**
- * The hidden field holding the view's `version`. Not a settings key (they
- * are camelCase words), so it never reads as one.
- */
 export const SETTINGS_VERSION_FIELD = "settings-version";
 
-/** A value sent through the form that is not valid JSON, flagged for the page. */
 export const NOT_JSON = "invalid_json";
 
-/**
- * The submitted form as a change: each known key's text read back as the
- * kind its current value has. Text that does not read as that kind is
- * passed on as text, so the schema refuses it with its reason; `notJson`
- * names the keys whose JSON did not parse.
- */
 export function readSettingsForm(
   form: FormData,
   current: Record<string, unknown>,
@@ -116,7 +93,6 @@ function issueText(t: Translate, issue: DeskSettingIssue): string {
   }
 }
 
-/** `YYYY-MM-DD HH:MM UTC`: the site does not know the editor's time zone. */
 function when(iso: string): string {
   return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 }
@@ -188,7 +164,6 @@ export function deskSettingsPage(lang: Language, props: SettingsPageProps): JSX.
   const { view, notice } = props;
   const issues = new Map<string, DeskSettingIssue[]>();
   for (const issue of props.issues ?? []) {
-    // A list's or an object's issue names a path inside it: show it at its setting.
     const key = issue.key.split(".")[0] ?? "";
     issues.set(key, [...(issues.get(key) ?? []), issue]);
   }

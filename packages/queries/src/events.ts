@@ -1,14 +1,9 @@
-/**
- * The topic as a radar event (ADR 0038, section 7): the facts radar's
- * `evaluate` computed by a run, read from `event_points`.
- */
 import type { EventFacts } from "@bd/contracts";
 import { sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 
 type Row = [string, EventFacts["state"], number, number, number | null, number | null, number];
 
-/** Each topic's facts as of `slot`: its latest point at or before it. */
 export async function eventFactsAt(
   ctx: QueryContext,
   slot: string,
@@ -28,11 +23,6 @@ function facts([, state, early, heat, leadHours, toWaveHours, rising]: Row): Eve
   return { state, early, heat, leadHours, toWaveHours, rising: rising === 1 };
 }
 
-/**
- * The resonance band (ADR 0038, section 7): topics whose latest point by
- * `slot` is a resonance, highest early score first, then by id; at most
- * `limit`.
- */
 export async function resonancesAt(
   ctx: QueryContext,
   slot: string,

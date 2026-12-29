@@ -1,26 +1,12 @@
-/**
- * No colour value is hard-coded in the site's code (issue #104): colours come
- * from `design/system/tokens.json` as CSS variables. Reports every hex, rgb(),
- * hsl() or other colour function literal in `apps/web/src`, `apps/landing/src`
- * (ADR 0026) and in `@bd/ui`
- * outside `tokens` (`SCANNED`), and a colour
- * property set to a keyword such as `red`. Comment lines are skipped, so issue
- * references such as "#104" there are not colours.
- */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-// `&#160;` is an HTML character reference, not a colour.
 const COLOR =
   /(?<!&)#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/gi;
 
-// A colour property whose value is a word that is not a variable or a
-// colour-free keyword: a named colour such as `red` or `white`.
 const NAMED =
   /\b(?:color|background(?:-color)?|border(?:-(?:top|right|bottom|left))?(?:-color)?|outline(?:-color)?|fill|stroke|caret-color|accent-color|text-decoration-color|column-rule-color)\s*:\s*(?!(?:var|inherit|initial|unset|revert|currentcolor|transparent|none)\b)([a-z]+)\b(?!\()/gi;
 
-// A comment line: `//`, `/*`, a JSDoc `* ` line or its `*/` end. A `*` followed
-// by anything else (`*{color:...}` in a CSS string) is code.
 const COMMENT = /^\s*(?:\/\/|\/\*|\*(?:\s|\/|$))/;
 
 function files(dir: string, skip: readonly string[]): string[] {
@@ -33,10 +19,6 @@ function files(dir: string, skip: readonly string[]): string[] {
   });
 }
 
-/**
- * The folders scanned: the site's code, and `@bd/ui` outside `tokens`, the
- * one layer that holds the values (ADR 0020, section 4).
- */
 export const SCANNED = ["apps/web/src", "apps/landing/src", "packages/ui/src"] as const;
 const SKIPPED = ["packages/ui/src/tokens"];
 

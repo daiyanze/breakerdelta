@@ -1,4 +1,3 @@
-/** Fakes' first-run setup (#153), finished: the desk shows its tabs. */
 import type { DeskActions } from "@bd/ports";
 
 export const SETUP_DONE: Pick<

@@ -10,7 +10,6 @@ import { prefixOf } from "../core/languages.ts";
 import { handle } from "../select.ts";
 import { startSite } from "./server.ts";
 
-/** Every page the site renders: the placeholder, and each fixture set in each language. */
 async function pages(): Promise<{ name: string; html: string }[]> {
   const out = [
     { name: "placeholder", html: await (await handle(new Request("http://x/"), {})).text() },
@@ -34,11 +33,9 @@ interface Head {
   inlineStyle: number;
   stylesheets: string[];
   fontPreloads: string[];
-  /** Every other `<link>` in the head but the alternates, as `rel href sizes type`. */
   others: string[];
 }
 
-/** What a page's `<head>` loads, read with an HTML parser (Bun's HTMLRewriter). */
 async function head(html: string): Promise<Head> {
   const found: Head = { styles: 0, inlineStyle: 0, stylesheets: [], fontPreloads: [], others: [] };
   const rewriter = new HTMLRewriter()
@@ -72,7 +69,6 @@ describe("every page links the stylesheet (ADR 0020, section 4)", () => {
   test("no page holds a <style> or a style attribute, and each links the two stylesheets", async () => {
     for (const { name, html } of await pages()) {
       const h = await head(html);
-      // A Chinese or Japanese page also links its own font faces (issue 147); English, none.
       const lang = name.split(" ")[1] ?? "";
       expect({ name, ...h, fontPreloads: [], others: [] }).toEqual({
         name,

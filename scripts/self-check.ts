@@ -1,35 +1,18 @@
-/**
- * The weekly self-check (M4-13, #86): turns the run report (`/__report`,
- * #53) and `bun outdated` into the title and body of one issue a week,
- * covering source health, runs and dependency updates.
- * `.github/workflows/self-check.yml` runs it and opens the issue.
- *
- *   bun scripts/self-check.ts title
- *   bun scripts/self-check.ts body <report.json> <http status> <outdated.txt>
- *
- * Only the report's known number, name and slot fields are written, each
- * checked for its kind, never the report's text as it came: the report holds
- * no fetched text (invariant 6). A name is written only when it has no
- * space, `:` or `@` (a package's scope excepted), so no URL, link or
- * @mention reaches the issue even if that ever breaks.
- */
 import { existsSync, readFileSync } from "node:fs";
 import type { RunReport } from "../apps/pipeline/src/core/report.ts";
 
 const DAY_MS = 86_400_000;
 
-/** ISO 8601 week of the UTC day `ms` falls in, as `2026-W49`. */
 export function isoWeek(ms: number): string {
   const d = new Date(ms);
   const day = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
-  const weekday = (new Date(day).getUTCDay() + 6) % 7; // Monday 0
+  const weekday = (new Date(day).getUTCDay() + 6) % 7;
   const thursday = new Date(day + (3 - weekday) * DAY_MS);
   const year = thursday.getUTCFullYear();
   const week = Math.floor((thursday.getTime() - Date.UTC(year, 0, 1)) / DAY_MS / 7) + 1;
   return `${year}-W${String(week).padStart(2, "0")}`;
 }
 
-/** The issue's title; the workflow opens no second issue with the same one. */
 export function issueTitle(ms: number): string {
   return `Weekly self-check ${isoWeek(ms)}`;
 }
@@ -42,29 +25,20 @@ export interface Outdated {
   workspace: string | null;
 }
 
-/** A group, step, outcome, status or slot as written; anything else becomes `?`. */
 function word(v: unknown): string {
   const s = String(v ?? "");
   return /^[\w.+-]{1,100}$/.test(s) ? s : "?";
 }
 
-/**
- * A package name, version or workspace from `bun outdated`: an `@` only as
- * a scope's first character, a `/` only after a scope, and only ` (dev)`,
- * ` (peer)` or ` (optional)` after it; no `:`, so no URL. Anything else
- * becomes `?`.
- */
 function pkg(v: unknown): string {
   const s = String(v ?? "");
   return /^(@[\w.-]+\/)?[\w.^~+-]{1,100}( \((dev|peer|optional)\))?$/.test(s) ? s : "?";
 }
 
-/** A count as written; anything that is not a finite number becomes `?`. */
 function num(v: unknown): string {
   return typeof v === "number" && Number.isFinite(v) ? String(v) : "?";
 }
 
-/** Rows of `bun outdated`'s table (with or without the Workspace column). */
 export function parseOutdated(text: string): Outdated[] {
   const rows: Outdated[] = [];
   let header: string[] | null = null;
@@ -157,9 +131,7 @@ function dependencies(outdated: Outdated[] | null): string {
 }
 
 export interface SelfCheckInput {
-  /** The parsed report, or null when it could not be read. */
   report: Partial<RunReport> | null;
-  /** The HTTP status of the report request (0 when none came back). */
   status: number;
   outdated: Outdated[] | null;
 }
@@ -193,11 +165,6 @@ export function issueBody({ report, status, outdated }: SelfCheckInput): string 
   return parts.join("\n");
 }
 
-/**
- * `bun outdated`'s saved output, or null when its status is unknown: the
- * workflow removes the file when the command fails, and a run that worked
- * always prints at least its version line, so an empty file is a failure too.
- */
 export function readOutdated(path: string): Outdated[] | null {
   if (!existsSync(path)) return null;
   const text = readFileSync(path, "utf8");

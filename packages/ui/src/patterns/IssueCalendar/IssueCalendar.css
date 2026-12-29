@@ -1,11 +1,3 @@
-/*
- * The back issues as a calendar (owner, 2026-12-28;
- * `design/newspaper/README.md`). The values are `--issue-calendar-*`
- * (`ISSUE_CALENDAR` in `src/tokens/supplement.ts`) and the front sheet's.
- * Under the two-column breakpoint a week is a list of the days that have a
- * report; from it, eight columns with thin lines. The markup is
- * `IssueCalendar.tsx`.
- */
 @layer patterns {
   .IssueCalendar {
     display: flex;
@@ -23,9 +15,6 @@
     }
   }
 
-  /* --------------------------------------- the month, and its own report */
-
-  /* The page's name: a small line over the first month, as a story's section line. */
   .IssueCalendar-heading {
     margin: 0;
     padding-block-end: var(--space-2);
@@ -48,7 +37,6 @@
     }
   }
 
-  /* The month's report as a drawn paper, two sheets under it. */
   .IssueCalendar-paper {
     flex: none;
     margin-inline-end: var(--issue-calendar-sheets);
@@ -88,7 +76,6 @@
     line-height: var(--type-small-line);
   }
 
-  /* A month with no report of its own: its name alone, as a headline. */
   .IssueCalendar-head > .IssueCalendar-name {
     color: var(--ink);
     font-family: var(--font-display);
@@ -118,8 +105,6 @@
     font-size: var(--type-small-size);
     line-height: var(--type-small-line);
   }
-
-  /* -------------------------------------------------------------- a cell */
 
   .IssueCalendar-days {
     display: none;
@@ -157,7 +142,6 @@
     min-width: 0;
     border-block-start: var(--rule-thin) dotted var(--hair);
 
-    /* On a phone a day with no report is not listed. */
     &[data-empty] {
       display: none;
     }
@@ -180,7 +164,6 @@
         color: var(--ink-2);
       }
 
-      /* The week's report stands on a tone, as the prototype's last column. */
       &[data-weekly] {
         background: var(--tint);
       }
@@ -220,7 +203,6 @@
     line-height: 1;
   }
 
-  /* The latest issue: its day in red, as the tear-off calendar's month. */
   .IssueCalendar-link[aria-current] > .IssueCalendar-day {
     color: var(--red);
   }

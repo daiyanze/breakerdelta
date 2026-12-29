@@ -1,11 +1,3 @@
-/**
- * The assign job queue (ADR 0030, #603): with `queue://local` first in
- * `assignProviders`, the assign step hands batches to the owner's machine,
- * places echoes from a checked answer on a later run, and goes down the
- * chain when a job is too old, failed or the runner is away. The jobs API
- * hands out assign jobs only to a runner that asks for them. Echo titles are
- * made-up headlines, never fetched text (invariant 6); the token is fake.
- */
 import { describe, expect, test } from "bun:test";
 import { type AssignResult, QUEUE_URL } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
@@ -28,7 +20,6 @@ const TOKEN = "fake-jobs-token-for-tests";
 
 type Row = Record<string, unknown>;
 
-/** A chain that records its inputs and puts every echo in a new topic. */
 function chain() {
   const inputs: AssignInput[] = [];
   const driver: ModelDriver = {
@@ -80,7 +71,6 @@ function setup({ withChain = true } = {}) {
     assignStep({ driver: withChain ? c.driver : null, queue: QUEUE, blobs }).run(
       ctx(now, slot),
     ) as Promise<AssignOutput>;
-  /** The runner polled at `at`; `asksAssign` false: a runner that answers summarize only. */
   const poll = (at: number, asksAssign = true, assignPromptVersion: string | null = VERSION) =>
     blobs.put(
       LAST_POLL_KEY,
@@ -94,7 +84,6 @@ function setup({ withChain = true } = {}) {
   const jobs = () => all("SELECT * FROM assign_jobs ORDER BY created_at, id");
   const request = (id: string, slot = SLOT) =>
     JSON.parse(store.get(jobRequestKey(slot, id)) ?? "null") as AssignJobRequest;
-  /** The runner's answer, as the jobs API stores it. */
   const answer = async (id: string, value: AssignResult, model = "claude-code") => {
     const answerId = `x${id}`;
     await blobs.put(jobAnswerKey(SLOT, id, answerId), JSON.stringify({ answer: value, model }));
@@ -149,7 +138,6 @@ describe("the assign step with the queue (ADR 0030)", () => {
     const ids = rows.flatMap((r) => t.request(String(r.id)).echoes.map((e) => e.id)).sort();
     expect(ids).toEqual(["e1", "e2", "e3"]);
     expect(t.request(String(rows[0]?.id)).topics.map((x) => x.id)).toEqual(["t1"]);
-    // A second run in time makes no new job for the same echoes.
     const again = await t.run(NOW + 5 * MINUTE);
     expect(again.jobs ?? 0).toBe(0);
     expect(t.jobs()).toHaveLength(2);
@@ -213,11 +201,9 @@ describe("the assign step with the queue (ADR 0030)", () => {
     t.echo("e1");
     await t.poll(NOW - MINUTE);
     await t.run();
-    // The runner keeps polling but never answers.
     await t.poll(NOW + 30 * MINUTE);
     const out = await t.run(NOW + 31 * MINUTE, "20261119T0600");
     expect(t.jobs()[0]?.status).toBe("expired");
-    // Expired, then queued again: the queue is still on.
     expect(out.jobs).toBe(1);
     expect(t.calls()).toEqual([{ provider: "local-agent", outcome: "error" }]);
   });
@@ -240,7 +226,6 @@ describe("the assign step with the queue (ADR 0030)", () => {
     await t.poll(NOW - MINUTE);
     await t.run();
     t.sqlite.run("UPDATE assign_jobs SET status = 'failed'");
-    // The runner is away now, so the chain takes the echo.
     const out = await t.run(NOW + 40 * MINUTE, "20261119T0600");
     expect(out.assigned).toBe(1);
     expect(t.jobs()[0]?.status).toBe("expired");

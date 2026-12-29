@@ -1,7 +1,3 @@
-/**
- * The local model bridge (#49). Every call runs `fake-agent.ts`, never a
- * real agent CLI, and no test sends fetched text.
- */
 import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { networkInterfaces, tmpdir } from "node:os";
@@ -122,12 +118,10 @@ describe("toollessProblem", () => {
         problem: expect.any(String),
       });
     }
-    // A value in place of the empty one.
     const named = CLAUDE_TOOLLESS.map((a, i) => (i === 3 ? "Bash,Edit" : a));
     expect(toollessProblem(named)).not.toBeNull();
     const settings = CLAUDE_TOOLLESS.map((a, i) => (i === 6 ? "user" : a));
     expect(toollessProblem(settings)).not.toBeNull();
-    // --tools as the last argument, with no value at all.
     expect(
       toollessProblem(["claude", ...args.slice(0, 1), ...args.slice(3), "--tools"]),
     ).not.toBeNull();
@@ -307,7 +301,6 @@ describe("startBridge", () => {
     const b = bridge(agent());
     expect(b.url).toBe(`http://${BRIDGE_HOST}:${b.port}`);
     expect(await (await fetch(`${b.url}/health`)).json()).toEqual({ ok: true });
-    // Every other address of this machine refuses the connection.
     const others = Object.values(networkInterfaces())
       .flat()
       .filter((a) => a && !a.internal && a.family === "IPv4")
@@ -321,7 +314,6 @@ describe("startBridge", () => {
       );
       expect({ address, reached }).toEqual({ address, reached: false });
     }
-    // IPv6 loopback is another address, not 127.0.0.1.
     const v6 = await fetch(`http://[::1]:${b.port}/health`).then(
       () => true,
       () => false,
@@ -370,9 +362,7 @@ describe("startBridge", () => {
       .split("\n")
       .map((l) => JSON.parse(l));
     expect(calls).toHaveLength(1);
-    // The configured argv exactly, nothing of the prompt in it.
     expect(calls[0].argv).toEqual(command.slice(2));
-    // A new empty folder, deleted after the call.
     expect(calls[0].cwdEntries).toBe(0);
     expect(calls[0].cwd).not.toBe(process.cwd());
     expect(existsSync(calls[0].cwd)).toBe(false);
@@ -448,7 +438,6 @@ describe("startBridge", () => {
     "a timeout kills the whole process tree and answers within the timeout",
     async () => {
       const pid = join(scratch(), "sleeper");
-      // sh forks a sleeper that holds stdout open; killing sh alone would leave it.
       const command = ["sh", "-c", `cat >/dev/null; sleep 30 & echo $! > ${pid}; wait`];
       const started = Date.now();
       const result = await runAgent(command, "x", { timeoutMs: 1000, env: agentEnv(process.env) });

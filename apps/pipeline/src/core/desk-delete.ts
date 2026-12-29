@@ -1,33 +1,3 @@
-/**
- * Deleting topics from the desk (#460): topics that were never summarized,
- * picked by id or by a filter. What may go, and the rows that go with it,
- * are `purge.ts`; the retention step uses the same conditions for emptied
- * topics.
- *
- * - **Which.** A deletable topic (not merged away). A filter takes topics
- *   with no activity in `quietDays` (the latest of the topic's creation, its
- *   echoes' first sightings and their heat records), of a kind (`echo`:
- *   never a wave; `wave`: formed, no summary; `both`), and with `groupId`,
- *   only those every echo of which is that group's. Longest quiet first.
- * - **How many.** At most `deskDeleteTopicsMax` per deletion (invariant 9):
- *   a choice by id over it is refused, a filter over it deletes that many
- *   and says how many still match.
- * - **When.** Not while a run is in progress: one holding its lease, or
- *   the current slot's run still `running` with its lease run out (it
- *   resumes at the next tick, and its commit could publish a summary for a
- *   topic deleted meanwhile; #463 review). A stalled run of an earlier slot
- *   never resumes, so it does not block. Every delete and the audit row hold
- *   that check in the same batch, so a run that starts in between leaves
- *   everything.
- * - **Audit.** One `topics_deleted` row, last in the batch, built from what
- *   the deletes left: the choice, the ids actually deleted and their echo
- *   count (ids and counts only, never titles).
- * - **Site.** Then the site's cached pages for those topics are purged; a
- *   deleted wave leaves the board, earlier editions and the changes page.
- *
- * An echo a source still lists is created again at the next scan, as a new
- * echo with no topic, as after retention (#38).
- */
 import { slotId } from "@bd/core";
 import type { Db } from "@bd/db";
 import type {
@@ -43,7 +13,6 @@ import { type SQL, sql } from "drizzle-orm";
 import { deletable, neverWave, purgeTopicStatements } from "./purge.ts";
 import { peekSettings } from "./settings.ts";
 
-/** Deletable topics `findDeletable` names at most; the total counts them all. */
 export const DESK_DELETABLE_SHOWN = 50;
 
 const DAY = 86_400_000;
@@ -52,7 +21,6 @@ const MAX_QUIET_DAYS = 3650;
 
 const T_ID = sql.raw("t.id");
 
-/** The latest of the topic's creation, its echoes' first sightings and their heat records. */
 const ACTIVITY = sql.raw(`max(t.created_at,
   coalesce((SELECT max(e.first_seen_at) FROM echoes e WHERE e.topic_id = t.id), 0),
   coalesce((SELECT max(m.seen_at) FROM echoes e JOIN echo_metrics m ON m.echo_id = e.id
@@ -60,12 +28,10 @@ const ACTIVITY = sql.raw(`max(t.created_at,
 
 const ECHOES = sql.raw("(SELECT count(*) FROM echoes e WHERE e.topic_id = t.id)");
 
-/** A run is in progress: it holds its lease, or it is the current slot's and will resume. */
 const running = (nowMs: number, slot: string) =>
   sql`EXISTS (SELECT 1 FROM runs WHERE status = 'running'
     AND (lease_until > ${nowMs} OR slot = ${slot}))`;
 
-/** The choice checked: its ids, or its filter's condition; null when malformed. */
 function condition(choice: unknown, nowMs: number, max: number): SQL | null {
   if (choice === null || typeof choice !== "object") return null;
   const base = sql`t.merged_into IS NULL AND ${deletable(T_ID)}`;
@@ -102,11 +68,6 @@ function condition(choice: unknown, nowMs: number, max: number): SQL | null {
 
 const NONE: DeskDeletableList = { topics: [], total: 0, echoes: 0 };
 
-/**
- * `limit`: the most ids a choice by id may name; the desk's is
- * `deskDeleteTopicsMax`. `findTopics` asks about the few topics it found
- * with no limit, so a low setting does not hide that they may be deleted.
- */
 export async function findDeletable(
   db: Db,
   nowMs: number,
@@ -184,7 +145,6 @@ export async function deleteTopics(
   await db.batch([
     first,
     ...rest,
-    // Last, from what the deletes left: the ids gone and their echoes.
     db.run(sql`INSERT INTO desk_audit (editor, method, action, detail, at)
       SELECT ${editor.id}, ${editor.method}, 'topics_deleted', json_object(
         'request', ${request},
