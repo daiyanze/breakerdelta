@@ -61,10 +61,6 @@ export const REPORT_TOP = 10;
 export const KINDS = ReportKindSchema.options;
 const DAY_MS = 86_400_000;
 
-/** The last day of the week that starts on `monday`. */
-const sundayOf = (monday: string) =>
-  new Date(Date.parse(`${monday}T00:00:00Z`) + 6 * DAY_MS).toISOString().slice(0, 10);
-
 /** A calendar day at noon UTC: a date to format with no time zone in play. */
 const noon = (day: string) => Date.parse(`${day}T12:00:00Z`);
 const format = (lang: Language, options: Intl.DateTimeFormatOptions, ms: number) =>
@@ -214,7 +210,7 @@ function noteOf(
 /**
  * The back issues as a calendar (owner, 2026-12-28; `IssueCalendar`): every
  * period the three current reports' archives name, by month, newest first.
- * A month is listed when a daily, a weekly or its own report is in it.
+ * A month is listed when a daily, a weekly's Monday or its own report is in it.
  */
 export function issueMonths(
   reports: readonly (Pick<Report, "kind" | "period" | "archive"> &
@@ -244,8 +240,9 @@ export function issueMonths(
   const [daily, weekly, monthly] = [of("daily"), of("weekly"), of("monthly")];
   const months = new Set([
     ...daily.periods.map((day) => day.slice(0, 7)),
-    // A week is in the month of each of its days that has one.
-    ...weekly.periods.flatMap((monday) => [monday.slice(0, 7), sundayOf(monday).slice(0, 7)]),
+    // A week shows in both of its months, but lists only its Monday's: the
+    // running week may end in a month that has not begun.
+    ...weekly.periods.map((monday) => monday.slice(0, 7)),
     ...monthly.periods,
   ]);
   return [...months]
