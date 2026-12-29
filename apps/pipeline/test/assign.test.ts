@@ -7,8 +7,10 @@ import {
   type AssignOutput,
   assignStep,
   freeSlug,
+  lopsidedGroups,
   MAX_SLUG,
   nameCitesNoAddress,
+  type Placement,
   type PoolTopic,
   shortlist,
   slugBase,
@@ -325,6 +327,82 @@ describe("validateAssignments", () => {
   });
 });
 
+describe("a new topic's name length", () => {
+  const names = (list: string[], title = "Kestrel releases Finch today") => {
+    const batch = list.map((_, i) => ({ id: `e${i}`, title }));
+    const answer = {
+      assignments: list.map((name, i) => ({ echoId: `e${i}`, newTopic: { name } })),
+    };
+    return validateAssignments(batch, [], answer, [], 3);
+  };
+
+  test("fewer words than the minimum is rejected; Chinese and Japanese names are not counted", () => {
+    const r = names([
+      "Transformer",
+      "Kestrel  Finch",
+      "Kestrel releases Finch",
+      "发表",
+      "新モデル",
+    ]);
+    expect([...r.placements.keys()]).toEqual(["e2", "e3", "e4"]);
+    expect(r.rejected).toBe(2);
+  });
+
+  test("a name as long as its echo's own short title is kept", () => {
+    expect(names(["Finch 4"], "Finch 4").rejected).toBe(0);
+    expect(names(["Finch"], "Finch 4").rejected).toBe(1);
+  });
+});
+
+describe("lopsidedGroups", () => {
+  /** Echoes e0, e1, ... with these titles, all placed at `to`. */
+  const check = (titles: string[], to: Placement, texts: string[] = [], min = 5) =>
+    lopsidedGroups(
+      new Map(titles.map((_, i) => [`e${i}`, to])),
+      new Map(titles.map((t, i) => [`e${i}`, t])),
+      new Map([["t1", texts]]),
+      min,
+    ).size;
+  const old: Placement = { topicId: "t1" };
+  const junk = ["Mosquito bites", "Database locks", "Public domain books", "Garden sheds"];
+
+  test("a group mostly without a word of its topic is refused as a whole", () => {
+    const texts = ["Transformer", "Kestrel explains the transformer"];
+    expect(check([...junk, "Kestrel transformer notes"], old, texts)).toBe(5);
+    expect(check([...junk, "Mosquito nets"], { newTopic: "Finch 4 model released" })).toBe(5);
+  });
+
+  test("half or fewer unrelated, a small group, or the check off: kept", () => {
+    const texts = ["Finch 4 model released"];
+    const good = ["Finch 4 is out", "Finch review", "New model from Kestrel"];
+    expect(check([...junk.slice(0, 3), ...good], old, texts)).toBe(0);
+    expect(check(junk, old, texts)).toBe(0);
+    expect(check([...junk, "Mosquito nets"], old, texts, 0)).toBe(0);
+  });
+
+  test("a title in a script the topic has no text in is not counted", () => {
+    const zh = ["雀鸟模型发布", "新款雀鸟四号", "雀鸟四号上线", "雀鸟模型评测"];
+    const texts = ["Finch 4 model released"];
+    expect(check([...zh, "Finch 4 is out"], old, texts)).toBe(0);
+    // With Chinese text in the topic they can be compared again.
+    expect(check([...zh, "Finch 4 is out"], old, [...texts, "蚊子叮咬"])).toBe(5);
+  });
+
+  test("groups are judged apart", () => {
+    const titles = [...junk, "Mosquito nets", "Finch 4 is out"];
+    const placements = new Map<string, Placement>(
+      titles.map((_, i) => [`e${i}`, i < 5 ? old : { newTopic: "Finch 4 is out" }]),
+    );
+    const refused = lopsidedGroups(
+      placements,
+      new Map(titles.map((t, i) => [`e${i}`, t])),
+      new Map([["t1", ["Transformer"]]]),
+      5,
+    );
+    expect([...refused]).toEqual(["e0", "e1", "e2", "e3", "e4"]);
+  });
+});
+
 describe("slugBase", () => {
   test("lower-case ASCII words joined by hyphens, accents dropped", () => {
     expect(slugBase("Rust 2.0 compiler: announced!")).toBe("rust-2-0-compiler-announced");
@@ -442,7 +520,7 @@ describe("assign step", () => {
 
     // A model that leaves an echo out leaves it for the next run too.
     const partial = scripted(() => ({
-      assignments: [{ echoId: "e1", newTopic: { name: "Rust" } }],
+      assignments: [{ echoId: "e1", newTopic: { name: "Rust compiler announced" } }],
     }));
     const second = await s.run(partial.driver, NOW + 3_600_000);
     expect(second).toMatchObject({ echoes: 2, assigned: 1, unassigned: 1 });
@@ -469,8 +547,48 @@ describe("assign step", () => {
     await s.run(driver);
     expect(inputs[0]?.topics).toEqual([
       { id: "tAlias", name: "Qubits", aliases: ["quantum chips record"] },
-      { id: "tName", name: "Rust compiler release" },
+      { id: "tName", name: "Rust compiler release", titles: ["Rust echo"] },
     ]);
+  });
+
+  test("a shortlisted topic goes with its earliest titles, as many as the settings say", async () => {
+    const s = setup();
+    await changeSettings(s.orm, NOW, { assignTopicTitles: 2 });
+    s.topic("t1", "Rust compiler release");
+    s.echo("o3", "Third title", { at: NOW - 1, topic: "t1" });
+    s.echo("o1", "First title", { at: NOW - 3, topic: "t1" });
+    s.echo("o2", "Second title", { at: NOW - 2, topic: "t1" });
+    s.echo("e1", "Rust compiler 2.0");
+    const { driver, inputs } = scripted(() => ({ assignments: [] }));
+    await s.run(driver);
+    expect(inputs[0]?.topics[0]?.titles).toEqual(["First title", "Second title"]);
+    await changeSettings(s.orm, NOW, { assignTopicTitles: 0 });
+    await s.run(driver);
+    expect(inputs[1]?.topics[0]?.titles).toBeUndefined();
+  });
+
+  test("a lopsided group is not written; its echoes wait, the rest is kept (2026-12-29)", async () => {
+    const s = setup();
+    s.topic("t1", "Transformer", { at: NOW - DAY });
+    s.echo("old", "Kestrel explains the transformer", { at: NOW - DAY, topic: "t1" });
+    const junk = ["Mosquito bites", "Database locks", "Public domain books", "Garden sheds"];
+    junk.forEach((title, i) => {
+      s.echo(`e${i}`, title);
+    });
+    s.echo("e4", "Transformer notes");
+    s.echo("e5", "Finch model released");
+    const { driver } = scripted((input) => ({
+      assignments: input.echoes.map((e) =>
+        e.id === "e5"
+          ? { echoId: e.id, newTopic: { name: "Finch model released" } }
+          : { echoId: e.id, topicId: "t1" },
+      ),
+    }));
+    const out = await s.run(driver);
+    expect(out).toMatchObject({ assigned: 1, rejected: 5, lopsided: 5, unassigned: 5 });
+    const placed = s.placed();
+    expect([0, 1, 2, 3, 4].map((i) => placed[`e${i}`])).toEqual([null, null, null, null, null]);
+    expect(placed.e5).toBeString();
   });
 
   test("an imported topic is never shortlisted, however recent (ADR 0029)", async () => {
@@ -560,7 +678,7 @@ describe("assign step", () => {
   test("after assignStopAfterFailures failed batches in a row, no more calls this run", async () => {
     const s = setup();
     await changeSettings(s.orm, NOW, { assignBatchSize: 1, assignStopAfterFailures: 2 });
-    for (let i = 0; i < 6; i++) s.echo(`e${i}`, `Echo ${i}`, { at: NOW - i });
+    for (let i = 0; i < 6; i++) s.echo(`e${i}`, `Echo number ${i}`, { at: NOW - i });
     let calls = 0;
     const refusing: ModelDriver = {
       ...fakeDriver(),
@@ -583,7 +701,7 @@ describe("assign step", () => {
   test("a good batch between failures starts the count again", async () => {
     const s = setup();
     await changeSettings(s.orm, NOW, { assignBatchSize: 1, assignStopAfterFailures: 2 });
-    for (let i = 0; i < 5; i++) s.echo(`e${i}`, `Echo ${i}`, { at: NOW - i });
+    for (let i = 0; i < 5; i++) s.echo(`e${i}`, `Echo number ${i}`, { at: NOW - i });
     const fake = fakeDriver();
     let n = 0;
     const flaky: ModelDriver = {
@@ -617,14 +735,22 @@ describe("assign step", () => {
 
   test("stores each echo's scope and a new topic's category; offers the settings' categories (issue 655)", async () => {
     const s = setup();
-    s.echo("e1", "Model release");
-    s.echo("e2", "Football final");
+    s.echo("e1", "Model release today");
+    s.echo("e2", "Football final result");
     s.echo("e3", "Model release again");
     const { driver, inputs } = scripted(() => ({
       assignments: [
-        { echoId: "e1", newTopic: { name: "Model release", category: "models" }, scope: "pass" },
-        { echoId: "e2", newTopic: { name: "Football final", category: "sports" }, scope: "block" },
-        { echoId: "e3", newTopic: { name: "Model release" } },
+        {
+          echoId: "e1",
+          newTopic: { name: "Model release today", category: "models" },
+          scope: "pass",
+        },
+        {
+          echoId: "e2",
+          newTopic: { name: "Football final result", category: "sports" },
+          scope: "block",
+        },
+        { echoId: "e3", newTopic: { name: "Model release today" } },
       ],
     }));
     await s.run(driver);
@@ -644,8 +770,8 @@ describe("assign step", () => {
       { id: "e3", scope: null },
     ]);
     expect(s.sqlite.query("SELECT name, category FROM topics ORDER BY name").all()).toEqual([
-      { name: "Football final", category: null },
-      { name: "Model release", category: "models" },
+      { name: "Football final result", category: null },
+      { name: "Model release today", category: "models" },
     ]);
   });
 
@@ -662,6 +788,7 @@ describe("assign step", () => {
 
   test("slugs are unique and stable: a taken one gets a number, a CJK name the id", async () => {
     const s = setup();
+    await changeSettings(s.orm, NOW, { assignNameMinWords: 0 });
     s.sqlite.run(
       "INSERT INTO topics (id, slug, name, state, created_at) VALUES ('tOld', 'rust', 'Rust', 'echo', 0)",
     );

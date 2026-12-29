@@ -1103,7 +1103,7 @@ describe("main", () => {
     });
     expect(called).toBe(false);
     expect(code).toBe(1);
-    expect(lines.join("\n")).toMatch(/assign: prompt `assign-v2`, \d+ cases, but no provider/);
+    expect(lines.join("\n")).toMatch(/assign: prompt `assign-v3`, \d+ cases, but no provider/);
     expect(lines.join("\n")).toMatch(
       /summarize: prompt `summarize-v4`, \d+ cases, but no provider/,
     );

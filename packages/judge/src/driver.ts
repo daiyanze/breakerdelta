@@ -38,6 +38,8 @@ export interface DriverTopic {
   id: string;
   name: string;
   aliases?: readonly string[];
+  /** Titles of its earliest echoes. Fetched content: a prompt puts them in as data. */
+  titles?: readonly string[];
 }
 
 export interface AssignInput {

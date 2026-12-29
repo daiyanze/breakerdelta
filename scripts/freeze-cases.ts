@@ -98,6 +98,9 @@ export function assignCases(db: SQLite, slot: string, startedAt: number): Assign
     .query("SELECT id, title, excerpt FROM echoes WHERE first_slot = ? ORDER BY first_seen_at, id")
     .all(slot) as EchoRow[];
   const pool = poolAt(db, startedAt, settings.assignActivityDays);
+  const titles = db.query(
+    "SELECT title FROM echoes WHERE topic_id = ? AND first_seen_at < ? ORDER BY first_seen_at, id LIMIT ?",
+  );
   const out: AssignCase[] = [];
   for (let i = 0; i < pending.length; i += settings.assignBatchSize) {
     const batch = pending.slice(i, i + settings.assignBatchSize);
@@ -111,11 +114,17 @@ export function assignCases(db: SQLite, slot: string, startedAt: number): Assign
       frozenFrom: slot,
       input: {
         echoes: batch.map(driverEcho),
-        topics: offered.map((t) =>
-          t.aliases.length > 0
-            ? { id: t.id, name: t.name, aliases: t.aliases }
-            : { id: t.id, name: t.name },
-        ),
+        topics: offered.map((t) => {
+          const own = (
+            titles.all(t.id, startedAt, settings.assignTopicTitles) as { title: string }[]
+          ).map((r) => r.title);
+          return {
+            id: t.id,
+            name: t.name,
+            ...(t.aliases.length > 0 ? { aliases: t.aliases } : {}),
+            ...(own.length > 0 ? { titles: own } : {}),
+          };
+        }),
       },
     });
   }

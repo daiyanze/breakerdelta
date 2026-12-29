@@ -17,12 +17,19 @@
  * 3. **Batches.** `assignBatchSize` echoes per model call. For each batch the
  *    shortlist is at most `assignShortlistSize` pool topics, ranked by words
  *    their name and aliases share with the batch's titles, then by latest
- *    activity (`shortlist`).
+ *    activity (`shortlist`). Each goes with its `assignTopicTitles` earliest
+ *    echo titles, so the model sees what the topic is about, not its name
+ *    alone.
  * 4. **Validate.** An assignment is kept only when its echo is in the batch
  *    and named once, and its topic is in that batch's shortlist or is a new
  *    topic with a non-blank name that holds no URL scheme or `www.`, and no
  *    dotted word its echo's title lacks (`nameCitesNoAddress`, invariant 2). Everything else is
- *    rejected, and its echo stays without a topic for the next run. A batch
+ *    rejected, and its echo stays without a topic for the next run. So is a
+ *    new name of fewer than `assignNameMinWords` words ("Transformer" takes
+ *    in anything) unless an echo given it has a title as short, and a
+ *    lopsided group: at least `assignLopsidedMin` echoes one answer puts in
+ *    one topic, more than half of them without a word in common with it
+ *    (`lopsidedGroups`). A batch
  *    whose model call fails leaves all its echoes for the next run; after
  *    `assignStopAfterFailures` failed batches in a row the step makes no more
  *    calls this run (`stopped`), so a refusing provider is not asked hundreds
@@ -107,6 +114,8 @@ export interface AssignOutput {
   newTopics: number;
   /** Assignments rejected by validation (their echoes wait for the next run). */
   rejected: number;
+  /** Of `rejected`, those in a lopsided group (`lopsidedGroups`). */
+  lopsided?: number;
   /** Model calls that failed (their echoes wait for the next run). */
   failedBatches: number;
   /** Echoes still without a topic when the step ended (too old ones left out). */
@@ -277,8 +286,10 @@ export type Placement =
  * it rejected. Rejected: an answer that fails the contract (all of it), an
  * echo not in the batch, an echo named more than once (every one of its
  * assignments), a topic not in the shortlist, a blank new topic name, a new name
- * `nameCitesNoAddress` or `writesNoMarkup` refuses. A category not in
- * `categories` is dropped, not rejected: the topic is made without one
+ * `nameCitesNoAddress` or `writesNoMarkup` refuses, or one shorter than
+ * `minNameWords` words (`nameWords`) when every echo given it has a longer
+ * title: a product listed by its name alone gives the model no more to say.
+ * A category not in `categories` is dropped, not rejected: the topic is made without one
  * (#655). Pure; exported for tests.
  */
 export function validateAssignments(
@@ -286,6 +297,7 @@ export function validateAssignments(
   shortlistIds: readonly string[],
   answer: unknown,
   categories: readonly string[] = [],
+  minNameWords = 0,
 ): { placements: Map<string, Placement>; rejected: number } {
   const parsed = AssignResultSchema.safeParse(answer);
   if (!parsed.success) return { placements: new Map(), rejected: batch.length };
@@ -294,6 +306,15 @@ export function validateAssignments(
   const allowed = new Set(categories);
   const named = new Map<string, number>();
   for (const a of parsed.data.assignments) named.set(a.echoId, (named.get(a.echoId) ?? 0) + 1);
+  // The words of the shortest title among the echoes given each new name.
+  const shortest = new Map<string, number>();
+  for (const a of parsed.data.assignments) {
+    const title = titles.get(a.echoId);
+    if (title === undefined || !("newTopic" in a)) continue;
+    const name = a.newTopic.name.trim();
+    const count = nameWords(title.trim());
+    shortest.set(name, Math.min(shortest.get(name) ?? count, count));
+  }
   const placements = new Map<string, Placement>();
   let rejected = 0;
   for (const a of parsed.data.assignments) {
@@ -310,11 +331,80 @@ export function validateAssignments(
     const name = a.newTopic.name.trim();
     const category = a.newTopic.category?.trim();
     const kept = category !== undefined && allowed.has(category) ? { category } : {};
-    if (name && nameCitesNoAddress(name, titles.get(a.echoId) ?? "") && writesNoMarkup(name))
+    if (
+      name &&
+      nameWords(name) >= Math.min(minNameWords, shortest.get(name) ?? 0) &&
+      nameCitesNoAddress(name, titles.get(a.echoId) ?? "") &&
+      writesNoMarkup(name)
+    )
       placements.set(a.echoId, { newTopic: name, ...kept, ...scope });
     else rejected++;
   }
   return { placements, rejected };
+}
+
+const CJK_CHAR = new RegExp(`[${CJK}]`, "u");
+
+/**
+ * How many words a topic name has, split at spaces. A name with Chinese,
+ * Japanese or Korean text does not put spaces between words: it counts as
+ * long enough. Pure.
+ */
+function nameWords(name: string): number {
+  return CJK_CHAR.test(name) ? Number.POSITIVE_INFINITY : name.split(/\s+/).length;
+}
+
+/**
+ * The echoes of `placements` in a lopsided group: at least `min` echoes one
+ * answer puts in one topic, more than half of those that can be compared
+ * sharing no word with it. On 2026-12-29 one answer put 8 echoes in a
+ * four-day-old topic, 6 of them unrelated by their words, and it became the
+ * lead story. A group fails as a whole: when most of an answer's group is
+ * wrong, the rest of it is no evidence either.
+ *
+ * `known` gives an existing topic's words' source: its name, aliases and
+ * titles. A new topic has its name only. A Chinese, Japanese or Korean title
+ * and a topic with none of that text (or the other way round) share no word
+ * even when they tell one story, so that echo is left out of the count.
+ * `min` 0 turns the check off. Pure; exported for tests.
+ */
+export function lopsidedGroups(
+  placements: ReadonlyMap<string, Placement>,
+  titles: ReadonlyMap<string, string>,
+  known: ReadonlyMap<string, readonly string[]>,
+  min: number,
+): Set<string> {
+  const out = new Set<string>();
+  if (min <= 0) return out;
+  const groups = new Map<string, { texts: readonly string[]; echoIds: string[] }>();
+  for (const [echoId, p] of placements) {
+    const key = "topicId" in p ? `t:${p.topicId}` : `n:${p.newTopic}`;
+    const group = groups.get(key) ?? {
+      texts: "topicId" in p ? (known.get(p.topicId) ?? []) : [p.newTopic],
+      echoIds: [],
+    };
+    group.echoIds.push(echoId);
+    groups.set(key, group);
+  }
+  for (const { texts, echoIds } of groups.values()) {
+    if (echoIds.length < min) continue;
+    const own = new Set(texts.flatMap((t) => [...words(t)]));
+    const hasCjk = [...own].some((w) => CJK_CHAR.test(w));
+    const hasOther = [...own].some((w) => !CJK_CHAR.test(w));
+    let compared = 0;
+    let unrelated = 0;
+    for (const id of echoIds) {
+      const title = titles.get(id) ?? "";
+      if ([...words(title)].some((w) => own.has(w))) {
+        compared++;
+      } else if (CJK_CHAR.test(title) ? hasCjk : hasOther) {
+        compared++;
+        unrelated++;
+      }
+    }
+    if (unrelated * 2 > compared) for (const id of echoIds) out.add(id);
+  }
+  return out;
 }
 
 /**
@@ -357,6 +447,24 @@ async function loadPool(db: Db, since: number): Promise<PoolTopic[]> {
   const byTopic = new Map<string, string[]>();
   for (const a of aliases) byTopic.set(a.topicId, [...(byTopic.get(a.topicId) ?? []), a.alias]);
   return rows.map((r) => ({ ...r, aliases: (byTopic.get(r.id) ?? []).sort() }));
+}
+
+/** Every echo title of the topics `ids`, by topic, earliest first. */
+async function topicTitles(db: Db, ids: readonly string[]): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  if (ids.length === 0) return out;
+  const rows = await db
+    .select({ topicId: echoes.topicId, title: echoes.title })
+    .from(echoes)
+    .where(sql`${echoes.topicId} IN (SELECT value FROM json_each(${JSON.stringify(ids)}))`)
+    .orderBy(asc(echoes.firstSeenAt), asc(echoes.id));
+  for (const { topicId, title } of rows) {
+    if (topicId === null) continue;
+    const list = out.get(topicId);
+    if (list) list.push(title);
+    else out.set(topicId, [title]);
+  }
+  return out;
 }
 
 /** A free slug for `name`, given the slugs taken so far (updated). */
@@ -488,24 +596,58 @@ export function assignStep(deps: AssignDeps): Step {
       };
 
       /** The batch and shortlist a model is sent, for a chain call or a job. */
-      const inputOf = (batch: typeof unplaced, offered: readonly PoolTopic[]) => ({
+      const inputOf = (
+        batch: typeof unplaced,
+        offered: readonly PoolTopic[],
+        titlesOf: ReadonlyMap<string, string[]>,
+      ) => ({
         echoes: batch.map(
           (e): DriverEcho =>
             e.excerpt
               ? { id: e.id, title: e.title, summary: e.excerpt }
               : { id: e.id, title: e.title },
         ),
-        topics: offered.map(
-          (t): DriverTopic => ({
+        topics: offered.map((t): DriverTopic => {
+          const titles = (titlesOf.get(t.id) ?? []).slice(0, settings.assignTopicTitles);
+          return {
             id: t.id,
             name: t.name,
             ...(t.aliases.length > 0 ? { aliases: t.aliases } : {}),
-          }),
-        ),
+            ...(titles.length > 0 ? { titles } : {}),
+          };
+        }),
         ...(settings.topicCategories.length > 0
           ? { categories: [...settings.topicCategories] }
           : {}),
       });
+
+      /** What code accepts of an answer: `validateAssignments`, then `lopsidedGroups`. */
+      const accept = (
+        batch: typeof unplaced,
+        offeredIds: readonly string[],
+        answer: unknown,
+        titlesOf: ReadonlyMap<string, string[]>,
+      ) => {
+        const { placements, rejected } = validateAssignments(
+          batch,
+          offeredIds,
+          answer,
+          settings.topicCategories,
+          settings.assignNameMinWords,
+        );
+        const known = new Map(
+          pool.map((t) => [t.id, [t.name, ...t.aliases, ...(titlesOf.get(t.id) ?? [])]]),
+        );
+        const lopsided = lopsidedGroups(
+          placements,
+          new Map(batch.map((e) => [e.id, e.title])),
+          known,
+          settings.assignLopsidedMin,
+        );
+        for (const id of lopsided) placements.delete(id);
+        if (lopsided.size > 0) output.lopsided = (output.lopsided ?? 0) + lopsided.size;
+        return { placements, rejected: rejected + lopsided.size };
+      };
 
       // The job queue (ADR 0030): answers that came back, jobs still out.
       /** Echoes in a pending job still in time: neither the chain nor a new job takes them. */
@@ -542,11 +684,11 @@ export function assignStep(deps: AssignDeps): Step {
               ctx.db,
               request.topics.map((t) => t.id),
             );
-            const { placements, rejected } = validateAssignments(
+            const { placements, rejected } = accept(
               batch,
               live,
               answer.answer,
-              settings.topicCategories,
+              await topicTitles(ctx.db, live),
             );
             if (placements.size === 0 && rejected > 0) {
               await end("rejected");
@@ -590,7 +732,14 @@ export function assignStep(deps: AssignDeps): Step {
             ctx.db,
             blobs,
             { slot: ctx.slot, promptVersion: queue.promptVersion, now: nowMs },
-            inputOf(batch, offered),
+            inputOf(
+              batch,
+              offered,
+              await topicTitles(
+                ctx.db,
+                offered.map((t) => t.id),
+              ),
+            ),
           );
           output.jobs = (output.jobs ?? 0) + 1;
         }
@@ -612,9 +761,13 @@ export function assignStep(deps: AssignDeps): Step {
           batch.map((e) => e.title),
           settings.assignShortlistSize,
         );
+        const titlesOf = await topicTitles(
+          ctx.db,
+          offered.map((t) => t.id),
+        );
         let result: Awaited<ReturnType<ModelDriver["assign"]>>;
         try {
-          result = await driver.assign(inputOf(batch, offered));
+          result = await driver.assign(inputOf(batch, offered, titlesOf));
         } catch (err) {
           // The error may quote the model's answer: count it and record its
           // calls (no text in them, #48), keep nothing else.
@@ -628,11 +781,11 @@ export function assignStep(deps: AssignDeps): Step {
         // (L6), it is not a failed model call.
         await recordCalls(ctx, "assign", result.calls);
         const answer: unknown = result.value;
-        const { placements, rejected } = validateAssignments(
+        const { placements, rejected } = accept(
           batch,
           offered.map((t) => t.id),
           answer,
-          settings.topicCategories,
+          titlesOf,
         );
         output.rejected += rejected;
         if (placements.size === 0) continue;

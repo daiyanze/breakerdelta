@@ -167,6 +167,14 @@ set where the instance runs, so that no desk editor can change them. See
 - `assignBatchSize` (default `20`): new echoes per grouping call.
 - `assignShortlistSize` (default `30`): existing topics offered per
   grouping call.
+- `assignTopicTitles` (default `2`): titles of each offered topic's
+  earliest echoes sent with its name; 0 sends the name only.
+- `assignNameMinWords` (default `3`): a new topic's name with fewer words
+  is refused, and its echoes wait for the next run, unless the echo's own
+  title is as short.
+- `assignLopsidedMin` (default `5`): when one answer puts this many
+  echoes or more in one topic and most share no word with it, the group is
+  refused and waits for the next run; 0 turns this off.
 - `assignActivityDays` (default `7`): a topic quiet for longer is not
   offered, and a returning story starts a new topic.
 - `assignMaxAgeHours` (default `72`): only echoes at most this old are
