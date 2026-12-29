@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The daily, weekly and monthly reports (owner, 2026-12-20): what code
  * compiles from the runs' records. The read contracts' `report` gives

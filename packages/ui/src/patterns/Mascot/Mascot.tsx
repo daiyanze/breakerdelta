@@ -1,11 +1,11 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The two mascots (#146, `design/system/components/Mascot`, board 33):
  * Delta the cat and Breaker the gull, nine poses each, as inline SVG that
  * takes the page's theme. One component draws one mascot. Nothing here
  * moves; the newsstand cat's motion is `NewsstandCat`'s (#118). Styles: `Mascot.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { BREAKER } from "./breaker.tsx";
 import { DELTA } from "./delta.tsx";
 import type { Drawing } from "./drawing.ts";

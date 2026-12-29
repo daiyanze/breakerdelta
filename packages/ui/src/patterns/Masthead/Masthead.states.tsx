@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 
 import { SearchEntry } from "../../primitives/SearchEntry/SearchEntry.tsx";
 import ThemeSwitch from "../../primitives/ThemeSwitch/ThemeSwitch.island.tsx";

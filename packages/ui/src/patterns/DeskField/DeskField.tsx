@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A field of a desk form (#140, board 24): its name above it, then the
  * control across the column, then a line of help. The Topics tab's search
@@ -13,7 +13,7 @@
  *
  * It saves nothing: a page puts fields in its form. Styles: `DeskField.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 
 type Options = readonly { value: string; label: string }[];
 

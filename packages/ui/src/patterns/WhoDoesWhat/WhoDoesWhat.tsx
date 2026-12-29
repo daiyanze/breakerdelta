@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * "Who does what?" on the about page (#132, boards 09 and 10), the one place
  * the site sets what a model wrote beside what code decided (design system
@@ -9,7 +9,7 @@
  * optional line under it. The page passes every word. Styles:
  * `WhoDoesWhat.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 
 export interface WhoSide {

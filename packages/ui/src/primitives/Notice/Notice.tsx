@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The notice (design system component Notice, boards 01 and 02, #122): a
  * small double-ruled box, as a newspaper prints a notice. Two forms:
@@ -9,7 +9,7 @@
  *   changed, and that the original stands beside it.
  * Styles: `Notice.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { RIPPLE } from "../../tokens/index.ts";
 
 /**

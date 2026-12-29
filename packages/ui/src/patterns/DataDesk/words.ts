@@ -1,10 +1,10 @@
 /**
- * The words dicra's fields and tables say, from a page's strings: an island's
+ * The words dicranum's fields and tables say, from a page's strings: an island's
  * props are JSON, so a sentence comes as text with `{names}` to fill, and
- * dicra asks for functions.
+ * dicranum asks for functions.
  */
 
-/** The words dicra's parts say, for the page's language; a `{name}` is filled in here. */
+/** The words dicranum's parts say, for the page's language; a `{name}` is filled in here. */
 export interface DataDeskWords {
   /** A BCP 47 tag, for month names and numbers. */
   locale: string;

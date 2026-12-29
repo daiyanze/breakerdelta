@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The subscribe form itself (#145, board 32), an island for what happens
  * between a press of the button and the server's answer. `SubscribeForm.tsx`
@@ -28,8 +28,8 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import { listen, onMount, signal } from "dicra";
-import type { JSX } from "dicra/jsx-runtime";
+import { listen, onMount, signal } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { island } from "../../runtime/island.ts";
 import { Mascot } from "../Mascot/Mascot.tsx";

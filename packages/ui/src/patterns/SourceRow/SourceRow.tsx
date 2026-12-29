@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * One row of the sources page (#136, `design/system/components/SourceRow`,
  * boards 15 and 16): the group's tile and name, a link to its own page, the
@@ -8,7 +8,7 @@
  * goes under the name. The bar is hidden from screen readers: the number
  * beside it says the same. Styles: `SourceRow.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { SourceTile, type SourceTileProps } from "../SourceTile/SourceTile.tsx";
 
 export interface SourceRowProps {

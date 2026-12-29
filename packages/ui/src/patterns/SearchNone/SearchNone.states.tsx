@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { states } from "../../runtime/index.ts";
 import { SearchNone, type SearchNoneProps } from "./SearchNone.tsx";
 

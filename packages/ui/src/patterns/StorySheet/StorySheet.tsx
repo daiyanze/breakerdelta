@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A story's page as a newspaper sets it (owner's prototype, 2026-12-28;
  * `design/newspaper/README.md`): a line with the section and the way back,
@@ -11,7 +11,7 @@
  * under the two-column breakpoint. Server-rendered; every string is
  * finished text. Styles: `StorySheet.css`.
  */
-import type { Child, JSX } from "dicra/jsx-runtime";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 import StoryChart from "./StoryChart.island.tsx";
 
 type Text = { text: string; lang: string };

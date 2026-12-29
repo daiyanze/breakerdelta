@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
 import WavePeek from "./WavePeek.island.tsx";

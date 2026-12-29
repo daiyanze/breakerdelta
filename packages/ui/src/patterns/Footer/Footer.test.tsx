@@ -1,6 +1,6 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import { unmarked } from "../../testing/html.ts";
 import { FOOTER_SCENE } from "../../tokens/index.ts";

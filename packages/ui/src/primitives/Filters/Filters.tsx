@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * Filter items (#112; `design/system/components/PageHero`, boards 11 to 16
  * and 26): a row of square 1px-outlined links, the selected one `ink`
@@ -7,7 +7,7 @@
  * page itself (`aria-current="page"`). The row wraps when it is too narrow.
  * Styles: `Filters.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 
 export interface FilterItem {
   /** The list with this filter applied. */

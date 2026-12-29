@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The desk's Mail tab (#156, board 49): the props of `DeskMail` from what
  * the pipeline's `mailView` says and what the last action left
@@ -24,9 +24,9 @@ import {
   type DeskMailProps,
   type DeskTableRow,
 } from "@bd/ui/patterns";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import type { Translate } from "../strings/index.ts";
-import { dicraWords } from "./dicra-words.ts";
+import { dicranumWords } from "./dicranum-words.ts";
 
 export const MAIL_PATH = "/admin/tab/mail";
 /** The next edition as it would go out now, in a window of its own. */
@@ -427,7 +427,7 @@ export function mailTab(t: Translate, lang: Language, panel: MailPanel): JSX.Ele
         rows: view.sends.map((s) => sendRow(t, lang, zone, s)),
         search: { label: t("desktab.search"), placeholder: t("mail.sendsFind") },
         choice: { column: "state", label: t("mail.h7") },
-        words: { ...dicraWords(lang), empty: t("mail.noSends"), none: t("desktab.noRow") },
+        words: { ...dicranumWords(lang), empty: t("mail.noSends"), none: t("desktab.noRow") },
       },
     },
     subscribers: {

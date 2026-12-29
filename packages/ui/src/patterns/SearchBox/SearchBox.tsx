@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The search page's header (#142, boards 26 to 28): a form whose large
  * search box is the header itself, the label above it as the page's one
@@ -12,7 +12,7 @@
  * title, which the page sets from the same counts (`apps/web`'s search
  * page). Styles: `SearchBox.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Filters, type FiltersProps } from "../../primitives/Filters/Filters.tsx";
 

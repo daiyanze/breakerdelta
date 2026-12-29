@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The desk's sign-in page (#152, board 45): Delta the cat sitting on the
  * left and, beside it, the heading "Open the desk" over whatever the
@@ -19,7 +19,7 @@
  * once (`role="alert"`). The password is a plain form that posts to the
  * address the page gives: not an island. Styles: `DeskSignIn.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
 

@@ -5,7 +5,7 @@
  */
 import type { Language } from "@bd/contracts";
 import { renderDocument } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { type Beat, liveBeats } from "./beats.ts";
 import {
   AI_CATALOG_PATH,

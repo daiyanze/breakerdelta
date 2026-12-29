@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The source tile (#113; `design/system/components/SourceTile`, boards 01
  * and 03): a small square before a source's name. Solid (ink ground, paper
@@ -11,7 +11,7 @@
  * markup is `tile.tsx`, the styles `SourceTile.css`. The tile is never
  * alone: the name is part of the component (README, "图标必须带文字来源名").
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import SourceTileIsland from "./SourceTile.island.tsx";
 import { type SourceTileProps, Tile } from "./tile.tsx";
 

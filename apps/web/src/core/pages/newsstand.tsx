@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The runs a page offers as small papers: the editions tile of the mosaic
  * and the rack of the newspaper box. The newsstand itself and its Back

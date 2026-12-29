@@ -15,7 +15,7 @@
 import type { Language } from "@bd/contracts";
 import type { DeskActions, DeskEditor, DeskMail } from "@bd/ports";
 import { renderDocument } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import {
   DESK_LANGUAGE_PATH,
   DESK_PATH,

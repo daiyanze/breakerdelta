@@ -1,7 +1,7 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { ChangeTypeSchema } from "@bd/contracts";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import changeRowsStates from "../ChangeRows/ChangeRows.states.tsx";
 import { ChangeRows, type ChangeRowsProps } from "../ChangeRows/ChangeRows.tsx";

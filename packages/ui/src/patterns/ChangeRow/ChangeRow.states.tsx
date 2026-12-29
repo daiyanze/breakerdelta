@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { states } from "../../runtime/index.ts";
 import { ChangeRow, type ChangeRowProps } from "./ChangeRow.tsx";
 

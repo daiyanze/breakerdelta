@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The archive before 1.0 as newspaper pages (owner's prototype,
  * 2026-12-29; `design/newspaper/README.md`). Two layouts from one set of
@@ -9,7 +9,7 @@
  * first appearance. Nothing measured is shown. Not an island. Styles:
  * `OldIssues.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 
 /** A text with its own language. */
 export interface OldText {

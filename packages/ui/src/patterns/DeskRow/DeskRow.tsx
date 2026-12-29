@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * One settings row of the desk's Settings tab (#140, board 24,
  * `design/system/components/DeskTabs`): the setting's name on the left, its
@@ -15,7 +15,7 @@
  *
  * It saves nothing: a page puts rows in its form. Styles: `DeskRow.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 
 export type DeskRowControl =
   | {

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The back issues as a calendar (owner's prototype, 2026-12-28;
  * `design/newspaper/README.md`): a month's own report as a strip with a
@@ -9,7 +9,7 @@
  * days that have a report. Server-rendered; every string is finished text.
  * Styles: `IssueCalendar.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 
 /** A text with its own language. */
 interface Text {

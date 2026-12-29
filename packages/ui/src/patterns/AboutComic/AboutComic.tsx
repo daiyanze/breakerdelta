@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The about page's two-panel comic (#132, boards 09 and 10): an echo and a
  * wave (the third panel, the verdict, went with predictions, ADR 0033). Each panel is a framed drawing, a numbered heading and a
@@ -7,7 +7,7 @@
  * `ink` lines, set by class so they follow the theme; nothing moves. The
  * page passes every word, the drawings' names included. Styles: `AboutComic.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 
 export interface AboutPanel {
   /** The panel's heading: "1. An echo". */

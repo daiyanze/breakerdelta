@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The landing page's footer (ADR 0026, section 9; #487): the site's footer
  * (`apps/web/src/core/pages/footer.tsx`), with its columns of links
@@ -15,7 +15,7 @@
  */
 import { type Language, SettingsSchema } from "@bd/contracts";
 import { Footer, type FooterSubscribe } from "@bd/ui/patterns";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import type { Beat } from "../beats.ts";
 import { pathIn } from "../languages.ts";
 import { beatPath, docsIn, REPOSITORY, X_ACCOUNT } from "../links.ts";

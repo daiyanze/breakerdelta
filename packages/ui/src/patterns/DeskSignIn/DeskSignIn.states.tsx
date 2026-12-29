@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { states } from "../../runtime/index.ts";
 import { DeskSignIn, type DeskSignInProps } from "./DeskSignIn.tsx";
 
