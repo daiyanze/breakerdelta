@@ -11,11 +11,9 @@
 import { CJK_LANGUAGES, cjkFamilies } from "./fonts.ts";
 import {
   ABOUT,
-  BACK_ISSUES,
   BEAT_CARD,
   CHANGE_ROW,
   CJK,
-  CLASSIFIED,
   CLIPPINGS,
   CONSENT_BAR,
   CONTROL,
@@ -26,8 +24,6 @@ import {
   DESK_SIGN_IN,
   DOCS_PAGE,
   ECHO_STACK,
-  ECHOES,
-  EDITION_PAPER,
   EMPTY_STATE,
   FOCUS,
   FOOTER,
@@ -37,13 +33,10 @@ import {
   HEADLINE,
   ICON,
   ILLUSTRATION,
-  INDEX,
   ISSUE_CALENDAR,
   LANDING_FRONT,
   LANDING_NAMEPLATE,
   LANDING_NOT_FOUND,
-  LEDGER,
-  LIFE,
   MAIL_ANSWER,
   MARK,
   MASCOT_COLORS,
@@ -51,12 +44,8 @@ import {
   MASTHEAD,
   MOSAIC,
   NEWSPRINT,
-  NEWSSTAND,
-  NEWSSTAND_CAT,
   PAGE_HERO,
   PHONE,
-  RECORD,
-  RELATED,
   REPORT_ISSUE,
   RIPPLE,
   SEARCH,
@@ -64,7 +53,6 @@ import {
   SOURCES,
   STAMP,
   STORY_SHEET,
-  STUB,
   SUBSCRIBE,
   SUBSCRIPTION_PREFS,
   SUMMARY,
@@ -102,11 +90,9 @@ export {
 } from "./fonts.ts";
 export {
   ABOUT,
-  BACK_ISSUES,
   BEAT_CARD,
   CHANGE_ROW,
   CJK,
-  CLASSIFIED,
   CLIPPINGS,
   CLIPPINGS_SCREEN,
   CONSENT_BAR,
@@ -118,10 +104,6 @@ export {
   DESK_SIGN_IN,
   DOCS_PAGE,
   ECHO_STACK,
-  ECHOES,
-  ECHOES_MORE,
-  ECHOES_SHOWN,
-  EDITION_PAPER,
   EMPTY_STATE,
   FOCUS,
   FOOTER,
@@ -131,14 +113,10 @@ export {
   HEADLINE,
   ICON,
   ILLUSTRATION,
-  INDEX,
   ISSUE_CALENDAR,
   LANDING_FRONT,
   LANDING_NAMEPLATE,
   LANDING_NOT_FOUND,
-  LEDGER,
-  LEDGER_ROWS,
-  LIFE,
   MAIL_ANSWER,
   MARK,
   MASCOT_COLORS,
@@ -146,13 +124,8 @@ export {
   MASTHEAD,
   MOSAIC,
   NEWSPRINT,
-  NEWSSTAND,
-  NEWSSTAND_CAT,
-  NEWSSTAND_PAPERS,
   PAGE_HERO,
   PHONE,
-  RECORD,
-  RELATED,
   REPORT_ISSUE,
   RIPPLE,
   SEARCH,
@@ -163,7 +136,6 @@ export {
   SOURCES,
   STAMP,
   STORY_SHEET,
-  STUB,
   SUBSCRIBE,
   SUBSCRIPTION_PREFS,
   SUMMARY,
@@ -285,19 +257,14 @@ function staticVars(): string {
   }
   for (const [name, v] of Object.entries(SOURCES)) out.push(decl(`sources-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(STAMP)) out.push(decl(`stamp-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(STUB)) out.push(decl(`stub-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(MARK)) out.push(decl(`mark-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(ECHO_STACK)) {
     out.push(decl(`echo-stack-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(HEADLINE)) out.push(decl(`headline-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(INDEX)) out.push(decl(`index-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(MOSAIC)) out.push(decl(`mosaic-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(FRONT_BLOCKS)) {
     out.push(decl(`front-blocks-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(CLASSIFIED)) {
-    out.push(decl(`classified-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(FOOTER)) out.push(decl(`footer-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(FOOTER_SCENE)) {
@@ -331,28 +298,13 @@ function staticVars(): string {
     out.push(decl(`landing-not-found-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(TOPIC)) out.push(decl(`topic-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(LIFE)) out.push(decl(`life-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(SUMMARY)) out.push(decl(`summary-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(RECORD)) out.push(decl(`record-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(LEDGER)) out.push(decl(`ledger-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(ECHOES)) out.push(decl(`echoes-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CHANGE_ROW))
     out.push(decl(`change-row-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(RELATED)) out.push(decl(`related-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(SEARCH)) out.push(decl(`search-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(EMPTY_STATE)) {
     out.push(decl(`empty-state-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(EDITION_PAPER)) {
-    out.push(decl(`edition-paper-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(NEWSSTAND)) out.push(decl(`newsstand-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(NEWSSTAND_CAT)) {
-    if (typeof v === "string") out.push(decl(`newsstand-cat-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(BACK_ISSUES)) {
-    out.push(decl(`back-issues-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(DESK)) out.push(decl(`desk-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(DESK_MAIL)) out.push(decl(`desk-mail-${kebab(name)}`, v));
