@@ -13,6 +13,7 @@ import {
   CONSENT_BAR,
   CONTROL,
   colorOf,
+  DATA_DESK,
   DESK,
   DESK_MAIL,
   DESK_SETUP,
@@ -1343,6 +1344,9 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(ISSUE_CALENDAR)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--issue-calendar-${kebab}:${v};`);
+    }
+    for (const [name, v] of Object.entries(DATA_DESK)) {
+      expect(root).toContain(`--data-desk-${name}:${v};`);
     }
   });
 

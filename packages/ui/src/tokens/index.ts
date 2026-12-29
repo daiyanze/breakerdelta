@@ -19,6 +19,7 @@ import {
   CLIPPINGS,
   CONSENT_BAR,
   CONTROL,
+  DATA_DESK,
   DESK,
   DESK_MAIL,
   DESK_SETUP,
@@ -110,6 +111,7 @@ export {
   CLIPPINGS_SCREEN,
   CONSENT_BAR,
   CONTROL,
+  DATA_DESK,
   DESK,
   DESK_MAIL,
   DESK_SETUP,
@@ -321,6 +323,9 @@ function staticVars(): string {
   }
   for (const [name, v] of Object.entries(ISSUE_CALENDAR)) {
     out.push(decl(`issue-calendar-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(DATA_DESK)) {
+    out.push(decl(`data-desk-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(LANDING_NOT_FOUND)) {
     out.push(decl(`landing-not-found-${kebab(name)}`, v));
