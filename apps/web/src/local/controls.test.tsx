@@ -36,7 +36,6 @@ function controlClasses(): string[] {
 const TEXT_LINKS: Readonly<Record<string, string>> = {
   "ConsentBar-privacy":
     "the privacy link at the end of the cookie choice bar's sentence (issue 155)",
-  "ChangeRow-title": "the topic's title in a change row (ChangeRow, issue 134)",
   "FrontSheet-credit-link":
     "an image's credit under it, its hit area 44px (FrontSheet, 2026-12-28)",
   "FrontSheet-link": "a story's headline: text in a column of text (FrontSheet, 2026-12-28)",
@@ -61,7 +60,6 @@ describe("no control is shorter than 44px (issue 112)", () => {
     expect(classes).toEqual([
       "Band-link",
       "Button",
-      "Clipping",
       "Colophon-link",
       "DataDesk-link",
       "DataLinks-item",

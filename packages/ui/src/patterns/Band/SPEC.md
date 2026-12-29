@@ -40,7 +40,7 @@ sections with `Band` and nothing of its own.
   desktop, and under the `link` when there is one (board 01's
   "Classifieds"); at the heading's right on phones, level with its end
   (`design/system/README.md`, "版式": "小插画缩小后放在标题右侧";
-  `design/boards/Record2Mobile.dc.html`, board 08, and board 02). The
+  board 02). The
   component that passes it sets its size.
 - `highlight`: the name on a `sun` highlight (design system, colours:
   `sun` is "栏目名高亮", the section name marked "look here"; board 01's
