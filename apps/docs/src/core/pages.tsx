@@ -1,5 +1,6 @@
 /** @jsxImportSource dicranum */
 import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
+import { alternates, LANGUAGES, pathIn } from "@bd/static-site";
 import {
   DocsPage,
   type DocsPageProps,
@@ -15,7 +16,6 @@ import { Document, type JsonLd, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import { PAGES } from "./content.gen.ts";
 import { type DocPage, findPage, neighbours, pageGroups, pageLabel } from "./content.ts";
-import { alternates, LANGUAGES, pathIn } from "./languages.ts";
 import { LLMS_PATH, markdownPath } from "./markdown.ts";
 import { SEARCH_PATH, searchDocs } from "./search.ts";
 import { LANGUAGE_NAMES, LOCAL_NAMES, t } from "./strings.ts";
@@ -43,13 +43,9 @@ function masthead(lang: Language, path: string): JSX.Element {
   return (
     <header class="page">
       <Masthead
-        bar
         home={pathIn("/", lang)}
         name={NAME}
         {...(local === undefined ? {} : { localName: local })}
-        navLabel={t(lang, "nav.label")}
-        sectionsLabel={t(lang, "nav.sections")}
-        links={[]}
         tools={
           <>
             <LanguageMenu

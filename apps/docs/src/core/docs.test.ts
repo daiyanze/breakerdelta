@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { BASELINE_HEADERS } from "@bd/static-site";
 import type { DocPage } from "./content.ts";
 import { createDocs, PAGE_CACHE } from "./docs.ts";
-import { BASELINE_HEADERS } from "./headers.ts";
 
 const page = (lang: DocPage["lang"], path: string, title: string): DocPage => ({
   lang,

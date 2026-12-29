@@ -48,7 +48,6 @@ describe("the subscription preferences page, issue 149", () => {
     expect(text).toContain("<title>Your editions. · ");
     const body = main(text);
     expect(body).toContain('<h1 class="SubscriptionPrefs-title">Your editions.</h1>');
-    expect(body).toContain('data-mascot="breaker" data-pose="standing"');
     expect(body).toContain(
       '<div class="SubscriptionPrefs-notice" role="status"><p class="SubscriptionPrefs-change">You now get the weekly edition. The next one arrives on Monday at 08:00.</p><form class="SubscriptionPrefs-undo" method="post" action="/subscription/undo"><input type="hidden" name="token" value="tok-1"><button type="submit" class="SubscriptionPrefs-undo-button">Undo</button></form></div>',
     );

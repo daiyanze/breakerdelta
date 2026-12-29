@@ -61,7 +61,7 @@ describe("the topic page", () => {
     expect(text).not.toContain(deck);
     expect(m).toContain('<p class="StorySheet-byline">6 independent sources, 31 echoes</p>');
     expect(m).toContain(
-      '<div class="StorySheet-main"><section class="TopicHeader" aria-labelledby="topic-title" data-sheet>',
+      '<div class="StorySheet-main"><section class="TopicHeader" aria-labelledby="topic-title">',
     );
     expect(facts(m)).toEqual([
       ["Height now", "196"],

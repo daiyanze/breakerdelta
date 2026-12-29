@@ -14,14 +14,6 @@ function value(selector: string, property: string, media = ""): string | undefin
     .at(-1);
 }
 
-test("only a header with a picture has a second column, from the breakpoint", () => {
-  expect(value(".TopicHeader", "grid-template-columns")).toBe(normalize("minmax(0, 1fr)"));
-  expect(value(".TopicHeader", "grid-template-columns", WIDE)).toBeUndefined();
-  expect(value(".TopicHeader[data-picture]:not([data-sheet])", "grid-template-columns", WIDE)).toBe(
-    normalize("minmax(0, 1fr) var(--mosaic-lead-picture)"),
-  );
-});
-
 test("the image is shown whole", () => {
   expect(value(".TopicHeader-image", "object-fit")).toBe("contain");
 });

@@ -13,33 +13,21 @@ function state(name: string): TopicHeaderProps {
 }
 
 describe("the topic header (owner, 2026-12-22)", () => {
-  test("a section named by its headline: the page's one h1, in its own language, the summary next", () => {
-    const out = html(state("ja"));
-    expect(out).toContain('aria-labelledby="topic-title"');
-    expect(out).toMatch(
-      /<h1 id="topic-title" class="TopicHeader-title" lang="ja">[^<]+<\/h1><p class="TopicHeader-body" lang="ja">/,
-    );
-    expect(out.match(/<h1/g)).toHaveLength(1);
-  });
-
   test("the image is whole, sends no referrer and is credited under it; without one there is no picture", () => {
     const out = html(state("default"));
-    expect(out).toContain("data-picture");
     expect(out).toContain('referrerpolicy="no-referrer"');
     expect(out).toContain(
       '</div><figcaption><a class="TopicHeader-credit" href="https://example.com/board">Image: example.com</a>',
     );
     const plain = html(state("plain"));
     expect(plain).not.toContain("<img");
-    expect(plain).not.toContain("data-picture");
   });
 
-  test("with no headline (inside a StorySheet): no h1, the picture first, then the words", () => {
-    const { title: _title, ...sheet } = state("default");
-    const out = html(sheet);
+  test("the picture first, then the words; the headline is the StorySheet's", () => {
+    const out = html(state("default"));
     expect(out).not.toContain("<h1");
     expect(out).toStartWith(
-      '<section class="TopicHeader" aria-labelledby="topic-title" data-picture data-sheet>' +
+      '<section class="TopicHeader" aria-labelledby="topic-title">' +
         '<figure class="TopicHeader-picture">',
     );
     expect(out).toContain('</figure><div class="TopicHeader-words">');
@@ -53,9 +41,9 @@ describe("the topic header (owner, 2026-12-22)", () => {
     expect(out).not.toMatch(/<img[^>]*(width|height)=/);
   });
 
-  test("lines under the headline, a name in its own language", () => {
+  test("lines before the summary, a name in its own language", () => {
     expect(html(state("merged"))).toContain(
-      '</h1><p class="TopicHeader-note">Includes “<span lang="ja">創業者 CEO 退任</span>”, merged',
+      '<div class="TopicHeader-words"><p class="TopicHeader-note">Includes “<span lang="ja">創業者 CEO 退任</span>”, merged',
     );
   });
 

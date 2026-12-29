@@ -9,10 +9,8 @@ const UI = join(import.meta.dir, "../../../../packages/ui/src");
 const CONTROL =
   /<(?:a|button|summary|input|select|textarea|Button)\s(?:[^>]*?=>)*?[^>]*?\bclass=(?:"|\{`|\{[^"`}]*?["`])([\w-]+)/g;
 
-const IN_VARIABLES = ["Masthead-item", "Masthead-link"];
-
 function controlClasses(): string[] {
-  const found = new Set(IN_VARIABLES);
+  const found = new Set<string>();
   for (const file of new Bun.Glob("{primitives,patterns}/**/*.tsx").scanSync(UI)) {
     if (/\.(test|states)\.tsx$/.test(file)) continue;
     const source = readFileSync(join(UI, file), "utf8");
@@ -37,7 +35,6 @@ const TEXT_LINKS: Readonly<Record<string, string>> = {
   "StorySheet-same-link": "another story's title in the rail (StorySheet, 2026-12-29)",
   "SubscribeForm-privacy": "the privacy link under the subscribe form's field (issue 81)",
   "WavePeek-echo": "an echo's title in the list under the chart (WavePeek)",
-  "WhatHappened-link": "a link inside a sentence under the summary or its name (issue 127)",
 };
 
 const DICRANUM = ["btn"];
@@ -79,15 +76,10 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "LanguageMenu-button",
       "LanguageMenu-link",
       "MailAnswer-home",
-      "Masthead-action",
       "Masthead-beat",
       "Masthead-beat-all",
       "Masthead-beat-button",
-      "Masthead-button",
       "Masthead-home",
-      "Masthead-item",
-      "Masthead-link",
-      "NewsImage-source",
       "OldIssues-back",
       "OldIssues-date",
       "OldIssues-lead",
@@ -120,7 +112,6 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "TopicHeader-toggle",
       "TopicHeader-who",
       "WavePeek-chart",
-      "WhatHappened-toggle",
     ]);
     expect(controlHeights(uiCss(), classes)).toEqual([]);
   });

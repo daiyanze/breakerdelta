@@ -19,7 +19,6 @@ const SUMMARY: TopicSummary = {
 
 const EN: TopicHeaderProps = {
   id: "topic-title",
-  title: { lang: "en", text: "Chipmaker board rules out bringing back its founder CEO" },
   summary: SUMMARY,
   image: {
     src: PHOTO,
@@ -125,19 +124,5 @@ export default states(TopicHeader, {
       file: "chipmaker-board-founder-ceo-en.png",
       label: "Save image",
     },
-  },
-
-  ja: {
-    ...EN,
-    title: { lang: "ja", text: "半導体メーカーの取締役会、創業者の CEO 復帰を否定" },
-    summary: {
-      ...SUMMARY,
-      body: {
-        lang: "ja",
-        text: "取締役会は書簡で、創業者は CEO に戻らないとし、春まで財務責任者が会社を率いるとした。",
-      },
-      by: { text: "AI が作成、第 1 版、11月12日 18:05", href: "/ja/how#who" },
-    },
-    copy: { ...EN.copy, label: "リンクをコピー", copied: "コピー済み", failed: "コピー失敗" },
   },
 });

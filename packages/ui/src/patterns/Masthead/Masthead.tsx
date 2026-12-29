@@ -2,12 +2,6 @@
 import type { Child, JSX } from "dicranum/jsx-runtime";
 import { MENU_ATTRIBUTE } from "../../runtime/menu.ts";
 
-export interface MastheadLink {
-  href: string;
-  label: string;
-  current?: boolean;
-}
-
 export interface MastheadBeat {
   href: string;
   name: string;
@@ -23,29 +17,11 @@ export interface MastheadBeats {
   open?: boolean;
 }
 
-export interface MastheadEdition {
-  tag?: string;
-  date: string;
-  dateTime: string;
-  line: string;
-}
-
 export interface MastheadProps {
   home: string;
   name: string;
   localName?: { text: string; reading?: string };
-  links: readonly MastheadLink[];
-  navLabel: string;
-  sectionsLabel: string;
-  heading?: boolean;
-  tagline?: string;
   tools?: Child;
-  compact?: boolean;
-  beats?: MastheadBeats;
-  bar?: boolean;
-  edition?: MastheadEdition;
-  action?: { href: string; label: string };
-  open?: boolean;
 }
 
 const CLIP = "Masthead-clip";
@@ -118,42 +94,6 @@ export function MastheadMark(): JSX.Element {
   );
 }
 
-const WAVE = (() => {
-  let d = "M-240,34";
-  for (let k = 0; k < 36; k++) d += " q15,-8 30,0 t30,0";
-  return d;
-})();
-
-function Boat(): JSX.Element {
-  return (
-    <svg class="Masthead-boat" viewBox="-20 0 40 44" aria-hidden="true">
-      <g class="Masthead-rise">
-        <g class="Masthead-pitch">
-          <g transform="translate(0 30) scale(0.42)">
-            <path class="Masthead-line" d="M0,0 L0,-58" stroke-width="4" />
-            <polygon class="Masthead-sail" points="5,-54 5,-8 40,-8" />
-            <polygon
-              class="Masthead-paper Masthead-edge"
-              points="-5,-44 -5,-8 -28,-8"
-              stroke-width="4"
-              stroke-linejoin="round"
-            />
-            <path class="Masthead-ink" d="M-38,-2 L38,-2 L26,14 L-26,14 Z" />
-          </g>
-        </g>
-      </g>
-    </svg>
-  );
-}
-
-function links(list: readonly MastheadLink[], className: string): JSX.Element[] {
-  return list.map((l) => (
-    <a class={className} href={l.href} {...(l.current === true ? { "aria-current": "page" } : {})}>
-      {l.label}
-    </a>
-  ));
-}
-
 export function BeatMenu(props: MastheadBeats): JSX.Element {
   const current = props.links.find((b) => b.current === true);
   return (
@@ -187,111 +127,26 @@ export function BeatMenu(props: MastheadBeats): JSX.Element {
 }
 
 export function Masthead(props: MastheadProps): JSX.Element {
-  const Title = props.heading === true ? "h1" : "div";
-  const bar = props.bar === true;
-  const compact = bar || props.compact === true;
-  const tools = props.tools === undefined ? null : <div class="Masthead-tools">{props.tools}</div>;
-  const action =
-    props.action === undefined ? null : (
-      <a class="Masthead-action" href={props.action.href}>
-        {props.action.label}
-      </a>
-    );
+  const { localName, tools } = props;
   return (
-    <div
-      class="Masthead"
-      {...(compact ? { "data-compact": "" } : {})}
-      {...(bar ? { "data-bar": "" } : {})}
-      {...(bar && props.edition !== undefined ? { "data-edition": "" } : {})}
-    >
-      {compact ? null : tools}
-      <div class="Masthead-row">
-        <Title class="Masthead-title">
-          <a class="Masthead-home" href={props.home}>
-            <MastheadMark />
-            <span class="Masthead-name">{props.name}</span>
-            {props.localName === undefined ? null : (
-              <span class="Masthead-local">
-                {props.localName.reading === undefined ? (
-                  props.localName.text
-                ) : (
-                  <ruby>
-                    {props.localName.text}
-                    <rt>{props.localName.reading}</rt>
-                  </ruby>
-                )}
-              </span>
-            )}
-          </a>
-        </Title>
-        {props.beats === undefined ? null : <BeatMenu {...props.beats} />}
-        {!bar || props.edition === undefined ? null : (
-          <p class="Masthead-edition">
-            {props.edition.tag === undefined ? null : (
-              <strong class="Masthead-edition-tag">{props.edition.tag}</strong>
-            )}
-            <span class="Masthead-edition-text">
-              <time datetime={props.edition.dateTime}>{props.edition.date}</time>
-              {props.edition.line}
-            </span>
-          </p>
-        )}
-        {compact ? (
-          <div class="Masthead-end">
-            {props.links.length === 0 ? null : (
-              <nav class="Masthead-nav" aria-label={props.navLabel}>
-                {links(props.links, "Masthead-link")}
-              </nav>
-            )}
-            {tools === null || props.links.length === 0 ? (
-              tools
+    <div class="Masthead">
+      <a class="Masthead-home" href={props.home}>
+        <MastheadMark />
+        <span class="Masthead-name">{props.name}</span>
+        {localName === undefined ? null : (
+          <span class="Masthead-local">
+            {localName.reading === undefined ? (
+              localName.text
             ) : (
-              <>
-                <span class="Masthead-divider" aria-hidden="true" />
-                {tools}
-              </>
+              <ruby>
+                {localName.text}
+                <rt>{localName.reading}</rt>
+              </ruby>
             )}
-            {action}
-          </div>
-        ) : (
-          <nav class="Masthead-nav" aria-label={props.navLabel}>
-            {links(props.links, "Masthead-link")}
-          </nav>
+          </span>
         )}
-        {bar ? null : (
-          <details
-            class="Masthead-sections"
-            {...{ [MENU_ATTRIBUTE]: "" }}
-            open={props.open === true}
-          >
-            <summary class="Masthead-button">
-              {props.sectionsLabel}
-              <svg class="Masthead-chevron" viewBox="0 0 12 8" aria-hidden="true">
-                <path d="M1 1 L6 6 L11 1" />
-              </svg>
-            </summary>
-            <nav class="Masthead-list" aria-label={props.navLabel}>
-              {links(props.links, "Masthead-item")}
-            </nav>
-          </details>
-        )}
-      </div>
-      {props.tagline === undefined ? null : <p class="Masthead-tagline">{props.tagline}</p>}
-      {compact ? null : (
-        <div class="Masthead-wave" aria-hidden="true">
-          <svg
-            class="Masthead-sea"
-            viewBox="0 0 1280 44"
-            preserveAspectRatio="xMinYMid slice"
-            aria-hidden="true"
-          >
-            <path class="Masthead-swell" d={WAVE} />
-          </svg>
-          <div class="Masthead-voyage">
-            <Boat />
-          </div>
-        </div>
-      )}
+      </a>
+      {tools === undefined ? null : <div class="Masthead-tools">{tools}</div>}
     </div>
   );
 }

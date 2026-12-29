@@ -1,9 +1,9 @@
+import { withBaseline } from "@bd/static-site";
+import { type Files, localFiles } from "@bd/static-site/local";
 import type { Beat } from "../core/beats.ts";
-import { withBaseline } from "../core/headers.ts";
 import { createLanding } from "../core/landing.ts";
 import { type BoardReader, createBoardReader, memoryBoardCache } from "../core/live.ts";
 import type { Subscribe } from "../core/subscribe.ts";
-import { type Files, localFiles } from "./files.ts";
 import { localSubscribe } from "./subscribe.ts";
 
 export interface LocalLandingOptions {

@@ -41,12 +41,6 @@
     --type-kicker-style: normal;
     --type-kicker-tracking: var(--cjk-title-tracking);
     --type-clip-headline-tracking: var(--cjk-title-tracking);
-    --headline-lead-base: var(--cjk-lead-base);
-    --headline-lead-span: var(--cjk-lead-span);
-    --headline-second-base: var(--cjk-second-base);
-    --headline-second-span: var(--cjk-second-span);
-    --headline-third-base: var(--cjk-third-base);
-    --headline-third-span: var(--cjk-third-span);
 
     line-break: strict;
   }

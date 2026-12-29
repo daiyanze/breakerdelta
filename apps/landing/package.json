@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@bd/contracts": "workspace:*",
+    "@bd/static-site": "workspace:*",
     "@bd/ui": "workspace:*",
     "dicranum": "0.2.1",
     "zod": "^4.6.7"

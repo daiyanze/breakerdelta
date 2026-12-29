@@ -9,17 +9,15 @@ import {
   WaveHeight,
   WhoDoesWhat,
 } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import { FEED_PATH } from "../files.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
-import { REPOSITORY, siteFooter } from "./footer.tsx";
+import { REPOSITORY } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
-import { pageMasthead } from "./masthead.tsx";
+import { SitePage } from "./page.tsx";
 import { DATA_PATH, SOURCES_ID } from "./sources.tsx";
-import { pageStrip } from "./strip.tsx";
 import { whatItIs } from "./what-it-is.ts";
 
 export const ABOUT_PATH = "/about";
@@ -166,27 +164,16 @@ export async function aboutPage(ctx: RouteContext): Promise<{ document: JSX.Elem
   });
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
+      <SitePage
+        ctx={ctx}
+        meta={meta}
+        edition={edition}
         title={title}
-        head={languages.head}
-        data={languages.data}
+        languages={languages}
+        current="about"
       >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: "about",
-          name: meta.siteName,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          {aboutMain(meta, ctx, t)}
-        </main>
-        {siteFooter(ctx, meta, edition)}
-      </Document>
+        {aboutMain(meta, ctx, t)}
+      </SitePage>
     ),
   };
 }

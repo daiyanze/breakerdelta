@@ -188,10 +188,50 @@ async function scanGroup(
   return result;
 }
 
-function partStore(blobs: Blobs, slot: string, groupId: string) {
-  return (index: number, response: RawResponse) =>
-    blobs.put(rawPartKey(slot, groupId, index), JSON.stringify(response), "application/json");
+interface Due {
+  group: LaunchGroup;
+  adapter: Adapter;
 }
+
+async function scanGroups(
+  deps: ScanDeps,
+  db: Db,
+  slot: string,
+  nowMs: number,
+  due: readonly Due[],
+): Promise<GroupScan[]> {
+  const { settings } = await readSettings(db, nowMs);
+  const places = atMost(settings.fetchConcurrency);
+  const fetchOne = perHost(
+    settings.fetchPerHost,
+    (url: string) =>
+      fetchSource(url, {
+        timeoutMs: settings.fetchTimeoutSeconds * 1000,
+        userAgent: userAgent(settings.canonicalOrigin),
+        retries: settings.fetchRetries,
+        retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
+        maxBytes: settings.fetchMaxKilobytes * 1024,
+        fetch: deps.fetch,
+        hold: () => places.enter(),
+        ...(deps.sleep ? { sleep: deps.sleep } : {}),
+      }),
+    HOST_DOWN,
+  );
+  return Promise.all(
+    due.map(({ group, adapter }) =>
+      scanGroup(group, adapter, nowMs, fetchOne, (index, response) =>
+        deps.blobs.put(
+          rawPartKey(slot, group.id, index),
+          JSON.stringify(response),
+          "application/json",
+        ),
+      ),
+    ),
+  );
+}
+
+const insertResult = (db: Db, slot: string, { parts: _, ...scan }: GroupScan) =>
+  db.insert(scanResults).values({ slot, ...scan });
 
 function putIndex(blobs: Blobs, slot: string, scan: GroupScan, fetchedAt: number) {
   const raw: RawScan = { groupId: scan.groupId, slot, fetchedAt, responses: [], parts: scan.parts };
@@ -212,24 +252,6 @@ export function scanStep(deps: ScanDeps): Step {
     name: "scan",
     async run(ctx): Promise<ScanOutput> {
       const nowMs = ctx.now();
-      const { settings } = await readSettings(ctx.db, nowMs);
-      const places = atMost(settings.fetchConcurrency);
-      const fetchOne = perHost(
-        settings.fetchPerHost,
-        (url: string) =>
-          fetchSource(url, {
-            timeoutMs: settings.fetchTimeoutSeconds * 1000,
-            userAgent: userAgent(settings.canonicalOrigin),
-            retries: settings.fetchRetries,
-            retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
-            maxBytes: settings.fetchMaxKilobytes * 1024,
-            fetch: deps.fetch,
-            hold: () => places.enter(),
-            ...(deps.sleep ? { sleep: deps.sleep } : {}),
-          }),
-        HOST_DOWN,
-      );
-
       const last = await lastGoodScans(ctx.db, ctx.slot);
       const desk = await switches(ctx.db);
       const output: ScanOutput = {
@@ -239,7 +261,7 @@ export function scanStep(deps: ScanDeps): Step {
         noAdapter: [],
         off: [],
       };
-      const due: { group: LaunchGroup; adapter: Adapter }[] = [];
+      const due: Due[] = [];
       for (const listed of deps.groups) {
         const set = desk.get(listed.id);
         const group = set ? { ...listed, minIntervalMinutes: set.minIntervalMinutes } : listed;
@@ -251,11 +273,7 @@ export function scanStep(deps: ScanDeps): Step {
         } else due.push({ group, adapter });
       }
 
-      const scans = await Promise.all(
-        due.map(({ group, adapter }) =>
-          scanGroup(group, adapter, nowMs, fetchOne, partStore(deps.blobs, ctx.slot, group.id)),
-        ),
-      );
+      const scans = await scanGroups(deps, ctx.db, ctx.slot, nowMs, due);
 
       for (const scan of scans) {
         if (!scan.ok) {
@@ -267,16 +285,8 @@ export function scanStep(deps: ScanDeps): Step {
         output.fetched.push(scan.groupId);
       }
 
-      const rows = scans.map((s) => ({
-        slot: ctx.slot,
-        groupId: s.groupId,
-        ok: s.ok,
-        httpStatus: s.httpStatus,
-        itemCount: s.itemCount,
-        error: s.error,
-      }));
       const clear = ctx.db.delete(scanResults).where(eq(scanResults.slot, ctx.slot));
-      await ctx.db.batch([clear, ...rows.map((row) => ctx.db.insert(scanResults).values(row))]);
+      await ctx.db.batch([clear, ...scans.map((s) => insertResult(ctx.db, ctx.slot, s))]);
       return output;
     },
   };
@@ -303,36 +313,15 @@ export async function rescanMissing(
   nowMs: number,
   before: ScanOutput,
 ): Promise<Rescan> {
-  const { settings } = await readSettings(db, nowMs);
-  const places = atMost(settings.fetchConcurrency);
-  const fetchOne = perHost(
-    settings.fetchPerHost,
-    (url: string) =>
-      fetchSource(url, {
-        timeoutMs: settings.fetchTimeoutSeconds * 1000,
-        userAgent: userAgent(settings.canonicalOrigin),
-        retries: settings.fetchRetries,
-        retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
-        maxBytes: settings.fetchMaxKilobytes * 1024,
-        fetch: deps.fetch,
-        hold: () => places.enter(),
-        ...(deps.sleep ? { sleep: deps.sleep } : {}),
-      }),
-    HOST_DOWN,
-  );
   const desk = await switches(db);
-  const due: { group: LaunchGroup; adapter: Adapter }[] = [];
+  const due: Due[] = [];
   for (const id of await missedGroups(db, slot)) {
     const listed = deps.groups.find((g) => g.id === id);
     const adapter = deps.adapters[id];
     if (!listed || !adapter || desk.get(id)?.enabled === false) continue;
     due.push({ group: listed, adapter });
   }
-  const scans = await Promise.all(
-    due.map(({ group, adapter }) =>
-      scanGroup(group, adapter, nowMs, fetchOne, partStore(deps.blobs, slot, group.id)),
-    ),
-  );
+  const scans = await scanGroups(deps, db, slot, nowMs, due);
 
   const recovered: string[] = [];
   for (const scan of scans) {
@@ -344,14 +333,7 @@ export async function rescanMissing(
     db
       .delete(scanResults)
       .where(and(eq(scanResults.slot, slot), eq(scanResults.groupId, s.groupId))),
-    db.insert(scanResults).values({
-      slot,
-      groupId: s.groupId,
-      ok: s.ok,
-      httpStatus: s.httpStatus,
-      itemCount: s.itemCount,
-      error: s.error,
-    }),
+    insertResult(db, slot, s),
   ]);
   if (first) await db.batch([first, ...rest]);
   const output = await scanOutputFromRows(db, slot, before);

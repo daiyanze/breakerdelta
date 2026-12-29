@@ -1,10 +1,10 @@
 /** @jsxImportSource dicranum */
 import type { Language } from "@bd/contracts";
+import { pathIn } from "@bd/static-site";
 import { LandingNotFound } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import type { Beat } from "../beats.ts";
-import { pathIn } from "../languages.ts";
 import { beatFront } from "../links.ts";
 import { translator } from "../strings/index.ts";
 import { ICON_LINKS } from "./head.tsx";

@@ -188,21 +188,17 @@ describe("a report's page (owner, 2026-12-22)", () => {
     const issues = [
       ...out.matchAll(/<a class="ReportIssue-issue" href="([^"]+)"( aria-current="page")?>/g),
     ];
-    expect(issues.map((m) => [m[1], m[2] !== undefined])).toEqual(
-      Array(2)
-        .fill([
-          ["/ja/reports/daily/2026-12-01", false],
-          ["/ja/reports/daily/2026-11-19", true],
-          ["/ja/reports/daily/2026-11-17", false],
-        ])
-        .flat(),
-    );
+    expect(issues.map((m) => [m[1], m[2] !== undefined])).toEqual([
+      ["/ja/reports/daily/2026-12-01", false],
+      ["/ja/reports/daily/2026-11-19", true],
+      ["/ja/reports/daily/2026-11-17", false],
+    ]);
     expect(out).toMatch(/reports\/daily\/2026-11-17"><strong>[^<]*17[^<]*<\/strong><\/a>/);
   });
 
   test("a report alone in its archive has no list of past issues and no links around it", async () => {
     const out = main(await page(busy, "/reports/daily"));
-    expect(out).not.toContain("ReportIssue-shelf");
+    expect(out).not.toContain("ReportIssue-drawer");
     expect(out).not.toContain("ReportIssue-pager");
   });
 

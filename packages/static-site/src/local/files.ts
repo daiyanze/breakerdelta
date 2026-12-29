@@ -1,7 +1,7 @@
 import { join, normalize, resolve, sep } from "node:path";
 import { buildClient, type ClientFile } from "@bd/ui/build";
 
-export const SITE_PUBLIC = resolve(import.meta.dir, "../../../web/public");
+export const SITE_PUBLIC = resolve(import.meta.dir, "../../../../apps/web/public");
 
 const TYPES: Readonly<Record<string, string>> = {
   woff2: "font/woff2",

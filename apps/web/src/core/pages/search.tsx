@@ -12,7 +12,6 @@ import {
   type SearchSourceRow,
   type SearchWaveRow,
 } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { SEARCH_ECHOES_FIRST } from "@bd/ui/tokens";
 import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
@@ -22,12 +21,10 @@ import { NAMES } from "./categories.ts";
 import { webUrl } from "./clippings.tsx";
 import { localClock } from "./clock.ts";
 import { stampDate } from "./dates.ts";
-import { siteFooter } from "./footer.tsx";
 import { headline } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
-import { pageMasthead } from "./masthead.tsx";
+import { SitePage } from "./page.tsx";
 import { DATA_PATH, SOURCES_ID } from "./sources.tsx";
-import { pageStrip } from "./strip.tsx";
 
 export const SEARCH_PATH = "/search";
 
@@ -335,38 +332,27 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: JSX.Ele
   });
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
+      <SitePage
+        ctx={ctx}
+        meta={meta}
+        edition={edition}
         title={title}
-        head={languages.head}
-        data={languages.data}
+        languages={languages}
+        current="search"
       >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: "search",
-          name: meta.siteName,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          <SearchBox
-            action={pathIn(SEARCH_PATH, ctx.lang, meta)}
-            label={t("search.label")}
-            heading={{
-              page: t("colophon.page", { n: Object.keys(NAMES).length + 4 }),
-              title: name,
-            }}
-            query={query}
-            button={name}
-            {...(found?.box ?? {})}
-          />
-          {found?.body}
-        </main>
-        {siteFooter(ctx, meta, edition)}
-      </Document>
+        <SearchBox
+          action={pathIn(SEARCH_PATH, ctx.lang, meta)}
+          label={t("search.label")}
+          heading={{
+            page: t("colophon.page", { n: Object.keys(NAMES).length + 4 }),
+            title: name,
+          }}
+          query={query}
+          button={name}
+          {...(found?.box ?? {})}
+        />
+        {found?.body}
+      </SitePage>
     ),
   };
 }

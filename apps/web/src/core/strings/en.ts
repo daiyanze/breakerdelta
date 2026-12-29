@@ -129,7 +129,6 @@ export const en = {
   "theme.toDark": "Switch to dark mode",
   "theme.toLight": "Switch to light mode",
   "nav.label": "Main",
-  "nav.sections": "Sections",
   "nav.front": "Front page",
   "nav.sources": "Sources",
   "colophon.index": "In this issue",
@@ -395,7 +394,6 @@ export const en = {
   "summary.by": "Written by AI, version {version}, {when}",
   "summary.versions": "Earlier versions ({count})",
   "life.event.went_flat": "went flat",
-  "summary.name": "What happened",
   "summary.when": "{month} {day} at {time}",
   "summary.version.first": "Version {version}, written {when}.",
   "summary.version.later": "Version {version}, updated {when}.",
@@ -431,7 +429,6 @@ export const en = {
   "imported.clippings.one":
     "One page the old texts linked to that still answered when it was imported. Nothing here was measured.",
   "imported.meta": "Imported from Breaker Delta before 1.0: {headline}",
-  "summary.model.link": "How Breaker Delta works",
   "summary.unread.label": "Source text not read",
   "summary.unread":
     "This summary rests on the sources' own titles and descriptions only; their articles were not read.",

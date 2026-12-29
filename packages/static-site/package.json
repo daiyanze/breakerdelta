@@ -1,0 +1,17 @@
+{
+  "name": "@bd/static-site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/core/index.ts",
+    "./local": "./src/local/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.bun.json"
+  },
+  "dependencies": {
+    "@bd/contracts": "workspace:*",
+    "@bd/ui": "workspace:*"
+  }
+}

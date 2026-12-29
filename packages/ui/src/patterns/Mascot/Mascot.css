@@ -10,20 +10,8 @@
     inline-size: var(--mascot-delta-napping);
   }
 
-  .Mascot:where([data-mascot="delta"][data-pose="half-awake"]) {
-    inline-size: var(--mascot-delta-half-awake);
-  }
-
-  .Mascot:where([data-mascot="delta"][data-pose="standing"]) {
-    inline-size: var(--mascot-delta-standing);
-  }
-
   .Mascot:where([data-mascot="delta"][data-pose="walking"]) {
     inline-size: var(--mascot-delta-walking);
-  }
-
-  .Mascot:where([data-mascot="delta"][data-pose="stretching"]) {
-    inline-size: var(--mascot-delta-stretching);
   }
 
   .Mascot:where([data-mascot="delta"][data-pose="sitting"]) {
@@ -38,14 +26,6 @@
     inline-size: var(--mascot-delta-curled-up);
   }
 
-  .Mascot:where([data-mascot="delta"][data-pose="peeking"]) {
-    inline-size: var(--mascot-delta-peeking);
-  }
-
-  .Mascot:where([data-mascot="breaker"][data-pose="far"]) {
-    inline-size: var(--mascot-breaker-far);
-  }
-
   .Mascot:where([data-mascot="breaker"][data-pose="flying"]) {
     inline-size: var(--mascot-breaker-flying);
   }
@@ -56,10 +36,6 @@
 
   .Mascot:where([data-mascot="breaker"][data-pose="standing"]) {
     inline-size: var(--mascot-breaker-standing);
-  }
-
-  .Mascot:where([data-mascot="breaker"][data-pose="floating"]) {
-    inline-size: var(--mascot-breaker-floating);
   }
 
   .Mascot:where([data-mascot="breaker"][data-pose="front"]) {

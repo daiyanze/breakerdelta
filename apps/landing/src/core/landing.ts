@@ -1,19 +1,22 @@
 import type { Language } from "@bd/contracts";
+import {
+  locate,
+  ROBOTS_PATH,
+  SITEMAP_PATH,
+  serveRobots,
+  serveSitemap,
+  withBaseline,
+} from "@bd/static-site";
 import { renderDocument } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import { type Beat, liveBeats } from "./beats.ts";
 import {
+  AGENT_LINK_HEADER,
   AI_CATALOG_PATH,
   LLMS_PATH,
-  ROBOTS_PATH,
-  SITEMAP_PATH,
   serveAiCatalog,
   serveLlms,
-  serveRobots,
-  serveSitemap,
 } from "./files.ts";
-import { withBaseline } from "./headers.ts";
-import { locate } from "./languages.ts";
 import type { Background, BoardReader } from "./live.ts";
 import { notFoundPage } from "./pages/not-found.tsx";
 import { beatRedirect, redirectTo } from "./redirects.ts";
@@ -54,7 +57,10 @@ export function createLanding(options: LandingOptions): Landing {
   };
   return {
     async fetch(request, background) {
-      const res = withBaseline(await answer(request, site, () => boards(background)));
+      const res = withBaseline(
+        await answer(request, site, () => boards(background)),
+        AGENT_LINK_HEADER,
+      );
       return request.method === "HEAD" ? new Response(null, res) : res;
     },
   };
@@ -85,7 +91,7 @@ async function answer(
   }
   if (request.method !== "GET" && request.method !== "HEAD")
     return text("method not allowed\n", 405);
-  if (url.pathname === SITEMAP_PATH) return serveSitemap(url);
+  if (url.pathname === SITEMAP_PATH) return serveSitemap(url, ["/"]);
   if (url.pathname === ROBOTS_PATH) return serveRobots(url);
   if (url.pathname === LLMS_PATH) return serveLlms(url, site.beats);
   if (url.pathname === AI_CATALOG_PATH) return serveAiCatalog(url, site.beats);

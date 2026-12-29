@@ -128,7 +128,6 @@ export const ja: Table = {
   "theme.toDark": "ダークモードに切り替える",
   "theme.toLight": "ライトモードに切り替える",
   "nav.label": "メイン",
-  "nav.sections": "セクション",
   "nav.front": "一面",
   "nav.sources": "ソース",
   "colophon.index": "この号の各面",
@@ -391,7 +390,6 @@ export const ja: Table = {
   "summary.by": "AI が作成、第 {version} 版、{when}",
   "summary.versions": "以前の版（{count}）",
   "life.event.went_flat": "凪になる",
-  "summary.name": "何が起きたか",
   "summary.when": "{month}{day}日 {time}",
   "summary.version.first": "第 {version} 版、{when} 作成。",
   "summary.version.later": "第 {version} 版、{when} 更新。",
@@ -427,7 +425,6 @@ export const ja: Table = {
   "imported.clippings.one":
     "旧テキストがリンクし、取り込み時にまだ開けたページ 1 件。ここでは何も測っていません。",
   "imported.meta": "1.0 以前の波頭から取り込み：{headline}",
-  "summary.model.link": "Breaker Delta の仕組み",
   "summary.unread.label": "原文未読",
   "summary.unread":
     "この要約は情報源自身の見出しと説明だけに基づいています。記事本文は読んでいません。",

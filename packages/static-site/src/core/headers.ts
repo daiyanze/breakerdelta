@@ -1,5 +1,4 @@
 import { THEME_SCRIPT_HASH } from "@bd/ui/runtime";
-import { AGENT_LINK_HEADER } from "./files.ts";
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -22,13 +21,17 @@ export const BASELINE_HEADERS: Readonly<Record<string, string>> = {
   "content-security-policy": CONTENT_SECURITY_POLICY,
 };
 
-export function withBaseline(res: Response): Response {
+export function withBaseline(res: Response, link?: string): Response {
   const headers = new Headers(res.headers);
   for (const [name, value] of Object.entries(BASELINE_HEADERS)) {
     if (!headers.has(name)) headers.set(name, value);
   }
-  if (headers.get("content-type")?.startsWith("text/html") === true && !headers.has("link")) {
-    headers.set("link", AGENT_LINK_HEADER);
+  if (
+    headers.get("content-type")?.startsWith("text/html") === true &&
+    link !== undefined &&
+    !headers.has("link")
+  ) {
+    headers.set("link", link);
   }
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }

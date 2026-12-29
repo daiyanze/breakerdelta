@@ -1,23 +1,15 @@
 /** @jsxImportSource dicranum */
 import type { Edition, ImportedTopicPage, Language, SiteMeta } from "@bd/contracts";
-import {
-  StorySheet,
-  TopicHeader,
-  type TopicHeaderProps,
-  type WhatHappenedProps,
-} from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
+import { StorySheet, TopicHeader, type TopicHeaderProps } from "@bd/ui/patterns";
 import { topicTag } from "../cache.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { ARCHIVE_PATH, archiveDayPath } from "./archive-path.ts";
 import { stampDate } from "./dates.ts";
-import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
-import { pageMasthead } from "./masthead.tsx";
+import { SitePage } from "./page.tsx";
 import { linkedPages } from "./story.ts";
-import { pageStrip } from "./strip.tsx";
 import { at, inLanguage, WHO_DOES_WHAT, WHO_SECTION } from "./summary.tsx";
 
 export function importedLede(
@@ -36,82 +28,51 @@ export function importedLede(
     : t("imported.lede", { count, first, last });
 }
 
-export function importedSummary(
-  topic: ImportedTopicPage,
-  meta: SiteMeta,
-  lang: Language,
-  t: Translate,
-): WhatHappenedProps {
-  const { summary } = topic;
-  const body = inLanguage(summary.texts, lang, meta.defaultLanguage);
-  const when = (instant: string) => at(instant, meta.timeZone, t);
-  const reason = (version: number) => ({
-    lang,
-    text: t(version === 1 ? "imported.reason.first" : "imported.reason.later"),
-  });
-  return {
-    id: "summary",
-    name: t("summary.name"),
-    summary: {
-      kind: "published",
-      labels: [],
-      corrections: [],
-      body: { lang: body.lang, text: body.body },
-      version: t(summary.version === 1 ? "summary.version.first" : "summary.version.later", {
-        version: summary.version,
-        when: when(summary.publishedAt),
-      }),
-      reason: reason(summary.version),
-      model: {
-        text: t("imported.model"),
-        link: {
-          href: pathIn(WHO_DOES_WHAT, lang, meta) + WHO_SECTION,
-          text: t("summary.model.link"),
-        },
-      },
-      ...(topic.earlierVersions.length === 0
-        ? {}
-        : {
-            earlier: {
-              name: t("summary.earlier", { count: topic.earlierVersions.length }),
-              versions: topic.earlierVersions.map((v) => ({
-                version: v.version,
-                text: t("summary.earlier.version", {
-                  version: v.version,
-                  when: when(v.publishedAt),
-                }),
-                reason: reason(v.version),
-              })),
-            },
-          }),
-    },
-  };
-}
-
 export function importedStory(
   topic: ImportedTopicPage,
   meta: SiteMeta,
   lang: Language,
   t: Translate,
 ): TopicHeaderProps {
-  const { summary } = importedSummary(topic, meta, lang, t);
-  if (summary.kind !== "published") throw new Error("an imported topic has a text");
-  const path = pathIn(`/topic/${topic.slug}`, lang, meta);
+  const { summary, earlierVersions } = topic;
+  const body = inLanguage(summary.texts, lang, meta.defaultLanguage);
+  const when = (instant: string) => at(instant, meta.timeZone, t);
+  const version = t(summary.version === 1 ? "summary.version.first" : "summary.version.later", {
+    version: summary.version,
+    when: when(summary.publishedAt),
+  });
   return {
     id: "story",
     summary: {
       kind: "published",
       cautions: [],
-      body: summary.body,
+      body: { lang: body.lang, text: body.body },
       corrections: [],
       by: {
-        text: `${summary.version} ${summary.model.text}`,
-        href: summary.model.link.href,
+        text: `${version} ${t("imported.model")}`,
+        href: pathIn(WHO_DOES_WHAT, lang, meta) + WHO_SECTION,
       },
-      ...(summary.earlier === undefined ? {} : { earlier: summary.earlier }),
+      ...(earlierVersions.length === 0
+        ? {}
+        : {
+            earlier: {
+              name: t("summary.earlier", { count: earlierVersions.length }),
+              versions: earlierVersions.map((v) => ({
+                version: v.version,
+                text: t("summary.earlier.version", {
+                  version: v.version,
+                  when: when(v.publishedAt),
+                }),
+                reason: {
+                  lang,
+                  text: t(v.version === 1 ? "imported.reason.first" : "imported.reason.later"),
+                },
+              })),
+            },
+          }),
     },
     copy: {
-      path,
+      path: pathIn(`/topic/${topic.slug}`, lang, meta),
       label: t("topic.copy"),
       copied: t("topic.copied"),
       failed: t("topic.notCopied"),
@@ -158,43 +119,25 @@ export async function importedTopicPage(
   }
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
-        title={title}
-        head={languages.head}
-        data={languages.data}
-      >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: null,
-          name: meta.siteName,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          <StorySheet
-            id="story"
-            kicker={{ text: t("archive.title"), href: pathIn(ARCHIVE_PATH, ctx.lang, meta) }}
-            back={{ text: t("story.back"), href: pathIn("/", ctx.lang, meta) }}
-            title={heading}
-            byline=""
-            note={importedLede(topic, ctx.lang, meta.timeZone, t)}
-            factsName={t("imported.editions")}
-            facts={[...days].map(([day, version]) => ({
-              label: stampDate(`${day}T12:00:00Z`, ctx.lang, "UTC"),
-              value: t(version === 1 ? "archive.tag.first" : "archive.tag.again"),
-              href: pathIn(archiveDayPath(day), ctx.lang, meta),
-            }))}
-            {...(reports === undefined ? {} : { reports })}
-          >
-            <TopicHeader {...importedStory(topic, meta, ctx.lang, t)} />
-          </StorySheet>
-        </main>
-        {siteFooter(ctx, meta, edition)}
-      </Document>
+      <SitePage ctx={ctx} meta={meta} edition={edition} title={title} languages={languages}>
+        <StorySheet
+          id="story"
+          kicker={{ text: t("archive.title"), href: pathIn(ARCHIVE_PATH, ctx.lang, meta) }}
+          back={{ text: t("story.back"), href: pathIn("/", ctx.lang, meta) }}
+          title={heading}
+          byline=""
+          note={importedLede(topic, ctx.lang, meta.timeZone, t)}
+          factsName={t("imported.editions")}
+          facts={[...days].map(([day, version]) => ({
+            label: stampDate(`${day}T12:00:00Z`, ctx.lang, "UTC"),
+            value: t(version === 1 ? "archive.tag.first" : "archive.tag.again"),
+            href: pathIn(archiveDayPath(day), ctx.lang, meta),
+          }))}
+          {...(reports === undefined ? {} : { reports })}
+        >
+          <TopicHeader {...importedStory(topic, meta, ctx.lang, t)} />
+        </StorySheet>
+      </SitePage>
     ),
     headers: { "cache-tag": topicTag(topic.id) },
   };
