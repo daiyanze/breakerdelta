@@ -54,7 +54,7 @@ describe("an edition has its own URL", () => {
     const page = await res.text();
     expect(page).toContain("<title>The 11:00 edition, Nov 19 · Breaker Delta</title>");
     // The dateline names the edition; under the news, the way back.
-    expect(page).toContain('<span class="LandingNameplate-edition">11:00 edition</span>');
+    expect(page).toContain('<span class="LandingNameplate-edition">No. 41 11:00 edition</span>');
     expect(page).toContain(
       '<a class="Button" href="/" data-variant="secondary">Back to the latest edition</a>',
     );

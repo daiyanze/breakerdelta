@@ -67,6 +67,7 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "retried_at",
     "retried_by",
   ],
+  issues: ["slot", "number"],
   run_steps: [
     "slot",
     "step",

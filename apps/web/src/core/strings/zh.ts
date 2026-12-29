@@ -68,6 +68,7 @@ export const zh: Table = {
   "sheet.wire": "各方报道",
   "sheet.wire.all": "全部 {count} 条报道",
   "bar.tag": "{time} 版",
+  "bar.issue": "第 {number} 期",
   "bar.date": "{month}{day}日 {weekday}",
   "search.name": "搜索",
   "search.label": "搜索标题、摘要和来源名称",

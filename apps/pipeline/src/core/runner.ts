@@ -101,6 +101,16 @@ async function finish(
     .where(eq(runs.slot, slot));
 }
 
+/**
+ * Gives a finished run its edition number, the next one (migration 0029).
+ * Once: a run that already has a number keeps it, so a retry changes none.
+ */
+async function number(db: Db, slot: string) {
+  await db.run(sql`INSERT INTO issues (slot, number)
+    SELECT ${slot}, (SELECT COALESCE(MAX(number), 0) + 1 FROM issues)
+    WHERE NOT EXISTS (SELECT 1 FROM issues WHERE slot = ${slot})`);
+}
+
 export async function runSlot(
   db: Db,
   now: () => number,
@@ -141,6 +151,7 @@ export async function runSlot(
     return { status: "failed", resumed, ...failed };
   }
   await finish(db, slot, "done", now(), written());
+  await number(db, slot);
   return { status: "done", resumed };
 }
 
@@ -278,5 +289,6 @@ export async function continueRetry(
   const failed = await execute(db, now, slot, steps, options, outputs);
   const status = failed && run.status !== "done" ? "failed" : "done";
   await finish(db, slot, status, now(), written());
+  if (status === "done") await number(db, slot);
   return failed ? { status: "failed", since, ...failed } : { status: "done", since };
 }

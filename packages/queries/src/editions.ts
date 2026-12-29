@@ -13,7 +13,7 @@ import {
   UMAMI_CLOUD_SCRIPT,
 } from "@bd/contracts";
 import { slotId, slotStart } from "@bd/core";
-import { runs, settingsHistory, wavePoints } from "@bd/db";
+import { issues, runs, settingsHistory, wavePoints } from "@bd/db";
 import { and, asc, eq, gte, lt, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { earlySignals } from "./early.ts";
@@ -149,10 +149,16 @@ export async function edition(
   const formed = waves
     .filter((w) => dayOf(w.formedAt, timeZone) === today)
     .sort((a, b) => a.formedAt - b.formedAt || (a.slug < b.slug ? -1 : 1));
+  const numbered = await ctx.db
+    .select({ number: issues.number })
+    .from(issues)
+    .where(eq(issues.slot, slot))
+    .get();
   return {
     slot,
     startsAt: time(at),
     label: clockOf(at, timeZone),
+    issue: numbered?.number ?? null,
     seaState: seaState(formed.length),
     waveCount: ranking.length,
     formedToday: formed.length,

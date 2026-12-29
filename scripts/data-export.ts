@@ -44,6 +44,8 @@ export const TABLES = [
   "source_texts",
   "source_members",
   "runs",
+  // Migration 0029: the editions' numbers, so a restored site counts on from them.
+  "issues",
   "run_steps",
   "scan_results",
   "echoes",

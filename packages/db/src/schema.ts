@@ -113,6 +113,16 @@ export const runs = sqliteTable("runs", {
   retriedBy: text("retried_by"),
 });
 
+/**
+ * An edition's number (migration 0029): one row per finished run, in the
+ * order the runs finished. Apart from `runs`, which retention prunes, so a
+ * number never changes. Written once by the step runner; never updated.
+ */
+export const issues = sqliteTable("issues", {
+  slot: text("slot").primaryKey(),
+  number: integer("number").notNull().unique(),
+});
+
 /** One finished or failed step of a run (the step runner, #171). */
 export const runSteps = sqliteTable(
   "run_steps",

@@ -80,6 +80,7 @@ export const en = {
   "sheet.wire": "From the sources",
   "sheet.wire.all": "All {count} reports",
   "bar.tag": "{time} edition",
+  "bar.issue": "No. {number}",
   "bar.date": "{weekday}, {month} {day}",
   "search.name": "Search",
   "search.label": "Search headlines, summaries and source names",
