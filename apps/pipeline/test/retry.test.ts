@@ -4,7 +4,7 @@
  * SQLite, memory blobs and a fake fetch; no fetched text.
  */
 import { describe, expect, test } from "bun:test";
-import { drizzleOver, runSteps, runs } from "@bd/db";
+import { drizzleOver, runSteps } from "@bd/db";
 import type { DeskEditor, SqlValue } from "@bd/ports";
 import { eq } from "drizzle-orm";
 import { createPipeline } from "../src/core/app.ts";

@@ -161,7 +161,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     echoRows(ctx, sql`e.topic_id = ${wave.id} AND e.first_slot <= ${board}`),
   ]);
   const time = (ms: number) => instant(ms, timeZone);
-  const { ids: mergedIds, merged, slugOf } = mergedInto;
+  const { merged, slugOf } = mergedInto;
   const rest = Promise.all([
     ctx.db
       .select({ slot: wavePoints.slot, height: wavePoints.height })
