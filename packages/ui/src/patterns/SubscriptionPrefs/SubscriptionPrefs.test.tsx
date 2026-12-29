@@ -104,4 +104,20 @@ describe("the subscription preferences page's content", () => {
       "You follow no wave yet.",
     );
   });
+
+  test("with a stamp, each report is a drawn newspaper that is its checkbox, and what it brings is listed under the row (owner's prototype, 2026-12-28)", () => {
+    const props = prefsStates.states.papers as SubscriptionPrefsProps;
+    const html = body(props);
+    expect(html.match(/<label class="SubscriptionPrefs-paper" data-stamp="✓">/g)).toHaveLength(3);
+    expect(html).toContain('<input type="checkbox" name="reports" value="daily" checked>');
+    expect(html).toContain('<input type="checkbox" name="reports" value="monthly">');
+    expect(html).toContain('<span class="SubscriptionPrefs-when">Mondays</span>');
+    expect(html).toContain(
+      "<dt>Weekly</dt><dd>Every Monday at 08:00: the seven tallest waves.</dd>",
+    );
+    // One checkbox per report: the rows of boxes are not drawn as well.
+    expect(html.match(/name="reports"/g)).toHaveLength(3);
+    expect(html).not.toContain('class="SubscriptionPrefs-option"');
+    expect(html).toContain('<input type="hidden" name="reports-form" value="1">');
+  });
 });

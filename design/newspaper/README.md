@@ -226,5 +226,5 @@ The pages a link in an e-mail lands on (`MailAnswer`) and the preferences
 page (`SubscriptionPrefs`) are one centred column on the newspaper's
 pages, by CSS alone under `:root[data-sheet]`: the mascot over the title
 on the first, a head over a double rule and the form's groups between thin
-rules on the second. The prototype draws the report choice as three small
-newspapers; the preferences page keeps plain rows.
+rules on the second. The report choice on the preferences page is the three small
+newspapers of the subscribe form, with what each brings listed under them.
