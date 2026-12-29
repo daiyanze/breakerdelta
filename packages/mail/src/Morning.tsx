@@ -12,9 +12,17 @@ import type { ReactElement } from "react";
 import { Block, Button, type Frame, type Link, Shell, TextLink } from "./Shell.tsx";
 import { font, HAIR, INK, INK_2, SPACE, THIN } from "./style.ts";
 
-/** A wave in a list: its height, its name and one line about it. */
+/**
+ * A wave in a list: its name and one line about it, after its place in the
+ * list when it has one (owner's prototype, 2026-12-28: a ranked list, the
+ * height said in `meta`), else after its height.
+ */
 export interface WaveLine {
   height: string;
+  /** Its place in the list, "2"; shown in place of the height. */
+  rank?: string;
+  /** One sentence of its summary, under the title; left out when none may be shown. */
+  summary?: string;
   title: string;
   meta: string;
   href: string;
@@ -114,7 +122,7 @@ export function WaveRows({ waves }: { waves: WaveLine[] }): ReactElement {
         {waves.map((w) => (
           <tr key={w.href}>
             <td
-              width={64}
+              width={w.rank === undefined ? 64 : 40}
               valign="top"
               style={{
                 ...font("clip-headline"),
@@ -124,15 +132,27 @@ export function WaveRows({ waves }: { waves: WaveLine[] }): ReactElement {
                 borderTop: `${THIN} solid ${HAIR}`,
               }}
             >
-              {w.height}
+              {w.rank ?? w.height}
             </td>
             <td
               valign="top"
               style={{ padding: `${SPACE.sm} 0`, borderTop: `${THIN} solid ${HAIR}` }}
             >
-              <a href={w.href} style={{ color: INK, textDecoration: "none", ...font("label") }}>
+              <a
+                href={w.href}
+                style={{
+                  color: INK,
+                  textDecoration: "none",
+                  ...font(w.rank === undefined ? "label" : "clip-headline"),
+                }}
+              >
                 {w.title}
               </a>
+              {w.summary === undefined ? null : (
+                <p style={{ margin: `${SPACE.xs} 0 0`, ...font("small"), color: INK }}>
+                  {w.summary}
+                </p>
+              )}
               <MetaLine meta={w.meta} follow={w.follow} />
             </td>
           </tr>
