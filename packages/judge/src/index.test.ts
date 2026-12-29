@@ -22,10 +22,6 @@ const validate: Validate<{ n: number }> = (raw) => {
     : { ok: false, error: "n must be a number" };
 };
 
-/**
- * Fake fetch: answers per host from a queue; a number means an HTTP status,
- * an object a completion with that `usage`.
- */
 function fakeFetch(
   script: Record<string, (string | number | { content: string; usage: unknown })[]>,
 ) {
@@ -235,7 +231,6 @@ describe("parseJson", () => {
 
 describe("chainDriver", () => {
   const input = { echoes: [{ id: "e1", title: "Rocket ships" }], topics: [] };
-  /** Test prompts: the input as JSON. Not a real prompt (#43, #44). */
   const prompts: DriverPrompts = {
     assign: (i) => [{ role: "user", content: JSON.stringify(i) }],
     summarize: (i) => [{ role: "user", content: JSON.stringify(i) }],

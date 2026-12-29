@@ -1,18 +1,3 @@
-/**
- * The belong prompt (ADR 0047): one tool-less call that reads a topic's name,
- * the titles of echoes already found to belong and the echoes not checked
- * yet, and names those that are not part of the story. Its answer is
- * checked against `BelongResultSchema`; code drops it when it names an echo
- * that was not offered and decides what leaves the topic
- * (`belongDecision` in `@bd/core`, invariant 1).
- *
- * - **Instructions** are the system message. They hold no input text.
- * - **Data** is the user message: one JSON object inside a marker pair,
- *   written with `<`, `>` and `&` as JSON escapes, as the assign prompt
- *   does. No source name, group, URL or count goes in.
- *
- * Change the text and you change `version`.
- */
 import type { BelongInput } from "./driver.ts";
 import type { ChatMessage } from "./index.ts";
 import type { Prompt } from "./prompts.ts";
@@ -42,7 +27,6 @@ When in doubt, the item belongs. Name an item only when you are sure.
 Answer with only this JSON, no other text. Use the ids exactly as given, and only ids from "echoes". When every item belongs, the list is empty:
 {"notThisStory":["<echo id>"]}`;
 
-/** JSON whose text holds no `<`, `>` or `&`; it parses to the same value. */
 function inertJson(value: unknown): string {
   return JSON.stringify(value)
     .replaceAll("<", "\\u003c")

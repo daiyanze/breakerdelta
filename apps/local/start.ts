@@ -132,7 +132,6 @@ const pipeline = startPipeline({
   vars: {
     PROBE_TOKEN: env.PROBE_TOKEN,
     REPORT_TOKEN: env.REPORT_TOKEN,
-    BD_JOBS_TOKEN: env.BD_JOBS_TOKEN,
     MODEL_DRIVER: env.MODEL_DRIVER,
     BD_PROVIDER_KEYS: env.BD_PROVIDER_KEYS,
     BD_SETUP: env.BD_SETUP === "skip" ? "skip" : "wait",

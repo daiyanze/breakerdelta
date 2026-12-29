@@ -1042,8 +1042,7 @@ export const en = {
     "{task}: {ok} answered, {invalid} failed the checks, {error} got no answer, {fallbacks} on a fallback provider.",
   "desktab.rnTaskAssign": "Model calls, grouping",
   "desktab.rnTaskSummarize": "Model calls, summaries",
-  "desktab.rnLeft":
-    "Summaries not written: {failed} failed, {queued} waiting for your machine, {noChain} with no model.",
+  "desktab.rnLeft": "Summaries not written: {failed} failed.",
   "desktab.rnFailures": "{task}, why calls got no answer: {list}.",
   "desktab.rnFailure": "{kind} ×{count} ({provider})",
   "desktab.rnFailSep": ", ",

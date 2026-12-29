@@ -105,3 +105,8 @@ Marked per lesson L16.
   and open jobs are few.
 - **The runner starts a run after answering** (`/__tick`), so placements
   are not a run late. Needs `PROBE_TOKEN` on the machine; left for later.
+
+## Amendment, 2026-12-30: removed
+
+The owner chose to delete the internal tools the site does not need. Assign no
+longer uses the job queue; see the amendment of ADR 0025.

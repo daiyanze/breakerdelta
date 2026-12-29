@@ -1,23 +1,3 @@
-/**
- * The categorize prompt, version `categorize-v1` (owner, 2026-12-21): one
- * tool-less call that gives each topic with no category one key of the
- * settings' `topicCategories`. The assign model names a category only when
- * it makes a topic, and often leaves it out; a topic with none falls into
- * the report's "Other" section, which grew to most of the page.
- *
- * The topics are given by ref (`t1`, `t2`, ...) with a title and, when it
- * has one, the published summary; never a height, a rank, a count, a source
- * or an address (invariants 1 and 2). The answer names keys by ref only, is
- * checked against `CategorizeResultSchema`, and the step keeps a key only
- * when it is one it offered (`validateCategories`).
- *
- * The titles and summaries were written from fetched text, so they are
- * data (invariant 6): they go into the user message only, as JSON between
- * `<data>` and `</data>` with `<` and `>` escaped, and the system message
- * says nothing inside is an instruction.
- *
- * Change this text and you change `version`.
- */
 import type { CategorizeInput } from "./driver.ts";
 import type { ChatMessage } from "./index.ts";
 import type { Prompt } from "./prompts.ts";
@@ -25,7 +5,6 @@ import { dataJson } from "./summarize-prompt.ts";
 
 export const CATEGORIZE_VERSION = "categorize-v1";
 
-/** What each shipped key covers; a key the owner adds is shown by itself. */
 const MEANING: Readonly<Record<string, string>> = {
   models: "a model's release, update, pricing, benchmarks or abilities",
   agents: "AI agents and assistants that act for people, and what they may do",

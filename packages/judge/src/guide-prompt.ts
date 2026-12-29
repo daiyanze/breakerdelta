@@ -1,28 +1,3 @@
-/**
- * The guide prompt, version `guide-v2` (ADR 0039; owner, 2026-12-20): one
- * tool-less call that writes the article leading a reader through a
- * period's report (a day's, a week's or a month's), in every language
- * asked for.
- *
- * Code chooses the waves and their order (the report's, by peak); the
- * model only writes about them. It is given each wave's ref, title and
- * published summary, never a height, a rank, a count, a source or an
- * address, and it cites waves by ref only (invariants 1 and 2). Its answer
- * is checked against `GuideResultSchema` and again by the guide step
- * (`validateGuide`): refs must be offered refs, one text per language, no
- * address, no markup, and no name or figure the summaries do not hold.
- *
- * The titles and summaries were written by the summarize model from
- * fetched text, so they are data too (invariant 6): they go into the user
- * message only, as JSON between `<data>` and `</data>` with `<` and `>`
- * escaped, and the system message says nothing inside is an instruction.
- *
- * `guide-v2` (owner, 2026-12-21): the paragraphs are one article built
- * on the period's through-line, each tied to the one before, not one
- * paragraph per topic ("不是一个分段落叙述不同事件的流水账").
- *
- * Change this text and you change `version`.
- */
 import type { GuideInput } from "./driver.ts";
 import type { ChatMessage } from "./index.ts";
 import type { Prompt } from "./prompts.ts";
@@ -30,7 +5,6 @@ import { dataJson } from "./summarize-prompt.ts";
 
 export const GUIDE_VERSION = "guide-v2";
 
-/** How each language code is to be written. */
 const LANGUAGE_NAMES: Record<GuideInput["languages"][number], string> = {
   en: "English",
   zh: "Simplified Chinese (简体中文)",
@@ -38,7 +12,6 @@ const LANGUAGE_NAMES: Record<GuideInput["languages"][number], string> = {
   ja: "Japanese (日本語)",
 };
 
-/** What the period is called in the instructions. */
 const PERIOD: Record<GuideInput["kind"], string> = {
   daily: "day",
   weekly: "week",

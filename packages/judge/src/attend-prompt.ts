@@ -1,23 +1,3 @@
-/**
- * The attend prompt (#675, v2 wave algorithm #679): one tool-less call that
- * reads a topic's echoes and gives its content type and five axes, 0 to 10
- * each. Its answer is checked against `AttentionResultSchema`; code weighs
- * the axes (`attentionScore` in `@bd/core`) and decides (invariant 1).
- *
- * The criteria are adapted from AIHOT's event attention scorer
- * (github.com/KKKKhazix/AIHOT, MIT, industry/prompts/selection-score.md at
- * commit 3e1abc0): the seven content types, the five axes and the rule that
- * the source's fame earns nothing. Unlike AIHOT's, this prompt returns the
- * type and the axes, never a total.
- *
- * - **Instructions** are the system message. They hold no input text.
- * - **Data** is the user message: the echoes' ids, titles and excerpts as
- *   JSON inside a marker pair, written with `<`, `>` and `&` as JSON
- *   escapes, as the assign prompt does. No source name, group, URL or
- *   participant count goes in: the scorer must not reward famous outlets.
- *
- * Change the text and you change `version`.
- */
 import type { AttendInput } from "./driver.ts";
 import type { ChatMessage } from "./index.ts";
 import type { Prompt } from "./prompts.ts";
@@ -53,7 +33,6 @@ Rules:
 Answer with only this JSON, no other text:
 {"type":"<content type>","axes":{"significance":<0-10>,"novelty":<0-10>,"credibility":<0-10>,"resonance":<0-10>,"actionability":<0-10>}}`;
 
-/** JSON whose text holds no `<`, `>` or `&`; it parses to the same value. */
 function inertJson(value: unknown): string {
   return JSON.stringify(value)
     .replaceAll("<", "\\u003c")

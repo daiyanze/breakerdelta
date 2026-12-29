@@ -218,8 +218,7 @@ row by hand:
   call a model, however it was set, the step counts as done and offers no
   preset over it.
 - **Settings tab**, "Use the default model chains": sets `assignProviders`
-  and `summarizeProviders` to the defaults of the deployed version, keeping
-  the job queue first if the summarize chain starts with it. It tests no
+  and `summarizeProviders` to the defaults of the deployed version. It tests no
   key, and it is audited and kept in the settings history like any other
   change.
 
@@ -231,9 +230,8 @@ does not exist without it, for requests with
 
 | Secret | Route |
 | --- | --- |
-| `PROBE_TOKEN` | `/__tick` (start a run now), `/__probe` (can each source be reached) and `/__images` (a POST: read the pages of the waves on the board that have no news image yet, ADR 0031; `PROBE_TOKEN=<value> bun run images --url <the Worker's address>` calls it until the board is done; `bun run images --d1` runs the same backfill from your machine into D1 through your wrangler sign-in instead, with no token, ADR 0042) |
+| `PROBE_TOKEN` | `/__tick` (start a run now) and `/__probe` (can each source be reached) |
 | `REPORT_TOKEN` | `/__report` (run counts, model usage of the last days and open alerts, #84) |
-| `BD_JOBS_TOKEN` | `/__jobs` (the summarize job queue, ADR 0025): the owner's machine asks for jobs and posts answers. It reads fetched text: keep it out of the repository folder and any coding agent's environment. Also set on the machine running `bun run jobs`, with a Cloudflare Access service token allowed on `bd-pipeline` |
 | `ALERT_EMAIL` | the owner's address for alert mail (#84); needs mail on ("Email" below) |
 | `SUBSCRIBE_SECRET` | signs the confirm, preferences and unsubscribe links (#81); unset, the mailing list is closed and nothing is mailed ("Email" below) |
 

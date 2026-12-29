@@ -1,8 +1,3 @@
-/**
- * Model provider chain. One protocol: OpenAI-compatible chat completions.
- * Calls have no tools. Output is JSON that the caller validates.
- * See docs/adr/0005-model-provider-chain.md.
- */
 import {
   type AssignResult,
   AssignResultSchema,
@@ -47,7 +42,6 @@ export interface ResolvedProvider {
   name: string;
   baseUrl: string;
   model: string;
-  /** Resolved key. Omit for endpoints that need none (local models, bridge). */
   apiKey?: string;
   thinking?: "off" | undefined;
   price?: TokenPrice | undefined;
@@ -61,41 +55,22 @@ export interface ChatMessage {
 export type Validation<T> = { ok: true; value: T } | { ok: false; error: string };
 export type Validate<T> = (raw: unknown) => Validation<T>;
 
-/**
- * Token counts from a completion response's `usage`, when the provider
- * sends it (#48). A count the response does not give is absent.
- */
 export interface Usage {
   promptTokens?: number;
   completionTokens?: number;
   totalTokens?: number;
 }
 
-/**
- * One HTTP call a chain made (#48): who it went to and how it ended. No key,
- * no message text and no error message, so it can be stored as is.
- *
- * - `ok`: the answer passed validation.
- * - `invalid`: an answer came back but failed validation (or was not JSON).
- * - `error`: no answer: a transport error, an HTTP error or an empty
- *   completion.
- */
 export interface ModelCall {
   provider: string;
   model: string;
-  /** The version of the prompts that made the messages; null when unversioned. */
   promptVersion: string | null;
   outcome: "ok" | "invalid" | "error";
-  /** True when an earlier provider of the same chain call had failed. */
   fallback: boolean;
   usage: Usage;
-  /** For an `error` call: why no answer came (`failureKind`). Never error text. */
   failure?: FailureKind;
-  /** For an `error` call the provider answered with an error status: that status. */
   status?: number;
-  /** For a 429: the seconds the provider said to wait, when it said. */
   retryAfterSeconds?: number;
-  /** For a 429: which limit it was for, when the provider's error named it. */
   limitWindow?: RateLimit["window"];
 }
 
@@ -103,29 +78,11 @@ export interface ChainResult<T> {
   value: T;
   provider: string;
   model: string;
-  /** The version of the prompts that made the messages; null when unversioned. */
   promptVersion: string | null;
-  /** True when the first answer was invalid and the retry succeeded. */
   repaired: boolean;
-  /** Every HTTP call this answer took, in order, the answering one last. */
   calls: ModelCall[];
 }
 
-/**
- * Why one provider of a chain gave no valid answer, from a fixed list, so it
- * can be counted and shown without the error text (which may quote an
- * answer):
- *
- * - `http-429`, `http-4xx`, `http-5xx`: the provider answered with that HTTP
- *   status (`http-4xx` is every other 4xx, `http-5xx` every 5xx; the exact
- *   status is on the attempt, `Attempt.status`);
- * - `timeout`: no response within the chain's timeout;
- * - `network`: the request failed before any response (DNS, TLS, refused);
- * - `empty`: a response with no completion text;
- * - `not-json`: the repaired answer was not JSON (the first one was invalid too);
- * - `schema`: the repaired answer was JSON but did not fit the contract;
- * - `other`: anything else (an HTTP status outside 4xx/5xx, an unknown error).
- */
 export const FAILURE_KINDS = [
   "http-429",
   "http-4xx",
@@ -143,16 +100,12 @@ export type FailureKind = (typeof FAILURE_KINDS)[number];
 export interface Attempt {
   provider: string;
   error: string;
-  /** The error's kind; never text from the answer. */
   kind: FailureKind;
-  /** The HTTP status, when the provider answered with an error status (the `http-*` kinds). */
   status?: number;
 }
 
-/** An HTTP error status from a provider. */
 export class HttpStatusError extends Error {
   readonly status: number;
-  /** For a 429: when to ask again and which limit, as far as the answer said. */
   readonly limit: RateLimit;
   constructor(status: number, limit: RateLimit = {}) {
     super(`HTTP ${status}`);
@@ -162,7 +115,6 @@ export class HttpStatusError extends Error {
   }
 }
 
-/** A call the run's gate held back: the provider is rate limited past what the run may wait. */
 class HeldBackError extends Error {
   constructor() {
     super("rate limited, held back");
@@ -177,7 +129,6 @@ class OverBudgetError extends Error {
   }
 }
 
-/** No completion text in a response. */
 class EmptyCompletionError extends Error {
   constructor() {
     super("empty completion");
@@ -185,7 +136,6 @@ class EmptyCompletionError extends Error {
   }
 }
 
-/** The kind of a transport or HTTP error thrown by one completion request. */
 export function failureKind(err: unknown): FailureKind {
   if (err instanceof HttpStatusError) {
     if (err.status === 429) return "http-429";
@@ -198,14 +148,12 @@ export function failureKind(err: unknown): FailureKind {
   if (err instanceof EmptyCompletionError) return "empty";
   const name = (err as { name?: unknown } | null)?.name;
   if (name === "TimeoutError" || name === "AbortError") return "timeout";
-  // fetch rejects with a TypeError when no response arrives at all.
   if (err instanceof TypeError) return "network";
   return "other";
 }
 
 export class ChainExhaustedError extends Error {
   readonly attempts: Attempt[];
-  /** Every HTTP call the chain made before giving up (#48). */
   readonly calls: ModelCall[];
   constructor(attempts: Attempt[], calls: ModelCall[] = []) {
     super(`all providers failed: ${attempts.map((a) => `${a.provider}: ${a.error}`).join("; ")}`);
@@ -215,7 +163,6 @@ export class ChainExhaustedError extends Error {
   }
 }
 
-/** The calls a failed driver call made: a chain's, or none for any other error. */
 export function callsOf(err: unknown): ModelCall[] {
   return err instanceof ChainExhaustedError ? err.calls : [];
 }
@@ -223,24 +170,11 @@ export function callsOf(err: unknown): ModelCall[] {
 export interface ChainOptions {
   fetch?: typeof fetch;
   timeoutMs?: number;
-  /** The version of the prompts that made `messages`, recorded on the result and each call. */
   promptVersion?: string;
-  /**
-   * The run's pacing after 429s (`pace.ts`), shared by its chains. Absent:
-   * every call goes at once and a 429 moves on to the next provider.
-   */
   gate?: ProviderGate;
   spend?: SpendGuard;
 }
 
-/**
- * Try providers in order. Per provider: ask once; if the answer fails
- * validation, ask once more with the validation error; then move on.
- * Transport or HTTP errors move on immediately, except a 429 the run's gate
- * says to wait out: then the same request goes once more after the wait.
- * A provider the gate holds back is skipped without a call, and so is a
- * priced one once the run's allowance is spent.
- */
 export async function callChain<T>(
   providers: readonly ResolvedProvider[],
   messages: readonly ChatMessage[],
@@ -261,9 +195,8 @@ export async function callChain<T>(
         fallback,
         usage,
       });
-    // A call that got no answer, with its kind and status: no error text (#48).
     const recordError = (err: unknown) => {
-      if (err instanceof HeldBackError) return; // no call was made
+      if (err instanceof HeldBackError) return;
       const limit = err instanceof HttpStatusError ? err.limit : {};
       calls.push({
         provider: provider.name,
@@ -280,7 +213,6 @@ export async function callChain<T>(
         ...(limit.window === undefined ? {} : { limitWindow: limit.window }),
       });
     };
-    // One request through the gate: a 429 it says to wait out is asked once more.
     const ask = async (msgs: readonly ChatMessage[]) => {
       const gate = options.gate;
       for (let again = false; ; again = true) {
@@ -293,7 +225,6 @@ export async function callChain<T>(
         } catch (err) {
           recordError(err);
           if (!gate || !(err instanceof HttpStatusError) || err.status !== 429) throw err;
-          // Held until the wait is over; asked once more only when it is short.
           const soon = gate.limited(provider.name, err.limit);
           if (!soon || again) throw err;
         }
@@ -342,12 +273,10 @@ export async function callChain<T>(
   throw new ChainExhaustedError(attempts, calls);
 }
 
-/** A count from `usage`: a non-negative whole number, else absent. */
 function count(value: unknown): number | undefined {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
 }
 
-/** The token counts of an OpenAI-compatible `usage` object; only those it gives. */
 export function readUsage(raw: unknown): Usage {
   if (typeof raw !== "object" || raw === null) return {};
   const u = raw as Record<string, unknown>;
@@ -379,7 +308,6 @@ async function complete(
   const res = await doFetch(`${provider.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
     method: "POST",
     headers,
-    // Messages only: no tools or functions are ever sent (invariant 6).
     body: JSON.stringify({
       model: provider.model,
       messages,
@@ -389,8 +317,6 @@ async function complete(
     signal: AbortSignal.timeout(options.timeoutMs ?? 60_000),
   });
   if (res.status === 429) {
-    // The body is the provider's own error, not fetched content; only the
-    // wait and the limit's window are read from it, never kept as text.
     const body = await res.text().catch(() => "");
     const fromBody = readRateLimitBody(body);
     const header = readRetryAfter(res.headers.get("retry-after"), Date.now());
@@ -409,12 +335,6 @@ async function complete(
   return { content, usage: readUsage(data.usage) };
 }
 
-/**
- * The messages a chain sends for each task; the shipped ones are `PROMPTS`
- * (`prompts.ts`). A task without one has no prompt: a driver over it fails
- * that task's calls, and the pipeline skips its step (`runModel`). Fetched
- * text goes into these tool-less calls only as data (invariant 6).
- */
 export interface DriverPrompts {
   assign?(input: AssignInput): ChatMessage[];
   summarize?(input: SummarizeInput): ChatMessage[];
@@ -423,10 +343,6 @@ export interface DriverPrompts {
   guide?(input: GuideInput): ChatMessage[];
   categorize?(input: CategorizeInput): ChatMessage[];
   launch?(input: LaunchNoteInput): ChatMessage[];
-  /**
-   * Each task's prompt version, recorded with every call and summary (ADR
-   * 0005, #48). A task without one is recorded as unversioned (null).
-   */
   versions?: {
     assign?: string;
     summarize?: string;
@@ -438,7 +354,6 @@ export interface DriverPrompts {
   };
 }
 
-/** A `Validate` from a zod schema's `safeParse`; the error lists each issue's path. */
 function contract<T>(
   safeParse: (
     raw: unknown,
@@ -475,14 +390,6 @@ const validLaunch: Validate<LaunchNoteResult> = contract((raw) =>
   LaunchNoteResultSchema.safeParse(raw),
 );
 
-/**
- * The chain as a `ModelDriver` (#42): every call goes through `callChain`
- * over these providers with the given prompts, and each answer is checked
- * against its model contract. Assign and summarize have separate chains
- * (ADR 0005), so a caller makes one driver per chain. An empty chain fails
- * every call (`ChainExhaustedError`); a caller that wants to skip a step
- * checks for an empty chain first.
- */
 export function chainDriver(
   providers: readonly ResolvedProvider[],
   prompts: DriverPrompts,
@@ -515,31 +422,24 @@ export function chainDriver(
             versioned(prompts.versions?.summarize),
           )
         : missing("summarize"),
-    // The attention scorer (#675) goes over the same chain as the driver's
-    // other tasks: the pipeline builds it from the assign chain.
     ...(attend
       ? {
           attend: (input: AttendInput) =>
             callChain(providers, attend(input), validAttend, versioned(prompts.versions?.attend)),
         }
       : {}),
-    // The belonging check (ADR 0047) goes over the assign chain, as attend does.
     ...(belong
       ? {
           belong: (input: BelongInput) =>
             callChain(providers, belong(input), validBelong, versioned(prompts.versions?.belong)),
         }
       : {}),
-    // A report's guide (ADR 0039) goes over the summarize chain: the
-    // pipeline builds this driver from it.
     ...(guide
       ? {
           guide: (input: GuideInput) =>
             callChain(providers, guide(input), validGuide, versioned(prompts.versions?.guide)),
         }
       : {}),
-    // Categories for topics with none (owner, 2026-12-21) go over the
-    // summarize chain, as the guide does.
     ...(categorize
       ? {
           categorize: (input: CategorizeInput) =>
@@ -551,8 +451,6 @@ export function chainDriver(
             ),
         }
       : {}),
-    // The new launches' lines (owner, 2026-12-21) go over the summarize
-    // chain, as the guide does.
     ...(launch
       ? {
           launch: (input: LaunchNoteInput) =>
@@ -562,7 +460,6 @@ export function chainDriver(
   };
 }
 
-/** `Prompts` (one per task, each with its version) as a chain driver's prompts. */
 export function driverPrompts(prompts: Prompts): DriverPrompts {
   const versions: NonNullable<DriverPrompts["versions"]> = {};
   const out: DriverPrompts = { versions };
@@ -604,7 +501,6 @@ export function driverPrompts(prompts: Prompts): DriverPrompts {
   return out;
 }
 
-/** Accepts bare JSON or JSON wrapped in a Markdown code fence. */
 export function parseJson(text: string): unknown {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
   const candidate = (fenced?.[1] ?? text).trim();

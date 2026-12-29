@@ -388,10 +388,10 @@ export function fontFaceCss(base: string): string;
 
 ### 6. Strings
 
-Components take their text as props. String tables live in `apps/web`, one
-per language; a missing key fails CI (#107). The desk's strings come from
-`design/strings`. An email template takes its text in its data, like any
-component; the tables for emails live with the caller, `apps/pipeline`.
+Components take their text as props. String tables live in `apps/web`, one per
+language; a missing key fails CI (#107). An email template takes its text in
+its data, like any component; the tables for emails live with the caller,
+`apps/pipeline`.
 
 ### 7. Emails
 

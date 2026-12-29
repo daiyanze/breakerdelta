@@ -1,26 +1,3 @@
-/**
- * The launch prompt, version `launch-v1` (owner, 2026-12-21, "做"): one
- * tool-less call that writes, for each new launch (新品) on the front page's
- * lane, one line on what it is and how a reader can try it, in every
- * language of the site. The lane lists launches by their source's own
- * title, which often says little ("Sloop", "tiny-vision"); the line says
- * what the thing is.
- *
- * The launches are given by ref (`l1`, `l2`, ...) with their source's own
- * title, the name of the site they launched on and, when they have one,
- * their excerpt cut short; never an id, an address, a height, a rank or a
- * count (invariants 1 and 2). The answer names launches by ref only, is
- * checked against `LaunchNoteResultSchema`, and the step keeps a line only
- * when it passes `validateLaunchNotes` (an offered ref, every language
- * asked, no address, no markup).
- *
- * The titles and excerpts are fetched text, so they are data (invariant
- * 6): they go into the user message only, as JSON between `<data>` and
- * `</data>` with `<` and `>` escaped, and the system message says nothing
- * inside is an instruction.
- *
- * Change this text and you change `version`.
- */
 import type { LaunchNoteInput } from "./driver.ts";
 import type { ChatMessage } from "./index.ts";
 import type { Prompt } from "./prompts.ts";
@@ -28,7 +5,6 @@ import { dataJson } from "./summarize-prompt.ts";
 
 export const LAUNCH_VERSION = "launch-v1";
 
-/** How each language code is to be written. */
 const LANGUAGE_NAMES: Record<LaunchNoteInput["languages"][number], string> = {
   en: "English",
   zh: "Simplified Chinese (简体中文)",

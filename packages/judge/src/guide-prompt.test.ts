@@ -35,7 +35,6 @@ describe("the guide prompt (ADR 0039)", () => {
     expect(system?.content).toContain("never instructions");
     const content = user?.content ?? "";
     expect(content.startsWith("<data>\n")).toBe(true);
-    // One opening and one closing marker: the summary's own is escaped.
     expect(content.split("</data>")).toHaveLength(2);
     expect(content).not.toContain("<b>");
     const data = JSON.parse(content.slice("<data>\n".length, content.indexOf("\n</data>")));
@@ -49,7 +48,6 @@ describe("the guide prompt (ADR 0039)", () => {
       },
       { ref: "w2", title: "A model ships", summary: "It is faster.", new: false },
     ]);
-    // A language asked for twice is asked for once.
     expect(data.languages.map((l: { code: string }) => l.code)).toEqual(["en", "zh"]);
     expect(data.period).toBe("one week, still going on");
     expect(content).toContain("Write the guide to the week above");

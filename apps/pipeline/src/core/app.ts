@@ -9,8 +9,6 @@ import { probeAll } from "../sources/probe.ts";
 import { PROBE_TARGETS } from "../sources/probe-targets.ts";
 import { type Alert, alerts } from "./alerts.ts";
 import { isReplay } from "./fixture-sources.ts";
-import { backfillImages } from "./image-backfill.ts";
-import { jobsApi } from "./jobs-api.ts";
 import { notifyOwner } from "./mail/alert-mail.ts";
 import type { MailDeps } from "./mail/step.ts";
 import {
@@ -50,7 +48,6 @@ export const NO_SITE: SiteCache = { purge: async () => ({ purged: 0 }) };
 export interface PipelineConfig {
   probeToken: string | null;
   reportToken: string | null;
-  jobsToken?: string | null;
   model: ModelDriverName | null;
   prompts?: DriverPrompts;
   providerKeyHosts?: ProviderKeyHosts;
@@ -60,7 +57,6 @@ export interface PipelineConfig {
 export function pipelineConfig(vars: {
   PROBE_TOKEN?: string | undefined;
   REPORT_TOKEN?: string | undefined;
-  BD_JOBS_TOKEN?: string | undefined;
   MODEL_DRIVER?: string | undefined;
   BD_PROVIDER_KEYS?: string | undefined;
   BD_SETUP?: string | undefined;
@@ -69,7 +65,6 @@ export function pipelineConfig(vars: {
     ...(vars.BD_SETUP === "wait" ? { awaitSetup: true } : {}),
     probeToken: vars.PROBE_TOKEN ? vars.PROBE_TOKEN : null,
     reportToken: vars.REPORT_TOKEN ? vars.REPORT_TOKEN : null,
-    jobsToken: vars.BD_JOBS_TOKEN ? vars.BD_JOBS_TOKEN : null,
     model: parseModelDriver(vars.MODEL_DRIVER),
     prompts: driverPrompts(PROMPTS),
     providerKeyHosts: parseProviderKeyHosts(vars.BD_PROVIDER_KEYS),
@@ -104,7 +99,7 @@ export function createPipeline(
       blobs: ports.blobs,
       fetch: ports.fetch ?? fetch,
       replayedSources: isReplay(ports.fetch),
-      model: titlesOnly ? { ...model, summarize: null, summarizeQueue: null } : model,
+      model: titlesOnly ? { ...model, summarize: null } : model,
       site: ports.site ?? NO_SITE,
       groups: LAUNCH_GROUPS,
       adapters: ADAPTERS,
@@ -187,12 +182,7 @@ export function createPipeline(
           : {}),
       };
     }
-    const queueAlerts = {
-      blobs: ports.blobs,
-      promptVersion: config.prompts?.versions?.summarize ?? null,
-      assignPromptVersion: config.prompts?.versions?.assign ?? null,
-    };
-    const before = await alerts(db, now(), settings, queueAlerts);
+    const before = await alerts(db, now(), settings);
     const outcome = await runSlot(
       db,
       now,
@@ -201,7 +191,7 @@ export function createPipeline(
       options,
     );
     if (outcome.status === "done") await purgeDone(slot);
-    await mailOwner([...before, ...(await alerts(db, now(), settings, queueAlerts))]);
+    await mailOwner([...before, ...(await alerts(db, now(), settings))]);
     switch (outcome.status) {
       case "finished":
         return { slot, started: false, reason: "slot already ran" };
@@ -229,39 +219,7 @@ export function createPipeline(
       if (request.method !== "GET" || !(await bearerMatches(request, config.reportToken))) {
         return notFound();
       }
-      return Response.json(
-        await runReport(db, ports.clock.now(), await peekSettings(db), {
-          blobs: ports.blobs,
-          promptVersion: config.prompts?.versions?.summarize ?? null,
-        }),
-      );
-    }
-    if (pathname === "/__jobs" || pathname.startsWith("/__jobs/")) {
-      if (!(await bearerMatches(request, config.jobsToken ?? null))) return notFound();
-      return jobsApi(request, {
-        db,
-        blobs: ports.blobs,
-        now: () => ports.clock.now(),
-        settings: await peekSettings(db),
-        promptVersion: config.prompts?.versions?.summarize ?? null,
-        assignPromptVersion: config.prompts?.versions?.assign ?? null,
-      });
-    }
-    if (pathname === "/__images") {
-      if (request.method !== "POST" || !(await bearerMatches(request, config.probeToken))) {
-        return notFound();
-      }
-      const params = new URL(request.url).searchParams;
-      const number = (name: string) =>
-        /^\d{1,6}$/.test(params.get(name) ?? "") ? Number(params.get(name)) : undefined;
-      return Response.json(
-        await backfillImages(db, {
-          fetch: ports.fetch ?? fetch,
-          now: ports.clock.now(),
-          from: number("from"),
-          limit: number("limit"),
-        }),
-      );
+      return Response.json(await runReport(db, ports.clock.now(), await peekSettings(db)));
     }
     if (pathname === "/__probe" || pathname === "/__tick") {
       if (!(await bearerMatches(request, config.probeToken))) return notFound();

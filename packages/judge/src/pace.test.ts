@@ -10,7 +10,6 @@ import {
   type Validate,
 } from "./index.ts";
 
-/** A clock that only moves when the gate sleeps. */
 function fakeTime() {
   let t = 1_000_000;
   const slept: number[] = [];
@@ -44,7 +43,6 @@ describe("providerGate", () => {
     expect(await gate.enter("a")).toBe(true);
     expect(await gate.enter("a")).toBe(true);
     expect(time.slept).toEqual([20_000, 5000]);
-    // Another provider is not held.
     expect(await gate.enter("b")).toBe(true);
     expect(time.slept).toEqual([20_000, 5000]);
   });
@@ -90,7 +88,6 @@ describe("providerGate", () => {
     gate.limited("a", { retryAfterMs: 30_000 });
     gate.limited("b", { retryAfterMs: 30_000 });
     expect(await gate.enter("a")).toBe(true);
-    // b's wait is over by now: a's 30 s passed on the same clock.
     expect(await gate.enter("b")).toBe(true);
     gate.limited("b", { retryAfterMs: 30_000 });
     expect(await gate.enter("b")).toBe(false);
@@ -133,7 +130,6 @@ const validate: Validate<{ n: number }> = (raw) => {
   return typeof n === "number" ? { ok: true, value: { n } } : { ok: false, error: "n" };
 };
 
-/** Answers per host from a queue: a Response, or a completion's content. */
 function script(answers: Record<string, (Response | string)[]>) {
   const hosts: string[] = [];
   const impl = async (input: string | URL | Request): Promise<Response> => {
@@ -178,7 +174,6 @@ describe("callChain with a gate", () => {
     expect(first.calls[0]).toMatchObject({ outcome: "error", status: 429, limitWindow: "day" });
     const second = await callChain([A, B], messages, validate, { fetch: f.fetch, gate });
     expect(second.provider).toBe("b");
-    // a was asked once only, and nothing waited.
     expect(f.hosts).toEqual(["a.test", "b.test", "b.test"]);
     expect(second.calls.map((c) => c.provider)).toEqual(["b"]);
     expect(time.slept).toEqual([]);
