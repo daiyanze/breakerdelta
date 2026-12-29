@@ -1,11 +1,3 @@
-/*
- * The data page's desk (owner, 2026-12-27; `design/newspaper/README.md`).
- * The fields, the table and the charts are dicranum's, in its newspaper theme
- * (`src/styles/dicranum.ts`); this sheet only sets them on the page: the
- * fields in a row over a thin line, the two charts side by side with a
- * thin line between them, each part under its own name. The markup is
- * `DataDesk.island.tsx`.
- */
 @layer patterns {
   .DataDesk {
     display: flex;
@@ -28,7 +20,6 @@
     border-block-end: var(--rule-thin) solid var(--ink);
   }
 
-  /* The page's head, as a section page's: its page, its name, the span of days. */
   .DataDesk-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -59,7 +50,6 @@
     line-height: var(--type-small-line);
   }
 
-  /* What the fields leave, as one sentence over the charts. */
   .DataDesk-count {
     margin: 0;
     font-family: var(--font-display);
@@ -69,7 +59,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* A list of days, each a bar and a figure. */
   .DataDesk-list {
     margin: 0 0 var(--space-3);
     padding: 0;
@@ -96,12 +85,10 @@
         );
     }
 
-    /* A source group, its bar and its figure. */
     &[data-named] {
       grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) var(--data-desk-bar);
     }
 
-    /* A story's small line, how many groups, then its title. */
     &[data-spread] {
       grid-template-columns: var(--data-desk-bar) var(--data-desk-bar) minmax(0, 1fr);
     }
@@ -136,7 +123,6 @@
     fill: var(--blue);
   }
 
-  /* Two counts on one line: a hollow dot for the days before, a full one for the last days. */
   .DataDesk-shift {
     display: block;
     inline-size: 100%;
@@ -175,7 +161,6 @@
     stroke-width: var(--space-3);
   }
 
-  /* A small still drawing of a row's numbers: columns, or a stepped line. */
   .DataDesk-spark {
     display: block;
     inline-size: var(--data-desk-bar);

@@ -2,9 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { createSite } from "../core/site.ts";
 
-// #647: the about page says what the site is with its own numbers, so a
-// reader, a search engine or an AI answer can quote it on its own.
-
 const site = createSite(() => createFixtureReadQueries("busy"));
 const html = async (path: string) =>
   (await site.fetch(new Request(`https://news.example${path}`))).text();

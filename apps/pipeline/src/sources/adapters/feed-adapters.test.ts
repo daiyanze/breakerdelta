@@ -1,8 +1,3 @@
-/**
- * The feed adapters (M1-06). Each reads its recorded fixture
- * (`bun run record-fixture <group>`, scrubbed), and each rule it adds on top
- * of `parseFeed` is tested with a hand-written body in the source's own form.
- */
 import { describe, expect, test } from "bun:test";
 import { type Adapter, ParseError, type SourceItem } from "../adapter.ts";
 import { LAUNCH_GROUPS } from "../launch-groups.ts";
@@ -21,7 +16,6 @@ const groupOf = (a: Adapter) => {
 
 const LLAMA = "https://github.com/ggml-org/llama.cpp/releases.atom";
 
-/** The first item each recorded fixture yields, read from the URL it was recorded from. */
 const FIRST: [Adapter, string, SourceItem][] = [
   [
     arxiv,
@@ -111,7 +105,6 @@ describe("URLs", () => {
     const [url, ...rest] = arxiv.urls(groupOf(arxiv), 0);
     expect(rest).toEqual([]);
     const params = new URL(url ?? "").searchParams;
-    // `+` in a query string is a space: arXiv reads `cat:cs.AI OR cat:cs.CL OR cat:cs.LG`.
     expect(params.get("search_query")).toBe("cat:cs.AI OR cat:cs.CL OR cat:cs.LG");
     expect(params.get("sortBy")).toBe("submittedDate");
     expect(params.get("sortOrder")).toBe("descending");

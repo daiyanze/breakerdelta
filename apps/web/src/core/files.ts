@@ -1,16 +1,3 @@
-/**
- * The site's machine-readable files (#67): the Atom feed of waves formed,
- * the sitemap, `robots.txt` and `llms.txt`, and for agents (AgentReady)
- * the API's OpenAPI document and the AI Catalog. Each is a `Response` built from
- * the read contracts, like a page, but none is HTML, so none goes through
- * `renderDocument`: the feed and the sitemap are XML text, escaped here.
- *
- * The feed is a page of the site, so it has one address per enabled
- * language (`/feed.xml`, `/zh-hans/feed.xml`); the other three are about the
- * whole site and exist only at the root. None of them is sent to another
- * language by the browser's `Accept-Language`: a crawler or a feed reader
- * fetches the address it was given.
- */
 import { LANGUAGE_TAGS, type Language, type ReadQueries, type SiteMeta } from "@bd/contracts";
 import { API_PREFIX } from "./api.ts";
 import { pathIn } from "./languages.ts";
@@ -29,7 +16,6 @@ export const FEED_PATH = "/feed.xml";
 export const SITEMAP_PATH = "/sitemap.xml";
 export const ROBOTS_PATH = "/robots.txt";
 export const LLMS_PATH = "/llms.txt";
-/** The AI Catalog (AgentReady AR-FIND-04): every file this site has for agents. */
 export const AI_CATALOG_PATH = "/.well-known/ai-catalog.json";
 
 const ROOT_FILES: ReadonlySet<string> = new Set([
@@ -41,15 +27,8 @@ const ROOT_FILES: ReadonlySet<string> = new Set([
   AI_CATALOG_PATH,
 ]);
 
-/** The files at the root, with no language prefix. */
 export const isRootFile = (path: string) => ROOT_FILES.has(path);
 
-/**
- * The files agents look for, named on every page (AgentReady AR-READ-06):
- * as `<link>`s in the head (`pageLanguages`) and as one `Link` header
- * (RFC 8288) on every HTML answer (`site.ts`), for an agent that reads
- * headers and not the page. Paths, so each names the address it was read at.
- */
 export const AGENT_LINKS: readonly { rel: string; href: string; type: string; title?: string }[] = [
   { rel: "alternate", href: LLMS_PATH, type: "text/markdown", title: "llms.txt" },
   { rel: "service-desc", href: OPENAPI_PATH, type: OPENAPI_TYPE },
@@ -60,21 +39,10 @@ export const AGENT_LINK_HEADER = AGENT_LINKS.map(
   (l) => `<${l.href}>; rel="${l.rel}"; type="${l.type}"`,
 ).join(", ");
 
-/**
- * Entries the feed holds at most: the newest waves formed. A display size
- * like a page's length, not a rule of the pipeline, so not a setting.
- */
 export const FEED_ENTRIES = 100;
 
-/** Sections every language has, listed in the sitemap. */
 const SECTIONS = ["/", REPORTS_PATH, DATA_PATH];
 
-/**
- * Text for XML content and attribute values. Characters outside XML 1.0's
- * Char production (C0 controls but tab, LF and CR; U+FFFE, U+FFFF; lone
- * surrogates) are dropped: a fetched headline holding one would make the
- * whole document ill-formed.
- */
 export function xml(text: string): string {
   return text
     .replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "")
@@ -88,16 +56,10 @@ export function xml(text: string): string {
 const text = (body: string, type: string) =>
   new Response(body, { headers: { "content-type": `${type}; charset=utf-8` } });
 
-/** The text in `lang`, else the first one. */
 function inLanguage(texts: readonly { lang: Language; text: string }[], lang: Language): string {
   return (texts.find((t) => t.lang === lang) ?? texts[0])?.text ?? "";
 }
 
-/**
- * The Atom feed (RFC 4287) of waves formed, in `lang`: one entry per wave
- * formed, newest first, linking to the topic's page in that language. The
- * site is the author of every entry.
- */
 export async function serveFeed(
   url: URL,
   lang: Language,
@@ -141,29 +103,11 @@ export async function serveFeed(
   return text(body, "application/atom+xml");
 }
 
-/**
- * Every page the sitemap lists, without a language: the sections, the
- * topics up now (the latest edition's ranking) and the source groups of
- * the sources list. Search is left out: its results are not pages to
- * index.
- *
- * It reads one list and no page: on Cloudflare a Worker invocation may
- * send D1 only so many statements, and a topic page takes about 25, so
- * reading every one took the sitemap past the limit once a day held some
- * 80 waves (it answered 500). The source groups have no page of their own
- * (owner, 2026-12-29). A ranked topic has one unless the desk merged it
- * after the run: that address redirects to the topic it went into, which
- * a crawler follows.
- */
 async function sitemapPages(queries: ReadQueries): Promise<string[]> {
   const edition = await queries.edition();
   return [...SECTIONS, ...(edition?.ranking ?? []).map((row) => topicPath(row.slug))];
 }
 
-/**
- * The sitemap (sitemaps.org 0.9): each page in every enabled language, with
- * `xhtml:link` alternates naming the others, as the pages' heads do.
- */
 export async function serveSitemap(
   url: URL,
   queries: ReadQueries,
@@ -197,12 +141,6 @@ export async function serveSitemap(
   return text(body, "application/xml");
 }
 
-/**
- * The robots rules: every crawler may read the site, except search results
- * (an endless space of addresses) in every enabled language; the sitemap
- * is named. Pages still carry `noindex` until
- * launch (`siteHead`), which a crawler can only read when it may fetch them.
- */
 export function serveRobots(url: URL, meta: SiteMeta): Response {
   const lines = [
     "User-agent: *",
@@ -215,11 +153,6 @@ export function serveRobots(url: URL, meta: SiteMeta): Response {
   return text(lines.join("\n"), "text/plain");
 }
 
-/**
- * `llms.txt` (llmstxt.org, AgentReady AR-READ-07): what the site is and
- * where its parts are, in Markdown, for a model reading the site. In
- * English, the language this format's readers expect.
- */
 export function serveLlms(url: URL, meta: SiteMeta): Response {
   const at = (path: string) => url.origin + path;
   const other = meta.languages.find((l) => l !== meta.defaultLanguage) ?? meta.defaultLanguage;
@@ -268,10 +201,6 @@ export function serveLlms(url: URL, meta: SiteMeta): Response {
   return text(body, "text/markdown");
 }
 
-/**
- * The AI Catalog (Agent-Card/ai-catalog 1.0, AgentReady AR-FIND-04): the
- * files this site has for agents, by their media types.
- */
 export function serveAiCatalog(url: URL, meta: SiteMeta): Response {
   const id = (name: string) => `urn:air:${url.hostname}:${name}`;
   const at = (path: string) => url.origin + path;
@@ -315,11 +244,6 @@ export function serveAiCatalog(url: URL, meta: SiteMeta): Response {
   return text(`${JSON.stringify(catalog, null, 2)}\n`, "application/ai-catalog+json");
 }
 
-/**
- * The file at `path` (without a language), or null when it names none.
- * `prefixed` is true when the address had a language prefix: only the feed
- * has one.
- */
 export function serveFile(
   url: URL,
   path: string,

@@ -1,21 +1,10 @@
-/**
- * The preview seed (#41): runs over the scrubbed fixture sources with the
- * fake model, exported as SQL, loads into a fresh database with waves and
- * echoes, holds no fetched text, and loads into a seeded database as a no-op.
- */
 import { beforeAll, describe, expect, test } from "bun:test";
 import { buildSeed, SEED_RUNS, sqlLiteral } from "../src/local/seed.ts";
 import { migratedDatabase } from "./helpers.ts";
 
-/**
- * What `scrub.ts` leaves of a fetched string: placeholders (`text 12`), plus
- * at most one identifier it keeps as vocabulary (a repository name an adapter
- * puts before a release title). No run of words.
- */
 function scrubbed(text: string): boolean {
   return /text \d+/.test(text) && /^\S*$/.test(text.replace(/text \d+/g, "").trim());
 }
-/** The fake model's marks (`@bd/judge`), in every language it writes. */
 const FAKE = /^\[(fake|模拟|模擬)\]/;
 
 let sql = "";
@@ -39,8 +28,6 @@ describe("preview seed", () => {
     expect(count("echoes")).toBeGreaterThan(0);
     const waves = q<{ id: string }>("SELECT id FROM topics WHERE state = 'up'");
     expect(waves.length).toBeGreaterThan(0);
-    // Each wave has a published summary, a formed event, and a
-    // height in every seeded run.
     for (const { id } of waves) {
       const one = (query: string) => q<{ n: number }>(query.replace("?", `'${id}'`))[0]?.n;
       expect(
@@ -136,7 +123,7 @@ describe("replacing a stale preview seed (#248)", () => {
 
   test("a seed newer than the cutoff replaces an older one; settings stay", async () => {
     const { sqlite } = migratedDatabase();
-    sqlite.exec(sql); // the old seed, from SEED_START
+    sqlite.exec(sql);
     sqlite.exec(
       "INSERT INTO settings (id, json, updated_at) VALUES (1, '{}', 0) ON CONFLICT DO NOTHING",
     );
@@ -154,7 +141,6 @@ describe("replacing a stale preview seed (#248)", () => {
     const { sqlite } = migratedDatabase();
     sqlite.exec(sql);
     const before = sqlite.query("SELECT count(*) AS n FROM echoes").get();
-    // The cutoff is before the old seed's runs: they are recent enough.
     const again = await buildSeed({ start: Date.UTC(2026, 11, 6), replaceStartedBefore: 0 });
     sqlite.exec(again);
     const lo = sqlite.query("SELECT min(started_at) AS lo FROM runs").get() as { lo: number };

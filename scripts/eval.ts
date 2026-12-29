@@ -145,10 +145,6 @@ export interface Metrics {
   publishable?: Ratio;
   /** Answers that needed the chain's one repair, of the answers. */
   repaired: Ratio;
-  /**
-   * Tokens of the answered cases' calls that reported them, reasoning
-   * included: what a model costs per call. Absent when none did.
-   */
   tokens?: { calls: number; prompt: number; completion: number };
   /** Answers from a provider other than the chain's first, of the answers. */
   fallback: Ratio;

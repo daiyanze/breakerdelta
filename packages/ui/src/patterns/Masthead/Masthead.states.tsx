@@ -11,18 +11,14 @@ const nav = (labels: readonly string[], current = 0): MastheadLink[] =>
   labels.map((label, i) => ({ href: PATHS[i] ?? "/", label, current: i === current }));
 
 const EN = ["Front page", "Changes", "Echoes", "Track record", "Sources", "About"];
-// Board 35's navigation in each language.
 const ZH = ["头版", "变化", "回波", "战绩", "来源", "关于"];
 const JA = ["一面", "変更", "エコー", "的中記録", "ソース", "概要"];
 
 const en = { home: "/", name: "Breaker Delta", navLabel: "Main", sectionsLabel: "Sections" };
 
-// The landing page's compact masthead (`design/landing/`, #483): its four
-// in-page sections and the tools in the same row.
 const LANDING = ["Beats", "How it works", "Track record", "Run your own"];
 const landing = (labels: readonly string[]): MastheadLink[] =>
   labels.map((label, i) => ({ href: ["#beats", "#how", "#record", "#run"][i] ?? "#", label }));
-/** The beat menu's sample beats (#491), in each language. */
 function beatMenu(lang: "en" | "zh" | "ja"): MastheadBeats {
   const text = {
     en: [
@@ -87,11 +83,6 @@ const landingTools = (lang: "en" | "zh" | "ja", label: string, toDark: string, t
   </>
 );
 
-// The navigation's width depends on its text, so a long state and a state
-// per language (ADR 0020, section 12). The phone disclosure opens by a
-// click, so its open state is a starting prop; the long one is open too, so
-// its list is in the phone shot. `tools` shows the row above the wordmark
-// as the pages fill it.
 const TOOLS = (
   <>
     <LanguageMenu
@@ -109,7 +100,6 @@ const TOOLS = (
 export default states(Masthead, {
   default: { ...en, links: nav(EN) },
   current: { ...en, links: nav(EN, 3) },
-  // The front page's line under the wordmark (#66).
   tagline: {
     ...en,
     links: nav(EN),
@@ -138,7 +128,6 @@ export default states(Masthead, {
     ),
     open: true,
   },
-  // As long as the `siteName` setting lets a name be: 60 characters.
   name: {
     ...en,
     name: "The Breaker Delta Harbour Gazette and Evening Tide Chronicle",
@@ -185,7 +174,6 @@ export default states(Masthead, {
     compact: true,
     tools: landingTools("zh", "语言：中文", "切换到深色模式", "切换到浅色模式"),
   },
-  // A beat is 版 in Japanese (owner, 2026-12-10, #482).
   compactJa: {
     home: "/ja/",
     name: "Breaker Delta",
@@ -201,12 +189,7 @@ export default states(Masthead, {
       "ライトモードに切り替える",
     ),
   },
-  // The site's one-row masthead (front page redesign, 2026-12): with the
-  // subscribe action, as the front page's heading with its line, with long
-  // labels, in Chinese and Japanese, and with the beat menu.
   bar: { ...en, links: nav(EN), bar: true, action: { href: "#subscribe", label: "Subscribe" } },
-  // The docs site's masthead (ADR 0028, amendment of 2026-12-13): the
-  // pages are listed beside the text, so the row has no navigation.
   barNoLinks: { ...en, links: [], bar: true, tools: TOOLS },
   barTagline: {
     ...en,
@@ -216,9 +199,6 @@ export default states(Masthead, {
     tagline: "News that independent sources agree on, checked again later in public.",
     action: { href: "#subscribe", label: "Subscribe" },
   },
-  // With the edition in the row (owner, 2026-12-19), as the site's pages
-  // fill it: the tag, the date and the count, the tools as icons and the
-  // search entry among them; with no edition yet (no tag); in Chinese.
   barEdition: {
     ...en,
     links: nav(EN.slice(0, 4)),
@@ -304,9 +284,6 @@ export default states(Masthead, {
     beats: beatMenu("en"),
     action: { href: "#subscribe", label: "Subscribe" },
   },
-  // The beat menu (#491, `design/landing/BeatSite.dc.html`): closed, open
-  // with this site's beat marked and two others, a long name and line, and
-  // each language's text. With no beat marked the button says "Beats".
   beats: { ...en, links: nav(EN), beats: beatMenu("en") },
   beatsOpen: { ...en, links: nav(EN), beats: { ...beatMenu("en"), open: true } },
   beatsLong: {

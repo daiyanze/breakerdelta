@@ -50,7 +50,6 @@ describe("the desk's top bar (issue 139)", () => {
       '<button class="DeskBar-pick" type="submit" name="lang" value="zh" lang="zh" aria-pressed="true">中文</button>',
     );
     expect(html.match(/aria-pressed="true"/g)?.length).toBe(1);
-    // The summary names the language now.
     expect(html).toContain("</svg><span>中文</span></summary>");
   });
 

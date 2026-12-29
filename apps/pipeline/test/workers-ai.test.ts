@@ -1,7 +1,3 @@
-/**
- * Workers AI over the binding (#447): which providers stay in a chain with
- * and without the binding, and how a binding answer reaches the judge.
- */
 import { describe, expect, test } from "bun:test";
 import { DEFAULT_ASSIGN_PROVIDERS, type Provider, WORKERS_AI_BINDING_URL } from "@bd/contracts";
 import { ChainExhaustedError, callChain, type ResolvedProvider } from "@bd/judge";

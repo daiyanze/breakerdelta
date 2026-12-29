@@ -1,11 +1,3 @@
-/*
- * "What counts as independent?" (#132, boards 09 and 10): two paragraphs at
- * most a measure wide with the two roles between them, each role a square
- * (`ABOUT.swatch`, a `ABOUT.swatchBorder` `ink` outline, `radius-tile`, the
- * source tile's corner) and its sentence. Origin's square is filled with
- * `ink`, pickup's is not, as the source tile draws first-hand and relaying
- * groups. The markup is `IndependentSources.tsx`.
- */
 @layer patterns {
   .IndependentSources {
     display: flex;

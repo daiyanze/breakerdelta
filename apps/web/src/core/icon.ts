@@ -1,23 +1,5 @@
-/**
- * The product icon (issue #108, board 25, design system `Icon`): a white,
- * red, white lighthouse with a Δ on the red band, two beams, and a wave
- * cresting toward it. One drawing, two colourings:
- *
- * - **Night**, the main icon: fixed colours that do not follow the theme.
- *   Favicons, app icons, share cards.
- * - **One ink**, the round mark: `ink` and `paper` only, as CSS variables,
- *   so it follows the page's theme.
- *
- * Three levels of detail, by the size the icon is shown at (`iconDetail`).
- * Every colour comes from `@bd/ui/tokens` by name.
- */
 import { type Theme, colorOf as token } from "@bd/ui/tokens";
 
-/**
- * - `full`: 100px and up, every part.
- * - `medium`: 48 to 99px, no railing, thicker lines.
- * - `small`: below 48px, also no window bar and no Δ.
- */
 export type IconDetail = "full" | "medium" | "small";
 
 export function iconDetail(px: number): IconDetail {
@@ -26,7 +8,6 @@ export function iconDetail(px: number): IconDetail {
   return "small";
 }
 
-/** What each part is filled or stroked with. `none` leaves a part unfilled. */
 interface Palette {
   ground: string;
   beam: string;
@@ -50,12 +31,6 @@ interface Palette {
   crest: string;
 }
 
-/**
- * Night as on board 25, with one change: the deep band at the bottom is
- * `solid`, as the design system's README says, where the board has `paper`'s
- * dark value. The board's other colours are token values already: the rock,
- * railing, gallery and spire are `ink-2`'s dark value, the far wave `sky`'s.
- */
 const NIGHT: Palette = {
   ground: token("ink", "light"),
   beam: token("sun", "light"),
@@ -102,7 +77,6 @@ const ONE_INK: Palette = {
   crest: PAPER,
 };
 
-// The drawing, on a 512 grid. The sea runs past the edges and is clipped.
 const TOWER = "190,380 214,168 298,168 322,380";
 const FAR_WAVE_TOP =
   "M-20,372 C10,356 40,338 70,336 C110,334 150,356 190,384 C215,400 240,408 270,408 " +
@@ -131,7 +105,6 @@ function paint(area: string | undefined, stroke?: Stroke): string {
   return `style="${style.join(";")}"`;
 }
 
-/** The parts inside the clip, back to front. */
 function drawing(p: Palette, detail: IconDetail): string {
   const bold = detail !== "full";
   const out: string[] = [`<rect x="0" y="0" width="512" height="512" ${paint(p.ground)}/>`];
@@ -188,24 +161,18 @@ function drawing(p: Palette, detail: IconDetail): string {
 }
 
 export interface IconOptions {
-  /** Shown size in CSS pixels; sets `width`, `height` and the level of detail. */
   size: number;
-  /** The clip path's id. Unique on the page when several icons are inlined. */
   id?: string;
-  /** Level of detail; defaults to the one for `size`. */
   detail?: IconDetail;
-  /** Text for screen readers; empty marks the icon decorative. */
   label?: string;
 }
 
-/** `head` goes before the clipped drawing, `rim` after it, unclipped. */
 interface Frame {
   clip: string;
   head?: string;
   rim?: string;
 }
 
-// Own escape, not layout's: layout imports this module for the head links.
 const attr = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function svg(o: IconOptions, frame: Frame, body: string): string {
@@ -221,11 +188,9 @@ function svg(o: IconOptions, frame: Frame, body: string): string {
 }
 
 export interface NightIconOptions extends IconOptions {
-  /** A full square instead of rounded corners: for iOS, which rounds the icon itself. */
   square?: boolean;
 }
 
-/** The Night icon. Its colours are the same in both themes. */
 export function nightIcon(o: NightIconOptions): string {
   const clip = `<rect x="0" y="0" width="512" height="512"${o.square ? "" : ' rx="114"'}/>`;
   return svg(o, { clip }, drawing(NIGHT, o.detail ?? iconDetail(o.size)));
@@ -234,20 +199,11 @@ export function nightIcon(o: NightIconOptions): string {
 const MARK_CLIP = `<circle cx="256" cy="256" r="236"/>`;
 const MARK_RIM = `<circle cx="256" cy="256" r="240" ${paint("none", { line: INK, width: 12 })}/>`;
 
-/**
- * The One ink round mark, drawn with `var(--ink)` and `var(--paper)`: inlined
- * in a page it follows the page's theme, including `data-theme`.
- */
 export function oneInkMark(o: IconOptions): string {
   const body = drawing(ONE_INK, o.detail ?? iconDetail(o.size));
   return svg(o, { clip: MARK_CLIP, rim: MARK_RIM }, body);
 }
 
-/**
- * The One ink mark as a file of its own, which cannot read the page's
- * variables: it defines `--ink` and `--paper` itself, from the system's
- * colour scheme.
- */
 export function oneInkMarkFile(o: IconOptions): string {
   const vars = (theme: Theme) => `--ink:${token("ink", theme)};--paper:${token("paper", theme)}`;
   const head =
@@ -257,11 +213,9 @@ export function oneInkMarkFile(o: IconOptions): string {
   return svg(o, { clip: MARK_CLIP, head, rim: MARK_RIM }, body);
 }
 
-/** One file under `/icons/`. A `.png` is `source` (an SVG) rendered at its size. */
 export interface IconFile {
   file: string;
   source: string;
-  /** Pixel size of a `.png`. */
   size?: number;
 }
 
@@ -273,20 +227,13 @@ const png = (file: string, size: number, square = false): IconFile => ({
   source: nightIcon({ size, square, label: LABEL }),
 });
 
-/**
- * Every icon file the site serves. `bun run icons` writes them to
- * `apps/web/public/icons`; a test checks the folder matches.
- */
 export const ICON_FILES: readonly IconFile[] = [
-  // Shown in a tab at 16 to 32px, so it is the small drawing.
   { file: "favicon.svg", source: nightIcon({ size: 32, label: LABEL }) },
   png("favicon-16.png", 16),
   png("favicon-32.png", 32),
-  // iOS rounds the corners itself and fills transparent ones with black.
   png("apple-touch-icon.png", 180, true),
   png("icon-192.png", 192),
   png("icon-512.png", 512),
-  // Full detail, for share cards and anything shown large.
   { file: "icon.svg", source: nightIcon({ size: 512, label: LABEL }) },
   { file: "mark.svg", source: oneInkMarkFile({ size: 512, label: LABEL }) },
   {
@@ -305,7 +252,6 @@ export const ICON_FILES: readonly IconFile[] = [
   },
 ];
 
-/** One `<link>` in the `<head>`: its attributes. */
 export interface IconLink {
   rel: "icon" | "apple-touch-icon" | "manifest";
   href: string;
@@ -313,7 +259,6 @@ export interface IconLink {
   type?: string;
 }
 
-/** The `<head>` links that point browsers and home screens at the icons. */
 export const ICON_LINKS: readonly IconLink[] = [
   { rel: "icon", href: "/icons/favicon.svg", type: "image/svg+xml" },
   { rel: "icon", href: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },

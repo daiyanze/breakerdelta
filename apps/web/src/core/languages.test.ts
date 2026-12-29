@@ -64,7 +64,6 @@ describe("locate", () => {
         permanent: true,
       });
     }
-    // A move is never to another host.
     expect(locate("/zh//evil.example", site(all))).toMatchObject({
       location: "/zh-hans//evil.example",
     });

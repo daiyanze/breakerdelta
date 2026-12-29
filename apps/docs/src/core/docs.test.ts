@@ -66,7 +66,6 @@ describe("pages", () => {
     expect(html).toContain("这一页还没有翻译");
     expect(html).toContain('<article class="DocsPage-article" lang="en">');
     expect(html).toContain("Other summary");
-    // Its links stay in the reader's language.
     expect(html).toContain('href="/zh-hans/other#part"');
   });
 

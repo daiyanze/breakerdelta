@@ -8,7 +8,6 @@ const page = async (path: string) =>
   (await landing.fetch(new Request(`https://example.org${path}`))).text();
 const beat = BEATS[0];
 
-/** The boards' sample headline, in each language (ADR 0026, section 4: sample data). */
 const SAMPLE_HEADLINES = [
   "Chipmaker board rules out its founder CEO",
   "芯片制造商董事会排除创始人回任 CEO 的可能",
@@ -29,7 +28,6 @@ describe("the front page: masthead and first screen (issue 484)", () => {
       expect(header).toBeLessThan(main);
       const head = html.slice(header, main);
       expect(head).not.toContain("<h1");
-      // Breaker on the "e", Delta on the "D", and the dateline with the day.
       expect(head).toContain('data-mascot="breaker" data-pose="standing"');
       expect(head).toContain('data-mascot="delta" data-pose="napping"');
       expect(head).toContain('<time datetime="2031-06-01">');
@@ -62,7 +60,6 @@ describe("the front page: masthead and first screen (issue 484)", () => {
     expect(head).not.toContain("Masthead-link");
     for (const href of ['href="/"', 'href="/zh-hans/"', 'href="/ja/"'])
       expect(head).toContain(href);
-    // The name, in the page's language.
     expect(head).toContain('class="LandingNameplate-home" href="/zh-hans/"');
     expect(head).toContain('<bd-island name="ThemeSwitch"');
   });

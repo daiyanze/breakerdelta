@@ -1,4 +1,3 @@
-/** `modelBudgetPerMonth`: what a run may still spend on priced providers. */
 import { describe, expect, test } from "bun:test";
 import { type Provider, SettingsSchema } from "@bd/contracts";
 import { drizzleOver, modelCalls } from "@bd/db";
@@ -50,9 +49,9 @@ describe("the run's allowance", () => {
   test("this month's priced calls are taken off; last month's and free ones are not", async () => {
     const { db, call } = setup();
     expect(await runAllowance(db, settings(), NOW)).toBe(10);
-    await call(NOW - 1); // $2
+    await call(NOW - 1);
     await call(Date.UTC(2026, 10, 30), { slot: "20261130T2300" });
-    await call(Date.UTC(2026, 11, 1), { slot: "20261201T0000", promptTokens: 0 }); // $1
+    await call(Date.UTC(2026, 11, 1), { slot: "20261201T0000", promptTokens: 0 });
     await call(NOW - 1, { provider: "free" });
     await call(NOW - 1, { model: "another" });
     expect(await runAllowance(db, settings(), NOW)).toBe(7);

@@ -1,8 +1,3 @@
-/**
- * The footer's "GitHub" link, from the `sourceRepository` setting: the
- * project's own repository by default, a fork when an operator sets one,
- * and no link when it is empty.
- */
 import { describe, expect, test } from "bun:test";
 import type { ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";

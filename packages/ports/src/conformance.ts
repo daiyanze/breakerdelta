@@ -1,10 +1,3 @@
-/**
- * Conformance checks for port adapters. Every Database adapter (bun:sqlite,
- * D1, ...) and every Blobs adapter (a directory, R2) must pass the same
- * list, so the core can rely on one behaviour.
- * Framework-free: each check throws on failure. Run them from any test
- * runner; see `packages/db/src/bun/database.test.ts`.
- */
 import type { Blobs, Database } from "./index.ts";
 
 export interface PortCheck {
@@ -18,7 +11,6 @@ function expectEqual(actual: unknown, expected: unknown, what: string): void {
   if (a !== e) throw new Error(`${what}: expected ${e}, got ${a}`);
 }
 
-/** `open` must return a fresh, empty database each time it is called. */
 export function databaseChecks(open: () => Promise<Database>): PortCheck[] {
   const table = "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT NOT NULL, n INTEGER)";
   return [
@@ -67,7 +59,6 @@ export function databaseChecks(open: () => Promise<Database>): PortCheck[] {
           ],
           "rows",
         );
-        // The same name twice stays two columns.
         expectEqual(await db.values("SELECT id, id AS id FROM t WHERE id = 1"), [[1, 1]], "dup");
         expectEqual(await db.values("SELECT id FROM t WHERE id = 42"), [], "no rows");
       },
@@ -114,7 +105,6 @@ export function databaseChecks(open: () => Promise<Database>): PortCheck[] {
         const start = db.rowsWritten();
         await db.run("INSERT INTO t (id, name, n) VALUES (1, 'a', 1)");
         const afterRun = db.rowsWritten();
-        // A table row and its index entry.
         expectEqual(
           afterRun - start >= 2,
           true,
@@ -138,7 +128,6 @@ export function databaseChecks(open: () => Promise<Database>): PortCheck[] {
           await db.batch([
             { sql: "INSERT INTO t (id, name) VALUES (2, 'rolled back')" },
             { sql: "UPDATE t SET name = 'rolled back' WHERE id = 1" },
-            // Violates NOT NULL, so the whole batch must fail.
             { sql: "INSERT INTO t (id, name) VALUES (3, NULL)" },
           ]);
         } catch {
@@ -169,7 +158,6 @@ export function databaseChecks(open: () => Promise<Database>): PortCheck[] {
 const text = (bytes: Uint8Array | null) =>
   bytes === null ? null : new TextDecoder().decode(bytes);
 
-/** `open` must return a fresh, empty store each time it is called. */
 export function blobsChecks(open: () => Promise<Blobs>): PortCheck[] {
   return [
     {
@@ -231,7 +219,6 @@ export function blobsChecks(open: () => Promise<Blobs>): PortCheck[] {
           ["raw/s1/a.json", "raw/s10/c.json", "raw/s2/b.json"],
           "raw/",
         );
-        // A prefix is a string prefix, not a whole segment.
         expectEqual(await blobs.list("raw/s1"), ["raw/s1/a.json", "raw/s10/c.json"], "raw/s1");
         expectEqual(await blobs.list("raw/s1/"), ["raw/s1/a.json"], "raw/s1/");
         expectEqual(await blobs.list("nothing/"), [], "no match");

@@ -1,30 +1,3 @@
-/**
- * Parse the docs' Markdown (`docs/guide/<lang>/*.md`; Traditional Chinese
- * converted from `zh`, see `readGuide`) into
- * `src/core/content.gen.ts` (ADR 0028, section 3):
- *
- *   bun apps/docs/scripts/generate-content.ts          write it
- *   bun apps/docs/scripts/generate-content.ts --check  fail if it is stale
- *
- * A page is front matter, then `##` sections of paragraphs, lists
- * (bulleted or numbered), fenced code blocks (#563; coloured by their
- * language, `sh`, `json` or `ini`, in `highlight.ts`; JSON laid out two
- * spaces deep) and tables (GFM, the
- * first row the headings) and notes: a quote whose first line is
- * `[!NOTE]`, `[!TIP]` or `[!WARNING]` (GitHub's alerts), holding
- * paragraphs only; a warning is set apart from the other two. The front
- * matter's keys: `title`, `summary`,
- * `updated` (YYYY-MM-DD), `group` (one of `GROUPS`, the group it is listed
- * in), `order` (a number, its place in the group), `nav` (its name in the
- * list of pages when that is not its title) and `cards` (the names of the
- * pages the first page offers as ways in: `cards: reading running`). In
- * text: plain text,
- * `**bold**`, `*emphasis*` (written plain), `` `code` `` and links. A link
- * to another page is relative (`install.md`, `install.md#models`) and must
- * name a page that exists in English. Any other Markdown (HTML, images,
- * quotes, `###`) fails the build, by file and line, rather than being
- * dropped: the page component has no place for it yet.
- */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { type Language, LanguageSchema } from "@bd/contracts";
@@ -46,7 +19,6 @@ export const OUT = join(ROOT, "apps/docs/src/core/content.gen.ts");
 
 class PageError extends Error {}
 
-/** Front matter between `---` lines: `key: value`, one per line. */
 export function frontMatter(
   source: string,
   file: string,
@@ -65,7 +37,6 @@ export function frontMatter(
 const where = (file: string, node: { position?: { start: { line: number } } | undefined }) =>
   `${file}:${node.position?.start.line ?? "?"}`;
 
-/** Plain text of inline nodes, for bold and link text. */
 function plain(nodes: readonly PhrasingContent[], file: string): string {
   return nodes
     .map((n) => {
@@ -77,7 +48,6 @@ function plain(nodes: readonly PhrasingContent[], file: string): string {
     .join("");
 }
 
-/** A link's target: another page's path without a language, or an absolute address. */
 export function target(url: string, line: string): string {
   if (/^(https?:|mailto:)/.test(url)) return url;
   const m = /^([a-z0-9-]+)\.md(#[a-z0-9-]+)?$/.exec(url);
@@ -108,7 +78,6 @@ function line(p: Pick<Paragraph, "children">, file: string): TextLine {
   return parts.length === 1 && typeof parts[0] === "string" ? parts[0] : parts;
 }
 
-/** A GFM table: its first row the headings, every row as many cells. */
 function table(t: Table, file: string): TextBlock {
   const [head, ...rows] = t.children.map((r) => r.children.map((c) => line(c, file)));
   if (head === undefined || rows.length === 0)
@@ -116,7 +85,6 @@ function table(t: Table, file: string): TextBlock {
   return { table: { head, rows } };
 }
 
-/** A GitHub alert (`> [!WARNING]` over paragraphs) as a note; a warning keeps its tone. */
 function note(q: Blockquote, file: string): TextBlock {
   const [first, ...rest] = q.children;
   const head = first?.type === "paragraph" ? first.children[0] : undefined;
@@ -154,7 +122,6 @@ function list(l: List, file: string): TextBlock {
   };
 }
 
-/** A section's id: the heading in lowercase ASCII words, or its place on the page. */
 export function sectionId(heading: string, index: number): string {
   const id = heading
     .toLowerCase()
@@ -179,7 +146,6 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
   const order = Number(need("order"));
   if (!Number.isFinite(order)) throw new PageError(`${file}: order is a number`);
   const sections: TextSection[] = [];
-  // Blank lines in the front matter's place, so a node's line is the file's.
   const offset = source.length - body.length;
   const lead = "\n".repeat(source.slice(0, offset).split("\n").length - 1);
   const nodes: RootContent[] = fromMarkdown(lead + body, {
@@ -226,7 +192,6 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
   };
 }
 
-/** A fenced code block, coloured by its language (`highlight.ts`); a fence with none is plain text. */
 function code(n: Code, file: string): TextBlock {
   const lang = n.lang ?? "text";
   if (!isCodeLanguage(lang))
@@ -235,16 +200,10 @@ function code(n: Code, file: string): TextBlock {
     );
   const text = lang === "json" ? prettyJson(n.value, () => where(file, n)) : n.value;
   const parts = highlight(text, lang);
-  // The fence's language goes with the block, so the page can mark it (`language-sh`).
   const tagged = n.lang === null || n.lang === undefined ? {} : { lang: n.lang };
   return parts === undefined ? { code: text, ...tagged } : { code: text, parts, ...tagged };
 }
 
-/**
- * A JSON block laid out the one way, two spaces deep, whatever the Markdown
- * wrote: one line is hard to read and scrolls off a phone. JSON that does
- * not parse fails the build, so a reader never copies a broken example.
- */
 function prettyJson(text: string, at: () => string): string {
   let value: unknown;
   try {
@@ -255,7 +214,6 @@ function prettyJson(text: string, at: () => string): string {
   return JSON.stringify(value, null, 2);
 }
 
-/** The lines of a block that may hold links: none in a code block; a table's cells; a note's paragraphs. */
 function lines(b: TextBlock): readonly TextLine[] {
   if (typeof b === "object" && !Array.isArray(b)) {
     if ("list" in b) return b.list;
@@ -266,7 +224,6 @@ function lines(b: TextBlock): readonly TextLine[] {
   return [b as TextLine];
 }
 
-/** The Markdown files of one language's folder, by name; none when there is no folder. */
 function markdownIn(dir: string, lang: string): string[] {
   try {
     return readdirSync(join(dir, lang))
@@ -277,12 +234,6 @@ function markdownIn(dir: string, lang: string): string[] {
   }
 }
 
-/**
- * Every page under `dir`, checked: English has every page; each link names
- * one. Traditional Chinese has no folder of its own: each Simplified page is
- * converted with `@bd/zh-hant` (ADR 0032), its `/zh-hans/` addresses made
- * `/zh-hant/`, unless `zh-Hant/<name>.md` is there to take its place.
- */
 export function readGuide(dir: string = GUIDE): DocPage[] {
   const pages: DocPage[] = [];
   for (const lang of LanguageSchema.options) {
@@ -295,8 +246,7 @@ export function readGuide(dir: string = GUIDE): DocPage[] {
         throw new PageError(`docs/guide/${lang}/${f}: a page's name is a-z, 0-9 and -`);
       const source = own.has(f)
         ? readFileSync(join(dir, lang, f), "utf8")
-        : // An address on a site in Simplified is the same one in Traditional.
-          toTraditional(readFileSync(join(dir, "zh", f), "utf8")).replaceAll(
+        : toTraditional(readFileSync(join(dir, "zh", f), "utf8")).replaceAll(
             "/zh-hans/",
             "/zh-hant/",
           );
@@ -326,7 +276,6 @@ export function readGuide(dir: string = GUIDE): DocPage[] {
   return pages;
 }
 
-/** The file's text: one page a line, so the file stays short (biome skips it, `biome.json`). */
 export function render(pages: readonly DocPage[]): string {
   return [
     "// Generated by apps/docs/scripts/generate-content.ts from docs/guide. Do not edit:",

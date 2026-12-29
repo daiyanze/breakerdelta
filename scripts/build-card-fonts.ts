@@ -1,33 +1,3 @@
-/**
- * Builds the share cards' fonts (#129) into `apps/pipeline/fonts`:
- *
- *   bun scripts/build-card-fonts.ts
- *
- * Run it when the words on a card change (`apps/pipeline/src/cards/text.ts`)
- * or a source font does, and commit the result. It downloads the pinned
- * packages below from npm into a temporary folder: they are 350 MB and only
- * this script needs them, so they are not dependencies.
- *
- * What the files hold, and so what a card can draw (a character no file has
- * is drawn blank, #274):
- * - `fraunces-900`, `fraunces-900-ext`: every character of the site's own
- *   Latin and Latin-extended files, at the optical size of the landscape
- *   card's headline; `fraunces-900-large`: the Latin one at the tall card's.
- * - `noto-serif-sc-900`: GB 2312 level 1 (3,755 characters, less the four
- *   the package lacks), CJK punctuation and full-width forms.
- * - `noto-serif-tc-900`: Big5 level 1 (the 5,401 common Traditional
- *   characters, less any the package lacks) and the CJK punctuation of the
- *   package's `chinese-traditional` file, in their Taiwan shapes (ADR 0032);
- *   `noto-serif-tc-900-forms`: the punctuation and full-width forms that
- *   file lacks, from the package's other slices.
- * - `noto-serif-jp-900`: kana, punctuation, and of the 2,136 jōyō kanji and
- *   々 (CLDR's main characters for Japanese) the ones `noto-serif-sc-900`
- *   lacks or draws in another shape. A kanji with the same outline in both
- *   is kept once.
- * - the others: the fixed words of a card, and digits (with a percent sign).
- *   The Traditional ones are put together from the package's slices, since
- *   its `chinese-traditional` file lacks the full-width comma.
- */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -52,7 +22,6 @@ const root = join(import.meta.dir, "..");
 const site = join(root, "apps", "web", "public", "fonts");
 const out = join(root, "apps", "pipeline", "fonts");
 
-/** GB 2312 level 1: the 3,755 common Chinese characters, rows B0 to D7. */
 function gb2312Level1(): string[] {
   const decoder = new TextDecoder("gb18030");
   const found: string[] = [];
@@ -64,7 +33,6 @@ function gb2312Level1(): string[] {
   return found;
 }
 
-/** Big5 level 1: the 5,401 common Traditional characters, A440 to C67E. */
 function big5Level1(): string[] {
   const decoder = new TextDecoder("big5");
   const found: string[] = [];
@@ -95,7 +63,6 @@ interface Parsed {
   charToGlyphIndex(char: string): number;
   charToGlyph(char: string): Glyph;
 }
-/** The glyphs of `text` from any slice of a Fontsource package, as one font. */
 type FromSlices = (family: string, weight: number, text: string) => Promise<Buffer>;
 
 interface Tools {
@@ -103,7 +70,6 @@ interface Tools {
   subset(font: Buffer, text: string | null, axes?: Record<string, number>): Promise<Buffer>;
   parse(font: Buffer): Promise<Parsed>;
   noto(family: string, subset: string, weight: number): Buffer;
-  /** CLDR's main characters for Japanese that are kanji: jōyō and 々. */
   joyo: string[];
 }
 
@@ -124,11 +90,6 @@ async function install(dir: string): Promise<Tools> {
     return opentype.parse(new Uint8Array(sfnt).buffer);
   };
   return {
-    // Fontsource splits a CJK family into slices by `unicode-range`; its
-    // `chinese-traditional` file is one of them and lacks some punctuation.
-    // A character no slice draws is left out (drawn blank on a card).
-    // The glyphs are copied with opentype.js, which is what satori reads
-    // fonts with; nothing else of the source font is kept.
     async fromSlices(family, weight, text) {
       const pkg = join(dir, `node_modules/@fontsource/${family}`);
       const css = readFileSync(join(pkg, `${weight}.css`), "utf8");
@@ -149,7 +110,6 @@ async function install(dir: string): Promise<Tools> {
       for (const c of new Set([...text].filter((c) => c !== " "))) {
         const code = c.codePointAt(0) as number;
         const slice = slices.find((s) => s.has(code));
-        // A character the package lacks is left out, as `has` leaves it out above.
         if (!slice) continue;
         let font = fonts.get(slice.file);
         if (!font) {
@@ -234,10 +194,8 @@ async function build(tools: Tools): Promise<Record<CardFont, Buffer>> {
   console.log(
     `Chinese ${chinese.length}, Traditional ${traditional.length}, Japanese ${japanese.length} characters`,
   );
-  // The digits of a wave height, and the track record card's rate (#154).
   const digits = "0123456789%";
   const opsz = SHARE_CARD.landscape.headline;
-  // The weights the files hold, under the names the tokens and boards give them.
   const { editionWeight, countsWeight } = SHARE_CARD;
   const named: [number, number][] = [
     [editionWeight, 600],

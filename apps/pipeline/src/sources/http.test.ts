@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { fetchSource, USER_AGENT, userAgent } from "./http.ts";
 
-/** A fetch that answers from a list, one response (or error) per call, and records each call. */
 function scripted(answers: (Response | Error)[]) {
   const calls: { url: string; init: RequestInit | undefined }[] = [];
   const f = (async (url: string, init?: RequestInit) => {
@@ -142,7 +141,6 @@ describe("maxBytes: one huge body cannot take the run's memory", () => {
     new Response(
       new ReadableStream({
         start(c) {
-          // In chunks, as a network body arrives.
           for (let sent = 0; sent < bytes; sent += 1000) {
             c.enqueue(new TextEncoder().encode("x".repeat(Math.min(1000, bytes - sent))));
           }

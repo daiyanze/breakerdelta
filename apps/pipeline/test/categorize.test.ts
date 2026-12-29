@@ -1,8 +1,3 @@
-/**
- * The categorize step (owner, 2026-12-21): recent waves with no category
- * get one from a scripted model; a category already given is never
- * changed, and an answer's unknown refs and keys are dropped.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import type { CategorizeResult } from "@bd/contracts";
@@ -38,11 +33,6 @@ function scripted(answer: Answer | "down") {
   return { driver, inputs };
 }
 
-/**
- * Topics: `a` (tallest, summarised), `b` (named only), `c` (already
- * `security`), `old` (up 40 days ago only), `merged` (merged away),
- * `flat` (never up).
- */
 function setup() {
   const sqlite = new SQLite(":memory:");
   migrate(sqlite);
@@ -122,7 +112,6 @@ describe("the categorize step (owner, 2026-12-21)", () => {
       merged: null,
       old: null,
     });
-    // Nothing left to ask: no call.
     const again = scripted(() => ({ categories: [] }));
     expect((await t.run(again.driver)).skipped).toBe("none");
     expect(again.inputs).toHaveLength(0);

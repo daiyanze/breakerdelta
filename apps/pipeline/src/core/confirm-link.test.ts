@@ -7,8 +7,6 @@ import {
   subscriberTokenId,
 } from "./confirm-link.ts";
 
-// #143: the confirmation link is valid for `pendingDeleteHours` (default 48).
-
 const SECRET = "test-secret-not-a-real-one";
 const MADE = Date.parse("2026-11-20T08:00:00Z");
 const HOUR = 3_600_000;
@@ -81,7 +79,6 @@ describe("the confirmation link (issue 143)", () => {
   });
 });
 
-// #81: the subscriber's token, for the preferences and unsubscribe links.
 const KEY = "row-key-1";
 
 describe("the subscriber's token (issue 81)", () => {
@@ -124,7 +121,6 @@ describe("the subscriber's token (issue 81)", () => {
       ok: false,
       reason: "invalid",
     });
-    // Even the confirm token's id and signature, in the subscriber token's shape.
     const [id, , mac] = confirm.split(".") as [string, string, string];
     expect(await checkSubscriberToken(SECRET, `${id}.${mac}`, KEY)).toBe(false);
   });

@@ -1,17 +1,7 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicranum/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import { FrontSheet, type FrontSheetProps, type FrontSheetStory } from "./FrontSheet.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 const story = (n: number, more: Partial<FrontSheetStory> = {}): FrontSheetStory => ({
   href: `/topic/s${n}`,
@@ -168,7 +158,6 @@ describe("a newspaper page of stories", () => {
     const opens = body(<FrontSheet name="N" points={4} peek={shared} bands={bands({ peek })} />);
     expect(opens).toContain('<bd-island name="WavePeek"');
     expect(opens).toContain("/api/v1/topics/s1");
-    // Without the page's part, or the story's, the chart is the still one.
     for (const html of [
       body(<FrontSheet name="N" points={4} bands={bands({ peek })} />),
       body(<FrontSheet name="N" points={4} peek={shared} bands={bands({})} />),

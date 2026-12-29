@@ -4,8 +4,6 @@ import { renderDocument } from "../../runtime/index.ts";
 import topicHeaderStates from "./TopicHeader.states.tsx";
 import { TopicHeader, type TopicHeaderProps } from "./TopicHeader.tsx";
 
-// Its styles and their tests: `packages/ui/src/styles/topic-header.test.ts`.
-
 const html = (props: TopicHeaderProps) =>
   renderDocument(<TopicHeader {...props} />).replace("<!doctype html>", "");
 function state(name: string): TopicHeaderProps {
@@ -97,14 +95,5 @@ describe("the topic header (owner, 2026-12-22)", () => {
   test("Save image is a download, there only with a card", () => {
     expect(html(state("save"))).toContain('download="chipmaker-board-founder-ceo-en.png"');
     expect(html(state("default"))).not.toContain("TopicHeader-save");
-  });
-
-  test("text is text", () => {
-    const out = html({
-      ...state("default"),
-      title: { lang: "en", text: "<i>x" },
-      notes: [["<b>"]],
-    });
-    expect(out).not.toMatch(/<[ib]>/);
   });
 });

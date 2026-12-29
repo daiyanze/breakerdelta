@@ -23,7 +23,6 @@ describe("a wave's own picture (ADR 0031, section 5)", () => {
     expect(out).toContain('<g class="WaveArt-tower"');
     expect(out).toContain('class="Footer-red"');
     expect(out.match(/class="WaveArt-sea"/g)).toHaveLength(4);
-    // Both the sun and the moon are drawn; the theme shows one (`WaveArt.css`).
     expect(out).toContain('class="WaveArt-sun"');
     expect(out).toContain('class="WaveArt-moon"');
   });

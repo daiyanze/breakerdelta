@@ -1,42 +1,19 @@
-/**
- * The words on a share card, per language (#129). The table lives with the
- * caller that draws the image, as the emails' will (ADR 0020, section 6);
- * a missing language or key does not compile. The wording is the site's
- * (`apps/web/src/core/strings`), but for one case: the tallest wave's kicker
- * on the page says when it formed today, and a card's data has no forming
- * time, so a card always says "Tallest wave right now".
- *
- * Every character here is in the small fixed-text fonts
- * (`scripts/build-card-fonts.ts` reads this table), and a test says so: a
- * changed word needs the fonts built again.
- */
 import type { Language } from "@bd/contracts";
 
 type Month = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
 export interface CardWords {
-  /** Above the headline of the tallest wave; other topics have none. */
   kicker: string;
-  /** The run the card was drawn for: its local time, "14:00". */
   edition(label: string): string;
-  /** The run's day. */
   day(month: Month, day: number): string;
-  /** Both on one line, for the landscape card. */
   editionLine(label: string, month: Month, day: number): string;
   sources(count: number): string;
   echoes(count: number): string;
-  /** Between the two counts on the landscape card. */
   comma: string;
 
-  // The site's own cards (#154). The wording is the site's where it has
-  // the same thing to say (`strip.*` in `apps/web/src/core/strings`).
-  /** Under the front page card's count of waves up. */
   wavesUp(count: number): string;
-  /** The front page card's badge. */
   newToday(count: number): string;
-  /** The About card's title, one item per line. */
   aboutTitle: readonly string[];
-  /** Under it. No setting's value (the wave threshold) is named. */
   pitch: string;
 }
 
@@ -113,22 +90,14 @@ export const CARD_WORDS: Record<Language, CardWords> = {
   },
 };
 
-/** A day such as "2026-11-19" as month and day numbers. */
 export function monthDay(day: string): { month: Month; day: number } {
   return { month: Number(day.slice(5, 7)) as Month, day: Number(day.slice(8, 10)) };
 }
 
 const ALL_MONTHS = Object.keys(MONTHS).map(Number) as Month[];
 
-/** What a host is written in (`URL.host` writes a name in another script as punycode). */
 export const HOST = "abcdefghijklmnopqrstuvwxyz0123456789.-:[]";
 
-/**
- * Every character `words` can put in the edition line (with the site cards'
- * header and the About card's pitch, set in the same files), in the counts
- * (with the front page card's badge) and in the kicker. With `latin` false, ASCII is left out: a Chinese or Japanese
- * file that held digits would draw the ones beside its own characters.
- */
 export function cardCharacters(
   words: CardWords,
   latin: boolean,

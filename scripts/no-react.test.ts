@@ -4,14 +4,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { Glob } from "bun";
 
-// ADR 0020, section 7 (#273): React is for emails only. The site and the UI
-// package are dicranum; a `package.json` under `apps/web` or `packages/ui` that
-// lists `react` or `react-dom` would let React reach a browser.
-
 const FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
 const REACT = ["react", "react-dom"];
 
-/** Every `package.json` under `apps/web` or `packages/ui` that lists React, with the name. */
 export function reactListings(root: string): string[] {
   const found: string[] = [];
   for (const base of ["apps/web", "packages/ui"]) {

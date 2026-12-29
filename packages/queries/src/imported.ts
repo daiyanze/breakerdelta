@@ -1,11 +1,3 @@
-/**
- * The page of a topic imported from before 1.0 (ADR 0029, decision 8): its
- * old texts, newest last, and the echoes they cite. Nothing measured: no
- * height, rank, count, history or test. Its appearances are its published
- * versions: an appearance whose every text failed the import's checks is a
- * discarded summary and is not counted. The heading is the latest
- * version's title; the slug was made from the first's.
- */
 import type { ImportedTopicPage, LocalizedText } from "@bd/contracts";
 import { sql } from "drizzle-orm";
 import type { QueryContext } from "./context.ts";
@@ -18,7 +10,6 @@ export async function importedPage(
   ctx: QueryContext,
   row: { id: string; slug: string },
 ): Promise<ImportedTopicPage | null> {
-  // Statements that need nothing from each other go out together (lesson L44).
   const [{ timeZone }, versions, echoed, board] = await Promise.all([
     ctx.settings(),
     ctx.db.values<[string, number, number]>(sql`
@@ -59,8 +50,6 @@ export async function importedPage(
     slug: row.slug,
     headlines,
     shortTitles: [],
-    // The first source's own headline, as for any topic; with none, the old
-    // Chinese title, in the language it was written in.
     sourceHeadline: firstClipping?.title ?? { lang: zh?.lang ?? "zh", text: zh?.text ?? row.slug },
     importedFrom: "pre-1.0",
     firstSeenAt: time(first[2]),

@@ -1,14 +1,4 @@
-/*
- * The desk's tabs (#139, `design/system/components/DeskTabs`, board 24): the
- * row is dicranum's `tabs`. Each panel at most `DESK.measure` wide, its title
- * in the `section` style (the board's `.sec`; phones `phone-section-size`)
- * with its sentence beside it,
- * baselines level, the two stacking when there is no room. The values
- * are `DESK` in `src/tokens/supplement.ts`. The markup is `DeskTabs.tsx`
- * and `DeskTabs.island.tsx`.
- */
 @layer patterns {
-  /* Board 24's `main`: 28px above (`space-6`) and 72px below (`space-8`). */
   .DeskTabs {
     display: flex;
     flex-direction: column;
@@ -27,12 +17,10 @@
     }
   }
 
-  /* Every field of the desk at one weight (`DESK.controlWeight`). */
   .DeskTabs .fld {
     font-weight: var(--desk-control-weight);
   }
 
-  /* The Mail tab (#156, board 49): the form and its preview side by side. */
   .DeskTabs-wide {
     max-width: var(--desk-mail-measure);
   }

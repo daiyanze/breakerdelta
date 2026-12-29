@@ -1,12 +1,3 @@
-/*
- * "Take the data" (#132, boards 09 and 10): a grid under a `rule-heavy`
- * `ink` line, as many columns as fit at `ABOUT.dataColumn` each (never
- * wider than the band's body), `space-6` between them (the boards draw
- * 40px). Each item over a `hair` rule: the title in the `clip-headline`
- * style and `ink`, the line in `small` and `ink-2`. A linked item takes
- * `blue` on hover, as the boards' plain links do. The markup is
- * `DataLinks.tsx`.
- */
 @layer patterns {
   .DataLinks {
     display: grid;

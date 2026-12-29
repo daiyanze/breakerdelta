@@ -20,12 +20,11 @@ import { seaState } from "../../../packages/queries/src/editions.ts";
 import { createDatabaseReadQueries } from "../../../packages/queries/src/index.ts";
 import { narrowBy, rangesIn } from "../../../packages/queries/src/search.ts";
 import { say, WORD_KEYS } from "../../../packages/queries/src/words.ts";
-import { LEGACY_KEY, legacyImportStep } from "../../pipeline/src/core/legacy-import.ts";
 import { syncSources } from "../../pipeline/src/core/sources.ts";
 import { migrate } from "../../pipeline/src/local/migrate.ts";
 import { SEED_START, seedRun } from "../../pipeline/src/local/seed.ts";
 import { LAUNCH_GROUPS, type ListedGroup } from "../../pipeline/src/sources/launch-groups.ts";
-import { d1Limited, memoryBlobs } from "../../pipeline/test/helpers.ts";
+import { d1Limited } from "../../pipeline/test/helpers.ts";
 import { nearestDay } from "../src/core/pages/archive.tsx";
 import { createSite } from "../src/core/site.ts";
 import { en } from "../src/core/strings/en.ts";
@@ -35,7 +34,6 @@ import { BOARD, DAY, NOW, WORLD_SETTINGS, writeRuns, writeWorld } from "./world.
 function open(): Database {
   const sqlite = new SQLite(":memory:");
   migrate(sqlite);
-  // Refuses more than 100 bound values in a statement, as D1 does.
   return d1Limited(sqliteDatabase(sqlite));
 }
 
@@ -43,7 +41,6 @@ describe("the database query layer on bun:sqlite", () => {
   for (const check of queryChecks(async () => open())) test(check.name, () => check.run());
 });
 
-/** Every query of the layer, with every option. */
 async function callAll(db: Database): Promise<void> {
   const q = createDatabaseReadQueries({
     db,
@@ -67,10 +64,6 @@ async function callAll(db: Database): Promise<void> {
   await q.shareCard({ kind: "site", card: "front", lang: "en" });
 }
 
-/**
- * The rows the pipeline itself writes: three runs over the scrubbed fixture
- * sources with the fake model, as the preview seed has them (#41).
- */
 describe("on a database the pipeline wrote", () => {
   test("every contract check passes, and the pages agree with each other", async () => {
     const { sqlite, ticks } = await seedRun();
@@ -93,7 +86,6 @@ describe("on a database the pipeline wrote", () => {
       slots: ticks.map((t) => t.slot),
       days: ["2026-11-20"],
       slugs,
-      // Every group of the list, on the rows the sources step wrote.
       groupIds: LAUNCH_GROUPS.map((g) => g.id),
       queries: ["a", "fixture"],
       shareCards: slugs.flatMap((slug) =>
@@ -107,7 +99,6 @@ describe("on a database the pipeline wrote", () => {
     }
     const edition = await q.edition();
     expect(edition?.slot).toBe(ticks.at(-1)?.slot);
-    // The runner numbered each finished run (the `issues` table); the latest has the last number.
     expect(edition?.issue).toBe(ticks.length);
     expect(edition?.ranking.map((r) => r.rank)).toEqual(edition?.ranking.map((_, i) => i + 1));
     expect(edition?.ranking.length).toBe(slugs.length);
@@ -140,12 +131,10 @@ describe("on a database the pipeline wrote", () => {
         name: g.name,
         category: g.category,
         role: g.tier,
-        // Every stored text, whether or not the site shows its language yet.
         description: LanguageSchema.options
           .filter((lang) => lang in g.description)
           .map((lang) => ({ lang, text: g.description[lang] })),
       };
-      // A group the list gives no members is its one member.
       const memberNames = g.members?.map((m) => m.name) ?? [g.name];
       const listed = list.groups.find((s) => s.id === g.id);
       const detail = await q.source(g.id);
@@ -180,7 +169,6 @@ describe("the source list", () => {
       LAUNCH_GROUPS.filter((g) => g.id !== "devto"),
       NOW_SEEDED,
     );
-    // Switched off at the desk, and still in the list.
     sqlite.run("UPDATE source_groups SET enabled = 0 WHERE id = 'arxiv'");
     const q = layer(db);
     const list = await q.sources();
@@ -215,8 +203,6 @@ describe("the source list", () => {
     probeUrl: "https://added.example/feed",
   };
   const RENAMED = "Hacker News, renamed";
-  /** `value` with `groupName` set to `name` wherever `groupId` is `id`. */
-  // A launch names its group without its id: matched by the old name.
   const renamed = <T>(value: T, id: string, name: string): T => {
     const old = LAUNCH_GROUPS.find((g) => g.id === id)?.name;
     return JSON.parse(JSON.stringify(value), (_k, v) =>
@@ -250,10 +236,8 @@ describe("the source list", () => {
         };
       };
       const before = await read();
-      // The topics show the renamed group's echoes: the check can see a stale name.
       expect(JSON.stringify(before.topics)).toContain('"groupId":"hackernews"');
 
-      // Its first step wrote the list; then it scanned, and did not finish.
       const slot = slotId(now, 60);
       sqlite.run("INSERT INTO runs (slot, status, started_at) VALUES (?, ?, ?)", [
         slot,
@@ -345,12 +329,9 @@ describe("the pages of a site whose last run is too old to be an edition (editio
   });
 });
 
-// #116, on the database the pages will read: a paper is a run whatever the
-// interval, and what it says is what its page says.
 describe("the papers of an edition's page on the database", () => {
   const HOUR = 60 * 60_000;
   const end = Date.UTC(2026, 10, 19, 6);
-  /** A finished run every `minutes`, `count` of them up to `to`. */
   const slots = (minutes: number, count: number, to = end) =>
     Array.from({ length: count }, (_, i) => slotId(to - (count - 1 - i) * minutes * 60_000, 1));
   const worlds = [
@@ -392,8 +373,6 @@ describe("the papers of an edition's page on the database", () => {
       const get = async (path: string) =>
         (await site.fetch(new Request(`http://site.example${path}`))).text();
       const front = await get(`/edition/${runs.at(-1)}`);
-      // The front page names no earlier edition (owner, 2026-12-20); each
-      // run's page is still there.
       expect(front).not.toContain('class="Newsstand');
       expect(front).not.toContain("BackIssues");
       const papers = runs
@@ -404,15 +383,11 @@ describe("the papers of an edition's page on the database", () => {
       expect(front).not.toContain(back);
       for (const href of papers) {
         const page = await get(href);
-        // Each page shows its own run's heights: a wave was one lower each
-        // run. The lead's story carries no number (owner, 2026-12-27); the
-        // briefs under it do.
         const at = runs.indexOf(href.slice("/edition/".length));
         const heights = [...page.matchAll(/class="FrontSheet-number">(\d+)</g)].map((m) =>
           Number(m[1]),
         );
         expect([href, heights]).toEqual([href, [150, 110, 70].map((base) => base - at)]);
-        // The way back is on every page but the latest edition's.
         expect([href, page.includes(back)]).toEqual([href, true]);
       }
     });
@@ -615,7 +590,6 @@ describe("matching", () => {
       { start: 3, end: 7 },
       { start: 8, end: 12 },
     ]);
-    // Lower-casing would change its length: the ranges after it still fit.
     expect(rangesIn("İ chip", "chip")).toEqual([{ start: 2, end: 6 }]);
     expect(rangesIn("aaa", "aa")).toEqual([{ start: 0, end: 2 }]);
     expect(rangesIn("text", "")).toEqual([]);
@@ -658,36 +632,38 @@ describe("an imported topic (ADR 0029)", () => {
     const sqlite = new SQLite(":memory:");
     migrate(sqlite);
     const db = sqliteDatabase(sqlite);
-    const { blobs, store } = memoryBlobs();
-    const E1 = { id: "2026-11-12-morning", slot: "20261111T2100", at: Date.UTC(2026, 10, 11, 21) };
-    const E2 = { id: "2026-11-12-evening", slot: "20261112T0900", at: Date.UTC(2026, 10, 12, 9) };
-    const texts = (n: string) => [
-      { lang: "zh", title: `旧话题 ${n}`, body: `正文 ${n}` },
-      { lang: "en", title: `Old topic ${n}`, body: `Body ${n}` },
-    ];
-    store.set(
-      LEGACY_KEY,
-      JSON.stringify({
-        source: "pre-1.0",
-        editions: [E1, E2],
-        topics: [
-          {
-            key: "own:old",
-            slug: "old-旧话题",
-            appearances: [
-              { edition: E1.id, texts: texts("one"), links: ["https://a.example.test/1"] },
-              { edition: E2.id, texts: texts("two"), links: ["https://down.example.test/2"] },
-            ],
-          },
-        ],
-      }),
+    const [E1, E2] = [Date.UTC(2026, 10, 11, 21), Date.UTC(2026, 10, 12, 9)];
+    sqlite.run(`INSERT INTO source_groups (id, name, layer, enabled)
+      VALUES ('pre-1.0', 'Breaker Delta before 1.0', 1, 0)`);
+    sqlite.run(
+      `INSERT INTO topics (id, slug, name, state, created_at, formed_at, went_flat_at,
+         imported_from, legacy_slug)
+       VALUES ('tI', 'old-topic-one', 'Old topic one', 'flat', ?1, ?1, ?2, 'pre-1.0', 'old-旧话题')`,
+      [E1, E2 + 4 * DAY],
     );
-    await legacyImportStep({
-      blobs,
-      fetch,
-      fetchTitle: async (url) =>
-        url.includes("down.") ? { ok: false, error: "HTTP 404" } : { ok: true, text: "Page title" },
-    }).run({ slot: "20261119T0500", db: drizzleOver(db), now: () => NOW, outputs: new Map() });
+    sqlite.run(
+      `INSERT INTO echoes (id, url, group_id, title, lang, first_seen_at, first_slot, topic_id)
+       VALUES ('eI', 'https://a.example.test/1', 'pre-1.0', 'Page title', 'und', ?,
+         '20261111T2100', 'tI')`,
+      [E1],
+    );
+    for (const [version, word, slot, at] of [
+      [1, "one", "20261111T2100", E1],
+      [2, "two", "20261112T0900", E2],
+    ] as const) {
+      sqlite.run(
+        `INSERT INTO summaries (id, topic_id, version, status, reason, writer, unverified,
+           source_text_read, risk_flags, slot, created_at)
+         VALUES (?, 'tI', ?, 'published', ?, 'pre-1.0', 1, 0, '[]', ?, ?)`,
+        [`sI${version}`, version, version === 1 ? "formed" : "new_echoes", slot, at],
+      );
+      sqlite.run(
+        `INSERT INTO summary_texts (summary_id, lang, title, body)
+         VALUES (?1, 'zh', ?2, ?3), (?1, 'en', ?4, ?5)`,
+        [`sI${version}`, `旧话题 ${word}`, `正文 ${word}`, `Old topic ${word}`, `Body ${word}`],
+      );
+    }
+    sqlite.run("INSERT INTO summary_evidence (summary_id, echo_id) VALUES ('sI1', 'eI')");
     const q = createDatabaseReadQueries({
       db,
       clock: { now: () => NOW },
@@ -708,7 +684,6 @@ describe("an imported topic (ADR 0029)", () => {
       { lang: "zh", text: "旧话题 two" },
     ]);
     expect(page.summary.version).toBe(2);
-    // The second appearance's only link did not answer: it cites nothing.
     expect(page.summary.evidenceEchoIds).toEqual([]);
     expect(page.earlierVersions.map((v) => v.version)).toEqual([1]);
     expect(page.appearances.map((a) => a.version)).toEqual([1, 2]);
@@ -746,9 +721,6 @@ describe("an imported topic (ADR 0029)", () => {
     expect(html).toContain("Imported from Breaker Delta before 1.0");
     expect(html).toContain("It appeared in 2 editions on Nov 12.");
     expect(html).toContain("One page the old texts linked to");
-    // No source count, no started-or-later roles (ADR 0029, decision 8).
-    // The footer's line about the site speaks of independent sources on
-    // every page, so the page's own part is what is read.
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     expect(main).not.toContain("independent source");
     expect(html).not.toContain(en["source.started"]);
@@ -761,10 +733,8 @@ describe("an imported topic (ADR 0029)", () => {
     const { q } = await imported();
     const archive = ArchiveSchema.parse(await q.archive());
     expect(archive.days.map((d) => [d.day, d.appearances])).toEqual([["2026-11-12", 2]]);
-    // The list of days carries each day's first titles, as they were in that edition.
     expect(archive.days[0]?.leads.length).toBe(2);
     expect(archive.days[0]?.leads[0]).toContainEqual({ lang: "en", text: "Old topic one" });
-    // An entry carries that appearance's old text.
     expect(archive.editions[0]?.entries[0]?.summaries.map((x) => x.lang)).toContain("en");
     expect(archive.day).toBe("2026-11-12");
     expect(
@@ -773,7 +743,6 @@ describe("an imported topic (ADR 0029)", () => {
       ["20261111T2100", [["old-topic-one", 1]]],
       ["20261112T0900", [["old-topic-one", 2]]],
     ]);
-    // Each entry is titled as it was in that edition.
     expect(archive.editions[0]?.entries[0]?.headlines).toContainEqual({
       lang: "en",
       text: "Old topic one",
@@ -798,7 +767,6 @@ describe("an imported topic (ADR 0029)", () => {
     const site = createSite(() => q);
     const get = (path: string) =>
       site.fetch(new Request(`https://bd.test${path}`, { redirect: "manual" }));
-    // The list of days: each day links to its page and shows its first titles.
     const list = await get("/archive");
     expect(list.status).toBe(200);
     const days = await list.text();
@@ -821,7 +789,6 @@ describe("an imported topic (ADR 0029)", () => {
     }
     const old = await get("/edition/2026-11-12-morning");
     expect([old.status, old.headers.get("location")]).toEqual([301, "/archive/2026-11-12"]);
-    // The topic page links to the archive's days it appeared on.
     expect(await (await get("/topic/old-topic-one")).text()).toContain(
       'href="/archive/2026-11-12"',
     );
@@ -833,7 +800,6 @@ describe("an imported topic (ADR 0029)", () => {
       { day: "2026-11-12", appearances: 2 },
       { day: "2026-11-10", appearances: 1 },
     ];
-    // An evening edition published after midnight is filed under the next day.
     expect(nearestDay(days, "2026-11-11")).toBe("2026-11-12");
     expect(nearestDay(days, "2026-11-13")).toBe("2026-11-14");
     expect(nearestDay(days, "2026-11-09")).toBeUndefined();
@@ -888,7 +854,6 @@ describe("a ranking row's summary (owner, 2026-12-20)", () => {
         row.rank <= EDITION_SUMMARIES ? row.headlines.map((h) => h.lang) : [],
       ]);
       for (const { text } of row.summaries) expect(text.length).toBeGreaterThan(0);
-      // The body, not the title again.
       if (row.summaries.length > 0) {
         expect(row.summaries.map((s) => s.text)).not.toEqual(row.headlines.map((h) => h.text));
       }
@@ -917,7 +882,6 @@ describe("a period's report (owner, 2026-12-20)", () => {
     expect(daily.period).toBe(edition.startsAt.slice(0, 10));
     expect(daily.complete).toBe(false);
     expect(daily.later).toBeNull();
-    // Every wave up on the board is in the day's report, at no less than its height now.
     const peaks = new Map(daily.waves.map((w) => [w.slug, w.peak]));
     for (const row of edition.ranking) {
       expect([row.slug, (peaks.get(row.slug) ?? -1) >= row.height]).toEqual([row.slug, true]);
@@ -927,8 +891,6 @@ describe("a period's report (owner, 2026-12-20)", () => {
     );
     expect(daily.waveCount).toBe(daily.waves.length);
     expect(daily.formedCount).toBe(daily.waves.filter((w) => w.formed).length);
-    // Each wave carries what its row on the board does: its sources, its
-    // echoes and the summary its own page shows.
     const board = new Map(edition.ranking.map((r) => [r.slug, r]));
     expect(daily.waves.some((w) => w.summaries.length > 0)).toBe(true);
     for (const wave of daily.waves) {
@@ -941,10 +903,8 @@ describe("a period's report (owner, 2026-12-20)", () => {
       ]);
       if (row.summaries.length > 0) expect(wave.summaries).toEqual(row.summaries);
     }
-    // The periods before it that have a report, nearest first: the first is `earlier`.
     expect(daily.recent[0] ?? null).toBe(daily.earlier);
     expect(daily.recent).toEqual([...daily.recent].sort().reverse());
-    // Its archive names its own period, led by its own lead.
     expect(daily.archive.find((e) => e.period === daily.period)?.lead?.slug).toBe(
       daily.waves[0]?.slug,
     );
@@ -956,7 +916,6 @@ describe("a period's report (owner, 2026-12-20)", () => {
       const report = await queries().report({ kind, limit: 50 });
       if (report === null) throw new Error(`the world has a ${kind} report`);
       const own = report.archive.find((e) => e.period === report.period);
-      // No topic of the world was merged away, so the two counts are one.
       expect([kind, own?.waveCount, own?.peak]).toEqual([
         kind,
         report.waveCount,
@@ -965,7 +924,6 @@ describe("a period's report (owner, 2026-12-20)", () => {
       for (const entry of report.archive) {
         expect(entry.waveCount).toBeGreaterThan(0);
         expect(entry.peak).not.toBeNull();
-        // Every other period is read the same way when asked for by name.
         const named = await queries().report({ kind, period: entry.period, limit: 1 });
         expect([entry.period, named?.waveCount, named?.waves[0]?.peak]).toEqual([
           entry.period,
@@ -989,7 +947,6 @@ describe("a period's report (owner, 2026-12-20)", () => {
     expect(all.truncated).toBe(false);
     expect(all.echoes.length).toBeGreaterThan(day.echoes.length - 1);
     expect(all.echoes.length).toBeGreaterThan(0);
-    // Every echo of a wave on the board that its own page lists in the span is counted once.
     const top = edition.ranking[0];
     if (top === undefined) throw new Error("the board has a wave");
     const found = await queries().topic(top.slug);
@@ -999,7 +956,6 @@ describe("a period's report (owner, 2026-12-20)", () => {
     expect(counted.map((e) => `${e.groupId} ${e.firstSeenAt}`).sort()).toEqual(
       inSpan.map((c) => `${c.groupId} ${c.firstSeenAt}`).sort(),
     );
-    // A span longer than the most allowed is the most allowed.
     const long = await queries().coverage({ days: 9999 });
     expect(Date.parse(`${long?.to}T00:00:00Z`) - Date.parse(`${long?.from}T00:00:00Z`)).toBe(
       (COVERAGE_DAYS_MAX - 1) * 86_400_000,
@@ -1011,7 +967,6 @@ describe("a period's report (owner, 2026-12-20)", () => {
     const before = await queries().coverage();
     const first = before?.echoes[0];
     if (before === null || first === undefined) throw new Error("the world has echoes");
-    // No title of the world names one of the owner's companies.
     expect(before.companies).toEqual([]);
     expect(before.echoes.every((e) => e.companies.length === 0)).toBe(true);
     const companies = [
@@ -1060,7 +1015,6 @@ describe("a period's report (owner, 2026-12-20)", () => {
     const id = (
       sqlite.query("SELECT id FROM topics WHERE slug = ?1").get(top.slug) as { id: string }
     ).id;
-    // The same topic stood taller on the 15th of the month before.
     const [year, month] = now.period.split("-").map(Number) as [number, number];
     const before = month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
     const slot = `${before.replace("-", "")}15T0300`;
@@ -1073,7 +1027,6 @@ describe("a period's report (owner, 2026-12-20)", () => {
     expect(again?.waves[0]?.peak).toBe(top.peak);
     expect(again?.earlier).toBe(before);
     expect(again?.recent).toEqual([before]);
-    // The archive (owner, 2026-12-21): both months, newest first, each led by its tallest.
     expect(again?.archive.map((e) => [e.period, e.lead?.slug])).toEqual([
       [now.period, top.slug],
       [before, top.slug],
@@ -1083,7 +1036,6 @@ describe("a period's report (owner, 2026-12-20)", () => {
     expect(earlier?.complete).toBe(true);
     expect(earlier?.later).toBe(now.period);
     expect(earlier?.earlier).toBeNull();
-    // A flat point is no wave up: a period with only that has no report.
     sqlite.run("UPDATE wave_points SET state = 'flat' WHERE slot = ?1", [slot]);
     expect(await queries().report({ kind: "monthly", period: before })).toBeNull();
   });
@@ -1115,13 +1067,9 @@ describe("news images (ADR 0031)", () => {
         "UPDATE echoes SET image_url = ?1, image_width = 1200, image_height = 630 WHERE id = ?2",
         [url, id],
       );
-    // rise: its story started in press_b (o1, no image); r1 (forum_a) is
-    // older than r2 (press_b), but the starting group comes first.
     image("r1", "https://img.example/r1.jpg");
     image("r2", "https://img.example/r2.jpg");
-    // today: started in press_b with no image; t2's (forum_a) is the one.
     image("t2", "https://img.example/t2.jpg");
-    // fall: hidden at the desk, then shown, then hidden again.
     image("f1", "https://img.example/f1.jpg");
     const hides: [number, number][] = [
       [1, NOW - 3000],
@@ -1134,7 +1082,6 @@ describe("news images (ADR 0031)", () => {
         [hidden, at],
       );
     }
-    // again: only an image from a group that is off.
     image("a1", "https://img.example/a1.jpg");
     const queries = createDatabaseReadQueries({
       db,
@@ -1200,11 +1147,9 @@ describe("lead time (issue 677)", () => {
     });
     const found = await queries.topic("rise-slug");
     if (found?.kind !== "topic") throw new Error("no rise");
-    // First echo o1 at Nov 11 00:00, formed Nov 12 09:00, labs_c's r3 at Nov 19 01:30.
     expect(found.topic.leadTime).toEqual({ toWave: 33 * 60, toMedia: (8 * 24 + 1) * 60 + 30 });
     const today = await queries.topic("today-slug");
     if (today?.kind !== "topic") throw new Error("no today");
-    // t1 at 01:10, formed 02:00; labs_c's t3 at 02:02.
     expect(today.topic.leadTime).toEqual({ toWave: 50, toMedia: 52 });
   });
 });
@@ -1259,7 +1204,6 @@ describe("radar's events (ADR 0038, section 7)", () => {
     const board = (await queries().edition())?.slot ?? "";
     point("rise", "20261118T0000", "resonance", 50);
     point("rise", board, "wave", 80, { lead: 12.5, toWave: 33, rising: 1, participants: 4 });
-    // After the run: not on the board yet.
     point("rise", "20261119T0600", "ebb", 10);
     point("pair", board, "resonance", 60);
     point("today", "20261118T0000", "resonance", 90);
@@ -1274,14 +1218,12 @@ describe("radar's events (ADR 0038, section 7)", () => {
       toWaveHours: 33,
       rising: true,
     });
-    // Resonances by early score: today (90, no round: score 0), then pair (60).
     expect(edition?.early.map((e) => [e.id, e.score, e.event?.state, e.event?.early])).toEqual([
       ["today", 0, "resonance", 90],
       ["pair", 72, "resonance", 60],
     ]);
     const found = await queries().topic("rise-slug");
     expect(found?.kind === "topic" && found.topic.event?.state).toBe("wave");
-    // The page's lead times are radar's: 33 hours to the wave, 12.5 to mainstream news.
     expect(found?.kind === "topic" && found.topic.leadTime).toEqual({
       toWave: 33 * 60,
       toMedia: 750,

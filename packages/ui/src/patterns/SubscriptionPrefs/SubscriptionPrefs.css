@@ -1,17 +1,3 @@
-/*
- * The subscription preferences page (#149, boards 39 and 40). The title is
- * the page header's (`--page-hero-title-*`, as the boards draw it), with
- * `MailAnswer`'s spacing. Under it a band with a heavy rule: on phones one
- * column, Breaker above the notice at his phone width; from the two-column
- * breakpoint (`TWO_COLUMNS_FROM`) Breaker in the rail and the column beside
- * him, as a `Band`'s rail and body. The notice is on `sun` with `on-sun`
- * text in both themes. The options are stacked frames in `ink`; the chosen
- * one has the thicker frame on `tint` (board 39), keyed on the checked
- * radio so it follows the keyboard. The heading is the section style
- * (italic; in Chinese and Japanese weight 500 instead). Sizes the tokens do
- * not hold are `SUBSCRIPTION_PREFS` (`--subscription-prefs-*`) in
- * `src/tokens/supplement.ts`. The markup is `SubscriptionPrefs.tsx`.
- */
 @layer patterns {
   .SubscriptionPrefs-title {
     margin: 0;
@@ -21,7 +7,6 @@
     font-weight: var(--page-hero-title-weight);
     letter-spacing: var(--page-hero-title-tracking);
 
-    /* Han and kana fill their box: taller lines and no tracking (design system README). */
     &:lang(zh),
     &:lang(ja) {
       line-height: var(--page-hero-cjk-title-line);
@@ -73,7 +58,6 @@
     max-width: var(--subscription-prefs-measure);
   }
 
-  /* The undo button runs on after the text, as board 39 draws it, and wraps with it. */
   .SubscriptionPrefs-notice {
     padding: var(--space-3) var(--space-4);
     background: var(--sun);
@@ -91,7 +75,6 @@
     margin-inline-start: var(--space-2);
   }
 
-  /* On `sun` the button keeps `on-sun` in both themes, so its frame shows in dark too. */
   .SubscriptionPrefs-undo-button {
     max-width: 100%;
     min-height: var(--control-min-height);
@@ -153,7 +136,6 @@
     border: 0;
   }
 
-  /* The wave alerts (ADR 0041): categories two across, then the followed waves. */
   .SubscriptionPrefs-alerts {
     margin-top: var(--space-4);
   }
@@ -236,11 +218,6 @@
     }
   }
 
-  /*
-   * The radio has no class of its own: the whole option, its label, is
-   * what a pointer takes (at least 44px high with its padding), so the
-   * 22px circle is not a control of its own (#112).
-   */
   .SubscriptionPrefs-option > input {
     flex: none;
     width: var(--subscription-prefs-radio);
@@ -281,12 +258,6 @@
     margin: 0;
   }
 
-  /*
-   * The newspaper's page (owner's prototype, 2026-12-28): a centred head
-   * over a double rule, then the form's groups in one column, a thin rule
-   * between them, each under its name set as a small headline. No rail and
-   * no drawing; an option is a row, not a box.
-   */
   :root[data-sheet] .SubscriptionPrefs {
     max-inline-size: var(--search-column);
     margin-inline: auto;
@@ -379,14 +350,6 @@
     }
   }
 
-  /*
-   * The reports as small drawn newspapers (owner's prototype, 2026-12-28),
-   * as the subscribe form draws them (`--subscribe-*`): the name as the
-   * nameplate over a double rule, how often it comes, lines of greeked
-   * text, more sheets under the ones that come less often. The whole sheet
-   * is the checkbox; a ticked one carries the red postmark, one not ticked
-   * fades.
-   */
   .SubscriptionPrefs-papers {
     display: flex;
     flex-wrap: wrap;

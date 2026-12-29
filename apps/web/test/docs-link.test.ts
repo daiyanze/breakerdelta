@@ -1,7 +1,3 @@
-/**
- * The footer's link to the docs site (issue 564), from the `docsUrl`
- * setting: none by default, so a self-hosted instance links nowhere.
- */
 import { describe, expect, test } from "bun:test";
 import type { ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";

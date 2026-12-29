@@ -1,11 +1,3 @@
-/**
- * Wave alerts by email (ADR 0041): a followed category's new wave and a
- * followed wave's rise, correction or withdrawal become alert items once;
- * the first run starts at the newest event; a wave that went flat is
- * unfollowed; at most `alertMailsPerDay` alert emails a reader a day, the
- * rest waiting for the next day; the drain renders one email per reader.
- * In-memory databases; addresses under example.org; no network.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { sqliteDatabase } from "@bd/db/bun";
@@ -22,7 +14,6 @@ let content: SQLite;
 let privDb: Database;
 let contentDb: Database;
 const settings = { alertMailsPerDay: 2, timeZone: "UTC" };
-/** 20 December 2026, 06:00 UTC. */
 const T = Date.UTC(2026, 11, 20, 6);
 
 const reader = (id: string, status = "confirmed") =>
@@ -142,11 +133,9 @@ describe("queueing and sending alerts (ADR 0041)", () => {
     const one = await queueAlerts(privDb, settings, T);
     expect(one.queued).toBe(1);
     expect(items().every((i) => i.send_id === one.sendId)).toBe(true);
-    // Nothing waiting: no send.
     expect((await queueAlerts(privDb, settings, T + 1)).queued).toBe(0);
     await pending(1);
     expect((await queueAlerts(privDb, settings, T + 2)).queued).toBe(1);
-    // A third that day waits for the next day.
     await pending(1);
     expect((await queueAlerts(privDb, settings, T + 3)).queued).toBe(0);
     expect(items().filter((i) => i.send_id === null)).toHaveLength(1);
@@ -183,9 +172,7 @@ describe("queueing and sending alerts (ADR 0041)", () => {
 
   test("a day starts at local midnight", () => {
     expect(dayStart(Date.UTC(2026, 11, 20, 6), "UTC")).toBe(Date.UTC(2026, 11, 20));
-    // 20 December, 06:00 UTC is 15:00 in Tokyo: the day began at 15:00 UTC the day before.
     expect(dayStart(Date.UTC(2026, 11, 20, 6), "Asia/Tokyo")).toBe(Date.UTC(2026, 11, 19, 15));
-    // 2027-03-14 12:00 New York, after the clocks went forward: midnight was 05:00 UTC.
     expect(dayStart(Date.UTC(2027, 2, 14, 16), "America/New_York")).toBe(Date.UTC(2027, 2, 14, 5));
   });
 });

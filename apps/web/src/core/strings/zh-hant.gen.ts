@@ -688,12 +688,6 @@ export const zhHant: Table = {
   "terms.changes.text": "條款變更時，頁首的日期會隨之更新。之後繼續使用本站，即表示你接受新版本。",
   "scaffold.name": "腳手架",
   "scaffold.text": "2.0 腳手架。網站將在 M3 里程碑上線。",
-  "catalog.name": "元件目錄",
-  "catalog.summary":
-    "{components} 個元件，{themes} 種主題，{languages} 種語言。本頁：{theme}，{language}。",
-  "catalog.states": "{layer}，{count} 種狀態",
-  "catalog.theme.light": "淺色",
-  "catalog.theme.dark": "深色",
   "desk.name": "浪尖 · 編輯臺",
   "desk.signed": "已登入：{account}",
   "desk.back": "回到站點",

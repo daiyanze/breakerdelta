@@ -1,8 +1,3 @@
-/**
- * A share card as one SVG (#129, ADR 0020 section 8): the design's values
- * (`SHARE_CARD` and the type styles of `@bd/ui/tokens`), the words laid out
- * by the engine as paths, the drawn parts (`art.ts`) around them.
- */
 import { CJK, SHARE_CARD, typeStyle } from "@bd/ui/tokens";
 import { band, PAINT, qr } from "./art.ts";
 import { type Box, box, type CardEngine, type Laid, type Size, type Style } from "./engine.ts";
@@ -13,7 +8,6 @@ import { CARD_WORDS, type CardWords, monthDay } from "./text.ts";
 export type CardFormat = (typeof SHARE_CARD)["landscape" | "tall"];
 
 export const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
-/** The first code point the Noto files are for; before it, the Latin files. */
 const CJK_FROM = 0x2e80;
 
 export const EDITION = {
@@ -35,10 +29,8 @@ export const KICKER = {
   ja: "noto-serif-jp-500-kicker",
 } as const;
 
-/** The line of text the boards set none for: the page's, `body`. */
 export const INHERITED_LINE = typeStyle("body").lineHeight;
 
-/** A line of text in its fonts. Each file holds one weight, so none is set (`fonts.ts`). */
 export interface Text {
   text: string;
   fonts: readonly CardFont[];
@@ -50,30 +42,18 @@ const family = (fonts: readonly CardFont[]) => fonts.map((f) => `'${f}'`).join("
 export const textBox = ({ text, fonts, style }: Text): Box =>
   box({ display: "flex", fontFamily: family(fonts), ...style }, text);
 
-/**
- * Lays out a tree with all of the card's fonts. Every measure and the card
- * itself use the same list: a character no family of its text has is as
- * wide as the first font of the list makes it.
- */
 export type Layout = (tree: Box, size: Size) => Promise<Laid>;
 
 export const oneLine = { whiteSpace: "nowrap", flexShrink: 0 } as const;
 
-/** Text this large takes the Latin file for large text: halfway between the two files' sizes. */
 const LARGE_FROM = (SHARE_CARD.landscape.headline + SHARE_CARD.tall.headline) / 2;
 
-/** The fonts of a headline or a name at `size`: Noto only where the text needs it. */
 export function display(text: string, lang: string, size: number): CardFont[] {
   const fonts = displayFonts(lang, size >= LARGE_FROM);
   const needsNoto = [...text].some((c) => (c.codePointAt(0) ?? 0) >= CJK_FROM);
   return needsNoto ? fonts : fonts.filter((f) => f.startsWith("fraunces"));
 }
 
-/**
- * The largest size from `max` down to `min` that `fits`; `min` when none
- * does. Every size that is too large is larger than every size that fits,
- * so half of the rest is ruled out at each step.
- */
 export async function largest(
   max: number,
   min: number,
@@ -90,7 +70,6 @@ export async function largest(
   return low;
 }
 
-/** A line shrunk, if it must, to `width`. */
 export async function fitLine(
   layout: Layout,
   make: (size: number) => Text,
@@ -109,7 +88,6 @@ export async function fitLine(
   return { ...line, style: { ...line.style, ...oneLine } };
 }
 
-/** `text` as the headline at `size`. Chinese and Japanese have a taller line and no tracking (`CJK`). */
 function headlineText({ data }: Card, format: CardFormat, text: string, size: number): Text {
   const { lang } = data.headline;
   const cjk = HAN.test(data.headline.text);
@@ -124,30 +102,14 @@ function headlineText({ data }: Card, format: CardFormat, text: string, size: nu
   };
 }
 
-/** Small kana and repeat marks: a line never starts with one, so they do not end a run. */
 const NON_STARTER = "ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶ々ゝゞヽヾ";
-/** Where a line may always break: a space, and beside a Chinese or Japanese character. */
 const BREAKS = new RegExp(
   `(?:\\s|(?![${NON_STARTER}])[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}])+`,
   "u",
 );
-/** How far, in em, a letter may reach below its line at these tight lines. */
 const DESCENT = 0.1;
-/** Shorter runs fit any line at any size, so they are not measured. */
 const SHORT_RUN = 4;
 
-/**
- * The headline in `width` x `height`, with the kicker above it already taken
- * off. It shrinks until it is not too tall and, down to `headlineWhole`,
- * until no word is broken. Text too tall for the smallest size is cut, with
- * an ellipsis.
- *
- * Satori 0.32 never returns when it may break words (`word-break`) and one
- * character is wider than the line it is laid out in. So words may break
- * only where a word is too wide, and never together with `text-wrap:
- * balance`, which tries narrower lines; and `plain` keeps every character
- * narrower than a card's line (`request.ts`).
- */
 async function headline(
   layout: Layout,
   card: Card,
@@ -167,9 +129,6 @@ async function headline(
     return used + DESCENT * Number(text.style.fontSize) <= height;
   };
 
-  // Widths grow with the size, so one measure says where every run fits. It is
-  // taken below `LARGE_FROM`: the file for large text is the narrower one. A
-  // Chinese or Japanese neighbour may keep to a run on each side.
   const runs = [...new Set(full.split(BREAKS))].filter((run) => run.length > SHORT_RUN);
   const beside = HAN.test(full) ? 2 * max : 0;
   let whole: number = max;
@@ -202,7 +161,6 @@ function kicker({ data }: Card, words: CardWords, size: number): Text | null {
   };
 }
 
-/** The kicker and the headline, in a column from `textTop` down to `headlineBottom` at most. */
 async function words(layout: Layout, card: Card, format: CardFormat, width: number): Promise<Box> {
   const above = kicker(card, CARD_WORDS[card.data.lang], format.kicker);
   const used = above === null ? 0 : Math.ceil(format.kicker * INHERITED_LINE) + format.textGap;
@@ -251,7 +209,6 @@ function counts(
   return fitLine(layout, make, format.counts, format.countsWidth);
 }
 
-/** The header's line and the rule under it, as high as the text in it. */
 export const headerStyle = (format: CardFormat): Style => ({
   display: "flex",
   position: "absolute",
@@ -289,7 +246,6 @@ async function landscape(layout: Layout, card: Card): Promise<Box[]> {
   const header = box(
     {
       ...headerStyle(format),
-      // The rule stays where it is when a long site name shrinks.
       height: format.wordmark + format.headerPadding + format.headerRule,
       justifyContent: "space-between",
       alignItems: "baseline",
@@ -383,7 +339,6 @@ async function tall(layout: Layout, card: Card): Promise<Box[]> {
   return [header, top, figures];
 }
 
-/** The icon, standing on the same line as the edition's two beside it. */
 function mark(icon: string): string {
   const { side, headerTop, edition, editionLine, mark: size } = SHARE_CARD.tall;
   const bottom = headerTop + 2 * edition * editionLine;
@@ -393,7 +348,6 @@ function mark(icon: string): string {
   );
 }
 
-/** Every font the card's text asks for. */
 function fontsOf({ data, siteName }: Card): CardFont[] {
   const { lang, headline: title } = data;
   const all = [
@@ -409,7 +363,6 @@ function fontsOf({ data, siteName }: Card): CardFont[] {
   return [...new Set(all)];
 }
 
-/** The whole card as SVG. All its text is paths. */
 export async function cardSvg(engine: CardEngine, card: Card): Promise<string> {
   const format = SHARE_CARD[card.orientation];
   const { width, height } = format;

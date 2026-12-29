@@ -1,4 +1,3 @@
-/** The site's interface strings in Japanese. Keys and `{names}`: `en.ts`. */
 import type { Table } from "./en.ts";
 
 export const ja: Table = {
@@ -730,12 +729,6 @@ export const ja: Table = {
     "規約が変わると、上の日付も変わります。そのあともサイトを使い続けることで、新しい版に同意したものとみなします。",
   "scaffold.name": "足場",
   "scaffold.text": "2.0 の足場です。サイトはマイルストーン M3 で公開されます。",
-  "catalog.name": "カタログ",
-  "catalog.summary":
-    "コンポーネント {components} 個、テーマ {themes} 種、言語 {languages} 種。このページ：{theme}、{language}。",
-  "catalog.states": "{layer}、状態 {count} 個",
-  "catalog.theme.light": "ライト",
-  "catalog.theme.dark": "ダーク",
   "desk.name": "波頭・デスク",
   "desk.signed": "ログイン中：{account}",
   "desk.back": "サイトに戻る",
@@ -1146,7 +1139,6 @@ export const ja: Table = {
   "desktab.useDefaultsN":
     "分類と要約のチェーンを、このバージョンの既定に戻します。キーのテストはしません。",
   "desk.settings.chains": "既定のモデルチェーンにしました。次の実行から使います。",
-  // The desk's Mail tab (#156): design/strings/desk-mail.json and the reviewed table.
   "mail.nx": "次の号",
   "mail.nxd": "各号のメールは、送信時点のデータから自動で作られます。手で書く必要はありません。",
   "mail.pv": "プレビュー",

@@ -1,8 +1,3 @@
-/**
- * Fixture-backed query layer (issue #162). Same signatures as the database
- * query layer (#57), so a page can be built and previewed before any pipeline
- * code exists. Every value is validated against its read contract on read.
- */
 import {
   ARCHIVE_DAY_LEADS,
   type Archive,
@@ -38,14 +33,12 @@ import { FIXTURE_SET_NAMES, type FixtureSetName, RAW_SETS } from "./sets.ts";
 export type { FixtureSetName };
 export { FIXTURE_SET_NAMES, RAW_SETS };
 
-/** The set used when none is named: a busy day in three languages. */
 export const DEFAULT_FIXTURE_SET: FixtureSetName = "busy";
 
 export function isFixtureSetName(name: string): name is FixtureSetName {
   return (FIXTURE_SET_NAMES as string[]).includes(name);
 }
 
-/** Key of a share card in `share-cards.json`. */
 export function shareCardKey(key: ShareCardKey): string {
   return key.kind === "topic" ? `topic:${key.slug}:${key.lang}` : `site:${key.card}:${key.lang}`;
 }
@@ -140,11 +133,6 @@ export function createFixtureReadQueries(name: FixtureSetName = DEFAULT_FIXTURE_
   };
 }
 
-/**
- * The archive before 1.0 from a set's imported topics (ADR 0029): each
- * appearance is an entry of the old edition at its instant, titled by the
- * topic's headlines (a set keeps no text per appearance).
- */
 function fixtureArchive(
   lookups: readonly TopicLookup[],
   timeZone: string,
@@ -211,11 +199,6 @@ export function createFixtureDeskQueries(name: FixtureSetName = DEFAULT_FIXTURE_
   };
 }
 
-/**
- * A set's coverage: the echoes its topic pages list, first seen in the
- * last days up to the latest run's day, newest first. The day of an
- * instant is read from its own offset, which is the site's.
- */
 function fixtureCoverage(
   found: readonly TopicLookup[],
   latest: string,
@@ -223,7 +206,6 @@ function fixtureCoverage(
   days: number = COVERAGE_DAYS,
   companies: readonly Company[] = [],
 ): Coverage {
-  // A plain stand-in for the rule in `@bd/core`, which this package may not import: an alias anywhere in the title.
   const named = (title: string) =>
     companies
       .filter((c) =>

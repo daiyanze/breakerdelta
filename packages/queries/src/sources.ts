@@ -1,9 +1,3 @@
-/**
- * The source groups: their facts come from the source list the pipeline
- * stored (`ctx.sources()`), and everything measured from the echoes and the
- * scans. A source is a row of layer 1 or 2 with facts; the lists and search
- * hold the listed ones. A group out of the list keeps its page, as `off`.
- */
 import type { SourceDetail, SourceGroup, SourceList } from "@bd/contracts";
 import { slotStart } from "@bd/core";
 import { scanResults, settingsHistory } from "@bd/db";
@@ -18,7 +12,6 @@ interface Counts {
   days14: number;
 }
 
-/** Echoes per group, today and in the last 14 days (the contract's window). */
 async function echoCounts(ctx: QueryContext, slot: string): Promise<Map<string, Counts>> {
   const { timeZone } = await ctx.settings();
   const day = dayOf(ctx.now, timeZone);
@@ -36,15 +29,11 @@ async function echoCounts(ctx: QueryContext, slot: string): Promise<Map<string, 
 interface Scans {
   lastGood: string | null;
   lastMissed: string | null;
-  /** The first good scan after the last missed one, when the last scan was good. */
   goodSince: string | null;
-  /** The first missed scan after the last good one, when the last scan was missed. */
   missedSince: string | null;
-  /** Scans missed in a row, up to the last. */
   missedRun: number;
 }
 
-/** Each group's scans by `slot`: every look is a range of the `scan_results_group_ok` index. */
 async function scans(
   ctx: QueryContext,
   slot: string,
@@ -71,7 +60,6 @@ async function scans(
   );
 }
 
-/** When the site was set up: its first settings change; null before it. */
 async function setUpAt(ctx: QueryContext): Promise<number | null> {
   const row = await ctx.db
     .select({ at: settingsHistory.changedAt })
@@ -88,7 +76,6 @@ async function groups(ctx: QueryContext, wanted: readonly SourceFacts[]): Promis
   const ids = wanted.map((s) => s.id);
   const counts = slot === null ? new Map<string, Counts>() : await echoCounts(ctx, slot);
   const scanned = slot === null ? new Map<string, Scans>() : await scans(ctx, slot, ids);
-  // Switched off at the desk, or out of the list: not read either way.
   const off = new Set(wanted.filter((s) => !s.enabled || !s.listed).map((s) => s.id));
   const began = (await setUpAt(ctx)) ?? ctx.now;
 
@@ -121,12 +108,10 @@ async function groups(ctx: QueryContext, wanted: readonly SourceFacts[]): Promis
   }));
 }
 
-/** The facts of every source: a row of layer 1 or 2 that `syncSources` wrote. */
 async function allFacts(ctx: QueryContext): Promise<SourceFacts[]> {
   return (await ctx.sources()).flatMap((r) => (r.facts === null ? [] : [r.facts]));
 }
 
-/** The sources the list holds, by layer, then id. */
 const listed = async (ctx: QueryContext) => (await allFacts(ctx)).filter((s) => s.listed);
 
 export async function sources(ctx: QueryContext): Promise<SourceList> {
@@ -138,7 +123,6 @@ export async function sources(ctx: QueryContext): Promise<SourceList> {
   };
 }
 
-/** The source groups that match, for search. */
 export const sourcesWhere = async (ctx: QueryContext, match: (s: SourceFacts) => boolean) =>
   groups(ctx, (await listed(ctx)).filter(match));
 
@@ -148,7 +132,6 @@ interface Part {
   joinedAt: number;
 }
 
-/** The waves the group had an echo in during the last 7 days, and its place among their sources. */
 async function partsOf(ctx: QueryContext, slot: string, groupId: string): Promise<Part[]> {
   const rows = await ctx.db.values<[string, number, number]>(sql`
     SELECT topic_id, position, joined FROM (
@@ -169,7 +152,6 @@ async function partsOf(ctx: QueryContext, slot: string, groupId: string): Promis
 }
 
 export async function source(ctx: QueryContext, groupId: string): Promise<SourceDetail | null> {
-  // Out of the list or not: a link from an old echo is not dead.
   const facts = (await allFacts(ctx)).find((s) => s.id === groupId);
   if (facts === undefined) return null;
   const [group] = await groups(ctx, [facts]);
@@ -179,7 +161,6 @@ export async function source(ctx: QueryContext, groupId: string): Promise<Source
   if (slot === null) return { ...detail, scans: [], recentEchoes: [], waves: [] };
 
   const { timeZone, recentScans } = await ctx.settings();
-  // The last good ones and the last missed ones, each in the index's order.
   const lastOf = (ok: number) => sql`SELECT * FROM (SELECT s.slot, s.ok FROM ${scanResults} s
     WHERE s.group_id = ${groupId} AND s.ok = ${ok} AND s.slot <= ${slot}
     ORDER BY s.slot DESC LIMIT ${recentScans})`;
@@ -203,7 +184,6 @@ export async function source(ctx: QueryContext, groupId: string): Promise<Source
   );
   return {
     ...detail,
-    // A scan is stored as good or missed; none is stored as late.
     scans: recent
       .reverse()
       .map(([at, ok]) => ({ slot: at, result: ok ? ("reported" as const) : ("missed" as const) })),

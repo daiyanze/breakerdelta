@@ -1,13 +1,3 @@
-/*
- * The desk's top bar (#139, board 24): `solid` across the page, its text
- * the light `paper` in both themes (the board's #F2EFE4). As in the
- * footer's bar, the band keeps the page's `solid` and the header inside it
- * takes the light scheme, so `--paper` resolves to its light value there
- * (and the language list, opened, is light paper with `ink`). Contrast:
- * `contrast.test.ts`, "the footer", the same pair. The parts wrap, the
- * name first; "the desk" pushes the rest to the end of the row. The values
- * are `DESK` in `src/tokens/supplement.ts`. The markup is `DeskBar.tsx`.
- */
 @layer patterns {
   .DeskBar {
     background: var(--solid);
@@ -41,7 +31,6 @@
     letter-spacing: var(--desk-wordmark-tracking);
   }
 
-  /* Without "the desk" (the sign-in page, board 45) the name itself pushes the rest. */
   .DeskBar-sub,
   .DeskBar-name:not(:has(~ .DeskBar-sub)) {
     margin-inline-end: auto;
@@ -51,7 +40,6 @@
     font-size: var(--desk-sub-size);
     font-style: italic;
 
-    /* Han and kana are not slanted: weight 500 where English is italic (#147). */
     &:lang(zh),
     &:lang(ja) {
       font-style: normal;
@@ -100,7 +88,6 @@
     z-index: 1;
     display: flex;
     flex-direction: column;
-    /* Board 24's 170px, as the public language menu: half the rail. */
     min-width: calc(var(--rail) / 2);
     margin: 0;
     background: var(--paper);
@@ -128,12 +115,6 @@
     }
   }
 
-  /*
-   * The theme switch (#454) in the bar's light outline, as the language
-   * button: `currentcolor` (the light `paper`) for its ring and icon
-   * instead of `ink`, which would vanish on `solid`; on hover inverted, as
-   * every button, light `paper` behind an `ink` icon.
-   */
   .DeskBar-theme {
     display: flex;
 

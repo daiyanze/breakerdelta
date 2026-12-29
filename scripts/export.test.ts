@@ -1,7 +1,3 @@
-/**
- * `bun run export` against a local bare repository (#85): a second export
- * to a branch other than the remote's default continues that branch.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
@@ -41,7 +37,7 @@ describe("bun run export", () => {
       const args = ["--data-dir", dir, "--repo", repo, "--branch", "mirror"];
       expect(main(args, env)).toBe(0);
       const first = git(["-C", repo, "rev-parse", "refs/heads/mirror"]).trim();
-      expect(main(args, env)).toBe(0); // unchanged: no new commit
+      expect(main(args, env)).toBe(0);
       expect(git(["-C", repo, "rev-parse", "refs/heads/mirror"]).trim()).toBe(first);
       const db2 = new SQLite(join(dir, "content.db"));
       db2.run(

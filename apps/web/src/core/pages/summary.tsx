@@ -1,15 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The summary under the topic page's headline (#127; owner, 2026-12-22): in
- * the page's language, with what readers need to judge it, or the note in
- * its place.
- *
- * Only a published summary brings model-written text to the page. A
- * withdrawn one is gone from all of it (ADR 0006: a wrong claim must be
- * removable), and its titles are the topic's model-written headlines, so
- * `named` takes those away too. Its corrections and earlier versions are
- * not listed either: a correction may quote what was withdrawn.
- */
 import {
   type Language,
   type LocalizedText,
@@ -22,13 +11,11 @@ import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
 import { localTime } from "./strip.tsx";
 
-/** The about page's "Who does what?" (board 09's `#who`). */
 export const WHO_DOES_WHAT = "/about";
 export const WHO_SECTION = "#who";
 
 type Published = Extract<TopicPage["summary"], { status: "published" }>;
 
-/** The text in `lang`, else in the site's default language, else the first there is. */
 export function inLanguage<T extends { lang: Language }>(
   texts: readonly T[],
   lang: Language,
@@ -36,12 +23,10 @@ export function inLanguage<T extends { lang: Language }>(
 ): T {
   const of = (l: Language) => texts.find((x) => x.lang === l);
   const found = of(lang) ?? of(fallback) ?? texts[0];
-  // The read contracts give every such list at least one entry.
   if (found === undefined) throw new Error("a text in no language");
   return found;
 }
 
-/** An instant in the site's time zone, as a sentence has it: "Nov 18 at 09:30". */
 export function at(instant: string, timeZone: string, t: Translate): string {
   const local = localTime(new Date(instant), timeZone);
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -52,11 +37,6 @@ export function at(instant: string, timeZone: string, t: Translate): string {
   });
 }
 
-/**
- * The topic as it may be named: with no published summary, by its first
- * source's own headline alone. The model's headlines are the summary's
- * titles, and its short titles are the model's too.
- */
 export function named<T extends Pick<TopicPage, "summary" | "headlines" | "shortTitles">>(
   topic: T,
 ): T {
@@ -65,14 +45,6 @@ export function named<T extends Pick<TopicPage, "summary" | "headlines" | "short
     : { ...topic, headlines: [], shortTitles: [] };
 }
 
-/**
- * What to know before reading, "unverified" first (board 51), each with why.
- * Unverified: names or figures its sources do not hold (#659), else too few
- * first-hand sources (ADR 0006); when both hold, the first is said, as the
- * contract does not tell them apart then. The contract's own note for it
- * (`UNVERIFIED_WORDING`) is not used: its second sentence does not hold yet,
- * and the contract says nothing may show it until it does.
- */
 function cautions(summary: Published, lang: Language, t: Translate): TopicSummary["cautions"] {
   const { labels } = summary;
   return [
@@ -93,7 +65,6 @@ function cautions(summary: Published, lang: Language, t: Translate): TopicSummar
   ];
 }
 
-/** The versions and why each was written, the one shown first; none when it is the only one. */
 function versions(
   topic: Pick<TopicPage, "earlierVersions">,
   summary: Published,
@@ -129,7 +100,6 @@ function versions(
   };
 }
 
-/** What stands under the headline of `topic` in `lang`: the summary, or the note in its place. */
 export function topicSummary(
   topic: TopicPage,
   meta: SiteMeta,
@@ -156,7 +126,6 @@ export function topicSummary(
       };
     }
     const formed = when(topic.formedAt);
-    // Later than the next run: the wave waits behind others for a summary (#513).
     const text =
       summary.expectedAt === null
         ? t("summary.none.formed", { when: formed })

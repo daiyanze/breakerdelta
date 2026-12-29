@@ -1,4 +1,3 @@
-/** The step runner (#171) on an in-memory SQLite database. */
 import { describe, expect, test } from "bun:test";
 import { drizzleOver, issues, runSteps, runs } from "@bd/db";
 import { eq, sql } from "drizzle-orm";
@@ -22,7 +21,6 @@ function setup() {
   };
 }
 
-/** A step that counts its calls and fails its first `failures` attempts. */
 function step(name: string, output: unknown, failures = 0) {
   const calls = { count: 0 };
   const s: Step = {
@@ -85,7 +83,6 @@ describe("runSlot", () => {
       ["a", 1, 5],
       ["b", 2, 14],
     ]);
-    // The run's count is everything between its start and its finish.
     const run = await t.orm.select().from(runs).where(eq(runs.slot, SLOT)).get();
     expect(run?.rowsWritten).toBe(19);
 
@@ -107,7 +104,6 @@ describe("runSlot", () => {
 
   test("a run killed after step N resumes at step N+1 once its lease expires", async () => {
     const t = setup();
-    // State left by a runner that finished step "a" and then died.
     await t.orm.insert(runs).values({
       slot: SLOT,
       status: "running",
@@ -131,7 +127,6 @@ describe("runSlot", () => {
       },
     };
 
-    // While the dead runner's lease is still valid, nobody takes over.
     expect(await t.run([a.step, b])).toEqual({ status: "busy" });
 
     t.advance(OPTIONS.leaseMs + 1);
@@ -166,7 +161,6 @@ describe("runSlot", () => {
     expect(row).toMatchObject({ status: "failed", attempts: 2, output: null });
     const run = await t.orm.select().from(runs).where(eq(runs.slot, SLOT)).get();
     expect(run).toMatchObject({ status: "failed", leaseUntil: null });
-    // A failed slot is not retried by later ticks.
     expect(await t.run([broken.step])).toEqual({ status: "finished", runStatus: "failed" });
   });
 
@@ -209,7 +203,6 @@ describe("runSlot", () => {
       },
     };
     await t.run([slow, look]);
-    // Renewed after "slow" finished at NOW + 20 min, so it runs to NOW + 50 min.
     expect(leaseSeen).toBe(NOW + 20 * 60_000 + OPTIONS.leaseMs);
   });
 });
@@ -229,7 +222,6 @@ describe("edition numbers (migration 0029)", () => {
     await t.run([ok]);
     expect(await runSlot(t.orm, t.now, LATER, [ok], OPTIONS)).toMatchObject({ status: "done" });
     await t.run([ok]);
-    // A retry of a finished run ends with the same call; here it is made directly.
     await t.orm.run(sql`UPDATE runs SET status = 'running' WHERE slot = ${SLOT}`);
     expect(await t.run([ok])).toMatchObject({ status: "done" });
     expect(await t.orm.select().from(issues).orderBy(issues.number)).toEqual([

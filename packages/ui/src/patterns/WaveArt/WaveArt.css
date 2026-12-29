@@ -1,13 +1,3 @@
-/*
- * A wave's own picture (ADR 0031, section 5;
- * `design/system/components/WaveArt`): it fills the box it is put in,
- * cropping to keep 16:9's middle. Day and night by the theme, as the
- * footer's sea: what only one theme draws is transparent in the other. The
- * lighthouse is the footer's (`LighthouseShape`), painted by `Footer.css`.
- * The far sea is `sky`, the next `blue`, the two near ones `solid`, the
- * nearest with a `sky` ripple line on its crests. The markup is
- * `WaveArt.tsx`.
- */
 @layer patterns {
   .WaveArt {
     --wave-art-day: light-dark(var(--sun), transparent);
@@ -35,7 +25,6 @@
     fill: var(--solid);
   }
 
-  /* A shape of the tower with no paint class is a line only. */
   .WaveArt-tower {
     fill: none;
   }

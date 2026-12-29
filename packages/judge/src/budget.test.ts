@@ -1,4 +1,3 @@
-/** The model budget: which providers a chain may still call, and when it stops. */
 import { describe, expect, test } from "bun:test";
 import { spendGuard, tokenCost } from "./budget.ts";
 import { ChainExhaustedError, callChain, type ResolvedProvider } from "./index.ts";
@@ -13,7 +12,6 @@ const PAID: ResolvedProvider = {
 const FREE: ResolvedProvider = { name: "free", baseUrl: "https://free.test/v1", model: "m" };
 const any = (raw: unknown) => ({ ok: true as const, value: raw });
 
-/** Every host answers and reports a million tokens in and none out. */
 function endpoint() {
   const hosts: string[] = [];
   const impl = async (input: string | URL | Request) => {

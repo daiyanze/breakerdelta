@@ -1,8 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { type ConfirmData, renderConfirm } from "./index.ts";
 
-// #273: the confirm email holds no text of its own and nothing Gmail strips.
-
 const FIELDS: (keyof ConfirmData)[] = [
   "lang",
   "subject",
@@ -20,11 +18,9 @@ const FIELDS: (keyof ConfirmData)[] = [
   "unsubscribeHref",
 ];
 
-/** Every field a distinct marker, shaped like a URL so the links take it. */
 const marked = () =>
   Object.fromEntries(FIELDS.map((f, i) => [f, `https://m${i}x.test/k`])) as unknown as ConfirmData;
 
-/** The text a reader of the HTML sees: body text, title and alt-like attributes. */
 function visible(html: string): string {
   const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "";
   const body = html.replace(/<head[\s\S]*?<\/head>/, " ").replace(/<[^>]+>/g, " ");

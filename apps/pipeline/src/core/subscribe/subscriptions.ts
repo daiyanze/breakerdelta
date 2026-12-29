@@ -1,50 +1,3 @@
-/**
- * The subscription flow (#81; ADR 0010, 0012): the only code that writes
- * the mailing list. The site calls it through the `Subscriptions` port (in
- * process locally); it alone opens the private database (`@bd/private-db`,
- * whose tables only this folder may name, `scripts/check-deps.ts`).
- *
- * - Mail off (#157: `mailDelivery` off, no sender, or no credentials for
- *   the method here): subscribe stores nothing and answers `refused`; the
- *   links of readers already on the list keep working.
- * - Subscribe: the address is trimmed and lower-cased. A valid one always
- *   gets the same `sent` answer, whether it is new, pending or confirmed,
- *   so the form never tells who is on the list. A new one is stored
- *   `pending` with the reports the form ticked, every report when it
- *   ticked none or sent no choice (ADR 0040), in the page's language; one
- *   that unsubscribed
- *   is pending again; pending and confirmed ones are left as they are.
- * - Rate limit: `subscribeLimitPerHour` posts per client in fixed windows
- *   aligned to the clock's hour, counted in memory here and never stored.
- *   Over it, nothing is stored and the answer is `refused`.
- * - Bot check: a post with the hidden trap field filled in, or sent less
- *   than `subscribeMinFillSeconds` after its page was rendered (or handed
- *   out from a cache, #554), is answered
- *   `sent` like any other, so a bot learns nothing, and stores nothing.
- *   `since` is the form's own unsigned field: the time check stops only
- *   naive bots that post the form as served at once, not one that writes
- *   an older time in it.
- * - Double opt-in: the confirm link's token (`confirm-link.ts`, 48 hours)
- *   confirms a pending address. The email that carries it is sent by
- *   `sendConfirm` (`mail/confirm.ts`), in the background: the answer never
- *   waits for it, so how long the form takes reveals nothing.
- * - The subscriber's token (`makeSubscriberToken`) changes the edition,
- *   the language, or unsubscribes, and never expires. It is signed over the
- *   row's random `token_key` (ADR 0012: tokens live in the private
- *   database), set when the row is made, or on first use for an older row;
- *   a new key revokes that subscriber's links only.
- * - An email's weekly link is a GET a link scanner may make, so it only
- *   switches a subscription that is on now; only a POSTed button
- *   (the unsubscribed page's, or undo) subscribes an unsubscribed reader
- *   again.
- * - A confirm link older than 48 hours for an address confirmed already
- *   says so but hands out no subscriber token.
- * - `recipients` is what the digest sends to (#83): confirmed, not
- *   unsubscribed, not stopped after bounces. It is not on the port the site
- *   gets.
- *
- * Nothing here logs an address.
- */
 import { type Language, LanguageSchema, type Settings } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
 import type {
@@ -67,10 +20,8 @@ import {
   subscriberTokenId,
 } from "../confirm-link.ts";
 
-/** The window `subscribeLimitPerHour` counts in. */
 export const SUBSCRIBE_WINDOW_MS = 60 * 60 * 1000;
 
-/** The settings the flow reads, per call (invariant 9). */
 export type SubscribeSettings = Pick<
   Settings,
   | "subscribeLimitPerHour"
@@ -85,56 +36,26 @@ export type SubscribeSettings = Pick<
   Partial<Pick<Settings, "topicCategories">>;
 
 export interface SubscriptionsDeps {
-  /** The private database (bd-private), migrated. */
   db: Database;
-  /** The settings now: the content database's, read per call. */
   settings: () => Promise<SubscribeSettings>;
   clock: Clock;
-  /** Signs confirm links and subscriber tokens. Never logged. */
   secret: string;
-  /**
-   * Whether mail can go out with these settings: a method, a sender and the
-   * method's credentials here (#157). Absent: whenever `mailDelivery` is
-   * not off. While it says no, subscribe stores nothing.
-   */
   mailOn?: (settings: SubscribeSettings) => boolean;
-  /**
-   * Sends the confirmation email (#81, `mail/confirm.ts`) to an address
-   * waiting for confirmation. Absent: nothing is sent (tests).
-   */
   sendConfirm?: (reader: {
     id: string;
     email: string;
     lang: Language;
     tokenKey: string;
   }) => Promise<void>;
-  /**
-   * Keeps work that outlives the answer alive: the confirm mail's send. A
-   * Worker passes `ctx.waitUntil`; absent, the promise just runs (a
-   * long-lived process like local mode keeps it alive).
-   */
   background?: (work: Promise<void>) => void;
-  /**
-   * The rate limit's counts. Absent: this flow keeps its own. A Worker,
-   * which builds a flow per call, passes one that outlives the call.
-   */
   limit?: SubscribeLimit;
-  /**
-   * The content database, read only: a followed wave's slug (ADR 0041).
-   * Absent: the preferences page lists no followed waves.
-   */
   contentDb?: Database;
 }
 
-/** Counts the subscribe form's posts per client: false once over `limit`. */
 export interface SubscribeLimit {
   take(client: string, limit: number): boolean | Promise<boolean>;
 }
 
-/**
- * `subscribeLimitPerHour` in fixed windows, in memory: this window's
- * clients only. In a Worker that is one isolate's count.
- */
 export function createSubscribeLimit(now: () => number): SubscribeLimit {
   let windowStart = Number.NEGATIVE_INFINITY;
   let counts = new Map<string, number>();
@@ -152,29 +73,20 @@ export function createSubscribeLimit(now: () => number): SubscribeLimit {
   };
 }
 
-/** What the digest sends to: the addresses that get one edition's report (#83, ADR 0040). */
 export interface Recipients {
   recipients(edition: "morning" | "weekly"): Promise<string[]>;
 }
 
 type Row = typeof subscribers.$inferSelect;
 
-/**
- * Whether `text` is an email address the list takes: one `@`, a domain of
- * two labels or more, no spaces, 254 characters at most. The same rule as
- * the form's own check (`isEmailAddress` in `@bd/ui`), which a browser
- * without scripts skips.
- */
 export function isAddress(text: string): boolean {
   return text.length <= 254 && /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(text);
 }
 
-/** The address as stored: trimmed, lower case. */
 export function normalise(email: string): string {
   return email.trim().toLowerCase();
 }
 
-/** The local time (`HH:MM`) and weekday (0 Sunday) of `ms` in `timeZone`. */
 function localTime(ms: number, timeZone: string): { hhmm: string; weekday: number } {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
@@ -188,11 +100,6 @@ function localTime(ms: number, timeZone: string): { hhmm: string; weekday: numbe
   return { hhmm: `${get("hour")}:${get("minute")}`, weekday };
 }
 
-/**
- * When the next edition of a kind arrives, seen from `now` in the site's
- * time zone: the weekly one on `mailWeeklyDay` (#156), Monday when it is
- * not given.
- */
 export function nextEdition(
   edition: "daily" | "weekly",
   now: number,
@@ -213,24 +120,17 @@ function base64url(bytes: Uint8Array): string {
   return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-/** A fresh secret for confirm links and subscriber tokens: 32 random bytes, base64url. */
 export function newSubscribeSecret(): string {
   return base64url(crypto.getRandomValues(new Uint8Array(32)));
 }
 
-/** A fresh `token_key` for one subscriber: 16 random bytes, base64url. */
 export function newTokenKey(): string {
   return base64url(crypto.getRandomValues(new Uint8Array(16)));
 }
 
-/** The report emails a reader picks from (ADR 0040). */
 export const REPORTS = ["daily", "weekly", "monthly"] as const;
 export type Reports = Record<(typeof REPORTS)[number], boolean>;
 
-/**
- * The reports a row gets: its columns, or, on a row from before migration
- * 0005 (null), what its `edition` meant, and no monthly email.
- */
 export function rowReports(row: Pick<Row, "edition" | "daily" | "weekly" | "monthly">): Reports {
   return {
     daily: row.daily === null ? row.edition === "morning" : row.daily === 1,
@@ -239,7 +139,6 @@ export function rowReports(row: Pick<Row, "edition" | "daily" | "weekly" | "mont
   };
 }
 
-/** The reports a form ticked; null when it ticked none of them. */
 export function pickedReports(values: readonly string[]): Reports | null {
   const picked = {
     daily: values.includes("daily"),
@@ -249,7 +148,6 @@ export function pickedReports(values: readonly string[]): Reports | null {
   return picked.daily || picked.weekly || picked.monthly ? picked : null;
 }
 
-/** The columns that store `reports`, with `edition` kept as the first report the reader gets. */
 export function reportColumns(
   reports: Reports,
 ): Pick<Row, "edition" | "daily" | "weekly" | "monthly"> {
@@ -261,10 +159,8 @@ export function reportColumns(
   };
 }
 
-/** Every report: what a new subscriber gets unless the form ticked fewer. */
 const ALL_REPORTS: Reports = { daily: true, weekly: true, monthly: true };
 
-/** The rows that get `edition`'s report: its column, or `edition` on an older row. */
 export function getsReport(edition: "morning" | "weekly"): SQL {
   const column = edition === "morning" ? subscribers.daily : subscribers.weekly;
   return or(eq(column, 1), and(isNull(column), eq(subscribers.edition, edition))) as SQL;
@@ -279,25 +175,17 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
   const byId = async (id: string): Promise<Row | null> =>
     (await db.select().from(subscribers).where(eq(subscribers.id, id)).get()) ?? null;
 
-  /** The row's `token_key`, set first when an older row has none. */
   const keyOf = async (row: Row): Promise<string> => {
     if (row.tokenKey !== "") return row.tokenKey;
     await db
       .update(subscribers)
       .set({ tokenKey: newTokenKey() })
       .where(and(eq(subscribers.id, row.id), eq(subscribers.tokenKey, "")));
-    // Read back: a request at the same moment may have set it first.
     const key = (await byId(row.id))?.tokenKey ?? "";
     if (key === "") throw new Error("subscriber key not set");
     return key;
   };
 
-  /**
-   * Mails the confirm link in the background: the answer never waits for
-   * it, so a pending address and a confirmed one answer in the same time
-   * (whether an address is on the list is not told). A failed send never
-   * changes the answer; the reader can ask for a new link.
-   */
   const confirmMail = (row: Row): void => {
     const send = deps.sendConfirm;
     if (!send) return;
@@ -310,14 +198,12 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
           tokenKey: await keyOf(row),
         });
       } catch {
-        // No address and no error text: the error may quote the server.
         console.warn("confirm mail: not sent; the reader can ask for a new link");
       }
     })();
     if (deps.background) deps.background(work);
   };
 
-  /** What the reader follows (ADR 0041): category keys, and waves by id with their slug now. */
   const followsOf = async (id: string): Promise<SubscriberView["follows"]> => {
     const rows = await db
       .select({ kind: follows.kind, target: follows.target })
@@ -342,7 +228,6 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     };
   };
 
-  /** The topic a slug names now: a merged topic's slug names the one it went into. */
   const topicOf = async (slug: string): Promise<string | null> => {
     if (deps.contentDb === undefined || slug === "") return null;
     const content = drizzleOver(deps.contentDb);
@@ -358,7 +243,6 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     return into[0]?.[0] ?? null;
   };
 
-  /** The preferences page's follows (ADR 0041): the categories ticked, and the waves kept. */
   const saveFollows = async (
     id: string,
     choice: NonNullable<SubscriptionChoice["follows"]>,
@@ -410,7 +294,6 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     };
   };
 
-  /** The row a subscriber token names, checked against the row's own key. */
   const tokenRow = async (token: string): Promise<Row | null> => {
     const id = subscriberTokenId(token);
     const row = id === null ? null : await byId(id);
@@ -418,7 +301,6 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     return (await checkSubscriberToken(deps.secret, token, row.tokenKey)) ? row : null;
   };
 
-  /** The row a subscriber token names, when the address was confirmed once. */
   const managed = async (token: string): Promise<Row | null> => {
     const row = await tokenRow(token);
     return row?.confirmedAt == null ? null : row;
@@ -429,7 +311,6 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     return byId(id);
   };
 
-  /** The preferences page after the change, or the unsubscribed page. */
   const answer = async (row: Row | null): Promise<SubscriptionResult> => {
     if (row === null) return { kind: "invalid" };
     const subscriber = await view(row);
@@ -440,8 +321,6 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
 
   const subscribe = async (request: SubscribeRequest): Promise<SubscribeResult> => {
     const s = await deps.settings();
-    // Mail off (#157, ADR 0012): the form is hidden, and a post of an old
-    // page stores nothing. Answered as refused: "try again later".
     if (!(deps.mailOn ?? ((x: SubscribeSettings) => x.mailDelivery !== "off"))(s)) {
       return { kind: "refused" };
     }
@@ -470,17 +349,10 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
           addedAt: t,
           tokenKey: newTokenKey(),
         })
-        // Two posts of one address at once: the second finds the first's row.
         .onConflictDoNothing({ target: subscribers.email });
     } else if (existing.status === "unsubscribed") {
-      // Back on the list only once the new confirm link is opened. Subscribed
-      // again now: the forget step (#150) counts the unconfirmed wait from here.
       await update(existing.id, { status: "pending", addedAt: t });
     }
-    // The confirm email goes to an address that waits for confirmation:
-    // new, back from unsubscribed, or posted again before confirming. A
-    // confirmed address gets nothing, so the form cannot be used to mail a
-    // subscriber; the answer is "sent" either way (it reveals nothing).
     const row = await db.select().from(subscribers).where(eq(subscribers.email, email)).get();
     if (row?.status === "pending") confirmMail(row);
     return { kind: "sent" };
@@ -505,7 +377,6 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
         if (after === null) return { kind: "invalid" };
         confirmed = after;
       } else if (!check.ok) {
-        // Confirmed already, by an old link: say so, but no subscriber token.
         return { kind: "already", address: row.email, first: { day, time: s.mailSendTime } };
       }
       return {
@@ -529,10 +400,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     async weekly(token, from) {
       const row = await managed(token);
       if (row === null) return { kind: "invalid" };
-      // An email's link (a GET, maybe a link scanner's) never subscribes
-      // again: an unsubscribed reader stays so, and sees the unsubscribed page.
       if (from === "link" && row.status !== "confirmed") return answer(row);
-      // "Switch to weekly": the weekly email alone of the two; monthly as it was.
       const r = rowReports(row);
       return answer(
         await update(row.id, {
@@ -559,7 +427,6 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
       const row = await managed(token);
       const lang = LanguageSchema.safeParse(choice.language);
       if (row === null || !lang.success) return { kind: "invalid" };
-      // The checkboxes (ADR 0040); an older page posts one edition instead.
       const picked =
         choice.reports !== undefined
           ? pickedReports(choice.reports)
@@ -595,14 +462,12 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     },
 
     async view(token) {
-      // A GET of the page itself: no change, whatever the reader's status.
       return answer(await managed(token));
     },
 
     async follow(token, slug) {
       const row = await managed(token);
       if (row === null) return { kind: "invalid" };
-      // An unsubscribed reader gets no alerts: the page says so, nothing is added.
       if (row.status !== "confirmed") return answer(row);
       const topicId = await topicOf(slug);
       if (topicId === null) return { kind: "invalid" };
@@ -616,10 +481,8 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     async undo(token) {
       const row = await managed(token);
       if (row === null) return { kind: "invalid" };
-      // After unsubscribing: subscribed again to the edition they had.
       if (row.status === "unsubscribed")
         return answer(await update(row.id, { status: "confirmed" }));
-      // After a switch link: the daily and weekly emails trade places back.
       const r = rowReports(row);
       return answer(
         await update(row.id, reportColumns({ ...r, daily: r.weekly, weekly: r.daily })),
@@ -650,15 +513,9 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
   };
 }
 
-/**
- * The subscriber an expired confirm token names. `checkConfirmToken` has
- * checked its signature already (it said `expired`, not `invalid`); this
- * reads the id back by checking it again an instant after it was made.
- */
 async function expiredId(secret: string, token: string, now: number): Promise<string | null> {
   const made = Number.parseInt(token.split(".")[1] ?? "", 36);
   if (!Number.isFinite(made) || made > now) return null;
-  // Any life will do: the token is read at the instant it was made.
   const check = await checkConfirmToken(secret, token, made, 1);
   return check.ok ? check.subscriberId : null;
 }

@@ -42,11 +42,7 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
 - `get /zh/` on `busy`: the strip reads "2026年11月19日 星期四" and
   "第 323 期。海况：有浪。"; `/ja/`: "2026年11月19日（木）" and
   "第323号。海況：波あり。".
-- The newsstand (#116), its Back issues drawer (#117) and the cat on its
-  roof (#118) are on no page for now (owner, 2026-12-19): no page has
-  `class="Newsstand`, `BackIssues` or a link to `#newsstand`, and `?day=`
-  changes nothing. The components stay in `@bd/ui` (`/_catalog`).
-  `get /edition/20261119T0200`: the front page of 11:00 in the same
+- `get /edition/20261119T0200`: the front page of 11:00 in the same
   layout, "11:00 edition" in the dateline, every wave of that run, and
   "Back to the latest edition" to `/` under the news; `/zh/edition/20261119T0200` the same in
   Chinese, back to `/zh/`.
@@ -61,7 +57,7 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   `lang="en"`.
 - `get "/?set=nope"`: 404 "unknown fixture set". Any path other than `/`,
   `/edition/<slot>` (and their language versions, `languages.md`), a topic's page
-  (`topic-page.md`), `/health`, `/_catalog` (`catalog.md`) and the files under
+  (`topic-page.md`), `/health` and the files under
   `/fonts/`, `/icons/` and `/client/`:
   404.
 - `get /client/ui.css`: 200 `text/css`, starting with

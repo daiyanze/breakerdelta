@@ -16,8 +16,6 @@ const DELTA = 'points="256,240 290,308 222,308"';
 const WINDOW_BAR = 'd="M256,104 V150"';
 const RAILING = 'd="M202,146 H310';
 
-// Every colour token's value in either theme, as the tokens layer writes them:
-// `light-dark(<light>,<dark>)`, or one value when both themes share it.
 const HEX = "#[0-9A-Fa-f]{6}";
 const tokenValues = new Set(
   [
@@ -151,12 +149,9 @@ describe("files and links", () => {
   });
 });
 
-// #110: the masthead draws the One ink mark itself, in JSX, with classes
-// for its colours. Its shapes are this module's, compared part by part.
 describe("the masthead's mark is the One ink mark", () => {
   const GEOMETRY = ["x", "y", "width", "height", "cx", "cy", "r", "points", "d"];
   const PAINT = ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"];
-  // The masthead's classes, with the paint `Masthead.css` gives them.
   const CLASSES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     "Masthead-paper": { fill: "var(--paper)" },
     "Masthead-ink": { fill: "var(--ink)" },
@@ -170,7 +165,6 @@ describe("the masthead's mark is the One ink mark", () => {
     detail: boolean;
   }
 
-  /** Each shape of an SVG with its geometry and paint, in order. */
   function parts(svg: string): Part[] {
     return [...svg.matchAll(/<(rect|path|polygon|circle)\b([^>]*?)\/?>/g)].map((m) => {
       const attrs: Record<string, string> = Object.fromEntries(
@@ -184,7 +178,6 @@ describe("the masthead's mark is the One ink mark", () => {
       const classes = (attrs.class ?? "").split(" ").filter(Boolean);
       for (const c of classes) Object.assign(paint, CLASSES[c]);
       for (const p of PAINT) if (attrs[p] !== undefined) paint[p] = attrs[p];
-      // A line with no fill has no area to fill: the same as `none`.
       paint.fill ??= "none";
       const shape = [m[1], ...GEOMETRY.map((g) => attrs[g] ?? ""), ...PAINT.map((p) => paint[p])];
       return { shape: shape.join("|"), detail: classes.includes("Masthead-detail") };

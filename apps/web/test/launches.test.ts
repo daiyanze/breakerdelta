@@ -31,7 +31,6 @@ describe("heat percentiles (the new launches lane (新品))", () => {
     expect(p.get("b")).toBe(0.5);
     expect(p.get("c")).toBe(0.5);
     expect(p.get("d")).toBe(1);
-    // Alone in its group: nothing to compare with.
     expect(p.get("e")).toBe(0.5);
     expect(p.get("f")).toBe(0.5);
   });
@@ -79,7 +78,6 @@ describe("picking launches", () => {
     const many = Array.from({ length: 6 }, (_, i) => c({ id: `ph${i}`, firstSeenAt: 1_000 + i }));
     const one = c({ id: "gh", groupId: "github", firstSeenAt: 0 });
     const picked = pickLaunches([...many, one], { shown: 4, perGroup: 3 });
-    // The newest three of Product Hunt, then GitHub's despite being older.
     expect(picked.map((x) => x.id)).toEqual(["ph5", "ph4", "ph3", "gh"]);
     expect(pickLaunches([...many, one], { shown: 0, perGroup: 3 })).toEqual([]);
   });

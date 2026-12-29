@@ -1,62 +1,33 @@
 /** @jsxImportSource dicranum */
-/**
- * The whole HTML document every page is (ADR 0020, sections 1 and 3): the
- * head with the design system, then the page's content. HTML text is
- * produced in one place, `renderDocument`, so escaping is the renderer's,
- * not the caller's: a page passes plain strings and never builds markup.
- */
 import type { Child, JSX } from "dicranum/jsx-runtime";
 import { jsxAnywhere, renderToString } from "dicranum/server";
 import { type CjkLanguage, HTML_LANG, isCjk, preloadedFonts, type Theme } from "../tokens/index.ts";
 import { THEME_SCRIPT } from "./theme.ts";
 
-// A page's JSX is made before it is written: a route awaits its data, then gives back its document.
 jsxAnywhere();
 
-/** Where both adapters serve the client files and the fonts (ADR 0020, section 11). */
 export const CLIENT = {
   css: "/client/ui.css",
-  /** dicranum's shapes and its newspaper theme (ADR 0046). */
   dicranum: "/client/dicranum.css",
   loader: "/client/loader.js",
   fonts: "/fonts",
 } as const;
 
-/**
- * The id every page gives its `<main>`, with `tabindex="-1"` so the skip
- * link's target takes focus (#377).
- */
 export const MAIN_ID = "main";
 
-/** A Chinese or Japanese page's font faces (#147), from `@bd/ui/build`. */
 export const cjkFontsHref = (lang: CjkLanguage): string => `/client/fonts-${lang}.css`;
 
 export interface DocumentProps {
   lang: string;
   title: string;
-  /** Sets `<html data-theme>`; without it the page follows the system. */
   theme?: Theme;
-  /**
-   * A newspaper page (owner's prototype, 2026-12-28): black ink on newsprint
-   * and the serif for its text (`newsprintCss`). The reader's pages of
-   * `apps/web` ask for it.
-   */
   sheet?: true;
-  /** More of the `<head>`, after the stylesheet: icons, robots. */
   head?: Child;
-  /** Structured data about the page (schema.org), written as JSON-LD by `jsonLd` (#71). */
   data?: JsonLd;
-  /**
-   * The skip link's label in the page's language (#377): the first thing
-   * Tab reaches, it moves focus to the page's `<main id="main">`. Every
-   * site page passes it; a component test or catalog state has no `<main>`
-   * and leaves it out.
-   */
   skip?: string;
   children: Child;
 }
 
-/** A JSON value: what JSON-LD holds. */
 export type JsonValue =
   | string
   | number
@@ -65,17 +36,8 @@ export type JsonValue =
   | readonly JsonValue[]
   | { readonly [key: string]: JsonValue };
 
-/** A JSON-LD document: one object. */
 export type JsonLd = { readonly [key: string]: JsonValue };
 
-/**
- * `data` as the text of a `<script type="application/ld+json">` (#71; ADR
- * 0020, section 2, amended by the owner's decision of 2026-12-05). The
- * text is JSON with `<`, `>`, `&`, U+2028 and U+2029 written as `\uXXXX`
- * escapes, so no page data can close the script or start markup in it,
- * and a JSON reader reads back the same values. The renderer writes a
- * script's text as it is, quotes included.
- */
 export function jsonLd(data: JsonLd): string {
   return JSON.stringify(data).replace(
     /[<>&\u2028\u2029]/g,
@@ -83,17 +45,6 @@ export function jsonLd(data: JsonLd): string {
   );
 }
 
-/**
- * The constant script that applies a stored theme before first paint, a
- * preload for each font the first line uses (`preloadedFonts`), so it is ready before the
- * short block period ends (the faces are `font-display: optional`), the
- * two stylesheets (this package's, and dicranum's with its newspaper theme
- * named on `<html>`, where its menus find it too), and the island loader (a module, so it runs after parsing).
- * The theme script and the page's JSON-LD are the two texts written as
- * code (ADR 0020, section 2): the theme script is a constant, and the
- * JSON-LD is page data only through `jsonLd`.
- * The body opens with the skip link (#377), hidden until it has focus.
- */
 export function Document(props: DocumentProps): JSX.Element {
   return (
     <html
@@ -137,7 +88,6 @@ export function Document(props: DocumentProps): JSX.Element {
   );
 }
 
-/** The document as HTML text, with its doctype. The only place HTML text is made. */
 export function renderDocument(document: JSX.Element): string {
   return `<!doctype html>${renderToString(() => document)}`;
 }

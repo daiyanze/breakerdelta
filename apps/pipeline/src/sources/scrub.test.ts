@@ -68,8 +68,6 @@ describe("scrubXml", () => {
     expect(out).toContain('rel="alternate"');
     expect(out).toContain('type="text/html"');
     expect(out).toContain("<published>2026-11-20T09:00:00Z</published>");
-    // Still a feed with the first two entries, which an adapter can read.
-    // Text and CDATA are scrubbed apart, so the first title has two placeholders.
     expect(parseFeed(out)).toEqual([
       {
         url: "https://example.com/item/4",

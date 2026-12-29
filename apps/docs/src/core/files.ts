@@ -1,15 +1,9 @@
-/**
- * The docs' sitemap and robots rules, as the landing page's
- * (`apps/landing/src/core/files.ts`): every page in each language, with its
- * alternates.
- */
 import { allPaths } from "./content.ts";
 import { alternates, LANGUAGES, pathIn } from "./languages.ts";
 
 export const SITEMAP_PATH = "/sitemap.xml";
 export const ROBOTS_PATH = "/robots.txt";
 
-/** Text for XML: no character XML 1.0 forbids, five escapes (the landing page's `xml`). */
 const xml = (value: string) =>
   value
     .replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "")

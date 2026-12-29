@@ -23,7 +23,6 @@ const state = (name: string) => {
   return props;
 };
 
-/** The help line's text. */
 const help = (html: string) => /<p class="DeskSetting-help"[^>]*>([^<]*)<\/p>/.exec(html)?.[1];
 
 describe("a desk settings row (issue 139)", () => {

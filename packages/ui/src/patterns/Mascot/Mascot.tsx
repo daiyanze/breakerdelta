@@ -1,10 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The two mascots (#146, `design/system/components/Mascot`, board 33):
- * Delta the cat and Breaker the gull, nine poses each, as inline SVG that
- * takes the page's theme. One component draws one mascot. Nothing here
- * moves; the newsstand cat's motion is `NewsstandCat`'s (#118). Styles: `Mascot.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import { BREAKER } from "./breaker.tsx";
 import { DELTA } from "./delta.tsx";
@@ -16,17 +10,11 @@ export type BreakerPose = keyof typeof BREAKER;
 export const DELTA_POSES = Object.keys(DELTA) as DeltaPose[];
 export const BREAKER_POSES = Object.keys(BREAKER) as BreakerPose[];
 
-/** Who, and one of that mascot's own poses. */
 export type MascotPose =
   | { mascot: "delta"; pose: DeltaPose }
   | { mascot: "breaker"; pose: BreakerPose };
 
 export type MascotProps = MascotPose & {
-  /**
-   * What the drawing shows, read out in its place: finished text in the
-   * page's language, the name with what it is ("Delta the cat, napping").
-   * Without it the drawing is hidden from assistive technology.
-   */
   label?: string;
 };
 

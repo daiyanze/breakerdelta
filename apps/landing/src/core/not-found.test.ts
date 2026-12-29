@@ -29,11 +29,9 @@ describe("the landing page's 404 page (issue 534)", () => {
       expect(html).toContain(
         `<a class="LandingNameplate-home" href="${home}" aria-label="Breaker Delta">`,
       );
-      // The mascots are in the page's own picture, so the name carries none, and no dateline.
       expect(html.slice(header, main)).not.toContain('class="Mascot"');
       expect(html.slice(header, main)).not.toContain("LandingNameplate-dateline");
       expect(html).toContain(`<title>${STRINGS[lang]["notFound.page"]} · Breaker Delta</title>`);
-      // The picture, the heading and the two ways out: the front page and the first beat.
       const body = html.slice(main);
       expect(body).toContain(`aria-label="${STRINGS[lang]["landing.notFound.art"]}"`);
       expect(body).toContain(

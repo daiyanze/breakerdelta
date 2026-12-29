@@ -16,7 +16,6 @@ const fixture = await createFixtureReadQueries("busy").edition();
 if (fixture === null) throw new Error("the busy fixture set has a board");
 const board = fixture as Edition;
 
-/** A site that answers with `answer`, counting the requests it gets. */
 function site(answer: (req: Request) => Response | Promise<Response>) {
   const seen: Request[] = [];
   const fetch: SiteFetch = async (req) => {

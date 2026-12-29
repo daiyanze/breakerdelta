@@ -1,13 +1,3 @@
-/**
- * `@bd/ui/tokens` (ADR 0020, section 5): the Tide Paper tokens as values and
- * as CSS. The values are `tokens.gen.ts`, generated from
- * `design/system/tokens.json`, plus the few the design states only in prose
- * (`supplement.ts`). No JSX, no DOM and no runtime API, so emails and share
- * cards can import it.
- *
- * Themes: the system's choice by default, and `<html data-theme="light|dark">`
- * overrides it either way.
- */
 import { CJK_LANGUAGES, cjkFamilies } from "./fonts.ts";
 import {
   ABOUT,
@@ -145,18 +135,15 @@ export type {
 
 export type Theme = "light" | "dark";
 
-/** A colour token's value in one theme. Not `color(`: `scripts/check-colors.ts` reads that as a CSS colour function. */
 export function colorOf(name: ColorToken, theme: Theme): string {
   return COLORS[name][theme];
 }
 
-/** A spacing, radius or line-width token's value. */
 export function size(name: SpaceToken | RadiusToken | RuleToken): string {
   const all: Readonly<Record<string, string>> = { ...SPACING, ...RADII, ...RULES };
   return all[name] as string;
 }
 
-/** One type style with its family resolved to the font stack. */
 export interface TypeValues {
   family: string;
   size: string;
@@ -180,10 +167,6 @@ export function typeStyle(name: TypeStyle): TypeValues {
 
 const decl = (name: string, value: string | number) => `--${name}:${value};`;
 
-/**
- * Each themed colour once, as `light-dark()`, which picks by the element's
- * `color-scheme`. A colour that is the same in both themes is written plain.
- */
 function colorVars(): string {
   return Object.entries(COLORS)
     .map(([name, v]) =>
@@ -192,7 +175,6 @@ function colorVars(): string {
     .join("");
 }
 
-/** `light-dark()` takes colours only, so each shadow keeps one value per theme block. */
 function shadowVars(theme: Theme): string {
   return Object.entries(SHADOWS)
     .map(([name, v]) => decl(name, v[theme]))
@@ -216,7 +198,6 @@ function staticVars(): string {
   for (const group of [SPACING, RADII, RULES]) {
     for (const [name, value] of Object.entries(group)) out.push(decl(name, value));
   }
-  // The values of `supplement.ts`, for the components' CSS files.
   for (const [name, v] of Object.entries(PHONE)) out.push(decl(`phone-${kebab(name)}`, v.value));
   for (const [name, v] of Object.entries(CONTROL)) out.push(decl(`control-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(ICON)) out.push(decl(`icon-${kebab(name)}`, v));
@@ -299,14 +280,6 @@ function staticVars(): string {
   return out.join("");
 }
 
-/**
- * CSS variables for every token, one block per line. The page takes the
- * system's theme (`color-scheme: light dark`) unless `<html data-theme>`
- * picks one. The shadows have three blocks: the root (light), dark from
- * the system, dark by choice. A Chinese or Japanese page (`<html lang>`, not
- * an element's own `lang`, so an echo title in Chinese on the English page
- * names no Noto font) takes its language's two families (#147).
- */
 export function tokensCss(): string {
   return [
     `:root{${staticVars()}color-scheme:light dark;${colorVars()}${shadowVars("light")}}`,
@@ -320,17 +293,10 @@ export function tokensCss(): string {
   ].join("\n");
 }
 
-/**
- * A newspaper page (`<html data-sheet>`): `NEWSPRINT`'s colours in place of
- * the tokens of the same names, and the serif for whatever names no family
- * of its own, so a story's text is set as a newspaper's. `uiCss()` puts it
- * in the base layer, after the tokens.
- */
 export function newsprintCss(): string {
   const colors = Object.entries(NEWSPRINT)
     .map(([name, v]) => decl(name, `light-dark(${v.light},${v.dark})`))
     .join("");
-  // The sans stays for the small lines a newspaper sets apart (`--font-ui`).
   return [
     `:root[data-sheet]{${colors}${decl("font-ui", FAMILIES.body)}--font-body:var(--font-display);font-family:var(--font-display);}`,
     ...CJK_LANGUAGES.map(
@@ -339,7 +305,6 @@ export function newsprintCss(): string {
   ].join("\n");
 }
 
-/** `.type-<name>` sets one type style from the scale: family, size, line, weight, style, tracking. */
 export function typeClassesCss(): string {
   return Object.entries(TYPE_STYLES)
     .map(

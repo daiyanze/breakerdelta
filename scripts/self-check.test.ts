@@ -1,8 +1,3 @@
-/**
- * The weekly self-check's issue (#86): one title per ISO week, and a body
- * built only from the report's known fields and `bun outdated`'s table.
- * The report below is made up; it holds no fetched text.
- */
 import { afterAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,10 +7,10 @@ import { isoWeek, issueBody, issueTitle, parseOutdated, readOutdated } from "./s
 
 describe("isoWeek", () => {
   test("Monday to Sunday is one week; years turn on the ISO rule", () => {
-    expect(isoWeek(Date.UTC(2026, 11, 7, 6, 17))).toBe("2026-W50"); // Monday
-    expect(isoWeek(Date.UTC(2026, 11, 13, 23, 59))).toBe("2026-W50"); // Sunday
+    expect(isoWeek(Date.UTC(2026, 11, 7, 6, 17))).toBe("2026-W50");
+    expect(isoWeek(Date.UTC(2026, 11, 13, 23, 59))).toBe("2026-W50");
     expect(isoWeek(Date.UTC(2026, 11, 14))).toBe("2026-W51");
-    expect(isoWeek(Date.UTC(2027, 0, 1))).toBe("2026-W53"); // a Friday
+    expect(isoWeek(Date.UTC(2027, 0, 1))).toBe("2026-W53");
     expect(isoWeek(Date.UTC(2027, 0, 4))).toBe("2027-W01");
     expect(isoWeek(Date.UTC(2025, 11, 29))).toBe("2026-W01");
   });
@@ -158,7 +153,6 @@ describe("issueBody", () => {
     expect(body).not.toContain("://");
     expect(body).not.toContain("@");
     expect(body).not.toContain("evil");
-    // Real names still pass.
     const good = parseOutdated(OUTDATED);
     expect(good.map((o) => o.name)).toEqual(["satori", "@types/bun (dev)"]);
     expect(good[0]?.workspace).toBe("@bd/pipeline");

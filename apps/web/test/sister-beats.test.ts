@@ -1,8 +1,3 @@
-/**
- * The project's other beats on the site (ADR 0026, section 11; issue 491):
- * the masthead's beat menu and the footer's "Sister beats", from the
- * `sisterBeats` and `beatsDirectory` settings.
- */
 import { describe, expect, test } from "bun:test";
 import type { ReadQueries, SiteMeta } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
@@ -89,7 +84,6 @@ describe("the beat menu and Sister beats (issue 491)", () => {
     expect(zh).toContain(">姐妹版面</h2>");
     const ja = (await get(`${HERE}/ja/`)).html;
     expect(ja).toContain('aria-label="版：AI とテック">AI とテック<svg');
-    // No Japanese name or line for the sea: its first, English.
     expect(ja).toContain(
       '<span class="Masthead-beat-name">The sea</span><span class="Masthead-beat-line">Tides, ships and ports.</span>',
     );

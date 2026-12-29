@@ -39,7 +39,6 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
       expect(h).toContain('<meta property="og:description" content="');
       expect(h).toContain('<script type="application/ld+json">');
       expect(h).not.toContain("example.org");
-      // Not the official address: never indexed.
       expect(h).toContain('<meta name="robots" content="noindex">');
       expect(h).toContain('href="/icons/favicon.svg"');
     }
@@ -76,7 +75,6 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
       ["/en/%2F%2Fevil.example", "/%2F%2Fevil.example"],
       ["/zh-hans", "/zh-hans/"],
       ["/ja", "/ja/"],
-      // The old Chinese prefix (ADR 0032).
       ["/zh", "/zh-hans/"],
       ["/zh/", "/zh-hans/"],
       ["/zh/?a=1", "/zh-hans/?a=1"],

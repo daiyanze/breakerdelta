@@ -1,14 +1,3 @@
-/*
- * A newspaper page of stories (owner, 2026-12-27 and 28). From 960px the
- * sheet has six columns; a band is a row of modules two, three or four
- * columns wide, with a thin line between two modules and between two
- * stories in one. Narrower windows read the same modules one under
- * another. A story's headline is sized by its place; its text is set
- * justified in the body face, in two columns of its own from three columns
- * on, with its picture beside it. The subscribe module is a fixed box. The
- * briefs are an index in columns under a double rule. The markup is
- * `FrontSheet.tsx`.
- */
 @layer patterns {
   .FrontSheet {
     display: flex;
@@ -38,7 +27,6 @@
     }
   }
 
-  /* A section's head: its name centred between its page number and its count, a thin line under them. */
   .FrontSheet-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -101,7 +89,6 @@
     gap: var(--space-4);
     min-width: 0;
 
-    /* One under another on a phone, a line between two. */
     & + & {
       padding-block-start: var(--space-5);
       border-block-start: var(--rule-thin) solid var(--hair);
@@ -125,7 +112,6 @@
         grid-column: span 4;
       }
 
-      /* The column rule, in the middle of the gutter. */
       & + &::before {
         content: "";
         position: absolute;
@@ -206,7 +192,6 @@
     text-wrap: balance;
   }
 
-  /* Centred under the headline, in the sans: the one line of a story that is not the paper's serif. */
   .FrontSheet-by {
     display: flex;
     flex-wrap: wrap;
@@ -236,7 +221,6 @@
   .FrontSheet-body {
     margin-block-start: var(--space-3);
 
-    /* The float's wrapper clears itself. */
     &::after {
       content: "";
       display: block;
@@ -269,7 +253,6 @@
     background: var(--tint);
   }
 
-  /* Whole, never cropped (ADR 0031): the frame's ground shows beside another shape. */
   .FrontSheet-image {
     display: block;
     inline-size: 100%;
@@ -297,14 +280,12 @@
   }
 
   @media (min-width: 960px) {
-    /* Two columns wide: the picture floats at the text's end, and the text runs round it. */
     [data-span="2"] > [data-role="main"] .FrontSheet-figure {
       float: inline-end;
       inline-size: var(--front-sheet-float);
       margin: var(--space-1) 0 var(--space-2) var(--space-3);
     }
 
-    /* From three columns: the picture in one half, the text in the other; with no picture, a long text in two columns. */
     :is([data-span="3"], [data-span="4"]) > :is([data-role="main"], [data-role="lead"]) {
       & > .FrontSheet-body[data-columns] {
         columns: 2;
@@ -328,7 +309,6 @@
     }
   }
 
-  /* The subscribe module: one fixed box in the middle of its cell, with no frame. */
   .FrontSheet-subscribe {
     display: grid;
     align-content: center;
@@ -338,10 +318,6 @@
     margin: auto;
   }
 
-  /*
-   * Centred, as a notice in the paper (owner's prototype, 2026-12-28):
-   * Breaker over the title, then the three papers, the field and the link.
-   */
   .FrontSheet-subscribe .SubscribeForm-form {
     justify-content: center;
     text-align: center;
@@ -482,11 +458,6 @@
     line-clamp: 2;
   }
 
-  /*
-   * What the others wrote, under a story's text (owner's prototype,
-   * 2026-12-28): a centred head, then a line a publisher, its name in bold
-   * before its own headline, and the way to all of them at the end.
-   */
   .FrontSheet-wire {
     margin-block-start: var(--space-3);
     font-size: var(--type-label-size);

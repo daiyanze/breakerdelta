@@ -56,3 +56,26 @@ sends are dicra tables, and its source groups have a dicra search field
 
 The desk asks before a delete in a second step drawn by the server, so it
 needs no dialog.
+
+## Amendment, 2026-12-29: dicranum, from npm (owner's request)
+
+dicra is now called dicranum. "dicra" above means it. The file keeps its name,
+so links to this record still work.
+
+| Value | Decided by |
+| --- | --- |
+| The whole design moves to dicranum. Where today's design and dicranum's newspaper theme differ, today's design wins and the theme is corrected | owner, 2026-12-29 |
+| How the controls and the stylesheet are arranged, below | agent's proposal |
+
+- **The package.** It is an exact version from npm, first 0.2.0 (#836), now
+  0.2.1 (#843). `vendor/` is gone.
+- **The controls.** Buttons, filter tabs, desk tabs and form fields are
+  dicranum's on every page (#843). `Button`, `Filters` and `SearchEntry` of
+  `@bd/ui` are deleted. This replaces, in the amendment above, "The desk's
+  forms and tabs keep their own markup": they take dicranum's look, but a desk
+  form still posts to the server and a desk tab is still a link, so both work
+  without script.
+- **The stylesheet.** Every page has `data-ui="newspaper"` and links
+  `/client/dicranum.css`. `packages/ui/src/styles/dicranum.ts` joins the theme
+  to the design tokens. A difference from our design is corrected in
+  dicranum's theme, not overridden here.

@@ -1,11 +1,3 @@
-/**
- * A period's report (owner, 2026-12-20, "先出规则汇总版"): each topic's
- * tallest point at the runs of a day, a week or a month, read from
- * `wave_points`, which the retention step keeps for every wave topic. No
- * model text and nothing decided here: heights are the runs' own
- * (invariant 1). A topic merged away counts as the topic it was merged
- * into, and every topic is named as it stands on the board now.
- */
 import {
   REPORT_ARCHIVE_SPAN,
   REPORT_RECENT,
@@ -26,7 +18,6 @@ import { periodDays, periodOf, shiftPeriod } from "./periods.ts";
 import { dayOf, dayStart, instant } from "./time.ts";
 import { summaryBodies, survivors, wavesAt } from "./waves.ts";
 
-/** The waves a report lists when the caller names no limit. */
 const DEFAULT_LIMIT = 10;
 
 export async function report(
@@ -45,7 +36,6 @@ export async function report(
   const to = dayStart(days.next, timeZone);
   if (from > boardAt) return null;
 
-  // Every point of a topic up at a run in the period, as of the board.
   const [points, before, after, survivor] = await Promise.all([
     ctx.db
       .select({ id: wavePoints.topicId, slot: wavePoints.slot, height: wavePoints.height })
@@ -79,7 +69,6 @@ export async function report(
   ]);
   if (points.length === 0) return null;
 
-  // In slot order, so the first run of a peak is the one kept.
   const peaks = new Map<string, { height: number; slot: string }>();
   for (const p of points) {
     const id = survivor.get(p.id) ?? p.id;
@@ -111,7 +100,6 @@ export async function report(
     earlierPeriods(ctx, kind, from, timeZone),
     guideOf(ctx, kind, period, board, survivor, timeZone),
     archiveOf(ctx, { kind, period, board, survivor, timeZone, lead: lead?.id ?? null }),
-    // The period's new launches (新品), ranked as the front page's lane.
     launchesIn(ctx, {
       slot: board,
       since: from,
@@ -141,7 +129,6 @@ export async function report(
       summaries: bodies.get(wave.id) ?? [],
       image: images.get(wave.id) ?? null,
     })),
-    // The nearest period with a wave up on either side, so neither link leads nowhere.
     earlier: near(before?.slot ?? null),
     later: near(after?.slot ?? null),
     recent,
@@ -151,13 +138,6 @@ export async function report(
   };
 }
 
-/**
- * The periods near a report's own and the wave that led each (owner,
- * 2026-12-21): the tallest point of every run within `REPORT_ARCHIVE_SPAN`
- * periods on either side, one row a run, gathered into periods. A topic
- * merged away counts as its survivor; the report's own period keeps the
- * report's own lead, so the two never differ on a tie.
- */
 async function archiveOf(
   ctx: QueryContext,
   at: {
@@ -174,7 +154,6 @@ async function archiveOf(
   const first = periodDays(kind, shiftPeriod(kind, period, -span));
   const last = periodDays(kind, shiftPeriod(kind, period, span));
   if (first === null || last === null) return [];
-  // SQLite gives the bare columns of the row that holds the MAX.
   const tops = await ctx.db
     .select({
       slot: wavePoints.slot,
@@ -192,7 +171,6 @@ async function archiveOf(
     )
     .groupBy(wavePoints.slot)
     .orderBy(asc(wavePoints.slot));
-  // In slot order, so a period's first run of its tallest point is the one kept.
   const leads = new Map<string, { id: string; height: number }>();
   for (const top of tops) {
     const p = periodOf(kind, dayOf(slotStart(top.slot), timeZone));
@@ -232,14 +210,6 @@ async function archiveOf(
 const SLOT = /^\d{8}T\d{4}$/;
 const PERIOD = /^\d{4}-\d{2}(-\d{2})?$/;
 
-/**
- * How many topics were up at a run in each period near `period`: one
- * statement that joins the runs' rows to the periods' bounds (a list of
- * values in its `FROM`; the site's handle takes a `SELECT` only). The bounds
- * are written into the statement, not bound to it (a quarter of days is
- * more values than D1 binds); each is made here from a day and checked
- * against its shape first.
- */
 async function periodCounts(
   ctx: QueryContext,
   at: { kind: ReportKind; period: string; span: number; board: string; timeZone: string },
@@ -264,12 +234,6 @@ async function periodCounts(
   return new Map(rows);
 }
 
-/**
- * A period's guide (ADR 0039): its latest published version written at or
- * before the board's run, in the site's languages. Each paragraph names the
- * waves it cites that are still on the site, by slug; a topic merged away
- * counts as the one it was merged into.
- */
 async function guideOf(
   ctx: QueryContext,
   kind: ReportKind,
@@ -331,7 +295,6 @@ async function guideOf(
         ).map((r) => [r.id, r.slug] as const),
   );
   return {
-    // In the order of the site's languages.
     texts: languages.flatMap((lang) => {
       const t = parsed.find((x) => x.lang === lang);
       if (t === undefined) return [];
@@ -358,7 +321,6 @@ async function guideOf(
   };
 }
 
-/** A stored guide text's paragraphs; a row that does not read as them has none. */
 function paragraphsOf(json: string): { text: string; topics: string[] }[] {
   let value: unknown;
   try {
@@ -380,10 +342,6 @@ function paragraphsOf(json: string): { text: string; topics: string[] }[] {
   });
 }
 
-/**
- * The periods before `from` with a wave up in them, nearest first: one
- * indexed read each, the latest run before the period found so far.
- */
 async function earlierPeriods(
   ctx: QueryContext,
   kind: ReportKind,
@@ -404,7 +362,6 @@ async function earlierPeriods(
     const days = periodDays(kind, period);
     if (days === null) break;
     const start = dayStart(days.first, timeZone);
-    // A run can only be before the period it was asked to precede.
     if (start >= before) break;
     out.push(period);
     before = start;

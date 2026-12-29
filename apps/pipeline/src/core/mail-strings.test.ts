@@ -3,13 +3,8 @@ import { SettingsSchema } from "@bd/contracts";
 import { confirmEmail } from "./mail.ts";
 import { fill, MAIL_STRINGS } from "./mail-strings.ts";
 
-// #273, #143: the emails' string table has an entry for every language of the
-// `languages` setting's default, each with every key, and the confirm email
-// shows that entry's text.
-
 const LANGUAGES = SettingsSchema.shape.languages.parse(undefined);
 
-/** Every leaf of an entry, as "group.key" -> text. */
 function leaves(value: unknown, path = ""): Record<string, string> {
   if (typeof value === "string") return { [path]: value };
   return Object.assign(
@@ -71,7 +66,6 @@ describe("the emails' string table (issues 273 and 143)", () => {
       for (const key of ["title", "text", "button", "footer"] as const) {
         expect(text).toContain(entry[key]);
       }
-      // The note states the link's life: the pendingDeleteHours setting.
       expect(entry.note).toContain("{hours}");
       expect(text).toContain(fill(entry.note, { hours: 72 }));
       expect(text).toContain(entry.unsubscribe);

@@ -1,4 +1,3 @@
-/** One topic's page, as of the board. */
 import type { EventFacts, TopicLookup, TopicPage } from "@bd/contracts";
 import { leadTimes, slotStart } from "@bd/core";
 import { events, runSteps, topicEdits, topics, wavePoints } from "@bd/db";
@@ -12,12 +11,6 @@ import { summaryHistory } from "./summaries.ts";
 import { instant } from "./time.ts";
 import { namesOf, peaksOf, survivors, topicRef, type Wave, wavesAt } from "./waves.ts";
 
-/**
- * A merged topic forwards to the one it was merged into, and an imported
- * topic's old slug to its own. An imported topic has its own page shape
- * (`importedPage`). Null for a slug that names no topic, or one that is not
- * a wave on the board.
- */
 export async function topic(ctx: QueryContext, slug: string): Promise<TopicLookup | null> {
   const row = await ctx.db
     .select({
@@ -30,7 +23,6 @@ export async function topic(ctx: QueryContext, slug: string): Promise<TopicLooku
     .where(eq(topics.slug, slug))
     .get();
   if (row === undefined) {
-    // An imported topic's old slug (ADR 0029, decision 1) moves to its own.
     const old = await ctx.db
       .select({ slug: topics.slug })
       .from(topics)
@@ -59,7 +51,6 @@ export async function topic(ctx: QueryContext, slug: string): Promise<TopicLooku
   return wave === undefined ? null : { kind: "topic", topic: await page(ctx, board, wave) };
 }
 
-/** `slug` with its percent escapes decoded (an old slug's CJK arrives so), or as given. */
 function decoded(slug: string): string {
   try {
     return decodeURIComponent(slug);
@@ -68,7 +59,6 @@ function decoded(slug: string): string {
   }
 }
 
-/** The topics merged into `id`, directly or through another, with their edits' echoes. */
 async function mergesInto(ctx: QueryContext, board: string, id: string) {
   const ids = [...(await survivors(ctx))].filter(([, end]) => end === id).map(([from]) => from);
   if (ids.length === 0) return { ids, merged: [], slugOf: new Map<string, string>() };
@@ -88,7 +78,6 @@ async function mergesInto(ctx: QueryContext, board: string, id: string) {
     .orderBy(asc(topicEdits.at), asc(topicEdits.id));
   const slugs = new Map(rows.map((r) => [r.id, r.slug]));
   const names = await namesOf(ctx, board, ids);
-  // The first merge that moved an echo says where it came from.
   const slugOf = new Map<string, string>();
   for (const { echoId, from } of moved) {
     const slug = from === null ? undefined : slugs.get(from);
@@ -113,15 +102,6 @@ async function mergesInto(ctx: QueryContext, board: string, id: string) {
   return { ids, merged, slugOf };
 }
 
-/**
- * When a wave with no summary yet should get one (#513). The board's run's
- * select step left the waves over its budget `waiting`, in order, and each
- * next run takes `summariesPerRun` of them first (`apps/pipeline`'s
- * select.ts). A wave at place `i` in that list is written `i /
- * summariesPerRun` runs after the next one; a wave not in it (it became due
- * after that step, or the step kept no output) on the next run. Null when
- * no summary is written at all (`summariesPerRun` 0).
- */
 async function expectedSummaryAt(
   ctx: QueryContext,
   board: string,
@@ -149,8 +129,6 @@ async function expectedSummaryAt(
 }
 
 async function page(ctx: QueryContext, board: string, wave: Wave): Promise<TopicPage> {
-  // The page's reads go out together where one does not need another's rows
-  // (#514): on Cloudflare each statement is a round trip to D1.
   const [
     { timeZone, runIntervalMinutes, relatedWaves, summariesPerRun, mediaGroups },
     mergedInto,
@@ -182,20 +160,16 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
         and(eq(events.topicId, wave.id), eq(events.type, "went_flat"), lte(events.slot, board)),
       ),
     wavesAt(ctx, board, "up"),
-    // Merged since the run: its slug now leads to another page, maybe this one.
     survivors(ctx),
     eventFactsAt(ctx, board, [wave.id]),
   ]);
-  // Select only takes waves that are up; read beside the echoes (#513, #514).
   const expectedAt =
     wave.state === "up"
       ? expectedSummaryAt(ctx, board, wave.id, runIntervalMinutes, summariesPerRun)
       : Promise.resolve(null);
-  // Unhandled while the echoes are read; awaited below.
   rest.catch(() => {});
   expectedAt.catch(() => {});
 
-  // #677: how early the story was seen, over the echoes the topic has now.
   const lead = leadTimes(
     echoed.rows.map((e) => ({ id: e.id, groupId: e.groupId, firstSeenAt: e.firstSeenAt, heat: 0 })),
     wave.formedAt,
@@ -245,8 +219,6 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     peak: { height: peak.height, at: time(peak.at) },
     wentFlatAt: wave.wentFlatAt === null ? null : time(wave.wentFlatAt),
     leadTime: leadTimeOf(facts.get(wave.id), minutes(lead.toWave) ?? 0, minutes(lead.toMedia)),
-    // ADR 0031, section 4: as `waveImages` chooses, from the clippings, which
-    // are oldest first and already carry only images that may be shown.
     image:
       [
         ...clippings.filter((c) => c.role === "origin"),
@@ -267,8 +239,6 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     earlierVersions: history.earlierVersions,
     corrections: history.corrections,
     clippings,
-    // No relation between topics is stored: the other waves up now, by rank,
-    // are what the page's band is named for ("Also up right now").
     related: up
       .filter((w) => w.id !== wave.id && !away.has(w.id))
       .slice(0, relatedWaves)
@@ -277,11 +247,6 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
   };
 }
 
-/**
- * The lead times the page tells: radar's when it has facts (ADR 0038,
- * section 7: hours to the wave, and to the first mainstream outlet), else
- * those of its echoes (#677), in minutes.
- */
 function leadTimeOf(
   facts: EventFacts | undefined,
   toWave: number,

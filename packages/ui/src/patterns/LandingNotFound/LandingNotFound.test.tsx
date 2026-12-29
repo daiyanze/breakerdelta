@@ -1,17 +1,7 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicranum/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import { LandingNotFound } from "./LandingNotFound.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 const props = {
   title: "The tide took this <page>.",
@@ -51,7 +41,6 @@ describe("the landing page's not-found content", () => {
     expect(html.match(/class="LandingNotFound-digit"/g)?.length).toBe(2);
     expect(html.match(/data-mascot="delta" data-pose="curled-up"/g)?.length).toBe(1);
     expect(html.match(/data-mascot="breaker" data-pose="calling"/g)?.length).toBe(1);
-    // The mascots are part of the picture, not pictures of their own.
     expect(html.match(/role="img"/g)?.length).toBe(1);
     const zero = html.indexOf("LandingNotFound-zero");
     const gull = html.indexOf("LandingNotFound-gull");

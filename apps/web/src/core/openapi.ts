@@ -1,30 +1,17 @@
-/**
- * The read API's contract (AgentReady AR-ACT-02): an OpenAPI 3.1 document
- * for `/api/v1`, served at `/openapi.json`. Its schemas are made from the
- * read contracts' Zod schemas, the ones the API's answers pass, so the
- * contract and the answers cannot drift apart: a field added to a read
- * model is in the document on the next deploy.
- *
- * The rate limit is the `apiRateLimit` setting (invariant 9), read from
- * `SiteMeta` like the API's own count.
- */
 import { EditionSchema, type SiteMeta, TopicLookupSchema } from "@bd/contracts";
 import { API_PREFIX, API_WINDOW_MS } from "./api.ts";
 
 export const OPENAPI_PATH = "/openapi.json";
 
-/** OpenAPI's media type (OpenAPI Initiative registration). */
 export const OPENAPI_TYPE = "application/vnd.oai.openapi+json";
 
 type Json = { [key: string]: unknown };
 
-/** A schema for embedding: Zod's JSON Schema (2020-12, OpenAPI 3.1's dialect) without `$schema`. */
 function embedded(schema: { toJSONSchema(): Json }): Json {
   const { $schema: _, ...rest } = schema.toJSONSchema();
   return rest;
 }
 
-/** Built once: the read contracts do not change while the Worker or the process runs. */
 let schemas: Json | null = null;
 function componentSchemas(): Json {
   schemas ??= {
@@ -46,14 +33,12 @@ const json = (schema: Json, description: string) => ({
   content: { "application/json": { schema } },
 });
 
-/** The answers every operation shares: not found, a method other than GET or HEAD, too many requests. */
 const ERRORS = {
   "404": { $ref: "#/components/responses/NotFound" },
   "405": { $ref: "#/components/responses/ReadOnly" },
   "429": { $ref: "#/components/responses/TooManyRequests" },
 };
 
-/** The OpenAPI document for this site's API, at `origin`. */
 export function openApiDocument(
   origin: string,
   meta: Pick<SiteMeta, "siteName" | "apiRateLimit" | "docsUrl">,

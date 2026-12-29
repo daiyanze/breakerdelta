@@ -3,11 +3,9 @@ import { TWO_COLUMNS_FROM } from "../tokens/index.ts";
 import { cssRules, cssValue, normalize, parseCss } from "./css.ts";
 import { uiCss } from "./index.ts";
 
-// The topic header (owner, 2026-12-22), as the stylesheet sets it.
 const rules = cssRules(parseCss(uiCss()));
 const WIDE = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
 
-/** The last value `selector` gives `property`, under exactly this media query. */
 function value(selector: string, property: string, media = ""): string | undefined {
   return rules
     .filter((r) => r.selector === selector && r.media.join() === normalize(media))

@@ -1,73 +1,17 @@
 /** @jsxImportSource dicranum */
-/**
- * One section of a page (issue #106, design system "版式"): a narrow left
- * rail with the italic section name, and a right column with the content.
- *
- * The front page's band is the one exception ("头版区例外：内容在左，索引在右",
- * #120): with `aside`, the content is on the left and the aside (the index)
- * in the right rail, and the section's name is read out but not shown, as
- * on boards 01 and 02.
- *
- * A `wide` band (the tide table, front page redesign 2026-12) has no rail:
- * the name and the note are a heading above, and the content takes the
- * page's whole width.
- *
- * A band may mark its name with `sun` ("栏目名高亮", #123) and end with one
- * link to more, under the note on desktop and after the content on phones
- * (boards 01 and 02). Its rail may hold the section's one illustration
- * (`art`, #130, #124). A section another page links into by a fixed
- * name (the about page's `#height`, `#who`, #132) gives that name as
- * `anchor`, the section's own id. No band has a rule above it (owner,
- * 2026-12-13): sections are told apart by space and by the sea, a strip of
- * `tint` with waves for edges under every second band of a page column
- * (`Band.css`), or under the band that asks for it where the page lays its
- * bands out itself (`tone`, the landing page). Styles: `Band.css`.
- */
 import type { Child, JSX } from "dicranum/jsx-runtime";
 
 export interface BandProps {
-  /** Unique on the page; the section name's element id is `band-<id>`. */
   id: string;
-  /**
-   * The section's own element id, for a link from elsewhere that names it
-   * (`/about#who`, #132); left out, the section has none.
-   */
   anchor?: string;
-  /** The section name in the rail. */
   name: string;
-  /** One sentence under the name. */
   note?: string;
-  /** More of the rail under the note: a link, an illustration (the fading notices' sunset). */
   rail?: Child;
-  /**
-   * The section's one illustration: under the heading on desktop, and
-   * under the `link` when there is one (board 01); at the heading's right on
-   * phones (design system "版式", boards 02 and 08).
-   */
   art?: Child;
-  /** The front page's right rail (the newspaper box); the name is then not shown. */
   aside?: Child;
-  /**
-   * With `aside`, the front page's third part (the index): under the aside
-   * in the right rail from `TWO_COLUMNS_FROM`, and a column of its own on
-   * the left from `THREE_COLUMNS_FROM`. On phones it comes last.
-   */
   start?: Child;
-  /**
-   * No rail: the name and note above, the content across the whole width.
-   * Not with `aside`, `art` or `link`, which are laid out for a rail.
-   */
   wide?: boolean;
-  /**
-   * The name on a `sun` highlight: "look here" (design system, colours).
-   * One band on a page at most.
-   */
   highlight?: boolean;
-  /**
-   * One link to where the section goes on ("Open the track record"): under
-   * the note on desktop, after the content on phones. Unlike `rail`, it
-   * moves below the content on phones (board 02).
-   */
   link?: { href: string; text: string };
   children?: Child;
 }

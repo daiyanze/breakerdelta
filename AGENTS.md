@@ -56,9 +56,9 @@ bun run docs         # the docs site, locally (ADR 0028)
   imports (ADR 0018).
 - `packages/ui` - the UI package (ADR 0020): layers `tokens`, `runtime`,
   `primitives`, `patterns`, each importing only the ones before it, and the
-  areas `styles`, `catalog`, `build`. `tokens` is the only reader of
+  areas `styles`, `build`. `tokens` is the only reader of
   `design/system/tokens.json`. `runtime` holds `Document` and
-  `renderDocument`, the one place HTML text is made (dicra's JSX, ADR 0046, rendered on the
+  `renderDocument`, the one place HTML text is made (dicranum's JSX, ADR 0046, rendered on the
   server, so escaping is the renderer's). Imports no app. See its README.
 - `packages/queries` - the read query layer (#57, ADR 0024): the read
   contracts' `ReadQueries` over the Database port. Never writes. The site
@@ -77,7 +77,7 @@ bun run docs         # the docs site, locally (ADR 0028)
   and the desk's mail and subscriber actions are done by `apps/pipeline`
   over the service binding (ADR 0009, 0010). Its routes are
   a table of `URLPattern`s (`src/core/routes.ts`); a route reads through the
-  read contracts and returns a dicra document (`src/core/pages`) or a
+  read contracts and returns a dicranum document (`src/core/pages`) or a
   `Response`. It holds no component of its own.
 - `apps/landing` - the official root domain's landing page (ADR 0026), not
   part of an instance: no database; it reads a beat's public read API only.
@@ -109,7 +109,7 @@ imports and relative imports; see "What enforces each rule" for what it does
 not cover.
 
 UI components are built from the Tide Paper design system. No third-party
-component library but dicra, the owner's own framework, which renders every
+component library but dicranum, the owner's own framework, which renders every
 page and island (ADR 0046). An instance (`apps/web`) has no landing page: `/` is its
 front page (ADR 0015). The official root domain's landing page is a separate
 app, not part of an instance (ADR 0026).
@@ -152,11 +152,7 @@ repeats, move its rule up this table (`docs/development.md`, "Lessons").
 | App cores use no Bun or Cloudflare API | `src/core` tsconfig without those types; `check-deps` | types |
 | `@bd/ui` layers (ADR 0020, section 3) | `check-deps` rules per layer and area; `tokens` has no DOM, Bun or Cloudflare types (`packages/ui/tsconfig.tokens.json`); `tokens.gen.ts` matches `tokens.json` (`packages/ui/scripts/generate-tokens.test.ts`) | check, types, test |
 | Every `.tsx` names its JSX runtime on its first line (ADR 0020, section 3) | `scripts/jsx-pragma.test.ts` | test |
-| Every component folder has a states file and an entry in `CATALOG` (ADR 0020, section 12) | `packages/ui/src/catalog/catalog.test.tsx` | test |
 | UI from Tide Paper tokens and components (ADR 0020, section 12) | `scripts/check-ui.ts`: no literal colour, size or font name in `apps/web/src` or in `packages/ui/src` outside `tokens` (a listed breakpoint in a query excepted); `document` or `window` only in a `*.island.tsx`; text written as code (a `<script>` with text, `raw`, `<Html>`, `html\`\``, `innerHTML`) only in `Document`; an island imports no island and only types from `@bd/contracts`; no `.css` file, `style=`, `<style>` or class rule in `apps/*`; the JSX pragma; exceptions listed in the script with a reason each | check |
-| Component specs (#259) | `scripts/check-ui.ts`: every component folder has `<Name>.states.tsx` and a `SPEC.md` with the sections of `packages/ui/SPEC.md` and a design file that exists | check |
-| `/_catalog` is local only (ADR 0020, section 12) | the `apps/web/src/cloudflare` rule in `check-deps` keeps `@bd/ui/catalog` out of the Worker; `apps/web/src/cloudflare/worker.test.ts` gets 404 | check, test |
-| A UI change shows in screenshots (#258) | `bun run ui:screens` compares every state with where the branch left develop, run by hand: locally, or the `screenshots` job in `screens.yml` from the Actions tab (owner, 2026-12-19: no longer on every pull request, and no nightly run). A component the change does not touch fails it, unless the run allows surprises: on a pull request only the owner says so; an agent never does | by hand |
 | 1. Code decides | model result schemas have no wave, height or rank fields (`packages/contracts/src/model.ts`); core's imports, package and relative (`check-deps`); no IO or clock in core: review checklist 13 | types, check, review |
 | 2. Sources are referenced | model schemas cite echo IDs only (`model.ts`); storing and rendering: review checklist 3 | types, review |
 | 3. Independent sources per participant | `packages/core` tests (`participant.test.ts`) | test |
@@ -258,6 +254,10 @@ before starting a task.
 Keep the coding session away from fetched content: do not paste scan output,
 raw responses or `.bd-data/` into a session that can write code (invariant 6).
 
+- Write no comments in TypeScript or CSS (owner, 2026-12-30), except
+  directives (`@jsxImportSource`, `biome-ignore`, `@ts-expect-error`). A
+  decision goes in an ADR, and names say the rest. The older reasons are in
+  the git history before that date.
 - One concern per PR. Include tests for rules in `packages/core`.
 - A schema change needs a migration. Migrations only add (tables, columns,
   indexes). Drops and type changes take two releases.

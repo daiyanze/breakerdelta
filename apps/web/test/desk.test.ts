@@ -8,12 +8,10 @@ import { createSite, type QueryLayer } from "../src/core/site.ts";
 import { SETUP_DONE } from "./setup-done.ts";
 
 const ORIGIN = "http://desk.test";
-/** Where `bun run local` serves the site: a loopback host, as the `local` method needs. */
 const LOCAL = "http://127.0.0.1:8788";
 const NOW = Date.UTC(2026, 11, 5, 9, 0);
 const SESSION_UNTIL = NOW + 12 * 60 * 60 * 1000;
 
-/** Desk actions that answer what the test says and remember each call. */
 function fakeActions(
   answer: (a: DeskSignInAttempt) => DeskSignInResult = () => ({
     kind: "ok",
@@ -72,7 +70,6 @@ function site(
   queries: QueryLayer = () => null,
 ) {
   const s = createSite(queries, { desk: { vars, actions, fetch: fetcher, now: () => NOW } });
-  /** `path` is on `ORIGIN`, or a full URL. */
   return (path: string, init: RequestInit = {}, address: string | null = null) =>
     s.fetch(new Request(path.startsWith("http") ? path : `${ORIGIN}${path}`, init), { address });
 }
@@ -173,8 +170,6 @@ describe("this machine only", () => {
     expect(calls.signOut).toEqual([{ id: "this-machine", method: "local" }]);
   });
   test("DNS rebinding: another site's name on a loopback socket is refused", async () => {
-    // A page on attacker.example whose name now resolves to 127.0.0.1: the
-    // socket is loopback, and the Origin matches the Host, both the attacker's.
     const { actions, calls } = fakeActions();
     const get = site({}, actions);
     const page = await get("http://attacker.example:8788/admin", {}, "127.0.0.1");
@@ -186,7 +181,6 @@ describe("this machine only", () => {
       "127.0.0.1",
     );
     expect(out.status).toBe(403);
-    // A Host header that disagrees with a loopback URL is refused too.
     const host = await get(
       `${LOCAL}/admin`,
       { headers: { host: "attacker.example:8788" } },
@@ -227,18 +221,15 @@ describe("password", () => {
     const setCookie = res.headers.get("set-cookie") ?? "";
     expect(setCookie).toContain("HttpOnly");
     expect(setCookie).toContain("SameSite=Strict");
-    // The session lasts as long as the pipeline says (`deskSessionHours`).
     expect(setCookie).toContain(`Max-Age=${12 * 60 * 60}`);
     expect(setCookie).not.toContain("Secure");
     const value = setCookie.split(";")[0] ?? "";
     const desk = await get("/admin", { headers: { cookie: value } });
     expect(desk.status).toBe(200);
-    // A cookie made with another password does not.
     const other = await site({ ...vars, DESK_PASSWORD: "other" }, actions)("/admin", {
       headers: { cookie: value },
     });
     expect(other.status).toBe(303);
-    // Nor does a changed one.
     const dot = value.indexOf(".") + 1;
     const flipped = `${value.slice(0, dot)}${value[dot] === "A" ? "B" : "A"}${value.slice(dot + 1)}`;
     const forged = await get("/admin", { headers: { cookie: flipped } });
@@ -269,7 +260,6 @@ describe("password", () => {
     expect(res.headers.get("set-cookie")).toBeNull();
     const html = await res.text();
     expect(html).toContain("4 attempts left");
-    // The sign-in page again (board 45), the field empty and marked invalid.
     expect(html).toContain('<h1 class="DeskSignIn-title">Open the desk</h1>');
     expect(html).toContain(
       'type="password" name="password" autocomplete="current-password" required aria-invalid="true" aria-describedby="desk-sign-in-alert">',
@@ -284,7 +274,6 @@ describe("password", () => {
     expect(res.status).toBe(429);
     expect(res.headers.get("set-cookie")).toBeNull();
     const html = await res.text();
-    // Without a query layer the time is UTC's; no field, the button disabled.
     expect(html).toContain("Too many attempts. Try again at 09:15.");
     expect(html).not.toContain('type="password"');
     expect(html).toContain('data-kind="main" disabled>Open the desk</button>');
@@ -313,9 +302,7 @@ describe("password", () => {
     expect(html).toContain("Too many attempts. Try again at 09:10.");
     expect(html).not.toContain('type="password"');
     expect(html).toContain("disabled>Open the desk</button>");
-    // Reading the pause is not a sign-in attempt.
     expect(calls.signIn).toEqual([]);
-    // A pause that has ended shows the form.
     const over = fakeActions(undefined, NOW - 1);
     expect(await (await site(vars, over.actions)("/admin/sign-in")).text()).toContain(
       'type="password"',

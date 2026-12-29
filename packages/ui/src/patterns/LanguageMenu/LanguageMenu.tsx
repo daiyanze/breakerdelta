@@ -1,34 +1,17 @@
 /** @jsxImportSource dicranum */
-/**
- * The language menu (boards 01 and 02, #107): a set of links to the same
- * page in each language, not an in-page switch. A `<details>` disclosure,
- * so it opens without JavaScript. On phones the button shows the globe
- * only; its label still names the language. A drop-down menu
- * (`MENU_ATTRIBUTE`, #112): Esc or a click outside closes it once the
- * loader runs. Styles: `LanguageMenu.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import { MENU_ATTRIBUTE } from "../../runtime/menu.ts";
 
 export interface LanguageLink {
-  /** The same page in this language. */
   href: string;
-  /** The link's language, a BCP 47 tag (`hreflang` and `lang`). */
   lang: string;
-  /** The language's own name for itself: English, 中文, 日本語. */
   name: string;
-  /** The page's own language. */
   current: boolean;
 }
 
 export interface LanguageMenuProps {
-  /** The button's accessible name, in the page's language: "Language: English". */
   label: string;
   links: readonly LanguageLink[];
-  /**
-   * Starts open. The list opens by a click, so the catalog gives its open
-   * state as this prop (ADR 0020, section 12); pages leave it out.
-   */
   open?: boolean;
 }
 

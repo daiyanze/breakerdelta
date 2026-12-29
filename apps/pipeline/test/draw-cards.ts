@@ -1,8 +1,3 @@
-/**
- * Lays out one card, a topic's or the site's, per request from stdin (a JSON list) and prints how
- * many: `cards.test.ts` runs it in a process of its own, which a text the
- * engine never returns from cannot hang.
- */
 import type { ShareCardRequest } from "@bd/ports";
 import { cardSvg } from "../src/cards/layout.ts";
 import { parseRequest } from "../src/cards/request.ts";

@@ -1,12 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The docs' documents (ADR 0028, section 2, and its amendment of
- * 2026-12-13): the one-row `bar` masthead (the wordmark, the language menu
- * and the theme switch), then the page as a `DocsPage`: every page in groups
- * on the left, the text in the middle, its contents on the right. A page
- * not yet translated is the English text under a line saying so, marked
- * `lang="en"`.
- */
 import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
 import {
   DocsPage,
@@ -28,28 +20,16 @@ import { LLMS_PATH, markdownPath } from "./markdown.ts";
 import { SEARCH_PATH, searchDocs } from "./search.ts";
 import { LANGUAGE_NAMES, LOCAL_NAMES, t } from "./strings.ts";
 
-/** The product's name, the wordmark, in every language. */
 export const NAME = "Breaker Delta";
 
-/**
- * The docs' own address (#647; `DOCS` in `apps/landing/src/core/links.ts`):
- * search engines index the docs there only, and every page names its
- * address there as canonical. At any other address (`workers.dev`, a
- * preview, local) a page is `noindex`. A constant: the docs are the
- * project's, not an instance's, and have no settings table.
- */
 export const DOCS_ORIGIN = "https://docs.breakerdelta.com";
 
-/** What a page tells search engines and link previews beside its title. */
 interface Seo {
   description: string;
-  /** False for a page no search engine should list (search results). */
   index: boolean;
-  /** The day the page was last changed, for its structured data. */
   updated?: string;
 }
 
-/** The site's icons, served from `/icons/` (the landing page's `ICON_LINKS`). */
 const ICON_LINKS = [
   { rel: "icon", href: "/icons/favicon.svg", type: "image/svg+xml" },
   { rel: "icon", href: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
@@ -89,7 +69,6 @@ function masthead(lang: Language, path: string): JSX.Element {
   );
 }
 
-/** A link to another page of the docs (a path without a language) put in `lang`. */
 function inLang(part: TextPart, lang: Language): TextPart {
   if (typeof part === "object" && "href" in part && part.href.startsWith("/")) {
     const [path = "/", hash] = part.href.split("#");
@@ -117,12 +96,10 @@ function blockIn(b: TextBlock, lang: Language): TextBlock {
   return lineIn(b as TextLine, lang);
 }
 
-/** The page's sections with its links to other pages in the reader's language. */
 export function sectionsIn(sections: readonly TextSection[], lang: Language): TextSection[] {
   return sections.map((s) => ({ ...s, body: s.body.map((b) => blockIn(b, lang)) }));
 }
 
-/** `YYYY-MM-DD` as written in `lang`. */
 export function dateIn(day: string, lang: Language): string {
   return new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }).format(
     new Date(`${day}T00:00:00Z`),
@@ -143,12 +120,10 @@ export function docPage(
     kicker,
   });
   const groups = pageGroups(lang, pages);
-  // The ways in are the English page's, so a translation cannot change them.
   const english = pages.find((p) => p.lang === "en" && p.path === page.path);
   const cards = (english?.cards ?? [])
     .map((path) => findPage(lang, path, pages)?.page)
     .filter((p): p is DocPage => p !== undefined)
-    // A card says its page's title: "Overview" in the list is "Self-hosting" here.
     .map((p) => ({
       href: pathIn(p.path, lang),
       title: p.title.replace(/[.。]$/u, ""),
@@ -183,13 +158,8 @@ export function docPage(
   );
 }
 
-/** What every page passes to `DocsPage` beside its own: the list, the search box, the words. */
 type Own = Omit<DocsPageProps, "nav" | "contents" | "copy" | "steps" | "search">;
 
-/**
- * The page's structured data: the page as a `TechArticle` (a search page as
- * a `SearchResultsPage`), part of the docs as a `WebSite`.
- */
 function structuredData(lang: Language, url: string, title: string, seo: Seo): JsonLd {
   const site = {
     "@type": "WebSite",
@@ -212,13 +182,6 @@ function structuredData(lang: Language, url: string, title: string, seo: Seo): J
   return { "@context": "https://schema.org", "@graph": [site, page] };
 }
 
-/**
- * The document around a `DocsPage`: the head, the masthead, the list of
- * pages and the search box. The head (#647): `noindex` unless the page is
- * served at `DOCS_ORIGIN` and may be listed; the canonical link,
- * `hreflang` and `og:url` at `DOCS_ORIGIN`; the description, share tags
- * and structured data.
- */
 function frame(
   lang: Language,
   path: string,
@@ -254,7 +217,6 @@ function frame(
           {alternates(path, DOCS_ORIGIN).map((l) => (
             <link rel="alternate" hreflang={l.hreflang} href={l.href} />
           ))}
-          {/* For agents (AgentReady AR-READ-06, AR-READ-09): the page as Markdown, and llms.txt. */}
           {seo.index ? (
             <link rel="alternate" type="text/markdown" href={pathIn(markdownPath(path), lang)} />
           ) : null}
@@ -297,7 +259,6 @@ function frame(
   );
 }
 
-/** The search page: the box with the query, then each matching section of a page. */
 export function searchPage(
   lang: Language,
   query: string,

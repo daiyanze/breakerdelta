@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { atMost, perHost } from "./host-limit.ts";
 
-/** Runs every URL, recording the most requests open at once per host. */
 async function peaks(limit: number, urls: readonly string[]): Promise<Map<string, number>> {
   const open = new Map<string, number>();
   const peak = new Map<string, number>();

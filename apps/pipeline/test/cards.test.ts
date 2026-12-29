@@ -1,11 +1,9 @@
-/** Share cards (#129): the engine, the layout, the storage rules and what a request may hold. */
 import { afterAll, afterEach, describe, expect, setDefaultTimeout, spyOn, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { LANGUAGE_TAGS, type Language, LanguageSchema } from "@bd/contracts";
 
-/** The site's URL prefix for a language (`prefixOf` in `apps/web`, ADR 0032). */
 const prefixOf = (lang: Language) => (LANGUAGE_TAGS[lang] ?? lang).toLowerCase();
 
 import type { Blobs, CardOrientation, ShareCardRequest } from "@bd/ports";
@@ -23,7 +21,6 @@ import { directoryBlobs } from "../src/local/blobs.ts";
 import { engine } from "../src/local/cards.ts";
 import { decodePng, difference, type Pixels } from "./png.ts";
 
-// A draw is about 0.1 s here and slower in CI; some tests make dozens.
 setDefaultTimeout(60_000);
 
 const LANGUAGES = LanguageSchema.options;
@@ -82,7 +79,6 @@ function memoryBlobs() {
   return { files, puts, blobs, cards: createShareCards(blobs, engine) };
 }
 const draw = (r: ShareCardRequest) => memoryBlobs().cards.card(r);
-/** The card's pixels without the PNG around them, which costs more than the drawing. */
 async function pixels(r: ShareCardRequest): Promise<Pixels> {
   const resvg = new Resvg(await cardSvg(await engine(), parseCard(r)));
   const image = resvg.render();
@@ -99,7 +95,6 @@ interface Laid {
   family: string;
 }
 
-/** Every text of the card's last layout, with the size and the families it is set in. */
 async function texts(r: ShareCardRequest): Promise<Laid[]> {
   const real = await engine();
   let last: Box | null = null;
@@ -141,8 +136,6 @@ describe("what a card shows", () => {
     });
   }
 
-  // Issue 129: wordmark, edition, headline, height, counts and nothing else:
-  // no verdict stamp, no text beside the QR code.
   test("landscape: these words and no others", async () => {
     const words = async (lang: Language) =>
       (await texts(request(lang, "landscape"))).map((t) => t.text);
@@ -230,12 +223,12 @@ describe("what a card shows", () => {
       ...p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 3),
     ];
     const card = await pixels(request("en", "landscape"));
-    expect(at(card, 943, 450)).toEqual([0xb8, 0x31, 0x1b]); // the tower's red band
-    expect(at(card, 600, 545)).toEqual([0x9d, 0xb8, 0xe8]); // sky
-    expect(at(card, 600, 620)).toEqual([0x14, 0x26, 0x3b]); // the front wave
+    expect(at(card, 943, 450)).toEqual([0xb8, 0x31, 0x1b]);
+    expect(at(card, 600, 545)).toEqual([0x9d, 0xb8, 0xe8]);
+    expect(at(card, 600, 620)).toEqual([0x14, 0x26, 0x3b]);
     const tall = await pixels(request("en", "tall"));
-    expect(at(tall, 110, 129)).toEqual([0x14, 0x26, 0x3b]); // the Night icon's ground
-    expect(at(tall, 1070, 1500)).toEqual([0xec, 0xd1, 0x7f]); // the right beam, to the edge
+    expect(at(tall, 110, 129)).toEqual([0x14, 0x26, 0x3b]);
+    expect(at(tall, 1070, 1500)).toEqual([0xec, 0xd1, 0x7f]);
     expect(at(tall, 630, 1600)).toEqual([0xb8, 0x31, 0x1b]);
   });
 });
@@ -253,7 +246,6 @@ describe("the QR code", () => {
   }
 
   test("scans with the longest slug the code makes and a long host", async () => {
-    // `MAX_SLUG` (60) and a suffix, in `assign.ts`.
     const slug = `${"abcde-".repeat(10).slice(0, 59)}x-12`;
     for (const orientation of ORIENTATIONS) {
       const host = `https://${"preview-".repeat(6)}site.example-company.workers.dev`;
@@ -293,14 +285,7 @@ describe("long text", () => {
       .repeat(Math.ceil(n / 20))
       .slice(0, n)
       .trim();
-  /** 160: the longest model title; 500: the longest echo title (`model.ts`). The read contract sets no limit: 5000. */
   const LENGTHS = [1, 20, 60, 160, 500, 5000];
-  /**
-   * The long-text walk draws a dozen cards per language, the slowest test in
-   * `check`. One Latin and one CJK language cover both line breakers (owner,
-   * 2026-12-19); every language still gets its short and 500-character card
-   * below, and Chinese its ellipsis.
-   */
   const LONG_TEXT_LANGUAGES: Language[] = ["en", "ja"];
 
   for (const orientation of ORIENTATIONS) {
@@ -322,7 +307,6 @@ describe("long text", () => {
           const box = difference(empty, await pixels(titled(lang, orientation, text)));
           expect(box).not.toBeNull();
           if (box === null) continue;
-          // A glyph may lean out of its box by a hair (Fraunces' own bearings).
           expect(box.left).toBeGreaterThanOrEqual(format.side - 2);
           expect(box.right).toBeLessThanOrEqual(format.side + width + 2);
           expect(box.top).toBeGreaterThanOrEqual(format.textTop);
@@ -349,7 +333,6 @@ describe("long text", () => {
     });
 
     test(`${orientation}: no word of a usual length is broken`, async () => {
-      // As wide as a common long word gets at the full size.
       const text = "Internationalisation";
       const real = await engine();
       const found = (await texts(titled("en", orientation, text))).find((t) => t.text === text);
@@ -391,13 +374,11 @@ describe("long text", () => {
       const box = difference(plainCard, await pixels(big));
       const left = orientation === "landscape" ? format.side + width : format.side - 2;
       expect(box?.left).toBeGreaterThanOrEqual(left);
-      // The number's last glyph leans past its tracking, as on the board.
       expect(box?.right).toBeLessThanOrEqual(format.width - format.side + 8);
       const named = await pixels({ ...titled("en", orientation, "i"), siteName: "M".repeat(60) });
       const name = difference(plainCard, named);
       if (orientation === "tall") expect(name).toBeNull();
       else {
-        // The edition line starts at 909 in English; the gap before it stays clear.
         const { headerGap, headerTop, wordmark, headerPadding } = SHARE_CARD.landscape;
         for (let y = headerTop; y < headerTop + wordmark + headerPadding; y++) {
           for (let x = 909 - headerGap + 4; x < 909; x++) {
@@ -412,9 +393,6 @@ describe("long text", () => {
 });
 
 describe("text the engine would not return from", () => {
-  // Satori 0.32 loops for ever when it may break words and one character is
-  // wider than the line. Each of these did, before `plain` and the rules in
-  // `headline`; they are laid out in a process of their own.
   const texts: Record<string, string> = {
     "one letter": "W",
     "two letters": "AI",
@@ -561,14 +539,12 @@ describe("storage", () => {
     const r = request("ja", "tall");
     const key = cardKey(parseCard(r));
     const stamp = await cardStamp(parseCard(r));
-    // An earlier scan's card is there first, so every read finds a file.
     const edition = { slot: "20261119T0400", label: "13:00", day: "2026-11-19" };
     const earlier = request("ja", "tall", { edition });
     const old = await cardStamp(parseCard(earlier));
     await createShareCards(blobs, engine).card(earlier);
     let writes = 0;
     let reads = 0;
-    // Reads for as long as each write takes: at least once per write.
     const watched: Blobs = {
       ...blobs,
       put: async (k, body, type) => {
@@ -756,7 +732,6 @@ describe("source text draws nothing but itself", () => {
 });
 
 describe("the fonts", () => {
-  /** The code points a TTF's cmap maps to a glyph (formats 4 and 12). */
   function coverage(font: ArrayBuffer): Set<number> {
     const view = new DataView(font);
     const found = new Set<number>();
@@ -852,20 +827,16 @@ describe("the fonts", () => {
     expect(await holds("noto-serif-sc-900", level1)).toBe("毖谰耪锨");
     const kana = Array.from({ length: 86 }, (_, i) => String.fromCodePoint(0x3041 + i)).join("");
     expect(await holds("noto-serif-jp-900", `${kana}ァアヴヵヶー・`)).toBe("");
-    // Punctuation has one shape in both, and is in the Chinese file.
     expect(await holds("noto-serif-sc-900", "、。「」，：！？")).toBe("");
-    // Kanji of the two shapes and of one: 直 and 骨 differ, 山 and 日 do not.
     expect(await holds("noto-serif-jp-900", "直骨気図対")).toBe("");
     expect(await holds("noto-serif-jp-900", "山日")).not.toBe("");
     expect(await holds("noto-serif-sc-900", "山日")).toBe("");
   });
 
   test("what they lack is drawn blank, not in another font's shape", async () => {
-    // GB 2312 level 2, traditional, Korean, Greek, emoji: written down in ADR 0022.
     for (const font of displayFonts("zh")) {
       expect(await holds(font, "圳麒灣한Ω🚀")).toBe("圳麒灣한Ω🚀");
     }
-    // Traditional text never takes a Simplified shape: it asks the Traditional files instead (ADR 0032).
     expect(displayFonts("zh-Hant")).not.toContain("noto-serif-sc-900");
     expect(displayFonts("zh")).not.toContain("noto-serif-tc-900");
     const a = await pixels(titled("en", "landscape", "x한Ωx"));
@@ -900,7 +871,6 @@ describe("the fonts", () => {
     const zh = await pixels(request("zh", "landscape", { headline: { lang: "zh", text: "直骨" } }));
     const ja = await pixels(request("zh", "landscape", { headline: { lang: "ja", text: "直骨" } }));
     expect(difference(zh, ja)).not.toBeNull();
-    // With no language of its own, text has the card's.
     const und = await pixels(
       request("ja", "landscape", { headline: { lang: "und", text: "直骨" } }),
     );

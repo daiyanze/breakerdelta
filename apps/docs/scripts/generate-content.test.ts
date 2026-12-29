@@ -206,7 +206,6 @@ describe("Traditional Chinese (ADR 0032)", () => {
     expect(of("zh-Hant").map((p) => p.path)).toEqual(of("zh").map((p) => p.path));
     const api = of("zh-Hant").find((p) => p.path === "/api");
     expect(api?.title).toBe("讀取 API。");
-    // An address on the Simplified site is the Traditional site's.
     expect(JSON.stringify(of("zh-Hant"))).not.toContain("/zh-hans/");
     expect(JSON.stringify(of("zh-Hant"))).toContain("/zh-hant/feed.xml");
   });

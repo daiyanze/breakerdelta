@@ -1,13 +1,3 @@
-/*
- * The empty state (#137, `design/system/components/EmptyState`): a thin
- * rule, the title in the `section` style (32px on phones, as the band's
- * name), the text in `body` and `ink-2`, then the one button, stacked and
- * left-aligned, at most `--empty-state-measure` wide. Space above and below
- * is the band's, so the state sits in a page as a band would. The first
- * run's sunrise (boards 17 and 18) spans the content width under the
- * paragraph, as the boards draw it, scaled with its line widths. The markup
- * is `EmptyState.tsx`; the button is the `Button` primitive.
- */
 @layer patterns {
   .EmptyState {
     margin-block: var(--space-7);
@@ -38,7 +28,6 @@
     letter-spacing: var(--type-section-tracking);
     overflow-wrap: anywhere;
 
-    /* Chinese and Japanese have no italic: a weight instead (board 35, `--cjk-emphasis-weight`). */
     &:lang(zh),
     &:lang(ja) {
       font-style: normal;

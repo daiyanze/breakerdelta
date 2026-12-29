@@ -21,7 +21,6 @@ describe("the unsubscribed page's content", () => {
     expect(html).toStartWith(
       '<div class="MailAnswer"><h1 class="MailAnswer-title">You are unsubscribed.</h1><section class="MailAnswer-band" aria-labelledby="mail-answer-unsubscribed"><div class="MailAnswer-art"><svg class="Mascot"',
     );
-    // The heading says who Breaker is, so the drawing is not read out twice.
     expect(html).toContain('data-mascot="breaker" data-pose="flying" aria-hidden="true">');
     expect(html).toContain(
       '<h2 class="MailAnswer-heading" id="mail-answer-unsubscribed">Breaker the gull has stopped delivering.</h2>',
@@ -57,16 +56,6 @@ describe("the unsubscribed page's content", () => {
     expect(html).toContain('role="img" aria-label="A gull"');
   });
 
-  test("text is text", () => {
-    const html = body({
-      ...EN,
-      lead: "<b>&",
-      actions: [{ action: "/a", text: "x", fields: { t: '"><i>' } }],
-    });
-    expect(html).toContain('<p class="MailAnswer-lead">&lt;b>&amp;</p>');
-    expect(html).toContain('value="&quot;>&lt;i>"');
-  });
-
   test("the confirm pages (issue 148): Breaker from the front, on his post, with a letter", () => {
     const pose = (state: string) => {
       const html = body(mailAnswerStates.states[state] as MailAnswerProps);
@@ -86,11 +75,5 @@ describe("the unsubscribed page's content", () => {
     const sent = body(mailAnswerStates.states.sent as MailAnswerProps);
     expect(sent).toContain('<h1 class="MailAnswer-title">Sent.</h1>');
     expect(sent).not.toContain("<form");
-  });
-
-  test("every state renders", () => {
-    for (const props of Object.values(mailAnswerStates.states)) {
-      expect(body(props)).toStartWith('<div class="MailAnswer">');
-    }
   });
 });

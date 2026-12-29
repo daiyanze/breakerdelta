@@ -1,12 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * A section's page (`/section/<key>`; owner, 2026-12-27: a page for each
- * category): the latest edition's waves of one category (`RankRow.category`,
- * #655), set as a newspaper page by the algorithm the front page uses
- * (`sheet-page.tsx`), with no subscribe module. A category with no wave in
- * the edition says so; a key no wave has and the settings' defaults do not
- * name is a 404.
- */
 import type { RankRow } from "@bd/contracts";
 import { EmptyState } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
@@ -64,8 +56,6 @@ export async function sectionPage(ctx: RouteContext): Promise<RouteResult> {
                 queries: ctx.queries,
                 name,
                 heading: {
-                  // Its page in the paper: the front page is the first (`footer.tsx`'s index).
-                  // An owner's own section is not in the index, and has no number.
                   page:
                     key in NAMES
                       ? t("colophon.page", { n: Object.keys(NAMES).indexOf(key) + 2 })

@@ -3,9 +3,6 @@ import { LANGUAGE_TAGS, type ReadQueries, SettingsSchema } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { createSite } from "../core/site.ts";
 
-// The about page (#132), as the site serves it. The site core cannot import
-// fixtures (check-deps), so it is checked here.
-
 async function page(q: ReadQueries, path = "/about"): Promise<string> {
   const res = await createSite(() => q).fetch(new Request(`http://x${path}`));
   expect({ path, status: res.status }).toEqual({ path, status: 200 });

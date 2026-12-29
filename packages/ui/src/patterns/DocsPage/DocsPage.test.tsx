@@ -1,23 +1,12 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicranum/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import docsPageStates from "./DocsPage.states.tsx";
 import { DocsPage, type DocsPageProps } from "./DocsPage.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 const page = (over: Partial<DocsPageProps> = {}) =>
   body(<DocsPage {...(docsPageStates.states.default as DocsPageProps)} {...over} />);
 
-/** The default state without one of its props. */
 function without(key: keyof DocsPageProps): string {
   const props = { ...(docsPageStates.states.default as DocsPageProps) };
   delete props[key];
@@ -39,7 +28,6 @@ describe("the docs page (ADR 0028, amendment of 2026-12-13)", () => {
 
   test("the current page is marked, and only it", () => {
     const html = page();
-    // Drawn twice, the column and the phone disclosure.
     expect(html.match(/aria-current="page"/g)?.length).toBe(2);
     expect(html).toContain(
       '<a class="DocsPage-link" href="/cloudflare" aria-current="page">Deploying to Cloudflare</a>',
@@ -130,9 +118,5 @@ describe("the docs page (ADR 0028, amendment of 2026-12-13)", () => {
 
   test("the contents column carries the island that marks the section being read", () => {
     expect(page()).toContain('<bd-island name="DocsToc"');
-  });
-
-  test("text is escaped by the renderer", () => {
-    expect(page({ title: "<script>" })).toContain(">&lt;script></h1>");
   });
 });

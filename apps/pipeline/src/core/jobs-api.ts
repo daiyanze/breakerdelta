@@ -1,37 +1,3 @@
-/**
- * The jobs API (ADR 0025, decision 4; #457): how the runner on the owner's
- * machine (`bun run jobs`) asks for summarize jobs and sends answers back.
- * On the pipeline, the only writer (invariant 7), behind `BD_JOBS_TOKEN`:
- * with no token configured, or a wrong one, every route here is a 404, as
- * `/__report` is. On production the Worker's URL is also behind Cloudflare
- * Access (ADR 0019); the runner sends an Access service token too.
- *
- * - `GET /__jobs?prompt=<version>`: the pending, unexpired jobs of that
- *   prompt version, oldest first, at most `JOBS_PER_POLL`, each with its
- *   request (fetched text: it leaves only to a holder of the token) and
- *   `expiresAt`, after which an answer is refused. A job stays pending, and
- *   so in every poll, until it is answered: a runner works through one
- *   poll's jobs before it polls again, and skips a job that would expire
- *   before its call could end. The
- *   poll is recorded (`LAST_POLL_KEY`) only when the version is the
- *   pipeline's current one, so a runner on an old checkout does not keep
- *   the queue on.
- * - `POST /__jobs/<id>`: `{ answer, model }` or `{ failed: <code> }`, at
- *   most `MAX_POST_BYTES`. The answer blob is written first, under its own
- *   key (`answerId`), then the conditional update accepts it; a job no
- *   longer pending or past its age answers 409, and its blob is never
- *   named by the row. Nothing posted is trusted until the summarize step
- *   checks it (`checkAnswer`).
- *
- * Assign jobs (ADR 0030, #603) come through the same routes: a runner that
- * also answers them adds `&assign=<assign prompt version>` to its poll, and
- * the poll then records that version too and hands out pending assign jobs
- * of it, from `assign_jobs`, with the summarize jobs, oldest first. Their ids
- * start with `a`, so a post finds its table from the id.
- *
- * Responses and errors hold ids, codes and counts only, never the posted
- * text (invariant 6).
- */
 import type { Settings } from "@bd/contracts";
 import { assignJobs, type Db, modelJobs } from "@bd/db";
 import type { Blobs } from "@bd/ports";
@@ -46,38 +12,27 @@ import {
   reportedModel,
 } from "./queue.ts";
 
-/** The most jobs one poll hands out; the runner works one at a time. */
 export const JOBS_PER_POLL = 10;
 
-/** The largest posted body: a summary in a few languages fits many times over. */
 export const MAX_POST_BYTES = 64 * 1024;
 
-/** Why the runner could not answer a job (ADR 0025, decision 4). */
 export const FAILURE_CODES = ["timeout", "cli-exit", "invalid"] as const;
 export type FailureCode = (typeof FAILURE_CODES)[number];
 
-/** A job id as `createJob` or `createAssignJob` makes it. */
 const JOB_ID = /^j[0-9a-f]{24}$/;
 
 export interface JobsApiDeps {
   db: Db;
   blobs: Blobs;
   now: () => number;
-  /** The settings now (`queueFallbackMinutes`). */
   settings: Pick<Settings, "queueFallbackMinutes">;
-  /** The summarize prompt's version; null: no summarize prompt ships. */
   promptVersion: string | null;
-  /** The assign prompt's version (ADR 0030); null or left out: no assign jobs. */
   assignPromptVersion?: string | null;
 }
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const error = (status: number, code: string) => json({ error: code }, status);
 
-/**
- * Answers a request whose path is `/__jobs` or under it, once the token has
- * matched. Anything else here is a 404.
- */
 export async function jobsApi(request: Request, deps: JobsApiDeps): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === "/__jobs" && request.method === "GET") return poll(url, deps);
@@ -94,7 +49,6 @@ async function poll(url: URL, deps: JobsApiDeps): Promise<Response> {
   const now = deps.now();
   const current = asked !== null && asked === deps.promptVersion;
   if (!current) {
-    // An old checkout: no jobs, no poll recorded. The runner says so.
     return json({ promptVersion: deps.promptVersion, jobs: [] });
   }
   const assignAsked = url.searchParams.get("assign");
@@ -116,7 +70,6 @@ async function poll(url: URL, deps: JobsApiDeps): Promise<Response> {
       and(
         eq(modelJobs.status, "pending"),
         gt(modelJobs.createdAt, cutoff),
-        // In the query, not after it: old-version jobs never crowd out current ones.
         eq(modelJobs.promptVersion, String(deps.promptVersion)),
       ),
     )
@@ -131,7 +84,6 @@ async function poll(url: URL, deps: JobsApiDeps): Promise<Response> {
   }[] = [];
   for (const job of rows) {
     const request = await readRequest(deps.blobs, job);
-    // A job whose request retention removed cannot be answered usefully.
     if (request === null) continue;
     jobs.push({
       id: job.id,
@@ -165,7 +117,6 @@ async function poll(url: URL, deps: JobsApiDeps): Promise<Response> {
         request,
       });
     }
-    // Oldest first across both tasks, at most one poll's worth.
     jobs.sort((a, b) => a.expiresAt - b.expiresAt);
     jobs.splice(JOBS_PER_POLL);
   }
@@ -197,7 +148,6 @@ function parsePosted(text: string): Posted | null {
   return null;
 }
 
-/** The body as text, or null past `MAX_POST_BYTES`, stopping as soon as it is. */
 async function readCapped(request: Request): Promise<string | null> {
   const declared = Number(request.headers.get("content-length") ?? "0");
   if (declared > MAX_POST_BYTES) return null;
@@ -238,8 +188,6 @@ async function post(id: string, request: Request, deps: JobsApiDeps): Promise<Re
   const now = deps.now();
   const cutoff = now - deps.settings.queueFallbackMinutes * 60_000;
   if (job.status !== "pending" || job.createdAt <= cutoff) return error(409, "not-pending");
-  // Only a pending, unexpired job moves; a second post or a run racing on
-  // it finds nothing to update.
   const guard = and(
     eq(modelJobs.id, id),
     eq(modelJobs.status, "pending"),
@@ -268,7 +216,6 @@ async function post(id: string, request: Request, deps: JobsApiDeps): Promise<Re
   return moved.length === 1 ? json({ ok: true }) : error(409, "not-pending");
 }
 
-/** `post` for an assign job (ADR 0030): the same checks, on `assign_jobs`. */
 async function postAssign(id: string, request: Request, deps: JobsApiDeps): Promise<Response> {
   const text = await readCapped(request);
   if (text === null) return error(413, "too-large");

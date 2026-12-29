@@ -1,12 +1,6 @@
-/**
- * GitHub breakout repositories (`github`): repositories created in the last
- * week, most starred first, from the search API. It reads without a token
- * (10 searches a minute; a scan makes one).
- */
 import { type Adapter, ParseError, type SourceItem } from "../adapter.ts";
 import { cleanText, count, isWebUrl, parseDate, parseJson, records } from "../parse.ts";
 
-/** How far back a repository counts as new. Part of the source's definition, like a feed URL. */
 const WINDOW_DAYS = 7;
 const DAY_MS = 86_400_000;
 

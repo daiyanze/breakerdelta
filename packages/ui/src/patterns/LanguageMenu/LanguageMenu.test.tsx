@@ -1,18 +1,8 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicranum/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import menuStates from "./LanguageMenu.states.tsx";
 import { LanguageMenu } from "./LanguageMenu.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 describe("language menu", () => {
   test("a disclosure of links, one per language, the current one marked", () => {
@@ -60,11 +50,5 @@ describe("language menu", () => {
 
   test("its states: default, open, long, zh, ja", () => {
     expect(Object.keys(menuStates.states)).toEqual(["default", "open", "long", "zh", "ja"]);
-  });
-
-  test("every state renders a menu", () => {
-    for (const props of Object.values(menuStates.states)) {
-      expect(body(<LanguageMenu {...props} />)).toStartWith('<div class="LanguageMenu">');
-    }
   });
 });

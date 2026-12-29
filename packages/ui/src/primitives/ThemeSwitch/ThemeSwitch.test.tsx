@@ -1,6 +1,5 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-// Its styles and their tests: `packages/ui/src/styles/styles.test.ts`.
 import { renderDocument } from "../../runtime/index.ts";
 import { THEME_KEY } from "../../runtime/theme.ts";
 import ThemeSwitch, { flipTheme, shownTheme } from "./ThemeSwitch.island.tsx";
@@ -8,7 +7,6 @@ import themeSwitchStates from "./ThemeSwitch.states.tsx";
 
 const NAMES = { toDark: "Switch to dark mode", toLight: "Switch to light mode" };
 
-/** A stand-in for `<html>` and `localStorage`, recording what is stored. */
 function page(theme?: string) {
   const root = { dataset: (theme === undefined ? {} : { theme }) as DOMStringMap };
   const stored = new Map<string, string>();

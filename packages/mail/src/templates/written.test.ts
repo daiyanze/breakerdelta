@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { parseBody, renderWritten } from "../index.ts";
 
-// #156: the four desk templates. The body takes bold, links and lists only;
-// anything else the author types arrives as text and takes no effect.
-
 const frame = {
   lang: "en",
   subject: "Subject of the test",

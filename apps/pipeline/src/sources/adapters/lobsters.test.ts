@@ -16,16 +16,13 @@ describe("lobsters adapter", () => {
         publishedAt: Date.UTC(2026, 10, 20, 15, 15, 2),
         heat: 42,
       },
-      // A text post: its discussion page is the item.
       {
         url: "https://example.com/item/14",
         title: "text 11",
         publishedAt: Date.UTC(2026, 10, 20, 13, 40, 51),
         heat: 8,
       },
-      // No usable date or score: kept, with nulls.
       { url: "https://example.com/item/20", title: "text 19", publishedAt: null, heat: null },
-      // The fourth story has no title and is skipped.
     ]);
   });
 

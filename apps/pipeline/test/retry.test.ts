@@ -1,8 +1,3 @@
-/**
- * Retrying a slot from the desk (#453): the runner's reopen, the scan of the
- * groups a slot missed, the whole retry, and the desk's guards. In-memory
- * SQLite, memory blobs and a fake fetch; no fetched text.
- */
 import { describe, expect, test } from "bun:test";
 import { drizzleOver, runSteps } from "@bd/db";
 import type { DeskEditor, SqlValue } from "@bd/ports";
@@ -25,7 +20,6 @@ const editor: DeskEditor = { id: "ed@example.com", method: "access" };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
-/** A fetch that answers per URL, one answer per call in order, and records each call. */
 function fakeFetch(answers: Record<string, Response[]>) {
   const calls: string[] = [];
   const f = (async (input: string) => {
@@ -44,7 +38,6 @@ function group(id: string, members?: string[]): LaunchGroup {
     tier: "first_hand",
     radar: { tier: "source", kind: "community", role: "editorial" },
     countsAsOne: members !== undefined,
-    // Due only once a day: a retry fetches a missed group whether or not it is due.
     minIntervalMinutes: 1440,
     probeUrl: `https://${id}.test/`,
     ...(members ? { members: members.map((url) => ({ name: url, url })) } : {}),
@@ -107,7 +100,6 @@ function setup() {
 
 type T = ReturnType<typeof setup>;
 
-/** A step after scan that records the scan output it was given. */
 function laterStep(name: string, seen: ScanOutput[], fail = false): Step {
   return {
     name,
@@ -119,7 +111,6 @@ function laterStep(name: string, seen: ScanOutput[], fail = false): Step {
   };
 }
 
-/** The first run of the slot: a answers, b fails, c answers in part. */
 async function firstRun(t: T, seen: ScanOutput[], failIngest = false) {
   const { f } = fakeFetch({
     "https://a.test/feed": [json({ items: [1] })],
@@ -134,7 +125,6 @@ async function firstRun(t: T, seen: ScanOutput[], failIngest = false) {
 
 const settings = { fetchRetries: 0, fetchRetryDelaySeconds: 0 };
 
-/** Marks the slot's retry as the desk does, at `at` (the desk's own tests drive the action). */
 const mark = (t: T, at: number, slot = SLOT) =>
   t.sqlite.run(
     "UPDATE runs SET retries = retries + 1, retried_at = ?, retried_by = ? WHERE slot = ?",
@@ -156,7 +146,6 @@ describe("continueRetry (#453)", () => {
       status: "done",
       since: NOW + 10 * MINUTE,
     });
-    // The site's readers take done runs: the slot never left them.
     expect(seen).toEqual(["done"]);
     expect(t.run()).toMatchObject({ status: "done", finished_at: t.now(), lease_until: null });
     expect(await pendingRetry(t.orm)).toBeNull();
@@ -197,13 +186,11 @@ describe("continueRetry (#453)", () => {
     calls.length = 0;
     const since = NOW + 33 * MINUTE;
     mark(t, since);
-    // The cut-off attempt: it took the lease and finished ingest, then stopped.
     t.sqlite.run("UPDATE runs SET lease_until = ? WHERE slot = ?", [since + OPTIONS.leaseMs, SLOT]);
     t.sqlite.run("UPDATE run_steps SET finished_at = ? WHERE slot = ? AND step = 'ingest'", [
       since + MINUTE,
       SLOT,
     ]);
-    // While its lease holds, nothing else may run it, and the slot is not offered again.
     t.advance(40 * MINUTE);
     expect(await continueRetry(t.orm, t.now, SLOT, steps, OPTIONS)).toEqual({ status: "refused" });
     expect((await createDeskActions(t.db, { now: t.now }).scans())[0]).toMatchObject({
@@ -246,9 +233,7 @@ describe("runRetry (#453)", () => {
     const result = await runRetry(t.orm, t.now, SLOT, scan, steps, OPTIONS);
 
     expect(result).toMatchObject({ status: "done", tried: ["b"], recovered: ["b"] });
-    // a answered, and c answered in part (one dead URL in its bundle): neither is fetched again.
     expect(calls).toEqual(["https://b.test/feed"]);
-    // Ingest ran again and was given b.
     expect(seen).toHaveLength(2);
     expect(seen[1]).toMatchObject({ fetched: ["a", "c", "b"], missing: [] });
     const raw = JSON.parse(t.store.get(rawKey(SLOT, "b")) ?? "null") as RawScan;
@@ -295,7 +280,6 @@ describe("runRetry (#453)", () => {
     const scan = { blobs: t.blobs, fetch: f, groups: GROUPS, adapters: ADAPTERS };
     const failing = [scanStep(scan), laterStep("ingest", seen, true)];
     expect((await runRetry(t.orm, t.now, SLOT, scan, failing, OPTIONS)).status).toBe("failed");
-    // Asked again: b answered last time, so nothing is fetched.
     t.advance(10 * MINUTE);
     mark(t, t.now());
     const { f: none, calls } = fakeFetch({});
@@ -321,8 +305,6 @@ describe("a retry stopped or failing midway (#453, review of eb27c2b)", () => {
     await firstRun(t, seen);
     t.advance(10 * MINUTE);
     mark(t, t.now());
-    // The stopped attempt: b answered and its row and raw blob were written,
-    // then the invocation ended before the scan step's output was rewritten.
     t.sqlite.run(
       "UPDATE scan_results SET ok = 1, error = NULL, item_count = 1 WHERE slot = ? AND group_id = 'b'",
       [SLOT],
@@ -352,7 +334,6 @@ describe("a retry stopped or failing midway (#453, review of eb27c2b)", () => {
     await firstRun(t, seen);
     t.advance(MINUTE);
     mark(t, t.now());
-    // The scan row's update (the only UPDATE of run_steps with an output) fails once.
     let failed = false;
     const db = {
       ...t.db,
@@ -422,7 +403,6 @@ describe("a tick and a pending retry (#453)", () => {
     const p = pipeline(t, steps);
     expect(await p.tick()).toMatchObject({ slot: SLOT, status: "done" });
     mark(t, NOW + 50 * MINUTE);
-    // An hour on: the next slot is due, but the retry of this one goes first.
     t.advance(HOUR);
     expect(await p.tick()).toMatchObject({ slot: SLOT, retried: true, status: "done" });
     expect(await p.tick()).toMatchObject({ slot: "20261119T0600", status: "done" });
@@ -486,7 +466,6 @@ describe("the desk's Retry this slot (#453)", () => {
     addScan(t, SLOT, "b", false, "HTTP 500");
     addScan(t, SLOT, "c", true, "1 of 2 URLs failed; first: HTTP 404");
     const { actions, started, audits } = desk(t);
-    // c answered in part: it counts as fetched, as the Scans tab shows it.
     expect(await actions.retrySlot(editor, SLOT)).toEqual({ kind: "started", groups: 1 });
     expect(started()).toBe(1);
     const [row] = audits();
@@ -542,7 +521,6 @@ describe("the desk's Retry this slot (#453)", () => {
   test("a run that is no longer the latest when the mark is written is not marked", async () => {
     const t = setup();
     addRun(t, SLOT, "failed", NOW - MINUTE);
-    // The desk read the latest run, then a tick opened the next slot before its mark.
     const inner = t.db;
     let opened = false;
     const db = {
@@ -580,7 +558,6 @@ describe("the desk's Retry this slot (#453)", () => {
     addRun(t, "20261119T0400", "failed", NOW - HOUR);
     addRun(t, SLOT, "done", NOW - MINUTE);
     addScan(t, SLOT, "a", true);
-    // A missed group switched off at the desk is not fetched by a retry.
     addScan(t, SLOT, "off", false, "HTTP 500");
     t.sqlite.run(
       "INSERT INTO source_groups (id, name, layer, enabled, min_interval_minutes) VALUES ('off', 'off', 'first_hand', 0, 60)",
@@ -606,7 +583,6 @@ describe("the desk's Retry this slot (#453)", () => {
     const { actions, started } = desk(t);
     expect(await actions.retrySlot(editor, SLOT)).toEqual({ kind: "started", groups: 0 });
     expect(started()).toBe(1);
-    // Its retry failed at a later step; the run kept done.
     t.sqlite.run("UPDATE runs SET status = 'done', finished_at = ? WHERE slot = ?", [
       NOW + 1,
       SLOT,
@@ -632,7 +608,6 @@ describe("the desk's Retry this slot (#453)", () => {
     expect((await actions.retrySlot(editor, SLOT)).kind).toBe("started");
     finishRetry();
     t.advance(5 * MINUTE);
-    // The first retry, at NOW, leaves the window an hour later.
     expect(await actions.retrySlot(editor, SLOT)).toEqual({ kind: "limited", until: NOW + HOUR });
     expect(started()).toBe(2);
     expect(audits()).toHaveLength(2);

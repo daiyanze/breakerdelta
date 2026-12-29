@@ -3,9 +3,6 @@ import { states } from "../../runtime/index.ts";
 import { area } from "./area.ts";
 import WavePeek, { type WavePeekProps } from "./WavePeek.island.tsx";
 
-// The chart closed: what it tells is read from the API when it is opened,
-// which a catalog has not got. `peek.test.ts` checks what it tells.
-
 const props = (heights: readonly number[]): WavePeekProps => {
   const drawn = area(heights, { max: 196, points: 24, box: { width: 200, height: 56 } });
   if (drawn === null) throw new Error("no chart");
@@ -28,8 +25,6 @@ const DAY = [
 
 export default states(WavePeek, {
   default: props(DAY),
-  // A wave up for a few hours: a shorter chart that starts at 0.
   young: props([40, 96, 131, 168]),
-  // One run: the rise from nothing.
   one: props([120]),
 });

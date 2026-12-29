@@ -11,10 +11,6 @@ const NAMES = [
 const links = (current: string, names = NAMES): LanguageLink[] =>
   names.map((l) => ({ ...l, current: l.lang === current }));
 
-// The button shows the current language's name, so its width depends on the
-// text: a long state, and a state per language labelled in that language
-// (ADR 0020, section 12). The list opens by a click, so the open state is a
-// starting prop; the long one is open too, so its list is in the shot.
 export default states(LanguageMenu, {
   default: { label: "Language: English", links: links("en") },
   open: { label: "Language: English", links: links("en"), open: true },

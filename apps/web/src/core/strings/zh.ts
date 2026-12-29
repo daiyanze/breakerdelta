@@ -1,4 +1,3 @@
-/** The site's interface strings in Chinese. Keys and `{names}`: `en.ts`. */
 import type { Table } from "./en.ts";
 
 export const zh: Table = {
@@ -686,12 +685,6 @@ export const zh: Table = {
   "terms.changes.text": "条款变更时，页首的日期会随之更新。之后继续使用本站，即表示你接受新版本。",
   "scaffold.name": "脚手架",
   "scaffold.text": "2.0 脚手架。网站将在 M3 里程碑上线。",
-  "catalog.name": "组件目录",
-  "catalog.summary":
-    "{components} 个组件，{themes} 种主题，{languages} 种语言。本页：{theme}，{language}。",
-  "catalog.states": "{layer}，{count} 种状态",
-  "catalog.theme.light": "浅色",
-  "catalog.theme.dark": "深色",
   "desk.name": "浪尖 · 编辑台",
   "desk.signed": "已登录：{account}",
   "desk.back": "回到站点",
@@ -1071,7 +1064,6 @@ export const zh: Table = {
   "desktab.useDefaults": "使用默认模型链",
   "desktab.useDefaultsN": "把归类链和摘要链设成这个版本自带的默认链，不测试密钥。",
   "desk.settings.chains": "已设为默认模型链。下一次运行开始使用。",
-  // The desk's Mail tab (#156): design/strings/desk-mail.json and the reviewed table.
   "mail.nx": "下一版",
   "mail.nxd": "版次邮件在发送的那一刻由当版数据生成，不需要人来写。",
   "mail.pv": "预览",

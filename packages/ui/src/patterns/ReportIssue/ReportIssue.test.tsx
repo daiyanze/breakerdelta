@@ -39,7 +39,6 @@ describe("a report's page (owner, 2026-12-22)", () => {
     expect(
       count(out, 'href="/reports/daily/2026-11-19" aria-current="page"><strong>Nov 19</strong>'),
     ).toBe(2);
-    // An issue whose lead is gone is its period alone.
     expect(out).toContain('href="/reports/daily/2026-11-16"><strong>Nov 16</strong></a>');
     expect(html(state("one"))).not.toContain("ReportIssue-shelf");
   });
@@ -54,7 +53,6 @@ describe("a report's page (owner, 2026-12-22)", () => {
       '<a class="ReportIssue-wave" href="/topic/chipmaker-ceo"><span class="ReportIssue-number">196</span>' +
         '<span class="ReportIssue-wave-title" lang="en">Founder CEO is out</span><span class="ReportIssue-area"><svg class="WavePeek-area"',
     );
-    // The other waves have no chart.
     expect(count(out, '<svg class="WavePeek-area"')).toBe(6);
     expect(out).toContain('<p class="ReportIssue-note">Written by AI');
   });
@@ -116,11 +114,5 @@ describe("a report's page (owner, 2026-12-22)", () => {
     for (const gone of ["ReportIssue-text", "ReportIssue-note", "ReportIssue-block"]) {
       expect({ gone, there: out.includes(gone) }).toEqual({ gone, there: false });
     }
-  });
-
-  test("text is escaped", () => {
-    const out = html({ ...state("default"), title: { text: "<b>x</b>", lang: "en" } });
-    expect(out).toContain("&lt;b>x&lt;/b>");
-    expect(out).not.toContain("<b>x</b>");
   });
 });

@@ -2,14 +2,6 @@ import { describe, expect, test } from "bun:test";
 import tokens from "../../../../design/system/tokens.json" with { type: "json" };
 import { type ColorToken, colorOf, NEWSPRINT, type Theme, tokensCss } from "./index.ts";
 
-/*
- * WCAG 2.2 AA contrast (#105, success criteria 1.4.3 and 1.4.11), computed
- * from the tokens for every text and background pair the design uses, in
- * both themes. Checked against the values of `tokens.json` through
- * `colorOf`, which `tokens.test.ts` ties to the file.
- */
-
-/** Relative luminance of an sRGB colour written `#rrggbb` (WCAG 2.2, "relative luminance"). */
 function luminance(hex: string): number {
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
   if (m === null) throw new Error(`${hex} is not #rrggbb`);
@@ -20,25 +12,18 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** The contrast ratio of two colours, from 1 to 21 (WCAG 2.2, "contrast ratio"). */
 function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** A colour: a token in the theme being checked, or a token's value fixed to one theme. */
 type Paint = ColorToken | { token: ColorToken; theme: Theme };
 const paint = (p: Paint, theme: Theme) =>
   typeof p === "string" ? colorOf(p, theme) : colorOf(p.token, p.theme);
 
-/** Normal-size text needs 4.5:1 (1.4.3); a control's outline and its icon 3:1 (1.4.11). */
 const TEXT = 4.5;
 const NON_TEXT = 3;
 
-/**
- * Every pair the design puts text on, with where it says so. Every pair is
- * held to the normal-text ratio, even where the design's text is large.
- */
 const TEXT_PAIRS: readonly { text: Paint; on: ColorToken; where: string }[] = [
   { text: "ink", on: "paper", where: "body text and headlines (README, 颜色: paper, ink)" },
   { text: "ink-2", on: "paper", where: "secondary text (`ink-2` usage: on paper and tint only)" },
@@ -58,18 +43,12 @@ const TEXT_PAIRS: readonly { text: Paint; on: ColorToken; where: string }[] = [
   { text: "paper", on: "red", where: "the calendar page's month, 13px (board 01)" },
 ];
 
-/** The theme switch's outline and icon, at rest and hovered (#105). */
 const CONTROL_PAIRS: readonly { mark: ColorToken; on: ColorToken; where: string }[] = [
   { mark: "ink", on: "paper", where: "the secondary button's outline and icon" },
   { mark: "paper", on: "ink", where: "the hovered button's icon" },
   { mark: "blue", on: "paper", where: "the keyboard focus ring, outside every control (#112)" },
 ];
 
-/**
- * The colours never used for text: the README's colour table ("不要用在哪:
- * 文字" for `hair`, `sky`, `solid`), the surfaces text sits on (`tint`,
- * `sun`) and the mascots' own colours (`cat`, `gull-line`, `gull-wing`).
- */
 const NOT_TEXT: readonly ColorToken[] = [
   "hair",
   "sky",
@@ -92,7 +71,6 @@ describe("contrast", () => {
   });
 
   test("a pair under the ratio is reported", () => {
-    // `ink` on `sun` is not a pair the design uses: it is why `on-sun` exists.
     expect(contrast(colorOf("ink", "dark"), colorOf("sun", "dark"))).toBeLessThan(TEXT);
   });
 
@@ -119,7 +97,6 @@ describe("contrast", () => {
   test("every colour token is text in a pair, or a colour the design keeps off text", () => {
     const asText = TEXT_PAIRS.map((p) => (typeof p.text === "string" ? p.text : p.text.token));
     const classified = new Set<string>([...asText, ...NOT_TEXT]);
-    // A token added to the design fails here until it is placed.
     expect(tokens.color.tokens.map((t) => t.name).filter((n) => !classified.has(n))).toEqual([]);
   });
 });
@@ -129,7 +106,6 @@ describe("sun", () => {
     const sun = tokens.color.tokens.find((t) => t.name === "sun");
     expect(colorOf("sun", "light")).toBe(colorOf("sun", "dark"));
     expect(colorOf("sun", "light")).toBe(sun?.value.dark as string);
-    // A plain value, not `light-dark()`: no theme block changes it.
     expect(tokensCss()).toContain(`--sun:${colorOf("sun", "light")};`);
     expect(tokensCss().match(/--sun:/g)).toHaveLength(1);
   });

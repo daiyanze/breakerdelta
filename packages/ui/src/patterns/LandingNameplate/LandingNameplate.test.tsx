@@ -1,17 +1,7 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicranum/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import { LandingNameplate } from "./LandingNameplate.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 const dateline = {
   edition: "News, measured as <waves>",
@@ -30,7 +20,6 @@ describe("the landing page's nameplate", () => {
     );
     expect(html).toContain('<span class="LandingNameplate-name" aria-hidden="true">');
     expect(html.match(/<a /g)?.length).toBe(1);
-    // The letters spell the name.
     const name = html.slice(html.indexOf("LandingNameplate-name"));
     expect(name.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, "")).toContain(
       "Breaker Delta",

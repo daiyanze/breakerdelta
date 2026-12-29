@@ -1,19 +1,3 @@
-/**
- * Labels a PR by kind (#558), so the release notes (#557,
- * `scripts/release-notes.ts`) group it and the version bump reads it.
- * `.github/workflows/pr-labels.yml` runs it when a PR into `develop` is
- * opened or edited.
- *
- *   bun scripts/pr-labels.ts <pr number>
- *
- * A PR gets the kind labels of the issues it names (a closing keyword in
- * its body, or `(#n)` at the end of its title), and a label from its
- * title's conventional prefix (`fix(web): ...`). It only adds: a label
- * someone set or removed by hand after the first run is not fought over,
- * since a label is added only when the PR has none of the kind labels yet.
- */
-
-/** The labels the release notes group by; nothing else is copied. */
 export const KIND_LABELS = ["bug", "enhancement", "documentation", "ui", "dependencies"] as const;
 
 const PREFIXES: [RegExp, string][] = [
@@ -24,7 +8,6 @@ const PREFIXES: [RegExp, string][] = [
   [/^\[ui\]/i, "ui"],
 ];
 
-/** The issue numbers a PR names: closing keywords in the body, `(#n)` ending the title. */
 export function linkedIssues(title: string, body: string): number[] {
   const found = new Set<number>();
   for (const m of body.matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)\b/gi))
@@ -34,7 +17,6 @@ export function linkedIssues(title: string, body: string): number[] {
   return [...found].sort((a, b) => a - b);
 }
 
-/** The kind labels for a PR from its title and its issues' labels, in KIND_LABELS order. */
 export function labelsFor(title: string, issueLabels: string[]): string[] {
   const out = new Set<string>(
     issueLabels.filter((l) => (KIND_LABELS as readonly string[]).includes(l)),

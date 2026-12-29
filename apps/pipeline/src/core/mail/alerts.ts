@@ -1,25 +1,3 @@
-/**
- * Wave alerts by email (ADR 0041): a reader follows a category or one wave
- * and is told, by email, when something happens to it. Email only; at most
- * `alertMailsPerDay` alert emails a reader per day in `timeZone`, the
- * reports not counted.
- *
- * - `collectAlerts` reads the content database's `events` after the last
- *   one it read (`alert_progress`) and writes one `alert_items` row per
- *   reader and event they are told of: a wave formed in a category they
- *   follow (`category`), a wave they follow rose (`rising`) or had its
- *   summary corrected (`corrected`) or withdrawn (`withdrawn`). A followed
- *   wave that went flat is unfollowed. The first call reads nothing: it
- *   starts at the newest event, so turning alerts on does not mail the
- *   past.
- * - `queueAlerts` gives the readers with waiting items one `alert_sends`
- *   row per run and a delivery each, unless they had their alert emails for
- *   the day; their items then wait for the next day's first.
- *
- * Whether a wave formed or rose is the pipeline's (invariant 1): this only
- * reads the events the commit and changes steps wrote. Never logs an
- * address.
- */
 import type { Settings } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
 import type { Database } from "@bd/ports";
@@ -29,7 +7,6 @@ import { localClock } from "./step.ts";
 
 const PROGRESS = "events";
 
-/** The trigger an event type gives a follow of that kind. */
 const TOPIC_TRIGGERS: Record<string, "rising" | "corrected" | "withdrawn"> = {
   wave_rising: "rising",
   corrected: "corrected",
@@ -37,13 +14,10 @@ const TOPIC_TRIGGERS: Record<string, "rising" | "corrected" | "withdrawn"> = {
 };
 
 export interface CollectResult {
-  /** Events read this time. */
   events: number;
-  /** Items written: readers times the events they are told of. */
   items: number;
 }
 
-/** Reads the events after the last read and writes the readers' alert items. */
 export async function collectAlerts(
   privateDb: Database,
   contentDb: Database,
@@ -81,7 +55,6 @@ export async function collectAlerts(
         ? (["category", category, "category"] as const)
         : (["topic", topicId, TOPIC_TRIGGERS[type]] as const);
     if (target === null || trigger === undefined) continue;
-    // Every confirmed, unstopped reader who follows it, in one statement.
     const written = await privateDb.run(
       `INSERT INTO alert_items (subscriber_id, event_id, trigger, topic_id, send_id, created_at)
        SELECT f.subscriber_id, ?, ?, ?, NULL, ? FROM follows f
@@ -107,12 +80,8 @@ export async function collectAlerts(
   return { events: rows.length, items };
 }
 
-/** The first instant of the local day `ms` is in, in `timeZone`. */
 export function dayStart(ms: number, timeZone: string): number {
   const { day } = localClock(ms, timeZone);
-  // The local midnight is within a day before `ms`; step back to it by the
-  // zone's offset at that moment, then check the clock once more (a change
-  // of clocks that day moves it by the change).
   const midnightUtc = Date.parse(`${day}T00:00:00Z`);
   const offset = (at: number) => {
     const c = localClock(at, timeZone);
@@ -124,11 +93,6 @@ export function dayStart(ms: number, timeZone: string): number {
   return start;
 }
 
-/**
- * One alert send for this run: every reader with waiting items who has had
- * fewer than `alertMailsPerDay` alert emails today gets a delivery, and
- * their waiting items go in it. Returns how many readers were queued.
- */
 export async function queueAlerts(
   privateDb: Database,
   settings: Pick<Settings, "alertMailsPerDay" | "timeZone">,
@@ -168,7 +132,6 @@ export async function queueAlerts(
   return { sendId, queued: readers.length };
 }
 
-/** The items one alert email to one reader carries, oldest first. */
 export async function alertItemsFor(
   privateDb: Database,
   sendId: string,

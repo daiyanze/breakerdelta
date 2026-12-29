@@ -1,33 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The subscribe form itself (#145, board 32), an island for what happens
- * between a press of the button and the server's answer. `SubscribeForm.tsx`
- * renders it for every state but `sent`, which replaces the form.
- *
- * On submit it checks the address (`onSubmit` in `form.ts`), never while
- * the reader types. An address that is not whole stops the post, marks the
- * field and puts the message under it, the typed text kept. A whole one is
- * posted as the form would be without scripts, and until the next page
- * comes the field is read-only and the button disabled with "Sending…", so
- * it cannot be pressed twice. The server's answer (#81) is a new page that
- * passes `answer`. Messages are in a `role="status"` region that is always
- * there, so a change to it is read out; the field points at it with
- * `aria-describedby`. Errors have an icon and words, not only red. With
- * `choice`, a select of what to subscribe to comes before the field; it is
- * never disabled, since a disabled field is not posted.
- *
- * A server's answer comes on a new page with its message already there,
- * which a live region does not read out; so the field has `autofocus`
- * then, and a screen reader reads the message through the field's
- * description. It works without scripts too.
- *
- * Without scripts the form posts as it is, and the browser checks the
- * field's `type="email"` on submit. A page brought back from the browser's
- * cache while sending (the Back button) starts over.
- *
- * It imports `island.ts` directly, not the runtime's index, so the renderer
- * never reaches its browser bundle.
- */
 import { Button, listen, onMount, signal } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { island } from "../../runtime/island.ts";
@@ -37,7 +8,6 @@ import { onSubmit, type SubscribeFieldProps } from "./form.ts";
 type Phase = "resting" | "sending" | "invalid" | "already" | "failed";
 
 function WarningIcon(): JSX.Element {
-  // The design system's interface icon: an 18px board, a 1.8px line (board 32).
   return (
     <svg class="SubscribeForm-icon" viewBox="0 0 18 18" aria-hidden="true">
       <path d="M9 2 L16.5 15.5 H1.5 Z" />
@@ -50,7 +20,6 @@ function SubscribeForm(props: SubscribeFieldProps): JSX.Element {
   const { answer } = props;
   const phase = signal<Phase>(props.start === "sending" ? "sending" : (answer?.kind ?? "resting"));
   const reports = props.reports?.chosen ?? props.reports?.options.map((o) => o.value) ?? [];
-  // Set once the island runs: the browser's own check gives way to `onSubmit`.
   const scripted = signal(false);
 
   onMount(() => {
@@ -174,8 +143,6 @@ function SubscribeForm(props: SubscribeFieldProps): JSX.Element {
           <input type="hidden" name="since" value={props.since} />
         )}
         {props.trap === undefined ? null : (
-          // The bot check's trap: off the screen, out of the tab order and
-          // hidden from screen readers, so only a bot fills it in.
           <div class="SubscribeForm-trap" aria-hidden="true">
             <label for={`${props.id}-website`}>{props.trap}</label>
             <input
@@ -213,7 +180,6 @@ function SubscribeForm(props: SubscribeFieldProps): JSX.Element {
       {() =>
         phase.value === "already" && answer?.kind === "already" && answer.resend !== undefined ? (
           <form class="SubscribeForm-resend" method="post" action={answer.resend.action}>
-            {/* The address the server answered for, not what the field holds since. */}
             <input type="hidden" name="email" value={props.value ?? ""} />
             <Button size="small" type="submit">
               {answer.resend.text}

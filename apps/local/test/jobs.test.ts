@@ -1,9 +1,3 @@
-/**
- * The job runner (ADR 0025, decision 5; #457): its configuration refuses
- * what it cannot use, it takes only a tool-less `claude` command, and one
- * poll answers each job and posts the answer or a failure code. The
- * pipeline is a stand-in `fetch` here; the jobs are made-up headlines.
- */
 import { describe, expect, test } from "bun:test";
 import { ChainExhaustedError, fakeSummarize, type SummarizeInput } from "@bd/judge";
 import { CLAUDE_TOOLLESS } from "../bridge.ts";
@@ -104,7 +98,6 @@ describe("pollOnce", () => {
     echoes: [{ id: "e1", title: "A headline" }],
     languages: ["en"],
   };
-  /** A stand-in pipeline: hands out `jobs`, records every request. */
   function pipeline(jobs: unknown[], version = "summarize-v2", postStatus = 200) {
     const seen: { url: string; method: string; headers: Headers; body: string | null }[] = [];
     const fetchFn = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -149,7 +142,6 @@ describe("pollOnce", () => {
     const posted = JSON.parse(p.seen[1]?.body ?? "");
     expect(posted.model).toBe("claude-code");
     expect(posted.answer.evidenceEchoIds).toEqual(["e1"]);
-    // The log holds ids and outcomes, never the request's text.
     expect(lines.join("\n")).not.toContain("headline");
   });
 

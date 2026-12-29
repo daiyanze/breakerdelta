@@ -1,4 +1,3 @@
-/** The morning mail's digest with radar (ADR 0038): what it carries, and never twice. */
 import { describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
@@ -44,7 +43,6 @@ describe("morningDigest", () => {
     const first = await morningDigest(t.db, settings, "2026-11-20", NOW);
     expect([...(first?.ids ?? [])].sort()).toEqual(["calm", "early", "loud"]);
     expect([...(first?.slugs ?? [])].sort()).toEqual(["calm-slug", "early-slug", "loud-slug"]);
-    // A retry, or a reader's own render later, reads the same back and writes nothing.
     expect(await morningDigest(t.db, settings, "2026-11-20", NOW + 60_000)).toEqual(first);
     expect(t.rows()).toHaveLength(3);
   });

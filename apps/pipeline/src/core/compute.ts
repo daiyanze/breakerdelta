@@ -1,32 +1,3 @@
-/**
- * The compute step (M1-13, #29; ADR 0038, section 6): radar decides each
- * topic's state, score and rank. `writeEvents` evaluates every live topic and
- * writes `event_points`; this module then writes the columns the site
- * reads from radar's results:
- *
- * - **`wave_points`**, for every topic whose `event_points` row was written:
- *   `state` is radar's mapped to the site's three (`v2State`: `wave` -> `up`, an `ebb`
- *   or `closed` wave -> `flat`, the rest -> `echo`), `height` is radar's
- *   heat, `rank` the heat rank among waves (`rankWaves`, radar's digest
- *   order), `source_count` radar's participants, `echo_count` radar's
- *   observations (off-scope echoes left out), `new_participants` radar's
- *   momentum for a wave.
- * - **`topics`**: `state` as above; `formed_at` the time radar first made
- *   it a wave (`waveAt`), `went_flat_at` the slot's start when it first
- *   leaves the board, kept after.
- * - A topic still `up` that radar no longer evaluates (closed or never
- *   live in radar, as at the switch) gets a point in its mapped state from
- *   `topics.event_state`, so it leaves the board through the changes step
- *   like any other.
- *
- * Every number is radar's; this module maps and writes. A retried slot
- * writes the same rows: radar's inputs are stored rows (`events.ts`).
- *
- * **Time** is the slot's start (`slotStart`), not the clock. Setting
- * `formed_at` here does not write the wave's `wave_formed` event: the commit
- * step writes it with the first summary (#34; owner's decision, 2026-11-24).
- * The board shows a wave before its summary exists.
- */
 import type { Settings } from "@bd/contracts";
 import {
   HOUR,
@@ -45,23 +16,14 @@ import { type EventState, type EventsOutput, writeEvents } from "./events.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 
-/** What the step returns; the runner stores it in `run_steps.output`. */
 export interface ComputeOutput {
-  /**
-   * Points written in this slot.
-   */
   topics: number;
-  /** Of those, the ones up after this run. */
   up: number;
-  /** Topics that became a wave in this slot. */
   formed: string[];
-  /** Waves that went flat in this slot. */
   wentFlat: string[];
-  /** radar's results: how many topics it evaluated, by state, and the rows written. */
   events: EventsOutput;
 }
 
-/** Ids per `json_each` parameter, as in ingest. */
 const CHUNK = 500;
 
 function chunks<T>(rows: readonly T[]): T[][] {
@@ -70,27 +32,17 @@ function chunks<T>(rows: readonly T[]): T[][] {
   return out;
 }
 
-/** The heat of an echo's latest metrics row from `slot` or earlier; 0 when none. */
 const heatAt = (slot: string) =>
   sql<number>`COALESCE((SELECT m.heat FROM echo_metrics m
     WHERE m.echo_id = ${echoes.id} AND m.slot <= ${slot}
     ORDER BY m.slot DESC LIMIT 1), 0)`;
 
-/**
- * The topics the belong step keeps from forming in `slot` (ADR 0047). One
- * that has formed is not among them: an editor merged a wave into it since.
- */
 export async function heldTopics(db: Db, slot: string): Promise<Set<string>> {
   const rows = await db.values<[string]>(sql`SELECT h.topic_id FROM topic_holds h
     JOIN topics t ON t.id = h.topic_id WHERE h.slot = ${slot} AND t.formed_at IS NULL`);
   return new Set(rows.map(([id]) => id));
 }
 
-/**
- * The topics a step before compute looks at in `slot`: not merged away, not
- * imported (ADR 0029), and up, or with an echo first seen since `since`, or
- * already given an up or flat point in this slot (so a retry sees the same).
- */
 export async function liveTopics(
   db: Db,
   slot: string,
@@ -110,12 +62,6 @@ export async function liveTopics(
     .orderBy(asc(topics.id));
 }
 
-/**
- * Each topic's latest attention round at or before `slot` (#675): the
- * floor of the mean of its votes in the latest slot it was scored in
- * (`roundScore`), that slot, and the participants it was scored at. A topic
- * never scored is absent.
- */
 export async function latestAttention(db: Db, slot: string, ids: readonly string[]) {
   const found = new Map<
     string,
@@ -146,7 +92,6 @@ export async function latestAttention(db: Db, slot: string, ids: readonly string
   return found;
 }
 
-/** Every echo first seen in the window, any topic or none: the heat references' input. */
 export async function windowEchoes(db: Db, slot: string, since: number) {
   return db
     .select({ groupId: echoes.groupId, heat: heatAt(slot) })
@@ -164,11 +109,6 @@ interface Point {
   newParticipants: number | null;
 }
 
-/**
- * Topics still `up` that radar did not evaluate in this slot, or that a
- * first attempt of the slot already gave a point as such (so a retry
- * writes the same), with their event state.
- */
 async function strandedWaves(db: Db, slot: string, evaluated: ReadonlySet<string>) {
   const rows = await db.values<[string, string, string | null, number | null, number | null]>(sql`
     SELECT t.id, t.state, t.event_state, t.formed_at, t.went_flat_at FROM topics t
@@ -179,15 +119,8 @@ async function strandedWaves(db: Db, slot: string, evaluated: ReadonlySet<string
   return rows.filter(([id]) => !evaluated.has(id));
 }
 
-/**
- * Each wave's rise score at `now` (`riseScores`, owner 2026-12-21), from
- * the stored `event_points` of the runs back to twice `riseHours` (and one
- * run older, for the comparison of the window's first run). This slot's
- * points are written already (`writeEvents`).
- */
 async function risesAt(db: Db, now: number, riseHours: number): Promise<Map<string, number>> {
   const from = now - 3 * riseHours * HOUR;
-  // Slot ids sort as their times do (minute ids, "20261220T0500").
   const lo = slotId(from, 1);
   const hi = slotId(now, 1);
   const rows = await db.values<[string, string | null, number | null]>(sql`
@@ -258,7 +191,6 @@ async function compute(
   const next: Next[] = results.map((r) => {
     const was = before.get(r.row.topicId);
     const state = v2State(r.row.state, r.row.waveAt);
-    // The first time it leaves the board; kept after (ADR 0038, section 6).
     const wentFlatAt = was?.wentFlatAt ?? (state === "flat" ? nowMs : null);
     return { id: r.row.topicId, state, formedAt: r.row.waveAt, wentFlatAt };
   });
@@ -316,7 +248,6 @@ async function compute(
   const [first, ...rest] = writes;
   if (first) await db.batch([first, ...rest]);
 
-  // From radar's previous row (read before the slot), so a retry returns the same.
   return {
     events: output,
     topics: points.length,
@@ -332,18 +263,7 @@ async function compute(
   };
 }
 
-/**
- * `settings`: the settings to compute with instead of the current ones. A
- * desk correction's recount passes those the slot was computed with (#77),
- * so a change saved since still takes effect from the next run only.
- */
-export function computeStep(
-  opts: {
-    settings?: Settings;
-    /** Recorded fixtures' dates are the recording's: no echo is stale (#655). */
-    ignoreSourceDates?: boolean;
-  } = {},
-): Step {
+export function computeStep(opts: { settings?: Settings; ignoreSourceDates?: boolean } = {}): Step {
   return {
     name: "compute",
     async run(ctx): Promise<ComputeOutput> {

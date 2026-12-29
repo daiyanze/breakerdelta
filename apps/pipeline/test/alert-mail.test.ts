@@ -1,7 +1,3 @@
-/**
- * Alert mail (#84): new alerts go out in one message, each alert once; a
- * message the transport could not send is tried again.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { sqliteDatabase } from "@bd/db/bun";

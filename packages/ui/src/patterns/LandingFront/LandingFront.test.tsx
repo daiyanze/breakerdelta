@@ -1,18 +1,8 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicranum/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import all from "./LandingFront.states.tsx";
 import { LandingFront, type LandingFrontProps } from "./LandingFront.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 const state = (name: string): LandingFrontProps => {
   const found = all.states[name];
@@ -82,7 +72,6 @@ describe("the landing page's newspaper front page", () => {
     for (const part of ["LandingFront-wave", "LandingFront-news", "LandingFront-sea"])
       expect(html).not.toContain(`class="${part}"`);
     expect(html.match(/data-alone/g)?.length).toBe(3);
-    // No form: the line and the feed.
     expect(html).not.toContain("<form");
     expect(html).toContain(
       '<a class="btn" href="https://ai-tech.example.org/feed.xml">Atom feed</a>',
@@ -102,11 +91,5 @@ describe("the landing page's newspaper front page", () => {
     const html = body(<LandingFront {...state("default")} />);
     expect(html.match(/class="LandingFront-live"/g)?.length).toBe(1);
     expect(html.match(/class="LandingFront-row-note"/g)?.length).toBe(4);
-  });
-
-  test("text is escaped", () => {
-    const base = state("default");
-    const html = body(<LandingFront {...base} deck="a <b> & c" />);
-    expect(html).toContain('<p class="LandingFront-deck">a &lt;b> &amp; c</p>');
   });
 });

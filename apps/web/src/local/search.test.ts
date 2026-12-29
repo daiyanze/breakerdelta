@@ -3,9 +3,6 @@ import type { ReadQueries, SearchResult } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { createSite } from "../core/site.ts";
 
-// The search page (#142), as the site serves it, on the fixture sets. The
-// site core cannot import fixtures (check-deps), so it is checked here.
-
 async function page(q: ReadQueries, path: string): Promise<string> {
   const res = await createSite(() => q).fetch(new Request(`http://x${path}`));
   expect({ path, status: res.status }).toEqual({ path, status: 200 });
@@ -24,7 +21,6 @@ describe("the search page, issue 142", () => {
     const html = await page(busy, "/search?q=chipmaker");
     expect(html).toContain('<form class="SearchBox-form" action="/search" method="get">');
     expect(html).toContain('type="search" name="q" value="chipmaker"');
-    // The same address gives the same page.
     expect(main(await page(busy, "/search?q=chipmaker"))).toBe(main(html));
     expect(main(html)).not.toContain("<bd-island");
   });
@@ -37,7 +33,6 @@ describe("the search page, issue 142", () => {
     expect(html).toContain(
       '<p class="SearchBox-summary" role="status">2 waves, 31 echoes and 1 source mention “chipmaker”. Echo headlines are searched exactly as their sources published them.</p>',
     );
-    // Another query, another count in the title.
     const none = await page(busy, "/search?q=quantum%20toaster");
     expect(title(none)).toBe(
       "Nothing on the horizon for “quantum toaster”. · Search · Breaker Delta",
@@ -54,7 +49,6 @@ describe("the search page, issue 142", () => {
     expect(echoes).toContain(
       'href="/search?q=chipmaker&amp;in=echoes" aria-current="page">Echoes, 31</a>',
     );
-    // The fixture lists 3 of the 31, as a query layer cuts at feedLimit.
     expect(echoes).toContain('<p class="SearchResults-after">The newest 3 of 31 are listed.</p>');
     expect(bands(await page(busy, "/search?q=chipmaker&in=nonsense"))).toEqual([
       "waves",
@@ -150,7 +144,6 @@ describe("the search page, issue 142", () => {
     const zh = await page(busy, "/zh-hans/search?q=chipmaker");
     expect(zh).toContain('action="/zh-hans/search"');
     expect(zh).toContain('<label class="SearchBox-label" for="search-q">');
-    // The page's name is its one first heading; the label is the field's.
     expect(zh.match(/<h1[ >]/g)).toHaveLength(1);
     expect(zh).toContain('<h1 class="SearchBox-head-title">搜索</h1>');
     expect(zh).toContain(">搜索标题、摘要和来源名称</label>");

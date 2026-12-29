@@ -2,12 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { MailAnswer, type MailAnswerProps } from "./MailAnswer.tsx";
 
-// Boards 30 and 31: the unsubscribe link in an email lands here at once, with
-// no second confirmation. Boards 36 to 38 (#148): the confirm email's link
-// lands on "You are in." or, after 48 hours, on "That link has expired.",
-// whose button sends a new link and leads to "Sent.". The buttons post to
-// the subscription backend (#81); the actions and the token field are
-// sample values.
 const TOKEN = { token: "sample-token" };
 
 const EN: MailAnswerProps = {
@@ -56,10 +50,6 @@ const SENT: MailAnswerProps = {
   mascot: { mascot: "breaker", pose: "letter", label: "Breaker the gull, flying with a letter" },
 };
 
-// The text wraps around the rail and the buttons wrap onto rows, so long
-// text and each language's own text are states; Chinese and Japanese set
-// the heading upright, not in italic. Each of boards 36 to 38's pages, and
-// the "Sent." page after its button, is a state in each language.
 export default states(MailAnswer, {
   default: EN,
   long: {

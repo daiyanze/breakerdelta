@@ -1,25 +1,7 @@
 /** @jsxImportSource dicranum */
-/**
- * The desk's first-run setup (#153, board 46): what `/admin` shows until
- * setup is finished, under the desk's bar. Five steps (the board's four and
- * the site's name, #624), each done, in
- * progress or not started, from where the pipeline says setup stands
- * (`DeskActions.setup`), so a desk closed midway opens at the step left.
- * The strings are `setup.*`, `design/strings/desk-setup.json`'s; the
- * sentences the board does not draw (why a key failed, the scan's states)
- * are this issue's, in the same voice.
- *
- * Every choice can be changed later in Settings: the step's "Change" link
- * opens the Settings tab (`?tab=` shows the tabs while setup is open).
- */
 
 import type { Language } from "@bd/contracts";
-import type {
-  DeskNameRefusal,
-  DeskSetupFailure,
-  DeskSignInMethod,
-  DeskSetup as SetupState,
-} from "@bd/ports";
+import type { DeskNameRefusal, DeskSignInMethod, DeskSetup as SetupState } from "@bd/ports";
 import { DeskField, DeskSetup, DeskSetupStatus, type DeskSetupStep } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { Button } from "dicranum";
@@ -61,13 +43,11 @@ export interface SetupView {
   method: DeskSignInMethod;
   setup: SetupState;
   summaries?: SummariesOutcome;
-  /** The naming step refused a name (#624): why, and what was typed. */
   name?: { reason: DeskNameRefusal; typed: string };
 }
 
 const change = (t: Translate) => <a href={SETTINGS_TAB}>{t("setup.chg")}</a>;
 
-/** The page: the bar, then the five steps; the first not done is in progress. */
 export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
   const t = translator(lang);
   const { setup } = view;
@@ -113,7 +93,6 @@ export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
       </>
     );
 
-  // #451: a chain that calls no model is said on the step, done or not.
   const warnings = chainWarnings(t, setup).map((w) => (
     <DeskSetupStatus ok={false}>{w}</DeskSetupStatus>
   ));

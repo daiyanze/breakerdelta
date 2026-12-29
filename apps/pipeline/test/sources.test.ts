@@ -1,13 +1,3 @@
-/**
- * The sources step (ADR 0021, section 3, #325): `syncSources` writes the
- * source list into the four source tables, and the step that wraps it is the
- * first of a run. Every case runs twice: with the real list on bun:sqlite,
- * and with a list of 60 groups over `d1Limited` (at most 100 bound values in
- * one statement, as D1).
- *
- * The real list goes into a database the real migrations made, so a list
- * entry that a CHECK refuses (a category) fails `bun run check`, not a run.
- */
 import { describe, expect, test } from "bun:test";
 import { drizzleOver } from "@bd/db";
 import type { Database } from "@bd/ports";
@@ -20,7 +10,6 @@ import { d1Limited, memoryBlobs, migratedDatabase, NOW, SLOT } from "./helpers.t
 const HOUR = 3_600_000;
 const SOURCE_TABLES = ["source_groups", "source_facts", "source_texts", "source_members"];
 
-/** The real list three times over, with new ids: 60 groups. */
 const SIXTY_GROUPS: ListedGroup[] = ["a", "b", "c"].flatMap((suffix) =>
   LAUNCH_GROUPS.map((g) => ({ ...g, id: `${g.id}_${suffix}`, name: `${g.name} (${suffix})` })),
 );
@@ -29,10 +18,6 @@ function copy(list: readonly ListedGroup[]): ListedGroup[] {
   return structuredClone(list) as ListedGroup[];
 }
 
-/**
- * A migrated database whose port counts writes, and a log of every row the
- * source tables see inserted, updated or deleted (temporary triggers).
- */
 function world(limited: boolean) {
   const { sqlite, db: raw } = migratedDatabase();
   const inner = limited ? d1Limited(raw) : raw;
@@ -80,7 +65,6 @@ function world(limited: boolean) {
       sent.batch = 0;
     },
     tables: () => SOURCE_TABLES.map((t) => all(`SELECT * FROM ${t} ORDER BY 1, 2`)),
-    /** The sources step of one run, as the runner calls it. */
     run: (groups: readonly ListedGroup[], now: number) =>
       sourcesStep({ groups }).run({
         slot: SLOT,

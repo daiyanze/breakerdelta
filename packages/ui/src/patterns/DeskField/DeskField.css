@@ -1,11 +1,3 @@
-/*
- * A field of a desk form (#140, board 24): the name in bold above, the
- * control across the column (never wider than it), a help line in
- * `type-small`, `ink-2` under it. The control is dicranum's field (`fld`); a field
- * is at most `DESK.measure` wide. Radio buttons and checks
- * are the system's own controls in `ink`, each with its name, a row each at
- * least `control-min-height` high. The markup is `DeskField.tsx`.
- */
 @layer patterns {
   .DeskField {
     display: flex;

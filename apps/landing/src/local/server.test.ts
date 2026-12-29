@@ -16,7 +16,6 @@ const files = localFiles(
   ],
   site,
 );
-// No beat is reached: the page renders without figures, and no test goes out to the network.
 const landing = startLanding({ port: 0, beats: BEATS, files, boards: async () => null });
 afterAll(() => landing.stop());
 

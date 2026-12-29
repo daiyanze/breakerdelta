@@ -1,26 +1,8 @@
-/**
- * Launch source list (M0-07). One entry per fetch group: what a scan needs,
- * and the category, descriptions and member names the site shows (#324).
- *
- * Independent sources are counted per participant (invariant 3, #658): one
- * publisher, company or community counts once across all fetch groups. Each
- * group names how its echoes are keyed (`participant`); a wave needs echoes
- * from at least `waveThreshold` participants.
- *
- * Only sources that are free and uncontested to read are listed. Left out on
- * purpose: X (needs a paid API), Reddit (reading without an approved key is
- * contested), Google Trends (no free official API), Civitai and sitemaps (too
- * far from news, owner's decision). Spike 2 (docs/spikes/m0.md) probed every
- * `probeUrl` from a home network and from Workers egress; all groups are kept
- * for launch, `google_news` despite intermittent 503s from Workers.
- */
-
 import type { GroupLabels, Language, SourceCategory } from "@bd/contracts";
 import type { ParticipantRule } from "@bd/core";
 
 export type SourceTier = "first_hand" | "relaying";
 
-/** One feed of a bundle group: the name the site shows, beside the URL a scan fetches. */
 export interface SourceMember {
   name: string;
   url: string;
@@ -29,45 +11,18 @@ export interface SourceMember {
 export interface LaunchGroup {
   id: string;
   name: string;
-  /** first_hand: where things appear first. relaying: where they spread. */
   tier: SourceTier;
-  /**
-   * radar's labels (ADR 0038): where the group sits in a story's spread,
-   * the kind of voice it is, and its role, the default that the
-   * `groupRoles` setting overrides. `launch-groups.test.ts` holds them to
-   * `tier`, `datedByPublication` and `groupRoles`.
-   */
   radar: GroupLabels;
-  /**
-   * True for bundles: a group of several feeds. Counting is by participant
-   * (`participant`, #658), so a bundle of one company's feeds is one source
-   * and a bundle of outlets is one per outlet.
-   */
   countsAsOne: boolean;
-  /** 0 = every run. 1440 = at most once a day. */
   minIntervalMinutes: number;
-  /** One representative URL, used by the reachability probe. */
   probeUrl: string;
-  /** The feeds of a bundle group. A group without them has one member, itself. */
   members?: readonly SourceMember[];
-  /**
-   * How its echoes are keyed as participants (`participantOf` in
-   * `@bd/core`, invariant 3, #658). Left out: by the URL's domain.
-   */
   participant?: ParticipantRule;
-  /**
-   * False when its items' date is when the thing was made (a repository, a
-   * model, an app), not when it was published, so the date says nothing
-   * about news being old: `staleHours` never applies to it (#655).
-   * Left out: the date is a publication date.
-   */
   datedByPublication?: false;
 }
 
-/** What a scan needs, and the facts the site shows (ADR 0021, section 1). */
 export interface ListedGroup extends LaunchGroup {
   category: SourceCategory;
-  /** A number in it is the group's member count (`launch-groups.test.ts`). */
   description: Readonly<Record<Language, string>>;
 }
 
@@ -109,10 +64,6 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
       { name: "Cloudflare blog", url: "https://blog.cloudflare.com/rss/" },
       { name: "GitHub changelog", url: "https://github.blog/changelog/feed/" },
       { name: "Mozilla blog", url: "https://blog.mozilla.org/en/feed/" },
-      // Added 2026-12-20 from the verified source check (fetchable, updated in
-      // 30 days, at least 60% of recent titles in scope). Some are feeds that
-      // public projects generate for sites without one (raw.githubusercontent.com):
-      // their items link to the company's own site, which names the participant.
       { name: "Magenta", url: "http://magenta.tensorflow.org/feed.xml" },
       { name: "EleutherAI blog", url: "https://blog.eleuther.ai/index.xml" },
       { name: "CMU machine learning blog", url: "https://blog.ml.cmu.edu/feed/" },
@@ -362,9 +313,6 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     probeUrl: "https://www.producthunt.com/feed",
   },
   {
-    // Where makers in Chinese and Japanese show what they built (owner,
-    // 2026-12-21, thread "增加新产品和尝鲜类内容"). Each answered 200 with
-    // fresh items on 2026-12-21.
     id: "makers",
     name: "Maker launches in Chinese and Japanese",
     tier: "first_hand",
@@ -1221,8 +1169,6 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   },
   {
     id: "google_news",
-    // One search, one participant (owner, 2026-12-21): its dozens of
-    // outlets once made a mainstream story look like dozens of sources.
     participant: "community",
     name: "Google News, tech and AI topics",
     tier: "relaying",

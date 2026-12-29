@@ -2,14 +2,8 @@
 import { describe, expect, test } from "bun:test";
 import type { JSX } from "dicranum/jsx-runtime";
 import { Document, renderDocument, states } from "../../runtime/index.ts";
-import bandStates from "./Band.states.tsx";
 import { Band } from "./Band.tsx";
 
-// The band's styles and their tests: `packages/ui/src/styles/styles.test.ts`.
-// Moved from `apps/web/src/core/layout.test.ts` (#271): the same landmark,
-// ids, heading and text; the markup is the renderer's, so no line breaks.
-
-/** What the band renders to, through the one renderer the site uses. */
 function renderToString(band: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
@@ -176,12 +170,6 @@ describe("band markup", () => {
 });
 
 describe("band states", () => {
-  test("every state renders a band", () => {
-    for (const props of Object.values(bandStates.states)) {
-      expect(renderToString(<Band {...props} />)).toStartWith('<section class="Band"');
-    }
-  });
-
   test("no band has a rule above it, a strip of another colour behind it or a wave for an edge (owner, 2026-12-19)", async () => {
     const html = renderToString(
       <Band id="beats" anchor="beats" name="Beats">

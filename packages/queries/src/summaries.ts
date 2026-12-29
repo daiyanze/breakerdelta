@@ -1,11 +1,3 @@
-/**
- * A topic's summary and its history. Append-only (invariant 4): the summary
- * is the latest published version, and a version is withdrawn by a row in
- * `corrections`. A withdrawn version's text is never returned, and neither
- * is a correction of it, which may quote it (`WhatHappened/SPEC.md`). The
- * same holds for a latest version that rests on no echo the topic still has
- * (`withheld` in `waves.ts`).
- */
 import { LanguageSchema, type LocalizedText, type Summary, type TopicPage } from "@bd/contracts";
 import { corrections, correctionTexts, summaries, summaryEvidence, summaryTexts } from "@bd/db";
 import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
@@ -13,7 +5,6 @@ import { among, inSite, noteIn, type QueryContext } from "./context.ts";
 import { instant } from "./time.ts";
 import { say, type WordKey } from "./words.ts";
 
-/** Each correction's notes to readers, by correction id. */
 export async function correctionNotes(ctx: QueryContext, ids: readonly string[]) {
   const rows = await ctx.db
     .select()
@@ -34,14 +25,9 @@ export interface SummaryHistory {
   summary: Summary;
   earlierVersions: TopicPage["earlierVersions"];
   corrections: TopicPage["corrections"];
-  /** The summary, correction and withdrawn moments, with their epoch ms. */
   moments: { at: number; kind: Annotation["kind"] }[];
 }
 
-/**
- * As of `slot` for what runs write; corrections and withdrawals count as
- * soon as they are stored. `clippings` are the ids a summary may rest on.
- */
 export async function summaryHistory(
   ctx: QueryContext,
   slot: string,
@@ -62,19 +48,15 @@ export async function summaryHistory(
     )
     .orderBy(desc(summaries.version));
   const [latest] = versions;
-  // The corrections, the latest version's evidence and its texts each need
-  // only the versions, so they are read together (#514).
   const textsOfLatest =
     latest === undefined
       ? Promise.resolve([])
-      : // A promise of its own: a query builder runs again on every `then`.
-        Promise.resolve(
+      : Promise.resolve(
           ctx.db
             .select({ lang: summaryTexts.lang, title: summaryTexts.title, body: summaryTexts.body })
             .from(summaryTexts)
             .where(eq(summaryTexts.summaryId, latest.id)),
         );
-  // Awaited in `summaryNow`, or not at all when the latest was withdrawn.
   textsOfLatest.catch(() => {});
   const [{ fixes, notes }, cited] = await Promise.all([
     ctx.db
@@ -98,8 +80,6 @@ export async function summaryHistory(
   ]);
   const withdrawals = fixes.filter((f) => f.kind === "withdrawal");
   const withdrawalOf = (id: string) => withdrawals.find((w) => w.summaryId === id);
-  // Citations resolve to the topic's own rows or the text is not shown: an
-  // edit that moved every cited echo away leaves nothing to rest on.
   const unsupported = latest !== undefined && cited.length === 0 ? latest.id : null;
   const shown = fixes.filter(
     (f) =>
@@ -133,7 +113,6 @@ export async function summaryHistory(
       };
     }
     const texts = await textsOfLatest;
-    // A version written before the languages changed keeps the ones it has.
     const ours = inSite(texts, languages);
     const inLanguages = ours.length > 0 ? ours : inSite(texts, LanguageSchema.options);
     if (unsupported !== null || inLanguages.length === 0) {

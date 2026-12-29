@@ -1,20 +1,3 @@
-/**
- * The desk's Mail tab over HTTP (#156, ADR 0010). Every action posts to a
- * path under `/admin/tab/mail/` and goes to the pipeline through the
- * `DeskMail` port, which audits it without the address; the site writes
- * nothing and never binds the private database.
- *
- * An action that changes something and has nothing more to show (hold,
- * release, a test of the edition, a send, a delivery save, a delete) goes
- * back to the tab (303) with a notice, so a reload does not repeat it. An
- * action whose answer holds addresses (find, add) draws the tab again:
- * addresses never go into a link. Exports answer with the file.
- *
- * Two reads are pages of their own: the next edition as it would go out
- * now, and the email being written as a reader of a language gets it (the
- * composer's preview frame). Both are email HTML, so their answer carries
- * its own policy: inline styles, no scripts, framed by the desk only.
- */
 import type { Language } from "@bd/contracts";
 import type { DeskMailAdd, DeskMailDraft, DeskMailFile } from "@bd/ports";
 import { MAIL_PATH, type MailState } from "../pages/desk-mail.tsx";
@@ -33,7 +16,6 @@ const text = (form: FormData, name: string): string => {
 const langOf = (s: string | null): Language =>
   (LANGS as readonly string[]).includes(s ?? "") ? (s as Language) : "en";
 
-/** The draft the composer posts: `template`, `to`, `subject` and `v.<lang>.<field>`. */
 export function readDraft(form: FormData): DeskMailDraft {
   const to = text(form, "to");
   const versions: Record<string, Record<string, string>> = {};
@@ -51,7 +33,6 @@ export function readDraft(form: FormData): DeskMailDraft {
   };
 }
 
-/** The preview frame's draft, from its query; whatever is not a draft's shape is dropped. */
 export function parseDraft(raw: string | null): DeskMailDraft {
   let value: unknown = null;
   try {
@@ -81,7 +62,6 @@ export function parseDraft(raw: string | null): DeskMailDraft {
   };
 }
 
-/** The tab drawn again with `state`, everything read afresh. */
 async function drawMail(r: TabRequest, state: MailState, status: number): Promise<Response> {
   const mail = r.mail;
   const [data, view] = await Promise.all([
@@ -108,7 +88,6 @@ function file(f: DeskMailFile): Response {
   });
 }
 
-/** Email HTML for the desk only: its own styles inline, no scripts, framed by the desk alone. */
 export function emailPage(html: string, status = 200): Response {
   return new Response(html, {
     status,
@@ -131,7 +110,6 @@ export function emailPage(html: string, status = 200): Response {
 
 type Handler = (r: TabRequest, form: FormData) => Promise<Response>;
 
-/** Each handler, with the port; the tab says so when there is no pipeline to ask. */
 const withMail =
   (
     body: (
@@ -151,7 +129,6 @@ const withMail =
     return body({ ...r, mail: r.mail }, form);
   };
 
-/** The settings a delivery save may change, by the form's field names. */
 const DELIVERY_FIELDS = {
   method: "mailDelivery",
   fromName: "mailFromName",
@@ -345,7 +322,6 @@ export const MAIL_HANDLERS: Record<string, Handler> = {
     return result.kind === "deleted" ? back(r, "deleted") : drawMail(r, { person: null }, 404);
   }),
 
-  // "Resume sending" (#156): one step, since it only undoes a pause.
   [`${MAIL_PATH}/resume`]: withMail(async (r, form) => {
     const result = await r.mail.mailResume(r.editor, text(form, "id"));
     if (result.kind === "missing") return drawMail(r, { person: null }, 404);
@@ -355,7 +331,6 @@ export const MAIL_HANDLERS: Record<string, Handler> = {
   [`${MAIL_PATH}/export`]: withMail(async (r) => file(await r.mail.mailExportList(r.editor))),
 };
 
-/** The notices `?done=` says on the Mail tab, by the block they belong to. */
 export const MAIL_DONE: Record<string, { block: MailStateBlock; key: StringKey; alert: boolean }> =
   {
     held: { block: "nx", key: "mail.held", alert: false },
@@ -373,13 +348,8 @@ export const MAIL_DONE: Record<string, { block: MailStateBlock; key: StringKey; 
 
 type MailStateBlock = NonNullable<MailState["notice"]>["block"];
 
-/** The preview, which the composer also posts to: a long draft does not fit in a URL (#156 review). */
 export const MAIL_PREVIEW_PATH = `${MAIL_PATH}/preview`;
 
-/**
- * The two reads that are pages of their own, by path: GET, and POST for the
- * preview, whose form (`lang`, `draft`) is read like its query.
- */
 export const MAIL_READS: Record<
   string,
   (r: TabRequest, url: URL, form: FormData | null) => Promise<Response>

@@ -281,7 +281,6 @@ export function runModel(
   prompts: DriverPrompts | null = null,
   providerKeyHosts: ProviderKeyHosts = {},
   workersAi: WorkersAi | null = null,
-  /** US dollars the run may spend on priced providers (`spend.ts`); null: no limit. */
   allowance: number | null = null,
 ): RunModel {
   if (name === "fake") {

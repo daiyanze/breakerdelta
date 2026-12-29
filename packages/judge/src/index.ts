@@ -49,9 +49,7 @@ export interface ResolvedProvider {
   model: string;
   /** Resolved key. Omit for endpoints that need none (local models, bridge). */
   apiKey?: string;
-  /** `off`: the request asks for no reasoning pass (`thinkingOff`). */
   thinking?: "off" | undefined;
-  /** What its tokens cost; absent: not counted toward the run's budget. */
   price?: TokenPrice | undefined;
 }
 
@@ -172,7 +170,6 @@ class HeldBackError extends Error {
   }
 }
 
-/** A priced provider skipped because the run's allowance is spent (`budget.ts`). */
 class OverBudgetError extends Error {
   constructor() {
     super("over the model budget");
@@ -233,7 +230,6 @@ export interface ChainOptions {
    * every call goes at once and a 429 moves on to the next provider.
    */
   gate?: ProviderGate;
-  /** What the run may still spend on priced providers (`budget.ts`). Absent: no limit. */
   spend?: SpendGuard;
 }
 
@@ -365,12 +361,6 @@ export function readUsage(raw: unknown): Usage {
   return out;
 }
 
-/**
- * The request fields that ask a provider to answer without a reasoning pass.
- * Workers AI (the binding, or its HTTP endpoint) ignores DeepSeek's field:
- * its models take the switch through their chat template, under a name that
- * depends on the model, so both names are sent.
- */
 function thinkingOff(baseUrl: string): Record<string, unknown> {
   const url = URL.parse(baseUrl);
   return url?.protocol === "workers-ai:" || url?.hostname === "api.cloudflare.com"

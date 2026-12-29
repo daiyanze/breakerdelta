@@ -1,17 +1,9 @@
-/*
- * The correction notice (design system component Notice, board 03, #127): a
- * 1px `ink` frame with a second 1px outline 3px outside it, square corners,
- * its title "用 `red` 加粗". Phone sizes first; from the two-column
- * breakpoint (`TWO_COLUMNS_FROM`) the desktop ones. The markup is
- * `Notice.tsx`.
- */
 @layer primitives {
   .Notice {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
     min-width: 0;
-    /* Room for the outline, which is drawn outside the box. */
     margin: var(--space-1);
     padding: var(--space-4);
     border: var(--rule-thin) solid var(--ink);

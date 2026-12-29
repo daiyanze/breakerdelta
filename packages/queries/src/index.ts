@@ -1,11 +1,3 @@
-/**
- * The database query layer (#57): the read contracts' `ReadQueries` over the
- * Database port, on bun:sqlite and D1 alike. It passes the same contract
- * checks as the fixture layer (ADR 0017) and never writes (invariant 7).
- *
- * Make one per request: the clock, the settings and the board are read once,
- * so every part of a page is as of the same run.
- */
 import type { ReadQueries, Settings } from "@bd/contracts";
 import { archive } from "./archive.ts";
 import { shareCard } from "./cards.ts";
@@ -24,11 +16,6 @@ export function createDatabaseReadQueries(deps: QueryDeps): ReadQueries {
   return createDatabaseLayer(deps).queries;
 }
 
-/**
- * The query layer and the settings it reads, read once for both: the site's
- * page cache (#70) keys a page by them, so a settings change is seen on the
- * next request.
- */
 export function createDatabaseLayer(deps: QueryDeps): {
   queries: ReadQueries;
   settings: () => Promise<Settings>;
@@ -37,12 +24,6 @@ export function createDatabaseLayer(deps: QueryDeps): {
   return { queries: readQueriesOver(ctx), settings: () => ctx.settings() };
 }
 
-/**
- * The layer over one context, which is one request's (`queryContext`). The
- * site meta and the latest edition are kept once read: the site reads the
- * meta before routing and the page reads it again, and every page reads the
- * latest edition for its masthead (#514).
- */
 function readQueriesOver(ctx: QueryContext): ReadQueries {
   let meta: ReturnType<ReadQueries["siteMeta"]> | undefined;
   let latest: ReturnType<ReadQueries["edition"]> | undefined;

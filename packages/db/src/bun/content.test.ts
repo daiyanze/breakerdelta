@@ -1,4 +1,3 @@
-/** `readOnlyContent` on files in WAL mode, as the pipeline keeps its own (L23). */
 import { Database as SQLite } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
@@ -32,7 +31,6 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-/** A connection with the pipeline's settings (`server.ts`), and a table of two rows. */
 function writer(): SQLite {
   const sqlite = new SQLite(path, { create: true });
   writers.push(sqlite);
@@ -43,7 +41,6 @@ function writer(): SQLite {
   return sqlite;
 }
 
-/** The content database; fails the test when there is none. */
 function opened(): Database {
   const db = content.open();
   if (db === null) throw new Error("no database");
@@ -56,7 +53,6 @@ const rejection = (p: Promise<unknown>) =>
     (err: { code?: string }) => err.code,
   );
 
-/** What `open()` throws, or null when it does not. */
 function openError(): { name: string; code?: string } | null {
   try {
     content.open();
@@ -66,7 +62,6 @@ function openError(): { name: string; code?: string } | null {
   }
 }
 
-/** The files of the folder this process has open, counted without collecting garbage. */
 function openFiles(): string[] {
   if (process.platform === "linux") {
     return readdirSync("/proc/self/fd").flatMap((fd) => {
@@ -74,7 +69,7 @@ function openFiles(): string[] {
         const target = readlinkSync(`/proc/self/fd/${fd}`);
         return target.startsWith(dir) ? [target] : [];
       } catch {
-        return []; // the descriptor that read the list is closed by now
+        return [];
       }
     });
   }
@@ -84,10 +79,6 @@ function openFiles(): string[] {
   return lines.filter((line) => line.startsWith(`n${dir}`)).map((line) => line.slice(1));
 }
 
-/**
- * A WAL writer in another process, as beside the site's reader in this one:
- * its own files are not in this process's list.
- */
 async function writerProcess(): Promise<{ stop(): Promise<void> }> {
   const code = `
     const { Database } = require("bun:sqlite");
@@ -154,7 +145,6 @@ describe("readOnlyContent", () => {
   test("a write is refused with SQLITE_READONLY and changes no row", async () => {
     const w = writer();
     const db = opened();
-    // A writable handle with `query_only` set would take writes after this.
     await db.run("PRAGMA query_only = 0");
     expect(await rejection(db.run("INSERT INTO t VALUES (9, 'z')"))).toBe("SQLITE_READONLY");
     const batch = [{ sql: "UPDATE t SET name = 'z'" }, { sql: "DELETE FROM t" }];
@@ -164,7 +154,6 @@ describe("readOnlyContent", () => {
       { id: 1, name: "a" },
       { id: 2, name: "b" },
     ]);
-    // A refused batch leaves no transaction open: reads go on.
     expect(await db.first("SELECT COUNT(*) AS n FROM t")).toEqual({ n: 2 });
   });
 
@@ -183,7 +172,7 @@ describe("readOnlyContent", () => {
       const other = await writerProcess();
       try {
         expect(await opened().all("SELECT id FROM t")).toEqual([{ id: 1 }]);
-        expect(openFiles()).toContain(path); // the count sees an open file
+        expect(openFiles()).toContain(path);
         content.close();
         expect(openFiles()).toEqual([]);
       } finally {
@@ -192,8 +181,6 @@ describe("readOnlyContent", () => {
     },
   );
 
-  // Apple's SQLite throws here (probe P3). SQLite 3.53 makes the two files and
-  // reads; which of the two a system does is not asserted.
   test("a WAL file with no -wal and -shm: read, or a throw that leaves no file open", async () => {
     const other = await writerProcess();
     copyFileSync(path, join(dir, "copy"));
@@ -209,7 +196,6 @@ describe("readOnlyContent", () => {
     expect(await opened().first("SELECT 1 AS one")).toEqual({ one: 1 });
   });
 
-  /** A file that is a database, made elsewhere and put in `content.db`'s place. */
   function replaceWithDatabase() {
     const elsewhere = mkdtempSync(join(tmpdir(), "bd-content-new-"));
     const made = new SQLite(join(elsewhere, "new.db"), { create: true });
@@ -222,7 +208,6 @@ describe("readOnlyContent", () => {
   }
 
   for (const [what, codes, plant] of [
-    // Apple's SQLite refuses to open a directory; the one Bun ships elsewhere fails to read it.
     ["a directory", /^SQLITE_(CANTOPEN|IOERR_READ)$/, () => mkdirSync(path)],
     [
       "a file that is not a database",

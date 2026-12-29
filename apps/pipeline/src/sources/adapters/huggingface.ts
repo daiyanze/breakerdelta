@@ -1,8 +1,3 @@
-/**
- * Hugging Face trending models (`huggingface`) and trending Spaces
- * (`hf_spaces`): the Hub API lists repos by trending score. An entry names
- * its repo by ID (`org/name`); the page URL is built from it.
- */
 import { type Adapter, ParseError, type SourceItem } from "../adapter.ts";
 import { cleanText, count, pageUrl, parseDate, parseJson, records } from "../parse.ts";
 

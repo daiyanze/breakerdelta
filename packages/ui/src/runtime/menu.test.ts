@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { closeMenus, MENU_ATTRIBUTE, type MenuElement, type MenuPage, watchMenus } from "./menu.ts";
 
-/** A stand-in for an open `<details data-menu>` holding the nodes in `holds`. */
 function menu(name: string, holds: readonly string[], log: string[]) {
   const m: MenuElement & { name: string } = {
     name,

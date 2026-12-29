@@ -1,7 +1,3 @@
-/**
- * The footer's "Follow" column (owner, 2026-12-19), from the `socialX`
- * setting: none by default, so a self-hosted instance names no account.
- */
 import { describe, expect, test } from "bun:test";
 import type { ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";

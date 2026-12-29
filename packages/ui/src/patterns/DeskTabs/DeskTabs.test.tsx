@@ -20,7 +20,6 @@ const state = (name: string) => {
   return props;
 };
 
-/** Each tab: its name, whether it is selected, and the panel it controls. */
 const tabs = (html: string) =>
   [...html.matchAll(/<a role="tab"([^>]*)>([^<]*)<\/a>/g)].map(([, attributes = "", name]) => ({
     name,
@@ -29,7 +28,6 @@ const tabs = (html: string) =>
     tabindex: /tabindex="([^"]*)"/.exec(attributes)?.[1],
   }));
 
-/** Each panel: its id and whether it is hidden. */
 const panels = (html: string) =>
   [...html.matchAll(/<section class="DeskTabs-panel" role="tabpanel"([^>]*)>/g)].map(
     ([, attributes = ""]) => ({

@@ -1,13 +1,3 @@
-/**
- * Early signals as of one run (#677; ADR 0038, section 7): radar's
- * resonances (`resonancesAt`), highest early score first, at most
- * `earlyShown`, each with its event facts. `score` is its latest attention
- * round (`topic_attention`; 0 with none, when the gate is off).
- *
- * An early signal is unconfirmed: it has no summary and shows no model
- * text. It is named by one of its own echoes' titles and links to that
- * echo's URL, both from the stored row (invariant 2).
- */
 import type { EarlySignal } from "@bd/contracts";
 import { roundScore } from "@bd/core";
 import { sql } from "drizzle-orm";
@@ -22,7 +12,6 @@ export async function earlySignals(ctx: QueryContext, slot: string): Promise<Ear
   const passed = await resonancesAt(ctx, slot, earlyShown);
   if (passed.length === 0) return [];
   const ids = passed.map((r) => r.id);
-  // Each topic's latest round by this run: its rows of the highest slot.
   const votes = await ctx.db.values<[string, number]>(sql`
     SELECT a.topic_id, a.score FROM topic_attention a
     WHERE a.slot = (SELECT MAX(b.slot) FROM topic_attention b
@@ -32,9 +21,6 @@ export async function earlySignals(ctx: QueryContext, slot: string): Promise<Ear
   const rounds = new Map<string, number[]>();
   for (const [id, score] of votes) rounds.set(id, [...(rounds.get(id) ?? []), score]);
 
-  // Each topic's echoes by this run: how many, the first sighting, and
-  // the echo that names it. A title with a link in it names it last, as
-  // for a wave's own headline (`sourceHeadlines` in waves.ts).
   type Row = [string, number, number, string, string, string, string];
   const rows = await ctx.db.values<Row>(sql`
     SELECT topic_id, n, first, group_id, url, lang, title FROM (

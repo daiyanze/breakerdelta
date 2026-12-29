@@ -5,10 +5,6 @@ import { createFixtureReadQueries } from "@bd/fixtures";
 import { prefixOf } from "../core/languages.ts";
 import { createSite } from "../core/site.ts";
 
-// An edition's own page and the runs the pages offer as papers. The
-// newsstand and its Back issues drawer are on no page for now (owner,
-// 2026-12-19): the box's rack and the mosaic's tile name the newest runs.
-
 const busy = createFixtureReadQueries("busy");
 const LATEST = "20261119T0500";
 const OLDER = "20261119T0200";
@@ -17,13 +13,11 @@ const visit = (q: ReadQueries, path: string) =>
   createSite(() => q).fetch(new Request(`http://x${path}`));
 const html = async (q: ReadQueries, path: string) => (await visit(q, path)).text();
 
-/** The papers on the mosaic's editions tile, newest first. */
 const rack = (page: string) =>
   [...page.matchAll(/<a class="Mosaic-paper" href="([^"]+)" aria-label="([^"]+)">([^<]+)</g)].map(
     ([, href, label, time]) => ({ href, label, time }),
   );
 
-// The stand of editions is gone; the cat alone is back, on the subscribe button's small newsstand (owner, 2026-12-20).
 describe("the newsstand of editions is on no page (owner, 2026-12-19)", () => {
   test("not on the latest front page, an edition's page or the back issues, nor with a day in the URL", async () => {
     for (const path of [
@@ -52,21 +46,17 @@ describe("an edition has its own URL", () => {
     expect(res.status).toBe(200);
     const page = await res.text();
     expect(page).toContain("<title>The 11:00 edition, Nov 19 · Breaker Delta</title>");
-    // The dateline names the edition; under the news, the way back.
     expect(page).toContain('<span class="LandingNameplate-edition">No. 41 11:00 edition</span>');
     expect(page).toContain(
       '<a class="btn" data-size="small" href="/">Back to the latest edition</a>',
     );
-    // The whole page is that edition's: its waves, not the latest ones.
     const then = (await busy.edition({ slot: OLDER }))?.ranking.map((r) => r.slug) ?? [];
     const now = (await busy.edition())?.ranking.map((r) => r.slug) ?? [];
-    // The modules, then the briefs under them: every wave once.
     const waves = (p: string) =>
       [...p.matchAll(/<a class="FrontSheet-(?:link|row-link)" href="\/topic\/([^"]+)"/g)].map(
         (m) => m[1],
       );
     expect([...waves(page)].sort()).toEqual([...then].sort());
-    // The latest edition's own page shows its own.
     const latest = waves(await html(busy, `/edition/${LATEST}`));
     expect(latest).toEqual(waves(await html(busy, "/")));
     expect(latest[0]).toBe(now[0]);
@@ -87,7 +77,6 @@ describe("an edition has its own URL", () => {
       ["a", "Previous edition", expect.stringMatching(/^\/edition\/\d{8}T\d{4}$/)],
       ["span", "Next edition", undefined],
     ]);
-    // From an earlier one, both steps lead somewhere.
     const older = await html(busy, `/edition/${OLDER}`);
     expect(
       older.match(/<a class="LandingNameplate-step" href="\/edition\/\d{8}T\d{4}">/g)?.length,

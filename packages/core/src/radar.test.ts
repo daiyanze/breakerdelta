@@ -87,7 +87,6 @@ describe("toObs (ADR 0038, section 2)", () => {
       tier: "diffusion",
       kind: "media",
       role: "editorial",
-      // A host reserved for examples falls back to the group (#658).
       participant: "group:tech_media",
       outlinks: [],
       hits: 7,

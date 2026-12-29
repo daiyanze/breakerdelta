@@ -1,45 +1,22 @@
 /** @jsxImportSource dicranum */
-/**
- * The desk's row of tabs (#139, board 24), an island for switching tabs in
- * place. `DeskTabs.tsx` renders it above the panels it controls.
- *
- * Each tab is a link to the desk with that tab open, so without scripts a
- * click loads it from the server. With scripts a click (or an arrow key,
- * Home or End on the row) selects the tab in place: it shows that panel,
- * hides the others by their `hidden` attribute, and puts the tab's address
- * in the location bar so a reload keeps it. A click with a modifier key
- * opens the link as usual. The row looks as dicranum's `Tabs` does (its
- * `tabs` classes); it is not that component because the server draws every
- * panel, for a page without scripts.
- *
- * It imports `island.ts` directly, not the runtime's index, so the renderer
- * never reaches its browser bundle.
- */
 import { signal } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { island } from "../../runtime/island.ts";
 
 export interface DeskTabLink {
-  /** The tab's key, as `selected` names it. */
   id: string;
-  /** The tab's name, finished text. */
   label: string;
-  /** The desk with this tab open. */
   href: string;
-  /** The element ids of the tab and of the panel it shows. */
   tabId: string;
   panelId: string;
 }
 
 export interface DeskTabsListProps {
-  /** The row's accessible name, "Desk". */
   label: string;
   tabs: readonly DeskTabLink[];
-  /** The open tab's `id`. */
   selected: string;
 }
 
-/** The tab a key moves to from `at` among `count`, or null for a key that moves nothing. */
 export function moveTo(key: string, at: number, count: number): number | null {
   if (key === "ArrowRight") return (at + 1) % count;
   if (key === "ArrowLeft") return (at - 1 + count) % count;

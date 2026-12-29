@@ -3,9 +3,6 @@ import type { ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { createSite } from "../core/site.ts";
 
-// The data page (owner, 2026-12-27 and 12-28), as the site serves it. The
-// site core cannot import fixtures (check-deps), so it is checked here.
-
 const get = (q: ReadQueries, path: string) =>
   createSite(() => q).fetch(new Request(`http://x${path}`));
 
@@ -17,7 +14,6 @@ async function page(q: ReadQueries, path: string): Promise<string> {
 
 const busy = () => createFixtureReadQueries("busy");
 
-/** The props the desk's island is given. */
 function deskProps(html: string): {
   rows: { slug: string; href: string; peak: number; day: string; category: string | null }[];
   words: { locale: string; rows: string };
@@ -32,7 +28,6 @@ describe("the data page", () => {
   test("one h1, dicranum's sheet and theme, and the desk with the month's waves, tallest first", async () => {
     const html = await page(busy(), "/data");
     expect(html.match(/<h1/g)).toHaveLength(1);
-    // The page's head as a section page's: its page, its name, the span (owner's prototype, 2026-12-28).
     expect(html).toMatch(
       /<header class="DataDesk-head"><span class="DataDesk-head-note">Page 11<\/span><h1 class="DataDesk-head-title">Data<\/h1><span class="DataDesk-head-note">[^<]+, \d+ waves<\/span><\/header>/,
     );
@@ -60,7 +55,6 @@ describe("the data page", () => {
     const sources = html.indexOf('<div id="sources">');
     expect(desk).toBeGreaterThan(-1);
     expect(sources).toBeGreaterThan(desk);
-    // A group is named, and has no page of its own to go to (owner, 2026-12-29).
     expect(html.slice(sources)).toContain('<span class="SourceRow-link">');
     expect(html).not.toContain('href="/sources/');
   });
@@ -71,7 +65,6 @@ describe("the data page", () => {
     expect(html).toMatch(/符合条件的有 \d+ 道浪，\d+ 条回波/);
     const props = deskProps(html);
     expect(props.words.locale).toBe("zh-Hans");
-    // Unfilled: the island fills them as the reader narrows the rows.
     expect(props.words.rows).toBe("第 {from} 到 {to} 条，共 {of} 条");
     expect(props.count).toBe("符合条件的有 {count} 道浪，{echoes} 条回波");
     for (const row of props.rows) expect(row.href).toBe(`/zh-hans/topic/${row.slug}`);

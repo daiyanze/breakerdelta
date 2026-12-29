@@ -1,20 +1,10 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicranum/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import { MASCOT_WIDTH } from "../../tokens/index.ts";
 import css from "./Mascot.css" with { type: "text" };
 import mascotStates from "./Mascot.states.tsx";
 import { BREAKER_POSES, DELTA_POSES, Mascot, type MascotProps } from "./Mascot.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 const all = Object.values(mascotStates.states);
 const delta = all.filter((p) => p.mascot === "delta");
@@ -50,7 +40,6 @@ describe("the colours", () => {
   test("pure white is on the gull alone", () => {
     for (const html of svgs(delta)) expect(html).not.toContain("Mascot-fill-white");
     expect(css.match(/var\(--mascot-white\)/g)).toHaveLength(1);
-    // The letter is not the gull.
     const letter = body(<Mascot mascot="breaker" pose="letter" />);
     expect(letter).toMatch(/<rect class="Mascot-fill-pale /);
   });
@@ -88,7 +77,6 @@ describe("the colours", () => {
       const [, property = "", name = ""] = /^Mascot-(fill|stroke)-(.+)$/.exec(c) ?? [];
       const rule = new RegExp(`\\.${c} \\{([^}]*)\\}`).exec(css)?.[1]?.replace(/\s+/g, " ").trim();
       const own = `${property}: var(--${variable[name] ?? name});`;
-      // `pale` is the light paper in both themes.
       expect(rule).toBe(name === "pale" ? `color-scheme: light; ${own}` : own);
     }
   });

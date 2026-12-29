@@ -36,7 +36,6 @@ function landingWith(beats: readonly Beat[], outcome: SubscribeOutcome = "sent")
 }
 
 const footerOf = (html: string) => html.slice(html.indexOf('<footer class="Footer">'));
-/** The front page's coupon, where the form is (owner, 2026-12-27: the footer has none). */
 const couponOf = (html: string) => {
   const from = html.indexOf('<aside class="LandingFront-coupon"');
   return html.slice(from, html.indexOf("</aside>", from));
@@ -102,7 +101,6 @@ describe("the front page's coupon (owner, 2026-12-28)", () => {
     expect(html).toContain(`name="since" value="${NOW}"`);
     expect(html).toContain(`href="${first.origin}/ja/privacy"`);
     expect(html).toContain(STRINGS.ja["landing.front.coupon.text"]);
-    // Breaker carries the letter on the coupon's corner, not beside the form's label.
     expect(html).not.toContain("SubscribeForm-heading");
     expect(html).toContain('data-mascot="breaker" data-pose="letter"');
   });
@@ -172,7 +170,6 @@ describe("the subscribe form's post (issue 487)", () => {
   }
 
   test("with two beats, the chosen one gets the post, and it stays chosen", async () => {
-    // An answer that keeps the form (a sent answer replaces it).
     const { landing, asked } = landingWith(two, "invalid");
     const res = await landing.fetch(
       post({ email: "a@example.com", website: "", since: "1", beat: "climate" }),

@@ -1,4 +1,3 @@
-/** The content of the desk's five tabs on the site (#140): what they show, previews, writes. */
 import { describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
 import type {
@@ -52,13 +51,11 @@ const QUIET = {
   lastSeenAt: Date.UTC(2026, 9, 1, 8),
 };
 
-/** What the fake's deletion reads and writes answer (#460); tests change it. */
 const deleteAnswer: { found: DeskDeletableList; result: DeskDeleteResult } = {
   found: { topics: [QUIET], total: 1, echoes: 3 },
   result: { kind: "ok", topics: 1, echoes: 3, more: 0, purged: true },
 };
 
-/** What the fake's slot retry answers (#453), and whether its latest scan may be retried; tests change it. */
 const retryAnswer: {
   result: DeskRetryResult;
   retryable: boolean;
@@ -250,7 +247,6 @@ describe("desk tabs (#140)", () => {
     expect(html).toContain("Correct: add a note under the summary");
     expect(html).toContain("Six banks go offline, version 1");
     expect(html).toContain("14:00");
-    // The scan's counts: groups, new echoes, summaries.
     const scans = html.slice(html.indexOf('id="DeskTabs-panel-scans"'));
     const cells = [...scans.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((m) =>
       (m[1] ?? "").replace(/<[^>]*>/g, ""),
@@ -340,7 +336,6 @@ describe("desk tabs (#140)", () => {
 
   test("warns beside summaries per scan when pages per scan are fewer than twice it (#663)", async () => {
     const { actions } = fakeActions();
-    // Defaults: 3 summaries, 9 pages: no warning.
     expect(await (await site(actions)("/admin?tab=settings")).text()).not.toContain(
       "enrichPagesPerRun",
     );

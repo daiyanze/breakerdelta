@@ -3,9 +3,6 @@ import type { DocPage } from "./content.ts";
 import { createDocs } from "./docs.ts";
 import { DOCS_ORIGIN } from "./pages.tsx";
 
-// #647: the docs are indexed at their own address only, and every page
-// names its address there, with a description and share tags.
-
 const page = (lang: DocPage["lang"], path: string, title: string): DocPage => ({
   lang,
   path,

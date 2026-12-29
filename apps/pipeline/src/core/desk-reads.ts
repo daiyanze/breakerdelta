@@ -1,12 +1,3 @@
-/**
- * What the desk's tabs read (#140): the source groups for Settings, a topic
- * to correct for Topics, the summary versions for Corrections and the runs
- * for Scans. Reads only, so none writes an audit row; every action the tabs
- * take is one of `DeskActions`' writes, each audited in its own batch.
- *
- * Echo titles are the sources' own text, shown to the editor as text and
- * never sent to a model (invariant 6).
- */
 import { belongDecision } from "@bd/core";
 import type {
   Database,
@@ -17,24 +8,16 @@ import type {
   DeskTopic,
 } from "@bd/ports";
 
-/** Topics `findTopics` returns at most. */
 export const DESK_TOPICS_FOUND = 5;
-/** Echoes listed per topic found, newest first. */
 export const DESK_TOPIC_ECHOES = 30;
-/** Corrections listed per topic found, newest first. */
 export const DESK_TOPIC_EDITS = 5;
-/** Summary versions the Corrections tab offers. */
 export const DESK_SUMMARIES = 50;
-/** Days of belonging answers the Topics tab shows (ADR 0047). */
 export const DESK_CHECK_DAYS = 7;
-/** Echoes found not to belong it lists, latest answer first. */
 export const DESK_CHECKS = 200;
-/** Runs the Scans tab lists. */
 export const DESK_SCANS = 12;
 
 type Titles = { lang: string; text: string }[];
 
-/** The titles of each topic's latest published summary version, by topic id. */
 async function latestTitles(database: Database, topicIds: string[]): Promise<Map<string, Titles>> {
   const out = new Map<string, Titles>();
   if (topicIds.length === 0) return out;
@@ -74,13 +57,11 @@ export async function readSourceGroups(database: Database): Promise<DeskSourceGr
   }));
 }
 
-/** A topic found, before the desk adds whether it may be deleted (`desk.ts`, #460). */
 export type FoundTopic = Omit<DeskTopic, "deletable">;
 
 export async function findDeskTopics(database: Database, query: string): Promise<FoundTopic[]> {
   const q = query.trim();
   if (q === "") return [];
-  // A slug first, following merges; then names and published titles.
   const bySlug = await database.first<{ id: string; mergedInto: string | null }>(
     "SELECT id, merged_into AS mergedInto FROM topics WHERE slug = ?",
     q,
@@ -99,9 +80,6 @@ export async function findDeskTopics(database: Database, query: string): Promise
     }
     ids = [id];
   } else {
-    // `instr` on `lower`, not `LIKE`: D1 refuses a pattern over 50 bytes.
-    // Both sides fold ASCII letters only, as `LIKE` did, so what matches is
-    // unchanged.
     const needle = q.replace(/[A-Z]/g, (c) => c.toLowerCase());
     const rows = await database.all<{ id: string }>(
       `SELECT t.id AS id FROM topics t
@@ -198,10 +176,6 @@ export async function readDeskSummaries(database: Database): Promise<DeskSummary
   }));
 }
 
-/**
- * The latest runs for the Scans tab. The latest one is `retryable` (#453)
- * while no runner holds its lease at `now` and no retry of it is pending.
- */
 export async function readDeskScans(database: Database, now: number): Promise<DeskScan[]> {
   const runs = await database.all<{
     slot: string;
@@ -311,21 +285,11 @@ export async function readDeskScans(database: Database, now: number): Promise<De
   return out;
 }
 
-/**
- * The class name of a failed step's error (`run_steps.error` is
- * `Name: message`, `runner.ts`): only the part before the first colon, so
- * no message text reaches the desk. A name that is not a plain identifier
- * reads as `Error`.
- */
 export function errorClass(error: string | null): string {
   const name = (error ?? "").split(":", 1)[0]?.trim() ?? "";
   return /^[A-Za-z_$][\w$]{0,63}$/.test(name) ? name : "Error";
 }
 
-/**
- * The counts of the summarize step's lists of wave ids (`SummarizeOutput`).
- * Only the lists' lengths are read; an output that is not JSON reads as none.
- */
 function summarizeLeft(output: string | null): DeskScan["summarize"] {
   if (output === null) return null;
   let parsed: unknown;
@@ -340,11 +304,6 @@ function summarizeLeft(output: string | null): DeskScan["summarize"] {
   return { failed: count("failed"), queued: count("queued"), noChain: count("noChain") };
 }
 
-/**
- * The belonging check's answers of the last `DESK_CHECK_DAYS` (ADR 0047):
- * how many echoes were checked and found not to belong, and those, by topic.
- * `doubtful` is `belongDecision`'s `hold`, over the topic's echoes now.
- */
 export async function readEchoChecks(database: Database, now: number): Promise<DeskEchoChecks> {
   const since = now - DESK_CHECK_DAYS * 86_400_000;
   const [counts, rows] = await Promise.all([
@@ -403,7 +362,6 @@ export async function readEchoChecks(database: Database, now: number): Promise<D
     });
   }
   const ids = [...topics.keys()];
-  // One parameter for the ids: D1 binds at most 100 values.
   const sizes = await database.all<{ id: string; total: number; off: number }>(
     `SELECT e.topic_id AS id, COUNT(*) AS total,
        SUM(COALESCE(c.belongs = 0 AND c.restored_at IS NULL, 0)

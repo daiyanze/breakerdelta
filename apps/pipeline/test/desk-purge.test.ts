@@ -1,4 +1,3 @@
-/** Desk writes a page can show purge the site's pages after them (ADR 0027, #545). */
 import { describe, expect, test } from "bun:test";
 import type { DeskEditor, PurgeRequest, SiteCache } from "@bd/ports";
 import { createDeskActions, PAGE_WRITES } from "../src/core/desk.ts";

@@ -1,10 +1,4 @@
 /// <reference path="./sql.d.ts" />
-/**
- * The migrations, embedded in the build: the content database's, and the
- * private database's (#81, `PRIVATE_MIGRATIONS`, bd-private). `bun build --compile` bundles text
- * imports, so the local executable needs no `packages/db/migrations` folder.
- * Add a line here with every new migration; a test fails if one is missing.
- */
 import m0000 from "../../../../packages/db/migrations/0000_init.sql" with { type: "text" };
 import m0001 from "../../../../packages/db/migrations/0001_run_steps.sql" with { type: "text" };
 import m0002 from "../../../../packages/db/migrations/0002_content.sql" with { type: "text" };
@@ -118,7 +112,6 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: "0030_echo_checks.sql", sql: m0030 },
 ];
 
-/** The private database's migrations (`packages/private-db/migrations`), applied to its own file. */
 export const PRIVATE_MIGRATIONS: readonly Migration[] = [
   { name: "0000_subscribers.sql", sql: p0000 },
   { name: "0001_subscriber_token_key.sql", sql: p0001 },

@@ -12,14 +12,10 @@ list), `invalid`, or `failed` past the rate limit. The form links to the
 privacy policy and carries the bot check's hidden fields. The flow itself
 (confirm link, preferences, unsubscribe) is checked by
 `apps/web/src/local/{subscribe,subscription,confirm}.test.ts` and
-`apps/pipeline/test/subscriptions.test.ts`. Every state is also in `/_catalog`,
-`SubscribeForm` and `MailAnswer`.
+`apps/pipeline/test/subscriptions.test.ts`.
 
 **How to reach it.** `/` on a `busy` instance, the footer; in a browser.
-The states: `/_catalog?theme=light|dark&lang=en&shot=SubscribeForm/<state>`
-(`resting`, `sending`, `sent`, `invalid`, `already`, `failed`, `long`,
-`zh`, `ja`, `page`, `page-ja`) and `...&shot=MailAnswer/<state>` (`default`, `long`, `zh`,
-`ja`; `zh` and `ja` with `lang=zh` or `lang=ja`).
+The states are reached by submitting the form.
 
 **Correct looks like:**
 
@@ -53,17 +49,16 @@ The states: `/_catalog?theme=light|dark&lang=en&shot=SubscribeForm/<state>`
   the link) and absent from the accessibility tree.
 - A server's answer comes on a page of its own, its message already in the
   page, which a live region does not read out. So on load of
-  `SubscribeForm/failed`, `already` and `invalid` (each catalog state on
-  its own, `shot=`), `document.activeElement` is the field, whose
+  `failed`, `already` and `invalid`, `document.activeElement` is the field, whose
   `aria-describedby` names the message; on `sent` it is the message
   (`p.SubscribeForm-sent-text`); on `resting` and `sending` it is `body`.
-- On `SubscribeForm/already`, typing another address over the one answered
+- On `already`, typing another address over the one answered
   for and pressing "Not arriving? Send the last edition again" posts the
   answered address, `email=reader%40example.com`, not the edited one.
 - With scripts off: "reader" and Subscribe stay on the page with the
   browser's own message; the check runs on submit only.
-- Every `SubscribeForm` and `MailAnswer` state, in both themes, at 1440 and
-  390 wide: no sideways scroll (the `long` states' address breaks). The
+- Every state, in both themes, at 1440 and 390 wide: no sideways scroll (a
+  long address breaks). The
   errors are an icon and words in `red`, never colour alone.
 
 **Check it:**
@@ -71,8 +66,6 @@ The states: `/_catalog?theme=light|dark&lang=en&shot=SubscribeForm/<state>`
 ```sh
 bun scripts/verify-local.ts up --fixtures busy
 bun scripts/verify-local.ts get /
-bun scripts/verify-local.ts get "/_catalog?theme=light&lang=en&shot=SubscribeForm/invalid"
-bun scripts/verify-local.ts get "/_catalog?theme=dark&lang=en&shot=MailAnswer/default"
 # then, in a browser on the printed site URL, the steps above
 bun scripts/verify-local.ts down
 ```

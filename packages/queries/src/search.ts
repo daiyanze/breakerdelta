@@ -1,13 +1,3 @@
-/**
- * Search (#142's query): waves by their headlines and summary, echoes of the
- * last 14 days by their source's own title, sources by name and description.
- *
- * What matches is decided here, case-insensitively and with the range of
- * each match. The database only narrows the rows: it compares the longest
- * part of the query whose case SQLite's `lower` folds as well (ASCII, and
- * letters with no case), so it never drops a row that would match. Not
- * `LIKE`: D1 refuses patterns over 50 bytes.
- */
 import type { SearchResult } from "@bd/contracts";
 import { summaries, summaryTexts, topics } from "@bd/db";
 import { and, eq, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
@@ -21,11 +11,6 @@ type Match = SearchResult["waves"][number]["matches"][number];
 
 const ascii = (ch: string) => ch.charCodeAt(0) < 128;
 
-/**
- * Lower case that keeps every character's length, so ranges still fit the
- * text, and makes no ASCII letter of another one (the Kelvin sign): SQLite
- * would not, and the database must not drop a row this would match.
- */
 function fold(text: string): string {
   let out = "";
   for (const ch of text) {
@@ -35,7 +20,6 @@ function fold(text: string): string {
   return out;
 }
 
-/** Every place `needle` (folded) is in `text`, in UTF-16 units. */
 export function rangesIn(text: string, needle: string): { start: number; end: number }[] {
   const out: { start: number; end: number }[] = [];
   if (needle === "") return out;
@@ -46,7 +30,6 @@ export function rangesIn(text: string, needle: string): { start: number; end: nu
   return out;
 }
 
-/** The longest run of the folded query that SQLite folds the same way. */
 export function narrowBy(needle: string): string {
   const same = (ch: string) => ascii(ch) || (ch.toUpperCase() === ch && ch.toLowerCase() === ch);
   let best = "";
@@ -67,7 +50,6 @@ const matchesIn = (
     rangesIn(text, needle).map((range) => ({ field, lang, ...range })),
   );
 
-/** The waves whose latest shown summary, or whose source's title, may match. */
 async function waveMatches(ctx: QueryContext, slot: string, needle: string, part: string) {
   const { languages } = await ctx.settings();
   const has = (column: SQL) => sql`instr(lower(${column}), ${part}) > 0`;
@@ -94,7 +76,6 @@ async function waveMatches(ctx: QueryContext, slot: string, needle: string, part
   for (const { topicId, lang, body } of texts) {
     bodies.set(topicId, [...(bodies.get(topicId) ?? []), { lang, text: body }]);
   }
-  // A wave with no headline goes by its source's own title.
   const titled = await ctx.db.values<[string]>(sql`
     SELECT DISTINCT e.topic_id FROM echoes e JOIN topics t ON t.id = e.topic_id
     WHERE t.formed_at IS NOT NULL AND t.merged_into IS NULL AND e.first_slot <= ${slot}
@@ -111,7 +92,6 @@ async function waveMatches(ctx: QueryContext, slot: string, needle: string, part
   });
 }
 
-/** Up waves first, tallest on top; then flat ones, the last to go flat first. */
 const order = (a: { wave: Wave }, b: { wave: Wave }) =>
   Number(a.wave.state === "flat") - Number(b.wave.state === "flat") ||
   (b.wave.wentFlatAt ?? 0) - (a.wave.wentFlatAt ?? 0) ||
@@ -131,7 +111,6 @@ export async function search(ctx: QueryContext, query: string): Promise<SearchRe
             rangesIn(s.name, needle).length > 0 ||
             matchesIn("description", inSite(s.description, languages), needle).length > 0,
         );
-  // A group's name is in no language of its own.
   const named = found.map((s) => ({
     ...s,
     matches: [

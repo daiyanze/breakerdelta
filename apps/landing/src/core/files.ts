@@ -1,28 +1,19 @@
-/**
- * The landing page's sitemap and robots rules (#488). The sitemap lists the
- * front page in each language with its alternates, as the site's does
- * (`apps/web/src/core/files.ts`).
- */
 import type { Beat } from "./beats.ts";
 import { alternates, LANGUAGES, pathIn } from "./languages.ts";
 import { DOCS, REPOSITORY } from "./links.ts";
 
 export const SITEMAP_PATH = "/sitemap.xml";
 export const ROBOTS_PATH = "/robots.txt";
-/** For agents (AgentReady AR-READ-07, AR-FIND-04): what Breaker Delta is, and where each beat's files are. */
 export const LLMS_PATH = "/llms.txt";
 export const AI_CATALOG_PATH = "/.well-known/ai-catalog.json";
 
-/** Named on every page, for an agent that reads headers (AgentReady AR-READ-06). */
 export const AGENT_LINK_HEADER = [
   `<${LLMS_PATH}>; rel="alternate"; type="text/markdown"`,
   `<${AI_CATALOG_PATH}>; rel="ai-catalog"; type="application/ai-catalog+json"`,
 ].join(", ");
 
-/** The pages, by their path without a language. */
 const PAGES = ["/"] as const;
 
-/** Text for XML, as the site's `xml` (`apps/web/src/core/files.ts`): no character XML 1.0 forbids, five escapes. */
 const xml = (value: string) =>
   value
     .replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "")
@@ -70,11 +61,6 @@ export function serveRobots(url: URL): Response {
   );
 }
 
-/**
- * `llms.txt` (llmstxt.org): what Breaker Delta is, each live beat with its
- * files for agents (its own `llms.txt`, MCP server and OpenAPI document,
- * `apps/web/src/core/files.ts`), the docs and the repository.
- */
 export function serveLlms(url: URL, beats: readonly Beat[]): Response {
   const live = beats.filter((b) => b.live);
   const body = [
@@ -103,10 +89,6 @@ export function serveLlms(url: URL, beats: readonly Beat[]): Response {
   return text(body, "text/markdown");
 }
 
-/**
- * The AI Catalog (Agent-Card/ai-catalog 1.0): each live beat's own catalog,
- * nested, and the docs' `llms.txt`.
- */
 export function serveAiCatalog(url: URL, beats: readonly Beat[]): Response {
   const id = (name: string) => `urn:air:${url.hostname}:${name}`;
   const catalog = {

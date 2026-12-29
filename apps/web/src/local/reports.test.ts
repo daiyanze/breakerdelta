@@ -12,10 +12,6 @@ import {
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
 
-// The daily, weekly and monthly reports (owner, 2026-12-20), as the site
-// serves them. The site core cannot import fixtures (check-deps), so they
-// are checked here. The busy set's latest run is Thursday 2026-11-19.
-
 const busy = createFixtureReadQueries("busy");
 
 async function get(q: ReadQueries, path: string): Promise<Response> {
@@ -31,7 +27,6 @@ async function page(q: ReadQueries, path: string): Promise<string> {
 const main = (html: string) => html.slice(html.indexOf("<main"), html.indexOf("</main>"));
 const count = (text: string, part: string) => text.split(part).length - 1;
 
-/** The busy set with a change to its reports. */
 const changed = (change: (r: Report) => Report): ReadQueries => ({
   ...busy,
   report: async (opts) => {
@@ -50,15 +45,12 @@ describe("a report's page (owner, 2026-12-22)", () => {
     const out = main(html);
     expect(out).toContain('<h1 class="ReportIssue-head-title">Weekly</h1>');
     expect(out).toContain('<span class="ReportIssue-head-note">Nov 16 to Nov 22</span>');
-    // The page's own kind keeps its period; the others open their latest.
     expect(out).toContain(
       '<a class="ReportIssue-kind" href="/reports/daily">Daily</a>' +
         '<a class="ReportIssue-kind" href="/reports/weekly/2026-11-16" aria-current="page">Weekly</a>' +
         '<a class="ReportIssue-kind" href="/reports/monthly">Monthly</a>',
     );
     for (const wave of report.waves) {
-      // The tallest are ranked under the article, the rest are listed by category;
-      // the article may cite either again.
       expect([wave.slug, out.includes(` href="/topic/${wave.slug}"`)]).toEqual([wave.slug, true]);
     }
   });
@@ -102,7 +94,6 @@ describe("a report's page (owner, 2026-12-22)", () => {
     expect(article?.parts.length).toBeLessThanOrEqual(ARTICLE_WAVES);
     expect(article?.parts[0]?.waves.map((w) => w.slug)).toEqual([lead.slug]);
     for (const part of article?.parts.slice(1) ?? []) expect(part.text).toBeDefined();
-    // A lead with no summary is still the headline, with its wave and no words.
     const bare = articleOf({ waves: [{ ...lead, summaries: [] }], guide: null }, "en");
     expect(bare?.parts).toEqual([{ waves: [{ ...lead, summaries: [] }] }]);
     expect(articleOf({ waves: [], guide: null }, "en")).toBeNull();
@@ -150,7 +141,6 @@ describe("a report's page (owner, 2026-12-22)", () => {
     expect(html).toContain('id="report-launches"');
     expect(count(html, '<li class="ReportIssue-launch">')).toBe(report.launches.length);
     expect(html).toContain(`href="${report.launches[0]?.url}"`);
-    // A launch's line in the page's language (ADR 0045), and none in another.
     expect(html).toContain("把同一个提示词并排交给几个模型运行的笔记本");
     expect(html).not.toContain("A notebook that runs one prompt on several models");
   });
@@ -195,7 +185,6 @@ describe("a report's page (owner, 2026-12-22)", () => {
       ["/ja/reports/daily/2026-12-01", "next"],
     ]);
     expect(out).toContain("前の号：");
-    // The column and the phone's list: each issue twice, newest first.
     const issues = [
       ...out.matchAll(/<a class="ReportIssue-issue" href="([^"]+)"( aria-current="page")?>/g),
     ];
@@ -208,7 +197,6 @@ describe("a report's page (owner, 2026-12-22)", () => {
         ])
         .flat(),
     );
-    // An issue whose lead is gone shows its period alone.
     expect(out).toMatch(/reports\/daily\/2026-11-17"><strong>[^<]*17[^<]*<\/strong><\/a>/);
   });
 
@@ -233,12 +221,10 @@ describe("a report's page (owner, 2026-12-22)", () => {
 
   test("the back issues: a calendar of the reports there are; with none yet it says so (owner, 2026-12-28)", async () => {
     const out = main(await page(busy, "/zh-hans/reports"));
-    // The page's name is a small line; the calendar is the page (owner's prototype, 2026-12-28).
     expect(out).toContain('<h1 class="IssueCalendar-heading">往期</h1>');
     expect(out).not.toContain("PageHero");
     expect(out).toContain("<span>星期一</span>");
     expect(out).toContain("<span>星期日</span><span>这一周</span>");
-    // One month, its own report as a strip: the paper, the name, the lead, the figures.
     expect(count(out, '<section class="IssueCalendar-month"')).toBe(1);
     expect(out).toContain('id="issues-2026-11">2026年11月</h2>');
     expect(out).toContain(
@@ -248,7 +234,6 @@ describe("a report's page (owner, 2026-12-22)", () => {
     expect(out).toMatch(
       /<span class="IssueCalendar-note">\d+ 道浪，最高 \d+<\/span><\/div><span class="IssueCalendar-go">读月报<\/span>/,
     );
-    // November 2026: six weeks from Monday, thirty days, one with a report.
     expect(count(out, '<ol class="IssueCalendar-week">')).toBe(6);
     expect(count(out, '<span class="IssueCalendar-day">')).toBe(30);
     expect(out).toContain(
@@ -256,9 +241,7 @@ describe("a report's page (owner, 2026-12-22)", () => {
         '<span class="IssueCalendar-day">19</span><span class="IssueCalendar-title" lang="zh">创始人 CEO 出局</span>' +
         '<span class="IssueCalendar-note">',
     );
-    // A week has its number, and the current one its figures.
     expect(out).toMatch(/<span class="IssueCalendar-note">第 47 周，\d+ 道浪，最高 \d+<\/span>/);
-    // The week's report closes its own row.
     expect(out).toContain(
       '<span class="IssueCalendar-day">22</span></li><li class="IssueCalendar-cell" data-weekly>' +
         '<a class="IssueCalendar-link" href="/zh-hans/reports/weekly/2026-11-16"',
@@ -306,7 +289,6 @@ describe("a report's page (owner, 2026-12-22)", () => {
     expect(months.map((m) => m.id)).toEqual(["2026-12", "2026-11", "2026-10"]);
     expect(months.map((m) => m.monthly?.href)).toEqual([undefined, undefined, "/monthly/2026-10"]);
     const [december, november] = months;
-    // The week of Nov 30: the last row of November and the first of December.
     expect(november?.weeks.at(-1)?.weekly?.href).toBe("/weekly/2026-11-30");
     expect(december?.weeks[0]?.weekly).toEqual({
       href: "/weekly/2026-11-30",
@@ -328,11 +310,9 @@ describe("a report's page (owner, 2026-12-22)", () => {
     ]);
     expect(weekdayNames("en")).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
     expect(weekdayNames("en", "long")[0]).toBe("Monday");
-    // A week's number is its Thursday's (ISO 8601).
     expect(["2026-11-16", "2026-12-28", "2027-01-04", "2024-12-30"].map(weekNumber)).toEqual([
       47, 53, 1, 1,
     ]);
-    // A running week that ends in a month not begun yet does not list that month.
     const ahead = issueMonths(
       [
         {
@@ -348,13 +328,11 @@ describe("a report's page (owner, 2026-12-22)", () => {
     );
     expect(ahead.map((m) => m.id)).toEqual(["2026-12"]);
     expect(ahead[0]?.weeks.at(-1)?.weekly?.href).toBe("/weekly/2026-12-28");
-    // Every period has its figures; the report's own period takes the report's.
     const counted = issueMonths(
       [
         {
           kind: "daily",
           period: "2026-12-02",
-          // The first of December has its entry's own figures; the report's day, the report's.
           archive: [
             { period: "2026-12-02", lead, waveCount: 13, peak: 70 },
             { period: "2026-12-01", lead, waveCount: 9, peak: 41.4 },

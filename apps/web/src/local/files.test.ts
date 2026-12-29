@@ -5,7 +5,6 @@ import { handle } from "../select.ts";
 
 const vars = (set: string) => ({ READ_SOURCE: "fixtures", FIXTURE_SET: set });
 
-/** A request as a crawler sends it: from outside the site, asking for Chinese. */
 const get = (path: string, set = "busy") =>
   handle(new Request(`http://x${path}`, { headers: { "accept-language": "zh" } }), vars(set));
 
@@ -79,7 +78,6 @@ describe("the site's machine-readable files (#67)", () => {
     const body = await res.text();
     expect(edition?.ranking.length).toBeGreaterThan(0);
     for (const row of edition?.ranking ?? []) expect(body).toContain(`/topic/${row.slug}</loc>`);
-    // The source groups have no page of their own (owner, 2026-12-29).
     expect(sources.groups.length).toBeGreaterThan(0);
     expect(body).not.toContain("/sources/");
   });

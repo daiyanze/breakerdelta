@@ -2,10 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { PageHero } from "./PageHero.tsx";
 
-// Sample data from boards 11, 13 and 15. The title's length and the text's
-// set the layout, so long text in each language is a state (ADR 0020,
-// section 12).
-
 export default states(PageHero, {
   default: {
     title: "What changed?",

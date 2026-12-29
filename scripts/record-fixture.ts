@@ -1,14 +1,3 @@
-/**
- * Record a test fixture for one fetch group's adapter (M1-04).
- *
- * Usage: bun run record-fixture <groupId>
- *
- * Fetches the adapter's first URL, scrubs the body (`scrub.ts`: shape kept,
- * words replaced) and writes `apps/pipeline/src/sources/fixtures/<groupId>.<json|xml>`.
- * It prints the path, sizes and how many items the adapter reads from the
- * fixture, never the content: fetched text stays out of a coding session
- * (invariant 6). Read the scrubbed file before committing it.
- */
 import { join } from "node:path";
 import { ADAPTERS } from "../apps/pipeline/src/sources/adapters/index.ts";
 import { fetchSource } from "../apps/pipeline/src/sources/http.ts";

@@ -1,9 +1,3 @@
-/**
- * A report's guide (ADR 0039), end to end on the written world: the
- * pipeline's guide step writes it through a scripted model, and the read
- * query layer shows it. The world is the query layer's tests' own
- * (`apps/web/test/world.ts`).
- */
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import type { GuideResult } from "@bd/contracts";
@@ -19,7 +13,6 @@ import { migrate } from "../src/local/migrate.ts";
 
 type Answer = (input: GuideInput) => GuideResult;
 
-/** One paragraph per language that cites the first two waves it was given. */
 const plain: Answer = (input) => ({
   texts: input.languages.map((lang) => ({
     lang,
@@ -48,10 +41,6 @@ function scripted(answers: (Answer | "down")[]) {
   return { driver, inputs };
 }
 
-/**
- * `yesterday: "open"` leaves the day before (it has a report too) without
- * its last version; by default it has one, so only today's guide is due.
- */
 async function setup(settings: Record<string, unknown> = {}, opts: { yesterday?: "open" } = {}) {
   const sqlite = new SQLite(":memory:");
   migrate(sqlite);
@@ -86,7 +75,6 @@ async function setup(settings: Record<string, unknown> = {}, opts: { yesterday?:
       final: number;
       slot: string;
     }[];
-  /** The site once the run of `slot` has finished. */
   const siteAfter = (slot: string) => {
     sqlite.run("DELETE FROM runs WHERE slot = ?1", [slot]);
     sqlite.run(
@@ -153,7 +141,6 @@ describe("the guide step (ADR 0039)", () => {
         slot: RUNNING,
       },
     ]);
-    // Not while the run that wrote it is still going.
     const during = createDatabaseReadQueries({
       db: t.db,
       clock: { now: () => NOW },
@@ -168,12 +155,10 @@ describe("the guide step (ADR 0039)", () => {
       ["en", "guide in en"],
       ["ja", "guide in ja"],
     ]);
-    // The refs became the waves' slugs, in the report's order.
     const slugs = new Set(report?.waves.map((w) => w.slug));
     const cited = guide.texts[0]?.paragraphs.map((p) => p.waves) ?? [];
     expect(cited.map((c) => c.length)).toEqual([2, 1]);
     for (const slug of cited.flat()) expect(slugs.has(slug)).toBe(true);
-    // The calls are on the record, under the summarize chain.
     expect(t.sqlite.query("SELECT task, prompt_version, outcome FROM model_calls").all()).toEqual([
       { task: "summarize", prompt_version: null, outcome: "ok" },
     ]);
@@ -222,7 +207,6 @@ describe("the guide step (ADR 0039)", () => {
       ["discarded", null, "facts"],
       ["discarded", null, "ref"],
     ]);
-    // A discarded version has no text, and the site keeps the published one.
     expect(t.sqlite.query("SELECT COUNT(*) AS n FROM report_guide_texts").get()).toEqual({
       n: 2,
     });
@@ -241,7 +225,6 @@ describe("the guide step (ADR 0039)", () => {
       deferred: 1,
     });
     expect(m.inputs.map((i) => i.final)).toEqual([true]);
-    // The next run writes today's; yesterday's last version is not written again.
     const next = slotId(slotStart(RUNNING) + HOUR, 60);
     expect((await t.run(m.driver, next, NOW + HOUR)).written).toEqual([
       { kind: "daily", period: "2026-11-19", final: false },

@@ -1,13 +1,4 @@
 /** @jsxImportSource react */
-/**
- * The frame every email shares (EmailTemplate README, board 29), set as a
- * newspaper since 2026-12-28 (`design/newspaper/README.md`): the site's
- * name as the nameplate, centred over a double rule, the dateline between
- * rules, an optional tag, the content, and under a second double rule the
- * colophon: why the reader gets this email and its links, the unsubscribe
- * link among them. 600px, one column, light only, inline styles; no images, so nothing
- * is lost with images off, and no motion. It writes no text of its own.
- */
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import {
   BLUE,
@@ -30,38 +21,19 @@ export interface Link {
   href: string;
 }
 
-/** What the frame shows around the content. */
 export interface Frame {
-  /** The email's language, as a BCP 47 tag. */
   lang: string;
-  /** The subject line, also the document's title. */
   subject: string;
-  /** The line an inbox shows beside the subject; not in the text version. */
   preview: string;
-  /** The site's name, the wordmark. */
   siteName: string;
-  /** A line under the rule: the date and the edition. */
   dateline?: string;
-  /** The tag above the content, as "16 waves up, 5 new since yesterday". */
   tag?: string;
-  /**
-   * The tag's colour (board 50): yellow by default, red for a correction,
-   * blue for an announcement.
-   */
   tagTone?: "sun" | "red" | "blue";
-  /**
-   * A line above everything, with its link: for a reader an editor added by
-   * hand, who added them and the unsubscribe link, at the top of their first
-   * email (#156).
-   */
   top?: { text: string; link: Link };
-  /** Why the reader gets this email. */
   footer: string;
-  /** The footer's links: the site, switching editions, unsubscribing. */
   links: Link[];
 }
 
-/** One content block: a row of the frame's table. */
 export function Block({
   children,
   last = false,
@@ -87,7 +59,6 @@ export function Block({
   );
 }
 
-/** A link drawn as the ink button. */
 export function Button({ link }: { link: Link }): ReactElement {
   return (
     <a
@@ -106,7 +77,6 @@ export function Button({ link }: { link: Link }): ReactElement {
   );
 }
 
-/** A link in running text. */
 export function TextLink({ link }: { link: Link }): ReactElement {
   return (
     <a href={link.href} style={{ color: INK, ...font("label") }}>

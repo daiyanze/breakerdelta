@@ -1,4 +1,3 @@
-/** The desk's topic corrections (#77) on an in-memory database. */
 import { describe, expect, test } from "bun:test";
 import { slotStart } from "@bd/core";
 import { drizzleOver } from "@bd/db";
@@ -33,7 +32,6 @@ function setup() {
        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
       [id, `https://x.test/${id}`, group, `Title of ${id}`, seenAt, SLOT, topicId],
     );
-  /** A finished compute step for SLOT, so corrections recount it. */
   const computed = () =>
     sqlite.run(
       `INSERT INTO run_steps (slot, step, status, attempts, output, finished_at)
@@ -129,7 +127,6 @@ describe("merge (#77)", () => {
     expect(await w.desk.mergeTopics(who, { from: "x", into: "a" })).toEqual({ kind: "unknown" });
     await w.desk.mergeTopics(who, { from: "b", into: "a" });
     const before = w.counts();
-    // b is merged away now: it can be neither side again.
     expect(await w.desk.mergeTopics(who, { from: "b", into: "a" })).toEqual({ kind: "unknown" });
     expect(await w.desk.mergeTopics(who, { from: "a", into: "b" })).toEqual({ kind: "unknown" });
     expect(w.counts()).toEqual(before);
@@ -174,13 +171,11 @@ describe("recount settings (#77, #75)", () => {
     w.topic("b");
     w.echo("a1", "a", "g4");
     w.echo("b1", "b", "g5");
-    // The run: compute for SLOT with the settings of the time, then its step row.
     await computeStep().run({ slot: SLOT, db: orm, now: () => NOW, outputs: new Map() });
     w.computed();
     const point = () =>
       w.get("SELECT height, rank FROM wave_points WHERE slot = ? AND topic_id = 'w'", SLOT);
     const before = point();
-    // Saved after the run: it takes effect from the next run (#75).
     w.advance(60_000);
     await changeSettings(orm, NOW + 60_000, { halfLifeHours: 1, waveThreshold: 4 });
     w.advance(60_000);
@@ -214,7 +209,6 @@ describe("split (#77)", () => {
       { kind: "split", topic_id: "a", other_topic_id: r.topicId, echo_id: "e3" },
     ]);
     expect(w.all("SELECT action FROM desk_audit")).toEqual([{ action: "topic_split" }]);
-    // The topic split from stays a wave: a wave is never an echo topic again.
     expect(w.get("SELECT state FROM topics WHERE id = 'a'")).toEqual({ state: "up" });
   });
 
@@ -315,7 +309,6 @@ describe("restore after the belonging check (ADR 0047)", () => {
       slug: "a",
     });
     expect(w.all("SELECT id FROM echoes WHERE topic_id = 'a' ORDER BY id")).toHaveLength(3);
-    // Only the move is an edit; the audit names both.
     expect(w.all("SELECT kind, topic_id, other_topic_id, echo_id FROM topic_edits")).toEqual([
       { kind: "reassign", topic_id: "a", other_topic_id: null, echo_id: "e3" },
     ]);
@@ -325,7 +318,6 @@ describe("restore after the belonging check (ADR 0047)", () => {
         detail: JSON.stringify({ topicId: "a", echoes: ["e2", "e3"] }),
       },
     ]);
-    // Recounted.
     expect(w.get("SELECT echo_count AS n FROM wave_points WHERE topic_id = 'a'")).toEqual({ n: 3 });
     const after = await w.desk.echoChecks();
     expect(after).toMatchObject({ off: 2, restored: 2 });
@@ -390,7 +382,6 @@ describe("reassign (#77)", () => {
     const step = (slot: string, now: number) =>
       computeStep().run({ slot, db: drizzleOver(w.db), now: () => now, outputs: new Map() });
     await step(SLOT, NOW);
-    // The next run: `a` has the same counts, so compute gives it no point there.
     const next = "20261119T0600";
     await step(next, NOW + 3_600_000);
     w.sqlite.run(
@@ -414,13 +405,11 @@ describe("reassign (#77)", () => {
   test("a recount never forms a wave from stale echoes, nor touches a flat one (#449)", async () => {
     const w = setup();
     const old = T - 18 * DAY;
-    // Two echo topics whose echoes are all 18 days old: 2 sources and 1.
     w.topic("a");
     w.echo("a1", "a", "g1", old);
     w.echo("a2", "a", "g2", old);
     w.topic("b");
     w.echo("b1", "b", "g3", old);
-    // A flat wave, gone flat long ago.
     w.topic("f", { state: "flat", formedAt: old, wentFlatAt: old + 7 * DAY });
     w.echo("f1", "f", "g1", old);
     w.echo("f2", "f", "g2", old);
@@ -457,7 +446,6 @@ describe("reassign (#77)", () => {
 });
 
 describe("imported topics (ADR 0029)", () => {
-  /** `old` is imported and flat with one echo; `live` is a run's topic with one echo. */
   function imported() {
     const w = setup();
     w.topic("old", { state: "flat", formedAt: T - 10 * DAY, wentFlatAt: T - DAY });

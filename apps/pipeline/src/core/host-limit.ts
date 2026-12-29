@@ -1,20 +1,5 @@
-/**
- * At most `limit` requests to one host at a time (#scan politeness).
- *
- * A bundle group can hold many feeds on one host (a hundred blogs on
- * zenn.dev): fetched all at once they draw 429s, as the source check of
- * 2026-12-20 saw. Requests to other hosts are not held back. A URL that does
- * not parse is keyed by itself, so it waits for nothing.
- *
- * With `giveUp`, a host whose answer says it is unreachable is not asked
- * again in this run: every later URL on it gets `skipped(url, answer)` at
- * once. Without it a dead host with a hundred feeds would hold the run for
- * fifty rounds of timeouts and retries.
- */
 export interface GiveUp<T> {
-  /** True when this answer means the host is not worth asking again now. */
   when(answer: T): boolean;
-  /** The answer for a URL on a host that was given up. */
   skipped(url: string, cause: T): T;
 }
 
@@ -60,14 +45,6 @@ export function perHost<T>(
   };
 }
 
-/**
- * At most `limit` places taken at once, over every host. `enter` waits for
- * a free place and returns the function that gives it back. The scan step
- * takes one when a source's answer arrives, before its body is read, and
- * gives it back once the body is parsed and stored: no more than `limit`
- * bodies are in memory at once (exceededMemory since #750), while a host
- * that is slow to answer, or a wait between retries, holds no place.
- */
 export function atMost(limit: number): { enter(): Promise<() => void> } {
   const max = Math.max(1, Math.floor(limit));
   let active = 0;

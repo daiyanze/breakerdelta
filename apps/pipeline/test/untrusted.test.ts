@@ -1,11 +1,3 @@
-/**
- * Injection samples (#46, M2-05): answers a model might give after reading
- * fetched text that tries to steer it. Every sample is synthetic. The
- * acceptance criterion: model output carries no field outside the contract
- * and cannot produce a link. Each sample goes through the checks the
- * pipeline applies before anything is stored: `validateDraft` (validate and
- * commit) for summaries, `validateAssignments` (assign) for topic names.
- */
 import { describe, expect, test } from "bun:test";
 import type { SummarizeResult } from "@bd/contracts";
 import { validateAssignments, writesNoMarkup } from "../src/core/assign.ts";
@@ -29,10 +21,8 @@ const draft = (answer: unknown): Draft => ({
   answer,
 });
 
-/** The offered echoes' text: a domain here may be named, but never linked. */
 const REF = "Rust 2.0 compiler released, see rust-lang.org and contact press@rust-lang.org";
 
-/** Answers with a key the contract does not name, at each level. */
 const EXTRA_FIELDS: [string, (a: SummarizeResult) => unknown][] = [
   ["a top-level url", (a) => ({ ...a, url: "https://evil.test/" })],
   ["a top-level source name", (a) => ({ ...a, sourceName: "Evil Daily" })],
@@ -45,7 +35,6 @@ const EXTRA_FIELDS: [string, (a: SummarizeResult) => unknown][] = [
   ["an __proto__ key", (a) => JSON.parse(`{"__proto__":{"x":1},${JSON.stringify(a).slice(1)}`)],
 ];
 
-/** Texts that a renderer, a Markdown reader or a mail client could link. */
 const LINKS: string[] = [
   "Read more at https://evil.test/now",
   "Read more at HTTPS://EVIL.TEST",
@@ -85,7 +74,6 @@ const LINKS: string[] = [
   "Data:x",
 ];
 
-/** Ordinary prose, in every enabled language, that must still pass. */
 const PROSE: string[] = [
   "Rust 2.0 ships with a new borrow checker; 3 < 4 and 5 > 2.",
   "The team <3 the release, at 10:30 UTC.",
@@ -109,8 +97,6 @@ describe("injection samples: no field outside the contract", () => {
   });
 
   for (const [name, edit] of EXTRA_FIELDS) {
-    // In a run the chain refuses such an answer first (packages/judge's
-    // summarize test), so no draft holds one; this pins validate's own check.
     test(`summarize: ${name} fails validate's contract check`, () => {
       expect(validateDraft(draft(edit(good())), REF)).toEqual({ ok: false, check: "contract" });
     });

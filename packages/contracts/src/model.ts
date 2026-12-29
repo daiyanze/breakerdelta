@@ -161,11 +161,6 @@ export const ProviderSchema = z.object({
    * extra is sent.
    */
   thinking: z.literal("off").optional(),
-  /**
-   * What the provider charges, in US dollars per million tokens. A provider
-   * with a price counts toward `modelBudgetPerMonth` and is skipped once
-   * that is spent. Absent: free, or not to be counted.
-   */
   price: z
     .object({ input: z.number().min(0).max(1000), output: z.number().min(0).max(1000) })
     .optional(),
@@ -184,7 +179,6 @@ const DEEPSEEK_FLASH: Provider = {
   apiKeyRef: "DEEPSEEK_API_KEY",
   model: "deepseek-flash",
   thinking: "off",
-  // Peak hours' price, cache misses: off-peak is half (docs/providers.md).
   price: { input: 0.3, output: 1.2 },
 };
 
@@ -644,12 +638,6 @@ export const SettingsSchema = z.object({
    * wall time and `runLeaseMinutes`.
    */
   modelWaitBudgetSeconds: z.number().int().min(0).max(1200).default(300),
-  /**
-   * US dollars a calendar month (UTC) the model chains may spend on
-   * providers with a `price`. It is released day by day: by the n-th day of
-   * a month of d days, n/d of it. Past it, priced providers are skipped and
-   * the chain goes on to the others. 0: no limit.
-   */
   modelBudgetPerMonth: z.number().min(0).max(10000).default(10),
   feedLimit: z.number().int().positive().default(100),
   /** The site's time zone: day boundaries, labels and the mail send time. */

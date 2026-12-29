@@ -1,8 +1,3 @@
-/**
- * Reachability probe for spike 2. Runs unchanged in a Worker and under Bun,
- * so the same targets can be tested from Workers egress and a home network.
- */
-
 export interface ProbeTarget {
   groupId: string;
   url: string;
