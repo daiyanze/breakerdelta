@@ -248,4 +248,48 @@ describe("a newspaper page of stories", () => {
       '<a class="FrontSheet-row-link" href="/topic/b2" lang="ja">Brief 2</a></div></li>',
     );
   });
+
+  test("what the others wrote: under the text, a line a publisher with its own headline, and the way to all of them", () => {
+    const wire = {
+      title: "From the sources",
+      items: [
+        { source: "Gazette", title: { text: "A <b>", lang: "en" }, href: "https://example.com/a" },
+        { source: "Post", title: { text: "B", lang: "ja" } },
+      ],
+      all: "All 31 reports",
+    };
+    const html = body(
+      <FrontSheet
+        name="Front page"
+        points={4}
+        bands={[[{ span: 4, stories: [{ story: story(1, { wire }), role: "lead" }] }]]}
+      />,
+    );
+    expect(html).toContain(
+      '<p>Second 1.</p><div class="FrontSheet-wire"><h3 class="FrontSheet-wire-title">From the sources</h3><ul class="FrontSheet-wire-list"><li class="FrontSheet-wire-item" lang="en"><b class="FrontSheet-wire-source">Gazette</b><a class="FrontSheet-wire-link" href="https://example.com/a">A &lt;b></a></li><li class="FrontSheet-wire-item" lang="ja"><b class="FrontSheet-wire-source">Post</b>B</li></ul><a class="FrontSheet-wire-all" href="/topic/s1">All 31 reports</a></div></div>',
+    );
+    expect(
+      body(
+        <FrontSheet
+          name="F"
+          points={4}
+          bands={[[{ span: 4, stories: [{ story: story(1), role: "lead" }] }]]}
+        />,
+      ),
+    ).not.toContain("FrontSheet-wire");
+  });
+
+  test("a section's head: its page number, its name as the page's heading, its count", () => {
+    const html = body(
+      <FrontSheet
+        name="Models"
+        heading={{ page: "Page 2", title: "Mod<els", note: "6 waves" }}
+        points={4}
+        bands={[[{ span: 4, stories: [{ story: story(1), role: "lead" }] }]]}
+      />,
+    );
+    expect(html).toContain(
+      '<section class="FrontSheet" aria-label="Models"><header class="FrontSheet-head"><span class="FrontSheet-head-note">Page 2</span><h1 class="FrontSheet-head-title">Mod&lt;els</h1><span class="FrontSheet-head-note">6 waves</span></header><div class="FrontSheet-band">',
+    );
+  });
 });

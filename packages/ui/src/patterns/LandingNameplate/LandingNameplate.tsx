@@ -48,6 +48,13 @@ export interface LandingNameplateProps {
     dateTime: string;
     /** Its last part. */
     note: string;
+    /**
+     * The editions before and after this one (owner's prototype,
+     * 2026-12-28), on a page that is an edition: they follow the note in
+     * the last part. One with no `href` is the
+     * end of the run and is shown faint.
+     */
+    pager?: { previous: { label: string; href?: string }; next: { label: string; href?: string } };
   };
   /** The row of sections under the dateline (the site's pages; the landing page has none). */
   nav?: { label: string; links: readonly LandingNameplateLink[] };
@@ -108,7 +115,24 @@ export function LandingNameplate(props: LandingNameplateProps): JSX.Element {
             </span>
             <time datetime={line.dateTime}>{line.date}</time>
           </span>
-          <span class="LandingNameplate-note">{line.note}</span>
+          {line.pager === undefined ? (
+            <span class="LandingNameplate-note">{line.note}</span>
+          ) : (
+            <span class="LandingNameplate-pager">
+              <span class="LandingNameplate-note">{line.note}</span>
+              {[line.pager.previous, line.pager.next].map((step) =>
+                step.href === undefined ? (
+                  <span class="LandingNameplate-step" aria-disabled="true">
+                    {step.label}
+                  </span>
+                ) : (
+                  <a class="LandingNameplate-step" href={step.href}>
+                    {step.label}
+                  </a>
+                ),
+              )}
+            </span>
+          )}
         </p>
       )}
       {nav === undefined || nav.links.length === 0 ? null : (

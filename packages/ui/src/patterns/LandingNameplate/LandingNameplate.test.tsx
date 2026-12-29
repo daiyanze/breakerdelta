@@ -68,6 +68,22 @@ describe("the landing page's nameplate", () => {
     expect(html).toContain('<span class="LandingNameplate-note">Hourly, free, open source</span>');
   });
 
+  test("on an edition's page the steps to the editions beside it follow the note; one with no address is not a link", () => {
+    const html = body(
+      <LandingNameplate
+        home="/"
+        name="Breaker Delta"
+        dateline={{
+          ...dateline,
+          pager: { previous: { label: "Previous", href: "/edition/a" }, next: { label: "Next" } },
+        }}
+      />,
+    );
+    expect(html).toContain(
+      '<span class="LandingNameplate-pager"><span class="LandingNameplate-note">Hourly, free, open source</span><a class="LandingNameplate-step" href="/edition/a">Previous</a><span class="LandingNameplate-step" aria-disabled="true">Next</span></span></p>',
+    );
+  });
+
   test("the tools come before the name", () => {
     const html = body(
       <LandingNameplate home="/" name="Breaker Delta">

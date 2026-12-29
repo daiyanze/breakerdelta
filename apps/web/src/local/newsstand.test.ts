@@ -78,9 +78,21 @@ describe("an edition has its own URL", () => {
     expect(await html(busy, `/edition/${LATEST}`)).not.toContain("Back to the latest edition");
   });
 
-  test("the front page names no earlier edition (owner, 2026-12-20); the archive still leads to them", async () => {
+  test("the front page has no rack of editions (owner, 2026-12-20); its dateline steps to the one before (owner's prototype, 2026-12-28)", async () => {
     expect(rack(await html(busy, `/edition/${LATEST}`))).toEqual([]);
-    expect(await html(busy, "/")).not.toContain("/edition/");
+    const front = await html(busy, "/");
+    const steps = [
+      ...front.matchAll(/<(a|span) class="LandingNameplate-step"([^>]*)>([^<]*)</g),
+    ].map((m) => [m[1], m[3], /href="([^"]*)"/.exec(m[2] ?? "")?.[1]]);
+    expect(steps).toEqual([
+      ["a", "Previous edition", expect.stringMatching(/^\/edition\/\d{8}T\d{4}$/)],
+      ["span", "Next edition", undefined],
+    ]);
+    // From an earlier one, both steps lead somewhere.
+    const older = await html(busy, `/edition/${OLDER}`);
+    expect(
+      older.match(/<a class="LandingNameplate-step" href="\/edition\/\d{8}T\d{4}">/g)?.length,
+    ).toBe(2);
   });
 
   test("the same page in the other languages, for search engines and the menu", async () => {

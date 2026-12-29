@@ -40,16 +40,6 @@ describe("the edition's waves by category", () => {
     const firsts = [...groups.values()].map((rows) => rows[0]?.rank ?? 0);
     expect(firsts).toEqual([...firsts].sort((a, b) => a - b));
   });
-
-  test("a launch's line shows under its title in the band, in the page's language (ADR 0045)", async () => {
-    const zh = await page(busy, "/zh-hans/");
-    expect(zh).toContain(
-      '<p class="FrontBlocks-note" lang="zh">把同一个提示词并排交给几个模型运行的笔记本，可免费试用。</p>',
-    );
-    const ja = await page(busy, "/ja/");
-    expect(ja).toContain("一つのプロンプトを複数のモデルで並べて実行するノート");
-    expect(ja).not.toContain("把同一个提示词");
-  });
 });
 
 // A page for each category (owner, 2026-12-27): the latest edition's waves of
@@ -68,7 +58,7 @@ describe("a section's page", () => {
       expect([...slugs(html)].sort()).toEqual(rows.map((r) => r.slug).sort());
       expect(slugs(html)[0]).toBe(rows[0]?.slug);
       expect(html).toContain(
-        `<h1 class="type-section">${categoryName(key, translator("en"))}</h1>`,
+        `<h1 class="FrontSheet-head-title">${categoryName(key, translator("en"))}</h1>`,
       );
       expect(html).not.toContain("FrontSheet-subscribe");
     }
@@ -76,7 +66,9 @@ describe("a section's page", () => {
 
   test("in the page's language, links included; marked in the nameplate's sections", async () => {
     const zh = await page(busy, "/zh-hans/section/agents");
-    expect(zh).toContain('<h1 class="type-section">智能体</h1>');
+    expect(zh).toContain(
+      '<header class="FrontSheet-head"><span class="FrontSheet-head-note">第 3 版</span><h1 class="FrontSheet-head-title">智能体</h1>',
+    );
     expect(zh).toContain(
       '<a class="LandingNameplate-link" href="/zh-hans/section/agents" aria-current="page">智能体</a>',
     );
@@ -112,7 +104,10 @@ describe("a section's page", () => {
     expect(empty).toContain("No wave in this section in the 14:00 edition.");
     expect(empty).toContain('href="/">Back to the front page</a>');
     const own = await ranked((row, i) => (i === 0 ? { ...row, category: "robots" } : row));
-    expect(await page(own, "/section/robots")).toContain('<h1 class="type-section">robots</h1>');
+    expect(await page(own, "/section/robots")).toContain(
+      // An owner's own section has no page number.
+      '<span class="FrontSheet-head-note"></span><h1 class="FrontSheet-head-title">robots</h1>',
+    );
     const res = await createSite(() => busy).fetch(new Request("http://x/section/robots"));
     expect(res.status).toBe(404);
   });

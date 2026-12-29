@@ -120,7 +120,7 @@ describe("the nameplate's tools and dateline", () => {
   test("the dateline: the edition's time, the calendar with its day, the wave count; none before the first scan", async () => {
     const busy = await front(createFixtureReadQueries("busy"));
     expect(busy).toContain(
-      '<p class="LandingNameplate-dateline"><span class="LandingNameplate-edition">14:00 edition</span><span class="LandingNameplate-when"><span class="LandingNameplate-calendar" aria-hidden="true"><span class="LandingNameplate-month">Nov</span><span class="LandingNameplate-day">19</span></span><time datetime="2026-11-19">Thursday, Nov 19</time></span><span class="LandingNameplate-note">16 waves up</span></p>',
+      '<p class="LandingNameplate-dateline"><span class="LandingNameplate-edition">14:00 edition</span><span class="LandingNameplate-when"><span class="LandingNameplate-calendar" aria-hidden="true"><span class="LandingNameplate-month">Nov</span><span class="LandingNameplate-day">19</span></span><time datetime="2026-11-19">Thursday, Nov 19</time></span><span class="LandingNameplate-pager"><span class="LandingNameplate-note">16 waves up</span><a class="LandingNameplate-step" href="/edition/20261119T0400">Previous edition</a><span class="LandingNameplate-step" aria-disabled="true">Next edition</span></span></p>',
     );
     const fresh = await front(createFixtureReadQueries("fresh"));
     expect(fresh).not.toContain("LandingNameplate-dateline");

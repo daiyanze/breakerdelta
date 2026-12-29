@@ -119,9 +119,27 @@ export function pageStrip(
   /** The page's edition: the dateline's. None, no dateline. */
   edition: StripEdition,
   menu: JSX.Element | null,
+  /** The front page's: the editions beside this one, each one's address when there is one. */
+  beside?: { previous?: string; next?: string },
 ): PageStrip {
   const t = translator(ctx.lang);
-  const dateline = datelineOf(ctx.lang, meta, edition);
+  const line = datelineOf(ctx.lang, meta, edition);
+  const dateline =
+    line === undefined || beside === undefined
+      ? line
+      : {
+          ...line,
+          pager: {
+            previous: {
+              label: t("bar.previous"),
+              ...(beside.previous === undefined ? {} : { href: beside.previous }),
+            },
+            next: {
+              label: t("bar.next"),
+              ...(beside.next === undefined ? {} : { href: beside.next }),
+            },
+          },
+        };
   return {
     ...(dateline === undefined ? {} : { dateline }),
     tools: (

@@ -33,6 +33,11 @@ export default states(LandingNameplate, {
       date: "Thursday, Nov 19",
       dateTime: "2026-11-19",
       note: "16 waves up",
+      // An edition's page: the steps to the editions beside it; the latest has none after it.
+      pager: {
+        previous: { label: "Previous edition", href: "/edition/20261119T0400" },
+        next: { label: "Next edition" },
+      },
     },
     nav: {
       label: "Main",

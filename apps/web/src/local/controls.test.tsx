@@ -43,6 +43,8 @@ const TEXT_LINKS: Readonly<Record<string, string>> = {
   "FrontSheet-credit-link":
     "an image's credit under it, its hit area 44px (FrontSheet, 2026-12-28)",
   "FrontSheet-link": "a story's headline: text in a column of text (FrontSheet, 2026-12-28)",
+  "FrontSheet-wire-link":
+    "another publisher's headline under a story's text (FrontSheet, 2026-12-29)",
   "FrontSheet-row-link": "a brief's title, its hit area 44px (FrontSheet, 2026-12-28)",
   "NextWaves-link": "a wave's headline; its link covers the whole wave (NextWaves, 2026-12-22)",
   "Notice-link": "the topic's title in an ebb notice (Notice, issue 122)",
@@ -96,11 +98,13 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "Footer-link",
       "FrontBlocks-report",
       "FrontBlocks-wave-link",
+      "FrontSheet-wire-all",
       "IssueCalendar-link",
       "LandingFront-go",
       "LandingFront-row-name",
       "LandingNameplate-home",
       "LandingNameplate-link",
+      "LandingNameplate-step",
       "LanguageMenu-button",
       "LanguageMenu-link",
       "MailAnswer-home",

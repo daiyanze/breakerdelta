@@ -7,13 +7,15 @@
  *
  * The front page (`/`) is a newspaper page (owner, 2026-12-27 and 28): the
  * edition's waves set in bands of modules with the subscribe form among
- * them, then the briefs (`sheet-page.tsx`), and under the news the early
- * signals and the new launches (`front-blocks.tsx`). News only: the
- * report's guide, the week's tallest and each section's top stood here
- * until then; the sections have pages of their own (`section.tsx`).
+ * them, then the briefs (`sheet-page.tsx`). News only: the report's guide,
+ * the week's tallest and each section's top stood here until then, and
+ * the early signals and the new launches until 2026-12-29 (the owner's
+ * prototype has none); the sections have pages of their own
+ * (`section.tsx`).
  *
  * The same page at `/edition/<slot>` shows that run's edition in the same
- * layout (owner, 2026-12-19); the nameplate's dateline names it. A slot
+ * layout (owner, 2026-12-19); the nameplate's dateline names it and steps
+ * to the editions beside it (`neighbours`). A slot
  * with no edition is a 404. The newsstand is off every page for now (owner, 2026-12-19).
  *
  * With nothing to show (#137, boards 17 to 19), the page says so with the
@@ -31,10 +33,9 @@ import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
-import { frontBlocks } from "./front-blocks.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
-import { editionDay } from "./newsstand.tsx";
+import { editionDay, editionPath, neighbours } from "./newsstand.tsx";
 import { sheet } from "./sheet-page.tsx";
 import { clockOf, localTime, pageStrip } from "./strip.tsx";
 
@@ -140,10 +141,28 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     ...(slot === undefined ? {} : { node: { "@type": "CollectionPage" } }),
   });
   const href = (row: RankRow) => pathIn(`/topic/${row.slug}`, ctx.lang, meta);
+  // The editions beside this one, for the dateline; the latest is the front page itself.
+  const near =
+    edition === null
+      ? {}
+      : // A list that cannot be read costs the page its two steps, not the page (#138).
+        await neighbours(ctx.queries, edition.slot, dayIn(edition.startsAt, meta.timeZone)).catch(
+          () => ({}) as Awaited<ReturnType<typeof neighbours>>,
+        );
+  const editionHref = (run: { slot: string }) =>
+    pathIn(run.slot === meta.lastSlot ? "/" : editionPath(run.slot), ctx.lang, meta);
+  const beside =
+    edition === null
+      ? undefined
+      : {
+          ...(near.previous === undefined ? {} : { previous: editionHref(near.previous) }),
+          ...(near.next === undefined ? {} : { next: editionHref(near.next) }),
+        };
   const tiles =
     edition === null
       ? null
-      : sheet(edition.ranking, {
+      : await sheet(edition.ranking, {
+          queries: ctx.queries,
           name: t("front.name"),
           edition,
           meta,
@@ -181,8 +200,6 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
                 </Button>
               </p>
             )}
-            {/* Under the news: the early signals and the new launches. */}
-            {frontBlocks(edition, ctx.lang, t, href)}
             {ctx.fixtures ? fixtureNote(t) : null}
           </>
         )}
@@ -206,7 +223,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           current: "front",
           name: meta.siteName,
           heading: true,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
+          strip: pageStrip(ctx, meta, edition, languages.menu, beside),
         })}
         <main class="page" id={MAIN_ID} tabindex={-1}>
           {bands}

@@ -47,6 +47,20 @@ section it comes from.
   `Document`'s `sheet`).
 - The tools over the name (language, theme) are small and have no frame;
   the search is a page in the row of sections.
+- On the front page the dateline ends with the steps to the edition
+  before and the one after (`/edition/<slot>`); the latest has none after
+  it. The prototype's picker of editions is not built.
+- Headlines, decks and the line under them are centred; the text is
+  justified. Under the text of the stories that head a module, the first
+  eight of a page, stands what the others wrote ("各方报道"): one headline
+  a source, the earliest first, six under the page's first story and four
+  under the others, then the link to all of them on the story's page.
+- The front page ends with the briefs: the early signals and the new
+  launches that stood under the news left it on 2026-12-29.
+- A section's page opens with its head: its page number, its name centred
+  as the page's heading, and its count of waves.
+- The subscribe module is centred: Breaker over "把这份报纸寄给你", the
+  three papers, the field.
 
 ## The colophon
 
@@ -54,10 +68,8 @@ Every reader's page closes with a strip over the footer: a double rule,
 then three parts with thin lines between them. The paper's name and what
 it is; the index of its pages ("本期各版") in two columns, each name
 joined to its page number by a dotted leader; the edition's date, its time
-and how many waves it holds. The prototype also numbered the issue and let
-the reader step to the previous and next edition from the dateline; the
-site keeps no past editions of the front page, so neither is built (the
-back issues are the reports).
+and how many waves it holds. The prototype also numbered the issue; the site keeps no count of its
+editions, so the colophon names the edition by its date and time.
 
 ## The sheet
 
