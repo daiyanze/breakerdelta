@@ -222,9 +222,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   }
   if (lookup.kind === "imported") {
     const t = translator(ctx.lang);
-    return importedTopicPage(ctx, lookup.topic, meta, edition, (at) =>
-      stripTime(at, meta.timeZone, t),
-    );
+    return importedTopicPage(ctx, lookup.topic, meta, edition);
   }
   const { topic } = lookup;
   const t = eventWords(topic, translator(ctx.lang));

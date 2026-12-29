@@ -48,6 +48,7 @@ import mailAnswer from "../patterns/MailAnswer/MailAnswer.css" with { type: "tex
 import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
 import newsImage from "../patterns/NewsImage/NewsImage.css" with { type: "text" };
+import oldIssues from "../patterns/OldIssues/OldIssues.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import reportIssue from "../patterns/ReportIssue/ReportIssue.css" with { type: "text" };
 import runYourOwn from "../patterns/RunYourOwn/RunYourOwn.css" with { type: "text" };
@@ -145,6 +146,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/NewsImage/NewsImage.css", layer: "patterns", text: newsImage },
   { path: "patterns/WaveArt/WaveArt.css", layer: "patterns", text: waveArt },
   { path: "patterns/Colophon/Colophon.css", layer: "patterns", text: colophon },
+  { path: "patterns/OldIssues/OldIssues.css", layer: "patterns", text: oldIssues },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   // After the page header and the band: the text page sets its first band's rule.
   { path: "patterns/TextPage/TextPage.css", layer: "patterns", text: textPage },

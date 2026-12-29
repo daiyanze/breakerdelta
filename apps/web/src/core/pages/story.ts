@@ -18,6 +18,8 @@ import { localTime } from "./strip.tsx";
 import { at } from "./summary.tsx";
 
 type Echo = TopicPage["clippings"][number];
+/** What a row of the reports reads of an echo. */
+type Seen = Pick<Echo, "id" | "firstSeenAt" | "groupName" | "title" | "url">;
 type Topic = Pick<TopicPage, "clippings" | "history" | "slug" | "summary">;
 
 /** Reports before "all of them" opens; a bound on the page's length. */
@@ -35,8 +37,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Echoes in time order as days of rows; `first` is the wave's earliest echo, which carries the tag. */
 function byDay(
-  echoes: readonly Echo[],
-  first: Echo | undefined,
+  echoes: readonly Seen[],
+  first: Seen | undefined,
   timeZone: string,
   t: Translate,
 ): StorySheetDay[] {
@@ -76,6 +78,21 @@ function byDay(
     ]);
   }
   return [...days].map(([key, rows]) => ({ day: names.get(key) ?? key, rows }));
+}
+
+/**
+ * An imported topic's pages (ADR 0029): what its old text linked to and
+ * still answered, by day. None is marked the earliest: nothing was measured.
+ */
+export function linkedPages(
+  clippings: readonly Seen[],
+  name: string,
+  timeZone: string,
+  t: Translate,
+): StorySheetProps["reports"] {
+  const echoes = [...clippings].sort((a, b) => when(a) - when(b) || a.id.localeCompare(b.id));
+  if (echoes.length === 0) return undefined;
+  return { name, days: byDay(echoes, undefined, timeZone, t) };
 }
 
 /** Every report by day: the first `STORY_REPORTS`, and the rest under "all of them". */

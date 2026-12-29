@@ -819,9 +819,24 @@ export type ImportedTopicPage = z.infer<typeof ImportedTopicPageSchema>;
  * editions by day, each with the imported topics that appeared in it.
  * Nothing in it is measured: no height, rank or count of sources.
  */
+/** How many of a day's titles the archive's list of days carries. */
+export const ARCHIVE_DAY_LEADS = 3;
+
 export const ArchiveSchema = z.object({
-  /** Every day with an old edition, newest first, with its appearances. */
-  days: z.array(z.object({ day: DaySchema, appearances: z.number().int().positive() })).min(1),
+  /**
+   * Every day with an old edition, newest first, with its appearances and
+   * the titles of its first few entries (`leads`, in the day's own order),
+   * for the list of days.
+   */
+  days: z
+    .array(
+      z.object({
+        day: DaySchema,
+        appearances: z.number().int().positive(),
+        leads: z.array(z.array(LocalizedTextSchema).min(1)).max(ARCHIVE_DAY_LEADS).default([]),
+      }),
+    )
+    .min(1),
   /** The day shown. */
   day: DaySchema,
   /** That day's old editions, oldest first. */
@@ -838,6 +853,8 @@ export const ArchiveSchema = z.object({
               /** The topic's summary version this appearance is: 1 for its first. */
               version: z.number().int().positive(),
               headlines: z.array(LocalizedTextSchema).min(1),
+              /** That appearance's old text, per language; none when it had no body. */
+              summaries: z.array(LocalizedTextSchema).default([]),
             }),
           )
           .min(1),

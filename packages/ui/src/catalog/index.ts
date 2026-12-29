@@ -48,6 +48,7 @@ import mailAnswerStates from "../patterns/MailAnswer/MailAnswer.states.tsx";
 import mascotStates from "../patterns/Mascot/Mascot.states.tsx";
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
 import newsImageStates from "../patterns/NewsImage/NewsImage.states.tsx";
+import oldIssuesStates from "../patterns/OldIssues/OldIssues.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
 import reportIssueStates from "../patterns/ReportIssue/ReportIssue.states.tsx";
 import runYourOwnStates from "../patterns/RunYourOwn/RunYourOwn.states.tsx";
@@ -144,6 +145,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("ReportIssue", "patterns", reportIssueStates),
   entry("ConsentBar", "patterns", consentBarStates),
   entry("Colophon", "patterns", colophonStates),
+  entry("OldIssues", "patterns", oldIssuesStates),
   entry("PageHero", "patterns", pageHeroStates),
   entry("TextPage", "patterns", textPageStates),
   entry("DocsPage", "patterns", docsPageStates),

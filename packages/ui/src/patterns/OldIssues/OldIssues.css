@@ -1,0 +1,272 @@
+/*
+ * The archive before 1.0 as newspaper pages (owner's prototype,
+ * 2026-12-29). The list of days: a month's name in a column of its own
+ * beside its days on a wide page, over them on a phone; a day is a large
+ * numeral with its weekday, the first title in the display face, the next
+ * ones on a quiet line, and the count at the end; dotted lines between
+ * days, a thin rule between months. One day's page: the head of a
+ * newspaper page, a centred sentence, numbered entries in one column. The
+ * values are the front sheet's, the search page's and the back issues'
+ * calendar's. The markup is `OldIssues.tsx`.
+ */
+@layer patterns {
+  .OldIssues {
+    max-inline-size: var(--front-sheet-column);
+    margin-inline: auto;
+    padding-block-end: var(--space-6);
+  }
+
+  .OldIssues-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: var(--space-4);
+    margin-block-start: var(--space-5);
+    padding-block-end: var(--space-2);
+    border-block-end: var(--rule-thin) solid var(--ink);
+
+    & > :last-child {
+      text-align: end;
+    }
+  }
+
+  .OldIssues-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-lead);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: 1;
+  }
+
+  .OldIssues-back,
+  .OldIssues-note,
+  .OldIssues-count,
+  .OldIssues-weekday,
+  .OldIssues-meta,
+  .OldIssues-step-kicker {
+    color: var(--ink-2);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .OldIssues-back {
+    display: inline-flex;
+    align-items: end;
+    justify-self: start;
+    min-block-size: var(--control-min-height);
+    text-underline-offset: var(--space-1);
+  }
+
+  .OldIssues-return {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .OldIssues-lede {
+    max-inline-size: var(--search-box);
+    margin: var(--space-3) auto;
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-sub);
+    line-height: var(--type-lead-body-line);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .OldIssues-month {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+
+    & + & {
+      border-block-start: var(--rule-thin) solid var(--hair);
+    }
+
+    @media (min-width: 960px) {
+      grid-template-columns: var(--issue-calendar-cell) minmax(0, 1fr);
+      gap: var(--front-sheet-gutter);
+    }
+  }
+
+  .OldIssues-month-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-wide);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+  }
+
+  .OldIssues-days,
+  .OldIssues-entries,
+  .OldIssues-more {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .OldIssues-day {
+    display: grid;
+    grid-template-columns: var(--search-gutter) minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: start;
+    padding-block: var(--space-3);
+
+    & + & {
+      border-block-start: var(--rule-thin) dotted var(--hair);
+    }
+
+    @media (min-width: 960px) {
+      grid-template-columns: var(--search-gutter) minmax(0, 1fr) auto;
+    }
+  }
+
+  .OldIssues-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-block-size: var(--control-min-height);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .OldIssues-number,
+  .OldIssues-rank {
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-lead);
+    font-weight: var(--type-wave-number-weight);
+    line-height: 1;
+  }
+
+  .OldIssues-rank {
+    text-align: end;
+  }
+
+  .OldIssues-edition:first-of-type .OldIssues-entry:first-child > .OldIssues-rank {
+    color: var(--red);
+  }
+
+  .OldIssues-entry .OldIssues-lead {
+    font-size: var(--front-sheet-narrow);
+  }
+
+  .OldIssues-text {
+    min-inline-size: 0;
+  }
+
+  .OldIssues-lead {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-min-height);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-sub);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .OldIssues-more,
+  .OldIssues-summary {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    overflow-wrap: anywhere;
+  }
+
+  .OldIssues-more-item {
+    display: inline;
+
+    & + &::before {
+      content: "；";
+    }
+
+    &:lang(en) + &:lang(en)::before {
+      content: "; ";
+    }
+  }
+
+  .OldIssues-count {
+    display: none;
+    padding-block-start: var(--space-2);
+    white-space: nowrap;
+
+    @media (min-width: 960px) {
+      display: block;
+    }
+  }
+
+  .OldIssues-edition {
+    max-inline-size: var(--search-column);
+    margin-inline: auto;
+  }
+
+  .OldIssues-edition-name {
+    margin: var(--space-4) 0 0;
+    padding-block-end: var(--space-1);
+    border-block-end: var(--rule-heavy) double var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-sub);
+    font-weight: var(--type-headline-lead-weight);
+  }
+
+  .OldIssues-entry {
+    display: grid;
+    grid-template-columns: var(--search-gutter) minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-block-end: var(--rule-thin) solid var(--hair);
+  }
+
+  .OldIssues-meta {
+    margin: var(--space-2) 0 0;
+  }
+
+  .OldIssues-tag {
+    padding-inline: var(--space-1);
+    border: var(--rule-thin) solid var(--hair);
+    font-weight: bold;
+    white-space: nowrap;
+
+    &[data-first] {
+      border-color: var(--red);
+      color: var(--red);
+    }
+  }
+
+  .OldIssues-pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    margin-block-start: var(--space-5);
+    padding-block-start: var(--space-2);
+    border-block-start: var(--rule-thin) solid var(--ink);
+  }
+
+  .OldIssues-step {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    min-block-size: var(--control-min-height);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: var(--type-headline-lead-weight);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &[data-later] {
+      margin-inline-start: auto;
+      text-align: end;
+    }
+  }
+}

@@ -58,6 +58,8 @@ Finished strings in the page's language.
 - `default`: the whole page of the prototype.
 - `bare`: the facts and something of the page's own, nothing else.
 - `plain`: no section, two facts.
+- `imported`: a topic from before 1.0: no byline, a note in a box, facts
+  that link to the old editions.
 - `zh`: Chinese, whose headline and text set differently.
 
 ## Do not

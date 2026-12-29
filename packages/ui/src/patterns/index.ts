@@ -158,6 +158,12 @@ export {
   type NewsImageProps,
   type NewsImageSource,
 } from "./NewsImage/NewsImage.tsx";
+export {
+  type OldDay,
+  type OldEntry,
+  OldIssues,
+  type OldIssuesProps,
+} from "./OldIssues/OldIssues.tsx";
 export { PageHero, type PageHeroProps } from "./PageHero/PageHero.tsx";
 export {
   REPORT_OTHERS,

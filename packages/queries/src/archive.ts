@@ -5,7 +5,7 @@
  * the imported topics with a summary at that slot, titled by that summary's
  * own texts. Nothing measured is read.
  */
-import type { Archive, LocalizedText } from "@bd/contracts";
+import { ARCHIVE_DAY_LEADS, type Archive, type LocalizedText } from "@bd/contracts";
 import { sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { dayOf, instant } from "./time.ts";
@@ -35,23 +35,44 @@ export async function archive(
     const day = dayOf(at, timeZone);
     counts.set(day, (counts.get(day) ?? 0) + 1);
   }
-  const days = [...counts]
-    .sort(([a], [b]) => (a < b ? 1 : -1))
-    .map(([day, appearances]) => ({ day, appearances }));
-  const day = opts.day ?? days[0]?.day;
+  const day = opts.day ?? [...counts.keys()].sort().at(-1);
   if (day === undefined || !counts.has(day)) return null;
 
+  // Each day's first few rows, for the list of days; the shown day's rows whole.
+  const leading = new Map<string, string[]>();
+  for (const [id, , , at] of rows) {
+    const list = leading.get(dayOf(at, timeZone)) ?? [];
+    if (list.length < ARCHIVE_DAY_LEADS) list.push(id);
+    leading.set(dayOf(at, timeZone), list);
+  }
   const shown = rows.filter(([, , , at]) => dayOf(at, timeZone) === day);
-  const texts = await ctx.db.values<[string, string, string]>(sql`
-    SELECT summary_id, lang, title FROM summary_texts
-    WHERE summary_id IN ${among(shown.map(([id]) => id))} ORDER BY summary_id, lang`);
+  const wanted = [...new Set([...shown.map(([id]) => id), ...[...leading.values()].flat()])];
+  const texts = await ctx.db.values<[string, string, string, string]>(sql`
+    SELECT summary_id, lang, title, body FROM summary_texts
+    WHERE summary_id IN ${among(wanted)} ORDER BY summary_id, lang`);
   const titles = new Map<string, LocalizedText[]>();
-  for (const [id, lang, title] of texts) {
+  const bodies = new Map<string, LocalizedText[]>();
+  for (const [id, lang, title, body] of texts) {
     if (!LANGS.has(lang) || title.trim() === "") continue;
     const list = titles.get(id) ?? [];
     list.push({ lang: lang as LocalizedText["lang"], text: title });
     titles.set(id, list);
+    if (body.trim() === "") continue;
+    bodies.set(id, [
+      ...(bodies.get(id) ?? []),
+      { lang: lang as LocalizedText["lang"], text: body },
+    ]);
   }
+  const days = [...counts]
+    .sort(([a], [b]) => (a < b ? 1 : -1))
+    .map(([d, appearances]) => ({
+      day: d,
+      appearances,
+      leads: (leading.get(d) ?? []).flatMap((id) => {
+        const found = titles.get(id);
+        return found === undefined ? [] : [found];
+      }),
+    }));
   const editions: Archive["editions"] = [];
   for (const [id, version, slot, at, slug] of shown) {
     const headlines = titles.get(id);
@@ -61,7 +82,7 @@ export async function archive(
       edition = { slot, at: instant(at, timeZone), entries: [] };
       editions.push(edition);
     }
-    edition.entries.push({ slug, version, headlines });
+    edition.entries.push({ slug, version, headlines, summaries: bodies.get(id) ?? [] });
   }
   const [first, ...rest] = editions;
   if (first === undefined) return null;

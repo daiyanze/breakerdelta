@@ -41,8 +41,10 @@ export interface StorySheetProps {
   title: Text;
   /** The summary's first sentence, under the headline. */
   deck?: Text;
-  /** "6 independent sources, 31 echoes". */
+  /** "6 independent sources, 31 echoes"; empty for none. */
   byline: string;
+  /** A note in a box under the head: what the page is, when it is not a wave's (an imported topic). */
+  note?: string;
   /**
    * The wave's height over its life, oldest first, and where in that span
    * (0 to 1) each echo was first seen; the ends of the span in words.
@@ -60,7 +62,7 @@ export interface StorySheetProps {
   /** The rail's name, "The wave in figures". */
   factsName: string;
   /** What is known of the wave: "High water" and "196, Nov 19 at 14:00". */
-  facts: readonly { label: string; value: string }[];
+  facts: readonly { label: string; value: string; href?: string }[];
   /** Who reported first: the earliest sources in order, the first with its time, the others with how much later. */
   first?: { name: string; rows: readonly { source: string; when: string }[] };
   /** Where the echoes came from: a bar a source, `share` of the largest (0 to 1). */
@@ -141,7 +143,8 @@ export function StorySheet(props: StorySheetProps): JSX.Element {
             {deck.text}
           </p>
         )}
-        <p class="StorySheet-byline">{props.byline}</p>
+        {props.byline === "" ? null : <p class="StorySheet-byline">{props.byline}</p>}
+        {props.note === undefined ? null : <p class="StorySheet-note">{props.note}</p>}
       </header>
       <div class="StorySheet-body">
         <div class="StorySheet-main">
@@ -182,7 +185,15 @@ export function StorySheet(props: StorySheetProps): JSX.Element {
             <dl class="StorySheet-facts">
               {props.facts.map((fact) => (
                 <div class="StorySheet-fact">
-                  <dt>{fact.label}</dt>
+                  <dt>
+                    {fact.href === undefined ? (
+                      fact.label
+                    ) : (
+                      <a class="StorySheet-fact-link" href={fact.href}>
+                        {fact.label}
+                      </a>
+                    )}
+                  </dt>
                   <dd>{fact.value}</dd>
                 </div>
               ))}

@@ -760,7 +760,12 @@ describe("an imported topic (ADR 0029)", () => {
   test("the archive lists its old editions by day (ADR 0029, item 9)", async () => {
     const { q } = await imported();
     const archive = ArchiveSchema.parse(await q.archive());
-    expect(archive.days).toEqual([{ day: "2026-11-12", appearances: 2 }]);
+    expect(archive.days.map((d) => [d.day, d.appearances])).toEqual([["2026-11-12", 2]]);
+    // The list of days carries each day's first titles, as they were in that edition.
+    expect(archive.days[0]?.leads.length).toBe(2);
+    expect(archive.days[0]?.leads[0]).toContainEqual({ lang: "en", text: "Old topic one" });
+    // An entry carries that appearance's old text.
+    expect(archive.editions[0]?.entries[0]?.summaries.map((x) => x.lang)).toContain("en");
     expect(archive.day).toBe("2026-11-12");
     expect(
       archive.editions.map((e) => [e.slot, e.entries.map((x) => [x.slug, x.version])]),
@@ -793,7 +798,14 @@ describe("an imported topic (ADR 0029)", () => {
     const site = createSite(() => q);
     const get = (path: string) =>
       site.fetch(new Request(`https://bd.test${path}`, { redirect: "manual" }));
-    for (const path of ["/archive", "/archive/2026-11-12", "/zh-hans/archive/2026-11-12"]) {
+    // The list of days: each day links to its page and shows its first titles.
+    const list = await get("/archive");
+    expect(list.status).toBe(200);
+    const days = await list.text();
+    expect(days).toContain('href="/archive/2026-11-12"');
+    expect(days).toContain("Old topic one");
+    expect(days).not.toMatch(/topic\/old-topic-one/);
+    for (const path of ["/archive/2026-11-12", "/zh-hans/archive/2026-11-12"]) {
       const res = await get(path);
       expect([path, res.status]).toEqual([path, 200]);
       const html = await res.text();
