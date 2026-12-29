@@ -1,6 +1,6 @@
 /** @jsxImportSource dicranum */
 /**
- * A newspaper page of stories (owner, 2026-12-27 and 28; SPEC.md): bands
+ * A newspaper page of stories (owner, 2026-12-27 and 28): bands
  * of modules on a six-column sheet, set by the page's layout plan
  * (`apps/web/src/core/pages/sheet.ts`). A module is two, three or four
  * columns wide and holds one story, and under it the shorter ones the plan

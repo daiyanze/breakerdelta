@@ -3,8 +3,7 @@
 The owner asked on 2026-12-26 for the site to read as a printed newspaper
 that is also a data site, and worked the design out on a prototype over
 the next two days. This file records what was decided there; the prototype
-itself is not in the repository. Each component's `SPEC.md` cites the
-section it comes from.
+itself is not in the repository.
 
 ## Decisions (owner, 2026-12-27 and 2026-12-28)
 

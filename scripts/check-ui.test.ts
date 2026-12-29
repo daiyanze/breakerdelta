@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { type Exception, listFiles, SPEC_HEADINGS, uiProblems } from "./check-ui.ts";
+import { type Exception, listFiles, uiProblems } from "./check-ui.ts";
 
 let root = "";
 afterEach(() => {
@@ -20,18 +20,9 @@ function tree(files: Record<string, string>): string {
 }
 
 const PRAGMA = "/** @jsxImportSource dicranum */\n";
-const spec = (name: string, design = "`design/system/README.md`") =>
-  [
-    `# ${name}`,
-    ...SPEC_HEADINGS.map((h) => `## ${h}\n\n${h === "Design" ? design : "Text."}\n`),
-  ].join("\n\n");
-
-/** A component folder with everything it needs. */
+/** A component that passes. */
 const component = (name: string) => ({
   [`packages/ui/src/patterns/${name}/${name}.tsx`]: `${PRAGMA}export const ${name} = () => null;\n`,
-  [`packages/ui/src/patterns/${name}/${name}.states.tsx`]: `${PRAGMA}export default {};\n`,
-  [`packages/ui/src/patterns/${name}/SPEC.md`]: spec(name),
-  "design/system/README.md": "# Design\n",
 });
 
 const none: readonly Exception[] = [];
@@ -171,32 +162,6 @@ describe("check-ui (issue 259)", () => {
       "apps/web/src/core/r.ts",
       "packages/ui/src/a.ts",
     ]);
-  });
-
-  test("a component folder without a spec or a states file fails", () => {
-    const r = tree({
-      "packages/ui/src/primitives/Gull/Gull.tsx": `${PRAGMA}export const Gull = () => null;\n`,
-    });
-    expect(uiProblems(r, undefined, none)).toEqual([
-      "packages/ui/src/primitives/Gull: component: no Gull.states.tsx (ADR 0020, section 12)",
-      "packages/ui/src/primitives/Gull: component: no SPEC.md (template: packages/ui/SPEC.md)",
-    ]);
-  });
-
-  test("a spec off the template, or citing no design file that exists, fails", () => {
-    const r = tree({
-      ...component("A"),
-      "packages/ui/src/patterns/A/SPEC.md":
-        "# A\n\n## Purpose\n\nText.\n\n## Design\n\n`design/gone.md`\n",
-    });
-    expect(uiProblems(r, undefined, none)).toEqual([
-      'packages/ui/src/patterns/A/SPEC.md: component: its sections are "Purpose, Design", not "Purpose, Design, Props, States, Do not" (packages/ui/SPEC.md)',
-      "packages/ui/src/patterns/A/SPEC.md: component: its Design section cites design/gone.md, which does not exist",
-    ]);
-  });
-
-  test("a complete component folder passes", () => {
-    expect(uiProblems(tree(component("A")), undefined, none)).toEqual([]);
   });
 
   test("an exception lets its file and rule pass, and an unused one fails", () => {

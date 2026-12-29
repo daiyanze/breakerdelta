@@ -25,7 +25,6 @@
     "docs": "bun apps/docs/scripts/generate-content.ts && bun apps/docs/src/local/start.ts",
     "jobs": "bun apps/local/jobs.ts",
     "icons": "bun scripts/build-icons.ts",
-    "ui:screens": "bun apps/web/scripts/screens.ts",
     "ui:browser": "cd apps/web && bun x --bun playwright-core install chromium-headless-shell",
     "build:local": "bun packages/ui/scripts/write-client.ts dist/client && bun build apps/local/start.ts --compile --asset dist/client --outfile dist/breakerdelta"
   },

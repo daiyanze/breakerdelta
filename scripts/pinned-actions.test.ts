@@ -80,7 +80,7 @@ jobs:
     steps:
       - uses: actions/checkout@${sha} # v4.4.0
       - uses: "actions/checkout@${sha}"
-      - uses: ./.github/actions/screens-setup
+      - uses: ./.github/actions/setup
 `);
     expect(usesIn(doc)).toHaveLength(3);
     expect(unpinned(doc)).toEqual([]);

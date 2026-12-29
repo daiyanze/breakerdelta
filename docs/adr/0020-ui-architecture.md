@@ -634,3 +634,11 @@ owner; do not patch around it.
   `typecheck` scripts, root `package.json` scripts, `.gitignore` and
   `scripts/check-deps.ts` change; all are part of how `bun run check` works
   (`docs/development.md`, "The gate here"). Each issue names its own.
+
+## Amendment, 2026-12-30: no catalog, no specs
+
+The owner chose to delete the internal UI tools. `@bd/ui/catalog`,
+`/_catalog`, the screenshot comparison (`bun run ui:screens`) and each
+component's `SPEC.md` are gone, with the checks that required them. A
+`<Name>.states.tsx` stays only where a component's test takes its props from
+it. The 44px control rule (section 12) now reads the components' source.

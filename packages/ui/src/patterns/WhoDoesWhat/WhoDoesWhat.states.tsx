@@ -21,49 +21,4 @@ export default states(WhoDoesWhat, {
       note: "Every echo on a topic page is a link we actually fetched.",
     },
   },
-  long: {
-    id: "who",
-    name: "Who does what, and who is answerable for it?",
-    model: {
-      title: "A model wrote, from the echoes it was given and nothing else",
-      items: ["One item, https://example.com/a-very-long-path-without-a-single-space-in-it"],
-    },
-    code: {
-      title: "Code decided",
-      items: [
-        "That this is a wave",
-        "Its height and its rank",
-        "Which sources count as one",
-        "When the wave went flat",
-      ],
-      note: "A longer line under the list, which wraps onto a second line in a narrow column.",
-    },
-  },
-  zh: {
-    id: "who",
-    anchor: "who",
-    name: "谁做了什么？",
-    note: "模型只负责写。是不是浪，从来不由它说了算。",
-    model: { title: "模型写的", items: ["话题名称", "摘要及其译文"] },
-    code: {
-      title: "代码决定的",
-      items: ["这是一个浪", "它的浪高和排名"],
-      note: "话题页上的每条回波，都是我们真正抓取过的链接。",
-    },
-  },
-  ja: {
-    id: "who",
-    anchor: "who",
-    name: "誰が何をする？",
-    note: "モデルは書くだけです。波かどうかを決めるのは、決してモデルではありません。",
-    model: {
-      title: "モデルが書いたもの",
-      items: ["話題の名前", "要約とその翻訳"],
-    },
-    code: {
-      title: "コードが決めたこと",
-      items: ["これが波であること", "その高さと順位"],
-      note: "話題ページのエコーはどれも、実際に取得したリンクです。",
-    },
-  },
 });

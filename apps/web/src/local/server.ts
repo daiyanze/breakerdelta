@@ -1,7 +1,6 @@
 /**
  * The local adapter for bd-web (ADR 0018): Bun's HTTP server around the same
- * site core that runs on Cloudflare. The site only reads. It also serves
- * `/_catalog` (#258), which the Cloudflare adapter does not have.
+ * site core that runs on Cloudflare. The site only reads.
  *
  * With a `dataDir` it reads the pipeline's content database there, opened
  * read-only on a request, never made, and kept until `stop()` (ADR 0021,
@@ -21,7 +20,6 @@ import { createPageCache } from "../core/cache.ts";
 import { purgeCaches } from "../core/purge.ts";
 import { withBaseline } from "../core/site.ts";
 import { handle, type SiteVars } from "../select.ts";
-import { serveCatalog } from "./catalog.tsx";
 import { clientServer } from "./client.ts";
 import { serveFont } from "./fonts.ts";
 import { serveIcon } from "./icons.ts";
@@ -72,8 +70,7 @@ export function startSite(options: LocalSiteOptions): LocalSite {
     port: options.port,
     hostname: options.hostname ?? "127.0.0.1",
     fetch: async (request, server) => {
-      const file =
-        client.serve(request) ?? serveFont(request) ?? serveIcon(request) ?? serveCatalog(request);
+      const file = client.serve(request) ?? serveFont(request) ?? serveIcon(request);
       if (file !== null) return withBaseline(await file);
       return handle(
         request,

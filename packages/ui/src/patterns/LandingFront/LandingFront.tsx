@@ -1,6 +1,6 @@
 /** @jsxImportSource dicranum */
 /**
- * The landing page's front page (owner, 2026-12-28; SPEC.md): the page set
+ * The landing page's front page (owner, 2026-12-28): the page set
  * as one newspaper front page about the product. A banner headline and its
  * deck; the article on how a wave is measured beside the picture of one
  * wave; today's news from the first live beat beside the subscription

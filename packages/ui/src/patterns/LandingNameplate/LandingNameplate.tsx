@@ -1,6 +1,6 @@
 /** @jsxImportSource dicranum */
 /**
- * The newspaper nameplate (owner, 2026-12-28; SPEC.md): the name set
+ * The newspaper nameplate (owner, 2026-12-28): the name set
  * large and centred as a newspaper's, the round mark before it, Breaker
  * standing on the first "e" and Delta asleep on the "D"; over it the page's
  * tools, under it the dateline and, on the site, the row of sections. The

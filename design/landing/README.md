@@ -33,7 +33,7 @@ them stays here.
   has neither: the first screen is an open sea seen from above, behind the
   masthead and the copy, with an island (the lighthouse, the newspaper box
   with Delta on top, a pier), Breaker flying across and the beam moving up
-  and down (`packages/ui/src/patterns/LandingHero/SPEC.md`); the sea ends
+  and down (`LandingHero`); the sea ends
   in surf. "How a wave forms" and "Run your own" lay on `tint` strips
   with waves for edges until 2026-12-19; since then every band lies on
   `paper` with space between (owner). The steps and the footer have no
@@ -61,11 +61,11 @@ owner asked for a new design on 2026-12-27, looked at three prototypes, and
 chose the second on 2026-12-28: the whole page set as one newspaper front
 page about the product. This replaced the boards.
 
-- **The nameplate** (`packages/ui/src/patterns/LandingNameplate/SPEC.md`):
+- **The nameplate** (`LandingNameplate`):
   the name large and centred with the round mark, Breaker standing on the
   first "e", Delta asleep on the "D" (approved 2026-12-28), and a dateline
   with a double rule over it, the one rule on the page. No section links.
-- **The page** (`packages/ui/src/patterns/LandingFront/SPEC.md`): a banner
+- **The page** (`LandingFront`): a banner
   headline and deck; the article on how a wave is measured beside the
   picture of the beat's tallest wave; today's news beside the subscription
   coupon; the sea report beside three classified notices (the read API,
@@ -87,7 +87,7 @@ approved the picture on 2026-12-28: a large "404" whose zero is Delta
 curled up asleep, with Breaker calling from the top of the last four; under
 it the heading ("The tide took this page."), a line on why there is nothing
 here, and two buttons, to the landing page's front page and to the first
-beat (`packages/ui/src/patterns/LandingNotFound/SPEC.md`).
+beat (`LandingNotFound`).
 
 ## Open, and settled since
 
