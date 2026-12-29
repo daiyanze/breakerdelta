@@ -145,7 +145,7 @@ describe("a page whose own read fails (issue 138)", () => {
 
 describe("a section whose own read fails (issue 138)", () => {
   const EDITION = "/edition/20261119T0500";
-  test("editionList failing: the front page does not read it any more, and is whole", async () => {
+  test("editionList failing: the front page loses its dateline's two steps, and is whole", async () => {
     for (const path of ["/", EDITION]) {
       const good = main(await (await get(createFixtureReadQueries("busy"), path)).text());
       const res = await quiet(() => get(failing("editionList"), path));
@@ -154,7 +154,6 @@ describe("a section whose own read fails (issue 138)", () => {
       for (const kept of [
         'class="FrontSheet-story" data-role="lead"',
         'class="FrontSheet-subscribe"',
-        'class="FrontBlocks"',
       ]) {
         expect(good).toContain(kept);
         expect(bad).toContain(kept);

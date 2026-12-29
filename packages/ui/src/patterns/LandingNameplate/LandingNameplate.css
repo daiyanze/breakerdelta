@@ -148,6 +148,34 @@
     }
   }
 
+  /* On an edition's page: after its count, the steps to the editions beside it. */
+  .LandingNameplate-pager {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+
+    @media (min-width: 960px) {
+      justify-self: end;
+    }
+  }
+
+  .LandingNameplate-step {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  a.LandingNameplate-step:hover {
+    color: var(--blue);
+  }
+
+  .LandingNameplate-step[aria-disabled] {
+    color: var(--ink-2);
+    opacity: 0.5;
+  }
+
   .LandingNameplate-calendar {
     flex: none;
     display: flex;

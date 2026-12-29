@@ -12,7 +12,7 @@
  * page's first wave always is. The summary's first sentence is the deck
  * and the rest the text, two sentences to a paragraph.
  */
-import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
+import type { Edition, Language, RankRow, ReadQueries, SiteMeta } from "@bd/contracts";
 import {
   FrontSheet,
   type FrontSheetBriefs,
@@ -23,6 +23,8 @@ import type { JSX } from "dicra/jsx-runtime";
 import { API_PREFIX } from "../api.ts";
 import type { Translate } from "../strings/index.ts";
 import { categoryName } from "./categories.ts";
+import { webUrl } from "./clippings.tsx";
+import { plainTitle } from "./echo-title.ts";
 import { answered, type FooterAnswer, subscribeForm } from "./footer.tsx";
 import { dayIn, headline, shortTitle } from "./front.tsx";
 import { firstSentence } from "./sentence.ts";
@@ -74,13 +76,57 @@ export interface SheetOptions {
   lang: Language;
   t: Translate;
   href: (row: RankRow) => string;
+  /** A section's head; the front page has none. */
+  heading?: NonNullable<FrontSheetProps["heading"]>;
   /** Whether the page has the subscribe module (the front page's). */
   subscribe: boolean;
   answer?: FooterAnswer;
+  /** Where a story's echoes are read, for what the others wrote; left out, no story has the list. */
+  queries?: Pick<ReadQueries, "topic">;
+}
+
+/** Stories that get the others' headlines: the first of the page, the ones set widest. */
+export const WIRE_STORIES = 8;
+/** Headlines under the page's first story, and under any other. */
+const WIRE_LEAD = 6;
+const WIRE_OTHER = 4;
+
+/** What the others wrote on `row`: each publisher's first echo, the earliest first. */
+async function wireOf(
+  row: RankRow,
+  count: number,
+  o: SheetOptions,
+): Promise<FrontSheetStory["wire"]> {
+  const found = await o.queries?.topic(row.slug);
+  if (found?.kind !== "topic") return undefined;
+  const echoes = [...found.topic.clippings].sort(
+    (a, b) => Date.parse(a.firstSeenAt) - Date.parse(b.firstSeenAt),
+  );
+  const seen = new Set<string>();
+  const items = echoes
+    .filter((e) => !seen.has(e.groupId) && seen.add(e.groupId))
+    .slice(0, count)
+    .map((e) => {
+      const href = webUrl(e.url);
+      return {
+        source: e.groupName,
+        title: plainTitle(e.title),
+        ...(href === undefined ? {} : { href }),
+      };
+    });
+  if (items.length < 2) return undefined;
+  return {
+    title: o.t("sheet.wire"),
+    items,
+    all: o.t("sheet.wire.all", { count: echoes.length }),
+  };
 }
 
 /** The page of `rows`, the edition's waves or some of them, in the ranking's order; null when there is none. */
-export function sheet(rows: readonly RankRow[], o: SheetOptions): JSX.Element | null {
+export async function sheet(
+  rows: readonly RankRow[],
+  o: SheetOptions,
+): Promise<JSX.Element | null> {
   const { edition, meta, lang, t } = o;
   if (rows.length === 0) return null;
   const summaryOf = (row: RankRow) => row.summaries.find((s) => s.lang === lang);
@@ -133,6 +179,20 @@ export function sheet(rows: readonly RankRow[], o: SheetOptions): JSX.Element | 
     ...composeSheet(told, { modules: SHEET_MODULES, subscribe: form !== undefined }),
     stories: told,
   };
+  // The page's first stories that head a module get the others' headlines; read together (#514).
+  const heads = plan.bands
+    .flatMap((band) => band.flatMap((cell) => cell.stories))
+    .filter(({ role }) => role !== "sub")
+    .slice(0, WIRE_STORIES);
+  await Promise.all(
+    heads.map(async ({ index }, i) => {
+      const row = modules[index];
+      const story = stories[index];
+      if (row === undefined || story === undefined) return;
+      const wire = await wireOf(row, i === 0 ? WIRE_LEAD : WIRE_OTHER, o);
+      if (wire !== undefined) stories[index] = { ...story, wire };
+    }),
+  );
   const bands: FrontSheetProps["bands"] = plan.bands.map((band) =>
     band.map((cell) => ({
       span: cell.span,
@@ -149,6 +209,7 @@ export function sheet(rows: readonly RankRow[], o: SheetOptions): JSX.Element | 
   return (
     <FrontSheet
       name={o.name}
+      {...(o.heading === undefined ? {} : { heading: o.heading })}
       banner={plan.banner}
       bands={bands}
       points={Math.max(...edition.ranking.map((row) => row.trend.length))}
