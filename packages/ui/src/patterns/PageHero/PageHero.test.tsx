@@ -1,18 +1,8 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicranum/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import pageHeroStates from "./PageHero.states.tsx";
 import { PageHero } from "./PageHero.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 /** Each link of the page header: its href as the browser reads it, and whether it is current. */
 const links = (html: string) =>

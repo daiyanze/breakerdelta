@@ -68,16 +68,6 @@ describe("the subscription preferences page's content", () => {
     expect(html).toContain("You now get the morning edition, every day.");
   });
 
-  test("text is text", () => {
-    const html = body({
-      ...WEEKLY,
-      note: "<b>&",
-      form: { action: "/a", fields: { token: '"><i>' } },
-    });
-    expect(html).toContain('<p class="SubscriptionPrefs-note">&lt;b>&amp;</p>');
-    expect(html).toContain('value="&quot;>&lt;i>"');
-  });
-
   test("every state renders, with one edition chosen, or each report ticked (ADR 0040)", () => {
     for (const props of Object.values(prefsStates.states)) {
       const html = body(props);

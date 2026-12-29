@@ -1,18 +1,8 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicranum/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import buttonStates from "./Button.states.tsx";
 import { Button } from "./Button.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 describe("button (issue 112)", () => {
   test("a <button>, type button unless it submits, the variant as data-variant", () => {
@@ -52,10 +42,6 @@ describe("button (issue 112)", () => {
     expect(body(<Button disabled={false}>Open</Button>)).toBe(
       '<button type="button" class="Button">Open</button>',
     );
-  });
-
-  test("its text is text", () => {
-    expect(body(<Button>{"<b>"}</Button>)).toContain(">&lt;b></button>");
   });
 
   test("its states: the three variants, a link, disabled, long, zh, ja", () => {

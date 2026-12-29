@@ -1,17 +1,7 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicranum/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import { OldIssues } from "./OldIssues.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 describe("the archive before 1.0 (owner's prototype, 2026-12-29)", () => {
   test("the list of days: a month, each day's numeral, first title, the others and the count", () => {

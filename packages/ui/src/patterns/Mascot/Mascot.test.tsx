@@ -1,20 +1,10 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicranum/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import { MASCOT_WIDTH } from "../../tokens/index.ts";
 import css from "./Mascot.css" with { type: "text" };
 import mascotStates from "./Mascot.states.tsx";
 import { BREAKER_POSES, DELTA_POSES, Mascot, type MascotProps } from "./Mascot.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 const all = Object.values(mascotStates.states);
 const delta = all.filter((p) => p.mascot === "delta");

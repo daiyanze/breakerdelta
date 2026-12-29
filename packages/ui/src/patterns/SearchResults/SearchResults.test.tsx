@@ -1,7 +1,6 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicranum/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import boxStates from "../SearchBox/SearchBox.states.tsx";
 import { SearchBox } from "../SearchBox/SearchBox.tsx";
 import noneStates from "../SearchNone/SearchNone.states.tsx";
@@ -9,15 +8,6 @@ import { SearchNone } from "../SearchNone/SearchNone.tsx";
 import { markedParts } from "./marked.tsx";
 import resultStates from "./SearchResults.states.tsx";
 import { SearchResults } from "./SearchResults.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 const state = <P,>(declared: { states: Record<string, P> }, name: string): P => {
   const s = declared.states[name];

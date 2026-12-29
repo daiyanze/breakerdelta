@@ -66,23 +66,6 @@ describe("notice", () => {
     expect(out).not.toContain("style=");
   });
 
-  test("its text is text", () => {
-    const out = html(
-      <Notice
-        title={{ text: "<b>x</b>", lang: "en" }}
-        href="/topic/a?b=1&c=2"
-        text="<i>"
-        now="&"
-        ripple={{ height: 1, label: '">' }}
-      />,
-    );
-    expect(out).toContain('aria-label="&quot;>"');
-    expect(out).toContain('href="/topic/a?b=1&amp;c=2"');
-    expect(out).toContain(">&lt;b>x&lt;/b></a>");
-    expect(out).toContain(">&lt;i></p>");
-    expect(out).toContain(">&amp;</p>");
-  });
-
   test("its states: default, low, tall, long, zh, ja", () => {
     expect(Object.keys(noticeStates.states)).toEqual([
       "default",

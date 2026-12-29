@@ -6,18 +6,17 @@
  * site and radar share one algorithm, changed in radar and taken here by a
  * version bump. Whether a topic is a wave is radar's event model
  * (`radar.ts`, ADR 0038); of the topic rules only those below are the
- * site's. The tests here pin their behaviour.
+ * site's. radar tests them; the tests here cover what is
+ * the site's own, and participants (invariant 3).
  */
 
 export {
   attentionScore,
   change24h,
-  countFirstHandSources,
   countIndependentSources,
   type EchoLike,
   EVENT_RISK_FLAGS,
   type EvidenceSource,
-  isHighRisk,
   isUnverified,
   leadTimes,
   mainLabel,
@@ -30,14 +29,12 @@ export {
   participantOf,
   passesAttention,
   roundScore,
-  type SummaryCandidate,
   type SummaryReason,
   selectForSummary,
   slotId,
   slotStart,
   summaryDue,
   type TopicState,
-  type TopicStatus,
   unsupportedFacts,
 } from "@breakerdelta/radar/topic";
 export { type BelongDecision, belongDecision, offIds } from "./belong.ts";
