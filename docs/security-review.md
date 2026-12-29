@@ -105,7 +105,7 @@ Checked and right:
 
 There are twelve workflows: `ci.yml`, `claude-implement.yml`,
 `claude-review.yml`, `deploy.yml`, `evals.yml`, `preview.yml`,
-`quickstart.yml`, `release.yml`, `screens-nightly.yml`, `screens.yml`,
+`quickstart.yml`, `release.yml`,
 `self-check.yml`, `spike-local.yml`.
 
 - None uses `pull_request_target` or `workflow_run`, so a fork's PR runs
