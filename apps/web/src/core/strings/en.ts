@@ -322,6 +322,13 @@ export const en = {
   "reports.issue": "{name}, {period}",
   "reports.before": "Editions from before 1.0",
   "reports.none": "No report yet: no wave has formed.",
+  "reports.lede":
+    "{count} waves stood in this issue, the tallest at {height}; {formed} of them formed in it.",
+  "reports.top": "The {count} tallest waves",
+  "reports.byCategory": "Waves by category",
+  "reports.fresh": "Newly formed",
+  "reports.fresh.tag": "New",
+  "reports.row.meta": "{category}, height {height}, {sources} sources",
   "reports.kinds": "Report",
   "reports.guide.refs": "The waves this paragraph is about",
   "reports.others.daily": "The day's other waves",

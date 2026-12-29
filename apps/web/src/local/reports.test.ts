@@ -48,7 +48,8 @@ describe("a report's page (owner, 2026-12-22)", () => {
     expect(html).toContain("<title>Weekly, Nov 16 to Nov 22 · ");
     expect(html).toContain('<a class="LandingNameplate-link" href="/reports" aria-current="page">');
     const out = main(html);
-    expect(out).toContain('<p class="ReportIssue-period">Nov 16 to Nov 22</p>');
+    expect(out).toContain('<h1 class="ReportIssue-head-title">Weekly</h1>');
+    expect(out).toContain('<span class="ReportIssue-head-note">Nov 16 to Nov 22</span>');
     // The page's own kind keeps its period; the others open their latest.
     expect(out).toContain(
       '<a class="ReportIssue-kind" href="/reports/daily">Daily</a>' +
@@ -56,10 +57,9 @@ describe("a report's page (owner, 2026-12-22)", () => {
         '<a class="ReportIssue-kind" href="/reports/monthly">Monthly</a>',
     );
     for (const wave of report.waves) {
-      expect([
-        wave.slug,
-        count(out, `<a class="ReportIssue-wave" href="/topic/${wave.slug}"`),
-      ]).toEqual([wave.slug, 1]);
+      // The tallest are ranked under the article, the rest are listed by category;
+      // the article may cite either again.
+      expect([wave.slug, out.includes(` href="/topic/${wave.slug}"`)]).toEqual([wave.slug, true]);
     }
   });
 
@@ -68,7 +68,7 @@ describe("a report's page (owner, 2026-12-22)", () => {
     const text = report?.guide?.texts.find((x) => x.lang === "zh");
     if (text === undefined) throw new Error("busy's guide has a Chinese text");
     const zh = main(await page(busy, "/zh-hans/reports/daily"));
-    expect(zh).toContain(`<h1 class="ReportIssue-title" id="report" lang="zh">${text.title}</h1>`);
+    expect(zh).toContain(`<h2 class="ReportIssue-title" id="report" lang="zh">${text.title}</h2>`);
     expect(count(zh, '<div class="ReportIssue-part">')).toBe(text.paragraphs.length);
     const others = zh.indexOf("这一天的其他浪");
     expect(others).toBeGreaterThan(-1);
@@ -95,7 +95,7 @@ describe("a report's page (owner, 2026-12-22)", () => {
     for (const q of [none, chinese]) {
       const out = main(await page(q, "/reports/daily"));
       const title = lead.headlines.find((h) => h.lang === "en")?.text ?? "";
-      expect(out.slice(out.indexOf("<h1"), out.indexOf("</h1>"))).toContain(title.slice(0, 20));
+      expect(out.slice(out.indexOf("<h2"), out.indexOf("</h2>"))).toContain(title.slice(0, 20));
       expect(out).toContain(summary.text.slice(0, 40));
     }
     const article = articleOf({ ...report, guide: null }, "en");

@@ -208,3 +208,14 @@ of a page of text: a column `FRONT_SHEET.column` wide under a thin rule,
 its name a small bold side heading, which sets about, privacy and terms
 as the prototype draws them; the about page's two drawings are small and
 have no frame. The page numbers follow the colophon: data 11, search 12.
+
+## A report's issue (2026-12-29)
+
+A daily, weekly or monthly issue is set as the prototype's report page: a
+way back to the back issues, the kind's name and the period in one head,
+one sentence of the period's figures, then a wide column and a rail behind
+a thin rule. The wide column keeps the guide article (coordinator's choice
+while the owner was away; his to change) above the ten tallest waves,
+ranked with a numeral, one sentence and their figures. The rail counts the
+waves by category as bars and lists the newly formed ones. The remaining
+waves follow by category.
