@@ -157,6 +157,7 @@ describe("freeze-cases", () => {
         "name",
         "summary",
         "title",
+        "titles",
         "topics",
       ].filter((k) => keys.has(k)),
     );

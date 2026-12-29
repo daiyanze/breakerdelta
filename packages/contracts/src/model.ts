@@ -732,6 +732,23 @@ export const SettingsSchema = z.object({
   assignBatchSize: z.number().int().min(1).max(100).default(20),
   /** Most existing topics offered to the assign model per call. 0: every echo starts a new topic. */
   assignShortlistSize: z.number().int().min(0).max(200).default(30),
+  /**
+   * Titles of a shortlisted topic's earliest echoes sent with its name, so
+   * the assign model sees which story it is. 0: the name and aliases only.
+   */
+  assignTopicTitles: z.number().int().min(0).max(10).default(2),
+  /**
+   * Fewest words in a new topic's name; a shorter one is refused and its
+   * echoes wait for the next run, unless the echo's own title is as short. A name with Chinese, Japanese or Korean
+   * text is not counted. 0 or 1: any name.
+   */
+  assignNameMinWords: z.number().int().min(0).max(10).default(3),
+  /**
+   * When one assign answer puts at least this many echoes in one topic and
+   * more than half of them share no word with it, the group is refused and
+   * its echoes wait for the next run. 0: no check.
+   */
+  assignLopsidedMin: z.number().int().min(0).max(100).default(5),
   /** A topic can be shortlisted while its latest activity (the later of its latest echo and its creation) is at most this old. */
   assignActivityDays: z.number().int().min(1).default(7),
   /**

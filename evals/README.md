@@ -18,7 +18,7 @@ PR. This directory is a protected path.
 | Freezing cases from a run | `scripts/freeze-cases.ts` |
 | Workflow | `.github/workflows/evals.yml` |
 
-Assign ships `assign-v2` (#43, `packages/judge/src/assign-prompt.ts`) with
+Assign ships `assign-v3` (#43, `packages/judge/src/assign-prompt.ts`) with
 its cases in `evals/cases/assign/`, and summarize ships `summarize-v4` (#44,
 `packages/judge/src/summarize-prompt.ts`) with its cases in
 `evals/cases/summarize/`. The attention gate's prompt, `attend-v1` (#675,

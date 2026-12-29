@@ -81,6 +81,9 @@ order: 22
 - `modelWaitBudgetSeconds`（默认 `300`）：一轮里因 429 等待的总秒数上限。
 - `assignBatchSize`（默认 `20`）：每次归组调用处理的新回波数。
 - `assignShortlistSize`（默认 `30`）：每次归组调用提供的已有话题数。
+- `assignTopicTitles`（默认 `2`）：每个已有话题附上几条最早的回波标题，让模型看清是哪件事；0 表示只给名字。
+- `assignNameMinWords`（默认 `3`）：新话题的名字少于这么多个词就不收，回波留到下一轮（回波自己的标题也这么短时除外）；中日韩文的名字不计词数。
+- `assignLopsidedMin`（默认 `5`）：一次回答把至少这么多条回波放进同一个话题，且过半和它没有共同词时，整组不收，留到下一轮；0 表示关闭。
 - `assignActivityDays`（默认 `7`）：安静超过这么多天的话题不再提供，回来的故事会开新话题。
 - `assignMaxAgeHours`（默认 `72`）：只把不超过这么多小时的回波交给模型归类，新的先处理；更旧的不归类。
 - `assignStopAfterFailures`（默认 `3`）：归类连续失败这么多次后，本轮不再调用模型。

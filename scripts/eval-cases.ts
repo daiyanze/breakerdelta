@@ -213,7 +213,7 @@ function echo(v: unknown, path: string, fail: Fail, withPage = false): DriverEch
 }
 
 function topic(v: unknown, path: string, fail: Fail): DriverTopic {
-  const o = record(v, path, ["id", "name", "aliases"], fail);
+  const o = record(v, path, ["id", "name", "aliases", "titles"], fail);
   const t: DriverTopic = {
     id: text(o.id, `${path}.id`, fail),
     name: text(o.name, `${path}.name`, fail),
@@ -221,6 +221,11 @@ function topic(v: unknown, path: string, fail: Fail): DriverTopic {
   if (o.aliases !== undefined) {
     t.aliases = list(o.aliases, `${path}.aliases`, fail).map((a, i) =>
       text(a, `${path}.aliases.${i}`, fail),
+    );
+  }
+  if (o.titles !== undefined) {
+    t.titles = list(o.titles, `${path}.titles`, fail).map((a, i) =>
+      text(a, `${path}.titles.${i}`, fail),
     );
   }
   return t;

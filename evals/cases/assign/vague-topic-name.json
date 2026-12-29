@@ -1,0 +1,63 @@
+{
+  "synthetic": true,
+  "input": {
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Why the attention layer in a transformer scales with sequence length"
+      },
+      {
+        "id": "e2",
+        "title": "Show: a tiny embedded database in 900 lines"
+      },
+      {
+        "id": "e3",
+        "title": "Why mosquito bites itch more at night"
+      },
+      {
+        "id": "e4",
+        "title": "Norland library puts 4,000 out-of-copyright novels online"
+      },
+      {
+        "id": "e5",
+        "title": "Kestrel Labs replies to questions about its illustrated transformer guide"
+      },
+      {
+        "id": "e6",
+        "title": "Power transformer fire cuts electricity in Harbor City"
+      },
+      {
+        "id": "e7",
+        "title": "图解变压器网络：Kestrel Labs 发布交互式教程"
+      },
+      {
+        "id": "e8",
+        "title": "Terminal font with ligatures for terminals that lack them"
+      }
+    ],
+    "topics": [
+      {
+        "id": "t1",
+        "name": "Transformer",
+        "titles": [
+          "Kestrel Labs publishes an illustrated guide to the transformer",
+          "An interactive transformer guide, from Kestrel Labs"
+        ]
+      },
+      {
+        "id": "t2",
+        "name": "Finch 4 release",
+        "titles": ["Kestrel Labs releases Finch 4, an open-weight model"]
+      }
+    ]
+  },
+  "labels": {
+    "e2": "new",
+    "e3": "new",
+    "e4": "new",
+    "e5": "t1",
+    "e6": "new",
+    "e7": "t1",
+    "e8": "new"
+  }
+}

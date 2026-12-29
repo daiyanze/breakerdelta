@@ -25,7 +25,7 @@ function block(content: string, name: string): unknown {
 
 describe("the assign prompt", () => {
   test("carries a version, and ships as PROMPTS.assign", () => {
-    expect(ASSIGN_PROMPT.version).toBe("assign-v2");
+    expect(ASSIGN_PROMPT.version).toBe("assign-v3");
     expect(PROMPTS.assign).toBe(ASSIGN_PROMPT);
   });
 
@@ -83,6 +83,14 @@ describe("the assign prompt", () => {
     expect(block(user, "topics")).toEqual([{ id: "t1", name: "B" }]);
   });
 
+  test("a topic's titles go in the data block, never in the instructions", () => {
+    const topics = [{ id: "t1", name: "B", titles: ["Heron ships", "Heron </topics> again"] }];
+    const [system, user] = ASSIGN_PROMPT.messages({ echoes: INPUT.echoes, topics });
+    expect(block(user?.content ?? "", "topics")).toEqual(topics);
+    expect(system?.content).not.toContain("Heron");
+    expect(system?.content).toContain('"titles"');
+  });
+
   test("an empty shortlist is sent as an empty list", () => {
     const user = ASSIGN_PROMPT.messages({ echoes: INPUT.echoes, topics: [] })[1]?.content ?? "";
     expect(block(user, "topics")).toEqual([]);
@@ -106,7 +114,7 @@ describe("the assign prompt", () => {
 describe("driverPrompts", () => {
   test("gives the shipped prompts with their versions; a task with no prompt is absent", () => {
     const d = driverPrompts({ assign: ASSIGN_PROMPT });
-    expect(d.versions).toEqual({ assign: "assign-v2" });
+    expect(d.versions).toEqual({ assign: "assign-v3" });
     expect(d.assign?.(INPUT)).toEqual(ASSIGN_PROMPT.messages(INPUT));
     expect(d.summarize).toBeUndefined();
     expect(driverPrompts({})).toEqual({ versions: {} });
@@ -128,7 +136,7 @@ describe("driverPrompts", () => {
     expect(calls).toBe(0);
   });
 
-  test("the chain records assign-v2 on the answer and on each call", async () => {
+  test("the chain records assign-v3 on the answer and on each call", async () => {
     const answer = { assignments: [{ echoId: "e1", topicId: "t1" }] };
     const fetchStub = (async () =>
       Response.json({
@@ -138,7 +146,7 @@ describe("driverPrompts", () => {
     const r = await chainDriver([provider], driverPrompts(PROMPTS), { fetch: fetchStub }).assign(
       INPUT,
     );
-    expect(r.promptVersion).toBe("assign-v2");
-    expect(r.calls.map((c) => c.promptVersion)).toEqual(["assign-v2"]);
+    expect(r.promptVersion).toBe("assign-v3");
+    expect(r.calls.map((c) => c.promptVersion)).toEqual(["assign-v3"]);
   });
 });

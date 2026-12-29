@@ -5214,6 +5214,42 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "assignTopicTitles",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "): titles of each offered topic's earliest echoes sent with its name; 0 sends the name only.",
+              ],
+              [
+                {
+                  text: "assignNameMinWords",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "): a new topic's name with fewer words is refused, and its echoes wait for the next run, unless the echo's own title is as short.",
+              ],
+              [
+                {
+                  text: "assignLopsidedMin",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "): when one answer puts this many echoes or more in one topic and most share no word with it, the group is refused and waits for the next run; 0 turns this off.",
+              ],
+              [
+                {
                   text: "assignActivityDays",
                   code: true,
                 },
@@ -11433,6 +11469,42 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "assignTopicTitles",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：每个已有话题附上几条最早的回波标题，让模型看清是哪件事；0 表示只给名字。",
+              ],
+              [
+                {
+                  text: "assignNameMinWords",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：新话题的名字少于这么多个词就不收，回波留到下一轮（回波自己的标题也这么短时除外）；中日韩文的名字不计词数。",
+              ],
+              [
+                {
+                  text: "assignLopsidedMin",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：一次回答把至少这么多条回波放进同一个话题，且过半和它没有共同词时，整组不收，留到下一轮；0 表示关闭。",
+              ],
+              [
+                {
                   text: "assignActivityDays",
                   code: true,
                 },
@@ -17649,6 +17721,42 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：每次歸組呼叫提供的已有話題數。",
+              ],
+              [
+                {
+                  text: "assignTopicTitles",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：每個已有話題附上幾條最早的回波標題，讓模型看清是哪件事；0 表示只給名字。",
+              ],
+              [
+                {
+                  text: "assignNameMinWords",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：新話題的名字少於這麼多個詞就不收，回波留到下一輪（回波自己的標題也這麼短時除外）；中日韓文的名字不計詞數。",
+              ],
+              [
+                {
+                  text: "assignLopsidedMin",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：一次回答把至少這麼多條回波放進同一個話題，且過半和它沒有共同詞時，整組不收，留到下一輪；0 表示關閉。",
               ],
               [
                 {
@@ -23878,6 +23986,42 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：まとめの呼び出し一回で示す既存の話題の数。",
+              ],
+              [
+                {
+                  text: "assignTopicTitles",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：既存の話題ごとに添える、最も早いエコーの見出しの数。0 なら名前だけを渡します。",
+              ],
+              [
+                {
+                  text: "assignNameMinWords",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：新しい話題の名前がこの語数より短ければ採用せず、エコーは次の回に回します（エコー自体の見出しも同じくらい短い場合を除きます）。日本語・中国語・韓国語の名前は数えません。",
+              ],
+              [
+                {
+                  text: "assignLopsidedMin",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：一回の回答がこの数以上のエコーを一つの話題に入れ、その過半が話題と共通の語を持たないとき、まとめて採用せず次の回に回します。0 で無効です。",
               ],
               [
                 {
