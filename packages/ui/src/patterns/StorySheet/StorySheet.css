@@ -188,6 +188,27 @@
     fill: var(--blue);
   }
 
+  /* The run under the pointer, and what stood then. */
+  .StorySheet-chart-mark {
+    stroke: var(--ink);
+    stroke-width: var(--rule-thin);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .StorySheet-plot {
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  .StorySheet-told {
+    min-block-size: var(--type-small-line);
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    font-variant-numeric: tabular-nums;
+  }
+
   .StorySheet-span {
     display: flex;
     justify-content: space-between;

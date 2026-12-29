@@ -47,6 +47,11 @@ const full: Partial<StorySheetProps> = {
     echoes: [0, 0.02, 0.05, 0.1, 0.11, 0.3, 0.34, 0.6, 0.95],
     from: "Nov 12",
     to: "Nov 19",
+    times: Array.from(
+      { length: 12 },
+      (_, i) => `Nov ${12 + Math.floor(i / 2)} at ${i % 2 === 0 ? "09" : "21"}:00`,
+    ),
+    told: "Height {height}, {time}",
   },
   first: {
     name: "Who reported first",

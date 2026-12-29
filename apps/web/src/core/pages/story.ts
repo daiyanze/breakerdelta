@@ -8,7 +8,7 @@
  */
 import type { Edition, Language, RankRow, SiteMeta, TopicPage } from "@bd/contracts";
 import type { StorySheetDay, StorySheetProps } from "@bd/ui/patterns";
-import type { Translate } from "../strings/index.ts";
+import { STRINGS, type Translate } from "../strings/index.ts";
 import { webUrl } from "./clippings.tsx";
 import { stampDate } from "./dates.ts";
 import { plainTitle } from "./echo-title.ts";
@@ -174,6 +174,8 @@ export function storyChart(
       .sort((a, b) => a - b),
     from: stampDate(first.at, lang, meta.timeZone),
     to: stampDate(last.at, lang, meta.timeZone),
+    times: points.map((p) => at(p.at, meta.timeZone, t)),
+    told: STRINGS[lang]["story.told"],
   };
 }
 

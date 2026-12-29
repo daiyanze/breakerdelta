@@ -157,6 +157,11 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
       : {
           ...(near.previous === undefined ? {} : { previous: editionHref(near.previous) }),
           ...(near.next === undefined ? {} : { next: editionHref(near.next) }),
+          editions: (near.day ?? []).map((run) => ({
+            label: run.label,
+            href: editionHref(run),
+            ...(run.slot === edition.slot ? { current: true } : {}),
+          })),
         };
   const tiles =
     edition === null

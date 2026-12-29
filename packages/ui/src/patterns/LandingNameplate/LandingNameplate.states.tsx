@@ -38,6 +38,15 @@ export default states(LandingNameplate, {
         previous: { label: "Previous edition", href: "/edition/20261119T0400" },
         next: { label: "Next edition" },
       },
+      // The day's editions, behind a small menu after the date.
+      picker: {
+        label: "Editions",
+        items: [
+          { label: "12:00", href: "/edition/20261119T0300" },
+          { label: "13:00", href: "/edition/20261119T0400" },
+          { label: "14:00", href: "/", current: true },
+        ],
+      },
     },
     nav: {
       label: "Main",

@@ -120,7 +120,12 @@ describe("the nameplate's tools and dateline", () => {
   test("the dateline: the edition's time, the calendar with its day, the wave count; none before the first scan", async () => {
     const busy = await front(createFixtureReadQueries("busy"));
     expect(busy).toContain(
-      '<p class="LandingNameplate-dateline"><span class="LandingNameplate-edition">14:00 edition</span><span class="LandingNameplate-when"><span class="LandingNameplate-calendar" aria-hidden="true"><span class="LandingNameplate-month">Nov</span><span class="LandingNameplate-day">19</span></span><time datetime="2026-11-19">Thursday, Nov 19</time></span><span class="LandingNameplate-pager"><span class="LandingNameplate-note">16 waves up</span><a class="LandingNameplate-step" href="/edition/20261119T0400">Previous edition</a><span class="LandingNameplate-step" aria-disabled="true">Next edition</span></span></p>',
+      '<div class="LandingNameplate-dateline"><span class="LandingNameplate-edition">14:00 edition</span><span class="LandingNameplate-when"><span class="LandingNameplate-calendar" aria-hidden="true"><span class="LandingNameplate-month">Nov</span><span class="LandingNameplate-day">19</span></span><time datetime="2026-11-19">Thursday, Nov 19</time><details class="LandingNameplate-picker"><summary class="LandingNameplate-pick">Editions</summary>',
+    );
+    // The day's editions (owner's prototype, 2026-12-28): each finished run a link, this one marked, the latest the front page itself.
+    expect(busy.match(/<a class="LandingNameplate-pick-link"/g)).toHaveLength(14);
+    expect(busy).toContain(
+      '<li><a class="LandingNameplate-pick-link" href="/edition/20261119T0400">13:00</a></li><li><a class="LandingNameplate-pick-link" href="/" aria-current="true">14:00</a></li></ul></details></span><span class="LandingNameplate-pager"><span class="LandingNameplate-note">16 waves up</span><a class="LandingNameplate-step" href="/edition/20261119T0400">Previous edition</a><span class="LandingNameplate-step" aria-disabled="true">Next edition</span></span></div>',
     );
     const fresh = await front(createFixtureReadQueries("fresh"));
     expect(fresh).not.toContain("LandingNameplate-dateline");

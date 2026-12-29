@@ -120,7 +120,12 @@ export function pageStrip(
   edition: StripEdition,
   menu: JSX.Element | null,
   /** The front page's: the editions beside this one, each one's address when there is one. */
-  beside?: { previous?: string; next?: string },
+  beside?: {
+    previous?: string;
+    next?: string;
+    /** The day's editions, oldest first; fewer than two, no menu. */
+    editions?: readonly { label: string; href: string; current?: boolean }[];
+  },
 ): PageStrip {
   const t = translator(ctx.lang);
   const line = datelineOf(ctx.lang, meta, edition);
@@ -139,6 +144,9 @@ export function pageStrip(
               ...(beside.next === undefined ? {} : { href: beside.next }),
             },
           },
+          ...(beside.editions === undefined || beside.editions.length < 2
+            ? {}
+            : { picker: { label: t("bar.editions"), items: beside.editions } }),
         };
   return {
     ...(dateline === undefined ? {} : { dateline }),

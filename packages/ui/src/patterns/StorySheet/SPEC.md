@@ -11,7 +11,7 @@ facts, who reported first, where the echoes came from and the section's
 other stories. Under both, the stories before and after this one. The
 story itself is the page's own component (`TopicHeader` with no headline),
 whose text this pattern sets in two columns with a drop capital.
-Server-rendered, not an island: the chart is a still drawing.
+Server-rendered; only the chart is an island (`StoryChart.island.tsx`).
 
 ## Design
 
@@ -36,6 +36,10 @@ Finished strings in the page's language.
 - `byline`: one line, "6 independent sources, 31 echoes".
 - `chart`: `heights` oldest first, `echoes` as places in the span (0 to
   1), `from` and `to` in words. Fewer than two heights draw nothing.
+  With `times` (one a height, in words) and `told` ("Height {height},
+  {time}") the chart is the `StoryChart` island of this folder: a pointer
+  or the arrow keys put a mark at a run and a line under it tells that
+  run. Without them it is the drawing alone.
 - `factsName` and `facts`: the facts' name and rows, a `label` and a
   `value` each, in the order given.
 - `first`: the earliest sources, a `source` and `when` each.

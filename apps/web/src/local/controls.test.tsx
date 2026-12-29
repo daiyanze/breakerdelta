@@ -107,6 +107,8 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "LandingFront-row-name",
       "LandingNameplate-home",
       "LandingNameplate-link",
+      "LandingNameplate-pick",
+      "LandingNameplate-pick-link",
       "LandingNameplate-step",
       "LanguageMenu-button",
       "LanguageMenu-link",
