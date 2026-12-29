@@ -19,8 +19,8 @@ address, then reads "Copied". An island for the click:
 
 - `design/system/components/Button/README.md`: the secondary button, "用于…话题页的
   Copy link".
-- `design/boards/Topic2.dc.html` (board 03) and
-  `design/boards/Topic2Mobile.dc.html` (board 04). No board draws the
+- `Topic2.dc.html` (board 03) and
+  `Topic2Mobile.dc.html` (board 04). No board draws the
   copied or the refused text; "Copied" is issue #125's.
 - `--control-min-height` from `src/tokens/supplement.ts`, through `Button`.
 

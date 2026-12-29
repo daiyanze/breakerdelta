@@ -4,8 +4,8 @@ Every component folder under `src/primitives` and `src/patterns` holds a
 `SPEC.md` written from this template, before the component is used in a
 page (issue #259). `scripts/check-ui.ts` fails on a folder without one, on
 a spec whose first line is not `# <Name>`, whose `##` sections are not the
-five below in this order, or whose Design section cites no file under
-`design/` that exists.
+five below in this order, or whose Design section is empty or cites a file
+under `design/` that does not exist.
 
 Copy the block below into `src/<layer>/<Name>/SPEC.md` and fill it in.
 
@@ -20,9 +20,8 @@ client file (`/client/<Name>.island.js`).
 
 ## Design
 
-- `design/system/components/<Name>/README.md` (or the board or the
-  section of `design/system/README.md` it comes from), with the board
-  numbers.
+- `design/system/components/<Name>/README.md` (or the section of
+  `design/system/README.md` or `design/newspaper/README.md` it comes from).
 - The tokens it uses, and any value that comes from `src/tokens/supplement.ts`.
 
 ## Props

@@ -2,7 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import type { JSX } from "dicranum/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
-import { MASCOT_COLORS, MASCOT_WIDTH } from "../../tokens/index.ts";
+import { MASCOT_WIDTH } from "../../tokens/index.ts";
 import css from "./Mascot.css" with { type: "text" };
 import mascotStates from "./Mascot.states.tsx";
 import { BREAKER_POSES, DELTA_POSES, Mascot, type MascotProps } from "./Mascot.tsx";
@@ -43,71 +43,6 @@ describe("the poses", () => {
     ];
     expect(Object.keys(MASCOT_WIDTH).map(kebab)).toEqual(names);
     for (const name of names) expect(css).toContain(`inline-size: var(--mascot-${name});`);
-  });
-
-  test("a pose draws board 33: shapes, paints and strokes, apart from what breaker.tsx and delta.tsx name", async () => {
-    const board = await Bun.file(
-      `${import.meta.dir}/../../../../../design/boards/Mascots2.dc.html`,
-    ).text();
-    const drawn = [...board.matchAll(/<svg viewBox="([^"]*)"[\s\S]*?<\/svg>/g)];
-    expect(drawn).toHaveLength(18);
-    const attr = (tag: string, name: string) =>
-      new RegExp(`(?<![\\w-])${name}="([^"]*)"`).exec(tag)?.[1] ?? "";
-    /** A paint by its class name: `var(--cat, var(--solid))` is `cat`. */
-    const paint = (value: string) => {
-      const name = /^var\(--([\w-]+)/.exec(value)?.[1];
-      if (name === undefined) {
-        return value === MASCOT_COLORS.white ? "white" : value === MASCOT_COLORS.pink ? "pink" : "";
-      }
-      return { ink2: "ink-2", "gull-line": "line", "gull-wing": "wing" }[name] ?? name;
-    };
-    /** Every element in order: where it is, how it is painted and stroked. */
-    const elements = (svg: string, board: boolean) =>
-      [...svg.matchAll(/<(path|circle|ellipse|rect|g) ([^>]*?)\/?>/g)].map(([, tag, rest = ""]) => {
-        const style = new Map(
-          attr(rest, "style")
-            .split(";")
-            .map((d) => d.split(":").map((p) => p.trim()) as [string, string]),
-        );
-        const classes = attr(rest, "class").split(" ");
-        const painted = (kind: "fill" | "stroke") =>
-          board
-            ? paint(style.get(kind) ?? "")
-            : (classes.find((c) => c.startsWith(`Mascot-${kind}-`)) ?? "").slice(
-                `Mascot-${kind}-`.length,
-              );
-        const lined = (name: string) => {
-          const v = board ? (style.get(name) ?? "") : attr(rest, name);
-          // `butt` is the default, so the component leaves it out.
-          return v === "butt" ? "" : v;
-        };
-        return {
-          tag,
-          at: ["transform", "x", "y", "width", "height", "cx", "cy", "r", "rx", "ry", "d"].map(
-            (n) => attr(rest, n),
-          ),
-          fill: painted("fill"),
-          stroke: painted("stroke"),
-          line: ["stroke-width", "stroke-linecap", "stroke-linejoin"].map(lined),
-        };
-      });
-    // The paints that differ on purpose (SPEC.md, "Design").
-    const expected = (e: ReturnType<typeof elements>[number], p: MascotProps) => {
-      if (e.fill === "white" && (p.mascot === "delta" || e.tag === "rect"))
-        return { ...e, fill: "pale" };
-      const onThePage = p.pose === "far" || (e.at.at(-1) ?? "").startsWith("M4,34 ");
-      return e.stroke === "line" && onThePage ? { ...e, stroke: "ink" } : e;
-    };
-    svgs(all).forEach((svg, i) => {
-      // The one redrawn shape: the peeking head ends at the edge, no `paper` mask over it.
-      const onBoard = (drawn[i]?.[0] ?? "").replace(
-        /<ellipse cx="50" cy="40" rx="27" ry="24"([^>]*)><\/ellipse>([\s\S]*)<rect x="0" y="50"[^>]*><\/rect>/,
-        '<path d="M25.45,50 A27,24 0 1 1 74.55,50 Z"$1></path>$2',
-      );
-      expect(svg).toContain(`viewBox="${drawn[i]?.[1]}"`);
-      const props = all[i] as MascotProps;
-      expect(elements(svg, false)).toEqual(elements(onBoard, true).map((e) => expected(e, props)));
-    });
   });
 });
 

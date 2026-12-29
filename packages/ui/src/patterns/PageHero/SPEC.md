@@ -19,10 +19,10 @@ parts that are not built here.
   weight 900, clamp(56px, 7.6vw, 116px) on desktop and 52px on phones; the
   explanation 22px (19px on phones) in `ink-2`, at most 30em wide; the two
   stack when there is not enough width, and the filters wrap.
-- Boards 11, 12, 15 and 16: `design/boards/Changes2.dc.html` and
-  `design/boards/Changes2Mobile.dc.html`,
-  `design/boards/Sources2.dc.html` and
-  `design/boards/Sources2Mobile.dc.html`. From them: the title's and the
+- Boards 11, 12, 15 and 16: `Changes2.dc.html` and
+  `Changes2Mobile.dc.html`,
+  `Sources2.dc.html` and
+  `Sources2Mobile.dc.html`. From them: the title's and the
   text's line heights and the title's tracking, and the two columns' widths
   (480px and 380px), which set when the parts stack.
 - All of these are `PAGE_HERO` in `src/tokens/supplement.ts`

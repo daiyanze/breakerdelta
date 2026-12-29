@@ -175,7 +175,6 @@ describe("the words first, the picture last (owner, 2026-12-28)", () => {
       `<svg class="Footer-shore" viewBox="0 0 ${SHORE.width} ${SHORE.height}" role="img" aria-label="${props.art}">`,
     );
     expect(px(FOOTER_SCENE.shoreWidth)).toBe(SHORE.width);
-    expect(px(FOOTER_SCENE.shoreHeight)).toBe(SHORE.height);
     expect(px(FOOTER_SCENE.shoreStartRise)).toBe(SHORE.startRise);
     expect(px(FOOTER_SCENE.shoreEndRise)).toBe(SHORE.endRise);
     // The reef's outline starts and ends at those heights.

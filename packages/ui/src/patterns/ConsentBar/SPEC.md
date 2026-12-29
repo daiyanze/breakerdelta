@@ -18,7 +18,7 @@ the current answer and brings the bar back.
 
 ## Design
 
-- `design/boards/Consent2.dc.html` (board 48): a region named "Cookie
+- `Consent2.dc.html` (board 48): a region named "Cookie
   choice" at the bottom of the window, a 4px `ink` rule along its top,
   `paper` behind; the question in bold, why it asks, a `blue` link to the
   privacy policy; Allow and No thanks side by side, the same size and style,

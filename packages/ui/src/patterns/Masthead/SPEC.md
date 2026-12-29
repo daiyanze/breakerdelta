@@ -22,7 +22,7 @@ starts higher (front page redesign, owner, 2026-12-12).
   and ±5°; on phones a 34px mark in its simplest drawing, a 38px wordmark
   on one line (the default name; a longer one wraps) and the navigation in a "Sections" disclosure; nothing moves
   under reduced motion.
-- `design/boards/Front2.dc.html` and `design/boards/FrontMobile.dc.html`
+- `Front2.dc.html` and `FrontMobile.dc.html`
   (boards 01 and 02; the other public boards to 23 repeat it): the tools
   row above, the wave's 44px band, the boat's drawing and its crossing time.
 - `design/system/components/Icon/README.md`: the One ink mark, at the

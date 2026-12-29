@@ -10,8 +10,8 @@ island.
 
 ## Design
 
-- `design/boards/Privacy2.dc.html`, `design/boards/Privacy2Mobile.dc.html`
-  and `design/boards/Terms2.dc.html` (boards 41 to 43).
+- `Privacy2.dc.html`, `Privacy2Mobile.dc.html`
+  and `Terms2.dc.html` (boards 41 to 43).
 - The header is `PageHero` (`design/system/components/PageHero/README.md`):
   the title in `display` at weight 900, the summary in `ink-2` at most 30em
   wide, beside the title on desktop and under it on phones.

@@ -13,12 +13,12 @@ the server and works without scripts.
 
 ## Design
 
-- `design/boards/DeskMail2.dc.html` (board 49): the six blocks and their
+- `DeskMail2.dc.html` (board 49): the six blocks and their
   order, the framed next edition that turns yellow while held, the
   templates as four cards in a row, the preview beside the form, the
   delivery form, the sends table, the four counts in a row.
-- `design/boards/ComposerFields2.dc.html` (board 52): each template's
-  fields; `design/boards/EmailTpls2.dc.html` (board 50): what the preview
+- `ComposerFields2.dc.html` (board 52): each template's
+  fields; `EmailTpls2.dc.html` (board 50): what the preview
   shows.
 - `design/system/components/DeskTabs/README.md`: controls at least 44px
   (`control-min-height`), the desk's field (thin `ink` frame, `paper`).

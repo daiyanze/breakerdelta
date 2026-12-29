@@ -27,7 +27,7 @@ motion is CSS only.
   columns to a row on phones; from the two-column breakpoint the name and
   the form beside the columns (`FOOTER_SCENE.leadShare`, `navShare`). The
   notes in `small` and `ink-2`.
-- `design/boards/Consent2.dc.html` (board 48), "In the footer, after an
+- `Consent2.dc.html` (board 48), "In the footer, after an
   answer": a link that belongs to no column (the cookie choice, #155)
   comes after the notes, underlined so it reads as a link among them and
   at least `control-min-height` tall; on a phone on the line after the

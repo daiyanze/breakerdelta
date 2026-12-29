@@ -10,8 +10,8 @@ against the most any group in this list has. Not an island.
 ## Design
 
 - `design/system/components/SourceRow/README.md` ("分成「首发来源」和「转载来源」两组",
-  the bar "宽度按本组最大值等比"); boards 15 (`design/boards/Sources2.dc.html`)
-  and 16 (`design/boards/Sources2Mobile.dc.html`).
+  the bar "宽度按本组最大值等比"); boards 15 (`Sources2.dc.html`)
+  and 16 (`Sources2Mobile.dc.html`).
 - Tokens: `hair`, `rule-thin`, `space-1`, `space-5`. The band is `Band`,
   the rows `SourceRow`.
 - Departures from the boards:

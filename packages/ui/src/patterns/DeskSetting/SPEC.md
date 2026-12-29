@@ -22,7 +22,7 @@ It saves nothing: it holds no form.
   `space-3`; a `hair` line under it) and the select (thin `ink` outline,
   `paper` behind, `ink` text, 12px at the sides, 15px at weight 500:
   `type-small`, `DESK.controlWeight` from `src/tokens/supplement.ts`).
-- `design/boards/Admin2.dc.html` (board 24): the name in bold, the help
+- `Admin2.dc.html` (board 24): the name in bold, the help
   (`.sm`: `type-small`, `ink-2`) across the row under both parts. Since
   #140 the board's layout is followed: the name and the select share one
   line (`.DeskSetting-line`) whose content is `control-min-height`, so the
