@@ -14,7 +14,6 @@
  */
 import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
-import { Band } from "../Band/Band.tsx";
 import type { SourceKind } from "../SourceTile/tile.tsx";
 import { Tile } from "../SourceTile/tile.tsx";
 import { Marked, type MarkedText } from "./marked.tsx";
@@ -174,7 +173,13 @@ export function SearchResults(props: SearchResultsProps): JSX.Element {
   return (
     <div class="SearchResults">
       {props.sections.map((s) => (
-        <Band id={s.id} name={s.name} note={s.note}>
+        <section class="SearchResults-part" aria-labelledby={`band-${s.id}`}>
+          <header class="SearchResults-head">
+            <h2 class="SearchResults-name" id={`band-${s.id}`}>
+              {s.name}
+            </h2>
+            <p class="SearchResults-note">{s.note}</p>
+          </header>
           {s.rows.length === 0 ? (
             <p class="SearchResults-empty">{s.empty}</p>
           ) : (
@@ -192,7 +197,7 @@ export function SearchResults(props: SearchResultsProps): JSX.Element {
             </p>
           )}
           {s.after === undefined ? null : <p class="SearchResults-after">{s.after}</p>}
-        </Band>
+        </section>
       ))}
     </div>
   );

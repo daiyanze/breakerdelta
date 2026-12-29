@@ -25,6 +25,8 @@ const EN: SearchBoxProps = {
 
 const STATES: Readonly<Record<string, SearchBoxProps>> = {
   default: EN,
+  // The newspaper's page: its number and its name over the box.
+  sheet: { ...EN, id: "search-q-sheet", heading: { page: "Page 12", title: "Search" } },
   // The page before a search: the box alone.
   blank: { action: "/search", label: EN.label, query: "", button: EN.button },
   // Board 28: nothing found, so no sentence and no filters here.

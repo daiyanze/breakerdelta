@@ -110,10 +110,9 @@ describe("search results, issue 142", () => {
   const html = body(<SearchResults {...state(resultStates, "default")} />);
 
   test("three bands in order, each a list of links", () => {
-    const names = [...html.matchAll(/<h2 id="band-(\w+)" class="Band-name">([^<]+)</g)].map((m) => [
-      m[1],
-      m[2],
-    ]);
+    const names = [
+      ...html.matchAll(/<h2 class="SearchResults-name" id="band-(\w+)">([^<]+)</g),
+    ].map((m) => [m[1], m[2]]);
     expect(names).toEqual([
       ["waves", "Waves"],
       ["echoes", "Echoes"],
@@ -189,6 +188,15 @@ describe("the search box, issue 142", () => {
     expect(html).toContain(
       '<a class="Filters-item" href="/search?q=chipmaker" aria-current="page">Everything</a>',
     );
+  });
+
+  test("with a heading, the page's name is the h1 and the label is the field's", () => {
+    const html = body(<SearchBox {...state(boxStates, "sheet")} />);
+    expect(html).toContain(
+      '<header class="SearchBox-head"><span class="SearchBox-head-note">Page 12</span><h1 class="SearchBox-head-title">Search</h1>',
+    );
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(html).toContain('<label class="SearchBox-label" for="search-q-sheet">');
   });
 
   test("before a search and with nothing found: the box alone", () => {

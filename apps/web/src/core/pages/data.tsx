@@ -211,7 +211,7 @@ export async function dataPage(ctx: RouteContext): Promise<{ document: JSX.Eleme
           {...(echoes === undefined ? {} : { echoes })}
           {...deskWords(ctx.lang, t)}
           heading={{
-            page: t("colophon.page", { n: Object.keys(NAMES).length + 2 }),
+            page: t("colophon.page", { n: Object.keys(NAMES).length + 3 }),
             title: t("nav.data"),
             note: text,
           }}

@@ -7,9 +7,42 @@
  * `SearchResults.tsx`.
  */
 @layer patterns {
-  /* The box above closes the page's header; the first band opens under a heavy rule (board 26). */
-  .SearchResults > .Band:first-child {
-    border-top-width: var(--rule-heavy);
+  /* A column in the middle of the page, as wide as a story's text reads well (owner's prototype, 2026-12-28). */
+  .SearchResults {
+    max-width: var(--search-column);
+    margin-inline: auto;
+  }
+
+  /* A part of the results: its name in the section colour and its note on one line, under a double rule. */
+  .SearchResults-part {
+    margin-block-start: var(--space-5);
+    padding-block-start: var(--space-3);
+    border-block-start: var(--rule-heavy) double var(--ink);
+  }
+
+  .SearchResults-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin-block-end: var(--space-2);
+  }
+
+  .SearchResults-name {
+    margin: 0;
+    color: var(--blue);
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-sub);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+  }
+
+  .SearchResults-note {
+    margin: 0;
+    color: var(--ink-2);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
   }
 
   .SearchResults-list {
@@ -24,17 +57,13 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--space-2) var(--space-5);
+    gap: var(--space-2) var(--space-3);
     min-height: var(--control-min-height);
-    padding-block: var(--space-5);
+    padding-block: var(--space-3);
     border-bottom: var(--rule-thin) solid var(--hair);
     color: var(--ink);
     text-decoration: none;
     overflow-wrap: anywhere;
-  }
-
-  .SearchResults-item:first-child .SearchResults-row {
-    padding-top: var(--space-1);
   }
 
   .SearchResults-text {
@@ -45,8 +74,13 @@
     min-width: 0;
   }
 
+  /* A wave's row never wraps: the numeral's gutter, then the text. */
+  .SearchResults-row[data-kind="wave"] {
+    flex-wrap: nowrap;
+  }
+
   .SearchResults-row[data-kind="wave"] .SearchResults-text {
-    flex-basis: var(--search-query-basis);
+    flex-basis: 0;
   }
 
   /* An echo's or a source's name: above the text on phones, a column beside it from the breakpoint. */
@@ -62,27 +96,18 @@
   .SearchResults-title {
     &[data-kind="wave"] {
       font-family: var(--font-display);
-      font-size: var(--search-wave-phone);
-      font-weight: var(--type-headline-3-weight);
-      line-height: var(--type-headline-3-line);
-      letter-spacing: var(--type-headline-3-tracking);
+      font-size: var(--front-sheet-sub);
+      font-weight: var(--type-headline-lead-weight);
+      line-height: var(--front-sheet-title-line);
       text-wrap: pretty;
-
-      @media (min-width: 960px) {
-        font-size: var(--type-headline-3-size);
-      }
     }
 
     &[data-kind="echo"] {
       font-family: var(--font-display);
-      font-size: var(--search-echo-phone);
+      font-size: var(--type-body-size);
       font-weight: var(--type-clip-headline-weight);
-      line-height: var(--type-clip-headline-line);
+      line-height: var(--front-sheet-title-line);
       text-wrap: pretty;
-
-      @media (min-width: 960px) {
-        font-size: var(--type-clip-headline-size);
-      }
     }
 
     &:lang(zh),
@@ -113,8 +138,16 @@
     line-height: var(--type-small-line);
   }
 
+  /* The height stands before the headline, in a gutter at the left. */
+  .SearchResults-number,
+  .SearchResults-tag {
+    order: -1;
+  }
+
   .SearchResults-number {
     flex: none;
+    inline-size: var(--search-gutter);
+    text-align: end;
     color: var(--ink);
     font-family: var(--font-display);
     font-size: var(--search-number);
@@ -140,8 +173,10 @@
 
   .SearchResults-mark {
     padding-inline: var(--search-mark);
-    background: var(--sun);
-    color: var(--on-sun);
+    --search-mark-tone: color-mix(in srgb, var(--blue) 24%, transparent);
+
+    background: var(--search-mark-tone);
+    color: inherit;
   }
 
   .SearchResults-more {
