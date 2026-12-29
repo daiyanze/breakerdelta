@@ -16,7 +16,7 @@ other data file, not even one in `src/tokens`.
 | --- | --- | --- |
 | `tokens` | values and CSS variables from `design/system/tokens.json`, the font faces | `design/system/tokens.json` |
 | `runtime` | `Document`, `renderDocument`, `island`, `states`, the loader | `tokens`, `dicranum`, `dicranum/jsx-runtime`, `dicranum/server`, `dicranum/hydrate` |
-| `primitives` | Button, Menu, Tabs, Notice, form fields, Icon | the two above, `dicranum`, `dicranum/jsx-runtime`, `dicranum/filters` |
+| `primitives` | CopyLink, Notice, ThemeSwitch: small parts dicranum has none of | the two above, `dicranum`, `dicranum/jsx-runtime`, `dicranum/filters` |
 | `patterns` | Band, Masthead, Newsstand and the other Tide Paper parts | the three above, `dicranum` as in `primitives`, `@bd/contracts` types |
 | `styles` | `uiCss()`: the whole stylesheet as text | `tokens`, the components' `.css` |
 | `catalog` | every component's states, for `/_catalog` | the layers, `dicranum` as in `primitives` |
@@ -24,7 +24,10 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `catalog` (#258)
-lists them. A file directly under `src/` is
+lists every component of `primitives` and `patterns`. Buttons, tabs, fields,
+tables and charts are dicranum's own (`import { Button } from "dicranum"`),
+in its newspaper theme, which `styles/dicranum.ts` joins to the tokens; no
+component here draws a control dicranum has. A file directly under `src/` is
 under no rule and fails `check-deps`.
 
 ## `@bd/ui/runtime` and `@bd/ui/patterns`

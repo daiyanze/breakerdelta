@@ -129,8 +129,6 @@ export function sourcesShell(
   title: string,
   description: string,
   main: JSX.Element,
-  /** The page draws dicranum's components (the data page). */
-  dicranum = false,
 ): JSX.Element {
   const full = `${title} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
@@ -146,7 +144,6 @@ export function sourcesShell(
       title={full}
       head={languages.head}
       data={languages.data}
-      {...(dicranum ? { dicranum: true as const } : {})}
     >
       {pageMasthead({
         lang: ctx.lang,

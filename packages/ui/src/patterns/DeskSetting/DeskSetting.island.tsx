@@ -52,21 +52,22 @@ function DeskSetting(props: DeskSettingProps): JSX.Element {
         <label class="DeskSetting-name" for={props.id}>
           {props.label}
         </label>
-        <select
-          class="DeskSetting-select"
-          id={props.id}
-          {...(props.name === undefined ? {} : { name: props.name })}
-          aria-describedby={helpId}
-          onChange={(event) => {
-            value.value = event.currentTarget.value;
-          }}
-        >
-          {props.options.map((o) => (
-            <option value={o.value} selected={o.value === start?.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <span class="DeskSetting-pick fld">
+          <select
+            id={props.id}
+            {...(props.name === undefined ? {} : { name: props.name })}
+            aria-describedby={helpId}
+            onChange={(event) => {
+              value.value = event.currentTarget.value;
+            }}
+          >
+            {props.options.map((o) => (
+              <option value={o.value} selected={o.value === start?.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </span>
       </div>
       {props.note === undefined ? null : <p class="DeskSetting-note">{props.note}</p>}
       <p class="DeskSetting-help" id={helpId} aria-live="polite">

@@ -4,7 +4,7 @@
 
 The Copy link button of the topic page's header (#125): copies the page's
 address, then reads "Copied". An island for the click:
-`/client/CopyLink.island.js`. Built on `Button` (`secondary`).
+`/client/CopyLink.island.js`. Built on dicranum's small `Button`.
 
 - It copies `path` completed with the address the page is open at, so the
   host is the one the reader sees, and a query or a fragment is left out.

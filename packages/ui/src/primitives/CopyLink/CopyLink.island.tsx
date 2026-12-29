@@ -1,7 +1,7 @@
 /** @jsxImportSource dicranum */
 /**
  * The Copy link button (#125; boards 03 and 04, `Button` README: "次要：…话题页的
- * Copy link"): a secondary `Button` that copies a page's address and then
+ * Copy link"): a secondary dicranum `Button` that copies a page's address and then
  * reads "Copied". Given `text`, it copies that instead: the docs' code
  * blocks. An island for that click. When the browser refuses (no
  * clipboard on a page that is not https or localhost, or no permission) it
@@ -16,9 +16,8 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import { signal } from "dicranum";
+import { Button, signal } from "dicranum";
 import { island } from "../../runtime/island.ts";
-import { Button } from "../Button/Button.tsx";
 
 /** What the last click did; `idle` before one. */
 export type CopyState = "idle" | "copied" | "failed";
@@ -69,7 +68,7 @@ function CopyLink(props: CopyLinkProps) {
   };
   return (
     <span class="CopyLink">
-      <Button variant="secondary" onClick={copy}>
+      <Button size="small" onClick={copy}>
         <span class="CopyLink-texts">
           {(["idle", "copied", "failed"] as const).map((s) => (
             <span

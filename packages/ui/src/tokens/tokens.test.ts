@@ -39,7 +39,6 @@ import {
   PAGE_HERO,
   PHONE,
   REPORT_ISSUE,
-  RIPPLE,
   SEARCH,
   SHARE_CARD,
   SITE_CARD,
@@ -232,7 +231,6 @@ describe("supplement: values the design states only in prose", () => {
     }
     expect(root).toContain(`--phone-gutter:${PHONE.gutter.value};`);
     expect(root).toContain(`--phone-section-size:${PHONE.sectionSize.value};`);
-    expect(root).toContain(`--ripple-cycle:${RIPPLE.cycle};`);
   });
 
   test("the phone values are the ones the token usage states", () => {

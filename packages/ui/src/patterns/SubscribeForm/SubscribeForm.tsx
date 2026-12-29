@@ -7,8 +7,8 @@
  * Breaker the gull flying and the message, drawn here without script.
  * Styles: `SubscribeForm.css`.
  */
+import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
 import type { SubscribeFormProps } from "./form.ts";
 import SubscribeFormIsland from "./SubscribeForm.island.tsx";
@@ -36,7 +36,7 @@ export function SubscribeForm(props: SubscribeFormProps): JSX.Element {
           <strong>{answer.title}</strong> {answer.text}
         </p>
       </div>
-      <Button variant="secondary" href={answer.again.href}>
+      <Button size="small" href={answer.again.href}>
         {answer.again.text}
       </Button>
     </div>

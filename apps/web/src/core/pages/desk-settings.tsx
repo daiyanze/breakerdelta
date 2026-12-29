@@ -9,11 +9,12 @@
  * and objects. `readSettingsForm` turns a submitted form back into values of
  * the same kinds; the pipeline's schema decides what is valid.
  */
+
 import type { Language } from "@bd/contracts";
 import type { DeskSettingIssue, DeskSettingsView } from "@bd/ports";
 import { Band } from "@bd/ui/patterns";
-import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
+import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { type Translate, translator } from "../strings/index.ts";
 import { siteHead } from "./head.tsx";
@@ -237,7 +238,7 @@ export function deskSettingsPage(lang: Language, props: SettingsPageProps): JSX.
                 </p>
               );
             })}
-            <Button type="submit" variant="solid">
+            <Button type="submit" kind="main">
               {t("desk.settings.save")}
             </Button>
           </form>
@@ -263,7 +264,7 @@ export function deskSettingsPage(lang: Language, props: SettingsPageProps): JSX.
           )}
         </Band>
         <p>
-          <Button href="/admin" variant="secondary">
+          <Button href="/admin" size="small">
             {t("desk.name")}
           </Button>
         </p>

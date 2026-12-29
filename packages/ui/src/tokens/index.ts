@@ -43,7 +43,6 @@ import {
   PAGE_HERO,
   PHONE,
   REPORT_ISSUE,
-  RIPPLE,
   SEARCH,
   SOURCE_TILE,
   SOURCES,
@@ -118,7 +117,6 @@ export {
   PAGE_HERO,
   PHONE,
   REPORT_ISSUE,
-  RIPPLE,
   SEARCH,
   SEARCH_ECHOES_FIRST,
   SHARE_CARD,
@@ -226,7 +224,6 @@ function staticVars(): string {
     out.push(decl(`mascot-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(MASTHEAD)) out.push(decl(`masthead-${kebab(name)}`, v));
-  out.push(decl("ripple-cycle", RIPPLE.cycle));
   for (const [name, v] of Object.entries(ILLUSTRATION)) {
     out.push(decl(`illustration-${kebab(name)}`, v));
   }

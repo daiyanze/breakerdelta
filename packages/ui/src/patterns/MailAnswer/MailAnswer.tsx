@@ -10,8 +10,8 @@
  * hidden fields it gives (the subscription backend's, #81), so nothing here
  * runs a script or knows what the buttons do. Styles: `MailAnswer.css`.
  */
+import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
 import { Mascot, type MascotProps } from "../Mascot/Mascot.tsx";
 
 export interface MailAnswerAction {
@@ -21,7 +21,7 @@ export interface MailAnswerAction {
   text: string;
   /** Hidden fields the form posts with it, name to value. */
   fields?: Readonly<Record<string, string>>;
-  /** The page's one main action (`Button`'s `solid`); the default outline otherwise. */
+  /** The page's one main action (`Button`'s kind `main`); the default outline otherwise. */
   solid?: boolean;
 }
 
@@ -67,7 +67,7 @@ export function MailAnswer(props: MailAnswerProps): JSX.Element {
                   {Object.entries(a.fields ?? {}).map(([name, value]) => (
                     <input type="hidden" name={name} value={value} />
                   ))}
-                  <Button type="submit" {...(a.solid === true ? { variant: "solid" } : {})}>
+                  <Button type="submit" {...(a.solid === true ? { kind: "main" as const } : {})}>
                     {a.text}
                   </Button>
                 </form>

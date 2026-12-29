@@ -52,10 +52,10 @@ describe("the subscription preferences page's content", () => {
     expect(form).toContain('type="radio" name="edition" value="weekly" checked>');
     expect(form).toContain('type="radio" name="edition" value="none">');
     expect(form).toContain(
-      '<label class="SubscriptionPrefs-label" for="subscription-prefs-weekly-language">Language of the emails</label><select class="SubscriptionPrefs-language" id="subscription-prefs-weekly-language" name="language"><option value="en" lang="en" selected>English</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option></select>',
+      '<label class="SubscriptionPrefs-label" for="subscription-prefs-weekly-language">Language of the emails</label><span class="SubscriptionPrefs-language fld"><select id="subscription-prefs-weekly-language" name="language"><option value="en" lang="en" selected>English</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option></select></span>',
     );
     expect(form).toContain(
-      '<button type="submit" class="Button" data-variant="solid">Save my choice</button>',
+      '<button type="submit" class="btn" data-kind="main">Save my choice</button>',
     );
     expect(html).not.toContain("<bd-island");
     expect(html).not.toContain("<script");

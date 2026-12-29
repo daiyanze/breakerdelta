@@ -8,8 +8,8 @@
  * the page's header. Finished text and ready hrefs; no island. Styles:
  * `SearchNone.css`.
  */
+import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
 
 export interface SearchNoneProps {
   /** "Nothing on the horizon for “quantum toaster”." */

@@ -65,11 +65,8 @@ import waveHeight from "../patterns/WaveHeight/WaveHeight.css" with { type: "tex
 import wavePeek from "../patterns/WavePeek/WavePeek.css" with { type: "text" };
 import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
 import whoDoesWhat from "../patterns/WhoDoesWhat/WhoDoesWhat.css" with { type: "text" };
-import button from "../primitives/Button/Button.css" with { type: "text" };
 import copyLink from "../primitives/CopyLink/CopyLink.css" with { type: "text" };
-import filters from "../primitives/Filters/Filters.css" with { type: "text" };
 import notice from "../primitives/Notice/Notice.css" with { type: "text" };
-import searchEntry from "../primitives/SearchEntry/SearchEntry.css" with { type: "text" };
 import themeSwitch from "../primitives/ThemeSwitch/ThemeSwitch.css" with { type: "text" };
 import {
   type CjkLanguage,
@@ -101,12 +98,8 @@ export const FONTS = "/fonts";
 /** Every `.css` file of the package, with its path under `src` and its layer, in layer order. */
 export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] = [
   { path: "styles/base.css", layer: "base", text: base },
-  // Button first: CopyLink and SearchEntry build on its classes and override them.
-  { path: "primitives/Button/Button.css", layer: "primitives", text: button },
   { path: "primitives/CopyLink/CopyLink.css", layer: "primitives", text: copyLink },
-  { path: "primitives/Filters/Filters.css", layer: "primitives", text: filters },
   { path: "primitives/Notice/Notice.css", layer: "primitives", text: notice },
-  { path: "primitives/SearchEntry/SearchEntry.css", layer: "primitives", text: searchEntry },
   { path: "primitives/ThemeSwitch/ThemeSwitch.css", layer: "primitives", text: themeSwitch },
   { path: "patterns/Band/Band.css", layer: "patterns", text: band },
   { path: "patterns/EmptyState/EmptyState.css", layer: "patterns", text: emptyState },

@@ -1,10 +1,8 @@
 /*
  * A field of a desk form (#140, board 24): the name in bold above, the
  * control across the column (never wider than it), a help line in
- * `type-small`, `ink-2` under it. The control is the desk's field: thin
- * `ink` outline, `paper` behind, `ink` text, at least `control-min-height`
- * high, `type-small` at `DESK.controlWeight`; a note's box is the board's
- * `.in` for the note (at most `DESK.measure` wide). Radio buttons and checks
+ * `type-small`, `ink-2` under it. The control is dicranum's field (`fld`); a field
+ * is at most `DESK.measure` wide. Radio buttons and checks
  * are the system's own controls in `ink`, each with its name, a row each at
  * least `control-min-height` high. The markup is `DeskField.tsx`.
  */
@@ -21,26 +19,13 @@
 
   .DeskField-name {
     padding: 0;
+    color: var(--ink);
+    font-size: var(--type-body-size);
     font-weight: bold;
   }
 
-  .DeskField-control {
-    box-sizing: border-box;
-    inline-size: 100%;
+  .DeskField.fld {
     max-inline-size: var(--desk-measure);
-    min-height: var(--control-min-height);
-    padding: var(--space-2) var(--space-3);
-    border: var(--rule-thin) solid var(--ink);
-    border-radius: var(--radius-none);
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--type-small-size);
-    font-weight: var(--desk-control-weight);
-  }
-
-  .DeskField-area {
-    resize: vertical;
   }
 
   .DeskField-options {

@@ -25,10 +25,10 @@ describe("the landing page's not-found content", () => {
   test("two buttons: the front page is the main action, then the beat", () => {
     const html = body(<LandingNotFound {...props} />);
     expect(html).toContain(
-      '<a class="Button" href="/?a=1&amp;b=2" data-variant="solid">Go to the front page</a>',
+      '<a class="btn" data-kind="main" href="/?a=1&amp;b=2">Go to the front page</a>',
     );
     expect(html).toContain(
-      '<a class="Button" href="https://ai-tech.example.org/">Open the AI and tech beat</a>',
+      '<a class="btn" href="https://ai-tech.example.org/">Open the AI and tech beat</a>',
     );
     expect(html.match(/<a /g)?.length).toBe(2);
   });

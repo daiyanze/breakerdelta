@@ -1,6 +1,5 @@
 /*
- * The Copy link button (#125, boards 03 and 04): the secondary button
- * (`Button.css`). With scripting off it could never copy, so it is not
+ * The Copy link button (#125, boards 03 and 04): dicranum's small button. With scripting off it could never copy, so it is not
  * shown. The markup is `CopyLink.island.tsx`.
  */
 @layer primitives {
@@ -9,7 +8,7 @@
     display: inline-flex;
     max-width: 100%;
 
-    .Button {
+    .btn {
       flex: 1 1 auto;
     }
 

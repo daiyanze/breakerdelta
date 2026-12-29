@@ -699,8 +699,7 @@
     /*
      * The row holds the edition and the navigation too, so the tools show
      * their icons alone on every width, as they do on phones: the language
-     * menu's button without its name and chevron, the search entry without
-     * its label (still read out).
+     * menu's button without its name and chevron.
      */
     & .LanguageMenu {
       padding-block: 0;
@@ -713,18 +712,6 @@
     & .LanguageMenu-current,
     & .LanguageMenu-chevron {
       display: none;
-    }
-
-    & .SearchEntry .Button {
-      inline-size: var(--control-min-height);
-      padding-inline: 0;
-    }
-
-    & .SearchEntry-label {
-      position: absolute;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
     }
   }
 
