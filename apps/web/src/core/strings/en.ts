@@ -144,6 +144,8 @@ export const en = {
   "nav.sections": "Sections",
   "nav.front": "Front page",
   "nav.sources": "Sources",
+  "colophon.index": "In this issue",
+  "colophon.page": "Page {n}",
   "nav.data": "Data",
   "meta.data":
     "The waves {site} measured in the last two months as a table to filter and sort, with charts, a cross table and every source it listens to.",
@@ -283,6 +285,10 @@ export const en = {
   "reports.latest": "Latest {name} report",
   "meta.report.latest":
     "The latest {name} report of {site}: the tallest waves of the current period by their peak.",
+  "reports.when.daily": "Every day",
+  "reports.when.weekly": "Every week",
+  "reports.when.monthly": "Every month",
+  "footer.stamp": "✓",
   "reports.name.daily": "Daily",
   "reports.name.weekly": "Weekly",
   "reports.name.monthly": "Monthly",

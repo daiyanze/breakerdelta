@@ -199,6 +199,7 @@ async function textPage(
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -225,7 +226,7 @@ async function textPage(
             sections={page.sections}
           />
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
   };

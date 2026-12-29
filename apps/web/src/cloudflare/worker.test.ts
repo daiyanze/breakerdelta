@@ -62,7 +62,7 @@ describe("bd-web", () => {
 
   test("serves the language of the path and falls back to the source headline", async () => {
     const body = await (await get("/ja/", { READ_SOURCE: "fixtures" })).text();
-    expect(body).toContain('<html lang="ja">');
+    expect(body).toContain('<html lang="ja" data-sheet>');
     expect(body).toContain("半導体大手の取締役会");
     // No model headline yet for this wave: the source's own headline shows.
     expect(body).toContain("Open-weights model released with pricing at 25% of flagship");

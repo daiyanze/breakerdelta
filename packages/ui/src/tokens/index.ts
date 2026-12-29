@@ -49,6 +49,7 @@ import {
   MASCOT_WIDTH,
   MASTHEAD,
   MOSAIC,
+  NEWSPRINT,
   NEWSSTAND,
   NEWSSTAND_CAT,
   PAGE_HERO,
@@ -142,6 +143,7 @@ export {
   MASCOT_WIDTH,
   MASTHEAD,
   MOSAIC,
+  NEWSPRINT,
   NEWSSTAND,
   NEWSSTAND_CAT,
   NEWSSTAND_PAPERS,
@@ -377,6 +379,25 @@ export function tokensCss(): string {
       const f = cjkFamilies(lang);
       return `:root:lang(${lang}){${decl("font-display", f.display)}${decl("font-body", f.body)}}`;
     }),
+  ].join("\n");
+}
+
+/**
+ * A newspaper page (`<html data-sheet>`): `NEWSPRINT`'s colours in place of
+ * the tokens of the same names, and the serif for whatever names no family
+ * of its own, so a story's text is set as a newspaper's. `uiCss()` puts it
+ * in the base layer, after the tokens.
+ */
+export function newsprintCss(): string {
+  const colors = Object.entries(NEWSPRINT)
+    .map(([name, v]) => decl(name, `light-dark(${v.light},${v.dark})`))
+    .join("");
+  // The sans stays for the small lines a newspaper sets apart (`--font-ui`).
+  return [
+    `:root[data-sheet]{${colors}${decl("font-ui", FAMILIES.body)}--font-body:var(--font-display);font-family:var(--font-display);}`,
+    ...CJK_LANGUAGES.map(
+      (lang) => `:root[data-sheet]:lang(${lang}){${decl("font-ui", cjkFamilies(lang).body)}}`,
+    ),
   ].join("\n");
 }
 

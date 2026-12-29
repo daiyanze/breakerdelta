@@ -160,6 +160,7 @@ export function sourcesShell(
   });
   return (
     <Document
+      sheet
       lang={ctx.lang}
       skip={translator(ctx.lang)("skip.main")}
       title={full}
@@ -178,7 +179,7 @@ export function sourcesShell(
       <main class="page" id={MAIN_ID} tabindex={-1}>
         {main}
       </main>
-      {siteFooter(ctx, meta)}
+      {siteFooter(ctx, meta, edition)}
     </Document>
   );
 }

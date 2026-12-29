@@ -371,6 +371,7 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: JSX.Ele
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -381,7 +382,7 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: JSX.Ele
           lang: ctx.lang,
           site: meta,
           here: ctx.url.origin,
-          current: null,
+          current: "search",
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
@@ -395,7 +396,7 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: JSX.Ele
           />
           {found?.body}
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
   };

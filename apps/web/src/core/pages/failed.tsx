@@ -73,6 +73,7 @@ function page(
   );
   return (
     <Document
+      sheet
       lang={ctx.lang}
       skip={t("skip.main")}
       title={`${title} · ${name}`}
@@ -92,7 +93,7 @@ function page(
       <main class="page" id={MAIN_ID} tabindex={-1}>
         {content}
       </main>
-      {meta === null ? null : siteFooter(ctx, meta)}
+      {meta === null ? null : siteFooter(ctx, meta, edition)}
     </Document>
   );
 }

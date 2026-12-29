@@ -1,7 +1,7 @@
 /** @jsxImportSource dicra */
 /**
- * Every public page's tools over the nameplate (the language menu, the
- * theme switch and the search entry) and the dateline under it: the
+ * Every public page's tools over the nameplate (the language menu and the
+ * theme switch; the search is in the row of sections) and the dateline under it: the
  * edition's time, the tear-off calendar with its day, and its wave count.
  * The edition stood in the one-row masthead until 2026-12-20; it is back
  * as the newspaper's dateline (owner, 2026-12-28).
@@ -13,9 +13,8 @@
  */
 import type { Edition, SiteMeta } from "@bd/contracts";
 import type { LandingNameplateProps } from "@bd/ui/patterns";
-import { SearchEntry, ThemeSwitch } from "@bd/ui/primitives";
+import { ThemeSwitch } from "@bd/ui/primitives";
 import type { JSX } from "dicra/jsx-runtime";
-import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { LOCAL_NAMES, translator } from "../strings/index.ts";
 
@@ -73,51 +72,62 @@ export interface PageStrip {
   dateline?: NonNullable<LandingNameplateProps["dateline"]>;
 }
 
+type StripEdition =
+  | (Pick<Edition, "startsAt"> & Partial<Pick<Edition, "label" | "ranking">>)
+  | null;
+
+/** The edition's dateline, which the colophon repeats (`footer.tsx`). None without an edition. */
+export function datelineOf(
+  lang: RouteContext["lang"],
+  meta: Pick<SiteMeta, "timeZone">,
+  edition: StripEdition,
+): NonNullable<LandingNameplateProps["dateline"]> | undefined {
+  if (edition === null) return undefined;
+  const t = translator(lang);
+  const local = localTime(new Date(edition.startsAt), meta.timeZone);
+  const count = edition.ranking?.length;
+  return {
+    // The site's name in the page's language (#147) opens the line, where it has one.
+    edition: [
+      LOCAL_NAMES[lang]?.text,
+      edition.label === undefined ? undefined : t("bar.tag", { time: edition.label }),
+    ]
+      .filter((part) => part !== undefined)
+      .join(" "),
+    month: t(`month.short.${local.month}`),
+    day: String(local.day),
+    date: t("bar.date", {
+      weekday: t(
+        `weekday.${new Date(Date.UTC(local.year, local.month - 1, local.day)).getUTCDay() as 0 | 1 | 2 | 3 | 4 | 5 | 6}`,
+      ),
+      month: t(`month.short.${local.month}`),
+      day: local.day,
+    }),
+    dateTime: `${local.year}-${pad(local.month)}-${pad(local.day)}`,
+    note:
+      count === undefined
+        ? ""
+        : count === 0
+          ? t("strip.count.zero")
+          : t(count === 1 ? "strip.count.one" : "strip.count.other", { count }),
+  };
+}
+
 export function pageStrip(
   ctx: Pick<RouteContext, "lang">,
   meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "timeZone">,
   /** The page's edition: the dateline's. None, no dateline. */
-  edition: (Pick<Edition, "startsAt"> & Partial<Pick<Edition, "label" | "ranking">>) | null,
+  edition: StripEdition,
   menu: JSX.Element | null,
 ): PageStrip {
   const t = translator(ctx.lang);
-  const local = edition === null ? null : localTime(new Date(edition.startsAt), meta.timeZone);
-  const count = edition?.ranking?.length;
+  const dateline = datelineOf(ctx.lang, meta, edition);
   return {
-    ...(edition === null || local === null
-      ? {}
-      : {
-          dateline: {
-            // The site's name in the page's language (#147) opens the line, where it has one.
-            edition: [
-              LOCAL_NAMES[ctx.lang]?.text,
-              edition.label === undefined ? undefined : t("bar.tag", { time: edition.label }),
-            ]
-              .filter((part) => part !== undefined)
-              .join(" "),
-            month: t(`month.short.${local.month}`),
-            day: String(local.day),
-            date: t("bar.date", {
-              weekday: t(
-                `weekday.${new Date(Date.UTC(local.year, local.month - 1, local.day)).getUTCDay() as 0 | 1 | 2 | 3 | 4 | 5 | 6}`,
-              ),
-              month: t(`month.short.${local.month}`),
-              day: local.day,
-            }),
-            dateTime: `${local.year}-${pad(local.month)}-${pad(local.day)}`,
-            note:
-              count === undefined
-                ? ""
-                : count === 0
-                  ? t("strip.count.zero")
-                  : t(count === 1 ? "strip.count.one" : "strip.count.other", { count }),
-          },
-        }),
+    ...(dateline === undefined ? {} : { dateline }),
     tools: (
       <>
         {menu}
         <ThemeSwitch toDark={t("theme.toDark")} toLight={t("theme.toLight")} />
-        <SearchEntry href={pathIn("/search", ctx.lang, meta)} label={t("search.name")} />
       </>
     ),
   };

@@ -6,6 +6,7 @@ import {
   BEAT_CARD,
   CHANGE_ROW,
   CJK,
+  CJK_LANGUAGES,
   CLASSIFIED,
   CLIPPINGS,
   CLIPPINGS_SCREEN,
@@ -42,9 +43,11 @@ import {
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
+  NEWSPRINT,
   NEWSSTAND,
   NEWSSTAND_CAT,
   NEWSSTAND_PAPERS,
+  newsprintCss,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -1490,5 +1493,22 @@ describe("the desk's first-run setup (#153)", () => {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(css).toContain(`--desk-setup-${kebab}:${v};`);
     }
+  });
+});
+
+describe("a newspaper page's own ink (owner's prototype, 2026-12-28)", () => {
+  test("its colours take the place of the tokens' on <html data-sheet>, the serif sets its text, the sans keeps a name", () => {
+    const [root, ...cjk] = newsprintCss().split("\n");
+    expect(root).toStartWith(
+      ":root[data-sheet]{--paper:light-dark(#E2E0DA,#14171C);--ink:light-dark(#191919,#E9E6DD);",
+    );
+    // Each is a colour token's name: `colorOf` throws on any other.
+    for (const name of Object.keys(NEWSPRINT))
+      expect(colorOf(name as Parameters<typeof colorOf>[0], "light")).toMatch(/^#/);
+    expect(root).toContain(`--font-ui:"Instrument Sans", system-ui, sans-serif;`);
+    expect(root).toEndWith("--font-body:var(--font-display);font-family:var(--font-display);}");
+    expect(cjk.map((line) => line.slice(0, line.indexOf("{")))).toEqual(
+      CJK_LANGUAGES.map((lang) => `:root[data-sheet]:lang(${lang})`),
+    );
   });
 });

@@ -192,6 +192,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -210,7 +211,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
         <main class="page" id={MAIN_ID} tabindex={-1}>
           {bands}
         </main>
-        {siteFooter(footerCtx, meta)}
+        {siteFooter(footerCtx, meta, edition)}
       </Document>
     ),
   };

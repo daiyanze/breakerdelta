@@ -129,6 +129,7 @@ export async function importedTopicPage(
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -166,7 +167,7 @@ export async function importedTopicPage(
             t(linked === 1 ? "imported.clippings.one" : "imported.clippings", { count: linked }),
           )}
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
     headers: { "cache-tag": topicTag(topic.id) },

@@ -62,6 +62,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "Band-link",
       "Button",
       "Clipping",
+      "Colophon-link",
       "DataDesk-link",
       "DataLinks-item",
       "DeskBar-button",

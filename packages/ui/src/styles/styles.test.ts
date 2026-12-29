@@ -59,8 +59,11 @@ describe("themes (tokens layer)", () => {
     rules.filter(
       (r) => r.layer === "tokens" && r.selector === selector && r.media.join() === media.join(),
     );
+  // In the tokens layer: a newspaper page names its own ink over them, in the base layer (`newsprintCss`).
   const declared = (name: string) =>
-    rules.flatMap((r) => r.declarations.filter(([p]) => p === `--${name}`).map(([, v]) => v));
+    rules
+      .filter((r) => r.layer === "tokens")
+      .flatMap((r) => r.declarations.filter(([p]) => p === `--${name}`).map(([, v]) => v));
 
   test("each themed colour is one light-dark() declaration; one the same in both is plain", () => {
     for (const [name, themed] of Object.entries(COLORS)) {

@@ -278,6 +278,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -314,7 +315,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
           </StorySheet>
           {reports === null ? null : <FirstSeen {...reports} />}
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
     // The page cache drops it when a run changes this topic (#70).

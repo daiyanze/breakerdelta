@@ -135,7 +135,12 @@ function SubscribeForm(props: SubscribeFieldProps): JSX.Element {
               {props.reports.legend}
             </span>
             {props.reports.options.map((o) => (
-              <label class="SubscribeForm-report">
+              <label
+                class="SubscribeForm-report"
+                {...(props.reports?.stamp === undefined
+                  ? {}
+                  : { "data-stamp": props.reports.stamp })}
+              >
                 <input
                   type="checkbox"
                   name="reports"
@@ -143,6 +148,7 @@ function SubscribeForm(props: SubscribeFieldProps): JSX.Element {
                   checked={reports.includes(o.value)}
                 />
                 <span>{o.label}</span>
+                {o.note === undefined ? null : <small class="SubscribeForm-when">{o.note}</small>}
               </label>
             ))}
             <input type="hidden" name="reports-form" value="1" />
