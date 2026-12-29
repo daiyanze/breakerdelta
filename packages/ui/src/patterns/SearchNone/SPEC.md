@@ -8,7 +8,7 @@ Used by the search page in `apps/web` under `SearchBox`. Not an island.
 
 ## Design
 
-- Board 28 (`design/boards/SearchNone2.dc.html`), and
+- Board 28 (`SearchNone2.dc.html`), and
   `design/system/components/EmptyState/README.md`: the heading in `display`
   italic 38px (the `section` style; 32px on phones, `PHONE.sectionSize`),
   the advice 17px `ink-2` (`body`; board 28 draws 19px: the README wins),

@@ -12,7 +12,7 @@ holds them is #133. Not an island.
 - `design/system/components/PageHero/README.md` and `preview.html`
   ("筛选项"): square buttons with a 1px `ink` outline, 44px high; the
   selected one `ink` behind `paper`; each one its own URL; the row wraps.
-- `design/boards/Changes2.dc.html` (board 11) and `design/boards/Search2.dc.html`
+- `Changes2.dc.html` (board 11) and `Search2.dc.html`
   (board 26): `<nav class="chips" aria-label="Filter">`, `small` type at the
   button weight, an 8px gap (`space-2`), 16px side padding (`space-4`).
 - `--control-min-height` from `src/tokens/supplement.ts`.

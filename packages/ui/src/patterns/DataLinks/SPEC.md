@@ -9,8 +9,8 @@ A band of its own. Server-rendered, not an island.
 
 ## Design
 
-- Boards 09 (`design/boards/About2.dc.html`) and 10
-  (`design/boards/About2Mobile.dc.html`), the band `#open`.
+- Boards 09 (`About2.dc.html`) and 10
+  (`About2Mobile.dc.html`), the band `#open`.
 - Tokens: `ink` and `rule-heavy` over the grid, `hair` and `rule-thin`
   under each item, `clip-headline` for a title (the boards draw 24px at
   weight 800, the style's size at 600), `small` and `ink-2` for its line,

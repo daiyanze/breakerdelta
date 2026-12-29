@@ -20,7 +20,7 @@ island (ADR 0020, section 2): `/client/ThemeSwitch.island.js`.
 - `design/system/components/Button/README.md`: the secondary button
   ("次要"), a 1px `ink` outline, no fill; on hover `ink` behind a `paper`
   icon.
-- `design/boards/Front2.dc.html` and `design/boards/FrontMobile.dc.html`
+- `Front2.dc.html` and `FrontMobile.dc.html`
   (boards 01 and 02): its place in the masthead.
 - A square, the control's smallest height (`--control-min-height`, 44px)
   on each side, holding the board's half-filled circle

@@ -15,7 +15,7 @@ Not an island.
   whose amplitude is height ÷ 200 × 16, at least 2, drifting slowly; the
   title; one italic obituary-style sentence; a bold last line with the
   height now and its 24-hour fall.
-- `design/boards/Front2.dc.html` and `design/boards/FrontMobile.dc.html`
+- `Front2.dc.html` and `FrontMobile.dc.html`
   (boards 01 and 02): the ripple on a 240 × 40 board, 40px tall on desktop
   and 32px on phones. It is scaled by the box's height only (a viewBox one
   period wide, `meet`), so a wide notice gets a longer line, not a taller
@@ -31,7 +31,7 @@ Not an island.
   height), `kicker` for the sentence's line height and italic style,
   `body` and `small`.
 - The correction: the README's "更正" (a `red`, bold title, what changed, the
-  original kept beside it) and `design/boards/Topic2.dc.html` (board 03). Its
+  original kept beside it) and `Topic2.dc.html` (board 03). Its
   title is `clip-headline` on desktop and `body` on phones, as the ebb
   title's (its usage names 启事; board 03 draws 17px); its text is `body`.
 - Board departures (the design system's tokens win): the title is 24px on

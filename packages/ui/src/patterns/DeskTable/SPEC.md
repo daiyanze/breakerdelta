@@ -13,7 +13,7 @@ page renders `<Document dicranum>`.
 
 - `design/newspaper/README.md`: the data page's table and fields, which
   this repeats: thin lines between rows, no box, small bold headings.
-- `design/boards/Admin2.dc.html` (board 24): what the Scans tab says of a
+- `Admin2.dc.html` (board 24): what the Scans tab says of a
   scan. It drew a list; a table since ADR 0046, step 3.
 - On a phone each row is a card (dicranum's `narrow="cards"`).
 - Tokens: `space-1` to `space-5`, `type-small`, `control-min-height`,
