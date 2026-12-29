@@ -16,8 +16,8 @@ The markup is `tile.tsx`.
 ## Design
 
 - `design/system/components/SourceTile/README.md`; boards 03
-  (`design/boards/Topic2.dc.html`, the clippings) and 01
-  (`design/boards/Front2.dc.html`, the classifieds).
+  (`Topic2.dc.html`, the clippings) and 01
+  (`Front2.dc.html`, the classifieds).
 - Tokens: `ink`, `paper`, `radius-tile`, `space-3` (`space-2` in the small
   tile), `icon-stroke`, `icon-size` (the small tile's icon).
 - From `src/tokens/supplement.ts`: `SOURCE_TILE` (the 34px and 30px tiles,

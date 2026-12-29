@@ -10,8 +10,8 @@ Server-rendered, not an island.
 
 ## Design
 
-- Boards 09 (`design/boards/About2.dc.html`) and 10
-  (`design/boards/About2Mobile.dc.html`), the band `#own`.
+- Boards 09 (`About2.dc.html`) and 10
+  (`About2Mobile.dc.html`), the band `#own`.
 - Tokens: `ink` and `rule-heavy` over the ways, `hair` and `rule-thin`
   under each, `headline-3` for a way's heading (the boards draw 28px at
   weight 800 and line 1.1), `small` and `tint` for the command (the boards

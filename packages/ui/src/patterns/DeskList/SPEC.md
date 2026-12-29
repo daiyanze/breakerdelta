@@ -9,7 +9,7 @@ corrections, the scan log. Used by the desk page's tabs
 
 ## Design
 
-- `design/boards/Admin2.dc.html` (board 24): the providers (a place, a
+- `Admin2.dc.html` (board 24): the providers (a place, a
   name, the model, a state), the Topics tab's found topic with its four
   actions, "Recent actions", and the Scans tab (a time, "Done" in a frame,
   a line).

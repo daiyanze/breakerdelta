@@ -12,7 +12,7 @@ and in the desk's preview of a correction. Not an island.
 - `design/system/components/Notice/README.md`: a 1px `ink` frame with a
   second 1px outline 3px outside it, square corners. `design/system/README.md`,
   "更正": the title "用 `red` 加粗".
-- `design/boards/Topic2.dc.html` (board 03).
+- `Topic2.dc.html` (board 03).
 - The README's other form, the notice of a wave going out with its ripple,
   went with the front page's section that showed it.
 

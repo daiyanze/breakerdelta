@@ -18,7 +18,7 @@ posted by the browser as the form would be without scripts.
 
 ## Design
 
-- `design/boards/Forms2.dc.html` (board 32): the six states, their texts
+- `Forms2.dc.html` (board 32): the six states, their texts
   and the rule that messages sit under the field, are read out, and never
   clear the typed address.
 - `design/system/components/Button/README.md`: the solid button is only for

@@ -18,7 +18,7 @@ sections with `Band` and nothing of its own.
   `tint` strip or wave for an edge behind every second band (owner,
   2026-12-19): every band lies on `paper`, told from the next by the
   space between them (`--band-space`).
-- `design/boards/Front2.dc.html` and `design/boards/FrontMobile.dc.html`
+- `Front2.dc.html` and `FrontMobile.dc.html`
   (boards 01 and 02).
 - The phone section size (`--phone-section-size`) and the two-column
   breakpoint (`TWO_COLUMNS_FROM`) come from `src/tokens/supplement.ts`.

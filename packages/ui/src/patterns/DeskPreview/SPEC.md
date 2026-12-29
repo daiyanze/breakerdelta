@@ -10,7 +10,7 @@ Corrections tabs (`apps/web/src/core/pages/desk-tabs.tsx`).
 
 ## Design
 
-- `design/boards/Admin2.dc.html` (board 24): the Corrections tab's note
+- `Admin2.dc.html` (board 24): the Corrections tab's note
   "shown publicly on the topic page" and its dark "Publish the correction"
   (dicranum's main `Button`); the board draws no preview step, so the look is the
   public page's own (board 03's correction notice, board 44's stub).

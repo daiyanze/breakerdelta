@@ -10,8 +10,8 @@ code decided. It is the only place the site shows that comparison
 
 ## Design
 
-- Boards 09 (`design/boards/About2.dc.html`) and 10
-  (`design/boards/About2Mobile.dc.html`), the band `#who`.
+- Boards 09 (`About2.dc.html`) and 10
+  (`About2Mobile.dc.html`), the band `#who`.
 - Tokens: `ink` and `rule-thin` for the box's frame, `tint` for the code's
   side ("对照栏底色"), `hair` between items, `clip-headline` for a side's
   heading (the boards draw 24px at weight 800, the style's size at 600),

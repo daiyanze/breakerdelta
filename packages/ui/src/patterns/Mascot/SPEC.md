@@ -11,7 +11,7 @@ take the pose they need.
 ## Design
 
 - `design/system/components/Mascot/README.md`; board 33
-  (`design/boards/Mascots2.dc.html`), whose shapes and view boxes the poses
+  (`Mascots2.dc.html`), whose shapes and view boxes the poses
   are. The README calls the drawings drafts. A later drawing replaces a
   pose's shapes in `delta.tsx` or `breaker.tsx`, and with them the board (or
   `Mascot.test.tsx`, which compares the two), the pose's screenshots, and its

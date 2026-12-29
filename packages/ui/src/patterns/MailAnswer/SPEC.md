@@ -16,11 +16,11 @@ route serves them until #81.
 
 ## Design
 
-- `design/boards/Unsub2.dc.html` and `design/boards/Unsub2Mobile.dc.html`
+- `Unsub2.dc.html` and `Unsub2Mobile.dc.html`
   (boards 30 and 31): the layout, the texts, the gull's widths (200px,
   110px on phones).
-- `design/boards/Confirmed2.dc.html`, `design/boards/Confirmed2Mobile.dc.html`
-  and `design/boards/Expired2.dc.html` (boards 36 to 38): the same layout
+- `Confirmed2.dc.html`, `Confirmed2Mobile.dc.html`
+  and `Expired2.dc.html` (boards 36 to 38): the same layout
   and the confirm pages' texts; the upright gull narrower (150px, 90px on
   phones).
 - `design/system/components/Mascot/README.md`: Breaker the gull carries the
