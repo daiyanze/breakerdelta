@@ -10,8 +10,7 @@ name: screens
 # its last 100 pull-request runs it failed none, and it was the slowest job
 # on a pull request. Run it from the Actions tab ("Run workflow", pick the
 # branch) when a change to the UI wants pictures, or run `bun run ui:screens`
-# locally. `bun run ui:screens --languages` and
-# `bun apps/web/scripts/screens-selftest.ts` are what the nightly job ran.
+# locally, with `--languages` for every language.
 on:
   workflow_dispatch:
     inputs:
