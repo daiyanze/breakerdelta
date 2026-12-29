@@ -84,7 +84,7 @@ order: 22
 - `assignMaxAgeHours`（默认 `72`）：只把不超过这么多小时的回波交给模型归类，新的先处理；更旧的不归类。
 - `assignStopAfterFailures`（默认 `3`）：归类连续失败这么多次后，本轮不再调用模型。
 - `summariesPerRun`（默认 `3`）：每次运行最多写的摘要数。
-- `rewriteAfterNewEchoes`（默认 `5`）：新来多少条回波后重写浪的摘要。
+- `rewriteAfterNewEchoes`（默认 `5`）：新来多少条回波后重写浪的摘要。标题和浪里已有的重复的不算。
 - `enrichPagesPerTopic`（默认 `3`）：一篇摘要读取的来源页面数；0 表示不读，只根据标题写。
 - `enrichPagesPerRun`（默认 `9`）：每次运行最多读取的来源页面数。至少设为 `summariesPerRun` 的两倍，低于时管理台会提醒。
 - `firstSummaryWaitHours`（默认 `3`）：本次运行的页面预算用完、新浪潮一个来源页面都没读到时，它的第一篇摘要最多等几个小时；超过后只根据标题写。0 表示不等。

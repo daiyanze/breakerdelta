@@ -45,13 +45,14 @@ function setup() {
       [`s${n}`, topicId, status === "published" ? n : null, status, slot],
     );
   };
-  const echoes = (topicId: string, slot: string, count: number) => {
+  /** Echoes with a headline each, or all with `title`. */
+  const echoes = (topicId: string, slot: string, count: number, title?: string) => {
     for (let i = 0; i < count; i++) {
       n++;
       sqlite.run(
         `INSERT INTO echoes (id, url, group_id, title, first_seen_at, first_slot, topic_id)
-         VALUES (?1, ?2, 'g', 't', ?3, ?4, ?5)`,
-        [`e${n}`, `https://x.test/${n}`, slotStart(slot), slot, topicId],
+         VALUES (?1, ?2, 'g', ?6, ?3, ?4, ?5)`,
+        [`e${n}`, `https://x.test/${n}`, slotStart(slot), slot, topicId, title ?? `headline ${n}`],
       );
     }
   };
@@ -110,6 +111,19 @@ describe("which waves are due", () => {
     expect((await t.run()).selected).toEqual([]);
     await changeSettings(t.orm, NOW, { rewriteAfterNewEchoes: 2 });
     expect((await t.run()).selected).toEqual([{ topicId: "t1", reason: "new_echoes" }]);
+  });
+
+  test("an echo that repeats a headline the wave had, or another new one, is not counted", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { rewriteAfterNewEchoes: 2 });
+    t.wave("t1", 10, [EARLIER, SLOT]);
+    t.echoes("t1", EARLIER, 1, "Acme ships Rocket");
+    t.summary("t1", EARLIER);
+    t.echoes("t1", SLOT, 3, "Acme ships Rocket - Example Times");
+    t.echoes("t1", SLOT, 3, "Acme recalls Rocket");
+    expect(t.ids(await t.run())).toEqual([]);
+    t.echoes("t1", SLOT, 1, "Regulator opens a case on Rocket");
+    expect(t.ids(await t.run())).toEqual(["t1"]);
   });
 
   test("new echoes are counted from the latest published summary, not a discarded one", async () => {
