@@ -44,6 +44,14 @@ Finished strings in the page's language; JSON only, as for every island.
   in `desk.ts` (a day's tallest wave and its part of the day's heights; a
   day a category had at least twice its mean of the other days); either
   left out is not shown.
+- `echoes` and `reach`: the waves' echoes (a wave, a source group, when
+  it was first seen, as indexes) and the words of what `echoes.ts` counts
+  from them: a field that narrows by source group, the groups with the
+  most echoes, who reports early (median hours behind a story's first
+  echo, four stories at least), how long a story stays warm (the share of
+  its first 72 hours in each 6), how a story spread (groups joined by each
+  step), and a column of echoes by day in the table. Without `echoes`
+  none of these shows.
 - `words`: what dicra's parts say (paging, the date picker, the menus).
   A text with a `{name}` is filled in the browser, since a function
   cannot be a prop of an island.
@@ -51,6 +59,8 @@ Finished strings in the page's language; JSON only, as for every island.
 ## States
 
 - `default`: eighteen waves over three weeks, four categories.
+- `echoes`: the same waves with their echoes: the group field, the four
+  counts from echoes and the table's small columns.
 - `empty`: no wave yet.
 
 ## Do not
