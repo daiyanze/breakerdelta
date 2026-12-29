@@ -174,14 +174,6 @@ describe("audit (#156)", () => {
     await desk.mailHold(editor);
     await desk.mailRelease(editor);
     await desk.mailTestEdition(editor, "editor@example.org", "en");
-    const draft = {
-      template: "notice",
-      to: "all" as const,
-      subject: "Down tonight",
-      versions: { en: { headline: "Down", message: "Back by nine." } },
-    };
-    await desk.mailTestDraft(editor, draft, "editor@example.org");
-    await desk.mailSend(editor, draft);
     await desk.mailAdd(editor, {
       emails: ["hand-added@example.org"],
       edition: "morning",
@@ -205,15 +197,12 @@ describe("audit (#156)", () => {
       how: "confirmed",
       asked: false,
     });
-    await desk.mailSend(editor, { ...draft, versions: { en: { headline: "", message: "" } } });
     await Promise.all(work);
     const actions = audit().map((r) => r.action);
     expect(actions).toEqual([
       "mail_hold",
       "mail_release",
       "mail_test_edition",
-      "mail_test",
-      "mail_send",
       "mail_add",
       "mail_delivery",
       "mail_domain_check",
@@ -223,13 +212,12 @@ describe("audit (#156)", () => {
       "mail_delete",
       "mail_test_edition",
       "mail_add",
-      "mail_send",
     ]);
     expect(
       audit()
-        .slice(-3)
+        .slice(-2)
         .map((r) => JSON.parse(r.detail).refused),
-    ).toEqual(["invalid", "not_asked", "invalid"]);
+    ).toEqual(["invalid", "not_asked"]);
     for (const row of audit()) {
       expect(row.detail).not.toContain("@");
       for (const local of ["reader", "hand-added", "refused-to", "refused-add"]) {
@@ -272,7 +260,7 @@ describe("export (#156 review)", () => {
   });
 });
 
-describe("hold, send and delete (#156)", () => {
+describe("hold, resume and delete (#156)", () => {
   test("a hold is a held send for the next edition, and release takes it away", async () => {
     await desk.mailHold(editor);
     expect((await desk.mailView()).next.held).toBe(true);
@@ -377,72 +365,6 @@ describe("hold, send and delete (#156)", () => {
     expect(nextEditionDay(at, settings, false).day).toBe("2027-03-13");
   });
 
-  test("a send keeps its words, goes to the readers, and refuses a template's empty fields", async () => {
-    add("one@example.org");
-    add("two@example.org", "pending");
-    const refused = await desk.mailSend(editor, {
-      template: "correction",
-      to: "all",
-      subject: "Fix",
-      versions: { en: { headline: "Fix", wrote: "", should: "Six." } },
-    });
-    expect(refused.kind).toBe("invalid");
-    const ok = await desk.mailSend(editor, {
-      template: "correction",
-      to: "all",
-      subject: "Fix",
-      versions: { en: { headline: "Fix", wrote: "Nine.", should: "Six." } },
-    });
-    expect(ok.kind).toBe("ok");
-    await Promise.all(work);
-    const kept = priv.query<{ content: string }, []>("SELECT content FROM sends").get();
-    expect(JSON.parse(kept?.content ?? "{}").versions.en.wrote).toBe("Nine.");
-    expect(sent.map((m) => m.to)).toEqual(["one@example.org"]);
-  });
-
-  test("a hand-written email to one report's readers reaches everyone who picked it (ADR 0040)", async () => {
-    priv
-      .query(
-        `INSERT INTO subscribers (id, email, lang, edition, daily, weekly, monthly, status, added_via, added_at, confirmed_at, token_key)
-         VALUES ('both', 'both@example.org', 'en', 'morning', 1, 1, 1, 'confirmed', 'form', 0, 0, 'k'),
-                ('day', 'day@example.org', 'en', 'morning', 1, 0, 0, 'confirmed', 'form', 0, 0, 'k'),
-                ('old', 'old@example.org', 'en', 'weekly', NULL, NULL, NULL, 'confirmed', 'form', 0, 0, 'k')`,
-      )
-      .run();
-    const ok = await desk.mailSend(editor, {
-      template: "notice",
-      to: "weekly",
-      subject: "Weekly note",
-      versions: { en: { headline: "Note", message: "For weekly readers." } },
-    });
-    expect(ok.kind).toBe("ok");
-    await Promise.all(work);
-    expect(sent.map((m) => m.to).sort()).toEqual(["both@example.org", "old@example.org"]);
-  });
-
-  test("a field a reader's version leaves empty takes the English words (#156 review)", async () => {
-    priv
-      .query(
-        `INSERT INTO subscribers (id, email, lang, edition, status, added_via, added_at, confirmed_at, token_key)
-         VALUES ('zh1', 'zh@example.org', 'zh', 'morning', 'confirmed', 'form', 0, 0, 'k')`,
-      )
-      .run();
-    const ok = await desk.mailSend(editor, {
-      template: "notice",
-      to: "all",
-      subject: "Down tonight",
-      versions: {
-        en: { headline: "Down", message: "Back by nine." },
-        zh: { headline: "今晚维护", message: "  " },
-      },
-    });
-    expect(ok.kind).toBe("ok");
-    await Promise.all(work);
-    expect(sent).toHaveLength(1);
-    expect(sent[0]?.text).toContain("今晚维护");
-    expect(sent[0]?.text).toContain("Back by nine.");
-  });
-
   test("resume sending refuses an address that unsubscribed after it was paused (review of #442)", async () => {
     add("gone@example.org");
     priv
@@ -490,15 +412,11 @@ describe("hold, send and delete (#156)", () => {
       expect(r.editor).toBe("this-machine");
     }
 
-    const ok = await desk.mailSend(editor, {
-      template: "notice",
-      to: "all",
-      subject: "Back",
-      versions: { en: { headline: "Back", message: "Words." } },
-    });
-    expect(ok.kind).toBe("ok");
-    await Promise.all(work);
-    expect(sent.map((m) => m.to)).toEqual(["paused@example.org"]);
+    await queueEdition(sqliteDatabase(priv), "morning", "2026-11-19", clock);
+    const queued = priv
+      .query<{ subscriber_id: string }, []>("SELECT subscriber_id FROM deliveries")
+      .all();
+    expect(queued.map((q) => q.subscriber_id)).toEqual(["sub-paused@example.org"]);
   });
 
   test("resume sending without the private database is refused and recorded", async () => {

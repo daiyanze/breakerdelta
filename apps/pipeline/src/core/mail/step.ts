@@ -11,9 +11,7 @@ import {
   alertEmail,
   monthlyEmail,
   morningEmail,
-  type WrittenContent,
   weeklyEmail,
-  writtenEmail,
 } from "../mail.ts";
 import type { Step, StepContext } from "../runner.ts";
 import { readSettings } from "../settings.ts";
@@ -242,15 +240,7 @@ export async function drainQueue(
           contentDb: deps.contentDb,
         });
       } else {
-        if (send.content === null) throw new Error("a hand-written send without its words");
-        mail = await writtenEmail({
-          lang,
-          siteName: settings.siteName,
-          origin: deps.origin,
-          unsubscribeHref,
-          ...(addedBy ? { addedBy } : {}),
-          content: JSON.parse(send.content) as WrittenContent,
-        });
+        throw new Error("a hand-written send left from before");
       }
       return {
         subject: mail.subject,

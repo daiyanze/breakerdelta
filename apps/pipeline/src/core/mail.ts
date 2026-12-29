@@ -17,11 +17,7 @@ import {
   renderMonthly,
   renderMorning,
   renderWeekly,
-  renderWritten,
-  TEMPLATE_FIELDS,
-  type TemplateName,
   type WaveLine,
-  type WrittenEmail,
 } from "@bd/mail";
 import { fill, MAIL_STRINGS } from "./mail-strings.ts";
 import { firstSentence } from "./sentence.ts";
@@ -424,107 +420,6 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
     ],
   });
   return { ...rendered, subject, empty: waves.size === 0 };
-}
-
-export interface WrittenContent {
-  template: string;
-  subject: string;
-  versions: Record<string, Record<string, string>>;
-}
-
-export interface WrittenInput extends Base {
-  content: WrittenContent;
-  addedBy?: AddedBy;
-}
-
-const isTemplate = (name: string): name is TemplateName => Object.hasOwn(TEMPLATE_FIELDS, name);
-
-function hasWords(fields: Record<string, string> | undefined, template: TemplateName): boolean {
-  return TEMPLATE_FIELDS[template].fields.some((f) => (fields?.[f] ?? "").trim() !== "");
-}
-
-export function writtenMissing(content: WrittenContent): string[] {
-  const missing: string[] = [];
-  if (content.subject.trim() === "") missing.push("subject");
-  if (!isTemplate(content.template)) return [...missing, "template"];
-  const en = content.versions.en ?? {};
-  for (const f of TEMPLATE_FIELDS[content.template].required) {
-    if ((en[f] ?? "").trim() === "") missing.push(f);
-  }
-  return missing;
-}
-
-function buttonOf(fields: Record<string, string>): Link | null {
-  const label = (fields.buttonLabel ?? "").trim();
-  const href = (fields.buttonHref ?? "").trim();
-  if (label === "" || !/^https?:\/\/\S+$/i.test(href)) return null;
-  return { label, href };
-}
-
-export async function writtenEmail(input: WrittenInput): Promise<Mail> {
-  const { content } = input;
-  const template: TemplateName = isTemplate(content.template) ? content.template : "notice";
-  const own = content.versions[input.lang];
-  const lang: Language = hasWords(own, template) ? input.lang : "en";
-  const en = content.versions.en ?? {};
-  const fields: Record<string, string> = { ...en };
-  if (lang !== "en") {
-    for (const [name, value] of Object.entries(own ?? {})) {
-      if (value.trim() !== "") fields[name] = value;
-    }
-  }
-  const s = MAIL_STRINGS[lang].desk;
-  const get = (name: string) => (fields[name] ?? "").trim();
-  const subject = (fields.subject ?? "").trim() || content.subject.trim();
-  const top = topLine(lang, input);
-  const frame = {
-    ...(top ? { top } : {}),
-    lang,
-    subject,
-    preview: get("headline") || get("greeting") || subject,
-    siteName: input.siteName,
-    footer: fill(s.footer, { site: new URL(input.origin).host }),
-    links: [
-      siteLink(input.origin),
-      { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
-    ],
-  };
-  const written = {
-    ...frame,
-    headline: get("headline"),
-    message: fields.message ?? "",
-    button: buttonOf(fields),
-  };
-  let email: WrittenEmail;
-  if (template === "letter") {
-    email = {
-      template,
-      data: {
-        ...frame,
-        greeting: get("greeting"),
-        message: fields.message ?? "",
-        signoff: get("signoff") || s.signoff,
-      },
-    };
-  } else if (template === "correction") {
-    email = {
-      template,
-      data: {
-        ...written,
-        tag: s.correctionTag,
-        wroteLabel: s.wrote,
-        wrote: get("wrote"),
-        shouldLabel: s.should,
-        should: get("should"),
-      },
-    };
-  } else {
-    email = {
-      template,
-      data: { ...written, tag: template === "notice" ? s.noticeTag : s.announceTag },
-    };
-  }
-  return { ...(await renderWritten(email)), subject, empty: false };
 }
 
 export async function monthlyEmail(input: MonthlyInput): Promise<Mail> {

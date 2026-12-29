@@ -23,7 +23,7 @@ import { deskSetupPage } from "../pages/desk-setup.tsx";
 import { type DeskConfig, type DeskVars, deskConfig } from "./config.ts";
 import { type Admission, admit, PASSWORD_EDITOR } from "./gate.ts";
 import { deskLanguage, deskLanguageOf, languageCookie } from "./language.ts";
-import { MAIL_HANDLERS, MAIL_PREVIEW_PATH, MAIL_READS } from "./mail.ts";
+import { MAIL_HANDLERS, MAIL_READS } from "./mail.ts";
 import { issueSession, sessionCookie } from "./session.ts";
 import { SETUP_HANDLERS, type SetupRequest, showSetup } from "./setup.ts";
 import { showDesk, TAB_HANDLERS, type TabRequest } from "./tabs.ts";
@@ -265,15 +265,14 @@ export async function serveDesk(
   }
   const read = MAIL_READS[url.pathname];
   if (read !== undefined) {
-    const posted = request.method === "POST" && url.pathname === MAIL_PREVIEW_PATH;
-    if (!reading && !posted) {
+    if (!reading) {
       return new Response("method not allowed", {
         status: 405,
-        headers: { allow: url.pathname === MAIL_PREVIEW_PATH ? "GET, POST" : "GET", ...PRIVATE },
+        headers: { allow: "GET", ...PRIVATE },
       });
     }
     if (tabs === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
-    return read(tabs, url, posted ? await request.formData().catch(() => new FormData()) : null);
+    return read(tabs, url);
   }
   const handler = TAB_HANDLERS[url.pathname] ?? MAIL_HANDLERS[url.pathname];
   if (handler !== undefined) {

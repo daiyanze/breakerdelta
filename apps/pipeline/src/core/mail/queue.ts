@@ -37,7 +37,6 @@ export interface QueuedSend {
   id: string;
   kind: string;
   editionKey: string | null;
-  content: string | null;
 }
 
 export type RenderMail = (
@@ -213,7 +212,6 @@ export async function drain(
       attempts: deliveries.attempts,
       kind: sends.kind,
       editionKey: sends.editionKey,
-      content: sends.content,
       createdAt: sends.createdAt,
     })
     .from(deliveries)
@@ -245,12 +243,11 @@ export async function drain(
     .all();
   const due = [
     ...editions,
-    ...months.map((m) => ({ ...m, kind: "monthly", content: null as string | null })),
+    ...months.map((m) => ({ ...m, kind: "monthly" })),
     ...alerts.map((a) => ({
       ...a,
       kind: "alert",
       editionKey: null as string | null,
-      content: null as string | null,
     })),
   ].sort(
     (a, b) =>
@@ -340,7 +337,7 @@ export async function drain(
               addedBy: reader.addedBy,
               first: !reached.has(reader.id),
             },
-            { id: d.sendId, kind: d.kind, editionKey: d.editionKey, content: d.content },
+            { id: d.sendId, kind: d.kind, editionKey: d.editionKey },
           );
           outcome = await transport.send({ ...message, from: deps.from, to: reader.email });
         } catch {

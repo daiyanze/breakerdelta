@@ -6,7 +6,6 @@ import type {
   DeskDeleteResult,
   DeskEditor,
   DeskMail,
-  DeskMailDraft,
   DeskRetryResult,
   DeskTopic,
   SourceGroupChange,
@@ -535,42 +534,14 @@ describe("desk tabs (#140)", () => {
 });
 
 describe("the Mail tab's preview (issue 156, review)", () => {
-  test("a long draft is posted, not put in the URL; a post from another origin is refused", async () => {
+  test("the next edition's preview takes GET only", async () => {
     const { actions } = fakeActions();
-    const seen: { draft: DeskMailDraft; lang: string }[] = [];
-    const mail = {
-      async mailPreviewDraft(draft: DeskMailDraft, lang: string) {
-        seen.push({ draft, lang });
-        return "<p>preview</p>";
-      },
-    } as unknown as DeskMail;
+    const mail = { mailPreviewEdition: async () => "<p>edition</p>" } as unknown as DeskMail;
     const s = createSite(() => null, { desk: { vars: {}, actions, mail } });
-    const go = (path: string, init: RequestInit = {}) =>
-      s.fetch(new Request(`${LOCAL}${path}`, init), { address: "127.0.0.1" });
-    const message = "今晚维护，".repeat(4000);
-    const draft = JSON.stringify({
-      template: "notice",
-      to: "all",
-      subject: "维护",
-      versions: { zh: { headline: "维护", message } },
-    });
-    const res = await go("/admin/tab/mail/preview", post({ lang: "zh", draft }));
-    expect(res.status).toBe(200);
-    expect(await res.text()).toContain("preview");
-    expect(seen[0]?.lang).toBe("zh");
-    expect(seen[0]?.draft.versions.zh?.message?.length).toBeGreaterThan(1000);
-    expect((await go("/admin/tab/mail/preview?lang=en&draft=%7B%7D")).status).toBe(200);
-    expect(
-      (await go("/admin/tab/mail/preview", { method: "PUT", headers: { origin: LOCAL } })).status,
-    ).toBe(405);
-    expect((await go("/admin/mail/edition", post({ lang: "en" }))).status).toBe(405);
-    const foreign = post({ lang: "zh", draft });
-    const refused = await go("/admin/tab/mail/preview", {
-      ...foreign,
-      headers: { ...(foreign.headers as Record<string, string>), origin: "https://evil.example" },
-    });
-    expect(refused.status).toBe(403);
-    expect(seen).toHaveLength(2);
+    const go = (init: RequestInit = {}) =>
+      s.fetch(new Request(`${LOCAL}/admin/mail/edition`, init), { address: "127.0.0.1" });
+    expect(await (await go()).text()).toBe("<p>edition</p>");
+    expect((await go(post({ lang: "en" }))).status).toBe(405);
   });
 });
 

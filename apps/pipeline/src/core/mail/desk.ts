@@ -1,6 +1,5 @@
 import { type Language, LanguageSchema, type Settings } from "@bd/contracts";
 import { type Db, deskAudit, drizzleOver } from "@bd/db";
-import { TEMPLATE_FIELDS, TEMPLATE_NAMES } from "@bd/mail";
 import type {
   Clock,
   Database,
@@ -10,7 +9,6 @@ import type {
   DeskMail,
   DeskMailAdd,
   DeskMailAddResult,
-  DeskMailDraft,
   DeskMailPerson,
   DeskMailResult,
   DeskMailSendLine,
@@ -31,13 +29,7 @@ import { createDatabaseReadQueries } from "@bd/queries";
 import { and, desc, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { makeConfirmToken } from "../confirm-link.ts";
 import { changeDeskSettings } from "../desk-settings.ts";
-import {
-  confirmEmail,
-  morningEmail,
-  type WrittenContent,
-  writtenEmail,
-  writtenMissing,
-} from "../mail.ts";
+import { confirmEmail, morningEmail } from "../mail.ts";
 import { MAIL_STRINGS } from "../mail-strings.ts";
 import { peekSettings, settingsVersion } from "../settings.ts";
 import {
@@ -48,14 +40,7 @@ import {
   reportColumns,
 } from "../subscribe/subscriptions.ts";
 import { smtpConfig } from "./smtp.ts";
-import {
-  drainQueue,
-  localClock,
-  type MailDeps,
-  mailHeaders,
-  previousMonth,
-  readerLink,
-} from "./step.ts";
+import { localClock, type MailDeps, mailHeaders, previousMonth, readerLink } from "./step.ts";
 
 export interface DeskMailDeps {
   mail: MailDeps | null;
@@ -121,24 +106,6 @@ export function nextEditionDay(
   return { ...dayAfter(today.day), when: "tomorrow" };
 }
 
-function contentOf(draft: DeskMailDraft): WrittenContent {
-  const template = draft.template;
-  const fields: readonly string[] = Object.hasOwn(TEMPLATE_FIELDS, template)
-    ? TEMPLATE_FIELDS[template as keyof typeof TEMPLATE_FIELDS].fields
-    : [];
-  const versions: Record<string, Record<string, string>> = {};
-  for (const [lang, values] of Object.entries(draft.versions)) {
-    if (!LanguageSchema.safeParse(lang).success) continue;
-    const kept: Record<string, string> = {};
-    for (const f of fields) {
-      const v = values[f];
-      if (typeof v === "string" && v.trim() !== "") kept[f] = v.slice(0, 20_000);
-    }
-    versions[lang] = kept;
-  }
-  return { template, subject: draft.subject.trim().slice(0, 200), versions };
-}
-
 async function txt(fetcher: typeof fetch, base: string, name: string): Promise<string[] | null> {
   const url = new URL(base);
   url.searchParams.set("name", name);
@@ -194,13 +161,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
     return result;
   }
 
-  const audienceWhere = (to: "all" | "morning" | "weekly") =>
-    and(
-      eq(subscribers.status, "confirmed"),
-      isNull(subscribers.stoppedAt),
-      ...(to === "all" ? [] : [getsReport(to)]),
-    );
-
   const transportFor = (settings: Settings) =>
     deps.mail === null || settings.mailDelivery === "off" || settings.mailFromAddress === ""
       ? null
@@ -254,12 +214,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       weeklyHref: `${base.origin}/subscription/weekly`,
       risingPercent24h: settings.risingPercent24h,
     });
-  }
-
-  function drainSoon(settings: Settings) {
-    const mail = deps.mail;
-    if (mail === null || transportFor(settings) === null) return;
-    deps.background(drainQueue(mail, settings, now).catch(() => undefined));
   }
 
   async function sendLines(): Promise<DeskMailSendLine[]> {
@@ -393,13 +347,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           passwordSet: (smtp?.password ?? "") !== "",
         },
       };
-      const templates = TEMPLATE_NAMES.map((name) => ({
-        name,
-        fields: [...TEMPLATE_FIELDS[name].fields],
-        required: [...TEMPLATE_FIELDS[name].required],
-      }));
       const p = priv();
-      const empty = { morning: {}, weekly: {} };
       if (p === null) {
         return {
           available: false,
@@ -411,8 +359,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
             recipients: 0,
             held: false,
           },
-          templates,
-          audience: empty,
           delivery,
           sends: [],
           counts: { morning: 0, weekly: 0, pending: 0, paused: 0 },
@@ -420,21 +366,24 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           addLimit: settings.mailAddLimit,
         };
       }
-      const audience: DeskMailView["audience"] = { morning: {}, weekly: {} };
-      for (const edition of ["morning", "weekly"] as const) {
-        const groups = await p
-          .select({
-            lang: subscribers.lang,
-            script: subscribers.script,
-            n: sql<number>`count(*)`,
-          })
-          .from(subscribers)
-          .where(audienceWhere(edition))
-          .groupBy(subscribers.lang, subscribers.script)
-          .all();
-        for (const g of groups) audience[edition][readerLanguage(g)] = Number(g.n);
-      }
-      const total = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
+      const readers = async (edition: "morning" | "weekly") =>
+        Number(
+          (
+            await p
+              .select({ n: sql<number>`count(*)` })
+              .from(subscribers)
+              .where(
+                and(
+                  eq(subscribers.status, "confirmed"),
+                  isNull(subscribers.stoppedAt),
+                  getsReport(edition),
+                ),
+              )
+              .get()
+          )?.n ?? 0,
+        );
+      const morning = await readers("morning");
+      const weekly = await readers("weekly");
       const pending = await p
         .select({ n: sql<number>`count(*)` })
         .from(subscribers)
@@ -457,16 +406,14 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           ...next,
           time: settings.mailSendTime,
           timeZone: settings.timeZone,
-          recipients: total(audience.morning),
+          recipients: morning,
           held: held !== undefined,
         },
-        templates,
-        audience,
         delivery,
         sends: await sendLines(),
         counts: {
-          morning: total(audience.morning),
-          weekly: total(audience.weekly),
+          morning,
+          weekly,
           pending: Number(pending?.n ?? 0),
           paused: Number(paused?.n ?? 0),
         },
@@ -480,15 +427,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       return mail?.html ?? null;
     },
 
-    async mailPreviewDraft(draft, lang) {
-      const settings = await settingsNow();
-      const mail = await writtenEmail({
-        ...sampleBase(settings, language(lang)),
-        content: contentOf(draft),
-      });
-      return mail.html;
-    },
-
     async mailTestEdition(editor, to, lang) {
       const address = normalise(to);
       if (!isAddress(address))
@@ -498,20 +436,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       if (mail === null) return refuse(editor, "mail_test_edition", { kind: "unavailable" });
       const sent = await sendNow(settings, address, mail, {});
       await audit(db, editor, "mail_test_edition", now(), { sent });
-      return sent ? { kind: "ok" } : { kind: "unavailable" };
-    },
-
-    async mailTestDraft(editor, draft, to) {
-      const address = normalise(to);
-      if (!isAddress(address))
-        return refuse(editor, "mail_test", { kind: "invalid", missing: ["to"] });
-      const content = contentOf(draft);
-      const missing = writtenMissing(content);
-      if (missing.length > 0) return refuse(editor, "mail_test", { kind: "invalid", missing });
-      const settings = await settingsNow();
-      const mail = await writtenEmail({ ...sampleBase(settings, "en"), content });
-      const sent = await sendNow(settings, address, mail, {});
-      await audit(db, editor, "mail_test", now(), { template: content.template, sent });
       return sent ? { kind: "ok" } : { kind: "unavailable" };
     },
 
@@ -592,47 +516,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           );
       }
       await audit(db, editor, "mail_release", at, { day: next.day });
-      return { kind: "ok" };
-    },
-
-    async mailSend(editor, draft): Promise<DeskMailResult> {
-      const p = priv();
-      if (p === null || deps.mail === null)
-        return refuse(editor, "mail_send", { kind: "unavailable" });
-      const content = contentOf(draft);
-      const missing = writtenMissing(content);
-      if (missing.length > 0) return refuse(editor, "mail_send", { kind: "invalid", missing });
-      const settings = await settingsNow();
-      if (transportFor(settings) === null)
-        return refuse(editor, "mail_send", { kind: "unavailable" });
-      const to = draft.to === "morning" || draft.to === "weekly" ? draft.to : "all";
-      const id = crypto.randomUUID();
-      const at = now();
-      await p.insert(sends).values({
-        id,
-        kind: content.template as (typeof TEMPLATE_NAMES)[number],
-        subject: content.subject,
-        status: "sending",
-        createdBy: editor.id,
-        createdAt: at,
-        content: JSON.stringify(content),
-      });
-      const edition = to === "all" ? sql`` : sql` AND ${getsReport(to)}`;
-      await p.run(sql`INSERT INTO deliveries (send_id, subscriber_id, status, attempts, updated_at)
-        SELECT ${id}, id, 'queued', 0, ${at} FROM subscribers
-        WHERE status = 'confirmed' AND stopped_at IS NULL${edition}`);
-      const queued = await p
-        .select({ n: sql<number>`count(*)` })
-        .from(deliveries)
-        .where(eq(deliveries.sendId, id))
-        .get();
-      await audit(db, editor, "mail_send", at, {
-        send: id,
-        template: content.template,
-        to,
-        recipients: Number(queued?.n ?? 0),
-      });
-      drainSoon(settings);
       return { kind: "ok" };
     },
 

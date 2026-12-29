@@ -89,8 +89,7 @@ times an hour by default (setting `deskSlotRetriesPerHour`).
 ## Mail
 
 Where the instance sends email, the Mail tab shows the next edition with a
-preview and a test send, holds an edition, writes a one-off email
-(a notice, a correction, an announcement or a letter), and lists the
+preview and a test send, holds an edition, and lists the
 subscribers: counts, a search by address, an export, deleting one person,
 and adding people by hand, at most 200 at a time by default (setting
 `mailAddLimit`). Turning mail on is in [Settings](settings.md) and, on
