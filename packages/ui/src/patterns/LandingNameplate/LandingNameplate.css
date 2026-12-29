@@ -159,6 +159,69 @@
     }
   }
 
+  /* The day's editions: a menu under the date, closed until asked for. */
+  .LandingNameplate-picker {
+    position: relative;
+    font-weight: var(--type-body-weight);
+  }
+
+  .LandingNameplate-pick {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--control-min-height);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: "\25BE";
+    }
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  .LandingNameplate-editions {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 100%;
+    inset-inline-end: 0;
+    display: grid;
+    grid-template-columns: repeat(4, max-content);
+    margin: 0;
+    padding: var(--space-2);
+    border: var(--rule-thin) solid var(--ink);
+    background: var(--paper);
+    box-shadow: var(--shadow-paper);
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .LandingNameplate-pick-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-min-height);
+    padding-inline: var(--space-3);
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+
+    &[aria-current] {
+      font-weight: bold;
+      box-shadow: inset 0 calc(var(--rule-thin) * -2) 0 var(--ink);
+    }
+  }
+
   .LandingNameplate-step {
     display: flex;
     align-items: center;

@@ -49,7 +49,10 @@ section it comes from.
   the search is a page in the row of sections.
 - On the front page the dateline ends with the steps to the edition
   before and the one after (`/edition/<slot>`); the latest has none after
-  it. The prototype's picker of editions is not built.
+  it. After the date, a small menu ("Editions") lists the day's finished
+  runs, each a link, this one marked; it is a `<details>`, so it works
+  with no script. The issue number is not built: no read tells how many
+  editions there have been.
 - Headlines, decks and the line under them are centred; the text is
   justified. Under the text of the stories that head a module, the first
   eight of a page, stands what the others wrote ("各方报道"): one headline
@@ -107,8 +110,8 @@ the echoes came from as bars, and five other stories of the section.
 Under both, the stories before and after this one in the latest edition.
 
 Left out against the prototype: a source here is a source group (the read
-contract has no publisher), and the rail's chart is a still drawing with
-no pointer. The chart that could be dragged, "Who had it first" and "Read
+contract has no publisher). The rail's chart tells a run's height and
+time under a pointer or the arrow keys (`StoryChart`). The chart that could be dragged, "Who had it first" and "Read
 next" are gone from this page; their facts are in the rail and the list.
 A wave with no published summary shows no model-written word: its
 neighbours are named by their first source's headline.

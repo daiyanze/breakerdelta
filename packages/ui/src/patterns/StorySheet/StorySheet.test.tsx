@@ -178,6 +178,33 @@ describe("a story's page as a newspaper sets it", () => {
     expect(one).not.toContain("StorySheet-chart");
   });
 
+  test("the chart tells a run's height and time under a pointer: an island, with the line to fill", () => {
+    const html = body(
+      <StorySheet
+        {...base}
+        chart={{
+          name: "Wave height",
+          heights: [0, 4, 9],
+          echoes: [],
+          from: "Nov 12",
+          to: "Nov 19",
+          times: ["Nov 12 at 16:00", "Nov 15 at 09:00", "Nov 19 at 14:00"],
+          told: "Height {height}, {time}",
+        }}
+      >
+        <p>Story.</p>
+      </StorySheet>,
+    );
+    expect(html).toContain('<bd-island name="StoryChart"');
+    expect(html).toContain(
+      '<div class="StorySheet-plot" role="group" aria-label="Wave height" tabindex="0">',
+    );
+    // Nothing is told until a run is pointed at.
+    expect(html).toContain('<p class="StorySheet-told" aria-live="polite">');
+    expect(html).not.toContain("Height 9");
+    expect(html).not.toContain("StorySheet-chart-mark");
+  });
+
   test("the stories before and after it, under everything; none, no row", () => {
     const step = (label: string, href: string) => ({
       label,

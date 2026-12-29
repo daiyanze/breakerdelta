@@ -12,6 +12,7 @@
  * finished text. Styles: `StorySheet.css`.
  */
 import type { Child, JSX } from "dicra/jsx-runtime";
+import StoryChart from "./StoryChart.island.tsx";
 
 type Text = { text: string; lang: string };
 
@@ -52,6 +53,9 @@ export interface StorySheetProps {
     echoes: readonly number[];
     from: string;
     to: string;
+    /** When each height was measured, in words, and the line that tells one: "{height} at {time}". */
+    times?: readonly string[];
+    told?: string;
   };
   /** The rail's name, "The wave in figures". */
   factsName: string;
@@ -78,23 +82,6 @@ export interface StorySheetProps {
   };
   /** The story: the wide column. */
   children: Child;
-}
-
-// `top` keeps the line's stroke inside the box at the wave's peak.
-const BOX = { width: 320, height: 120, bars: 14, top: 3 };
-
-/** The height's line and the area under it, the tallest at the top of the box. */
-export function chartPaths(heights: readonly number[]): { line: string; area: string } {
-  const max = Math.max(...heights, 1);
-  const step = heights.length > 1 ? BOX.width / (heights.length - 1) : 0;
-  const at = (h: number, i: number) =>
-    `${Math.round(i * step * 10) / 10},${Math.round((BOX.height - (h / max) * (BOX.height - BOX.top)) * 10) / 10}`;
-  const points =
-    heights.length === 1
-      ? [at(heights[0] ?? 0, 0), `${BOX.width},${at(heights[0] ?? 0, 0).split(",")[1]}`]
-      : heights.map(at);
-  const line = `M${points.join(" L")}`;
-  return { line, area: `${line} L${BOX.width},${BOX.height} L0,${BOX.height} Z` };
 }
 
 function days(list: readonly StorySheetDay[]): JSX.Element[] {
@@ -127,7 +114,6 @@ function days(list: readonly StorySheetDay[]): JSX.Element[] {
 
 export function StorySheet(props: StorySheetProps): JSX.Element {
   const { kicker, back, deck, chart, first, sources, same, reports, pager } = props;
-  const drawn = chart === undefined || chart.heights.length < 2 ? null : chartPaths(chart.heights);
   return (
     <article class="StorySheet" aria-labelledby={props.id}>
       {kicker === undefined && back === undefined ? null : (
@@ -176,27 +162,15 @@ export function StorySheet(props: StorySheetProps): JSX.Element {
           )}
         </div>
         <aside class="StorySheet-rail" aria-label={props.factsName}>
-          {chart === undefined || drawn === null ? null : (
+          {chart === undefined || chart.heights.length < 2 ? null : (
             <section class="StorySheet-block">
               <h2 class="StorySheet-name">{chart.name}</h2>
-              <svg
-                class="StorySheet-chart"
-                viewBox={`0 0 ${BOX.width} ${BOX.height + BOX.bars}`}
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path class="StorySheet-chart-fill" d={drawn.area} />
-                <path class="StorySheet-chart-line" d={drawn.line} />
-                {chart.echoes.map((at) => (
-                  <rect
-                    class="StorySheet-chart-echo"
-                    x={Math.round(Math.min(Math.max(at, 0), 1) * (BOX.width - 2) * 10) / 10}
-                    y={BOX.height + 4}
-                    width={2}
-                    height={BOX.bars - 4}
-                  />
-                ))}
-              </svg>
+              <StoryChart
+                heights={chart.heights}
+                echoes={chart.echoes}
+                {...(chart.times === undefined ? {} : { times: chart.times })}
+                {...(chart.told === undefined ? {} : { told: chart.told, label: chart.name })}
+              />
               <p class="StorySheet-span">
                 <span>{chart.from}</span>
                 <span>{chart.to}</span>

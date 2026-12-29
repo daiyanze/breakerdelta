@@ -95,6 +95,32 @@ describe("the landing page's nameplate", () => {
     );
   });
 
+  test("the day's editions: a menu after the date that needs no script, the page's own marked; the line is then a division", () => {
+    const html = body(
+      <LandingNameplate
+        home="/"
+        name="Breaker Delta"
+        dateline={{
+          ...dateline,
+          picker: {
+            label: "Editions",
+            items: [
+              { label: "13:00", href: "/edition/a" },
+              { label: "14:00", href: "/", current: true },
+            ],
+          },
+        }}
+      />,
+    );
+    expect(html).toContain('<div class="LandingNameplate-dateline">');
+    expect(html).not.toContain('<p class="LandingNameplate-dateline">');
+    expect(html).toContain(
+      '</time><details class="LandingNameplate-picker"><summary class="LandingNameplate-pick">Editions</summary>' +
+        '<ul class="LandingNameplate-editions"><li><a class="LandingNameplate-pick-link" href="/edition/a">13:00</a></li>' +
+        '<li><a class="LandingNameplate-pick-link" href="/" aria-current="true">14:00</a></li></ul></details></span>',
+    );
+  });
+
   test("the site's: the name as the heading, the sections after the dateline, one marked", () => {
     const html = body(
       <LandingNameplate

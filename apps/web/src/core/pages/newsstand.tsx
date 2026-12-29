@@ -55,7 +55,7 @@ export async function neighbours(
   queries: Pick<ReadQueries, "editionList">,
   slot: string,
   day: string,
-): Promise<{ previous?: Run; next?: Run }> {
+): Promise<{ previous?: Run; next?: Run; day?: Run[] }> {
   const list = await queries.editionList({ day });
   if (list === null) return {};
   const runs = printed(list);
@@ -74,6 +74,8 @@ export async function neighbours(
   return {
     ...(previous === undefined ? {} : { previous }),
     ...(next === undefined ? {} : { next }),
+    // The day's finished runs, for the dateline's menu.
+    day: runs,
   };
 }
 
