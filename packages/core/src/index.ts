@@ -9,6 +9,7 @@
  */
 
 export * from "@breakerdelta/radar/topic";
+export { type BelongDecision, belongDecision, offIds } from "./belong.ts";
 export { companiesIn, type NamedCompany } from "./company.ts";
 export { unverifiedWording } from "./fact-gate.ts";
 export * from "./radar.ts";

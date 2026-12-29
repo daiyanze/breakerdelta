@@ -225,6 +225,26 @@ rebuild of an old slot reads the round that slot had. Rows are never
 edited (invariant 4). No text: the data export publishes it. Migration
 0022.
 
+## echo_checks
+
+The belonging check's answers (ADR 0047, migration 0030), one row per echo
+checked in a topic; key `(topic_id, echo_id)`: the run's `slot`, `belongs`
+(0 or 1, the model's answer), the `provider`, `model` and `prompt_version`
+that gave it, `at`, `removed_at` (when code took the echo out of the topic;
+null when it did not, as always with `belongMode: record`), and
+`restored_at` and `restored_by` when an editor overruled it. The answer is
+never edited. Assign does not place an echo in a topic it was taken out of,
+unless restored. No text: the data export publishes it, with
+`restored_by` as `desk`. Rows go when their topic is deleted.
+
+## topic_holds
+
+The topics the belong step kept from forming a wave in a run (ADR 0047,
+migration 0030), one row per `(slot, topic_id)`, with the `reason`:
+`waiting` for an answer, or `mostly_off`, more than half of its echoes found
+not to belong. The compute step keeps them from forming in that slot, unless an editor
+merged a wave into one since. Written only
+with `belongMode: apply`.
 
 ## report_guides, report_guide_texts
 
@@ -289,7 +309,7 @@ batch that stores the change), `source_group` (#76: detail `groupId` and
 the fields changed, `enabled` and/or `minIntervalMinutes`),
 `verdict_confirm`, `verdict_overrule` and `verdict_revise` (#80: detail the
 new verdict's id, the verdict it rules on, the prediction and the outcome),
-and `topic_merge`, `topic_split`, `topic_rename`, `topic_reassign` (#77:
+and `topic_merge`, `topic_split`, `topic_rename`, `topic_reassign`, `topic_echo_restore` (#77, ADR 0047:
 detail the topic and echo ids; `topic_edits` holds the rest), and
 `summary_withdraw`, `summary_correct` (#78: detail the correction, summary
 and topic ids and the languages of its notes), and first-run setup's
@@ -566,7 +586,8 @@ for `summary_texts`.
 
 One HTTP call a model step (assign or summarize) made in a run (#48): `slot`,
 (the attend step's calls, #675, are recorded under `assign`, whose chain
-they use; their `prompt_version` is `attend-v1`)
+they use; their `prompt_version` is `attend-v1`; so are the belong step's, ADR 0047,
+as `belong-v1`)
 `task`, the `provider` name from settings, its `model`, the
 `prompt_version` (null while unversioned), and `outcome`: `ok` (a valid
 answer), `invalid` (an answer that failed the contract, repaired or not) or

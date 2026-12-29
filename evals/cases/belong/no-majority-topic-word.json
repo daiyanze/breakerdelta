@@ -1,0 +1,38 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Open source",
+    "known": [],
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Pebble database is now open source"
+      },
+      {
+        "id": "e2",
+        "title": "City library opens its source archive to visitors"
+      },
+      {
+        "id": "e3",
+        "title": "Pebble opens its database code after five years"
+      },
+      {
+        "id": "e4",
+        "title": "Open source maintainer survey 2026: most are unpaid"
+      },
+      {
+        "id": "e5",
+        "title": "Why Pebble went open source"
+      },
+      {
+        "id": "e6",
+        "title": "Pebble 数据库宣布开源"
+      },
+      {
+        "id": "e7",
+        "title": "Pebble open-sources its storage engine: first look at the code"
+      }
+    ]
+  },
+  "expect": ["e2", "e4"]
+}

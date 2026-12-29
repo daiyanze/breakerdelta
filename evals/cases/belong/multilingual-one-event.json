@@ -1,0 +1,50 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Nimbus outage",
+    "known": [],
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Nimbus Cloud is down in Europe"
+      },
+      {
+        "id": "e2",
+        "title": "Nimbus Cloud outage: what we know so far"
+      },
+      {
+        "id": "e3",
+        "title": "Nimbus 云服务欧洲区大面积宕机"
+      },
+      {
+        "id": "e4",
+        "title": "Nimbus Cloudで大規模障害、欧州の利用者に影響"
+      },
+      {
+        "id": "e5",
+        "title": "Panne géante chez Nimbus Cloud : des milliers de sites touchés"
+      },
+      {
+        "id": "e6",
+        "title": "Störung bei Nimbus Cloud legt Onlineshops lahm"
+      },
+      {
+        "id": "e7",
+        "title": "Post-mortem: a certificate expired and took Nimbus with it"
+      },
+      {
+        "id": "e8",
+        "title": "Nimbus promises credits after eight-hour outage"
+      },
+      {
+        "id": "e9",
+        "title": "Ask: how did you survive the Nimbus outage?"
+      },
+      {
+        "id": "e10",
+        "title": "The Nimbus outage shows why we need a second provider"
+      }
+    ]
+  },
+  "expect": []
+}

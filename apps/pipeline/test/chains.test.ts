@@ -218,6 +218,7 @@ describe("runModel", () => {
     expect(m).toEqual({
       assign: null,
       attend: null,
+      belong: null,
       categorize: null,
       launch: null,
       guide: null,
@@ -232,6 +233,7 @@ describe("runModel", () => {
     expect(runModel(null, chains, none, fetch)).toEqual({
       assign: null,
       attend: null,
+      belong: null,
       categorize: null,
       launch: null,
       guide: null,
@@ -306,15 +308,19 @@ function modelEndpoint() {
     // The shipped attend prompt has echoes and no topics (#675).
     const data = content.includes("<topics>")
       ? { echoes: block("echoes"), topics: block("topics") }
-      : content.includes("<echoes>")
-        ? { attend: { echoes: block("echoes") } }
-        : JSON.parse(content);
+      : content.includes("<group>")
+        ? { belong: block("group") }
+        : content.includes("<echoes>")
+          ? { attend: { echoes: block("echoes") } }
+          : JSON.parse(content);
     const answer =
-      "attend" in data
-        ? fakeAttend(data.attend as AttendInput)
-        : url.host.startsWith("assign")
-          ? fakeAssign(data as AssignInput)
-          : fakeSummarize(data as SummarizeInput);
+      "belong" in data
+        ? { notThisStory: [] }
+        : "attend" in data
+          ? fakeAttend(data.attend as AttendInput)
+          : url.host.startsWith("assign")
+            ? fakeAssign(data as AssignInput)
+            : fakeSummarize(data as SummarizeInput);
     return Response.json({ choices: [{ message: { content: JSON.stringify(answer) } }] });
   };
   return { fetch: impl as typeof fetch, calls };
@@ -468,7 +474,9 @@ describe("a run with chains from settings", () => {
     const at = (version: string) =>
       t.count("SELECT count(*) AS n FROM model_calls WHERE prompt_version = ?", version);
     expect(at("attend-v1")).toBeGreaterThan(0);
-    expect(at("assign-v3") + at("attend-v1")).toBe(t.model.calls.length);
+    // And checks that echoes belong, at belong-v1 (ADR 0047).
+    expect(at("belong-v1")).toBeGreaterThan(0);
+    expect(at("assign-v3") + at("attend-v1") + at("belong-v1")).toBe(t.model.calls.length);
   });
 
   test("with chains set but no prompts no provider is called", async () => {

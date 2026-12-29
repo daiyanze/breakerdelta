@@ -7,7 +7,15 @@
  * Echo titles are the sources' own text, shown to the editor as text and
  * never sent to a model (invariant 6).
  */
-import type { Database, DeskScan, DeskSourceGroup, DeskSummary, DeskTopic } from "@bd/ports";
+import { belongDecision } from "@bd/core";
+import type {
+  Database,
+  DeskEchoChecks,
+  DeskScan,
+  DeskSourceGroup,
+  DeskSummary,
+  DeskTopic,
+} from "@bd/ports";
 
 /** Topics `findTopics` returns at most. */
 export const DESK_TOPICS_FOUND = 5;
@@ -17,6 +25,10 @@ export const DESK_TOPIC_ECHOES = 30;
 export const DESK_TOPIC_EDITS = 5;
 /** Summary versions the Corrections tab offers. */
 export const DESK_SUMMARIES = 50;
+/** Days of belonging answers the Topics tab shows (ADR 0047). */
+export const DESK_CHECK_DAYS = 7;
+/** Echoes found not to belong it lists, latest answer first. */
+export const DESK_CHECKS = 200;
 /** Runs the Scans tab lists. */
 export const DESK_SCANS = 12;
 
@@ -326,4 +338,95 @@ function summarizeLeft(output: string | null): DeskScan["summarize"] {
   const o = parsed as Record<string, unknown>;
   const count = (key: string) => (Array.isArray(o[key]) ? o[key].length : 0);
   return { failed: count("failed"), queued: count("queued"), noChain: count("noChain") };
+}
+
+/**
+ * The belonging check's answers of the last `DESK_CHECK_DAYS` (ADR 0047):
+ * how many echoes were checked and found not to belong, and those, by topic.
+ * `doubtful` is `belongDecision`'s `hold`, over the topic's echoes now.
+ */
+export async function readEchoChecks(database: Database, now: number): Promise<DeskEchoChecks> {
+  const since = now - DESK_CHECK_DAYS * 86_400_000;
+  const [counts, rows] = await Promise.all([
+    database.first<{ checked: number; off: number | null; restored: number | null }>(
+      `SELECT COUNT(*) AS checked, SUM(belongs = 0) AS off,
+         SUM(belongs = 0 AND restored_at IS NOT NULL) AS restored
+       FROM echo_checks WHERE at >= ?`,
+      since,
+    ),
+    database.all<{
+      topicId: string;
+      slug: string;
+      name: string;
+      id: string;
+      title: string;
+      lang: string;
+      group: string;
+      removedAt: number | null;
+      restoredAt: number | null;
+      now: string | null;
+    }>(
+      `SELECT c.topic_id AS topicId, t.slug AS slug, t.name AS name, e.id AS id,
+         e.title AS title, e.lang AS lang, COALESCE(g.name, e.group_id) AS "group",
+         c.removed_at AS removedAt, c.restored_at AS restoredAt, e.topic_id AS now
+       FROM echo_checks c
+       JOIN topics t ON t.id = c.topic_id AND t.merged_into IS NULL
+       JOIN echoes e ON e.id = c.echo_id
+       LEFT JOIN source_groups g ON g.id = e.group_id
+       WHERE c.belongs = 0 AND c.at >= ?1
+         AND (e.topic_id = c.topic_id OR c.removed_at IS NOT NULL)
+       ORDER BY c.at DESC, c.topic_id, e.id LIMIT ?2`,
+      since,
+      DESK_CHECKS,
+    ),
+  ]);
+  const topics = new Map<string, DeskEchoChecks["topics"][number]>();
+  for (const r of rows) {
+    let topic = topics.get(r.topicId);
+    if (topic === undefined) {
+      topic = {
+        id: r.topicId,
+        slug: r.slug,
+        name: r.name,
+        titles: [],
+        doubtful: false,
+        echoes: [],
+      };
+      topics.set(r.topicId, topic);
+    }
+    topic.echoes.push({
+      id: r.id,
+      title: r.title,
+      lang: r.lang,
+      group: r.group,
+      state: r.restoredAt !== null ? "restored" : r.now === r.topicId ? "recorded" : "removed",
+    });
+  }
+  const ids = [...topics.keys()];
+  // One parameter for the ids: D1 binds at most 100 values.
+  const sizes = await database.all<{ id: string; total: number; off: number }>(
+    `SELECT e.topic_id AS id, COUNT(*) AS total,
+       SUM(COALESCE(c.belongs = 0 AND c.restored_at IS NULL, 0)
+         AND e.id NOT IN (SELECT echo_id FROM topic_edits WHERE echo_id IS NOT NULL)) AS off
+     FROM echoes e LEFT JOIN echo_checks c ON c.topic_id = e.topic_id AND c.echo_id = e.id
+     WHERE e.topic_id IN (SELECT value FROM json_each(?)) GROUP BY e.topic_id`,
+    JSON.stringify(ids),
+  );
+  for (const s of sizes) {
+    const topic = topics.get(s.id);
+    if (topic) topic.doubtful = belongDecision(Number(s.total), Number(s.off)) === "hold";
+  }
+  for (let i = 0; i < ids.length; i += 50) {
+    for (const [id, titles] of await latestTitles(database, ids.slice(i, i + 50))) {
+      const topic = topics.get(id);
+      if (topic) topic.titles = titles;
+    }
+  }
+  return {
+    days: DESK_CHECK_DAYS,
+    checked: Number(counts?.checked ?? 0),
+    off: Number(counts?.off ?? 0),
+    restored: Number(counts?.restored ?? 0),
+    topics: [...topics.values()],
+  };
 }

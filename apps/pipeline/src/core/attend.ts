@@ -60,7 +60,7 @@ import {
 import { echoes, topicAttention } from "@bd/db";
 import { callsOf, type DriverEcho, type ModelDriver } from "@bd/judge";
 import { asc, sql } from "drizzle-orm";
-import { echoesOf, latestAttention, liveTopics, windowEchoes } from "./compute.ts";
+import { echoesOf, heldTopics, latestAttention, liveTopics, windowEchoes } from "./compute.ts";
 import { evaluateEvents } from "./events.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
@@ -115,8 +115,10 @@ export function attendStep(deps: AttendDeps): Step {
 
       const nowMs = slotStart(ctx.slot);
       const since = nowMs - settings.calmAfterDays * DAY_MS;
+      // A topic the belong step holds cannot form this run (ADR 0047): no vote.
+      const held = await heldTopics(ctx.db, ctx.slot);
       const open = (await liveTopics(ctx.db, ctx.slot, since, [])).filter(
-        (t) => t.formedAt === null && !t.forced,
+        (t) => t.formedAt === null && !t.forced && !held.has(t.id),
       );
       const counting = deps.ignoreSourceDates ? { ...settings, staleHours: 0 } : settings;
       const byTopic = await echoesOf(

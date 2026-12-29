@@ -67,6 +67,7 @@ import { validateDraft } from "../apps/pipeline/src/core/validate.ts";
 import {
   type AssignResult,
   type AttentionResult,
+  type BelongResult,
   type CategorizeResult,
   type GuideResult,
   type LaunchNoteResult,
@@ -79,6 +80,7 @@ import {
 import {
   attentionScore,
   needsSecondVote,
+  offIds,
   passesAttention,
   roundScore,
 } from "../packages/core/src/index.ts";
@@ -96,6 +98,7 @@ import {
 import {
   type AssignCase,
   type AttendCase,
+  type BelongCase,
   CaseError,
   type Cases,
   type CategorizeCase,
@@ -127,7 +130,8 @@ export interface Metrics {
   /**
    * assign: echoes the pipeline would place (`validateAssignments`), of the
    * echoes in all cases. summarize: answers that cite only offered echoes.
-   * guide: answers that cite only offered refs. attend has none: its answer
+   * guide: answers that cite only offered refs. belong: answers that name only
+   * offered echoes. attend has none: its answer
    * cites nothing.
    */
   citations?: Ratio;
@@ -152,13 +156,15 @@ export interface Metrics {
   /**
    * assign only, when cases have scopes (#655): echoes the owner marked
    * `block` that the model answered `block` (out-of-scope recall; target at
-   * least 90%).
+   * least 90%). belong (ADR 0047): echoes marked as not part of the story
+   * that the model named (target at least 80%).
    */
   blocked?: Ratio;
   /**
    * assign only, when cases have scopes (#655): echoes the owner marked
    * `pass` that the model answered `block` (false out-of-scope; target at
-   * most 3%). Lower is better.
+   * most 3%). Lower is better. belong (ADR 0047): echoes of the story that
+   * the model named (target at most 3%).
    */
   wronglyBlocked?: Ratio;
   /**
@@ -488,6 +494,68 @@ async function evalAttend(
 }
 
 /**
+ * The belonging check (ADR 0047) over its cases, with the belong step's own
+ * reading of an answer (`offIds`): `blocked` is the echoes marked out by
+ * hand that were named, `wronglyBlocked` the others that were.
+ */
+async function evalBelong(
+  cases: readonly BelongCase[],
+  chain: ResolvedProvider[],
+  prompt: NonNullable<Prompts["belong"]>,
+  fetchImpl?: typeof fetch,
+): Promise<Metrics> {
+  const driver = chainDriver(
+    chain,
+    {
+      assign: unused,
+      summarize: unused,
+      belong: (i) => prompt.messages(i),
+      versions: { belong: prompt.version },
+    },
+    fetchImpl ? { fetch: fetchImpl } : {},
+  );
+  const answers: (ChainResult<BelongResult> | null)[] = [];
+  const misses = noMisses();
+  let answered = 0;
+  let cited = 0;
+  const out = { caught: 0, of: 0 };
+  const kept = { wrong: 0, of: 0 };
+  for (const c of cases) {
+    const belong = driver.belong;
+    if (!belong) throw new Error("no belong driver");
+    const result = await ask(c.id, misses, () => belong(c.input));
+    answers.push(result);
+    if (!result) continue;
+    answered++;
+    const offered = c.input.echoes.map((e) => e.id);
+    const off = offIds(offered, result.value.notThisStory);
+    if (off === null) continue;
+    cited++;
+    if (c.expect === undefined) continue;
+    for (const id of offered) {
+      const named = off.includes(id) ? 1 : 0;
+      if (c.expect.includes(id)) {
+        out.of++;
+        out.caught += named;
+      } else {
+        kept.of++;
+        kept.wrong += named;
+      }
+    }
+  }
+  const metrics: Metrics = chainCounts(
+    answers,
+    cases.map((c) => c.id),
+    chain,
+    misses,
+  );
+  metrics.citations = ratio(cited, answered);
+  if (out.of > 0) metrics.blocked = ratio(out.caught, out.of);
+  if (kept.of > 0) metrics.wronglyBlocked = ratio(kept.wrong, kept.of);
+  return metrics;
+}
+
+/**
  * The guide's writer (ADR 0039) over its cases, with the guide step's own
  * verdict (`validateGuide`): the reference is the titles and summaries the
  * case offers, as the step's is.
@@ -786,12 +854,12 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
       out.push({ task, status: "no-cases", prompt: prompt.version });
       continue;
     }
-    // The attend prompt uses the assign chain, as the pipeline does (#675).
+    // The attend and belong prompts use the assign chain, as the pipeline does (#675).
     // The guide prompt uses the summarize chain (ADR 0039).
     // The categorize and launch prompts use the summarize chain, as the guide does.
     const configured =
       options.providers[
-        task === "attend"
+        task === "attend" || task === "belong"
           ? "assign"
           : task === "guide" || task === "categorize" || task === "launch"
             ? "summarize"
@@ -811,45 +879,52 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
             options.prompts.assign as NonNullable<Prompts["assign"]>,
             options.fetch,
           )
-        : task === "attend"
-          ? await evalAttend(
-              options.cases.attend ?? [],
+        : task === "belong"
+          ? await evalBelong(
+              options.cases.belong ?? [],
               chain,
-              options.prompts.attend as NonNullable<Prompts["attend"]>,
+              options.prompts.belong as NonNullable<Prompts["belong"]>,
               options.fetch,
             )
-          : task === "launch"
-            ? await evalLaunch(
-                options.cases.launch ?? [],
+          : task === "attend"
+            ? await evalAttend(
+                options.cases.attend ?? [],
                 chain,
-                options.prompts.launch as NonNullable<Prompts["launch"]>,
+                options.prompts.attend as NonNullable<Prompts["attend"]>,
                 options.fetch,
               )
-            : task === "categorize"
-              ? await evalCategorize(
-                  options.cases.categorize ?? [],
+            : task === "launch"
+              ? await evalLaunch(
+                  options.cases.launch ?? [],
                   chain,
-                  options.prompts.categorize as NonNullable<Prompts["categorize"]>,
+                  options.prompts.launch as NonNullable<Prompts["launch"]>,
                   options.fetch,
                 )
-              : task === "guide"
-                ? await evalGuide(
-                    options.cases.guide ?? [],
+              : task === "categorize"
+                ? await evalCategorize(
+                    options.cases.categorize ?? [],
                     chain,
-                    options.prompts.guide as NonNullable<Prompts["guide"]>,
+                    options.prompts.categorize as NonNullable<Prompts["categorize"]>,
                     options.fetch,
                   )
-                : await evalSummarize(
-                    options.cases.summarize,
-                    chain,
-                    options.prompts.summarize as NonNullable<Prompts["summarize"]>,
-                    options.fetch,
-                    resolveProviders(
-                      options.providers.review ?? [],
-                      options.secret,
-                      options.providerKeyHosts,
-                    ),
-                  );
+                : task === "guide"
+                  ? await evalGuide(
+                      options.cases.guide ?? [],
+                      chain,
+                      options.prompts.guide as NonNullable<Prompts["guide"]>,
+                      options.fetch,
+                    )
+                  : await evalSummarize(
+                      options.cases.summarize,
+                      chain,
+                      options.prompts.summarize as NonNullable<Prompts["summarize"]>,
+                      options.fetch,
+                      resolveProviders(
+                        options.providers.review ?? [],
+                        options.secret,
+                        options.providerKeyHosts,
+                      ),
+                    );
     out.push({
       task,
       status: "ran",

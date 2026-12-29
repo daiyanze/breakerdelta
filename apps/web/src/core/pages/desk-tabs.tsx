@@ -28,6 +28,7 @@ import { type Language, LanguageSchema } from "@bd/contracts";
 import type {
   DeskDeletableList,
   DeskDeleteFilter,
+  DeskEchoChecks,
   DeskScan,
   DeskSettingIssue,
   DeskSettingsView,
@@ -59,6 +60,7 @@ import { chainWarnings, type SummariesOutcome, summariesForm } from "./setup-sum
 export const TAB_PATHS = {
   settings: "/admin/tab/settings",
   topic: "/admin/tab/topic",
+  restore: "/admin/tab/restore",
   correction: "/admin/tab/correction",
   delete: "/admin/tab/delete",
   chains: "/admin/tab/chains",
@@ -81,6 +83,8 @@ export interface DeskData {
   scans: DeskScan[];
   /** Where first-run setup stands (#153): the Settings tab changes its summaries choice. */
   setup?: DeskSetup;
+  /** What the belonging check found lately (ADR 0047). */
+  checks?: DeskEchoChecks;
   /** The Topics tab's deletion filter, when one was asked for, and what it found (#460). */
   deleting?: { filter: DeskDeleteFilter; found: DeskDeletableList };
 }
@@ -210,8 +214,16 @@ const MAIL_ROWS = [
   min: number;
 }[];
 
+/** The belonging check's modes (ADR 0047), as `belongMode` takes them. */
+const BELONG_MODES = [
+  { value: "record", label: "desk.bmRecord" },
+  { value: "apply", label: "desk.bmApply" },
+  { value: "off", label: "desk.bmOff" },
+] as const satisfies readonly { value: string; label: StringKey }[];
+
 /** The keys the tab's form can change. */
 export const SETTINGS_KEYS = [
+  "belongMode",
   "runIntervalMinutes",
   ...ROWS.map((r) => r.key),
   ...KEEP_ROWS.map((r) => r.key),
@@ -381,6 +393,19 @@ export function settingsTab(
           );
         })}
         <DeskRow
+          id="set-belongMode"
+          label={t("desk.bmL")}
+          help={issue("belongMode") ? t("desktab.refused") : t("desk.bmH")}
+          controls={[
+            {
+              kind: "select",
+              name: "belongMode",
+              value: value("belongMode"),
+              options: BELONG_MODES.map((m) => ({ value: m.value, label: t(m.label) })),
+            },
+          ]}
+        />
+        <DeskRow
           id="set-languages"
           label={t("desk.lgL")}
           fixed={t("desk.lgE")}
@@ -510,7 +535,7 @@ function languageOptions() {
 
 // ---------------------------------------------------------------- Topics
 
-const topicTitle = (topic: DeskTopic, lang: Language) => {
+const topicTitle = (topic: Pick<DeskTopic, "titles" | "name">, lang: Language) => {
   const title = pick(topic.titles, lang);
   return title === undefined ? { text: topic.name } : { text: title.text, lang: title.lang };
 };
@@ -661,6 +686,90 @@ function DeleteSection(props: { t: Translate; data: DeskData }): JSX.Element {
           </p>
         </form>
       )}
+    </>
+  );
+}
+
+/**
+ * The belonging check (ADR 0047): how many echoes it looked at, and those it
+ * found not to belong, by topic, each with a box to put it back.
+ */
+function ChecksSection(props: {
+  t: Translate;
+  lang: Language;
+  data: DeskData;
+}): JSX.Element | null {
+  const { t, lang, data } = props;
+  const checks = data.checks;
+  if (checks === undefined) return null;
+  const mode = data.settings.current.belongMode;
+  return (
+    <>
+      <h2>{t("desktab.ckT")}</h2>
+      <p>
+        {t(
+          mode === "apply"
+            ? "desktab.ckApply"
+            : mode === "off"
+              ? "desktab.ckOff"
+              : "desktab.ckRecord",
+        )}
+      </p>
+      <p>
+        {t("desktab.ckCount", {
+          days: checks.days,
+          checked: checks.checked,
+          off: checks.off,
+          restored: checks.restored,
+        })}
+      </p>
+      {checks.topics.map((topic) => {
+        const title = topicTitle(topic, lang);
+        const open = topic.echoes.filter((e) => e.state !== "restored");
+        const back = topic.echoes.filter((e) => e.state === "restored");
+        return (
+          <form method="post" action={TAB_PATHS.restore}>
+            {hidden({ topic: topic.id })}
+            <h3 {...(title.lang === undefined ? {} : { lang: title.lang })}>
+              <a href={topicHref(topic.slug)}>{title.text}</a>
+            </h3>
+            {topic.doubtful ? <p>{t("desktab.ckDoubt")}</p> : null}
+            {open.length === 0 ? null : (
+              <>
+                <DeskField
+                  id={`check-${topic.id}`}
+                  label={t("desktab.ckL")}
+                  control={{
+                    kind: "checks",
+                    name: "echo",
+                    options: open.map((e) => ({
+                      value: e.id,
+                      label: `${e.title} · ${e.group} · ${t(
+                        e.state === "removed" ? "desktab.ckRemoved" : "desktab.ckRecorded",
+                      )}`,
+                      lang: e.lang,
+                    })),
+                  }}
+                />
+                <p>
+                  <Button type="submit">{t("desktab.ckB")}</Button>
+                </p>
+              </>
+            )}
+            {back.length === 0 ? null : (
+              <DeskList
+                items={back.map((e) => ({
+                  id: `back-${e.id}`,
+                  title: e.title,
+                  lang: e.lang,
+                  badge: t("desktab.ckRestored"),
+                  lines: [e.group],
+                }))}
+              />
+            )}
+          </form>
+        );
+      })}
     </>
   );
 }
@@ -926,6 +1035,7 @@ export function topicsTab(
           />
         </>
       )}
+      <ChecksSection t={t} lang={lang} data={data} />
       <DeleteSection t={t} data={data} />
     </>
   );

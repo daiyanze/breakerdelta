@@ -81,6 +81,7 @@ import {
   openAssignJobs,
   readAssignRequest,
 } from "./assign-queue.ts";
+import { takenOutOf } from "./belong.ts";
 import type { AssignQueue } from "./model.ts";
 import { assignQueueOn, jobCall, readAnswer } from "./queue.ts";
 import type { Step, StepContext } from "./runner.ts";
@@ -531,6 +532,10 @@ export function assignStep(deps: AssignDeps): Step {
       if (driver === null && (queue === null || blobs === null))
         return { ...output, skipped: true };
 
+      const takenOut = await takenOutOf(
+        ctx.db,
+        unplaced.map((e) => e.id),
+      );
       /** Echoes given a topic in this attempt. */
       const placed = new Set<string>();
 
@@ -635,6 +640,14 @@ export function assignStep(deps: AssignDeps): Step {
           settings.topicCategories,
           settings.assignNameMinWords,
         );
+        // An echo the belong step took out of a topic does not go back (ADR 0047), nor
+        // count toward a lopsided group.
+        let refused = 0;
+        for (const [id, p] of placements)
+          if ("topicId" in p && takenOut.get(id)?.has(p.topicId)) {
+            placements.delete(id);
+            refused++;
+          }
         const known = new Map(
           pool.map((t) => [t.id, [t.name, ...t.aliases, ...(titlesOf.get(t.id) ?? [])]]),
         );
@@ -646,7 +659,7 @@ export function assignStep(deps: AssignDeps): Step {
         );
         for (const id of lopsided) placements.delete(id);
         if (lopsided.size > 0) output.lopsided = (output.lopsided ?? 0) + lopsided.size;
-        return { placements, rejected: rejected + lopsided.size };
+        return { placements, rejected: rejected + lopsided.size + refused };
       };
 
       // The job queue (ADR 0030): answers that came back, jobs still out.

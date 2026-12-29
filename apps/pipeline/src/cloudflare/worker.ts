@@ -15,6 +15,7 @@ import type {
   DeskDeleteChoice,
   DeskDeleteResult,
   DeskDomainCheck,
+  DeskEchoChecks,
   DeskEditor,
   DeskMail,
   DeskMailAdd,
@@ -39,6 +40,7 @@ import type {
   DeskSummary,
   DeskTopic,
   EchoReassign,
+  EchoRestore,
   ShareCardRequest,
   ShareCards,
   SiteCache,
@@ -248,6 +250,9 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   reassignEcho(editor: DeskEditor, change: EchoReassign): Promise<TopicEditResult> {
     return this.actions().reassignEcho(editor, change);
   }
+  restoreEchoes(editor: DeskEditor, change: EchoRestore): Promise<TopicEditResult> {
+    return this.actions().restoreEchoes(editor, change);
+  }
   setTopicImage(editor: DeskEditor, change: TopicImage): Promise<TopicEditResult> {
     return this.actions().setTopicImage(editor, change);
   }
@@ -262,6 +267,9 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   findTopics(query: string): Promise<DeskTopic[]> {
     return this.actions().findTopics(query);
+  }
+  echoChecks(): Promise<DeskEchoChecks> {
+    return this.actions().echoChecks();
   }
   findDeletable(choice: DeskDeleteChoice): Promise<DeskDeletableList> {
     return this.actions().findDeletable(choice);

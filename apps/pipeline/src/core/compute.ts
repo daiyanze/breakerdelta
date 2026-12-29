@@ -18,7 +18,8 @@
  * 3. **Echoes.** All of each topic's echoes from this slot or earlier, each
  *    with the heat of its latest `echo_metrics` row from this slot or
  *    earlier, 0 when it has none.
- * 4. **Rules.** `nextTopicStatus` gives the state (a topic not yet a wave
+ * 4. **Rules.** A topic the belong step holds in this slot (`heldTopics`,
+ *    ADR 0047) stays an echo. `nextTopicStatus` gives the rest's state (a topic not yet a wave
  *    forms only when its latest attention round, `latestAttention`, scores
  *    at least `attentionThreshold`, #675; echoes the assign model
  *    judged off scope, echoes from a `signal` group in `groupRoles` and
@@ -129,6 +130,16 @@ interface TopicRow {
   wentFlatAt: number | null;
   /** Live only because the caller named it (`topics`): its counts are recomputed, not its state. */
   forced: number;
+}
+
+/**
+ * The topics the belong step keeps from forming in `slot` (ADR 0047). One
+ * that has formed is not among them: an editor merged a wave into it since.
+ */
+export async function heldTopics(db: Db, slot: string): Promise<Set<string>> {
+  const rows = await db.values<[string]>(sql`SELECT h.topic_id FROM topic_holds h
+    JOIN topics t ON t.id = h.topic_id WHERE h.slot = ${slot} AND t.formed_at IS NULL`);
+  return new Set(rows.map(([id]) => id));
 }
 
 export async function liveTopics(
@@ -343,13 +354,16 @@ export function computeStep(
             )
           : undefined;
 
+      const held = await heldTopics(ctx.db, ctx.slot);
       const results = live.map((topic) => {
         const list = byTopic.get(topic.id) ?? [];
         // A forced topic keeps its state: its echoes are all older than the
         // window, so a recount must not form a wave from them (step 2).
-        const next = topic.forced
-          ? { state: topic.state, formedAt: topic.formedAt, wentFlatAt: topic.wentFlatAt }
-          : nextTopicStatus(topic, list, nowMs, params, attention.get(topic.id)?.score ?? null);
+        // So does one the belong step holds (ADR 0047).
+        const next =
+          topic.forced || held.has(topic.id)
+            ? { state: topic.state, formedAt: topic.formedAt, wentFlatAt: topic.wentFlatAt }
+            : nextTopicStatus(topic, list, nowMs, params, attention.get(topic.id)?.score ?? null);
         return {
           topic,
           next,

@@ -133,6 +133,30 @@ function fakeActions() {
       correctionId: "c2",
       purged: true,
     }),
+    restoreEchoes: record("restoreEchoes", {
+      kind: "ok" as const,
+      topicId: "t1",
+      slug: "banks-offline",
+    }),
+    echoChecks: async () => ({
+      days: 7,
+      checked: 40,
+      off: 2,
+      restored: 1,
+      topics: [
+        {
+          id: "t1",
+          slug: "banks-offline",
+          name: "Banks",
+          titles: [{ lang: "en", text: "Six banks go offline" }],
+          doubtful: true,
+          echoes: [
+            { id: "x1", title: "A cooking <show>", lang: "en", group: "HN", state: "recorded" },
+            { id: "x2", title: "A garden fair", lang: "en", group: "HN", state: "restored" },
+          ],
+        },
+      ],
+    }),
     async findDeletable(choice) {
       calls.push({ method: "findDeletable", editor: { id: "", method: "local" }, arg: choice });
       return deleteAnswer.found;
@@ -466,6 +490,35 @@ describe("desk tabs (#140)", () => {
       ["setTopicImage", { topicId: "t1", hidden: true }],
       ["setTopicImage", { topicId: "t1", hidden: false }],
     ]);
+  });
+
+  test("the belonging check's findings are listed by topic and restored at once (ADR 0047)", async () => {
+    const { actions, calls } = fakeActions();
+    const go = site(actions);
+    const html = await (await go("/admin?tab=topics")).text();
+    expect(html).toContain("Last 7 days: 40 echoes checked, 2 found not to belong, 1 restored.");
+    expect(html).toContain("It only records for now");
+    expect(html).toContain("More than half of this topic");
+    expect(html).toContain("A cooking &lt;show>");
+    expect(html).toContain('name="echo" value="x1"');
+    expect(html).not.toContain('name="echo" value="x2"');
+    const res = await go("/admin/tab/restore", post({ topic: "t1", echo: ["x1"] }));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/admin?tab=topics&done=restored");
+    expect(calls.map((c) => [c.method, c.arg])).toEqual([
+      ["restoreEchoes", { topicId: "t1", echoIds: ["x1"] }],
+    ]);
+    const refusing: DeskActions = { ...actions, restoreEchoes: async () => ({ kind: "invalid" }) };
+    const refused = await site(refusing)("/admin/tab/restore", post({ topic: "t1" }));
+    expect(refused.status).toBe(422);
+    expect(await refused.text()).toContain("tick at least one echo");
+  });
+
+  test("the Settings tab turns the belonging check from recording to applying (ADR 0047)", async () => {
+    const { actions, calls } = fakeActions();
+    expect(await (await site(actions)("/admin")).text()).toContain('name="belongMode"');
+    await site(actions)("/admin/tab/settings", post({ version: "v1", belongMode: "apply" }));
+    expect(calls[0]?.arg).toMatchObject({ patch: { belongMode: "apply" } });
   });
 
   test("the tabs' forms take POST only, and a post from another origin is refused", async () => {

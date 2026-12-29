@@ -11,6 +11,7 @@
 import type {
   AssignResult,
   AttentionResult,
+  BelongResult,
   CategorizeResult,
   GuideResult,
   Language,
@@ -59,6 +60,17 @@ export interface AssignInput {
  * source name, group or count: the scorer must not reward who reported it.
  */
 export interface AttendInput {
+  echoes: readonly DriverEcho[];
+}
+
+/**
+ * belong (ADR 0047): the topic's name, titles of echoes already found to
+ * belong, and the echoes to judge, by id, title and excerpt. No source,
+ * group, URL or count.
+ */
+export interface BelongInput {
+  name: string;
+  known: readonly string[];
   echoes: readonly DriverEcho[];
 }
 
@@ -149,6 +161,12 @@ export interface ModelDriver {
    * attend model, and the pipeline skips the attend step.
    */
   attend?(input: AttendInput): Promise<ChainResult<AttentionResult>>;
+  /**
+   * Which echoes are not part of a topic's story (ADR 0047). Optional: a
+   * driver without it has no belong model, and the pipeline skips the
+   * belong step.
+   */
+  belong?(input: BelongInput): Promise<ChainResult<BelongResult>>;
   /**
    * The writer of a report's guide (ADR 0039). Optional: a driver without
    * it has no guide model, and the pipeline skips the guide step.

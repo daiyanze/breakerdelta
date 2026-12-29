@@ -552,6 +552,25 @@ export const SettingsSchema = z.object({
   /** Echoes of a topic the scorer is shown at most: the earliest ones, by first sighting. */
   attentionEchoes: z.number().int().min(1).max(50).default(12),
   /**
+   * The belonging check (ADR 0047): before a topic forms a wave, and when
+   * echoes join one, the model says which of its echoes are not part of the
+   * story. `off`: no check. `record`: the answers are stored and shown on
+   * the desk, nothing else changes. `apply`: code takes those echoes out
+   * before it counts sources. Owner, 2026-12-29: `record` first.
+   */
+  belongMode: z.enum(["off", "record", "apply"]).default("record"),
+  /** Belonging calls per run at most; topics about to form go first. */
+  belongPerRun: z.number().int().min(1).max(200).default(6),
+  /** Echoes one belonging call asks about at most: the earliest unchecked ones. */
+  belongEchoes: z.number().int().min(1).max(50).default(20),
+  /** Echoes already found to belong that a belonging call is shown at most, by title. */
+  belongKnown: z.number().int().min(0).max(20).default(6),
+  /**
+   * With `apply`, the runs a topic about to form waits at most since its
+   * last answer; after them it forms by the other rules. 0: no wait.
+   */
+  belongWaitRuns: z.number().int().min(0).max(48).default(3),
+  /**
    * Early signals (#677, v2 algorithm #679): a topic not yet a wave is shown
    * as an early signal when its attention score is at least this. 0: no
    * early signals and no scoring call for them. Owner, 2026-12-15.
@@ -1027,6 +1046,15 @@ export const AttentionResultSchema = z
   })
   .strict();
 export type AttentionResult = z.infer<typeof AttentionResultSchema>;
+
+/**
+ * belong (ADR 0047): the ids of the offered echoes that are not part of the
+ * topic's story; empty when all are. Ids only: no reason, wave or count.
+ */
+export const BelongResultSchema = z
+  .object({ notThisStory: z.array(z.string().min(1)).max(50) })
+  .strict();
+export type BelongResult = z.infer<typeof BelongResultSchema>;
 
 /** summarize: per-language text that cites echoes by id only. */
 export const SummarizeResultSchema = z

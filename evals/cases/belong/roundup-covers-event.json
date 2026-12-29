@@ -1,0 +1,35 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Tern browser",
+    "known": ["Tern browser adds a built-in local model"],
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "This week in browsers: Tern's local model, and two smaller updates"
+      },
+      {
+        "id": "e2",
+        "title": "Tern's new model never sends your pages away"
+      },
+      {
+        "id": "e3",
+        "title": "Tern 浏览器内置本地模型"
+      },
+      {
+        "id": "e4",
+        "title": "How to turn off the model in Tern"
+      },
+      {
+        "id": "e5",
+        "title": "Tern 41 release notes",
+        "summary": "The local model is on by default for new profiles."
+      },
+      {
+        "id": "e6",
+        "title": "Tern's memory use doubles with the model on"
+      }
+    ]
+  },
+  "expect": []
+}

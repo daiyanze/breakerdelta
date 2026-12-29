@@ -12,6 +12,8 @@ import {
   AssignResultSchema,
   type AttentionResult,
   AttentionResultSchema,
+  type BelongResult,
+  BelongResultSchema,
   type CategorizeResult,
   CategorizeResultSchema,
   type GuideResult,
@@ -26,6 +28,7 @@ import {
 import type {
   AssignInput,
   AttendInput,
+  BelongInput,
   CategorizeInput,
   GuideInput,
   LaunchNoteInput,
@@ -201,6 +204,11 @@ export function fakeAttend(_input: AttendInput): AttentionResult {
   });
 }
 
+/** The fake belonging check (ADR 0047): every echo is part of the story. */
+export function fakeBelong(_input: BelongInput): BelongResult {
+  return BelongResultSchema.parse({ notThisStory: [] });
+}
+
 const GUIDE: Record<ModelLanguage, { title: string; text: (count: number) => string }> = {
   en: { title: "[fake] guide", text: (n) => `[fake] guide to ${n} stories of this period.` },
   zh: { title: "[模拟] 导读", text: (n) => `[模拟] 这一期 ${n} 条内容的导读。` },
@@ -248,6 +256,7 @@ export function fakeDriver(): ModelDriver {
     assign: async (input) => result(fakeAssign(input)),
     summarize: async (input) => result(fakeSummarize(input)),
     attend: async (input) => result(fakeAttend(input)),
+    belong: async (input) => result(fakeBelong(input)),
     guide: async (input) => result(fakeGuide(input)),
     categorize: async (input) => result(fakeCategorize(input)),
     launch: async (input) => result(fakeLaunch(input)),
