@@ -21,7 +21,6 @@ import {
   type ReportPart,
   type ReportWaveRow,
 } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { Button } from "dicranum";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
@@ -29,12 +28,10 @@ import { type Translate, translator } from "../strings/index.ts";
 import { ARCHIVE_PATH } from "./archive-path.ts";
 import { monthWeeks } from "./calendar.ts";
 import { categoryName } from "./categories.ts";
-import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
-import { pageMasthead } from "./masthead.tsx";
+import { SitePage } from "./page.tsx";
 import { REPORTS_PATH, reportPath } from "./reports-path.ts";
 import { firstSentence } from "./sentence.ts";
-import { pageStrip } from "./strip.tsx";
 import { stripTime, topicPath } from "./topic.tsx";
 
 export { REPORTS_PATH, reportPath };
@@ -268,48 +265,37 @@ export async function reportsPage(ctx: RouteContext): Promise<RouteResult> {
   );
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
+      <SitePage
+        ctx={ctx}
+        meta={meta}
+        edition={edition}
         title={title}
-        head={languages.head}
-        data={languages.data}
+        languages={languages}
+        current="reports"
       >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: "reports",
-          name: meta.siteName,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          {months.length === 0 ? (
-            <>
-              <PageHero title={t("reports.page.title")} text={t("reports.page.text")} />
-              <EmptyState title={t("empty.title")} text={t("reports.none")} />
-            </>
-          ) : (
-            <IssueCalendar
-              heading={t("nav.reports")}
-              weekdays={weekdayNames(ctx.lang, "long")}
-              weeklyName={t(KIND_NAME.weekly)}
-              weekName={t("reports.week.column")}
-              hint={t("reports.hint")}
-              months={months}
-            />
-          )}
-          {old === null ? null : (
-            <p>
-              <Button size="small" href={pathIn(ARCHIVE_PATH, ctx.lang, meta)}>
-                {t("reports.before")}
-              </Button>
-            </p>
-          )}
-        </main>
-        {siteFooter(ctx, meta, edition)}
-      </Document>
+        {months.length === 0 ? (
+          <>
+            <PageHero title={t("reports.page.title")} text={t("reports.page.text")} />
+            <EmptyState title={t("empty.title")} text={t("reports.none")} />
+          </>
+        ) : (
+          <IssueCalendar
+            heading={t("nav.reports")}
+            weekdays={weekdayNames(ctx.lang, "long")}
+            weeklyName={t(KIND_NAME.weekly)}
+            weekName={t("reports.week.column")}
+            hint={t("reports.hint")}
+            months={months}
+          />
+        )}
+        {old === null ? null : (
+          <p>
+            <Button size="small" href={pathIn(ARCHIVE_PATH, ctx.lang, meta)}>
+              {t("reports.before")}
+            </Button>
+          </p>
+        )}
+      </SitePage>
     ),
   };
 }
@@ -426,112 +412,101 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
   const later = step(report.later, "reports.later");
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
+      <SitePage
+        ctx={ctx}
+        meta={meta}
+        edition={edition}
         title={title}
-        head={languages.head}
-        data={languages.data}
+        languages={languages}
+        current="reports"
       >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: "reports",
-          name: meta.siteName,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          <ReportIssue
-            id="report"
-            kinds={{
-              label: t("reports.kinds"),
-              items: KINDS.map((k) => ({
-                href: k === report.kind ? at(report.period) : at(undefined, k),
-                label: t(KIND_NAME[k]),
-                current: k === report.kind,
-              })),
-            }}
-            {...(archive === null
-              ? {}
-              : {
-                  archive: {
-                    title: t("reports.archive"),
-                    toggle: t("reports.archive"),
-                    items: archive,
+        <ReportIssue
+          id="report"
+          kinds={{
+            label: t("reports.kinds"),
+            items: KINDS.map((k) => ({
+              href: k === report.kind ? at(report.period) : at(undefined, k),
+              label: t(KIND_NAME[k]),
+              current: k === report.kind,
+            })),
+          }}
+          {...(archive === null
+            ? {}
+            : {
+                archive: {
+                  title: t("reports.archive"),
+                  toggle: t("reports.archive"),
+                  items: archive,
+                },
+              })}
+          period={period}
+          heading={{
+            back: { href: pathIn(REPORTS_PATH, ctx.lang, meta), label: t("nav.reports") },
+            title: name,
+            note: period,
+          }}
+          {...(tallest === undefined
+            ? {}
+            : {
+                lede: t("reports.lede", {
+                  count: report.waveCount,
+                  height: Math.round(tallest.peak),
+                  formed: report.formedCount,
+                }),
+              })}
+          top={{ title: t("reports.top", { count: top.length }), rows: top }}
+          categories={{ title: t("reports.byCategory"), rows: categories }}
+          fresh={{ title: t("reports.fresh"), rows: fresh.map(row) }}
+          title={article.title}
+          {...(image === null
+            ? {}
+            : {
+                image: {
+                  src: image.url,
+                  width: image.width,
+                  height: image.height,
+                  credit: {
+                    text: t("newsImage.credit", { host: image.host }),
+                    href: image.echoUrl,
                   },
-                })}
-            period={period}
-            heading={{
-              back: { href: pathIn(REPORTS_PATH, ctx.lang, meta), label: t("nav.reports") },
-              title: name,
-              note: period,
-            }}
-            {...(tallest === undefined
-              ? {}
-              : {
-                  lede: t("reports.lede", {
-                    count: report.waveCount,
-                    height: Math.round(tallest.peak),
-                    formed: report.formedCount,
-                  }),
-                })}
-            top={{ title: t("reports.top", { count: top.length }), rows: top }}
-            categories={{ title: t("reports.byCategory"), rows: categories }}
-            fresh={{ title: t("reports.fresh"), rows: fresh.map(row) }}
-            title={article.title}
-            {...(image === null
-              ? {}
-              : {
-                  image: {
-                    src: image.url,
-                    width: image.width,
-                    height: image.height,
-                    credit: {
-                      text: t("newsImage.credit", { host: image.host }),
-                      href: image.echoUrl,
-                    },
-                  },
-                })}
-            parts={parts}
-            wavesLabel={t("reports.guide.refs")}
-            points={Math.max(1, ...ranking.map((r) => r.trend.length))}
-            {...(article.parts.some((p) => p.text !== undefined)
-              ? { note: t("reports.written") }
-              : {})}
-            {...(others.length === 0
-              ? {}
-              : {
-                  others: {
-                    title: t(OTHERS[report.kind]),
-                    waves: others.map(row),
-                    all: t("reports.others.all", { count: others.length }),
-                    fewer: t("reports.others.fewer"),
-                  },
-                })}
-            {...(launchItems.length === 0
-              ? {}
-              : {
-                  launches: {
-                    id: "report-launches",
-                    name: t("launches.name"),
-                    items: launchItems,
-                  },
-                })}
-            {...(earlier === undefined && later === undefined
-              ? {}
-              : {
-                  pager: {
-                    label: t("reports.pager"),
-                    ...(earlier === undefined ? {} : { earlier }),
-                    ...(later === undefined ? {} : { later }),
-                  },
-                })}
-          />
-        </main>
-        {siteFooter(ctx, meta, edition)}
-      </Document>
+                },
+              })}
+          parts={parts}
+          wavesLabel={t("reports.guide.refs")}
+          points={Math.max(1, ...ranking.map((r) => r.trend.length))}
+          {...(article.parts.some((p) => p.text !== undefined)
+            ? { note: t("reports.written") }
+            : {})}
+          {...(others.length === 0
+            ? {}
+            : {
+                others: {
+                  title: t(OTHERS[report.kind]),
+                  waves: others.map(row),
+                  all: t("reports.others.all", { count: others.length }),
+                  fewer: t("reports.others.fewer"),
+                },
+              })}
+          {...(launchItems.length === 0
+            ? {}
+            : {
+                launches: {
+                  id: "report-launches",
+                  name: t("launches.name"),
+                  items: launchItems,
+                },
+              })}
+          {...(earlier === undefined && later === undefined
+            ? {}
+            : {
+                pager: {
+                  label: t("reports.pager"),
+                  ...(earlier === undefined ? {} : { earlier }),
+                  ...(later === undefined ? {} : { later }),
+                },
+              })}
+        />
+      </SitePage>
     ),
   };
 }

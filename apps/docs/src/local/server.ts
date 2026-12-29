@@ -1,6 +1,6 @@
+import { withBaseline } from "@bd/static-site";
+import { type Files, localFiles } from "@bd/static-site/local";
 import { createDocs } from "../core/docs.ts";
-import { withBaseline } from "../core/headers.ts";
-import { type Files, localFiles } from "./files.ts";
 
 export interface LocalDocsOptions {
   port: number;

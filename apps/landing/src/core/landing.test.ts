@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { BASELINE_HEADERS } from "@bd/static-site";
 import { BEATS } from "./beats.ts";
-import { BASELINE_HEADERS } from "./headers.ts";
 import { createLanding } from "./landing.ts";
 
 const landing = createLanding({ beats: BEATS });

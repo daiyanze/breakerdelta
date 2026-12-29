@@ -1,4 +1,3 @@
-import { allPaths } from "./content.ts";
 import { alternates, LANGUAGES, pathIn } from "./languages.ts";
 
 export const SITEMAP_PATH = "/sitemap.xml";
@@ -13,10 +12,10 @@ const xml = (value: string) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
 
-const text = (body: string, type: string) =>
+export const textFile = (body: string, type: string) =>
   new Response(body, { headers: { "content-type": `${type}; charset=utf-8` } });
 
-export function serveSitemap(url: URL, paths: readonly string[] = allPaths()): Response {
+export function serveSitemap(url: URL, paths: readonly string[]): Response {
   const urls = paths.flatMap((page) =>
     LANGUAGES.map((lang) =>
       [
@@ -32,7 +31,7 @@ export function serveSitemap(url: URL, paths: readonly string[] = allPaths()): R
       ].join("\n"),
     ),
   );
-  return text(
+  return textFile(
     [
       '<?xml version="1.0" encoding="utf-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
@@ -45,7 +44,7 @@ export function serveSitemap(url: URL, paths: readonly string[] = allPaths()): R
 }
 
 export function serveRobots(url: URL): Response {
-  return text(
+  return textFile(
     ["User-agent: *", "Allow: /", "", `Sitemap: ${url.origin}${SITEMAP_PATH}`, ""].join("\n"),
     "text/plain",
   );

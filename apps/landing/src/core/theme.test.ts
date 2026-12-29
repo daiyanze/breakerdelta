@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { BASELINE_HEADERS } from "@bd/static-site";
 import { THEME_SCRIPT, THEME_SCRIPT_HASH } from "@bd/ui/runtime";
 import { BEATS } from "./beats.ts";
-import { BASELINE_HEADERS } from "./headers.ts";
 import { createLanding } from "./landing.ts";
 import { STRINGS } from "./strings/index.ts";
 

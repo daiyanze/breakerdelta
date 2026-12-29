@@ -6,18 +6,15 @@ import {
   type TopicHeaderProps,
   type WhatHappenedProps,
 } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { topicTag } from "../cache.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { ARCHIVE_PATH, archiveDayPath } from "./archive-path.ts";
 import { stampDate } from "./dates.ts";
-import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
-import { pageMasthead } from "./masthead.tsx";
+import { SitePage } from "./page.tsx";
 import { linkedPages } from "./story.ts";
-import { pageStrip } from "./strip.tsx";
 import { at, inLanguage, WHO_DOES_WHAT, WHO_SECTION } from "./summary.tsx";
 
 export function importedLede(
@@ -158,43 +155,25 @@ export async function importedTopicPage(
   }
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
-        title={title}
-        head={languages.head}
-        data={languages.data}
-      >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: null,
-          name: meta.siteName,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          <StorySheet
-            id="story"
-            kicker={{ text: t("archive.title"), href: pathIn(ARCHIVE_PATH, ctx.lang, meta) }}
-            back={{ text: t("story.back"), href: pathIn("/", ctx.lang, meta) }}
-            title={heading}
-            byline=""
-            note={importedLede(topic, ctx.lang, meta.timeZone, t)}
-            factsName={t("imported.editions")}
-            facts={[...days].map(([day, version]) => ({
-              label: stampDate(`${day}T12:00:00Z`, ctx.lang, "UTC"),
-              value: t(version === 1 ? "archive.tag.first" : "archive.tag.again"),
-              href: pathIn(archiveDayPath(day), ctx.lang, meta),
-            }))}
-            {...(reports === undefined ? {} : { reports })}
-          >
-            <TopicHeader {...importedStory(topic, meta, ctx.lang, t)} />
-          </StorySheet>
-        </main>
-        {siteFooter(ctx, meta, edition)}
-      </Document>
+      <SitePage ctx={ctx} meta={meta} edition={edition} title={title} languages={languages}>
+        <StorySheet
+          id="story"
+          kicker={{ text: t("archive.title"), href: pathIn(ARCHIVE_PATH, ctx.lang, meta) }}
+          back={{ text: t("story.back"), href: pathIn("/", ctx.lang, meta) }}
+          title={heading}
+          byline=""
+          note={importedLede(topic, ctx.lang, meta.timeZone, t)}
+          factsName={t("imported.editions")}
+          facts={[...days].map(([day, version]) => ({
+            label: stampDate(`${day}T12:00:00Z`, ctx.lang, "UTC"),
+            value: t(version === 1 ? "archive.tag.first" : "archive.tag.again"),
+            href: pathIn(archiveDayPath(day), ctx.lang, meta),
+          }))}
+          {...(reports === undefined ? {} : { reports })}
+        >
+          <TopicHeader {...importedStory(topic, meta, ctx.lang, t)} />
+        </StorySheet>
+      </SitePage>
     ),
     headers: { "cache-tag": topicTag(topic.id) },
   };

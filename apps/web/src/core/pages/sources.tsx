@@ -8,16 +8,14 @@ import type {
   SourceList as SourceListData,
 } from "@bd/contracts";
 import { kindOf, type SourceListRow } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import type { RouteContext } from "../routes.ts";
-import { type Translate, translator } from "../strings/index.ts";
+import type { Translate } from "../strings/index.ts";
 import { echoCountText } from "./clippings.tsx";
-import { siteFooter } from "./footer.tsx";
 import { dayIn } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
-import { pageMasthead } from "./masthead.tsx";
-import { localTime, pageStrip } from "./strip.tsx";
+import { SitePage } from "./page.tsx";
+import { localTime } from "./strip.tsx";
 
 export const SOURCES_PATH = "/sources";
 export const DATA_PATH = "/data";
@@ -109,26 +107,15 @@ export function sourcesShell(
     node: { "@type": "CollectionPage" },
   });
   return (
-    <Document
-      sheet
-      lang={ctx.lang}
-      skip={translator(ctx.lang)("skip.main")}
+    <SitePage
+      ctx={ctx}
+      meta={meta}
+      edition={edition}
       title={full}
-      head={languages.head}
-      data={languages.data}
+      languages={languages}
+      current="data"
     >
-      {pageMasthead({
-        lang: ctx.lang,
-        site: meta,
-        here: ctx.url.origin,
-        current: "data",
-        name: meta.siteName,
-        strip: pageStrip(ctx, meta, edition, languages.menu),
-      })}
-      <main class="page" id={MAIN_ID} tabindex={-1}>
-        {main}
-      </main>
-      {siteFooter(ctx, meta, edition)}
-    </Document>
+      {main}
+    </SitePage>
   );
 }

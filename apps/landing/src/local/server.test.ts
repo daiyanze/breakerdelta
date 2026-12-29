@@ -2,8 +2,8 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { localFiles, SITE_PUBLIC } from "@bd/static-site/local";
 import { BEATS } from "../core/beats.ts";
-import { localFiles, SITE_PUBLIC } from "./files.ts";
 import { startLanding } from "./server.ts";
 
 const site = mkdtempSync(join(tmpdir(), "bd-landing-site-"));

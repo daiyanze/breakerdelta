@@ -1,5 +1,5 @@
 import type { Language } from "@bd/contracts";
-import { pathIn } from "./languages.ts";
+import { pathIn } from "@bd/static-site";
 
 export const REPOSITORY = "https://github.com/daiyanze/breakerdelta";
 

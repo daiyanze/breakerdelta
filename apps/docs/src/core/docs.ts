@@ -1,10 +1,15 @@
+import {
+  locate,
+  ROBOTS_PATH,
+  SITEMAP_PATH,
+  serveRobots,
+  serveSitemap,
+  withBaseline,
+} from "@bd/static-site";
 import { renderDocument } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import { PAGES } from "./content.gen.ts";
 import { allPaths, type DocPage, findPage } from "./content.ts";
-import { ROBOTS_PATH, SITEMAP_PATH, serveRobots, serveSitemap } from "./files.ts";
-import { withBaseline } from "./headers.ts";
-import { locate } from "./languages.ts";
 import {
   LLMS_FULL_PATH,
   LLMS_PATH,
@@ -20,12 +25,14 @@ export interface Docs {
   fetch(request: Request): Promise<Response>;
 }
 
+const AGENT_LINK_HEADER = '</llms.txt>; rel="alternate"; type="text/markdown"';
+
 export const PAGE_CACHE = "public, max-age=3600";
 
 export function createDocs(pages: readonly DocPage[] = PAGES): Docs {
   return {
     async fetch(request) {
-      const res = withBaseline(answer(request, pages));
+      const res = withBaseline(answer(request, pages), AGENT_LINK_HEADER);
       return request.method === "HEAD" ? new Response(null, res) : res;
     },
   };

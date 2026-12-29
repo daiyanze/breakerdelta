@@ -2,15 +2,12 @@
 import type { SiteMeta } from "@bd/contracts";
 import type { SubscriberView } from "@bd/ports";
 import { MailAnswer, type MailAnswerProps } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
-import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
-import { pageMasthead } from "./masthead.tsx";
-import { pageStrip } from "./strip.tsx";
+import { SitePage } from "./page.tsx";
 import { SUBSCRIPTION_UNDO_PATH } from "./subscription.tsx";
 
 export const CONFIRM_PATH = "/confirm";
@@ -61,30 +58,18 @@ async function landing(
   });
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
+      <SitePage
+        ctx={ctx}
+        meta={meta}
+        edition={edition}
         title={`${title} · ${meta.siteName}`}
-        head={languages.head}
-        data={languages.data}
+        languages={languages}
       >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: null,
-          name: meta.siteName,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          <MailAnswer
-            {...answer}
-            home={{ href: pathIn("/", ctx.lang, meta), text: t("confirm.home") }}
-          />
-        </main>
-        {siteFooter(ctx, meta, edition)}
-      </Document>
+        <MailAnswer
+          {...answer}
+          home={{ href: pathIn("/", ctx.lang, meta), text: t("confirm.home") }}
+        />
+      </SitePage>
     ),
     headers: HEADERS,
   };

@@ -1,14 +1,11 @@
 /** @jsxImportSource dicranum */
 import { type Language, SettingsSchema, type SiteMeta } from "@bd/contracts";
 import { type TextBlock, type TextLine, TextPage, type TextSection } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
-import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
-import { pageMasthead } from "./masthead.tsx";
-import { pageStrip } from "./strip.tsx";
+import { SitePage } from "./page.tsx";
 
 export { PRIVACY_PATH, TERMS_PATH } from "./footer.tsx";
 
@@ -161,36 +158,18 @@ async function textPage(
   const languages = pageLanguages(ctx, meta, { title, description: page.summary });
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
-        title={title}
-        head={languages.head}
-        data={languages.data}
-      >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: null,
-          name: meta.siteName,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          <TextPage
-            title={page.title}
-            summary={page.summary}
-            updated={{
-              label: t("text.updated"),
-              date: updated,
-              text: longDate(updated, ctx.lang),
-            }}
-            sections={page.sections}
-          />
-        </main>
-        {siteFooter(ctx, meta, edition)}
-      </Document>
+      <SitePage ctx={ctx} meta={meta} edition={edition} title={title} languages={languages}>
+        <TextPage
+          title={page.title}
+          summary={page.summary}
+          updated={{
+            label: t("text.updated"),
+            date: updated,
+            text: longDate(updated, ctx.lang),
+          }}
+          sections={page.sections}
+        />
+      </SitePage>
     ),
   };
 }

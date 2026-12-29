@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { pathIn } from "@bd/static-site";
 import { pathIn as sitePathIn } from "../../web/src/core/languages.ts";
 import { REPORTS_PATH } from "../../web/src/core/pages/reports-path.ts";
-import { pathIn } from "../src/core/languages.ts";
 
 const SITE = { defaultLanguage: "en", languages: ["en", "zh", "ja"] } as const;
 

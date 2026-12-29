@@ -21,6 +21,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@bd/contracts": "workspace:*",
+        "@bd/static-site": "workspace:*",
         "@bd/ui": "workspace:*",
         "dicranum": "0.2.1",
       },
@@ -36,6 +37,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@bd/contracts": "workspace:*",
+        "@bd/static-site": "workspace:*",
         "@bd/ui": "workspace:*",
         "dicranum": "0.2.1",
         "zod": "^4.6.7",
@@ -170,6 +172,14 @@
         "drizzle-orm": "^0.45.4",
       },
     },
+    "packages/static-site": {
+      "name": "@bd/static-site",
+      "version": "0.0.0",
+      "dependencies": {
+        "@bd/contracts": "workspace:*",
+        "@bd/ui": "workspace:*",
+      },
+    },
     "packages/ui": {
       "name": "@bd/ui",
       "version": "0.0.0",
@@ -215,6 +225,8 @@
     "@bd/private-db": ["@bd/private-db@workspace:packages/private-db"],
 
     "@bd/queries": ["@bd/queries@workspace:packages/queries"],
+
+    "@bd/static-site": ["@bd/static-site@workspace:packages/static-site"],
 
     "@bd/ui": ["@bd/ui@workspace:packages/ui"],
 
