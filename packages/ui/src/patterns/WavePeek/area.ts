@@ -8,7 +8,7 @@
  * before), so it never goes above a height that was reached; the first and
  * the last are their own.
  */
-import { coord, linePath, type Place, smooth } from "../WaveLife/life.ts";
+import { coord, linePath, type Place, smooth } from "./life.ts";
 
 /** A chart's box in units: the whole window's width, and the height. */
 export interface AreaBox {

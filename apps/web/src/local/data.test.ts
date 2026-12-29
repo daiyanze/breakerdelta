@@ -60,7 +60,9 @@ describe("the data page", () => {
     const sources = html.indexOf('<div id="sources">');
     expect(desk).toBeGreaterThan(-1);
     expect(sources).toBeGreaterThan(desk);
-    expect(html.slice(sources)).toContain('href="/sources/hackernews"');
+    // A group is named, and has no page of its own to go to (owner, 2026-12-29).
+    expect(html.slice(sources)).toContain('<span class="SourceRow-link">');
+    expect(html).not.toContain('href="/sources/');
   });
 
   test("in Chinese: the links, the strings and dicra's words are the language's", async () => {

@@ -17,7 +17,7 @@ import { editionPath } from "./pages/newsstand.tsx";
 import { REPORTS_PATH, reportPage, reportsPage } from "./pages/reports.tsx";
 import { SEARCH_PATH, searchPage } from "./pages/search.tsx";
 import { SECTION_PATTERN, sectionPage } from "./pages/section.tsx";
-import { DATA_PATH, SOURCES_ID, SOURCES_PATH, sourcePage } from "./pages/sources.tsx";
+import { DATA_PATH, SOURCES_ID, SOURCES_PATH } from "./pages/sources.tsx";
 import { PRIVACY_PATH, privacyPage, TERMS_PATH, termsPage } from "./pages/text.tsx";
 import { topicPage } from "./pages/topic.tsx";
 
@@ -73,7 +73,7 @@ export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: SEARCH_PATH }), handle: searchPage },
   { pattern: new URLPattern({ pathname: DATA_PATH }), handle: dataPage },
   { pattern: new URLPattern({ pathname: SOURCES_PATH }), handle: sourcesMoved },
-  { pattern: new URLPattern({ pathname: `${SOURCES_PATH}/:group` }), handle: sourcePage },
+  { pattern: new URLPattern({ pathname: `${SOURCES_PATH}/:group` }), handle: sourcesMoved },
   { pattern: new URLPattern({ pathname: REPORTS_PATH }), handle: reportsPage },
   { pattern: new URLPattern({ pathname: `${REPORTS_PATH}/:kind` }), handle: reportPage },
   { pattern: new URLPattern({ pathname: `${REPORTS_PATH}/:kind/:period` }), handle: reportPage },

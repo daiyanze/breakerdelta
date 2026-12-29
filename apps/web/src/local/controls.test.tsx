@@ -37,16 +37,12 @@ const TEXT_LINKS: Readonly<Record<string, string>> = {
   "ConsentBar-privacy":
     "the privacy link at the end of the cookie choice bar's sentence (issue 155)",
   "ChangeRow-title": "the topic's title in a change row (ChangeRow, issue 134)",
-  "Headline-link": "a headline's title (Headline, issue 119; RelatedWaves, issue 128)",
-  "FirstSeen-title": "a report's headline; its link covers the whole row (FirstSeen, 2026-12-22)",
-  "FrontBlocks-link": "an item's title; its link covers the whole item (FrontBlocks, 2026-12-22)",
   "FrontSheet-credit-link":
     "an image's credit under it, its hit area 44px (FrontSheet, 2026-12-28)",
   "FrontSheet-link": "a story's headline: text in a column of text (FrontSheet, 2026-12-28)",
   "FrontSheet-wire-link":
     "another publisher's headline under a story's text (FrontSheet, 2026-12-29)",
   "FrontSheet-row-link": "a brief's title, its hit area 44px (FrontSheet, 2026-12-28)",
-  "NextWaves-link": "a wave's headline; its link covers the whole wave (NextWaves, 2026-12-22)",
   "Notice-link": "the topic's title in an ebb notice (Notice, issue 122)",
   "ReportIssue-became": "the wave a launch became, in its line of facts (ReportIssue, 2026-12-21)",
   "ReportIssue-link": "a new launch's title; the title is the link (ReportIssue, 2026-12-21)",
@@ -63,7 +59,6 @@ describe("no control is shorter than 44px (issue 112)", () => {
     expect(found.filter((c) => c in TEXT_LINKS)).toEqual(Object.keys(TEXT_LINKS).sort());
     const classes = found.filter((c) => !(c in TEXT_LINKS));
     expect(classes).toEqual([
-      "BackIssues-pile",
       "Band-link",
       "Button",
       "Clipping",
@@ -93,14 +88,10 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "DocsPage-step",
       "DocsPage-stepLink",
       "DocsPage-summary",
-      "EditionPaper",
       "Filters-item",
-      "FirstSeen-all",
       "Footer-bar-link",
       "Footer-beat-name",
       "Footer-link",
-      "FrontBlocks-report",
-      "FrontBlocks-wave-link",
       "FrontSheet-wire-all",
       "IssueCalendar-link",
       "LandingFront-go",
@@ -122,7 +113,6 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "Masthead-item",
       "Masthead-link",
       "NewsImage-source",
-      "Newsstand-back",
       "ReportIssue-all",
       "ReportIssue-credit",
       "ReportIssue-issue",
@@ -134,8 +124,6 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "SearchBox-field",
       "SearchNone-link",
       "SearchResults-row",
-      "SourceEchoes-row",
-      "SourceHeader-home",
       "SourceRow-link",
       "StorySheet-all",
       "StorySheet-section",
@@ -151,7 +139,6 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "TopicHeader-toggle",
       "TopicHeader-who",
       "WavePeek-chart",
-      "WaveScrub-range",
       "WhatHappened-toggle",
       // dicra's field button, given the control height in DataDesk.css.
       "fld-btn",

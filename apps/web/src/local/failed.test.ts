@@ -67,12 +67,8 @@ describe("an address the site does not have (issue 138)", () => {
     });
   }
 
-  test("a topic, source or edition that does not exist is the same page", async () => {
-    for (const path of [
-      "/topic/no-such-topic",
-      "/sources/no-such-group",
-      "/edition/1999-01-01T00",
-    ]) {
+  test("a topic or edition that does not exist is the same page", async () => {
+    for (const path of ["/topic/no-such-topic", "/edition/1999-01-01T00"]) {
       const res = await get(createFixtureReadQueries("busy"), path);
       expect(res.status).toBe(404);
       expect(main(await res.text())).toContain('class="LandingNotFound"');

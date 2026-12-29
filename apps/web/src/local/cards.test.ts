@@ -8,7 +8,7 @@ import { siteCardOf } from "../core/pages/head.tsx";
 import { REMOVED_PATHS, ROUTES } from "../core/routes.ts";
 import { createSite } from "../core/site.ts";
 
-const REMOVED: ReadonlySet<string> = new Set([...REMOVED_PATHS, "/sources"]); // and the sources' old address, which goes to the data page
+const REMOVED: ReadonlySet<string> = new Set([...REMOVED_PATHS, "/sources", "/sources/:group"]); // and the sources' old addresses, which go to the data page
 
 // #129 and #154: a share card as the site answers it. The drawing is the
 // pipeline's (`apps/pipeline/test/cards.test.ts`); here the port is a stand-in.
@@ -307,7 +307,6 @@ describe("the site's own cards", () => {
       ["/edition/20261119T0500", "front"],
       ["/topic/anything", "about"],
       ["/data", "front"],
-      ["/sources/github-trending", "front"],
       ["/search", "front"],
       ["/about", "about"],
       ["/privacy", "about"],
