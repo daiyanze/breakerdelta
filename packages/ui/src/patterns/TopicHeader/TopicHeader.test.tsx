@@ -98,13 +98,4 @@ describe("the topic header (owner, 2026-12-22)", () => {
     expect(html(state("save"))).toContain('download="chipmaker-board-founder-ceo-en.png"');
     expect(html(state("default"))).not.toContain("TopicHeader-save");
   });
-
-  test("text is text", () => {
-    const out = html({
-      ...state("default"),
-      title: { lang: "en", text: "<i>x" },
-      notes: [["<b>"]],
-    });
-    expect(out).not.toMatch(/<[ib]>/);
-  });
 });

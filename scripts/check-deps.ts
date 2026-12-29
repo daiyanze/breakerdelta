@@ -153,6 +153,7 @@ export const RULES: Rule[] = [
   {
     dir: `${UI}/testing`,
     allow: [DICRANUM, /^happy-dom$/],
+    reach: [`${UI}/runtime`],
     why: "what the components' own tests share: a document, and HTML without its marks (ADR 0046)",
   },
   {

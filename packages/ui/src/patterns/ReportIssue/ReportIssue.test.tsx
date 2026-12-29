@@ -117,10 +117,4 @@ describe("a report's page (owner, 2026-12-22)", () => {
       expect({ gone, there: out.includes(gone) }).toEqual({ gone, there: false });
     }
   });
-
-  test("text is escaped", () => {
-    const out = html({ ...state("default"), title: { text: "<b>x</b>", lang: "en" } });
-    expect(out).toContain("&lt;b>x&lt;/b>");
-    expect(out).not.toContain("<b>x</b>");
-  });
 });

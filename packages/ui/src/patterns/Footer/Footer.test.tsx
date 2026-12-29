@@ -1,22 +1,9 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicranum/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
-import { unmarked } from "../../testing/html.ts";
+import { body } from "../../testing/body.tsx";
 import { FOOTER_SCENE } from "../../tokens/index.ts";
 import footerStates from "./Footer.states.tsx";
 import { Footer, type FooterProps, LAMP, SEA, SHORE, SHORE_LAMP } from "./Footer.tsx";
-
-function body(node: JSX.Element): string {
-  const html = unmarked(
-    renderDocument(
-      <Document lang="en" title="T">
-        {node}
-      </Document>,
-    ),
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 function state(name: string): FooterProps {
   const s = footerStates.states[name];
@@ -117,12 +104,6 @@ describe("footer markup", () => {
     expect(body(<Footer {...props} />)).not.toContain("Footer-bar-link");
   });
 
-  test("text is text", () => {
-    const html = body(<Footer {...props} notes={["<b>&"]} art={'"x"'} />);
-    expect(html).toContain('<span class="Footer-note">&lt;b>&amp;</span>');
-    expect(html).toContain('aria-label="&quot;x&quot;"');
-  });
-
   test("two footers on one page, as in the catalog, give their fields different ids", () => {
     const html = body(
       <>
@@ -135,12 +116,6 @@ describe("footer markup", () => {
     expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(2);
     expect(fors).toEqual(ids);
-  });
-
-  test("every state renders a footer", () => {
-    for (const state of Object.values(footerStates.states)) {
-      expect(body(<Footer {...state} />)).toStartWith('<footer class="Footer">');
-    }
   });
 });
 

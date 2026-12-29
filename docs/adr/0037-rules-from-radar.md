@@ -55,3 +55,11 @@ developed.
 - `packages/core` is a protected path, and so is this ADR: the owner merges.
 - The site needs Bun or a bundler that reads TypeScript in `node_modules`;
   wrangler and Bun both do.
+
+## Amendment, 2026-12-29: one copy of the tests
+
+The owner asked for duplicate tests to go. radar carries the same tests of
+the topic rules, copied with the code, so `packages/core` drops its own and
+keeps those of invariant 3 (`participant.test.ts`), of the contract's risk
+flags and of the site's own wording and rules. The guard against a radar
+release that changes a result is the exact version pin and point 4.
