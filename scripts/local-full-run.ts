@@ -19,7 +19,6 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { STEP_NAMES } from "../apps/pipeline/src/core/steps.ts";
-import { migrate } from "../apps/pipeline/src/local/migrate.ts";
 
 /** The tables the acceptance criterion names (#40). */
 export const FULL_RUN_TABLES = ["echoes", "topics", "wave_points", "events"] as const;

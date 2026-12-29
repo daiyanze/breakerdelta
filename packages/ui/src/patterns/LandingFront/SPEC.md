@@ -14,9 +14,7 @@ buttons (`CopyLink`) are islands.
 ## Design
 
 - `design/landing/README.md`, "The newspaper front page": the owner chose
-  this design from three prototypes on 2026-12-28. The boards
-  (`design/landing/LandingEn.dc.html` and its siblings) draw the page it
-  replaces.
+  this design from three prototypes on 2026-12-28.
 - One column of the page's width. The banner headline (the page's `h1`,
   `display` at the masthead's weight, clamp 40px, 7.5vw, 97px) and its
   deck are centred, with a short rule under the deck. Then three rows on a

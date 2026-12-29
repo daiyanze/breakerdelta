@@ -8,8 +8,7 @@
  *   bun apps/web/scripts/launch-screens.ts
  *
  * Writes `docs/launch/1-front-page.png` (light), `2-topic-page.png` and
- * `4-front-page-dark.png`. (`3-track-record.png` was the track record,
- * removed by ADR 0033; the launch's copy stays in `docs/launch`.)
+ * `4-front-page-dark.png`.
  */
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";

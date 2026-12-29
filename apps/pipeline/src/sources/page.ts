@@ -470,40 +470,6 @@ export function headMeta(html: string): {
   };
 }
 
-/**
- * The text of an HTML document's first `<title>`, decoded and on one line,
- * at most `maxChars`; null when there is none. Used by the pre-1.0 import
- * (ADR 0029, decision 4) for an echo's title, which is data like any
- * fetched title (invariant 6).
- */
-export function htmlTitle(html: string, maxChars: number): string | null {
-  const open = /<title(?=[\s>])[^>]*>/i.exec(html);
-  if (!open) return null;
-  const from = open.index + open[0].length;
-  const close = closingTag(html, "title", from);
-  if (close === -1) return null;
-  const title = cut(
-    decode(html.slice(from, close))
-      .replace(/[\s\u00a0]+/g, " ")
-      .trim(),
-    maxChars,
-  ).trim();
-  return title === "" ? null : title;
-}
-
-/**
- * One page's title (`htmlTitle`), fetched as `fetchPage` fetches: public
- * hosts only, each redirect hop checked, one timeout, at most `maxBytes`
- * read; `maxChars` caps the title.
- */
-export async function fetchPageTitle(url: string, opts: PageOptions): Promise<PageResult> {
-  const got = await fetchBody(url, opts);
-  if (!got.ok) return got;
-  if (!isHtml(mediaType(got.contentType))) return { ok: false, error: "no title" };
-  const title = htmlTitle(got.body, opts.maxChars);
-  return title === null ? { ok: false, error: "no title" } : { ok: true, text: title };
-}
-
 async function fetchBody(
   url: string,
   opts: PageOptions,

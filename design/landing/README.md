@@ -1,25 +1,17 @@
 # The landing page boards (`breakerdelta.com`)
 
-Boards for the official root domain's landing page and for the two places
-on a beat's site that point at other beats (ADR 0026). Read them as
-`design/README.md`, "How to read a board", says: the same canvas format
-and the same rules (sample data, never rendered by their author, fix layout
-mistakes in code and note them in the issue). The values are the tokens'
-(`design/system/tokens.json`; the canvas's copy is identical), but unlike
-the site's boards these write most colours as literal values inline rather
-than as variables on `.tp` and `.tp.dk`, and draw light only: take every
-value from the tokens, never from a board.
+What was decided for the official root domain's landing page and for the two
+places on a beat's site that point at other beats (ADR 0026).
 
 Exported on 2026-12-10 from the owner's design canvas "Breaker Delta ·
 Landing page（breakerdelta.com）" (#477).
 
-| File | Board | Size | Built in |
-| --- | --- | --- | --- |
-| [`LandingEn.dc.html`](LandingEn.dc.html) | Landing page, English (`/`) | 1440×3700 | #483–#487 |
-| [`LandingZh.dc.html`](LandingZh.dc.html) | Landing page, Chinese (`/zh/`) | 1440×3700 | #483–#487 |
-| [`LandingJa.dc.html`](LandingJa.dc.html) | Landing page, Japanese (`/ja/`) | 1440×3700 | #483–#487 |
-| [`BeatSite.dc.html`](BeatSite.dc.html) | A beat's site: masthead beat switcher and footer "Sister beats" | 1440×900 | #491 |
-| [`landing-strings.json`](landing-strings.json) | Every text on the boards, by board line: the landing page in en/zh/ja; the beat site (`beat_site`) in English only, its zh/ja come with #491 | | #482, #491 |
+The boards (`LandingEn`, `LandingZh`, `LandingJa`, `BeatSite`, each
+`.dc.html`) and `landing-strings.json` were removed on 2026-12-30: the page
+they draw was replaced by the newspaper front page below, and the texts live
+in the code. A comment that names one names a file in the git history:
+`git show 38bf3880:design/landing/BeatSite.dc.html`. What was decided from
+them stays here.
 
 ## Changed on the way in
 
@@ -67,8 +59,7 @@ Landing page（breakerdelta.com）" (#477).
 The boards draw the first front page: the island hero and three bands. The
 owner asked for a new design on 2026-12-27, looked at three prototypes, and
 chose the second on 2026-12-28: the whole page set as one newspaper front
-page about the product. The boards are kept as the record of what it
-replaced.
+page about the product. This replaced the boards.
 
 - **The nameplate** (`packages/ui/src/patterns/LandingNameplate/SPEC.md`):
   the name large and centred with the round mark, Breaker standing on the

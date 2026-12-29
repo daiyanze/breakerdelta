@@ -415,7 +415,6 @@ const FIX_REFUSED: Record<string, { key: StringKey; status: number }> = {
 
 export async function postCorrection(request: TabRequest, form: FormData): Promise<Response> {
   const { actions, editor } = request;
-  const t = translator(request.lang);
   const typed: CorrectionForm = {
     summary: text(form, "summary"),
     action: text(form, "action") === "withdraw" ? "withdraw" : "correct",

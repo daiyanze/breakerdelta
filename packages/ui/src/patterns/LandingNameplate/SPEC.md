@@ -18,9 +18,7 @@ island.
   the newspaper front page on 2026-12-28 and approved the nameplate on a
   prototype the same day: Breaker standing on the first "e" of "Breaker",
   Delta asleep on the "D" of "Delta", small, touching the letter, its paws
-  on the serif at the D's top left. The boards
-  (`design/landing/LandingEn.dc.html` and its siblings) draw the compact
-  masthead this replaces.
+  on the serif at the D's top left.
 - The round mark is the masthead's own drawing (`MastheadMark`), coloured
   by `Masthead.css`. The mascots are `Mascot` `breaker` `standing` and
   `delta` `napping`, board 33's poses, in the mascots' own colours in both themes

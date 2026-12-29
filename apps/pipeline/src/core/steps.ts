@@ -2,14 +2,12 @@
  * The steps of one run, in order (#36): sources -> scan -> ingest -> assign
  * -> belong -> attend -> compute -> publish-board -> changes -> select -> enrich -> summarize ->
  * validate -> commit -> guide -> categorize -> launch-notes -> publish -> mail -> forget -> retention ->
- * legacy-import -> traditional. Guide (ADR 0039) writes the article that leads
+ * traditional. Guide (ADR 0039) writes the article that leads
  * a period's report, from the summaries commit published (`guide.ts`); categorize
  * gives recent waves with no category one (`categorize.ts`); launch-notes writes a
  * line for each new launch on the lane (`launch-notes.ts`, ADR 0045). Traditional (ADR 0032) adds the Traditional Chinese text of
  * summaries and notes written before it was written with them (`traditional.ts`).
- * Legacy-import (ADR 0029) imports the pre-1.0 export while it is in the blob
- * store, a batch a run, and reads one key otherwise (`legacy-import.ts`). Mail (#157)
- * queues and sends the day's editions once mail is on (`mail/step.ts`). Sources (ADR 0021,
+ * Mail (#157) queues and sends the day's editions once mail is on (`mail/step.ts`). Sources (ADR 0021,
  * #325) writes the source list into the database first; a write it cannot
  * make fails the run before scan. Both publish steps purge the site's cached
  * pages (#70): publish-board as soon as compute wrote the board, publish once
@@ -44,7 +42,6 @@ import { enrichStep } from "./enrich.ts";
 import { guideStep } from "./guide.ts";
 import { ingestStep } from "./ingest.ts";
 import { launchNotesStep } from "./launch-notes.ts";
-import { legacyImportStep } from "./legacy-import.ts";
 import { type MailDeps, mailStep } from "./mail/step.ts";
 import type { RunModel } from "./model.ts";
 import { boardPublishStep, publishStep } from "./publish.ts";
@@ -81,7 +78,6 @@ export const STEP_NAMES = [
   "mail",
   "forget",
   "retention",
-  "legacy-import",
   "traditional",
 ] as const;
 
@@ -154,7 +150,6 @@ export function buildSteps(deps: StepDeps): Step[] {
     mailStep(deps.mail),
     forgetStep(deps.privateDb ?? null),
     retentionStep({ blobs }),
-    legacyImportStep({ blobs, fetch: deps.fetch }),
     traditionalStep(),
   ];
 }
