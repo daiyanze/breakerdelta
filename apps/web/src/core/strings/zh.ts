@@ -281,6 +281,12 @@ export const zh: Table = {
   "reports.page.title": "往期。",
   "reports.page.text":
     "每一天的日报、每一周的周报、每个月的月报：那段时间里最高的浪，由代码按每一版的浪高汇总。",
+  "reports.go": "读月报",
+  "reports.week.column": "这一周",
+  "reports.note.week": "第 {week} 周",
+  "reports.note.week.count": "第 {week} 周，{count} 道浪，最高 {height}",
+  "reports.note.count": "{count} 道浪，最高 {height}",
+  "reports.hint": "点一天读那天的日报；每行最右是那一周的周报。",
   "reports.issue": "{name}，{period}",
   "reports.before": "1.0 之前的旧版",
   "reports.none": "还没有报告：还没有浪成形。",

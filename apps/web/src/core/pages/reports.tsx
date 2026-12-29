@@ -169,13 +169,49 @@ async function current(queries: Pick<ReadQueries, "report">): Promise<Report[]> 
   return reports.flatMap((r) => (r === null ? [] : [r]));
 }
 
+/** A week's number in its year (ISO 8601), from its Monday. */
+export function weekNumber(monday: string): number {
+  const thursday = noon(monday) + 3 * DAY_MS;
+  const year = new Date(thursday).getUTCFullYear();
+  return Math.floor((thursday - Date.UTC(year, 0, 1)) / (7 * DAY_MS)) + 1;
+}
+
+/**
+ * The small line under an issue's headline. The counts are known for the
+ * period the report itself is of, which the page has read; an earlier
+ * period's are not in its archive entry, so a week has its number alone
+ * and a day or a month nothing.
+ */
+function noteOf(
+  kind: ReportKind,
+  period: string,
+  report: Partial<Pick<Report, "waveCount" | "waves">> | undefined,
+  t: Translate,
+): { note?: string } {
+  const count = report?.waveCount;
+  const top = report?.waves?.[0]?.peak;
+  const counted = count !== undefined && count > 0 && top !== undefined;
+  const figures = counted ? { count, height: Math.round(top) } : null;
+  if (kind === "weekly") {
+    const week = weekNumber(period);
+    return {
+      note:
+        figures === null
+          ? t("reports.note.week", { week })
+          : t("reports.note.week.count", { week, ...figures }),
+    };
+  }
+  return figures === null ? {} : { note: t("reports.note.count", figures) };
+}
+
 /**
  * The back issues as a calendar (owner, 2026-12-28; `IssueCalendar`): every
  * period the three current reports' archives name, by month, newest first.
  * A month is listed when a daily, a weekly or its own report is in it.
  */
 export function issueMonths(
-  reports: readonly Pick<Report, "kind" | "period" | "archive">[],
+  reports: readonly (Pick<Report, "kind" | "period" | "archive"> &
+    Partial<Pick<Report, "waveCount" | "waves">>)[],
   lang: Language,
   t: Translate,
   href: (kind: ReportKind, period: string) => string,
@@ -192,6 +228,7 @@ export function issueMonths(
           period: periodLabel(kind, period, lang, t),
         }),
         ...(entry.lead === null ? {} : { title: titleOf(entry.lead, lang) }),
+        ...noteOf(kind, period, period === report.period ? report : undefined, t),
         ...(period === report.period ? { current: true } : {}),
       };
     };
@@ -212,7 +249,9 @@ export function issueMonths(
       return {
         id: month,
         name: periodLabel("monthly", month, lang, t),
-        ...(own === undefined ? {} : { monthly: { ...own, name: t(KIND_NAME.monthly) } }),
+        ...(own === undefined
+          ? {}
+          : { monthly: { ...own, name: t(KIND_NAME.monthly), go: t("reports.go") } }),
         weeks: monthWeeks(month).map((week) => {
           const report = weekly.link(week.monday);
           return {
@@ -232,10 +271,10 @@ export function issueMonths(
 }
 
 /** Monday to Sunday as the page's language abbreviates them. */
-export function weekdayNames(lang: Language): string[] {
+export function weekdayNames(lang: Language, width: "short" | "long" = "short"): string[] {
   // 2026-11-16 is a Monday.
   return Array.from({ length: 7 }, (_, i) =>
-    format(lang, { weekday: "short" }, noon("2026-11-16") + i * DAY_MS),
+    format(lang, { weekday: width }, noon("2026-11-16") + i * DAY_MS),
   );
 }
 
@@ -302,13 +341,18 @@ export async function reportsPage(ctx: RouteContext): Promise<RouteResult> {
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
         <main class="page" id={MAIN_ID} tabindex={-1}>
-          <PageHero title={t("reports.page.title")} text={t("reports.page.text")} />
           {months.length === 0 ? (
-            <EmptyState title={t("empty.title")} text={t("reports.none")} />
+            <>
+              <PageHero title={t("reports.page.title")} text={t("reports.page.text")} />
+              <EmptyState title={t("empty.title")} text={t("reports.none")} />
+            </>
           ) : (
             <IssueCalendar
-              weekdays={weekdayNames(ctx.lang)}
+              heading={t("nav.reports")}
+              weekdays={weekdayNames(ctx.lang, "long")}
               weeklyName={t(KIND_NAME.weekly)}
+              weekName={t("reports.week.column")}
+              hint={t("reports.hint")}
               months={months}
             />
           )}

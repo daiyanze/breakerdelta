@@ -1805,8 +1805,10 @@ export const STORY_SHEET = {
  */
 export const ISSUE_CALENDAR = {
   weekly: "190px",
-  cell: "112px",
+  cell: "124px",
   day: "44px",
+  sheet: "4px",
+  sheets: "8px",
 } as const;
 
 /**

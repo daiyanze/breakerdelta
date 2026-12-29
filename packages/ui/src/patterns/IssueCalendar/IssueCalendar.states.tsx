@@ -34,10 +34,19 @@ function month(
       const day = start + i;
       if (day < 1 || day > length) return null;
       if (day < from || day > to) return { day };
-      return { day, report: issue(day, `Daily report, ${name} ${day}`, { current: day === to }) };
+      return {
+        day,
+        report: issue(day, `Daily report, ${name} ${day}`, {
+          current: day === to,
+          ...(day === to ? { note: "53 waves, tallest 75" } : {}),
+        }),
+      };
     });
     const has = days.some((d) => d !== null && d.report !== undefined);
-    weeks.push({ days, ...(has ? { weekly: issue(start + 40, "Weekly report") } : {}) });
+    weeks.push({
+      days,
+      ...(has ? { weekly: issue(start + 40, "Weekly report", { note: "Week 50" }) } : {}),
+    });
   }
   return { id, name, weeks };
 }
@@ -49,11 +58,22 @@ const base: Pick<IssueCalendarProps, "weekdays" | "weeklyName"> = {
 const december = month("2026-12", "December 2026", 1, 31, 1, 19);
 const november: IssueMonth = {
   ...month("2026-11", "November 2026", 6, 30, 12, 30),
-  monthly: { ...issue(3, "Monthly report, November 2026"), name: "Monthly report" },
+  monthly: {
+    ...issue(3, "Monthly report, November 2026"),
+    name: "Monthly",
+    note: "189 waves, tallest 937",
+    go: "Read the monthly report",
+  },
 };
 
 export default states(IssueCalendar, {
-  default: { ...base, months: [december, november] },
+  default: {
+    ...base,
+    heading: "Back issues",
+    weekName: "This week",
+    hint: "A day opens that day's report; the last cell of a row is that week's report.",
+    months: [december, november],
+  },
   first: { ...base, months: [month("2026-12", "December 2026", 1, 31, 19, 19)] },
   zh: {
     weekdays: ["一", "二", "三", "四", "五", "六", "日"],

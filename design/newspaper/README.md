@@ -113,17 +113,26 @@ next" are gone from this page; their facts are in the rail and the list.
 A wave with no published summary shows no model-written word: its
 neighbours are named by their first source's headline.
 
-## The back issues (2026-12-28)
+## The back issues (2026-12-28, set to the prototype 2026-12-29)
 
 The owner's decision: the reports are part of the back issues. One page
-(`/reports`, "Back issues" in the navigation): for each month, newest
-first, its name over a double rule with the month's report beside it,
-then a calendar of the month's weeks, Monday first. A day with a daily
-report is a cell with its number and its tallest wave's title, linking to
-that report; a day with none is its number in grey. The eighth column is
-the week's report. Thin lines between cells, no ground. The latest issue's
-day is red, as the tear-off calendar's month. On a phone a week is a list
-of its days that have a report, then the week's report.
+(`/reports`, "Back issues" in the navigation), with no hero: its name is
+a small line, and the calendar is the page. For each month, newest first,
+the month's report as a strip (a drawn paper with two sheets under it,
+the month, the lead's headline, a line of figures, "Read the monthly
+report" at the end), then a calendar of the month's weeks, Monday first,
+the weekdays written out. A day with a daily report is a cell with its
+number large, its tallest wave's title and a small line of figures,
+linking to that report; a day with none is its number in grey. The eighth
+column, on a tone, is the week's report with the week's number. Thin lines
+between cells. The latest issue's day is red, as the tear-off calendar's
+month. On a phone a week is a list of its days that have a report, then
+the week's report.
+
+Left out against the prototype: the figures ("60 waves, tallest 173")
+stand only on the latest day, week and month. A report's archive entry
+names a period's lead and nothing else, so an earlier period's counts
+need a field in the read contract, which is the owner's to approve.
 
 ## Page headers and the 404 page (2026-12-28)
 
