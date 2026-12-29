@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { states } from "../../runtime/index.ts";
 import { SearchResults, type SearchResultsProps, type SearchSection } from "./SearchResults.tsx";
 

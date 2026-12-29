@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { Document, renderDocument } from "../../runtime/index.ts";
 // What the island does in a browser (the check on submit, the button that

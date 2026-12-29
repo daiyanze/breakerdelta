@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The source tile with a favicon (#113), an island: `SourceTile.tsx` uses
  * it only when a favicon is given, so a tile without one loads nothing in
@@ -12,8 +12,8 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import { onMount, signal } from "dicra";
-import type { JSX } from "dicra/jsx-runtime";
+import { onMount, signal } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import { island } from "../../runtime/island.ts";
 import { faviconLoaded, type SourceTileProps, Tile } from "./tile.tsx";
 

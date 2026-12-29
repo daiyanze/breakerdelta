@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * One report as a page to read (owner, 2026-12-22, the redesign;
  * `design/system/components/ReportIssue`): the article, each paragraph with
@@ -8,7 +8,7 @@
  * open. The page fills it from the guide a model wrote, or, with none, from
  * the tallest waves' own summaries. Not an island. Styles: `ReportIssue.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { AreaChart } from "../WavePeek/AreaChart.tsx";
 import { type AreaBox, area } from "../WavePeek/area.ts";
 

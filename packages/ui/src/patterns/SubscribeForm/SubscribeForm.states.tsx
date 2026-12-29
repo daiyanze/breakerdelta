@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { states } from "../../runtime/index.ts";
 import { SubscribeForm, type SubscribeFormProps } from "./SubscribeForm.tsx";
 

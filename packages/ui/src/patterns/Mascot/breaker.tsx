@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * Breaker the gull's nine poses, board 33's drawings (`Mascots2.dc.html`) in
  * their own `viewBox` units. Which class paints what: `Mascot.css`.
@@ -10,7 +10,7 @@
  * arcs, the call marks), are `ink`: `gull-line` is the same in both themes
  * and does not show on the dark `paper`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import type { Drawing } from "./drawing.ts";
 
 /** Legs, with the line around the yellow so they read on paper (README). */

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The masthead every public page opens with: the newspaper nameplate
  * (`LandingNameplate` of `@bd/ui`; owner, 2026-12-28), filled from the
@@ -11,7 +11,7 @@
  */
 import type { Language, SiteMeta } from "@bd/contracts";
 import { BeatMenu, LandingNameplate } from "@bd/ui/patterns";
-import type { Child, JSX } from "dicra/jsx-runtime";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 import { type Languages, pathIn } from "../languages.ts";
 import { type StringKey, translator } from "../strings/index.ts";
 import { siteAnalytics } from "./analytics.tsx";

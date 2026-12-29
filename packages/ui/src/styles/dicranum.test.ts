@@ -1,22 +1,22 @@
 import { describe, expect, test } from "bun:test";
-import data from "dicra/shapes/data.css" with { type: "text" };
-import newspaper from "dicra/themes/newspaper.css" with { type: "text" };
+import data from "dicranum/shapes/data.css" with { type: "text" };
+import newspaper from "dicranum/themes/newspaper.css" with { type: "text" };
 import { colorOf } from "../tokens/index.ts";
-import { DICRA_SHAPES, dicraCss } from "./dicra.ts";
+import { DICRANUM_SHAPES, dicranumCss } from "./dicranum.ts";
 import { uiCss } from "./index.ts";
 
-describe("dicra.css (ADR 0046)", () => {
-  test("holds every shape dicra's data.css imports, in its order", () => {
+describe("dicranum.css (ADR 0046)", () => {
+  test("holds every shape dicranum's data.css imports, in its order", () => {
     const imported = [...data.matchAll(/"\.\/([a-z]+)\.css"/g)].map((m) => m[1]);
     expect(imported.length).toBeGreaterThan(0);
-    expect(Object.keys(DICRA_SHAPES)).toEqual(imported as string[]);
+    expect(Object.keys(DICRANUM_SHAPES)).toEqual(imported as string[]);
   });
 
   test("is one layer, under this package's components, with no import and no style of its own", () => {
-    const css = dicraCss();
-    expect(css).toStartWith("@layer dicra {");
+    const css = dicranumCss();
+    expect(css).toStartWith("@layer dicranum {");
     expect(css).not.toContain("@import");
-    expect(uiCss()).toStartWith("@layer tokens, base, dicra, primitives, patterns;");
+    expect(uiCss()).toStartWith("@layer tokens, base, dicranum, primitives, patterns;");
   });
 
   test("the theme's paper, ink and accents are the design tokens'", () => {

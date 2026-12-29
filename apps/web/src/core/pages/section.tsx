@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A section's page (`/section/<key>`; owner, 2026-12-27: a page for each
  * category): the latest edition's waves of one category (`RankRow.category`,

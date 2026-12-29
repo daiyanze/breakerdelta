@@ -4,7 +4,7 @@
  * baseline headers; pages are cached at the edge for an hour (section 6).
  */
 import { renderDocument } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { PAGES } from "./content.gen.ts";
 import { allPaths, type DocPage, findPage } from "./content.ts";
 import { ROBOTS_PATH, SITEMAP_PATH, serveRobots, serveSitemap } from "./files.ts";

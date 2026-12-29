@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The newspaper nameplate (owner, 2026-12-28; SPEC.md): the name set
  * large and centred as a newspaper's, the round mark before it, Breaker
@@ -8,7 +8,7 @@
  * too. Server-rendered; the tools are the page's own (`LanguageMenu`,
  * `ThemeSwitch`).
  */
-import type { Child, JSX } from "dicra/jsx-runtime";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 import { Mascot } from "../Mascot/Mascot.tsx";
 import { MastheadMark } from "../Masthead/Masthead.tsx";
 

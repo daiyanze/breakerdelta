@@ -15,11 +15,11 @@ other data file, not even one in `src/tokens`.
 | Folder (`src/`) | Holds | May import |
 | --- | --- | --- |
 | `tokens` | values and CSS variables from `design/system/tokens.json`, the font faces | `design/system/tokens.json` |
-| `runtime` | `Document`, `renderDocument`, `island`, `states`, the loader | `tokens`, `dicra`, `dicra/jsx-runtime`, `dicra/server`, `dicra/hydrate` |
-| `primitives` | Button, Menu, Tabs, Notice, form fields, Icon | the two above, `dicra`, `dicra/jsx-runtime`, `dicra/filters` |
-| `patterns` | Band, Masthead, Newsstand and the other Tide Paper parts | the three above, `dicra` as in `primitives`, `@bd/contracts` types |
+| `runtime` | `Document`, `renderDocument`, `island`, `states`, the loader | `tokens`, `dicranum`, `dicranum/jsx-runtime`, `dicranum/server`, `dicranum/hydrate` |
+| `primitives` | Button, Menu, Tabs, Notice, form fields, Icon | the two above, `dicranum`, `dicranum/jsx-runtime`, `dicranum/filters` |
+| `patterns` | Band, Masthead, Newsstand and the other Tide Paper parts | the three above, `dicranum` as in `primitives`, `@bd/contracts` types |
 | `styles` | `uiCss()`: the whole stylesheet as text | `tokens`, the components' `.css` |
-| `catalog` | every component's states, for `/_catalog` | the layers, `dicra` as in `primitives` |
+| `catalog` | every component's states, for `/_catalog` | the layers, `dicranum` as in `primitives` |
 | `build` | `buildClient()`: the client files, bundled with Bun | everything above, `bun`, `node:` |
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
@@ -31,10 +31,10 @@ under no rule and fails `check-deps`.
 
 ## `@bd/ui/runtime` and `@bd/ui/patterns`
 
-- Components are dicra's JSX (ADR 0046), rendered on the server: a component runs once,
+- Components are dicranum's JSX (ADR 0046), rendered on the server: a component runs once,
   attributes have their HTML names (`class`, `for`, `tabindex`), and in an island what changes is a
   signal or a function that reads one. Every `.tsx` file starts
-  with `/** @jsxImportSource dicra */` on its first line
+  with `/** @jsxImportSource dicranum */` on its first line
   (`scripts/jsx-pragma.test.ts` fails otherwise): Bun reads JSX settings
   from the working directory's tsconfig, not the file's. This package's
   `tsconfig.json` extends the base (`jsx: react-jsx`); wrangler's bundler
@@ -61,7 +61,7 @@ under no rule and fails `check-deps`.
   `runtime/island.ts` and `runtime/theme.ts` directly, never the runtime's
   index, so the renderer stays out of its bundle.
 - The loader (`runtime/loader.ts`, `/client/loader.js`) defines
-  `<bd-island>`. It imports nothing up front: dicra and an island's
+  `<bd-island>`. It imports nothing up front: dicranum and an island's
   module come by dynamic import, so a page without an island loads the
   loader alone.
 - Drop-down menus (`runtime/menu.ts`, #112): a `<details>` with
@@ -126,7 +126,7 @@ under no rule and fails `check-deps`.
   `.DeskTabs` and `-list`, `-tab`, `-panel`, `-head`, `-title`, `-note`.
   `SPEC.md` in its folder.
 - `DeskTable` (`patterns/DeskTable`, an island, ADR 0046): a record table
-  of the desk (scans, sends) on dicra's `DataTable`, with a search field
+  of the desk (scans, sends) on dicranum's `DataTable`, with a search field
   and one choice filter over it. The server writes the first page of rows, so
   it reads without script. The words come from the page. `SPEC.md` in its
   folder.
@@ -447,7 +447,7 @@ under no rule and fails `check-deps`.
 - `buildClient()` returns the files served under `/client/`: `ui.css`,
   `fonts-zh.css` and `fonts-ja.css` (the Noto Serif faces only Chinese and
   Japanese pages link, #147, #376), `loader.js`, one `<Name>.island.js` per island and the shared
-  `chunk-<hash>.js` files (dicra), bundled with `Bun.build` from
+  `chunk-<hash>.js` files (dicranum), bundled with `Bun.build` from
   the package folder (`packages/ui`), so the names do not depend on the working directory.
   `scripts/write-client.ts <dir>/client` writes them: `build:local` embeds
   `dist/client` in the executable, and wrangler's build command writes

@@ -1,4 +1,4 @@
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 
 /** One pose: the shapes of its drawing and the box they are drawn in. */
 export interface Drawing {

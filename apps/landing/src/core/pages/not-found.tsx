@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The 404 page (#488, #534), in the language of the address: the landing
  * page's masthead outside `<main>` (the language menu, the theme switch, the
@@ -10,7 +10,7 @@
 import type { Language } from "@bd/contracts";
 import { LandingNotFound } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import type { Beat } from "../beats.ts";
 import { pathIn } from "../languages.ts";
 import { beatFront } from "../links.ts";

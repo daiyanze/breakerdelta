@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The desk's Settings tab (#75): every setting in one form, the reasons a
  * change was refused beside the values it named, and the change history.
@@ -14,7 +14,7 @@ import type { DeskSettingIssue, DeskSettingsView } from "@bd/ports";
 import { Band } from "@bd/ui/patterns";
 import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { type Translate, translator } from "../strings/index.ts";
 import { siteHead } from "./head.tsx";
 

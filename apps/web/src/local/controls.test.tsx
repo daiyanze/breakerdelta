@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { CATALOG } from "@bd/ui/catalog";
 import { Document, renderDocument } from "@bd/ui/runtime";
@@ -147,7 +147,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "TopicHeader-who",
       "WavePeek-chart",
       "WhatHappened-toggle",
-      // dicra's field button, given the control height in DataDesk.css.
+      // dicranum's field button, given the control height in DataDesk.css.
       "fld-btn",
     ]);
     expect(controlHeights(uiCss(), classes)).toEqual([]);

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * "How tall is a wave?" on the about page (#132, boards 09 and 10): a band
  * whose content is the parts of wave height, each a name and a sentence,
@@ -8,7 +8,7 @@
  * axis ("24 hours", "48 hours") and the chart, and passes every word.
  * Styles: `WaveHeight.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 
 export interface WaveHeightPart {

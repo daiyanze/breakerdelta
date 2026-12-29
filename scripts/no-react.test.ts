@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { Glob } from "bun";
 
 // ADR 0020, section 7 (#273): React is for emails only. The site and the UI
-// package are dicra; a `package.json` under `apps/web` or `packages/ui` that
+// package are dicranum; a `package.json` under `apps/web` or `packages/ui` that
 // lists `react` or `react-dom` would let React reach a browser.
 
 const FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];

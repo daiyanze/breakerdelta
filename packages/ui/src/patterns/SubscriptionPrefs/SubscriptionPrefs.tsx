@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The subscription preferences page's content (#149, boards 39 and 40):
  * where a subscriber changes how often the editions come. A link in an
@@ -24,7 +24,7 @@
  * (`follow-topic`, each a link to its page), and `follows-form`.
  * Styles: `SubscriptionPrefs.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Mascot, type MascotProps } from "../Mascot/Mascot.tsx";
 

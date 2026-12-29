@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The footer every public page ends with (#111), in the page's language.
  * The subscribe form shows only when the site sends email (`mail.enabled`)
@@ -27,7 +27,7 @@ import {
   type SubscribeAnswer,
   type SubscribeFormProps,
 } from "@bd/ui/patterns";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { translator } from "../strings/index.ts";

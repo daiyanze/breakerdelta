@@ -1,8 +1,8 @@
 /**
  * `@bd/ui/build` (ADR 0020, section 11): the files the browser loads from
- * `/client/`: `ui.css`, `dicra.css` (ADR 0046), the Chinese and Japanese pages' font faces
+ * `/client/`: `ui.css`, `dicranum.css` (ADR 0046), the Chinese and Japanese pages' font faces
  * (`fonts-zh.css`, `fonts-ja.css`, #147), the loader, one module per `*.island.tsx` and their
- * shared chunks (dicra). The only area of `@bd/ui` that may use a Bun API.
+ * shared chunks (dicranum). The only area of `@bd/ui` that may use a Bun API.
  *
  * - Local, from source: the site's local adapter calls `buildClient()` at
  *   start and serves the files from memory.
@@ -15,7 +15,7 @@
  * chunk names do not change with where it is run from.
  */
 import { basename, join } from "node:path";
-import { cjkFontsCss, dicraCss, uiCss } from "../styles/index.ts";
+import { cjkFontsCss, dicranumCss, uiCss } from "../styles/index.ts";
 import { CJK_LANGUAGES } from "../tokens/index.ts";
 
 export interface ClientFile {
@@ -54,7 +54,7 @@ async function scripts(): Promise<ClientFile[]> {
     // and a page without an island loads the loader alone.
     modulePreload: false,
     minify: true,
-    // dicra's production build: its messages are numbers (ADR 0046)
+    // dicranum's production build: its messages are numbers (ADR 0046)
     conditions: ["production"],
     naming: { entry: "[name].[ext]", chunk: "chunk-[hash].[ext]" },
   });
@@ -109,9 +109,9 @@ export async function buildClient(): Promise<readonly ClientFile[]> {
   return [
     { path: "ui.css", type: "text/css; charset=utf-8", body: new TextEncoder().encode(uiCss()) },
     {
-      path: "dicra.css",
+      path: "dicranum.css",
       type: "text/css; charset=utf-8",
-      body: new TextEncoder().encode(dicraCss()),
+      body: new TextEncoder().encode(dicranumCss()),
     },
     ...CJK_LANGUAGES.map((lang) => ({
       path: `fonts-${lang}.css`,

@@ -1,9 +1,9 @@
 /**
  * A document for a test that runs an island as the browser does: happy-dom's
- * window under the names the island and dicra read. `leave` puts back what
+ * window under the names the island and dicranum read. `leave` puts back what
  * was there, so the server tests in the same process still have none.
  */
-import { plan } from "dicra/jsx-runtime";
+import { plan } from "dicranum/jsx-runtime";
 import { Window } from "happy-dom";
 
 const NAMES = [

@@ -67,7 +67,7 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
 - `get /client/ui.css`: 200 `text/css`, starting with
   `@layer tokens, base, primitives, patterns;`. Every page links it; no
   page holds a `<style>` (#270).
-- Every page is rendered by dicra on the server (#271, ADR 0046): one line of HTML,
+- Every page is rendered by dicranum on the server (#271, ADR 0046): one line of HTML,
   each section a `<section class="Band" aria-labelledby="band-<id>">`, and
   text escaped by the renderer (`&lt;`, `&amp;`, `&quot;` in attributes).
 - In a browser, the page follows the system's light or dark theme;
@@ -105,7 +105,7 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   choice under `localStorage["bd-theme"]`; a reload keeps it, and the
   theme script sets `data-theme` before the first paint, so the other
   theme never shows first. The network list then has `loader.js`,
-  `ThemeSwitch.island.js` and the `chunk-*.js` files (dicra).
+  `ThemeSwitch.island.js` and the `chunk-*.js` files (dicranum).
 - `--sun` computes to the same colour in both themes. At 1440 and 390
   wide, `document.documentElement.scrollWidth` equals the window's
   `innerWidth`: no horizontal scrollbar.

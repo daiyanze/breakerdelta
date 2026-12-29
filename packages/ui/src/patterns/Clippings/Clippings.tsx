@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The topic page's "The clippings" band (#128, boards 03 and 04): the echoes
  * as clippings in two newspaper columns, one on phones, and in the rail the
@@ -6,7 +6,7 @@
  * opens under a button, a `<details>`, so it works without JavaScript.
  * Styles: `Clippings.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 import { Clipping, type ClippingProps } from "../Clipping/Clipping.tsx";
 import type { SourceTileProps } from "../SourceTile/SourceTile.tsx";

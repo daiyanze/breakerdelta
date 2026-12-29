@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The page header of the list pages (#133;
  * `design/system/components/PageHero`, boards 11 to 16): a large title, a
@@ -6,7 +6,7 @@
  * Each filter is a link to its own URL that the page passes in ready; the
  * header builds no URL and runs no script. Styles: `PageHero.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Filters, type FiltersProps } from "../../primitives/Filters/Filters.tsx";
 
 export interface PageHeroProps {

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The desk's pages under `/admin` (#74). The desk itself is the shell of
  * board 24 (#139): the dark top bar, its tabs and the Settings tab's
@@ -21,7 +21,7 @@ import {
 } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { LANGUAGE_NAMES, STRINGS, type StringKey, translator } from "../strings/index.ts";
 import { type MailPanel, mailTab } from "./desk-mail.tsx";
 import {
@@ -159,7 +159,7 @@ export function deskPage(lang: Language, view: DeskView): JSX.Element {
   // A notice, refused form or preview belongs to the open tab only.
   const state = (id: string): TabState => (id === selected ? (view.state ?? {}) : {});
   return (
-    <Document dicra lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
+    <Document dicranum lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
       {deskBar(lang, view)}
       <main class="page" id={MAIN_ID} tabindex={-1}>
         <DeskTabs
