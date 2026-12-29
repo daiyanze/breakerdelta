@@ -22,15 +22,19 @@ tallest wave. Server-rendered, not an island: every cell is a plain link.
 
 Finished strings in the page's language.
 
-- `weekdays`: seven short names, Monday first. `weeklyName`: the eighth
-  column's name.
+- `heading`: the page's name, its first heading; left out where the page
+  has one of its own.
+- `weekdays`: seven names, Monday first. `weeklyName`: the name in a
+  week's cell ("Weekly"); `weekName`: the eighth column's name over the
+  weeks ("This week"), `weeklyName` when left out.
 - `months`: newest first. A month has its `id` ("2026-12"), its `name`,
-  optionally its `monthly` report (a link with the report's `name`), and
-  its `weeks`: seven `days` (null for a day of another month, else `day`
-  and optionally its `report`) and optionally the `weekly` report.
+  its own report (`monthly`, with `name` on the drawn paper and `go` at
+  the strip's end) and its `weeks`: seven days, null for a day of another
+  month, and the week's report.
 - A link: `href`, `label` (its accessible name: the kind and the period),
-  optionally the tallest wave's `title` with its language, and `current`
-  for the period the latest run is in.
+  `title` (the tallest wave, when it is still on the site), `note` (a
+  small line of figures) and `current`.
+- `hint`: one line under the last month.
 
 ## States
 
@@ -43,4 +47,5 @@ Finished strings in the page's language.
 
 - Work out a calendar here: the page passes the weeks.
 - List a day with no report on a phone; show its number only in the grid.
-- Fill a cell with a ground or frame it; thin lines are its edges.
+- Fill a day's cell with a ground or frame it; thin lines are its edges.
+  Only the week's cell stands on the tone.

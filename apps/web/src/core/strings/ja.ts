@@ -291,6 +291,12 @@ export const ja: Table = {
   "reports.page.title": "バックナンバー。",
   "reports.page.text":
     "日ごとの日報、週ごとの週報、月ごとの月報。その期間で最も高かった波を、各版の波高からコードが集計します。",
+  "reports.go": "月報を読む",
+  "reports.week.column": "この週",
+  "reports.note.week": "第 {week} 週",
+  "reports.note.week.count": "第 {week} 週、波 {count} 本、最高 {height}",
+  "reports.note.count": "波 {count} 本、最高 {height}",
+  "reports.hint": "日付を押すとその日の日報、各行の右端はその週の週報です。",
   "reports.issue": "{name}、{period}",
   "reports.before": "1.0 以前の版",
   "reports.none": "まだレポートはありません。波がまだできていません。",

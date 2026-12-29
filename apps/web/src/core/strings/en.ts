@@ -303,6 +303,12 @@ export const en = {
   "reports.page.title": "Back issues.",
   "reports.page.text":
     "Each day's, each week's and each month's report: the tallest waves of that time, compiled by code from each run's wave heights.",
+  "reports.go": "Read the monthly report",
+  "reports.week.column": "This week",
+  "reports.note.week": "Week {week}",
+  "reports.note.week.count": "Week {week}, {count} waves, tallest {height}",
+  "reports.note.count": "{count} waves, tallest {height}",
+  "reports.hint": "A day opens that day's report; the last cell of a row is that week's report.",
   "reports.issue": "{name}, {period}",
   "reports.before": "Editions from before 1.0",
   "reports.none": "No report yet: no wave has formed.",

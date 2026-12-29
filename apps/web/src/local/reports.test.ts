@@ -7,6 +7,7 @@ import {
   issueMonths,
   periodLabel,
   weekdayNames,
+  weekNumber,
 } from "../core/pages/reports.tsx";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
@@ -232,20 +233,31 @@ describe("a report's page (owner, 2026-12-22)", () => {
 
   test("the back issues: a calendar of the reports there are; with none yet it says so (owner, 2026-12-28)", async () => {
     const out = main(await page(busy, "/zh-hans/reports"));
-    expect(out).toContain('<h1 class="PageHero-title">往期。</h1>');
-    // One month, its own report beside its name.
+    // The page's name is a small line; the calendar is the page (owner's prototype, 2026-12-28).
+    expect(out).toContain('<h1 class="IssueCalendar-heading">往期</h1>');
+    expect(out).not.toContain("PageHero");
+    expect(out).toContain("<span>星期一</span>");
+    expect(out).toContain("<span>星期日</span><span>这一周</span>");
+    // One month, its own report as a strip: the paper, the name, the lead, the figures.
     expect(count(out, '<section class="IssueCalendar-month"')).toBe(1);
     expect(out).toContain('id="issues-2026-11">2026年11月</h2>');
     expect(out).toContain(
-      '<a class="IssueCalendar-link" href="/zh-hans/reports/monthly/2026-11" aria-label="月报，2026年11月" aria-current="true">',
+      '<a class="IssueCalendar-link" href="/zh-hans/reports/monthly/2026-11" aria-label="月报，2026年11月" aria-current="true">' +
+        '<span class="IssueCalendar-paper">月报</span>',
+    );
+    expect(out).toMatch(
+      /<span class="IssueCalendar-note">\d+ 道浪，最高 \d+<\/span><\/div><span class="IssueCalendar-go">读月报<\/span>/,
     );
     // November 2026: six weeks from Monday, thirty days, one with a report.
     expect(count(out, '<ol class="IssueCalendar-week">')).toBe(6);
     expect(count(out, '<span class="IssueCalendar-day">')).toBe(30);
     expect(out).toContain(
       '<a class="IssueCalendar-link" href="/zh-hans/reports/daily/2026-11-19" aria-label="日报，11月19日周四" aria-current="true">' +
-        '<span class="IssueCalendar-day">19</span><span class="IssueCalendar-title" lang="zh">创始人 CEO 出局</span></a>',
+        '<span class="IssueCalendar-day">19</span><span class="IssueCalendar-title" lang="zh">创始人 CEO 出局</span>' +
+        '<span class="IssueCalendar-note">',
     );
+    // A week has its number, and the current one its figures.
+    expect(out).toMatch(/<span class="IssueCalendar-note">第 47 周，\d+ 道浪，最高 \d+<\/span>/);
     // The week's report closes its own row.
     expect(out).toContain(
       '<span class="IssueCalendar-day">22</span></li><li class="IssueCalendar-cell" data-weekly>' +
@@ -260,6 +272,7 @@ describe("a report's page (owner, 2026-12-22)", () => {
     expect(empty).not.toContain("IssueCalendar");
     expect(empty).not.toContain("/archive");
     expect(empty).toContain("No report yet");
+    expect(empty).toContain('<h1 class="PageHero-title">');
     const broken: ReadQueries = {
       ...busy,
       report: async () => {
@@ -294,6 +307,7 @@ describe("a report's page (owner, 2026-12-22)", () => {
     expect(december?.weeks[0]?.weekly).toEqual({
       href: "/weekly/2026-11-30",
       label: "Weekly, Nov 30 to Dec 6",
+      note: "Week 49",
       current: true,
     });
     expect(november?.weeks.at(-1)?.days[0]).toEqual({
@@ -309,6 +323,30 @@ describe("a report's page (owner, 2026-12-22)", () => {
       },
     ]);
     expect(weekdayNames("en")).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    expect(weekdayNames("en", "long")[0]).toBe("Monday");
+    // A week's number is its Thursday's (ISO 8601).
+    expect(["2026-11-16", "2026-12-28", "2027-01-04", "2024-12-30"].map(weekNumber)).toEqual([
+      47, 53, 1, 1,
+    ]);
+    // The figures are the report's own period's: the page has read no other.
+    const counted = issueMonths(
+      [
+        {
+          kind: "daily",
+          period: "2026-12-02",
+          archive: ["2026-12-02", "2026-12-01"].map((period) => ({ period, lead })),
+          waveCount: 12,
+          waves: [{ peak: 74.6 }] as Report["waves"],
+        },
+      ],
+      "en",
+      t,
+      (kind, period) => `/${kind}/${period}`,
+    );
+    expect(counted[0]?.weeks[0]?.days.slice(1, 3).map((d) => d?.report?.note)).toEqual([
+      undefined,
+      "12 waves, tallest 75",
+    ]);
   });
 });
 
