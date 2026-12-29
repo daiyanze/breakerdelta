@@ -332,6 +332,22 @@ describe("a report's page (owner, 2026-12-22)", () => {
     expect(["2026-11-16", "2026-12-28", "2027-01-04", "2024-12-30"].map(weekNumber)).toEqual([
       47, 53, 1, 1,
     ]);
+    // A running week that ends in a month not begun yet does not list that month.
+    const ahead = issueMonths(
+      [
+        {
+          kind: "daily",
+          period: "2026-12-29",
+          archive: [{ period: "2026-12-29", ...none }],
+        },
+        { kind: "weekly", period: "2026-12-28", archive: [{ period: "2026-12-28", ...none }] },
+      ],
+      "en",
+      t,
+      (kind, period) => `/${kind}/${period}`,
+    );
+    expect(ahead.map((m) => m.id)).toEqual(["2026-12"]);
+    expect(ahead[0]?.weeks.at(-1)?.weekly?.href).toBe("/weekly/2026-12-28");
     // Every period has its figures; the report's own period takes the report's.
     const counted = issueMonths(
       [
