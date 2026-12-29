@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { states } from "../../runtime/index.ts";
 import type { IssueCalendarProps, IssueLink, IssueMonth } from "./IssueCalendar.tsx";
 import { IssueCalendar } from "./IssueCalendar.tsx";

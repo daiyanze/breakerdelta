@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * What a reader sees when something fails (#138, boards 20 and 21).
  *
@@ -27,7 +27,7 @@ import type { Edition, Language, SiteMeta } from "@bd/contracts";
 import { EmptyState, LandingNotFound } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";

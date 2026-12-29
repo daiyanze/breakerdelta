@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The empty state (#137, `design/system/components/EmptyState`, boards 17
  * to 19): one paragraph in the content area where a page has nothing to
@@ -10,7 +10,7 @@
  * width. The page passes finished text and a ready href. Styles:
  * `EmptyState.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 
 export interface EmptyStateProps {

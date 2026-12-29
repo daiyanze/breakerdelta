@@ -1,8 +1,8 @@
 /**
  * The loader (ADR 0020, sections 2 and 11): `/client/loader.js`, on every
  * page. It defines `<bd-island>`; each one imports its island's module
- * (`<name>.island.js`, beside the loader) and dicra, and hydrates the
- * component with the props read back from its `props` attribute. dicra is
+ * (`<name>.island.js`, beside the loader) and dicranum, and hydrates the
+ * component with the props read back from its `props` attribute. dicranum is
  * imported only when a page has an island, so a page without one loads
  * this file alone.
  *
@@ -39,7 +39,7 @@ class IslandElement extends HTMLElement {
     }
     const props = JSON.parse(this.getAttribute("props") ?? "{}") as object;
     const url = new URL(`${name}.island.js`, import.meta.url).href;
-    void Promise.all([import("dicra/hydrate"), import(url) as Promise<IslandModule>]).then(
+    void Promise.all([import("dicranum/hydrate"), import(url) as Promise<IslandModule>]).then(
       ([{ hydrate }, module]) => {
         hydrate(this, () => module.default.component(props));
         this.hydrated = true;

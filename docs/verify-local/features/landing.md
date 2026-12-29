@@ -24,14 +24,5 @@ beat on this machine is ever asked).
   pages still answer 200 at once and the beat card has no figures or waves.
 - An unknown path answers 404 with the masthead.
 
-**Commands that check it.** The acceptance checks in
-`acceptance/landing-page/` start both servers themselves:
-
-```sh
-CHROME_PATH=/usr/bin/google-chrome node acceptance/landing-page/1-three-languages-two-themes.mjs
-CHROME_PATH=/usr/bin/google-chrome node acceptance/landing-page/2-beat-site-down.mjs
-CHROME_PATH=/usr/bin/google-chrome node acceptance/landing-page/3-matches-boards.mjs
-```
-
-`CHROME_PATH` names a browser when playwright's own is not installed. Set `ONUS_PICTURES` to a folder to keep their pictures. The evidence of the
-last run is `evidence/landing-page.md`.
+**Commands that check it.** `bun test apps/landing` checks the routes and
+the beat-site-down case; look at the languages and themes in a browser.

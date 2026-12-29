@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The source tile's markup, shared by the plain component (`SourceTile.tsx`,
  * a tile with no favicon) and the island (`SourceTile.island.tsx`, a tile
@@ -13,7 +13,7 @@
  * no browser's broken-image mark can show.
  */
 import type { SourceGroup } from "@bd/contracts";
-import type { Child, JSX } from "dicra/jsx-runtime";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 
 /** The generic icons, one per kind of source (README, "图标内容"). */
 export const SOURCE_KINDS = ["forum", "account", "press", "search", "mail", "code"] as const;

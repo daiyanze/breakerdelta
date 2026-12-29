@@ -10,10 +10,10 @@
  * (`loader.ts`) imports the module and hydrates the component with the
  * props read back from the attribute.
  *
- * This file is in every island's bundle: it imports dicra's JSX only,
+ * This file is in every island's bundle: it imports dicranum's JSX only,
  * never the renderer.
  */
-import { type JSX, jsx } from "dicra/jsx-runtime";
+import { type JSX, jsx } from "dicranum/jsx-runtime";
 
 /** A function of props that gives JSX. It runs once: what changes in it is a signal or a function. */
 export type Component<P> = (props: P) => JSX.Element | null;

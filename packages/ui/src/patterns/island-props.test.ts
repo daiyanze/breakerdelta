@@ -8,7 +8,7 @@
  */
 import { expect, test } from "bun:test";
 import type { Edition, RankRow, SiteMeta } from "@bd/contracts";
-import type { Child } from "dicra/jsx-runtime";
+import type { Child } from "dicranum/jsx-runtime";
 import { island } from "../runtime/index.ts";
 
 const none = () => null;

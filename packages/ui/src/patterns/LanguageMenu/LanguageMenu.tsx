@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The language menu (boards 01 and 02, #107): a set of links to the same
  * page in each language, not an in-page switch. A `<details>` disclosure,
@@ -7,7 +7,7 @@
  * (`MENU_ATTRIBUTE`, #112): Esc or a click outside closes it once the
  * loader runs. Styles: `LanguageMenu.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { MENU_ATTRIBUTE } from "../../runtime/menu.ts";
 
 export interface LanguageLink {

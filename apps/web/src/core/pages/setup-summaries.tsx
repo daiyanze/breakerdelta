@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * First-run setup's summaries step (#153), apart from the page so the
  * Settings tab can draw the same form to change the choice later: pick a
@@ -8,7 +8,7 @@
 import type { DeskSetupFailure, DeskSetup as SetupState } from "@bd/ports";
 import { DeskField, DeskSetupStatus } from "@bd/ui/patterns";
 import { Button } from "@bd/ui/primitives";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import type { Translate } from "../strings/index.ts";
 
 export const SETUP_NAME_PATH = "/admin/setup/name";

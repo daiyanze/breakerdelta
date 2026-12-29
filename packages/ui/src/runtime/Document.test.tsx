@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { FONT_FILES } from "../tokens/index.ts";
 import {
@@ -75,16 +75,16 @@ describe("Document and renderDocument", () => {
     expect(marked.some((f) => f.style === "italic")).toBe(true);
   });
 
-  test("a page with dicra's components links its stylesheet and names the theme; no other page does (ADR 0046)", () => {
-    const html = (dicra?: true) =>
+  test("a page with dicranum's components links its stylesheet and names the theme; no other page does (ADR 0046)", () => {
+    const html = (dicranum?: true) =>
       renderDocument(
-        <Document lang="en" title="T" {...(dicra === undefined ? {} : { dicra })}>
+        <Document lang="en" title="T" {...(dicranum === undefined ? {} : { dicranum })}>
           {null}
         </Document>,
       );
     expect(html(true)).toContain('<html lang="en" data-ui="newspaper">');
-    expect(html(true)).toContain(`<link rel="stylesheet" href="${CLIENT.dicra}">`);
-    expect(html()).not.toContain("dicra");
+    expect(html(true)).toContain(`<link rel="stylesheet" href="${CLIENT.dicranum}">`);
+    expect(html()).not.toContain("dicranum");
     expect(html()).not.toContain("data-ui");
   });
 

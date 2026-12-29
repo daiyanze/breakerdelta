@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The page a link in an email lands on (#145, boards 30 and 31: "You are
  * unsubscribed."; #148, boards 36 to 38: "You are in.", "That link has
@@ -10,7 +10,7 @@
  * hidden fields it gives (the subscription backend's, #81), so nothing here
  * runs a script or knows what the buttons do. Styles: `MailAnswer.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Mascot, type MascotProps } from "../Mascot/Mascot.tsx";
 

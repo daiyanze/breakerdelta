@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A text with its matched words marked (#142): the query layer gives each
  * match as a range in UTF-16 code units, the unit `String.slice` counts in.
@@ -6,7 +6,7 @@
  * out, so a stale range can never cut a word in the wrong place. The text
  * stays plain strings, escaped by the renderer like any other.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 
 /** A matched range, `[start, end)`. */
 export interface MarkRange {

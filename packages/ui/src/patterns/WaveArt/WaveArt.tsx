@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A wave's own picture (ADR 0031, section 5;
  * `design/system/components/WaveArt`): drawn by code where a news image
@@ -11,7 +11,7 @@
  * theme a night one (`WaveArt.css`). Decoration only: hidden from
  * assistive technology, the frame's line says what it is.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { LighthouseShape } from "../Footer/Footer.tsx";
 
 export interface WaveArtProps {

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The text pages (#150, boards 41 to 43): `/privacy` and `/terms`, each in
  * every enabled language, on the `TextPage` template. Their text is the
@@ -15,7 +15,7 @@
 import { type Language, SettingsSchema, type SiteMeta } from "@bd/contracts";
 import { type TextBlock, type TextLine, TextPage, type TextSection } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { siteFooter } from "./footer.tsx";

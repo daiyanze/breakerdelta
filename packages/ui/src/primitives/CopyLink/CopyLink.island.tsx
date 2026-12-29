@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The Copy link button (#125; boards 03 and 04, `Button` README: "次要：…话题页的
  * Copy link"): a secondary `Button` that copies a page's address and then
@@ -16,7 +16,7 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import { signal } from "dicra";
+import { signal } from "dicranum";
 import { island } from "../../runtime/island.ts";
 import { Button } from "../Button/Button.tsx";
 

@@ -6,7 +6,7 @@
  */
 import type { Language, ReadQueries } from "@bd/contracts";
 import { renderDocument } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "./languages.ts";
 import { ABOUT_PATH, aboutPage } from "./pages/about.tsx";
 import { ARCHIVE_PATH, archivePage } from "./pages/archive.tsx";

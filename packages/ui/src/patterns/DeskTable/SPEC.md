@@ -6,8 +6,8 @@ A table on the desk that is searched and sorted: the scans
 (`apps/web/src/core/pages/desk-tabs.tsx`) and the mail's recent sends
 (`DeskMail`). An island, `/client/DeskTable.island.js`: the server writes the
 first rows, so the table reads without script; the fields and the headings
-work once it runs. The table and the fields are dicra's (ADR 0046), so the
-page renders `<Document dicra>`.
+work once it runs. The table and the fields are dicranum's (ADR 0046), so the
+page renders `<Document dicranum>`.
 
 ## Design
 
@@ -15,7 +15,7 @@ page renders `<Document dicra>`.
   this repeats: thin lines between rows, no box, small bold headings.
 - `design/boards/Admin2.dc.html` (board 24): what the Scans tab says of a
   scan. It drew a list; a table since ADR 0046, step 3.
-- On a phone each row is a card (dicra's `narrow="cards"`).
+- On a phone each row is a card (dicranum's `narrow="cards"`).
 - Tokens: `space-1` to `space-5`, `type-small`, `control-min-height`,
   `--desk-measure`.
 

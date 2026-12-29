@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The content of the desk's tabs (#140, board 24): what an editor
  * does in the desk.
@@ -51,9 +51,9 @@ import {
   WhatHappened,
 } from "@bd/ui/patterns";
 import { Button, Notice } from "@bd/ui/primitives";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { LANGUAGE_NAMES, STRINGS, type StringKey, type Translate } from "../strings/index.ts";
-import { dicraWords } from "./dicra-words.ts";
+import { dicranumWords } from "./dicranum-words.ts";
 import { chainWarnings, type SummariesOutcome, summariesForm } from "./setup-summaries.tsx";
 
 /** Where each tab's forms post. */
@@ -484,7 +484,7 @@ export function settingsTab(
           placeholder={t("desktab.groupsFindHint")}
           rows={data.groups.map((g) => `group-${g.id}`)}
           count={STRINGS[lang]["desktab.groupsCount"]}
-          words={dicraWords(lang)}
+          words={dicranumWords(lang)}
         />
         {data.groups.map((g) => (
           <DeskRow
@@ -1271,7 +1271,7 @@ export function scansTab(
         rows={data.scans.map((scan) => scanRow(t, scan))}
         search={{ label: t("desktab.search"), placeholder: t("desktab.rnFind") }}
         choice={{ column: "state", label: t("desktab.rnC.state") }}
-        words={{ ...dicraWords(lang), none: t("desktab.noRow") }}
+        words={{ ...dicranumWords(lang), none: t("desktab.noRow") }}
       />
     </>
   );

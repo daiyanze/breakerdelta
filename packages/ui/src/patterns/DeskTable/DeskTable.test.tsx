@@ -1,6 +1,6 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { render } from "dicra";
+import { render } from "dicranum";
 import { enterDom, settle } from "../../testing/dom.ts";
 import DeskTable, { type DeskTableProps } from "./DeskTable.island.tsx";
 import tableStates from "./DeskTable.states.tsx";

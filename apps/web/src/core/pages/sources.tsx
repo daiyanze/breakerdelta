@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The sources page, `/sources` (boards 15 and 16), and a source group's own
  * page, `/sources/<group>` (boards 22 and 23), issue 136. Both read the
@@ -28,7 +28,7 @@ import type {
 } from "@bd/contracts";
 import { kindOf, PageHero, SourceList, type SourceListRow } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -135,8 +135,8 @@ export function sourcesShell(
   title: string,
   description: string,
   main: JSX.Element,
-  /** The page draws dicra's components (the data page). */
-  dicra = false,
+  /** The page draws dicranum's components (the data page). */
+  dicranum = false,
 ): JSX.Element {
   const full = `${title} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
@@ -152,7 +152,7 @@ export function sourcesShell(
       title={full}
       head={languages.head}
       data={languages.data}
-      {...(dicra ? { dicra: true as const } : {})}
+      {...(dicranum ? { dicranum: true as const } : {})}
     >
       {pageMasthead({
         lang: ctx.lang,

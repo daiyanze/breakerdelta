@@ -11,8 +11,8 @@ will leave them. Run it again when a page or a component changes much.
 All on the local site over the fixtures, in headless Chromium (the browser
 `bun run ui:browser` installs), with no network:
 
-- `acceptance/m3-17-a11y-perf/audit.ts` (run by
-  `node acceptance/m3-17-a11y-perf/1-check-note.mjs`): every route (front
+- An audit script (since removed; it is in the git history as
+  `acceptance/m3-17-a11y-perf/audit.ts`): every route (front
   page, a topic, track record, search with and without a query, sources, a
   source group, echoes, changes, an unknown path) in English, Chinese and
   Japanese over `busy`, and in English over `fresh` and `quiet`: 48 pages,

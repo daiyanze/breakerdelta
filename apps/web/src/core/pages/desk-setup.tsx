@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The desk's first-run setup (#153, board 46): what `/admin` shows until
  * setup is finished, under the desk's bar. Five steps (the board's four and
@@ -22,7 +22,7 @@ import type {
 import { DeskField, DeskSetup, DeskSetupStatus, type DeskSetupStep } from "@bd/ui/patterns";
 import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { type Translate, translator } from "../strings/index.ts";
 import { DESK_PATH, deskBar } from "./desk.tsx";
 import { siteHead } from "./head.tsx";

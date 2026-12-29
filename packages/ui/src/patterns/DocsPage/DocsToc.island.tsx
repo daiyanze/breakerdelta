@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The docs page's contents follow the reader (ADR 0028, amendment of
  * 2026-12-13): in the right-hand column, the entry of the section being read
@@ -16,7 +16,7 @@
  *
  * It imports `island.ts` only, so the renderer never reaches its bundle.
  */
-import { listen, onCleanup, onMount } from "dicra";
+import { listen, onCleanup, onMount } from "dicranum";
 import { island } from "../../runtime/island.ts";
 
 /** The share of the window's height a heading must pass to count as being read. */

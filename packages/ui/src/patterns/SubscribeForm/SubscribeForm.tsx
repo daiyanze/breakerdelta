@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The subscribe form in the footer (#145, board 32) in each of its six
  * states: resting, sending, sent, not an email address, already
@@ -7,7 +7,7 @@
  * Breaker the gull flying and the message, drawn here without script.
  * Styles: `SubscribeForm.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
 import type { SubscribeFormProps } from "./form.ts";

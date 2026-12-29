@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The landing page's front page (owner, 2026-12-28; SPEC.md): the page set
  * as one newspaper front page about the product. A banner headline and its
@@ -8,7 +8,7 @@
  * beats and pages. Server-rendered; the coupon's form and the notices'
  * copy buttons are the page's own islands.
  */
-import type { Child, JSX } from "dicra/jsx-runtime";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import CopyLink from "../../primitives/CopyLink/CopyLink.island.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";

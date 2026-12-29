@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * Where the links in the emails land (#148, boards 36 to 38; #145, boards
  * 30 and 31): "You are in." when the confirm link is good, opened the
@@ -24,7 +24,7 @@ import type { SiteMeta } from "@bd/contracts";
 import type { SubscriberView } from "@bd/ports";
 import { MailAnswer, type MailAnswerProps } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
