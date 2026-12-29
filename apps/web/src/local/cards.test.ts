@@ -171,7 +171,7 @@ describe("the topic page", () => {
       [`/ja/topic/${SLUG}`, "ja", "画像を保存"],
     ]) {
       expect(save(await (await get(path as string)).text())).toBe(
-        `<a class="Button" href="/og/topic/${SLUG}/${lang}-tall.png" download="${SLUG}-${lang}.png" data-variant="secondary">${label}</a>`,
+        `<a class="btn" data-size="small" href="/og/topic/${SLUG}/${lang}-tall.png" download="${SLUG}-${lang}.png">${label}</a>`,
       );
     }
   });

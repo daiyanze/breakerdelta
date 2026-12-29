@@ -12,6 +12,7 @@
  * Every choice can be changed later in Settings: the step's "Change" link
  * opens the Settings tab (`?tab=` shows the tabs while setup is open).
  */
+
 import type { Language } from "@bd/contracts";
 import type {
   DeskNameRefusal,
@@ -20,8 +21,8 @@ import type {
   DeskSetup as SetupState,
 } from "@bd/ports";
 import { DeskField, DeskSetup, DeskSetupStatus, type DeskSetupStep } from "@bd/ui/patterns";
-import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
+import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { type Translate, translator } from "../strings/index.ts";
 import { DESK_PATH, deskBar } from "./desk.tsx";
@@ -133,7 +134,7 @@ export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
       <>
         <p>{setup.firstScan === "failed" ? t("setup.failed") : t("setup.s4d")}</p>
         <form method="post" action={SETUP_SCAN_PATH}>
-          <Button type="submit" variant="solid">
+          <Button type="submit" kind="main">
             {setup.firstScan === "failed" ? t("setup.again") : t("setup.s4")}
           </Button>
         </form>
@@ -176,7 +177,7 @@ export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
               </DeskSetupStatus>
             )}
             <p>
-              <Button type="submit" variant="solid">
+              <Button type="submit" kind="main">
                 {t("setup.save")}
               </Button>
             </p>
@@ -227,7 +228,7 @@ export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
               }}
             />
             <p>
-              <Button type="submit" variant="solid">
+              <Button type="submit" kind="main">
                 {t("setup.save")}
               </Button>
             </p>

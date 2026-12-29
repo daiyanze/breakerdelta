@@ -19,8 +19,8 @@
  * once (`role="alert"`). The password is a plain form that posts to the
  * address the page gives: not an island. Styles: `DeskSignIn.css`.
  */
+import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
 
 /**
@@ -105,10 +105,9 @@ export function DeskSignIn(props: DeskSignInProps): JSX.Element {
         ) : (
           <form class="DeskSignIn-form" method="post" action={password.action}>
             {password.paused === true ? null : (
-              <label class="DeskSignIn-label">
+              <label class="DeskSignIn-label fld">
                 {password.label}
                 <input
-                  class="DeskSignIn-field"
                   type="password"
                   name={password.field}
                   autocomplete="current-password"
@@ -122,7 +121,7 @@ export function DeskSignIn(props: DeskSignInProps): JSX.Element {
             {alert}
             <Button
               type="submit"
-              variant="solid"
+              kind="main"
               {...(password.paused === true ? { disabled: true } : {})}
             >
               {password.button}
@@ -130,7 +129,7 @@ export function DeskSignIn(props: DeskSignInProps): JSX.Element {
           </form>
         )}
         {props.go === undefined ? null : (
-          <Button href={props.go.href} variant="solid">
+          <Button href={props.go.href} kind="main">
             {props.go.text}
           </Button>
         )}

@@ -93,7 +93,7 @@ describe("the list of runs", () => {
       "wave_formed",
     ]);
     expect(html).toContain(
-      '<p class="ChangeRows-earlier"><a class="Button" href="/changes?before=20261119T0200">Show earlier editions</a></p>',
+      '<p class="ChangeRows-earlier"><a class="btn" href="/changes?before=20261119T0200">Show earlier editions</a></p>',
     );
     expect(html).not.toContain("ChangeRows-empty");
   });

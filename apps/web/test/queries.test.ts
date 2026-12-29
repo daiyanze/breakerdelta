@@ -400,7 +400,7 @@ describe("the papers of an edition's page on the database", () => {
         .slice(-4, -1)
         .reverse()
         .map((slot) => `/edition/${slot}`);
-      const back = '<a class="Button" href="/" data-variant="secondary">';
+      const back = '<a class="btn" data-size="small" href="/">';
       expect(front).not.toContain(back);
       for (const href of papers) {
         const page = await get(href);

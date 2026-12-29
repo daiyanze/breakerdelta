@@ -16,6 +16,7 @@
  * month. A kind or a period that is none, and a period with no wave, is not
  * found.
  */
+
 import {
   type Language,
   REPORT_WAVES_MAX,
@@ -37,8 +38,8 @@ import {
   type ReportPart,
   type ReportWaveRow,
 } from "@bd/ui/patterns";
-import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
+import { Button } from "dicranum";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -363,7 +364,7 @@ export async function reportsPage(ctx: RouteContext): Promise<RouteResult> {
           {/* The editions from before 1.0 (ADR 0029), when the site has any. */}
           {old === null ? null : (
             <p>
-              <Button variant="secondary" href={pathIn(ARCHIVE_PATH, ctx.lang, meta)}>
+              <Button size="small" href={pathIn(ARCHIVE_PATH, ctx.lang, meta)}>
                 {t("reports.before")}
               </Button>
             </p>

@@ -67,7 +67,7 @@ export function Clippings(props: ClippingsProps): JSX.Element {
         <List items={props.items} />
         {rest === undefined ? null : (
           <details class="Clippings-rest" open={props.open === true}>
-            <summary class="Button Clippings-all">
+            <summary class="btn Clippings-all">
               <span class="Clippings-more">{rest.all}</span>
               <span class="Clippings-fewer">{rest.fewer}</span>
             </summary>

@@ -14,12 +14,8 @@ page (default light, English); the links at its top go to the other five.
   `<body>`: "This page: light, English.", the links to the six pages, and
   the start of a list of every component with its layer and state names; the
   2000 characters end inside that list. The file `get` saved has the whole
-  list, in this order: `Button (primitives): default, solid, secondary,
-  link, long, zh, ja`, `CopyLink (primitives): default, copied, failed,
-  long, zh, ja`, `Filters (primitives): default, counts, long, zh,
-  ja`, `Notice (primitives): default, low, tall, long, zh, ja,
-  correction`, `SearchEntry
-  (primitives): default, long, zh, ja`, `ThemeSwitch (primitives): default,
+  list, in this order: `CopyLink (primitives): default, copied, failed,
+  long, zh, ja`, `Notice (primitives): default, zh`, `ThemeSwitch (primitives): default,
   long, zh, ja`, `Band (patterns): default, note, link, long, zh, ja, art,
   art-link, front`,
   `Clipping (patterns): default, later, no-link, long, zh, ja`, `Clippings

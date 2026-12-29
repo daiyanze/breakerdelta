@@ -56,7 +56,7 @@ describe("an edition has its own URL", () => {
     // The dateline names the edition; under the news, the way back.
     expect(page).toContain('<span class="LandingNameplate-edition">No. 41 11:00 edition</span>');
     expect(page).toContain(
-      '<a class="Button" href="/" data-variant="secondary">Back to the latest edition</a>',
+      '<a class="btn" data-size="small" href="/">Back to the latest edition</a>',
     );
     // The whole page is that edition's: its waves, not the latest ones.
     const then = (await busy.edition({ slot: OLDER }))?.ranking.map((r) => r.slug) ?? [];

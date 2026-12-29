@@ -31,7 +31,7 @@ site's own 404 uses it too (`apps/web`, owner, 2026-12-28).
   the CJK headline weight and title line on a Chinese or Japanese page.
   The text is `body` in `ink-2`.
 - Two buttons, as the approved picture shows: the front page is the
-  `solid` `Button`, the beat the outlined one. The
+  dicranum's main `Button`, the beat the outlined one. The
   `EmptyState` README allows one button; this page is the owner's exception.
 - Nothing moves.
 

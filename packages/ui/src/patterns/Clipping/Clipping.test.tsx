@@ -74,7 +74,7 @@ describe("the clippings' markup", () => {
   test("the rest is a details with the button as its summary, closed, and no island", () => {
     const html = body(<Clippings {...props} />);
     expect(html).toContain(
-      '<details class="Clippings-rest"><summary class="Button Clippings-all"><span class="Clippings-more">Read all 3 echoes</span>',
+      '<details class="Clippings-rest"><summary class="btn Clippings-all"><span class="Clippings-more">Read all 3 echoes</span>',
     );
     expect(html.indexOf("</ol>")).toBeLessThan(html.indexOf("<details"));
     expect(html).not.toContain("bd-island");

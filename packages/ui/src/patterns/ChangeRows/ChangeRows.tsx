@@ -5,8 +5,8 @@
  * its `ChangeRow`s under one another; then the link to earlier runs. With no
  * run it is one sentence. Styles: `ChangeRows.css`.
  */
+import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
 import { Band } from "../Band/Band.tsx";
 import { ChangeRow, type ChangeRowProps } from "../ChangeRow/ChangeRow.tsx";
 

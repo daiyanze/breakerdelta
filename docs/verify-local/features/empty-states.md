@@ -18,7 +18,7 @@ fixture's edition and site meta.
 
 - `get /` on `fresh`: `<main>` holds only `<section class="EmptyState">`,
   the heading "No waves yet.", "The first scan runs at 15:00." (the set's
-  `nextRunAt`, 15:00 in Tokyo) and one link, `<a class="Button"
+  `nextRunAt`, 15:00 in Tokyo) and one link, `<a class="btn"
   href="/data#sources">Check the sources</a>`, then the sunrise, `<svg
   class="EmptyState-sunrise"` named "A calm sea at sunrise with a small
   sailboat" (boards 17 and 18). The strip: "Sea state: flat.",

@@ -16,8 +16,8 @@
  * and the stylesheet shows one, so the page needs no script to move it. Not
  * an island. The masthead is the page's, above this. Styles: `DocsPage.css`.
  */
+import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
 import { MAIN_ID } from "../../runtime/index.ts";
 import { type CopyWords, type TextSection, textBlock } from "../TextPage/TextPage.tsx";
 import DocsToc from "./DocsToc.island.tsx";
@@ -112,16 +112,17 @@ function searchForm(s: NonNullable<DocsPageProps["search"]>, fold: boolean): JSX
   return (
     <search class={fold ? "DocsPage-search DocsPage-searchFold" : "DocsPage-search"}>
       <form class="DocsPage-searchForm" action={s.action} method="get">
-        <input
-          class="DocsPage-searchField"
-          type="search"
-          name="q"
-          value={s.query ?? ""}
-          aria-label={s.label}
-          placeholder={s.label}
-          autocomplete="off"
-        />
-        <Button type="submit" variant="secondary">
+        <span class="DocsPage-searchField fld">
+          <input
+            type="search"
+            name="q"
+            value={s.query ?? ""}
+            aria-label={s.label}
+            placeholder={s.label}
+            autocomplete="off"
+          />
+        </span>
+        <Button type="submit" size="small">
           {s.button}
         </Button>
       </form>

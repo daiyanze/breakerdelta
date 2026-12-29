@@ -24,6 +24,7 @@
  * Text that comes from the content (topic titles, reasons, notes, echo
  * titles) is shown as stored, in its own language.
  */
+
 import { type Language, LanguageSchema } from "@bd/contracts";
 import type {
   DeskDeletableList,
@@ -50,7 +51,8 @@ import {
   type DeskTableRow,
   WhatHappened,
 } from "@bd/ui/patterns";
-import { Button, Notice } from "@bd/ui/primitives";
+import { Notice } from "@bd/ui/primitives";
+import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { LANGUAGE_NAMES, STRINGS, type StringKey, type Translate } from "../strings/index.ts";
 import { dicranumWords } from "./dicranum-words.ts";
@@ -503,7 +505,7 @@ export function settingsTab(
           />
         ))}
         <p>
-          <Button type="submit" variant="solid">
+          <Button type="submit" kind="main">
             {t("desk.save")}
           </Button>{" "}
           <Button href="/admin/settings">{t("desk.hist")}</Button>
@@ -854,7 +856,7 @@ function StepForm(props: {
         {hidden({ ...base, step: "send" })}
         <p>{t("desktab.imageI")}</p>
         <p>
-          <Button type="submit" name="hidden" value="1" variant="solid">
+          <Button type="submit" name="hidden" value="1" kind="main">
             {t("desktab.imageHide")}
           </Button>{" "}
           <Button type="submit" name="hidden" value="0">
@@ -874,7 +876,7 @@ function StepForm(props: {
           control={{ kind: "text", name: "name", value: step.name ?? topic.name, required: true }}
         />
         <p>
-          <Button type="submit" variant="solid">
+          <Button type="submit" kind="main">
             {t("desktab.renameB")}
           </Button>
         </p>
@@ -1068,11 +1070,9 @@ export function correctionsTab(
       >
         {form.action === "correct" ? (
           <Notice
-            correction={{
-              title: t("summary.correction", { when: when(now) }),
-              text,
-              kept: t("summary.correction.kept"),
-            }}
+            title={t("summary.correction", { when: when(now) })}
+            text={text}
+            kept={t("summary.correction.kept")}
           />
         ) : (
           <WhatHappened
@@ -1150,7 +1150,7 @@ export function correctionsTab(
           control={{ kind: "textarea", name: "note", value: form?.note ?? "", rows: 4 }}
         />
         <p>
-          <Button type="submit" variant="solid">
+          <Button type="submit" kind="main">
             {t("desk.fxB")}
           </Button>
         </p>

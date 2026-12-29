@@ -234,15 +234,6 @@
     }
   }
 
-  /* dicranum's fields, at the site's control height (issue 112). */
-  .fld-btn {
-    min-height: var(--control-min-height);
-  }
-
-  .DataDesk .fld input {
-    min-height: var(--control-min-height);
-  }
-
   .DataDesk-link {
     display: inline-flex;
     align-items: center;

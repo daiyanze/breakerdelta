@@ -473,7 +473,7 @@
     text-wrap: balance;
   }
 
-  .LandingFront-coupon > .Button {
+  .LandingFront-coupon > .btn {
     align-self: center;
   }
 
@@ -590,11 +590,11 @@
     margin: 0;
   }
 
-  .LandingFront-ad .Button {
+  .LandingFront-ad .btn {
     align-self: start;
   }
 
-  .LandingFront-ad:nth-child(2) .Button {
+  .LandingFront-ad:nth-child(2) .btn {
     align-self: center;
   }
 

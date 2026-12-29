@@ -14,10 +14,6 @@
     &[hidden] {
       display: none;
     }
-
-    & .fld input {
-      min-height: var(--control-min-height);
-    }
   }
 
   .DeskFind-count {

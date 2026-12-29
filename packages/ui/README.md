@@ -16,17 +16,18 @@ other data file, not even one in `src/tokens`.
 | --- | --- | --- |
 | `tokens` | values and CSS variables from `design/system/tokens.json`, the font faces | `design/system/tokens.json` |
 | `runtime` | `Document`, `renderDocument`, `island`, `states`, the loader | `tokens`, `dicranum`, `dicranum/jsx-runtime`, `dicranum/server`, `dicranum/hydrate` |
-| `primitives` | Button, Menu, Tabs, Notice, form fields, Icon | the two above, `dicranum`, `dicranum/jsx-runtime`, `dicranum/filters` |
+| `primitives` | CopyLink, Notice, ThemeSwitch: small parts dicranum has none of | the two above, `dicranum`, `dicranum/jsx-runtime`, `dicranum/filters` |
 | `patterns` | Band, Masthead, Newsstand and the other Tide Paper parts | the three above, `dicranum` as in `primitives`, `@bd/contracts` types |
 | `styles` | `uiCss()`: the whole stylesheet as text | `tokens`, the components' `.css` |
 | `catalog` | every component's states, for `/_catalog` | the layers, `dicranum` as in `primitives` |
 | `build` | `buildClient()`: the client files, bundled with Bun | everything above, `bun`, `node:` |
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
-(#271) and `primitives` (#272) exist today; `patterns` holds `BackIssues` (with its island), `Band`,
-`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DeskBar`, `DeskFind` (an island), `DeskSetting` (an island), `DeskTable` (an island), `DeskSignIn`, `DeskTabs` (with its island), `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults` and `SourceTile` (with its island), `primitives` `Button`,
-`Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
-lists them. A file directly under `src/` is
+(#271) and `primitives` (#272) exist today; `catalog` (#258)
+lists every component of `primitives` and `patterns`. Buttons, tabs, fields,
+tables and charts are dicranum's own (`import { Button } from "dicranum"`),
+in its newspaper theme, which `styles/dicranum.ts` joins to the tokens; no
+component here draws a control dicranum has. A file directly under `src/` is
 under no rule and fails `check-deps`.
 
 ## `@bd/ui/runtime` and `@bd/ui/patterns`
@@ -80,17 +81,6 @@ under no rule and fails `check-deps`.
   (`styles/base.css`).
 - `states(Component, { name: props })` lists a component's states for the
   catalog; the props are checked against the component's.
-- `BackIssues` (`patterns/BackIssues`, boards 01 and 02, #117): the Earlier
-  pile at the newsstand's left end and the Back issues drawer it opens, a
-  `<details>`: a row of days (`Filters`, each a URL) and a place per run of
-  the day, a printed run an `EditionPaper`, one still to come a dashed paper,
-  one that did not finish an empty place. Opening and shutting slide
-  (`::details-content`; at once under reduced motion). The Close button, with
-  Escape and the focus back on the pile, is its island. Five to a row on
-  phones. Values: `BACK_ISSUES` (`--back-issues-*`). Classes `.BackIssues`,
-  `-pile`, `-sheet`, `-earlier`, `-held`, `-drawer`, `-panel`, `-head`,
-  `-name`, `-close`, `-list`, `-place`, `-later`, `-missed`, `-time`,
-  `-text`, `-note`. `SPEC.md` in its folder.
 - `Band` (`patterns/Band`): a section with its name in the rail. Classes
   `.Band` and `.Band-rail`, `.Band-name`, `.Band-note`, `.Band-body`; the
   heading's id is `band-<id>`. With `aside` it is the front page's band
@@ -156,12 +146,6 @@ under no rule and fails `check-deps`.
   motion is allowed. It takes the height and a finished `label` that names
   the number of sheets. Classes `.EchoStack`, `-sheet`, `-blue`, `-sky`,
   `-top`, `-base`.
-- `EditionPaper` (`patterns/EditionPaper`, boards 01 and 02, #116): one run
-  as a small newspaper, a link with its time, three bars (wave height ÷ 2,
-  in percent) and the waves up; the selected one has `aria-current`.
-  Values: `EDITION_PAPER` (`--edition-paper-*`). Classes `.EditionPaper`,
-  `-sheet`, `-time`, `-bar` (`data-bar`, `data-formed`), `-up`. `SPEC.md`
-  in its folder.
 - `EmptyState` (`patterns/EmptyState`, boards 17 to 19, #137): one paragraph
   where a page has nothing to show yet: an italic title (`section`), a
   sentence in `ink-2` and at most one button (the props take one action),
@@ -170,15 +154,6 @@ under no rule and fails `check-deps`.
   The front page's first run, a run with no wave and a stopped site; the
   list pages can use it the same way. Classes `.EmptyState`, `-body`, `-title`,
   `-text`, `-sunrise`. `SPEC.md` in its folder.
-- `Headline` (`patterns/Headline`, boards 01 and 02, #119): the front
-  page's three tiers of headlines, the lead (red kicker, headline, echo
-  stack, height, a trend line that draws itself once) and ranks 2 and 3,
-  then 4 to 6, in newspaper columns. A headline's size is `base + height ÷
-  200 × span` per tier (`HEADLINE` in the supplement), set by its CSS from
-  the title's three-digit `data-height`, so no style attribute. It takes
-  finished text. Classes `.Headline`, `-lead`, `-story`, `-second`,
-  `-third`, `-columns`, `-title`, `-fading`, `-link`, `-number`, `-new`,
-  `-kicker`, `-figures`, `-trend`, `-chart`, `-note`, `-meta`, `-key`.
 - `LanguageMenu` (`patterns/LanguageMenu`, boards 01 and 02, #107): links to
   the same page in each language inside a `<details>`, so it opens without
   JavaScript; the current one has `aria-current`. It takes finished text:
@@ -201,46 +176,10 @@ under no rule and fails `check-deps`.
   and pink are `MASCOT_COLORS`, its widths `MASCOT_WIDTH` (`--mascot-*`).
   Classes `.Mascot` (`data-mascot`, `data-pose`) and one per paint,
   `-fill-<paint>` and `-stroke-<paint>`. `SPEC.md` in its folder.
-- `Newsstand` (`patterns/Newsstand`, boards 01 and 02, #116): the first
-  thing on the front page: the sign, the awning, the row of `EditionPaper`s
-  (newest first in the markup, newest on the right), the next edition,
-  the counter, then the Earlier pile and its drawer (`BackIssues`), and the
-  cat (`NewsstandCat`) at the roof's right end. How many papers show, and
-  whether the cat fits, is `styles/papers.ts`: container
-  queries worked out from the tokens, the oldest hidden first. Values:
-  `NEWSSTAND` (`--newsstand-*`), `NEWSSTAND_PAPERS`. Classes `.Newsstand`,
-  `-roof`, `-sign`, `-back`, `-long`, `-short`, `-cat`, `-awning` (`-desktop`,
-  `-phone`), `-stripe` (`-red`), `-edge`, `-stand`, `-papers`, `-paper`,
-  `-counter`. `SPEC.md` in its folder.
-- `NewsstandCat` (`patterns/NewsstandCat`, an island, boards 01 and 02,
-  #118): Delta the cat on the newsstand's roof, the Mascot's `napping`,
-  `half-awake` and `standing` poses on top of each other, one shown at a
-  time and cut off at the roof line. Asleep, its tail flicks; a click wakes
-  it, a double click sends it behind the stand for 5 seconds. Decoration:
-  `aria-hidden`, no focus, the clicks only change the drawing. Every
-  movement, and every rule that reads its `data-state`, is inside
-  `prefers-reduced-motion: no-preference`, and the island ignores clicks
-  with motion reduced. Values: `NEWSSTAND_CAT` (`--newsstand-cat-*`).
-  Classes `.NewsstandCat` (`data-state`), `-body`, `-pose`, `-asleep`,
-  `-awake`, `-standing`. `SPEC.md` in its folder.
-- `NextEdition` (`patterns/NextEdition`, an island, #116): the next run's
-  time and a countdown by the reader's clock, a tied bundle on desktop and
-  a dashed ghost paper on phones; without JavaScript the time alone.
-  Classes `.NextEdition`, `-bundle`, `-fold`, `-string`, `-upright`,
-  `-label`, `-name`, `-time`, `-in`. `SPEC.md` in its folder.
-- `Notice` (`primitives/Notice`, #122, #127): the double-ruled notice, in its
-  correction form (a red title and what changed, `data-kind="correction"`) or
-  its ebb form: a ripple whose amplitude follows the height (`RIPPLE`), the
-  topic's name, an obituary-style sentence and the height now, all as
-  finished text. `FadingNotices` (`patterns/FadingNotices`) is the front
-  page's section of them in a `Band`, the rail's link and sunset passed
-  through the band's `rail`; with no notice it is one sentence. Classes
-  `.Notice`, `-ripple`, `-ripple-line`, `-title`, `-link`, `-text`,
-  `-now`, `-change`; `.FadingNotices`, `-rail`, `-flat`, `-sunset`, `-list`,
-  `-item`, `-none`.
+- `Notice` (`primitives/Notice`, #127): the double-ruled correction notice.
+  Classes `.Notice`, `-title`, `-change`. `SPEC.md` in its folder.
 - `PageHero` (`patterns/PageHero`, boards 11 to 16, #133): a list page's
-  header: the page's `h1`, its explanation, and a row of `Filters` where
-  the page has them. The title and the explanation sit side by side and
+  header: the page's `h1`, and its explanation. The title and the explanation sit side by side and
   stack when the header is too narrow for both columns. It takes finished
   text and ready hrefs. Classes `.PageHero`, `-head`, `-title`, `-text`.
   `SPEC.md` in its folder.
@@ -264,19 +203,6 @@ under no rule and fails `check-deps`.
   (`--sources-*`). Classes `.SourceRow`, `-source`, `-link`,
   `-description`, `-count`, `-bar`, `-track`, `-value`, `-number`,
   `-status`; `.SourceList`, `-item`. `SPEC.md` in each folder.
-- `SourceHeader`, `ScanHistory`, `SourceEchoes` and `SourceMembers` (`patterns`, boards 22
-  and 23, #136): a source group's page. The breadcrumb, the large tile and
-  name as the `h1`, the sentence and the figures with the status; the last
-  scans as a strip of cells (reported, late, missed by shape and colour)
-  with a legend and the counts; the day's echoes, each a row linking to
-  the original. The waves the group took part in are `RelatedWaves` with
-  a note and no link; last, who is inside: the member names in columns.
-  Classes `.SourceHeader`, `-crumbs`, `-home`, `-here`,
-  `-head`, `-title`, `-text`, `-figures`, `-figure`, `-value`, `-label`;
-  `.ScanHistory`, `-strip`, `-reported`, `-late`, `-missed`, `-cross`,
-  `-legend`, `-item`, `-key`, `-summary`, `-empty`; `.SourceEchoes`,
-  `-list`, `-item`, `-row`, `-time`, `-title`, `-note`, `-empty`;
-  `.SourceMembers`, `-item`. `SPEC.md` in each folder.
 - `Footer` (`patterns/Footer`, #111; the owner's mockups of 2026-12-28): the footer every
   public page ends with: the subscribe form (`SubscribeForm`, left out
   with no `subscribe` prop, when the site sends no email), the links and the notes,
@@ -322,18 +248,6 @@ under no rule and fails `check-deps`.
   `-dots`, `-dot`, `-ring`, `-save` (Save image, phones only, #129). Values:
   `TOPIC` (`--topic-*`). `SPEC.md` in its
   folder.
-- `WaveLife` (`patterns/WaveLife`, boards 03 and 04, #126): the topic
-  page's chart of one wave's height over time, stretched to its box with
-  strokes and dots that keep their size. Its moments are italic labels over
-  it on desktop, in blocks that never share a grid column (`life.ts`, which
-  says why no label can cover another), and a list under it on phones; a
-  screen reader gets a summary, the list and a table of the heights. Values:
-  `LIFE` (`--life-*`). Classes `.WaveLife`, `-name`, `-chart`, `-labels`,
-  `-block` (`data-column`), `-block-end`, `-label`, `-became`, `-plot`,
-  `-area`, `-leader`, `-line`, `-water`, `-formed`, `-dot` (`-formed`,
-  `-moment`, `-last`, `-edge`, `-fill`), `-axis`, `-tick`, `-tick-wide`,
-  `-tick-mark`, `-tick-label`, `-list`, `-item`, `-time`, `-what`, `-table`,
-  `-note`. `SPEC.md` in its folder.
 - `WhatHappened` (`patterns/WhatHappened`, boards 03, 04 and 51, #127): the
   topic page's summary in a band: labels, corrections (`Notice`), the text
   with a drop cap, the version, the line that says a model wrote it, the
@@ -349,15 +263,10 @@ under no rule and fails `check-deps`.
   `-source`, `-count`, `-title`, `-seen`; `.Clippings`, `-legend`, `-key`,
   `-tile`, `-list`, `-item`, `-rest`, `-all`, `-more`, `-fewer`. `SPEC.md`
   in each folder.
-- `RelatedWaves` (`patterns/RelatedWaves`, boards 03 and 04, #128): "Also up
-  right now", a few waves with their height, headline and change, sized by
-  height as on the front page. Values: `RELATED` (`--related-*`). Classes
-  `.RelatedWaves`, `-wave`, `-number`, `-new`, `-text`, `-title`, `-delta`.
-  `SPEC.md` in its folder.
 - `SearchBox`, `SearchResults` and `SearchNone` (`patterns`, boards 26 to
   28, #142): the search page. `SearchBox` is its header, a plain GET form
   whose large box is the header itself, the label the page's `h1`, then the
-  sentence of counts (`role="status"`) and the `Filters`. `SearchResults`
+  sentence of counts (`role="status"`) and dicranum's `LinkTabs` as filters. `SearchResults`
   is a `Band` per section (Waves, Echoes, Sources), rows that are links with
   the matched words in `<mark>` (`markedParts`: the read contract's UTF-16
   ranges, sorted, merged, and left out when they do not fit), an up wave's
@@ -375,55 +284,14 @@ under no rule and fails `check-deps`.
   choice. Props `toDark` and `toLight`, its name in each theme, as finished
   text (the site passes them from its string tables); the stylesheet shows
   the one that applies. `SPEC.md` in its folder.
-- `Button` (`primitives/Button`, #112): the one button shape, a link with
-  `href`, else a `<button>`. `variant` `default` (2px, 48px high), `solid`
-  (the page's main action) or `secondary` (1px, 44px, small type), written
-  as `data-variant`. An icon before the text is `.Button-icon`.
-- `CopyLink` (`primitives/CopyLink`, an island, #125): the secondary button
+- `CopyLink` (`primitives/CopyLink`, an island, #125): dicranum's small button,
   that copies a page's address and then reads "Copied", or says the browser
   refused, without changing width. Hidden with scripting off. Classes
   `.CopyLink`, `-texts`, `-text`, `-other`, `-status`.
-- `SearchEntry` (`primitives/SearchEntry`, #112): the secondary button with
-  a magnifier that links to the search page; on phones the magnifier
-  alone, its label read out. Classes `.SearchEntry`, `-label`.
-- `Filters` (`primitives/Filters`, #112): a list page's filter items, each
-  its own URL, the current one `aria-current="page"`, `ink` behind `paper`.
-  Classes `.Filters`, `-item`.
 - No control is shorter than `--control-min-height`: `controlHeights`
   (`styles/checks.ts`) reads the sheet for every link, button and menu
   button class the catalog renders (`apps/web/src/local/controls.test.tsx`).
-- `Stamp`, `TicketStub`, `TicketStubs`, `VerdictMark`, `VerdictMarks`
-  (`patterns`, boards 01, 03, 06 and 07, #115): how a 14-day test and its
-  verdict are shown. A stamp's kind (`data-kind`) is told by its text and
-  its frame, a mark's by its shape, never by colour alone; a hovered stamp
-  or stub wobbles the stamp for 0.2 seconds, unless motion is reduced. The
-  values the design gives only in prose are `STAMP`, `STUB` and `MARK` in
-  `supplement.ts`. `SPEC.md` in each folder.
 
-- `RecordHero`, `WaveField` and `VerdictSteps` (`patterns`, boards 06 to
-  08, #130): the track record's overview. The header with the overall
-  score, or a sentence in its place while there is none; "Every wave so
-  far", the `VerdictMarks` as a field under a heavy rule; and "How a
-  verdict is made", numbered steps in a `Band` whose drawing is a rubber
-  stamp that bobs when motion is allowed. Finished text, no island. The
-  header's values are `PAGE_HERO`, the rest `RECORD` in `supplement.ts`
-  (`--page-hero-*`, `--record-*`); Chinese and Japanese headings take
-  `--cjk-title-*`. Classes `.RecordHero`, `-lead`, `-title`, `-note`,
-  `-side`, `-score`, `-value`, `-label`, `-none`, `-detail`; `.WaveField`,
-  `-text`, `-name`, `-note`, `-marks`, `-empty`; `.VerdictSteps`, `-step`,
-  `-number`, `-text`, `-art`, `-stamp`, `-blue`, `-solid`, `-red`,
-  `-paper`, `-line`. `SPEC.md` in each folder.
-- `Ledger` and `WriterScores` (`patterns`, boards 06 to 08, #131): the
-  track record's rows and its scores by summary writer, each in a `Band`.
-  A `Ledger` row is a stamp, the locked test, the wave, the evidence and
-  the dates: two lines on phones. With `more`, the rows past `LEDGER_ROWS`
-  (6) are in a `<details>` whose summary is a `.Button`; the overdue list
-  passes none. `WriterScores` draws a bar per writer, as SVG. Finished
-  text, no island. Their values are `LEDGER` in `supplement.ts`
-  (`--ledger-*`). Classes `.Ledger`, `-list`, `-row`, `-stamp`, `-main`,
-  `-call`, `-criterion`, `-topic`, `-evidence`, `-dates`, `-empty`,
-  `-more`, `-showAll`, `-showFewer`; `.WriterScores`, `-list`, `-row`,
-  `-text`, `-bar`, `-track`, `-rate`, `-empty`. `SPEC.md` in each folder.
 
 ## `@bd/ui/styles` and `@bd/ui/build`
 

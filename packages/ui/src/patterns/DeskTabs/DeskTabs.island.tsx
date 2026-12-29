@@ -8,7 +8,9 @@
  * Home or End on the row) selects the tab in place: it shows that panel,
  * hides the others by their `hidden` attribute, and puts the tab's address
  * in the location bar so a reload keeps it. A click with a modifier key
- * opens the link as usual.
+ * opens the link as usual. The row looks as dicranum's `Tabs` does (its
+ * `tabs` classes); it is not that component because the server draws every
+ * panel, for a page without scripts.
  *
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
@@ -66,28 +68,29 @@ function DeskTabs(props: DeskTabsListProps): JSX.Element {
     pick(tab, true);
   };
   return (
-    <div class="DeskTabs-list" role="tablist" aria-label={props.label} onKeyDown={onKeyDown}>
-      {props.tabs.map((t) => {
-        const on = () => t.id === selected.value;
-        return (
-          <a
-            class="DeskTabs-tab"
-            role="tab"
-            id={t.tabId}
-            href={t.href}
-            aria-selected={on}
-            aria-controls={t.panelId}
-            tabindex={() => (on() ? 0 : -1)}
-            onClick={(event) => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              event.preventDefault();
-              pick(t, false);
-            }}
-          >
-            {t.label}
-          </a>
-        );
-      })}
+    <div class="tabs">
+      <div class="tabs-list" role="tablist" aria-label={props.label} onKeyDown={onKeyDown}>
+        {props.tabs.map((t) => {
+          const on = () => t.id === selected.value;
+          return (
+            <a
+              role="tab"
+              id={t.tabId}
+              href={t.href}
+              aria-selected={on}
+              aria-controls={t.panelId}
+              tabindex={() => (on() ? 0 : -1)}
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                pick(t, false);
+              }}
+            >
+              {t.label}
+            </a>
+          );
+        })}
+      </div>
     </div>
   );
 }

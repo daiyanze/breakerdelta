@@ -58,58 +58,20 @@
   }
 
   .DeskRow-number {
-    min-width: 0;
-    max-width: 100%;
-    min-height: var(--control-min-height);
-    padding-inline: var(--space-3);
-    border: var(--rule-thin) solid var(--ink);
-    border-radius: var(--radius-none);
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--type-small-size);
-    font-weight: var(--desk-control-weight);
+    --fld-w: 0;
+
     inline-size: var(--desk-number);
   }
 
-  .DeskRow-select {
-    min-width: 0;
-    max-width: 100%;
-    min-height: var(--control-min-height);
-    padding-inline: var(--space-3);
-    border: var(--rule-thin) solid var(--ink);
-    border-radius: var(--radius-none);
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--type-small-size);
-    font-weight: var(--desk-control-weight);
-  }
-
-  .DeskRow-text {
-    min-width: 0;
-    max-width: 100%;
-    min-height: var(--control-min-height);
-    padding-inline: var(--space-3);
-    border: var(--rule-thin) solid var(--ink);
-    border-radius: var(--radius-none);
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--type-small-size);
-    font-weight: var(--desk-control-weight);
-    inline-size: var(--rail);
-  }
-
   .DeskRow-field {
-    display: inline-flex;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
     align-items: center;
     gap: var(--space-2);
-    min-width: 0;
-    max-width: 100%;
     color: var(--ink-2);
-    font-size: var(--type-small-size);
+
+    & input {
+      inline-size: var(--rail);
+    }
   }
 
   .DeskRow-switch {

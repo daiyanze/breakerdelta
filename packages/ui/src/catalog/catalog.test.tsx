@@ -93,7 +93,7 @@ describe("the catalog (issue 258)", () => {
           </Document>,
         );
         expect(html).toContain("<body>");
-        expect(html).toContain(`class="${e.name}"`);
+        expect(html).toMatch(new RegExp(`class="${e.name}[" ]`));
       }
     }
   });

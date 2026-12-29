@@ -52,7 +52,7 @@ describe("every page uses the band", () => {
 
   test("each page has its heading and its bands, named by their rail headings", async () => {
     const { placeholder, busy, fresh } = await pages();
-    expect(placeholder).toContain('<html lang="en" data-sheet>');
+    expect(placeholder).toContain('<html lang="en" data-ui="newspaper" data-sheet>');
     expect(placeholder).toContain(
       '<h1 class="LandingNameplate-title"><a class="LandingNameplate-home" href="/" aria-label="Breaker Delta">',
     );
@@ -140,7 +140,6 @@ describe("the nameplate's tools and dateline", () => {
     expect(tools).toStartWith('<div class="LandingNameplate-tools"><div class="LanguageMenu">');
     expect(tools).toContain('</details></div><bd-island name="ThemeSwitch"');
     expect(tools).toEndWith("</bd-island></div>");
-    expect(tools).not.toContain("SearchEntry");
     expect(html).toContain('<a class="LandingNameplate-link" href="/ja/search">検索</a></nav>');
   });
 });
