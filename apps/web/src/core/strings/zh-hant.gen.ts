@@ -69,6 +69,7 @@ export const zhHant: Table = {
   "sheet.wire": "各方報導",
   "sheet.wire.all": "全部 {count} 條報導",
   "bar.tag": "{time} 版",
+  "bar.issue": "第 {number} 期",
   "bar.date": "{month}{day}日 {weekday}",
   "search.name": "搜尋",
   "search.label": "搜尋標題、摘要和來源名稱",

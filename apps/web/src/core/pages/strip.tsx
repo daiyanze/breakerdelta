@@ -73,7 +73,7 @@ export interface PageStrip {
 }
 
 type StripEdition =
-  | (Pick<Edition, "startsAt"> & Partial<Pick<Edition, "label" | "ranking">>)
+  | (Pick<Edition, "startsAt"> & Partial<Pick<Edition, "label" | "ranking" | "issue">>)
   | null;
 
 /** The edition's dateline, which the colophon repeats (`footer.tsx`). None without an edition. */
@@ -90,6 +90,8 @@ export function datelineOf(
     // The site's name in the page's language (#147) opens the line, where it has one.
     edition: [
       LOCAL_NAMES[lang]?.text,
+      // The edition's number, where the site counts them (the `issues` table).
+      edition.issue == null ? undefined : t("bar.issue", { number: edition.issue }),
       edition.label === undefined ? undefined : t("bar.tag", { time: edition.label }),
     ]
       .filter((part) => part !== undefined)

@@ -73,6 +73,7 @@ export const ja: Table = {
   "sheet.wire": "各社の報道",
   "sheet.wire.all": "全 {count} 件の報道",
   "bar.tag": "{time} 版",
+  "bar.issue": "第 {number} 号",
   "bar.date": "{month}{day}日（{weekday}）",
   "search.name": "検索",
   "search.label": "見出し・要約・ソース名を検索",

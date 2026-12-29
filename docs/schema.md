@@ -301,6 +301,16 @@ password. Password sign-in reads its failures back from here: the fifth
 failure within 15 minutes since the last success or pause writes a
 `sign_in_paused` row whose detail holds `until`.
 
+## issues
+
+An edition's number (migration `0029`), the newspaper dateline's "No. 13":
+`slot` (key) and `number` (unique). The step
+runner writes one row when a run finishes as done, with the next number;
+a run that has one keeps it, so a desk retry changes nothing, and a failed
+run has none. It is apart from `runs` because retention removes run rows:
+a number never changes and nothing here is ever deleted or updated. The
+migration numbered the runs still kept at the time from 1 in slot order.
+
 ## wave_points
 
 A topic's `state`, `height`, `rank` (null when not up), source count and

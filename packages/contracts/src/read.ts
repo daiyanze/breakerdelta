@@ -332,6 +332,12 @@ export const EditionSchema = z.object({
   startsAt: InstantSchema,
   /** The slot's local time in the site's time zone, e.g. "14:00". */
   label: z.string().regex(/^\d{2}:\d{2}$/),
+  /**
+   * The edition's number, counted from the site's first kept run (the
+   * `issues` table): the dateline's "No. 13". Null for a run numbered by
+   * nothing, and in an edition from a site before the count.
+   */
+  issue: z.number().int().positive().nullable().default(null),
   seaState: SeaStateSchema,
   waveCount: z.number().int().nonnegative(),
   formedToday: z.number().int().nonnegative(),

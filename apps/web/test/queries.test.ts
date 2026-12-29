@@ -107,6 +107,8 @@ describe("on a database the pipeline wrote", () => {
     }
     const edition = await q.edition();
     expect(edition?.slot).toBe(ticks.at(-1)?.slot);
+    // The runner numbered each finished run (the `issues` table); the latest has the last number.
+    expect(edition?.issue).toBe(ticks.length);
     expect(edition?.ranking.map((r) => r.rank)).toEqual(edition?.ranking.map((_, i) => i + 1));
     expect(edition?.ranking.length).toBe(slugs.length);
     for (const row of edition?.ranking ?? []) {

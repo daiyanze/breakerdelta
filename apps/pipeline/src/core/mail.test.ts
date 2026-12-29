@@ -46,6 +46,7 @@ function edition(
     slot: `${day.replace(/-/g, "")}T0700`,
     startsAt: `${day}T07:00:00Z`,
     label: "07:00",
+    issue: null,
     seaState: "calm",
     waveCount: ranking.length,
     formedToday,

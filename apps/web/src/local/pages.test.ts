@@ -120,7 +120,7 @@ describe("the nameplate's tools and dateline", () => {
   test("the dateline: the edition's time, the calendar with its day, the wave count; none before the first scan", async () => {
     const busy = await front(createFixtureReadQueries("busy"));
     expect(busy).toContain(
-      '<div class="LandingNameplate-dateline"><span class="LandingNameplate-edition">14:00 edition</span><span class="LandingNameplate-when"><span class="LandingNameplate-calendar" aria-hidden="true"><span class="LandingNameplate-month">Nov</span><span class="LandingNameplate-day">19</span></span><time datetime="2026-11-19">Thursday, Nov 19</time><details class="LandingNameplate-picker"><summary class="LandingNameplate-pick">Editions</summary>',
+      '<div class="LandingNameplate-dateline"><span class="LandingNameplate-edition">No. 42 14:00 edition</span><span class="LandingNameplate-when"><span class="LandingNameplate-calendar" aria-hidden="true"><span class="LandingNameplate-month">Nov</span><span class="LandingNameplate-day">19</span></span><time datetime="2026-11-19">Thursday, Nov 19</time><details class="LandingNameplate-picker"><summary class="LandingNameplate-pick">Editions</summary>',
     );
     // The day's editions (owner's prototype, 2026-12-28): each finished run a link, this one marked, the latest the front page itself.
     expect(busy.match(/<a class="LandingNameplate-pick-link"/g)).toHaveLength(14);
@@ -206,13 +206,13 @@ describe("every page has the masthead", () => {
   test("the Chinese and Japanese pages add the site's name in their language, in the dateline", async () => {
     const busy = createFixtureReadQueries("busy");
     expect(masthead(await front(busy, "zh"))).toContain(
-      '<span class="LandingNameplate-edition">浪尖 14:00 版</span>',
+      '<span class="LandingNameplate-edition">浪尖 第 42 期 14:00 版</span>',
     );
     expect(masthead(await front(busy, "ja"))).toContain(
-      '<span class="LandingNameplate-edition">波頭 14:00 版</span>',
+      '<span class="LandingNameplate-edition">波頭 第 42 号 14:00 版</span>',
     );
     expect(masthead(await front(busy, "en"))).toContain(
-      '<span class="LandingNameplate-edition">14:00 edition</span>',
+      '<span class="LandingNameplate-edition">No. 42 14:00 edition</span>',
     );
   });
 });
