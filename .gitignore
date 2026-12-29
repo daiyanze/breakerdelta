@@ -28,3 +28,7 @@ apps/web/public/client/
 apps/landing/public/
 # The docs' assets its build command writes (ADR 0028)
 apps/docs/public/
+
+# One-off acceptance scripts and their evidence: the PR's description holds the result
+/acceptance/
+/evidence/

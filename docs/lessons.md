@@ -472,7 +472,7 @@ Each rule applies only within its scope.
   is written: against today's tree, and against what the issue itself will
   produce. A criterion that names a procedure says what that procedure
   drives, and one that is already true today is not a criterion.
-- **Scope:** `docs/plans/*.yaml`, issue bodies, acceptance criteria in ADRs.
+- **Scope:** issue bodies, acceptance criteria in ADRs.
 - **Evidence:** review rounds 1 and 2 on #262; fixed in the same PR.
 
 ## L25 Say what a change does under the default run, not only under verify-local
