@@ -208,3 +208,14 @@ Marked per lesson L16.
   runner can call `/__tick` with `PROBE_TOKEN` later if wanted.
 - **Request and answer bodies in D1.** More rows written (#449), and
   fetched text in rows.
+
+## Amendment, 2026-12-30: removed
+
+The owner chose to delete the internal tools the site does not need. The job
+queue is gone: `/__jobs`, `bun run jobs`, the runner and its LaunchAgent, the
+`queue-silent` and `queue-misses` alerts, and the settings
+`queueFallbackMinutes` and `alertQueueMissMin`. Summaries come from the
+provider chain only. A stored `queue://local` entry is skipped, so an old
+settings row still reads. The tables `model_jobs` and `assign_jobs` stay,
+unused, until a migration drops them. The secret `BD_JOBS_TOKEN` is no longer
+read.

@@ -1,4 +1,3 @@
-/** The assign prompt (#43): its version, its messages, and how the shipped prompts reach a driver. */
 import { describe, expect, test } from "bun:test";
 import { ASSIGN_PROMPT } from "./assign-prompt.ts";
 import type { AssignInput } from "./driver.ts";
@@ -16,7 +15,6 @@ const INPUT: AssignInput = {
   ],
 };
 
-/** The JSON between `<name>` and `</name>` in the data message. */
 function block(content: string, name: string): unknown {
   const m = content.match(new RegExp(`<${name}>\\n(.*)\\n</${name}>`, "s"));
   if (!m?.[1]) throw new Error(`no ${name} block`);
@@ -37,7 +35,6 @@ describe("the assign prompt", () => {
     for (const text of ["Kestrel", "Harbor", "Finch", "e1", "t1"]) {
       expect(system?.content.includes(text)).toBe(false);
     }
-    // Same text for every input: the version names it.
     expect(ASSIGN_PROMPT.messages({ echoes: [], topics: [] })[0]).toEqual(system);
   });
 
@@ -61,7 +58,6 @@ describe("the assign prompt", () => {
     const user =
       ASSIGN_PROMPT.messages({ ...INPUT, categories: ["models", "agents"] })[1]?.content ?? "";
     expect(user).toContain("Categories: models, agents.");
-    // Before the data markers: the keys are the settings', not fetched text.
     expect(user.indexOf("Categories:")).toBeLessThan(user.indexOf("<topics>"));
   });
 
@@ -102,11 +98,9 @@ describe("the assign prompt", () => {
     const user =
       ASSIGN_PROMPT.messages({ echoes: [{ id: "e1", title }], topics: [] })[1]?.content ?? "";
     const data = user.slice(user.indexOf("<topics>"));
-    // Exactly the four markers the prompt writes, and nothing else that looks like one.
     expect(data.match(/[<>]/g)?.length).toBe(8);
     expect(data).not.toContain("&");
     expect(block(user, "echoes")).toEqual([{ id: "e1", title }]);
-    // The newline in the title stays escaped, so each block is one line.
     expect(data.split("\n")).toHaveLength(6);
   });
 });

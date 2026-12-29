@@ -416,7 +416,7 @@ export interface DeskScan {
   newEchoes: number;
   summaries: number;
   models: DeskScanModels[];
-  summarize: { failed: number; queued: number; noChain: number } | null;
+  summarize: { failed: number } | null;
 }
 
 export interface DeskScanModels {

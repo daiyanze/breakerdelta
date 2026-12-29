@@ -200,7 +200,7 @@ describe("the desk tabs' reads (#140)", () => {
             ],
           },
         ],
-        summarize: { failed: 2, queued: 1, noChain: 0 },
+        summarize: { failed: 2 },
       },
     ]);
   });

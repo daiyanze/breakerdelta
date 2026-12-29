@@ -1082,10 +1082,7 @@ export function correctionsTab(
 function trouble(scan: DeskScan): number {
   const steps = [scan.failedStep, scan.retryFailed].filter((s) => s !== null).length;
   const calls = scan.models.reduce((sum, m) => sum + m.invalid + m.error, 0);
-  const left =
-    scan.summarize === null
-      ? 0
-      : scan.summarize.failed + scan.summarize.queued + scan.summarize.noChain;
+  const left = scan.summarize?.failed ?? 0;
   return steps * 1_000_000 + scan.failed.length + calls + left;
 }
 
@@ -1113,8 +1110,7 @@ function scanRow(t: Translate, scan: DeskScan): DeskTableRow {
       const list = m.failures.map((f) => t("desktab.rnFailure", f)).join(t("desktab.rnFailSep"));
       return [counts, t("desktab.rnFailures", { task, list })];
     }),
-    ...(scan.summarize === null ||
-    scan.summarize.failed + scan.summarize.queued + scan.summarize.noChain === 0
+    ...(scan.summarize === null || scan.summarize.failed === 0
       ? []
       : [t("desktab.rnLeft", scan.summarize)]),
     ...(scan.retries === 0 || scan.retriedAt === null

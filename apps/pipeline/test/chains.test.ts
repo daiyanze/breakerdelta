@@ -205,8 +205,6 @@ describe("runModel", () => {
       launch: null,
       guide: null,
       summarize: null,
-      summarizeQueue: null,
-      assignQueue: null,
     });
   });
 
@@ -220,8 +218,6 @@ describe("runModel", () => {
       launch: null,
       guide: null,
       summarize: null,
-      summarizeQueue: null,
-      assignQueue: null,
     });
   });
 

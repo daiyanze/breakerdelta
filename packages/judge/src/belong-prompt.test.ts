@@ -1,4 +1,3 @@
-/** The belong prompt (ADR 0047): its version, its messages, and what it asks for. */
 import { describe, expect, test } from "bun:test";
 import { BELONG_PROMPT } from "./belong-prompt.ts";
 import type { BelongInput } from "./driver.ts";

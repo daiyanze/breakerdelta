@@ -1,6 +1,6 @@
 # Design
 
-The UI design for Breaker Delta: the Tide Paper design system, the newspaper pages, and the approved desk strings. The UI issues (label `ui`) point here.
+The UI design for Breaker Delta: the Tide Paper design system and the newspaper pages. The UI issues (label `ui`) point here.
 
 ## What is in this folder
 
@@ -11,8 +11,6 @@ The UI design for Breaker Delta: the Tide Paper design system, the newspaper pag
 | `system/components/<Name>/README.md` | What each component is and its rules. Written in Chinese. |
 | `system/components/<Name>/preview.html` | A small standalone HTML preview of the component. Opens in a browser. |
 | `newspaper/README.md` | The newspaper pages' design (2026-12-28), which most public pages now follow. |
-| `strings/*.json` | Desk strings in English, Chinese and Japanese, keyed. Approved on 2026-11-21. |
-| `strings/reviewed-tables.zh.md` | The same strings as review tables, with runtime values marked `[ ]`. |
 
 ## Rules for building from these files
 

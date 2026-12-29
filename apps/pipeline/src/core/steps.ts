@@ -71,8 +71,6 @@ export function buildSteps(deps: StepDeps): Step[] {
     ingestStep({ blobs, adapters }),
     assignStep({
       driver: deps.model.assign,
-      queue: deps.model.assignQueue ?? null,
-      blobs,
       ...(deps.replayedSources ? { ignoreSourceDates: true } : {}),
     }),
     belongStep({
@@ -90,12 +88,11 @@ export function buildSteps(deps: StepDeps): Step[] {
     enrichStep({
       blobs,
       fetch: deps.fetch,
-      skip: deps.model.summarize === null && !deps.model.summarizeQueue,
+      skip: deps.model.summarize === null,
     }),
     summarizeStep({
       driver: deps.model.summarize,
       blobs,
-      queue: deps.model.summarizeQueue ?? null,
     }),
     validateStep({ blobs }),
     commitStep({ blobs, groups: deps.groups }),

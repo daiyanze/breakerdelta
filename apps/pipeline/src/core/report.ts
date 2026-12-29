@@ -1,7 +1,7 @@
 import type { Settings } from "@bd/contracts";
 import { type Db, runSteps, runs, scanResults } from "@bd/db";
 import { asc, sql } from "drizzle-orm";
-import { type Alert, alerts, type QueueAlertInput } from "./alerts.ts";
+import { type Alert, alerts } from "./alerts.ts";
 import { type DailyUsage, usageByDay } from "./usage.ts";
 
 const DAY_MS = 86_400_000;
@@ -47,9 +47,7 @@ function utcDay(ms: number): string {
 export async function runReport(
   db: Db,
   nowMs: number,
-  settings: Pick<Settings, "reportWindowDays" | "runIntervalMinutes" | "alertMissedRuns"> &
-    Partial<Pick<Settings, "summarizeProviders" | "queueFallbackMinutes">>,
-  queue?: QueueAlertInput | null,
+  settings: Pick<Settings, "reportWindowDays" | "runIntervalMinutes" | "alertMissedRuns">,
 ): Promise<RunReport> {
   const days = settings.reportWindowDays;
   const fromDay = utcDay(nowMs - (days - 1) * DAY_MS);
@@ -150,6 +148,6 @@ export async function runReport(
       items: Number(g.items),
       lastOkSlot: g.lastOkSlot ?? null,
     })),
-    alerts: await alerts(db, nowMs, settings, queue),
+    alerts: await alerts(db, nowMs, settings),
   };
 }
