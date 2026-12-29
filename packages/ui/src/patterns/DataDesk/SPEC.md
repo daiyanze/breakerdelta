@@ -52,6 +52,13 @@ Finished strings in the page's language; JSON only, as for every island.
   its first 72 hours in each 6), how a story spread (groups joined by each
   step), and a column of echoes by day in the table. Without `echoes`
   none of these shows.
+- `named`: the words of what is counted by company, shown when
+  `echoes.companies` names any (an echo row's fifth part holds the
+  companies its title names): a field that narrows by company, the
+  companies named most, and who is named more (a company's echoes of the
+  last 7 days as a full dot, of the 7 days before as a hollow one). The
+  page gives the companies and decides what names one; this component
+  only counts.
 - `words`: what dicra's parts say (paging, the date picker, the menus).
   A text with a `{name}` is filled in the browser, since a function
   cannot be a prop of an island.

@@ -116,8 +116,9 @@ const echoes: NonNullable<DataDeskProps["echoes"]> = {
   slugs: rows.map((r) => r.slug),
   groups: GROUPS.map((name, i) => ({ id: `g${i}`, name })),
   days: Array.from({ length: 22 }, (_, i) => `2026-12-${String(4 + i).padStart(2, "0")}`),
+  companies: ["Northfab", "Lumen Labs", "Harbor AI"].map((name, i) => ({ id: `c${i}`, name })),
   rows: rows.flatMap((r, i) =>
-    Array.from({ length: 3 + (i % 4) }, (_, n): [number, number, number, number] => {
+    Array.from({ length: 3 + (i % 4) }, (_, n): [number, number, number, number, number[]] => {
       const day = Number(r.day.slice(8)) - 4;
       const hours = n * (5 + (i % 3) * 4);
       return [
@@ -125,6 +126,7 @@ const echoes: NonNullable<DataDeskProps["echoes"]> = {
         (i + n) % GROUPS.length,
         day * 1440 + hours * 60,
         Math.min(21, day + (hours >= 24 ? 1 : 0)),
+        (i + n) % 3 === 0 ? [i % 3] : n === 0 ? [(i + 1) % 3, (i + 2) % 3] : [],
       ];
     }),
   ),
@@ -162,6 +164,16 @@ export default states<DataDeskProps>(DataDesk, {
         none: "No story has been reported by two groups yet.",
       },
       spark: "Echoes by day",
+    },
+    named: {
+      field: "Company",
+      most: { name: "Companies named most", note: "By echo title.", figure: "{count} echoes" },
+      shift: {
+        name: "Who is named more",
+        note: "Hollow is the 7 days before, full is the last 7 days.",
+        figure: "{was} to {now}",
+        none: "No echo title of these two weeks names a company.",
+      },
     },
   },
   empty: { ...base, id: "desk-empty", rows: [] },

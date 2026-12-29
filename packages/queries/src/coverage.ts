@@ -1,8 +1,10 @@
 /**
  * The data page's echoes (the read contracts' `coverage`): every echo of a
  * topic that was ever a wave, first seen in the last days up to the latest
- * run, as three facts each: its wave, its fetch group and when it was first
- * seen. One statement; a topic merged away is read as its survivor.
+ * run, as its wave, its fetch group, when it was first seen and the companies
+ * its title names (`companiesIn` over the `companies` setting; the title
+ * itself is not given on). One statement; a topic merged away is read as
+ * its survivor.
  */
 import {
   COVERAGE_DAYS,
@@ -10,7 +12,7 @@ import {
   COVERAGE_ECHOES_MAX,
   type Coverage,
 } from "@bd/contracts";
-import { slotStart } from "@bd/core";
+import { companiesIn, slotStart } from "@bd/core";
 import { sql } from "drizzle-orm";
 import type { QueryContext } from "./context.ts";
 import { addDays, dayOf, dayRange, instant } from "./time.ts";
@@ -22,7 +24,7 @@ export async function coverage(
 ): Promise<Coverage | null> {
   const board = await ctx.board();
   if (board === null) return null;
-  const { timeZone } = await ctx.settings();
+  const { timeZone, companies } = await ctx.settings();
   const asked = Math.floor(opts.days ?? COVERAGE_DAYS);
   const days = Math.max(1, Math.min(COVERAGE_DAYS_MAX, Number.isFinite(asked) ? asked : 1));
   const to = dayOf(slotStart(board), timeZone);
@@ -31,8 +33,8 @@ export async function coverage(
   const last = dayRange(to, timeZone).to;
   // One more than the most, to know whether the span holds more.
   const [rows, survivor] = await Promise.all([
-    ctx.db.values<[string, string, number]>(sql`
-      SELECT e.topic_id, e.group_id, e.first_seen_at
+    ctx.db.values<[string, string, number, string]>(sql`
+      SELECT e.topic_id, e.group_id, e.first_seen_at, e.title
       FROM echoes e
       WHERE e.topic_id IS NOT NULL AND e.first_seen_at >= ${first} AND e.first_seen_at < ${last}
       ORDER BY e.first_seen_at DESC, e.id DESC
@@ -42,14 +44,27 @@ export async function coverage(
   const kept = rows.slice(0, COVERAGE_ECHOES_MAX);
   const ids = [...new Set(kept.map(([id]) => survivor.get(id) ?? id))];
   const slugs = await slugsOf(ctx, ids);
+  const named = companiesIn(companies);
+  const echoes = kept.flatMap(([id, groupId, at, title]) => {
+    const slug = slugs.get(survivor.get(id) ?? id);
+    return slug === undefined
+      ? []
+      : [{ slug, groupId, firstSeenAt: instant(at, timeZone), companies: named(title) }];
+  });
+  const seen = new Set(echoes.flatMap((e) => e.companies));
   return {
     from,
     to,
-    echoes: kept.flatMap(([id, groupId, at]) => {
-      const slug = slugs.get(survivor.get(id) ?? id);
-      return slug === undefined ? [] : [{ slug, groupId, firstSeenAt: instant(at, timeZone) }];
-    }),
+    echoes,
     truncated: rows.length > COVERAGE_ECHOES_MAX,
+    companies: companies
+      .filter((c) => seen.has(c.id))
+      .map(({ id, name, zh, zhHant }) => ({
+        id,
+        name,
+        ...(zh === undefined ? {} : { zh }),
+        ...(zhHant === undefined ? {} : { zhHant }),
+      })),
   };
 }
 

@@ -1,5 +1,6 @@
 /** Model contracts: what a tool-less model call must return (ADR 0003). */
 import { z } from "zod";
+import { COMPANIES_MAX, CompanySchema, DEFAULT_COMPANIES } from "./companies.ts";
 import {
   EDITION_DAYS_MAX,
   LanguageSchema,
@@ -575,6 +576,18 @@ export const SettingsSchema = z.object({
    * Breaker Delta first saw the story.
    */
   mediaGroups: z.array(z.string().min(1)).default(["tech_media", "google_news"]),
+  /**
+   * The companies the data page counts (owner, 2026-12-29): an echo names a
+   * company when its title holds one of the company's aliases. Read each
+   * time the page is built, so a change counts past echoes again.
+   */
+  companies: z
+    .array(CompanySchema)
+    .max(COMPANIES_MAX)
+    .refine((list) => new Set(list.map((c) => c.id)).size === list.length, {
+      message: "two companies have the same id",
+    })
+    .default(DEFAULT_COMPANIES),
   /**
    * Early signals (#677): how many the waves page and the morning email
    * show at most, highest score first. 0 shows none (scoring goes on).

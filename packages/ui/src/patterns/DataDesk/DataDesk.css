@@ -136,6 +136,45 @@
     fill: var(--blue);
   }
 
+  /* Two counts on one line: a hollow dot for the days before, a full one for the last days. */
+  .DataDesk-shift {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--space-3);
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .DataDesk-shift line {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .DataDesk-shift-track {
+    stroke: var(--tint);
+    stroke-width: var(--hair);
+  }
+
+  .DataDesk-shift-span {
+    stroke: var(--ink-2);
+    stroke-width: var(--icon-stroke);
+  }
+
+  .DataDesk-shift-was {
+    stroke: var(--ink-2);
+    stroke-width: var(--space-3);
+  }
+
+  .DataDesk-shift-hole {
+    stroke: var(--paper);
+    stroke-width: var(--space-2);
+  }
+
+  .DataDesk-shift-now {
+    stroke: var(--blue);
+    stroke-width: var(--space-3);
+  }
+
   /* A small still drawing of a row's numbers: columns, or a stepped line. */
   .DataDesk-spark {
     display: block;

@@ -10,6 +10,7 @@ import {
   COVERAGE_DAYS,
   COVERAGE_DAYS_MAX,
   COVERAGE_ECHOES_MAX,
+  type Company,
   CorrectionTopicsSchema,
   type Coverage,
   DeskCorrectionsSchema,
@@ -133,6 +134,7 @@ export function createFixtureReadQueries(name: FixtureSetName = DEFAULT_FIXTURE_
         EditionSchema.parse(latest).startsAt,
         timeZone,
         opts?.days,
+        DeskSettingsSchema.parse(set.deskSettings).current.companies,
       );
     },
   };
@@ -219,7 +221,15 @@ function fixtureCoverage(
   latest: string,
   _timeZone: string,
   days: number = COVERAGE_DAYS,
+  companies: readonly Company[] = [],
 ): Coverage {
+  // A plain stand-in for the rule in `@bd/core`, which this package may not import: an alias anywhere in the title.
+  const named = (title: string) =>
+    companies
+      .filter((c) =>
+        [...c.aliases, ...c.exact].some((a) => title.toLowerCase().includes(a.toLowerCase())),
+      )
+      .map((c) => c.id);
   const span = Math.max(1, Math.min(COVERAGE_DAYS_MAX, Math.floor(days)));
   const to = latest.slice(0, 10);
   const from = new Date(Date.parse(`${to}T00:00:00Z`) - (span - 1) * 86_400_000)
@@ -233,6 +243,7 @@ function fixtureCoverage(
             slug: lookup.topic.slug,
             groupId: c.groupId,
             firstSeenAt: c.firstSeenAt,
+            companies: named(c.title.text),
           })),
     )
     .filter((e) => e.firstSeenAt.slice(0, 10) >= from && e.firstSeenAt.slice(0, 10) <= to)
@@ -242,10 +253,20 @@ function fixtureCoverage(
         (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0) ||
         (a.groupId < b.groupId ? -1 : a.groupId > b.groupId ? 1 : 0),
     );
+  const kept = echoes.slice(0, COVERAGE_ECHOES_MAX);
+  const seen = new Set(kept.flatMap((e) => e.companies));
   return {
     from,
     to,
-    echoes: echoes.slice(0, COVERAGE_ECHOES_MAX),
+    echoes: kept,
     truncated: echoes.length > COVERAGE_ECHOES_MAX,
+    companies: companies
+      .filter((c) => seen.has(c.id))
+      .map(({ id, name, zh, zhHant }) => ({
+        id,
+        name,
+        ...(zh === undefined ? {} : { zh }),
+        ...(zhHant === undefined ? {} : { zhHant }),
+      })),
   };
 }

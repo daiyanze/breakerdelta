@@ -401,13 +401,24 @@ export const COVERAGE_ECHOES_MAX = 6000;
 /**
  * One echo of a wave, as the data page counts it (owner's prototype,
  * 2026-12-27): which wave, which fetch group, and when Breaker Delta first
- * saw it. No title, no address and no model text: the page counts echoes,
- * it does not list them.
+ * saw it, and which companies its title names (code matches the title
+ * against the `companies` setting). No title, no address and no model text:
+ * the page counts echoes, it does not list them.
  */
 export const CoverageEchoSchema = z.object({
   slug: SlugSchema,
   groupId: IdSchema,
   firstSeenAt: InstantSchema,
+  /** The ids of the companies its title names (the `companies` setting), in the setting's order. */
+  companies: z.array(z.string().min(1)).default([]),
+});
+
+/** A company an echo of the span names: its id, and its name as `CompanySchema` has it. */
+export const CoverageCompanySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  zh: z.string().min(1).optional(),
+  zhHant: z.string().min(1).optional(),
 });
 
 /**
@@ -422,6 +433,8 @@ export const CoverageSchema = z.object({
   to: DaySchema,
   echoes: z.array(CoverageEchoSchema).max(COVERAGE_ECHOES_MAX),
   truncated: z.boolean(),
+  /** The companies the echoes name, in the setting's order; one no echo names is not listed. */
+  companies: z.array(CoverageCompanySchema).default([]),
 });
 export type Coverage = z.infer<typeof CoverageSchema>;
 

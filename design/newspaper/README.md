@@ -250,3 +250,15 @@ The owner agreed to the prototype's pages `#old`, `#old-day` and
   its figures; it says how many alert emails a day there are at most. The
   confirm email is one centred column. Neither carries the gull: an email
   has no picture of the site's to load.
+
+## By company on the data page (2026-12-29)
+
+The owner agreed to a list of 34 companies (the `companies` setting,
+defaults in `packages/contracts/src/companies.ts`): a company that no echo
+names takes no place; Sam Altman, Jensen Huang and Zuckerberg count for
+their companies and Musk for none; a product or a subsidiary counts for
+its parent; a Chinese page shows the common Chinese name where there is
+one, an English or Japanese page the English name. Code reads an echo's
+title against the list (`companiesIn` in `packages/core`); no model does.
+The data page gains a company field, "Companies named most" and "Who is
+named more" (the last 7 days against the 7 before, as two dots on a line).

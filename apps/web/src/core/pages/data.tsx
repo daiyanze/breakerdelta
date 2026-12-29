@@ -82,6 +82,20 @@ export function deskWords(
       },
       spark: t("data.column.spark"),
     },
+    named: {
+      field: t("data.field.company"),
+      most: {
+        name: t("data.named"),
+        note: t("data.named.note"),
+        figure: raw["data.most.figure"],
+      },
+      shift: {
+        name: t("data.shift"),
+        note: t("data.shift.note"),
+        figure: raw["data.shift.figure"],
+        none: t("data.shift.none"),
+      },
+    },
     table: {
       name: t("data.table"),
       title: t("data.column.title"),
@@ -126,6 +140,7 @@ export function deskEchoes(
   rows: readonly DataDeskRow[],
   groups: readonly Pick<SourceGroup, "id" | "name">[],
   day: (instant: string) => string,
+  lang: Language = "en",
 ): DataDeskEchoes | undefined {
   if (coverage === null) return undefined;
   const slugAt = new Map(rows.map((r, i) => [r.slug, i]));
@@ -143,22 +158,44 @@ export function deskEchoes(
     }
     return at;
   };
-  const out: [number, number, number, number][] = [];
+  // A company by the name its readers use (owner, 2026-12-29): the Chinese one in Chinese, the English one elsewhere.
+  const companyName = new Map(
+    coverage.companies.map((c) => [
+      c.id,
+      lang === "zh" ? (c.zh ?? c.name) : lang === "zh-Hant" ? (c.zhHant ?? c.zh ?? c.name) : c.name,
+    ]),
+  );
+  const companies: { id: string; name: string }[] = [];
+  const companyAt = new Map<string, number>();
+  const out: DataDeskEchoes["rows"][number][] = [];
   for (const echo of coverage.echoes) {
     const slug = slugAt.get(echo.slug);
     const name = named.get(echo.groupId);
     const at = Date.parse(echo.firstSeenAt);
     if (slug === undefined || name === undefined || Number.isNaN(at)) continue;
     const on = day(echo.firstSeenAt);
-    out.push([
+    const said = echo.companies.flatMap((id) => {
+      const its = companyName.get(id);
+      return its === undefined
+        ? []
+        : [place(companyAt, id, () => companies.push({ id, name: its }))];
+    });
+    const row = [
       slug,
       place(groupAt, echo.groupId, () => used.push({ id: echo.groupId, name })),
       Math.floor(at / 60_000),
       place(dayAt, on, () => days.push(on)),
-    ]);
+    ] as const;
+    out.push(said.length === 0 ? row : [...row, said]);
   }
   if (out.length === 0) return undefined;
-  return { slugs: rows.map((r) => r.slug), groups: used, days, rows: out };
+  return {
+    slugs: rows.map((r) => r.slug),
+    groups: used,
+    days,
+    companies,
+    rows: out,
+  };
 }
 
 export async function dataPage(ctx: RouteContext): Promise<{ document: JSX.Element }> {
@@ -182,7 +219,13 @@ export async function dataPage(ctx: RouteContext): Promise<{ document: JSX.Eleme
     href: (wave) => pathIn(topicPath(wave.slug), ctx.lang, meta),
     day: (instant) => dayIn(instant, meta.timeZone),
   });
-  const echoes = deskEchoes(coverage, rows, list.groups, (at) => dayIn(at, meta.timeZone));
+  const echoes = deskEchoes(
+    coverage,
+    rows,
+    list.groups,
+    (at) => dayIn(at, meta.timeZone),
+    ctx.lang,
+  );
   const days = rows.map((r) => r.day).sort();
   const date = (day: string) => stampDate(`${day}T00:00:00Z`, ctx.lang, "UTC");
   const text =

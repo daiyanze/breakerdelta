@@ -12,8 +12,10 @@ export interface DeskEchoes {
   groups: readonly { id: string; name: string }[];
   /** The calendar days in the site's time zone, as "2026-11-19". */
   days: readonly string[];
-  /** A wave's index, a group's index, minutes since 1970, a day's index. */
-  rows: readonly (readonly [number, number, number, number])[];
+  /** The companies the echoes' titles name, each with its name in the page's language. */
+  companies?: readonly { id: string; name: string }[];
+  /** A wave's index, a group's index, minutes since 1970, a day's index, then the indexes of the companies it names, if any. */
+  rows: readonly (readonly [number, number, number, number, (readonly number[])?])[];
 }
 
 export interface DeskEcho {
@@ -22,19 +24,31 @@ export interface DeskEcho {
   /** Minutes since 1970. */
   at: number;
   day: string;
+  /** The ids of the companies its title names. */
+  companies: readonly string[];
 }
 
 /** How many stories a group reports before its lag is told, and the span and step of a story's first days. */
-export const DESK_ECHOES = { stories: 4, hours: 72, step: 6, spreads: 4, groups: 8 } as const;
+export const DESK_ECHOES = {
+  stories: 4,
+  hours: 72,
+  step: 6,
+  spreads: 4,
+  groups: 8,
+  companies: 8,
+  /** The days of "lately", and of the span before it that it is set against. */
+  shift: 7,
+} as const;
 
 export function decode(packed: DeskEchoes): DeskEcho[] {
   const echoes: DeskEcho[] = [];
-  for (const [slug, group, at, day] of packed.rows) {
+  for (const [slug, group, at, day, named] of packed.rows) {
     const s = packed.slugs[slug];
     const g = packed.groups[group]?.id;
     const d = packed.days[day];
     if (s !== undefined && g !== undefined && d !== undefined) {
-      echoes.push({ slug: s, group: g, at, day: d });
+      const companies = (named ?? []).flatMap((i) => packed.companies?.[i]?.id ?? []);
+      echoes.push({ slug: s, group: g, at, day: d, companies });
     }
   }
   return echoes;
@@ -47,16 +61,20 @@ export interface EchoFilter {
   to?: string;
   /** Only echoes of these groups; none chosen is every group. */
   groups?: readonly string[];
+  /** Only echoes that name one of these companies; none chosen is every echo. */
+  companies?: readonly string[];
 }
 
 export function filterEchoes(echoes: readonly DeskEcho[], filter: EchoFilter): DeskEcho[] {
   const groups = filter.groups?.length ? new Set(filter.groups) : null;
+  const companies = filter.companies?.length ? new Set(filter.companies) : null;
   return echoes.filter(
     (e) =>
       (filter.slugs === undefined || filter.slugs.has(e.slug)) &&
       (filter.from === undefined || e.day >= filter.from) &&
       (filter.to === undefined || e.day <= filter.to) &&
-      (groups === null || groups.has(e.group)),
+      (groups === null || groups.has(e.group)) &&
+      (companies === null || e.companies.some((c) => companies.has(c))),
   );
 }
 
@@ -230,4 +248,82 @@ export function daySpan(days: readonly string[]): string[] {
     at.setUTCDate(at.getUTCDate() + 1);
   }
   return out;
+}
+
+export interface CompanyBar {
+  company: string;
+  echoes: number;
+  stories: number;
+}
+
+/** Each company's echoes and the stories they are of, the most echoes first; `order` breaks a tie. */
+export function companyBars(
+  echoes: readonly DeskEcho[],
+  order: readonly string[] = [],
+): CompanyBar[] {
+  const companies = new Map<string, { echoes: number; stories: Set<string> }>();
+  for (const e of echoes) {
+    for (const company of e.companies) {
+      const c = companies.get(company) ?? { echoes: 0, stories: new Set<string>() };
+      c.echoes += 1;
+      c.stories.add(e.slug);
+      companies.set(company, c);
+    }
+  }
+  const place = (id: string) => {
+    const at = order.indexOf(id);
+    return at === -1 ? order.length : at;
+  };
+  return [...companies]
+    .map(([company, c]) => ({ company, echoes: c.echoes, stories: c.stories.size }))
+    .sort(
+      (a, b) =>
+        b.echoes - a.echoes || place(a.company) - place(b.company) || byText(a.company, b.company),
+    );
+}
+
+export interface CompanyShift {
+  company: string;
+  /** Its echoes in the days before the last ones, and in the last ones. */
+  was: number;
+  now: number;
+}
+
+/** The calendar day `days` after `day`, both as "2026-11-19". */
+function dayAfter(day: string, days: number): string {
+  const at = Date.parse(`${day}T00:00:00Z`);
+  return Number.isNaN(at) ? day : new Date(at + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Who is named more lately: a company's echoes in the `days` days that end
+ * on `last`, set against the `days` days before those. The company with
+ * the larger of its two counts first; `order` breaks a tie. One named in
+ * neither span is left out.
+ */
+export function shifts(
+  echoes: readonly DeskEcho[],
+  last: string,
+  order: readonly string[] = [],
+  days: number = DESK_ECHOES.shift,
+): CompanyShift[] {
+  const from = dayAfter(last, -(days - 1));
+  const before = dayAfter(from, -days);
+  const now = companyBars(echoes.filter((e) => e.day >= from && e.day <= last));
+  const was = companyBars(echoes.filter((e) => e.day >= before && e.day < from));
+  const count = (bars: readonly CompanyBar[], id: string) =>
+    bars.find((b) => b.company === id)?.echoes ?? 0;
+  const ids = [...new Set([...now, ...was].map((b) => b.company))];
+  const place = (id: string) => {
+    const at = order.indexOf(id);
+    return at === -1 ? order.length : at;
+  };
+  return ids
+    .map((company) => ({ company, was: count(was, company), now: count(now, company) }))
+    .sort(
+      (a, b) =>
+        Math.max(b.was, b.now) - Math.max(a.was, a.now) ||
+        place(a.company) - place(b.company) ||
+        byText(a.company, b.company),
+    );
 }

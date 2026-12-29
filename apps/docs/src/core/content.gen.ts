@@ -4815,6 +4815,48 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "companies",
+                  code: true,
+                },
+                " (default: the 34 companies the owner listed): the companies the data page counts. An echo names a company when its title holds one of the company's ",
+                {
+                  text: "aliases",
+                  code: true,
+                },
+                " (in any case; one in Latin letters only as whole words; ",
+                {
+                  text: "#",
+                  code: true,
+                },
+                " stands for a number, as in ",
+                {
+                  text: "GPT-#",
+                  code: true,
+                },
+                ") or one of its ",
+                {
+                  text: "exact",
+                  code: true,
+                },
+                " words written exactly so. ",
+                {
+                  text: "name",
+                  code: true,
+                },
+                " is shown on English and Japanese pages, ",
+                {
+                  text: "zh",
+                  code: true,
+                },
+                " and ",
+                {
+                  text: "zhHant",
+                  code: true,
+                },
+                " on Chinese ones. A change counts past echoes again.",
+              ],
+              [
+                {
                   text: "earlyShown",
                   code: true,
                 },
@@ -10944,6 +10986,48 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：计算领先时间时代表“媒体已报道”的分组。",
+              ],
+              [
+                {
+                  text: "companies",
+                  code: true,
+                },
+                "（默认：站长定下的 34 家公司）：数据页统计的公司。回波标题里出现某家公司的任何一个 ",
+                {
+                  text: "aliases",
+                  code: true,
+                },
+                "（不分大小写；英文别名只认整词；",
+                {
+                  text: "#",
+                  code: true,
+                },
+                " 代表数字，例如 ",
+                {
+                  text: "GPT-#",
+                  code: true,
+                },
+                "），或者一字不差地出现它的 ",
+                {
+                  text: "exact",
+                  code: true,
+                },
+                " 词，就算提到这家公司。中文页面显示 ",
+                {
+                  text: "zh",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "zhHant",
+                  code: true,
+                },
+                "，其他语言显示 ",
+                {
+                  text: "name",
+                  code: true,
+                },
+                "。改了名单后，过去的回波也按新名单重新统计。",
               ],
               [
                 {
@@ -17121,6 +17205,48 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：計算領先時間時代表“媒體已報導”的分組。",
+              ],
+              [
+                {
+                  text: "companies",
+                  code: true,
+                },
+                "（預設：站長定下的 34 家公司）：資料頁統計的公司。回波標題裡出現某家公司的任何一個 ",
+                {
+                  text: "aliases",
+                  code: true,
+                },
+                "（不分大小寫；英文別名只認整詞；",
+                {
+                  text: "#",
+                  code: true,
+                },
+                " 代表數字，例如 ",
+                {
+                  text: "GPT-#",
+                  code: true,
+                },
+                "），或者一字不差地出現它的 ",
+                {
+                  text: "exact",
+                  code: true,
+                },
+                " 詞，就算提到這家公司。中文頁面顯示 ",
+                {
+                  text: "zh",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "zhHant",
+                  code: true,
+                },
+                "，其他語言顯示 ",
+                {
+                  text: "name",
+                  code: true,
+                },
+                "。改了名單後，過去的回波也按新名單重新統計。",
               ],
               [
                 {
@@ -23308,6 +23434,48 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：リードタイムで「メディアが報じた」とみなすグループ。",
+              ],
+              [
+                {
+                  text: "companies",
+                  code: true,
+                },
+                "（既定：オーナーが決めた 34 社）：データページが数える企業。エコーの見出しにその企業の ",
+                {
+                  text: "aliases",
+                  code: true,
+                },
+                " のどれか（大文字小文字は区別しない。ラテン文字の別名は単語単位。",
+                {
+                  text: "#",
+                  code: true,
+                },
+                " は数字で、",
+                {
+                  text: "GPT-#",
+                  code: true,
+                },
+                " のように書く）、または ",
+                {
+                  text: "exact",
+                  code: true,
+                },
+                " の語がそのままの表記であれば、その企業の名前が出たと数えます。中国語のページは ",
+                {
+                  text: "zh",
+                  code: true,
+                },
+                " と ",
+                {
+                  text: "zhHant",
+                  code: true,
+                },
+                "、ほかの言語は ",
+                {
+                  text: "name",
+                  code: true,
+                },
+                " を表示します。リストを変えると、過去のエコーも数え直します。",
               ],
               [
                 {
