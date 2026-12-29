@@ -281,4 +281,102 @@
   .SubscriptionPrefs-footnote {
     margin: 0;
   }
+
+  /*
+   * The newspaper's page (owner's prototype, 2026-12-28): a centred head
+   * over a double rule, then the form's groups in one column, a thin rule
+   * between them, each under its name set as a small headline. No rail and
+   * no drawing; an option is a row, not a box.
+   */
+  :root[data-sheet] .SubscriptionPrefs {
+    max-inline-size: var(--search-column);
+    margin-inline: auto;
+
+    & .SubscriptionPrefs-title {
+      padding-block: var(--space-6) var(--space-3);
+      font-family: var(--font-display);
+      font-size: var(--front-sheet-lead);
+      font-weight: var(--type-headline-lead-weight);
+      line-height: var(--cjk-title-line);
+      text-align: center;
+    }
+
+    & .SubscriptionPrefs-band {
+      display: block;
+      padding-block: 0 var(--space-7);
+      border: 0;
+    }
+
+    & .SubscriptionPrefs-art {
+      display: none;
+    }
+
+    & .SubscriptionPrefs-heading {
+      order: -2;
+      font-family: var(--font-display);
+      font-size: var(--front-sheet-sub);
+      font-style: normal;
+      font-weight: var(--cjk-emphasis-weight);
+      text-align: center;
+    }
+
+    & .SubscriptionPrefs-note {
+      order: -1;
+      padding-block-end: var(--space-5);
+      border-block-end: var(--rule-heavy) double var(--ink);
+      text-align: center;
+    }
+
+    & .SubscriptionPrefs-body {
+      align-items: stretch;
+      max-width: none;
+    }
+
+    & .SubscriptionPrefs-form {
+      gap: 0;
+    }
+
+    & .SubscriptionPrefs-editions,
+    & .SubscriptionPrefs-alerts {
+      gap: 0;
+      padding-block: var(--space-5);
+      border-block-end: var(--rule-thin) solid var(--hair);
+    }
+
+    & .SubscriptionPrefs-legend,
+    & .SubscriptionPrefs-label {
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: var(--type-body-size);
+      font-weight: var(--type-headline-lead-weight);
+    }
+
+    & .SubscriptionPrefs-label {
+      padding-block-start: var(--space-5);
+    }
+
+    & .SubscriptionPrefs-option {
+      padding: var(--space-3) 0;
+      border: 0;
+      border-block-end: var(--rule-thin) dotted var(--hair);
+
+      &:has(:checked) {
+        border-width: var(--rule-thin);
+        background: none;
+      }
+    }
+
+    & .SubscriptionPrefs-option-title {
+      font-family: var(--font-display);
+    }
+
+    & .SubscriptionPrefs-language {
+      align-self: start;
+      margin-block-end: var(--space-5);
+    }
+
+    & .SubscriptionPrefs-footnote {
+      font-family: var(--font-ui, var(--font-body));
+    }
+  }
 }

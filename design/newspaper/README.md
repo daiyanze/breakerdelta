@@ -219,3 +219,12 @@ while the owner was away; his to change) above the ten tallest waves,
 ranked with a numeral, one sentence and their figures. The rail counts the
 waves by category as bars and lists the newly formed ones. The remaining
 waves follow by category.
+
+## Subscription pages (2026-12-29)
+
+The pages a link in an e-mail lands on (`MailAnswer`) and the preferences
+page (`SubscriptionPrefs`) are one centred column on the newspaper's
+pages, by CSS alone under `:root[data-sheet]`: the mascot over the title
+on the first, a head over a double rule and the form's groups between thin
+rules on the second. The prototype draws the report choice as three small
+newspapers; the preferences page keeps plain rows.

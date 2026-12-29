@@ -52,6 +52,8 @@ for #81's route; no route serves it until then.
   both themes. The page title's spacing is `MailAnswer`'s, as on the other
   pages a link in an email lands on.
 
+On the newspaper's pages (`:root[data-sheet]`, owner's prototype of 2026-12-28) the page is one centred column: the title, the heading and the note over a double rule, then the form's groups with a thin rule between them, each under its name as a small headline; an option is a row with a dotted line under it, and the drawing is left out.
+
 ## Props
 
 - `id`: unique on the page; the heading's id is `subscription-prefs-<id>`,
