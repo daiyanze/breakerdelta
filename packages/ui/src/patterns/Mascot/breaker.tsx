@@ -151,19 +151,6 @@ function Round(): JSX.Element {
 }
 
 export const BREAKER = {
-  far: {
-    viewBox: "0 0 80 40",
-    shapes: () => (
-      <>
-        <path
-          class="Mascot-stroke-ink"
-          stroke-width="3.5"
-          stroke-linecap="round"
-          d="M12,26 q14,-16 28,0 q14,-16 28,0"
-        />
-      </>
-    ),
-  },
   flying: {
     viewBox: "0 0 160 110",
     shapes: () => (
@@ -205,20 +192,6 @@ export const BREAKER = {
         <Body />
         <Beak />
         <Eye />
-      </>
-    ),
-  },
-  floating: {
-    viewBox: "0 20 130 92",
-    shapes: () => (
-      <>
-        <Body />
-        <Beak />
-        <Eye />
-        <path
-          class="Mascot-fill-blue"
-          d="M-10,88 q10,-7 20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 V114 H-10 Z"
-        />
       </>
     ),
   },

@@ -45,8 +45,7 @@ export interface ReportArchiveItem {
 export interface ReportIssueProps {
   id: string;
   kinds: { label: string; items: readonly { href: string; label: string; current: boolean }[] };
-  archive?: { title: string; toggle: string; items: readonly ReportArchiveItem[] };
-  period: string;
+  archive?: { toggle: string; items: readonly ReportArchiveItem[] };
   title: ReportText;
   image?: ReportImage;
   parts: readonly ReportPart[];
@@ -60,7 +59,7 @@ export interface ReportIssueProps {
     earlier?: { href: string; label: string };
     later?: { href: string; label: string };
   };
-  heading?: { back: { href: string; label: string }; title: string; note: string };
+  heading: { back: { href: string; label: string }; title: string; note: string };
   lede?: string;
   top?: { title: string; rows: readonly ReportTopRow[] };
   categories?: { title: string; rows: readonly { name: string; count: number }[] };
@@ -212,16 +211,14 @@ export function ReportIssue(props: ReportIssueProps): JSX.Element {
       </aside>
     );
   return (
-    <div class="ReportIssue" data-sheet={heading === undefined ? undefined : ""}>
-      {heading === undefined ? null : (
-        <header class="ReportIssue-head">
-          <a class="ReportIssue-back" href={heading.back.href}>
-            {heading.back.label}
-          </a>
-          <h1 class="ReportIssue-head-title">{heading.title}</h1>
-          <span class="ReportIssue-head-note">{heading.note}</span>
-        </header>
-      )}
+    <div class="ReportIssue">
+      <header class="ReportIssue-head">
+        <a class="ReportIssue-back" href={heading.back.href}>
+          {heading.back.label}
+        </a>
+        <h1 class="ReportIssue-head-title">{heading.title}</h1>
+        <span class="ReportIssue-head-note">{heading.note}</span>
+      </header>
       {props.lede === undefined ? null : <p class="ReportIssue-lede">{props.lede}</p>}
       <div class="ReportIssue-side">
         <nav class="ReportIssue-kinds" aria-label={kinds.label}>
@@ -237,9 +234,6 @@ export function ReportIssue(props: ReportIssueProps): JSX.Element {
         </nav>
         {past === undefined ? null : (
           <>
-            <nav class="ReportIssue-shelf" aria-label={past.title}>
-              {issues(past.items)}
-            </nav>
             <details class="ReportIssue-drawer">
               <summary class="ReportIssue-toggle">{past.toggle}</summary>
               {issues(past.items)}
@@ -248,18 +242,9 @@ export function ReportIssue(props: ReportIssueProps): JSX.Element {
         )}
       </div>
       <article class="ReportIssue-body" aria-labelledby={props.id}>
-        {heading === undefined ? (
-          <>
-            <p class="ReportIssue-period">{props.period}</p>
-            <h1 class="ReportIssue-title" id={props.id} lang={props.title.lang}>
-              {props.title.text}
-            </h1>
-          </>
-        ) : (
-          <h2 class="ReportIssue-title" id={props.id} lang={props.title.lang}>
-            {props.title.text}
-          </h2>
-        )}
+        <h2 class="ReportIssue-title" id={props.id} lang={props.title.lang}>
+          {props.title.text}
+        </h2>
         {parts.map((part, i) => {
           const shown = i === 0 ? image : undefined;
           const waves =

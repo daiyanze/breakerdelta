@@ -35,7 +35,6 @@ import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type
 import mailAnswer from "../patterns/MailAnswer/MailAnswer.css" with { type: "text" };
 import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
-import newsImage from "../patterns/NewsImage/NewsImage.css" with { type: "text" };
 import oldIssues from "../patterns/OldIssues/OldIssues.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import reportIssue from "../patterns/ReportIssue/ReportIssue.css" with { type: "text" };
@@ -53,10 +52,8 @@ import subscriptionPrefs from "../patterns/SubscriptionPrefs/SubscriptionPrefs.c
 };
 import textPage from "../patterns/TextPage/TextPage.css" with { type: "text" };
 import topicHeader from "../patterns/TopicHeader/TopicHeader.css" with { type: "text" };
-import waveArt from "../patterns/WaveArt/WaveArt.css" with { type: "text" };
 import waveHeight from "../patterns/WaveHeight/WaveHeight.css" with { type: "text" };
 import wavePeek from "../patterns/WavePeek/WavePeek.css" with { type: "text" };
-import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
 import whoDoesWhat from "../patterns/WhoDoesWhat/WhoDoesWhat.css" with { type: "text" };
 import copyLink from "../primitives/CopyLink/CopyLink.css" with { type: "text" };
 import notice from "../primitives/Notice/Notice.css" with { type: "text" };
@@ -112,8 +109,6 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
   { path: "patterns/ConsentBar/ConsentBar.css", layer: "patterns", text: consentBar },
   { path: "patterns/ReportIssue/ReportIssue.css", layer: "patterns", text: reportIssue },
-  { path: "patterns/NewsImage/NewsImage.css", layer: "patterns", text: newsImage },
-  { path: "patterns/WaveArt/WaveArt.css", layer: "patterns", text: waveArt },
   { path: "patterns/Colophon/Colophon.css", layer: "patterns", text: colophon },
   { path: "patterns/OldIssues/OldIssues.css", layer: "patterns", text: oldIssues },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
@@ -146,7 +141,6 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   },
   { path: "patterns/TopicHeader/TopicHeader.css", layer: "patterns", text: topicHeader },
   { path: "patterns/WavePeek/WavePeek.css", layer: "patterns", text: wavePeek },
-  { path: "patterns/WhatHappened/WhatHappened.css", layer: "patterns", text: whatHappened },
   { path: "patterns/DeskBar/DeskBar.css", layer: "patterns", text: deskBar },
   { path: "patterns/DeskTabs/DeskTabs.css", layer: "patterns", text: deskTabs },
   { path: "patterns/DeskSetting/DeskSetting.css", layer: "patterns", text: deskSetting },

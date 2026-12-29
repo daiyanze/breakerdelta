@@ -24,7 +24,7 @@ import {
   DeskSetupStatus,
   DeskTable,
   type DeskTableRow,
-  WhatHappened,
+  SummaryNotice,
 } from "@bd/ui/patterns";
 import { Notice } from "@bd/ui/primitives";
 import { Button } from "dicranum";
@@ -995,14 +995,10 @@ export function correctionsTab(
             kept={t("summary.correction.kept")}
           />
         ) : (
-          <WhatHappened
-            id="preview-summary"
-            name={t("summary.name")}
-            summary={{
-              kind: "withdrawn",
-              lead: t("summary.withdrawn", { when: when(now) }),
-              text,
-            }}
+          <SummaryNotice
+            kind="withdrawn"
+            lead={t("summary.withdrawn", { when: when(now) })}
+            text={text}
           />
         )}
       </DeskPreview>

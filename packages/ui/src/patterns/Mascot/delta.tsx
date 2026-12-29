@@ -122,58 +122,6 @@ export const DELTA = {
       </>
     ),
   },
-  "half-awake": {
-    viewBox: "40 23 112 48",
-    shapes: () => (
-      <>
-        <Lying />
-        <Head />
-        <Paws />
-        <path
-          class="Mascot-fill-sun"
-          d="M53.2,50.4 Q57.8,57.6 62.4,50.4 Z M65.2,50.4 Q69.8,57.6 74.4,50.4 Z"
-        />
-        <path
-          class="Mascot-fill-cat"
-          d="M55.1,50.4 a2.7,2.7 0 0 0 5.4,0 Z M67.1,50.4 a2.7,2.7 0 0 0 5.4,0 Z"
-        />
-        <path
-          class="Mascot-stroke-sun"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          d="M52.8,50.4 H62.8 M64.8,50.4 H74.8"
-        />
-        <Face />
-      </>
-    ),
-  },
-  standing: {
-    viewBox: "40 10 112 62",
-    shapes: () => (
-      <>
-        <path class="Mascot-stroke-cat" stroke-width="6" stroke-linecap="round" d="M76,46 V66" />
-        <ellipse class="Mascot-fill-cat" cx="74.5" cy="67" rx="5" ry="3" />
-        <path class="Mascot-stroke-cat" stroke-width="6" stroke-linecap="round" d="M86,46 V66" />
-        <ellipse class="Mascot-fill-cat" cx="84.5" cy="67" rx="5" ry="3" />
-        <path class="Mascot-stroke-cat" stroke-width="6" stroke-linecap="round" d="M106,46 V66" />
-        <ellipse class="Mascot-fill-cat" cx="104.5" cy="67" rx="5" ry="3" />
-        <path class="Mascot-stroke-cat" stroke-width="6" stroke-linecap="round" d="M116,46 V66" />
-        <ellipse class="Mascot-fill-cat" cx="114.5" cy="67" rx="5" ry="3" />
-        <g transform="translate(0 -13)">
-          <path
-            class="Mascot-stroke-cat"
-            stroke-width="6"
-            stroke-linecap="round"
-            d="M118,60 C134,64 147,58 145,46 C144,39 136,39 137,45"
-          />
-          <Trunk />
-          <Head />
-          <OpenEyes />
-          <Face />
-        </g>
-      </>
-    ),
-  },
   walking: {
     viewBox: "40 -4 112 76",
     shapes: () => (
@@ -208,52 +156,6 @@ export const DELTA = {
           <OpenEyes />
           <Face />
         </g>
-      </>
-    ),
-  },
-  stretching: {
-    viewBox: "0 0 132 82",
-    shapes: () => (
-      <>
-        <path
-          class="Mascot-stroke-cat"
-          stroke-width="6"
-          stroke-linecap="round"
-          d="M106,36 C120,28 120,12 112,8"
-        />
-        <path
-          class="Mascot-stroke-cat"
-          stroke-width="7"
-          stroke-linecap="round"
-          d="M94,50 V74 M104,48 V74"
-        />
-        <ellipse class="Mascot-fill-cat" cx="92.5" cy="75" rx="5.5" ry="3" />
-        <ellipse class="Mascot-fill-cat" cx="102.5" cy="75" rx="5.5" ry="3" />
-        <path
-          class="Mascot-fill-cat"
-          d="M86,32 C96,27 108,31 110,41 C111,50 104,56 94,58 C74,61 50,69 30,72 L27,58 C46,54 68,44 86,32 Z"
-        />
-        <path
-          class="Mascot-stroke-cat"
-          stroke-width="6"
-          stroke-linecap="round"
-          d="M40,68 H10 M40,73 H14"
-        />
-        <path
-          class="Mascot-fill-cat Mascot-stroke-cat"
-          stroke-width="3"
-          stroke-linejoin="round"
-          d="M18,50 L17,33 L30,43 Z M34,42 L45,32 L47,49 Z"
-        />
-        <path class="Mascot-fill-pink" d="M20.5,45 L20.5,38 L26,42 Z M38,42 L43,37 L44,44 Z" />
-        <ellipse class="Mascot-fill-cat" cx="32" cy="57" rx="16.5" ry="14.5" />
-        <path
-          class="Mascot-stroke-sun"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          d="M22,57 q3.6,-3.8 7.2,0 M34,57 q3.6,-3.8 7.2,0"
-        />
-        <path class="Mascot-fill-pink" d="M30.4,61 h2.8 l-1.4,1.7 Z" />
       </>
     ),
   },
@@ -385,44 +287,6 @@ export const DELTA = {
           d="M24,56 q3.6,3.6 7.2,0 M36,56 q3.6,3.6 7.2,0"
         />
         <path class="Mascot-fill-pink" d="M32.4,60 h2.8 l-1.4,1.7 Z" />
-      </>
-    ),
-  },
-  peeking: {
-    viewBox: "0 0 100 64",
-    shapes: () => (
-      <>
-        <path
-          class="Mascot-fill-cat Mascot-stroke-cat"
-          stroke-width="4"
-          stroke-linejoin="round"
-          d="M27,30 L27,5 L46,18 Z M54,18 L73,5 L73,30 Z"
-        />
-        <path class="Mascot-fill-pink" d="M31,24 L31,12 L40,18 Z M60,18 L69,12 L69,24 Z" />
-        <path class="Mascot-fill-cat" d="M25.45,50 A27,24 0 1 1 74.55,50 Z" />
-        <circle class="Mascot-fill-sun" cx="40.2" cy="38" r="7.6" />
-        <circle class="Mascot-fill-sun" cx="59.8" cy="38" r="7.6" />
-        <circle class="Mascot-fill-cat" cx="40.2" cy="38.6" r="3.9" />
-        <circle class="Mascot-fill-cat" cx="59.8" cy="38.6" r="3.9" />
-        <circle class="Mascot-fill-pale" cx="42.8" cy="35.6" r="1.8" />
-        <circle class="Mascot-fill-pale" cx="62.4" cy="35.6" r="1.8" />
-        <path class="Mascot-stroke-ink" stroke-width="4" d="M0,50 H100" />
-        <ellipse
-          class="Mascot-fill-cat Mascot-stroke-ink-2"
-          stroke-width="1.2"
-          cx="28"
-          cy="49"
-          rx="7.5"
-          ry="4.6"
-        />
-        <ellipse
-          class="Mascot-fill-cat Mascot-stroke-ink-2"
-          stroke-width="1.2"
-          cx="72"
-          cy="49"
-          rx="7.5"
-          ry="4.6"
-        />
       </>
     ),
   },

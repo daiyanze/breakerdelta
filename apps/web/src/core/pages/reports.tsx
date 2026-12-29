@@ -434,12 +434,10 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
             ? {}
             : {
                 archive: {
-                  title: t("reports.archive"),
                   toggle: t("reports.archive"),
                   items: archive,
                 },
               })}
-          period={period}
           heading={{
             back: { href: pathIn(REPORTS_PATH, ctx.lang, meta), label: t("nav.reports") },
             title: name,

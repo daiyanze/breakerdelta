@@ -38,7 +38,6 @@ export interface TopicImage {
 
 export interface TopicHeaderProps {
   id: string;
-  title?: TopicText;
   notes?: readonly (readonly TopicNoteRun[])[];
   summary: TopicSummary | TopicNotice;
   image?: TopicImage;
@@ -115,34 +114,23 @@ const picture = (image: TopicImage) => (
   </figure>
 );
 
+export const SummaryNotice = (notice: TopicNotice): JSX.Element => (
+  <p class="TopicHeader-notice" data-kind={notice.kind}>
+    <strong>{notice.lead}</strong>
+    {gap(notice.lead)}
+    <span lang={notice.text.lang}>{notice.text.text}</span>
+  </p>
+);
+
 export function TopicHeader(props: TopicHeaderProps): JSX.Element {
   const { summary, image, save } = props;
   return (
-    <section
-      class="TopicHeader"
-      aria-labelledby={props.id}
-      {...(image === undefined ? {} : { "data-picture": true })}
-      {...(props.title === undefined ? { "data-sheet": true } : {})}
-    >
-      {props.title !== undefined || image === undefined ? null : picture(image)}
+    <section class="TopicHeader" aria-labelledby={props.id}>
+      {image === undefined ? null : picture(image)}
       <div class="TopicHeader-words">
-        {props.title === undefined ? null : (
-          <h1 id={props.id} class="TopicHeader-title" lang={props.title.lang}>
-            {props.title.text}
-          </h1>
-        )}
         {(props.notes ?? []).map(note)}
-        {summary.kind === "published" ? (
-          published(summary)
-        ) : (
-          <p class="TopicHeader-notice" data-kind={summary.kind}>
-            <strong>{summary.lead}</strong>
-            {gap(summary.lead)}
-            <span lang={summary.text.lang}>{summary.text.text}</span>
-          </p>
-        )}
+        {summary.kind === "published" ? published(summary) : <SummaryNotice {...summary} />}
       </div>
-      {props.title === undefined || image === undefined ? null : picture(image)}
       <div class="TopicHeader-actions">
         <CopyLink {...props.copy} />
         {save === undefined ? null : (

@@ -1,10 +1,14 @@
 @layer patterns {
   .Masthead {
-    --masthead-boat-size: calc(var(--masthead-wave-height) * 40 / 44);
-    --masthead-crossing: var(--masthead-sail-phone);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-1) var(--space-2);
 
     @media (min-width: 960px) {
-      --masthead-crossing: var(--masthead-sail-desktop);
+      column-gap: var(--space-5);
+      padding-top: var(--space-3);
     }
   }
 
@@ -14,29 +18,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-2);
-    min-height: calc(var(--control-height) + var(--space-5));
-  }
-
-  .Masthead-row {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-3);
-    padding-top: var(--space-1);
-
-    @media (min-width: 960px) {
-      align-items: flex-end;
-      column-gap: var(--space-5);
-      padding-top: var(--space-3);
-      padding-bottom: var(--space-1);
-    }
-  }
-
-  .Masthead-title {
-    min-width: 0;
-    margin: 0;
-    font: inherit;
+    margin-inline-start: auto;
   }
 
   .Masthead-home {
@@ -67,12 +49,7 @@
     }
 
     @media (min-width: 960px) {
-      font-size: clamp(
-        var(--masthead-wordmark-min),
-        var(--masthead-wordmark-fluid),
-        var(--type-masthead-size)
-      );
-      line-height: var(--type-masthead-line);
+      font-size: var(--masthead-wordmark-phone);
     }
   }
 
@@ -137,64 +114,6 @@
     stroke: var(--ink);
   }
 
-  .Masthead-sail {
-    fill: var(--red);
-  }
-
-  .Masthead-nav {
-    display: none;
-    margin-inline-start: auto;
-
-    @media (min-width: 960px) {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-  }
-
-  .Masthead-link {
-    display: flex;
-    align-items: center;
-    min-height: var(--control-height);
-    padding-inline: var(--space-2);
-    color: var(--ink);
-    text-decoration: none;
-
-    &:hover {
-      color: var(--blue);
-    }
-
-    &[aria-current] {
-      font-weight: bold;
-      box-shadow: inset 0 calc(-1 * var(--rule-heavy)) 0 var(--red);
-    }
-  }
-
-  .Masthead-sections {
-    flex: none;
-    margin-inline-start: auto;
-
-    @media (min-width: 960px) {
-      display: none;
-    }
-  }
-
-  .Masthead-button {
-    list-style: none;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: var(--control-min-height);
-    padding-inline: var(--space-3);
-    border: var(--rule-thin) solid var(--ink);
-    font-weight: var(--type-button-weight);
-    cursor: pointer;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-  }
-
   .Masthead-chevron {
     flex: none;
     inline-size: var(--space-3);
@@ -204,36 +123,6 @@
     stroke-width: var(--icon-stroke);
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-
-  .Masthead-list {
-    position: absolute;
-    inset-inline-end: 0;
-    top: calc(100% + var(--space-2));
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: calc(var(--rail) / 2);
-    background: var(--paper);
-    border: var(--rule-thin) solid var(--ink);
-  }
-
-  .Masthead-item {
-    display: flex;
-    align-items: center;
-    min-height: var(--control-min-height);
-    padding-inline: var(--space-4);
-    color: var(--ink);
-    text-decoration: none;
-
-    &:hover {
-      background: var(--tint);
-    }
-
-    &[aria-current] {
-      font-weight: bold;
-      box-shadow: inset var(--rule-heavy) 0 0 var(--red);
-    }
   }
 
   .Masthead-beats {
@@ -331,320 +220,5 @@
     border-top: var(--control-outline) solid var(--ink);
     color: var(--blue);
     font-weight: var(--type-button-weight);
-  }
-
-  .Masthead-tagline {
-    max-width: var(--page-hero-measure);
-    margin: var(--space-1) 0 0;
-    color: var(--ink-2);
-    font-size: var(--type-small-size);
-    line-height: var(--type-small-line);
-  }
-
-  .Masthead-wave {
-    position: relative;
-    block-size: var(--masthead-wave-height);
-    overflow: hidden;
-  }
-
-  .Masthead-sea {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-  }
-
-  .Masthead-swell {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: var(--masthead-wave-stroke);
-    stroke-linecap: round;
-    @media (prefers-reduced-motion: no-preference) {
-      animation: Masthead-drift var(--masthead-wave-loop) linear infinite;
-    }
-  }
-
-  .Masthead-voyage {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    inline-size: 100%;
-    transform: translateX(25%);
-    @media (prefers-reduced-motion: no-preference) {
-      animation: Masthead-sail var(--masthead-crossing) linear infinite;
-    }
-  }
-
-  .Masthead-boat {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: calc(-1 * var(--masthead-boat-size));
-    display: block;
-    inline-size: var(--masthead-boat-size);
-    block-size: 100%;
-    overflow: visible;
-  }
-
-  .Masthead-rise {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: Masthead-rise var(--masthead-boat-beat) ease-in-out
-        calc(var(--masthead-boat-beat) * -0.75) infinite;
-    }
-  }
-
-  .Masthead-pitch {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    @media (prefers-reduced-motion: no-preference) {
-      animation: Masthead-pitch var(--masthead-boat-beat) ease-in-out infinite;
-    }
-  }
-
-  @keyframes Masthead-drift {
-    to {
-      transform: translateX(calc(-1 * var(--masthead-wave-drift)));
-    }
-  }
-
-  @keyframes Masthead-sail {
-    from {
-      transform: translateX(0);
-    }
-
-    to {
-      transform: translateX(calc(100% + var(--masthead-boat-size)));
-    }
-  }
-
-  @keyframes Masthead-rise {
-    0%,
-    100% {
-      transform: translateY(calc(-1 * var(--masthead-boat-rise)));
-    }
-
-    50% {
-      transform: translateY(var(--masthead-boat-rise));
-    }
-  }
-
-  @keyframes Masthead-pitch {
-    0%,
-    100% {
-      transform: rotate(calc(-1 * var(--masthead-boat-pitch)));
-    }
-
-    50% {
-      transform: rotate(var(--masthead-boat-pitch));
-    }
-  }
-
-  .Masthead[data-compact] {
-    & .Masthead-row {
-      align-items: center;
-
-      @media (min-width: 960px) {
-        padding-top: var(--space-3);
-        padding-bottom: 0;
-      }
-    }
-
-    & .Masthead-home {
-      @media (min-width: 960px) {
-        font-size: clamp(
-          var(--masthead-wordmark-phone),
-          var(--masthead-compact-fluid),
-          var(--masthead-compact-max)
-        );
-        line-height: 1;
-      }
-    }
-
-    & .Masthead-end {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      margin-inline-start: auto;
-
-      @media (min-width: 960px) {
-        gap: var(--space-5);
-      }
-    }
-
-    & .Masthead-nav {
-      margin-inline-start: 0;
-    }
-
-    & .Masthead-tools {
-      min-height: 0;
-    }
-
-    & .Masthead-sections {
-      margin-inline-start: 0;
-    }
-
-    & .Masthead-divider {
-      display: none;
-
-      @media (min-width: 960px) {
-        display: block;
-        inline-size: var(--rule-thin);
-        block-size: calc(var(--control-height) / 2);
-        background: var(--ink);
-      }
-    }
-  }
-
-  .Masthead-action {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--control-height);
-    padding-inline: var(--space-4);
-    border: var(--control-outline) solid var(--red);
-    background: var(--red);
-    color: var(--paper);
-    font-weight: var(--type-button-weight);
-    text-decoration: none;
-
-    &:hover {
-      border-color: var(--ink);
-      background: var(--ink);
-    }
-  }
-
-  .Masthead[data-bar] {
-    padding-bottom: var(--space-2);
-
-    & .Masthead-home {
-      @media (min-width: 960px) {
-        font-size: var(--masthead-wordmark-phone);
-      }
-    }
-
-    & .Masthead-end {
-      display: contents;
-
-      @media (min-width: 960px) {
-        display: flex;
-      }
-    }
-
-    & .Masthead-tools {
-      order: 2;
-      margin-inline-start: auto;
-
-      @media (min-width: 960px) {
-        order: 0;
-        margin-inline-start: 0;
-      }
-    }
-
-    & .Masthead-divider {
-      display: none;
-    }
-
-    & .Masthead-nav {
-      order: 3;
-      display: flex;
-      flex: 1 0 60%;
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-      min-width: 0;
-      overflow-x: auto;
-      scrollbar-width: none;
-
-      @media (min-width: 960px) {
-        order: 0;
-        flex: 0 1 auto;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        overflow-x: visible;
-      }
-    }
-
-    & .Masthead-link {
-      flex: none;
-      min-height: var(--control-min-height);
-
-      @media (min-width: 960px) {
-        min-height: var(--control-height);
-      }
-    }
-
-    & .Masthead-action {
-      order: 4;
-      min-height: var(--control-min-height);
-
-      @media (min-width: 960px) {
-        order: 0;
-        min-height: var(--control-height);
-      }
-    }
-
-    & .Masthead-link[aria-current] {
-      background: var(--ink);
-      color: var(--paper);
-      box-shadow: none;
-    }
-  }
-
-  .Masthead[data-bar][data-edition] {
-    & .Masthead-title {
-      flex: 1 0 100%;
-
-      &:has(+ .Masthead-beats) {
-        flex: 0 1 auto;
-      }
-
-      @media (min-width: 960px) {
-        flex: none;
-      }
-    }
-
-    & .LanguageMenu {
-      padding-block: 0;
-    }
-
-    & .LanguageMenu-button {
-      padding-inline: 0;
-    }
-
-    & .LanguageMenu-current,
-    & .LanguageMenu-chevron {
-      display: none;
-    }
-  }
-
-  .Masthead-edition {
-    order: 1;
-    flex: 1 0 34%;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-width: 0;
-    margin: 0;
-    font-size: var(--type-small-size);
-    line-height: var(--type-small-line);
-
-    @media (min-width: 960px) {
-      order: 0;
-      flex: 1 1 0;
-    }
-  }
-
-  .Masthead-edition-tag {
-    flex: none;
-    padding: var(--space-1) var(--space-2);
-    background: var(--sun);
-    color: var(--on-sun);
-    font-weight: var(--type-button-weight);
-    transform: rotate(-2deg);
-  }
-
-  .Masthead-edition-text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--ink-2);
   }
 }

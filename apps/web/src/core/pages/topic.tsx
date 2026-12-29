@@ -98,7 +98,6 @@ export function topicHeader(
   const { image } = topic;
   return {
     id: "topic-title",
-    title: headline(topic, lang),
     ...(notes.length === 0 ? {} : { notes }),
     summary: topicSummary(topic, meta, lang, t),
     ...(image === null
@@ -182,7 +181,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
     : null;
   const card = ctx.cards && shared !== null;
   const base = topicHeader(named(topic), meta, ctx.lang, t);
-  const name = base.title ?? headline(topic, ctx.lang);
+  const name = headline(named(topic), ctx.lang);
   const title = `${name.text} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
     title,
@@ -215,15 +214,14 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
         }
       : {}),
   };
-  const { title: _headline, ...rest } = header;
-  const whole = rest.summary.kind === "published" ? rest.summary.body : null;
+  const whole = header.summary.kind === "published" ? header.summary.body : null;
   const opening = whole === null ? "" : firstSentence(whole.text, ctx.lang);
   const after = whole === null ? "" : whole.text.trim().slice(opening.length).trim();
   const decked = whole !== null && opening !== "" && after !== "";
-  const story: typeof rest =
-    decked && rest.summary.kind === "published" && whole !== null
-      ? { ...rest, summary: { ...rest.summary, body: { ...whole, text: after } } }
-      : rest;
+  const story: TopicHeaderProps =
+    decked && header.summary.kind === "published" && whole !== null
+      ? { ...header, summary: { ...header.summary, body: { ...whole, text: after } } }
+      : header;
   const href = (row: RankRow) => pathIn(topicPath(row.slug), ctx.lang, meta);
   const reports = storyReports(topic, meta.timeZone, t);
   const chart = storyChart(topic, meta, ctx.lang, t);

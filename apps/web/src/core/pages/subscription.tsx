@@ -136,7 +136,6 @@ export async function subscriptionPage(
           }}
           save={t("prefs.save")}
           footnote={t("prefs.footnote")}
-          mascot={{ mascot: "breaker", pose: "standing" }}
         />
       </SitePage>
     ),

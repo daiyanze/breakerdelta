@@ -129,15 +129,8 @@ export {
   Masthead,
   type MastheadBeat,
   type MastheadBeats,
-  type MastheadEdition,
-  type MastheadLink,
   type MastheadProps,
 } from "./Masthead/Masthead.tsx";
-export {
-  NewsImage,
-  type NewsImageProps,
-  type NewsImageSource,
-} from "./NewsImage/NewsImage.tsx";
 export {
   type OldDay,
   type OldEntry,
@@ -214,6 +207,7 @@ export {
   type TextTable,
 } from "./TextPage/TextPage.tsx";
 export {
+  SummaryNotice,
   TopicHeader,
   type TopicHeaderProps,
   type TopicImage,
@@ -221,15 +215,5 @@ export {
   type TopicNotice,
   type TopicSummary,
 } from "./TopicHeader/TopicHeader.tsx";
-export { WaveArt, type WaveArtProps } from "./WaveArt/WaveArt.tsx";
 export { WaveHeight, type WaveHeightPart, type WaveHeightProps } from "./WaveHeight/WaveHeight.tsx";
-export {
-  type PublishedSummary,
-  type SummaryLabel,
-  type SummaryLink,
-  type SummaryNotice,
-  type SummaryText,
-  WhatHappened,
-  type WhatHappenedProps,
-} from "./WhatHappened/WhatHappened.tsx";
 export { WhoDoesWhat, type WhoDoesWhatProps, type WhoSide } from "./WhoDoesWhat/WhoDoesWhat.tsx";

@@ -1,49 +1,5 @@
 import { CJK_LANGUAGES, cjkFamilies } from "./fonts.ts";
-import {
-  ABOUT,
-  BEAT_CARD,
-  CJK,
-  CONSENT_BAR,
-  CONTROL,
-  DATA_DESK,
-  DESK,
-  DESK_MAIL,
-  DESK_SETUP,
-  DESK_SIGN_IN,
-  DOCS_PAGE,
-  EMPTY_STATE,
-  FOCUS,
-  FOOTER,
-  FOOTER_SCENE,
-  FRONT_BLOCKS,
-  FRONT_SHEET,
-  HEADLINE,
-  ICON,
-  ILLUSTRATION,
-  ISSUE_CALENDAR,
-  LANDING_FRONT,
-  LANDING_NAMEPLATE,
-  LANDING_NOT_FOUND,
-  MAIL_ANSWER,
-  MASCOT_COLORS,
-  MASCOT_WIDTH,
-  MASTHEAD,
-  MOSAIC,
-  NEWSPRINT,
-  PAGE_HERO,
-  PHONE,
-  REPORT_ISSUE,
-  SEARCH,
-  SOURCE_TILE,
-  SOURCES,
-  STAMP,
-  STORY_SHEET,
-  SUBSCRIBE,
-  SUBSCRIPTION_PREFS,
-  SUMMARY,
-  TEXT_PAGE,
-  TOPIC,
-} from "./supplement.ts";
+import { NEWSPRINT, VARS } from "./supplement.ts";
 import {
   COLORS,
   type ColorToken,
@@ -74,54 +30,15 @@ export {
   preloadedFonts,
 } from "./fonts.ts";
 export {
-  ABOUT,
-  BEAT_CARD,
   CJK,
-  CONSENT_BAR,
-  CONTROL,
-  DATA_DESK,
-  DESK,
-  DESK_MAIL,
-  DESK_SETUP,
-  DESK_SIGN_IN,
-  DOCS_PAGE,
-  EMPTY_STATE,
-  FOCUS,
-  FOOTER,
   FOOTER_SCENE,
-  FRONT_BLOCKS,
-  FRONT_SHEET,
-  HEADLINE,
-  ICON,
-  ILLUSTRATION,
-  ISSUE_CALENDAR,
-  LANDING_FRONT,
-  LANDING_NAMEPLATE,
-  LANDING_NOT_FOUND,
-  MAIL_ANSWER,
-  MASCOT_COLORS,
-  MASCOT_WIDTH,
-  MASTHEAD,
-  MOSAIC,
   NEWSPRINT,
-  PAGE_HERO,
-  PHONE,
-  REPORT_ISSUE,
-  SEARCH,
   SEARCH_ECHOES_FIRST,
   SHARE_CARD,
   SITE_CARD,
-  SOURCE_TILE,
-  SOURCES,
-  STAMP,
-  STORY_SHEET,
-  SUBSCRIBE,
-  SUBSCRIPTION_PREFS,
-  SUMMARY,
-  TEXT_PAGE,
   THREE_COLUMNS_FROM,
-  TOPIC,
   TWO_COLUMNS_FROM,
+  VARS,
 } from "./supplement.ts";
 export type {
   ColorToken,
@@ -198,85 +115,9 @@ function staticVars(): string {
   for (const group of [SPACING, RADII, RULES]) {
     for (const [name, value] of Object.entries(group)) out.push(decl(name, value));
   }
-  for (const [name, v] of Object.entries(PHONE)) out.push(decl(`phone-${kebab(name)}`, v.value));
-  for (const [name, v] of Object.entries(CONTROL)) out.push(decl(`control-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(ICON)) out.push(decl(`icon-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries({ ...MASCOT_COLORS, ...MASCOT_WIDTH })) {
-    out.push(decl(`mascot-${kebab(name)}`, v));
+  for (const [prefix, group] of Object.entries(VARS)) {
+    for (const [name, v] of Object.entries(group)) out.push(decl(`${prefix}-${kebab(name)}`, v));
   }
-  for (const [name, v] of Object.entries(MASTHEAD)) out.push(decl(`masthead-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(ILLUSTRATION)) {
-    out.push(decl(`illustration-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(CJK)) out.push(decl(`cjk-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(SUBSCRIBE)) out.push(decl(`subscribe-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(MAIL_ANSWER)) {
-    out.push(decl(`mail-answer-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(CONSENT_BAR)) {
-    out.push(decl(`consent-bar-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(SUBSCRIPTION_PREFS)) {
-    out.push(decl(`subscription-prefs-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(TEXT_PAGE)) out.push(decl(`text-page-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(DOCS_PAGE)) out.push(decl(`docs-page-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(SOURCE_TILE)) {
-    out.push(decl(`source-tile-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(SOURCES)) out.push(decl(`sources-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(STAMP)) out.push(decl(`stamp-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(HEADLINE)) out.push(decl(`headline-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(MOSAIC)) out.push(decl(`mosaic-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(FRONT_BLOCKS)) {
-    out.push(decl(`front-blocks-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(FOOTER)) out.push(decl(`footer-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(FOOTER_SCENE)) {
-    out.push(decl(`footer-scene-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(FOCUS)) out.push(decl(`focus-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(PAGE_HERO)) out.push(decl(`page-hero-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(REPORT_ISSUE)) {
-    out.push(decl(`report-issue-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(BEAT_CARD)) out.push(decl(`beat-card-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(LANDING_NAMEPLATE)) {
-    out.push(decl(`landing-nameplate-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(LANDING_FRONT)) {
-    out.push(decl(`landing-front-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(FRONT_SHEET)) {
-    out.push(decl(`front-sheet-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(STORY_SHEET)) {
-    out.push(decl(`story-sheet-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(ISSUE_CALENDAR)) {
-    out.push(decl(`issue-calendar-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(DATA_DESK)) {
-    out.push(decl(`data-desk-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(LANDING_NOT_FOUND)) {
-    out.push(decl(`landing-not-found-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(TOPIC)) out.push(decl(`topic-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(SUMMARY)) out.push(decl(`summary-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(SEARCH)) out.push(decl(`search-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(EMPTY_STATE)) {
-    out.push(decl(`empty-state-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(DESK)) out.push(decl(`desk-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(DESK_MAIL)) out.push(decl(`desk-mail-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(DESK_SIGN_IN)) {
-    out.push(decl(`desk-sign-in-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(DESK_SETUP)) {
-    out.push(decl(`desk-setup-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(ABOUT)) out.push(decl(`about-${kebab(name)}`, v));
   return out.join("");
 }
 

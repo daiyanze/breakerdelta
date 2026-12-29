@@ -1,4 +1,4 @@
-import { colorOf, FOOTER, SHARE_CARD } from "@bd/ui/tokens";
+import { colorOf, SHARE_CARD } from "@bd/ui/tokens";
 import { encode } from "uqr";
 import type { CardFormat } from "./layout.ts";
 
@@ -17,7 +17,7 @@ const wave = (y: number, crest: number) =>
 
 export function band({ width, height, bandHeight, bandView }: CardFormat): string {
   const { paper, ink, red, blue, sky, sun } = PAINT;
-  const beam = `fill="${sun}" fill-opacity="${FOOTER.beamOpacity}"`;
+  const beam = `fill="${sun}" fill-opacity="0.55"`;
   return (
     `<svg x="0" y="${height - bandHeight}" width="${width}" height="${bandHeight}" viewBox="${bandView}">` +
     `<polygon points="1132,92 300,6 300,168" ${beam}/>` +

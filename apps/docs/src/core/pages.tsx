@@ -43,13 +43,9 @@ function masthead(lang: Language, path: string): JSX.Element {
   return (
     <header class="page">
       <Masthead
-        bar
         home={pathIn("/", lang)}
         name={NAME}
         {...(local === undefined ? {} : { localName: local })}
-        navLabel={t(lang, "nav.label")}
-        sectionsLabel={t(lang, "nav.sections")}
-        links={[]}
         tools={
           <>
             <LanguageMenu
