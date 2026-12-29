@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * Filter items (#112; `design/system/components/PageHero`, boards 11 to 16
  * and 26): a row of square 1px-outlined links, the selected one `ink`
@@ -7,7 +7,7 @@
  * page itself (`aria-current="page"`). The row wraps when it is too narrow.
  * Styles: `Filters.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 
 export interface FilterItem {
   /** The list with this filter applied. */
@@ -24,12 +24,11 @@ export interface FiltersProps {
   items: readonly FilterItem[];
 }
 
-export function Filters(props: FiltersProps): VNode {
+export function Filters(props: FiltersProps): JSX.Element {
   return (
     <nav class="Filters" aria-label={props.label}>
       {props.items.map((item) => (
         <a
-          key={item.href}
           class="Filters-item"
           href={item.href}
           {...(item.current ? { "aria-current": "page" } : {})}

@@ -20,15 +20,23 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   `/topic/<slug>` for the topics `up` in `content.db` (`sql "SELECT slug
   FROM topics WHERE state = 'up'"`). The fixture note shows only over a
   fixture set.
-- `up --fixtures busy`, `get /`: the front page of 2026-12-22. The lead
-  "Chipmaker board rules out…" with 196, a small area chart and "Up 63% in
-  24 hours"; "Rising now" with five stories (181, 171, 151, 131, 126), the
-  subscribe tile and "See all 16 waves" to `/waves`; "Before the mainstream
-  press" with 63, 43, 21 and 9 hours; the guide's headline with links to
-  `/reports/daily`, `/reports/weekly` and `/reports/monthly`; "Tallest this
-  week" beside "Top of each section" (eight, each `id="section-<key>"`);
-  "New launches" (`id="band-launches"`). At 390 wide the third story on is
-  compact: number and chart, title, image. No news image in the fixtures.
+- `up --fixtures busy`, `get /`: the newspaper sheet of 2026-12-28
+  (`class="FrontSheet"`). The lead "Chipmaker board rules out…" with its
+  summary, a small area chart and "6 independent sources, 31 echoes", and
+  no height number; under it rows of two or three columns with thin lines
+  between, one column the subscribe form with the gull; then "Briefs", the
+  waves with no summary by category, each with its height. Every wave of
+  the edition is on the page once, and nothing links to `/waves`. Under
+  the news, "Before the mainstream press" with 63, 43, 21 and 9 hours and
+  "New launches" (`id="band-launches"`); no report guide, no "Tallest this
+  week", no "Top of each section", no section bar. At 390 wide everything
+  is one column and the page does not scroll sideways. No news image in
+  the fixtures.
+- `get /section/agents`: the same sheet with that category's waves of the
+  latest edition only, "Agents" as the heading and marked in the
+  nameplate's navigation, no subscribe form. `get /section/models` on a
+  set with no such wave says "No wave in this section in the 14:00
+  edition."; `get /section/nope` is a 404.
 - `get "/?set=fresh"`: the strip with "Sea state: flat.", "No waves yet"
   and "first scan at 15:00"; the empty state (`empty-states.md`, #137).
 - `get /zh/` on `busy`: the strip reads "2026年11月19日 星期四" and
@@ -39,9 +47,8 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   `class="Newsstand`, `BackIssues` or a link to `#newsstand`, and `?day=`
   changes nothing. The components stay in `@bd/ui` (`/_catalog`).
   `get /edition/20261119T0200`: the front page of 11:00 in the same
-  layout, its lead under "Tallest wave of the 11:00 edition, Nov 19",
-  every other wave of that run after it, "Back to the latest edition" to
-  `/`, and no reports or sections; `/zh/edition/20261119T0200` the same in
+  layout, "11:00 edition" in the dateline, every wave of that run, and
+  "Back to the latest edition" to `/` under the news; `/zh/edition/20261119T0200` the same in
   Chinese, back to `/zh/`.
   `/edition/20261119T0500` is the latest: no way back. `get /edition/nope`
   is a 404. On a database an edition's page answers while its day is among
@@ -60,7 +67,7 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
 - `get /client/ui.css`: 200 `text/css`, starting with
   `@layer tokens, base, primitives, patterns;`. Every page links it; no
   page holds a `<style>` (#270).
-- Every page is rendered by Preact on the server (#271): one line of HTML,
+- Every page is rendered by dicra on the server (#271, ADR 0046): one line of HTML,
   each section a `<section class="Band" aria-labelledby="band-<id>">`, and
   text escaped by the renderer (`&lt;`, `&amp;`, `&quot;` in attributes).
 - In a browser, the page follows the system's light or dark theme;
@@ -71,30 +78,24 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   `<script type="module" src="/client/loader.js">` (#272). `get
   /client/loader.js` and `get /client/ThemeSwitch.island.js`: 200
   `text/javascript`.
-- Every page's header holds the masthead (#110), `<div class="Masthead">`:
-  the round mark and the `siteName` setting ("Breaker Delta" by default and in
-  the fixtures) as one link home (the front page's
-  `<h1>`), the navigation (Front page, Changes, Echoes, Track record,
-  Sources, About; the front page's item with `aria-current="page"`), on
-  `/zh/` and `/ja/` in that language with `/zh/…` and `/ja/…` links, then
-  the wave line. On the front page of a fixture set the header opens with
-  the date strip (#109), `<header class="page"><div class="DateStrip">`,
-  and the masthead follows it in the same header; the placeholder's header
-  is the masthead alone. `get` prints a page only when the instance reads
-  fixtures (README, "Fetched content stays out of the session"), and
-  `preview` shortens the masthead to `<!-- masthead -->` and keeps the
-  strip: on `busy` the strip alone fills the 2000 characters (they end
-  inside the theme switch), and the saved file, read through `preview` with
-  no limit, has `…</div></div><!-- masthead --></header><main
-  class="page">`. A site with no database (a Worker with no `DB`) serves the
-  placeholder, whose header is `<header class="page"><!-- masthead
-  --></header>` through `preview`. In a browser at 1440: the navigation at the wordmark's
-  right, a red line under "Front page", a boat sailing the wave. At 390: a
-  "Sections" button that opens the same links. With reduced motion on, the
-  wave and the boat stand still.
-- The date strip's controls hold the theme switch island (#105), once on
-  the page, after the language menu and before the search entry; the
-  masthead has no row of tools on the front page.
+- Every page's header holds the masthead (#110), the newspaper nameplate
+  since 2026-12-28, `<div class="LandingNameplate">`: a row of tools (the
+  language menu, the theme switch, the search entry), the round mark and
+  the `siteName` setting as one link home (the front page's `<h1>`;
+  "Breaker Delta", the default and the fixtures', with Breaker on its first
+  "e" and Delta on its "D"), the dateline of a site that has an edition
+  (the edition's time, the tear-off calendar with its day, the wave
+  count), and the row of sections (the front page's item with
+  `aria-current="page"`), on `/zh-hans/` and `/ja/` in that language with
+  links under them. The placeholder's header has no tools and no dateline.
+  `get` prints a page only when the instance reads fixtures (README,
+  "Fetched content stays out of the session"), and `preview` shortens the
+  masthead to `<header class="page"><!-- masthead --></header>`. In a
+  browser at 1440: the name centred and large, a double rule under it, the
+  sections in one centred row with a red line under "Front page". At 390:
+  the same, the name on one line and the sections wrapping.
+- The nameplate's tools hold the theme switch island (#105), once on
+  the page, after the language menu and before the search entry.
   `<bd-island name="ThemeSwitch" props="…"><button class="ThemeSwitch">`:
   a 44px square with a 1px outline and a half-filled circle (boards 01 and
   02), named "Switch to dark mode" in the light theme and "Switch to light
@@ -104,21 +105,13 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   choice under `localStorage["bd-theme"]`; a reload keeps it, and the
   theme script sets `data-theme` before the first paint, so the other
   theme never shows first. The network list then has `loader.js`,
-  `ThemeSwitch.island.js` and the `chunk-*.js` files (Preact).
+  `ThemeSwitch.island.js` and the `chunk-*.js` files (dicra).
 - `--sun` computes to the same colour in both themes. At 1440 and 390
   wide, `document.documentElement.scrollWidth` equals the window's
   `innerWidth`: no horizontal scrollbar.
-- The tide table (#121), on `busy` after the front band: `<h2
-  id="band-tide">Tide table</h2>`, a chart `<svg class="TideTable-svg"
-  role="img" aria-label="5 stories became waves today, between 08:00 and
-  14:00.">` with five red dots, and under it an `<ol>` of the same five
-  waves, latest first, each linking to `/topic/<slug>`. On `/zh/` and
-  `/ja/` its text is in that language ("潮汐表", "满潮 09:30"). Not on
-  `quiet` (one new wave, board 19) or `fresh`. In a browser: the sea
-  rises from the waterline over 1.2 seconds on load, its surface one smooth
-  curve; at 1440, 1000 and 390 wide no horizontal scrollbar, and the
-  labels keep their size (heights on the chart and the 03:00, 09:00, ...
-  labels from the two-column width only).
+- The tide table and the ranking are off the site (owner, 2026-12-28):
+  `get /tide` and `get /waves` answer 302 to the front page, and no page
+  links to either.
 - The front page ends with the footer (#111), `</main><footer
   class="Footer">`: on `busy`, which sends email, the subscribe form
   ("The new waves, by email.", posting to `/subscribe`);

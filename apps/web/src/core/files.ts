@@ -21,10 +21,8 @@ import { ARCHIVE_PATH } from "./pages/archive-path.ts";
 import { headline } from "./pages/front.tsx";
 import { REPORTS_PATH } from "./pages/reports-path.ts";
 import { SEARCH_PATH } from "./pages/search.tsx";
-import { SOURCES_PATH, sourcePath } from "./pages/sources.tsx";
-import { TIDE_PATH } from "./pages/tide.tsx";
+import { DATA_PATH } from "./pages/sources.tsx";
 import { topicPath } from "./pages/topic.tsx";
-import { WAVES_PATH } from "./pages/waves-path.ts";
 import { translator } from "./strings/index.ts";
 
 export const FEED_PATH = "/feed.xml";
@@ -69,7 +67,7 @@ export const AGENT_LINK_HEADER = AGENT_LINKS.map(
 export const FEED_ENTRIES = 100;
 
 /** Sections every language has, listed in the sitemap. */
-const SECTIONS = ["/", REPORTS_PATH, WAVES_PATH, TIDE_PATH, SOURCES_PATH];
+const SECTIONS = ["/", REPORTS_PATH, DATA_PATH];
 
 /**
  * Text for XML content and attribute values. Characters outside XML 1.0's
@@ -149,21 +147,17 @@ export async function serveFeed(
  * the sources list. Search is left out: its results are not pages to
  * index.
  *
- * It reads two lists and no page: on Cloudflare a Worker invocation may
- * send D1 only so many statements, and a topic page takes about 25 and a
- * source page about 10, so reading every one took the sitemap past the
- * limit once a day held some 80 waves (it answered 500). Each listed
- * group has a page, and a ranked topic has one unless the desk merged it
+ * It reads one list and no page: on Cloudflare a Worker invocation may
+ * send D1 only so many statements, and a topic page takes about 25, so
+ * reading every one took the sitemap past the limit once a day held some
+ * 80 waves (it answered 500). The source groups have no page of their own
+ * (owner, 2026-12-29). A ranked topic has one unless the desk merged it
  * after the run: that address redirects to the topic it went into, which
  * a crawler follows.
  */
 async function sitemapPages(queries: ReadQueries): Promise<string[]> {
-  const [edition, sources] = await Promise.all([queries.edition(), queries.sources()]);
-  return [
-    ...SECTIONS,
-    ...(edition?.ranking ?? []).map((row) => topicPath(row.slug)),
-    ...sources.groups.map((group) => sourcePath(group.id)),
-  ];
+  const edition = await queries.edition();
+  return [...SECTIONS, ...(edition?.ranking ?? []).map((row) => topicPath(row.slug))];
 }
 
 /**
@@ -240,9 +234,7 @@ export function serveLlms(url: URL, meta: SiteMeta): Response {
     "",
     `- [Front page](${at("/")}): the tallest waves up now`,
     `- [Reports](${at(REPORTS_PATH)}): the daily, weekly and monthly reports, the tallest waves of each period`,
-    `- [All waves](${at(WAVES_PATH)}): every wave up now, ranked by height`,
-    `- [Tide table](${at(TIDE_PATH)}): when today's waves formed`,
-    `- [Sources](${at(SOURCES_PATH)}): the source groups; outlets in one group count as one source`,
+    `- [Data](${at(DATA_PATH)}): the last two months' waves as a table with charts, and the source groups; outlets in one group count as one source`,
     `- [Archive](${at(ARCHIVE_PATH)}): earlier days' editions`,
     `- [About](${at(ABOUT_PATH)}): what the site is and how a wave is decided`,
     `- Topic pages: ${at("/topic/<slug>")}, one topic with its echoes, summary and history`,

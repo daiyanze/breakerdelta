@@ -40,7 +40,7 @@ the model.
 
 Sources are read in fetch groups, and a whole group counts as one source,
 however many outlets or accounts it holds. Ten outlets repeating one wire
-story are one voice, not ten. The site's Sources page lists every group it
+story are one voice, not ten. The site's Data page lists every group it
 reads.
 
 Once a topic is a wave it stays one. If a later split leaves it fewer

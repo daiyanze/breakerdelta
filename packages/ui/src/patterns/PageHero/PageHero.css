@@ -1,74 +1,57 @@
 /*
- * The list pages' header (#133, `design/system/components/PageHero`, boards
- * 11 to 16): the title left and the explanation right, bottom edges level,
- * and the filters under them. The two stack when the row has no room for
- * both columns and the gap, so stacking depends on the header's width and
- * not on a breakpoint; the type and the spacing switch at the two-column
- * breakpoint (`TWO_COLUMNS_FROM`). The title's column is at least as wide
- * as its longest word, so a wide word stacks the two before it is broken,
- * and at most as wide as the header, so a word wider than that breaks and
- * the header never scrolls sideways. The text's column may break a word.
- * The values are `PAGE_HERO` in `src/tokens/supplement.ts`; the filters are
- * the `Filters` primitive. The markup is `PageHero.tsx`.
+ * A page's header as a newspaper sets it (owner, 2026-12-27/28;
+ * `design/newspaper/README.md`; before that #133,
+ * `design/system/components/PageHero`): the title centred in the front
+ * sheet's banner size, the explanation centred under it, and a double rule
+ * that closes the head; the filters under it. One layout at every width;
+ * only the type's size switches at the two-column breakpoint
+ * (`TWO_COLUMNS_FROM`). A word wider than the header breaks, so it never
+ * scrolls sideways. The values are the front sheet's (`--front-sheet-*`),
+ * the story sheet's title measure and `PAGE_HERO`'s text sizes; the filters
+ * are the `Filters` primitive. The markup is `PageHero.tsx`.
  */
 @layer patterns {
   .PageHero {
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
-    padding-block: var(--space-5);
-
-    @media (min-width: 960px) {
-      gap: var(--space-6);
-      padding-block: var(--space-7) var(--space-6);
-    }
+    padding-block: var(--space-6) var(--space-4);
   }
 
   .PageHero-head {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-4) var(--space-8);
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block-end: var(--space-5);
+    border-block-end: var(--rule-heavy) double var(--ink);
+    text-align: center;
   }
 
   .PageHero-title {
-    flex: 1 1 var(--page-hero-title-column);
-    /* A flex item's automatic minimum, its longest word, is capped by its max-width. */
-    min-width: auto;
-    max-width: 100%;
+    min-width: 0;
+    max-inline-size: var(--story-sheet-title-measure);
     margin: 0;
-    font-size: var(--page-hero-title-phone);
-    line-height: var(--page-hero-title-line);
-    font-weight: var(--page-hero-title-weight);
-    letter-spacing: var(--page-hero-title-tracking);
-
-    /* Han and kana fill their box: taller lines and no tracking (design system README). */
-    &:lang(zh),
-    &:lang(ja) {
-      line-height: var(--page-hero-cjk-title-line);
-      letter-spacing: var(--page-hero-cjk-title-tracking);
-    }
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-phone-lead);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+    letter-spacing: var(--type-headline-2-tracking);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
 
     @media (min-width: 960px) {
-      font-size: clamp(
-        var(--page-hero-title-min),
-        var(--page-hero-title-fluid),
-        var(--page-hero-title-max)
-      );
+      font-size: var(--front-sheet-banner);
     }
   }
 
   .PageHero-text {
-    flex: 1 1 var(--page-hero-text-column);
     min-width: 0;
-    max-width: var(--page-hero-measure);
+    max-inline-size: var(--page-hero-measure);
     margin: 0;
     color: var(--ink-2);
-    font-size: var(--page-hero-text-phone);
+    font-size: var(--type-body-size);
     line-height: var(--page-hero-text-line);
-
-    @media (min-width: 960px) {
-      font-size: var(--page-hero-text-size);
-    }
+    overflow-wrap: anywhere;
   }
 }

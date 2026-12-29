@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import deskSignInStates from "./DeskSignIn.states.tsx";
@@ -30,7 +30,7 @@ describe("the desk's sign-in page (issue 152)", () => {
       '<h1 class="DeskSignIn-title">Open the desk</h1>',
       '<p class="DeskSignIn-intro">The desk is where',
       '<form class="DeskSignIn-form" method="post" action="/admin/sign-in">',
-      '<label class="DeskSignIn-label">Desk password<input class="DeskSignIn-field" type="password" name="password" autocomplete="current-password" required/></label>',
+      '<label class="DeskSignIn-label">Desk password<input class="DeskSignIn-field" type="password" name="password" autocomplete="current-password" required></label>',
       '<button type="submit" class="Button" data-variant="solid">Open the desk</button></form>',
       '<p class="DeskSignIn-note">Forgot it?',
     ].map((part) => html.indexOf(part));
@@ -42,7 +42,7 @@ describe("the desk's sign-in page (issue 152)", () => {
   test("a wrong try: the field marked invalid, the failure under it, read out at once", () => {
     const html = body(state("wrong"));
     expect(html).toContain(
-      'required aria-invalid="true" aria-describedby="desk-sign-in-alert"/></label><p class="DeskSignIn-alert" id="desk-sign-in-alert" role="alert"><svg class="DeskSignIn-icon"',
+      'required aria-invalid="true" aria-describedby="desk-sign-in-alert"></label><p class="DeskSignIn-alert" id="desk-sign-in-alert" role="alert"><svg class="DeskSignIn-icon"',
     );
     expect(html).toContain(
       "<span>That password is not right. 4 attempts left before a 15 minute pause.</span></p><button",

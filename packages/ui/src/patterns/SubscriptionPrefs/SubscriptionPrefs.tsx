@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The subscription preferences page's content (#149, boards 39 and 40):
  * where a subscriber changes how often the editions come. A link in an
@@ -24,7 +24,7 @@
  * (`follow-topic`, each a link to its page), and `follows-form`.
  * Styles: `SubscriptionPrefs.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Mascot, type MascotProps } from "../Mascot/Mascot.tsx";
 
@@ -42,6 +42,8 @@ export interface SubscriptionPrefsOption {
   title: string;
   /** What it brings, under the name: "Weekly at 08:00: …". */
   text: string;
+  /** On a drawn newspaper (`editions.stamp`): the report's short name and how often it comes. */
+  paper?: { name: string; when: string };
 }
 
 export interface SubscriptionPrefsProps {
@@ -67,6 +69,12 @@ export interface SubscriptionPrefsProps {
     options: readonly SubscriptionPrefsOption[];
     chosen: string | readonly string[];
     hint?: string;
+    /**
+     * With checkboxes: draw each report as a small newspaper with this
+     * character as its postmark when ticked (owner's prototype,
+     * 2026-12-28), and list what each brings under the row.
+     */
+    stamp?: string;
   };
   /**
    * The wave alerts (ADR 0041): the categories to tick, and the waves
@@ -98,12 +106,13 @@ export interface SubscriptionPrefsProps {
   mascot: MascotProps;
 }
 
-export function SubscriptionPrefs(props: SubscriptionPrefsProps): VNode {
+export function SubscriptionPrefs(props: SubscriptionPrefsProps): JSX.Element {
   const headingId = `subscription-prefs-${props.id}`;
   const languageId = `${headingId}-language`;
   const { undo } = props.notice;
   const { chosen } = props.editions;
   const several = typeof chosen !== "string";
+  const papers = several ? props.editions.stamp : undefined;
   return (
     <div class="SubscriptionPrefs">
       <h1 class="SubscriptionPrefs-title">{props.title}</h1>
@@ -130,8 +139,36 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): VNode {
             {several ? <input type="hidden" name="reports-form" value="1" /> : null}
             <fieldset class="SubscriptionPrefs-editions">
               <legend class="SubscriptionPrefs-legend">{props.editions.legend}</legend>
-              {props.editions.options.map((o) => (
-                <label key={o.value} class="SubscriptionPrefs-option">
+              {papers === undefined ? null : (
+                <>
+                  <div class="SubscriptionPrefs-papers">
+                    {props.editions.options.map((o) => (
+                      <label class="SubscriptionPrefs-paper" data-stamp={papers}>
+                        <input
+                          type="checkbox"
+                          name="reports"
+                          value={o.value}
+                          checked={chosen.includes(o.value)}
+                        />
+                        <span>{o.paper?.name ?? o.title}</span>
+                        {o.paper === undefined ? null : (
+                          <span class="SubscriptionPrefs-when">{o.paper.when}</span>
+                        )}
+                      </label>
+                    ))}
+                  </div>
+                  <dl class="SubscriptionPrefs-about">
+                    {props.editions.options.map((o) => (
+                      <>
+                        <dt>{o.title}</dt>
+                        <dd>{o.text}</dd>
+                      </>
+                    ))}
+                  </dl>
+                </>
+              )}
+              {(papers === undefined ? props.editions.options : []).map((o) => (
+                <label class="SubscriptionPrefs-option">
                   <input
                     type={several ? "checkbox" : "radio"}
                     name={several ? "reports" : "edition"}
@@ -154,12 +191,7 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): VNode {
             </label>
             <select class="SubscriptionPrefs-language" id={languageId} name="language">
               {props.language.options.map((o) => (
-                <option
-                  key={o.value}
-                  value={o.value}
-                  lang={o.lang}
-                  selected={o.value === props.language.chosen}
-                >
+                <option value={o.value} lang={o.lang} selected={o.value === props.language.chosen}>
                   {o.text}
                 </option>
               ))}
@@ -175,7 +207,11 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): VNode {
   );
 }
 
-function Alerts({ alerts }: { alerts: NonNullable<SubscriptionPrefsProps["alerts"]> }): VNode {
+function Alerts({
+  alerts,
+}: {
+  alerts: NonNullable<SubscriptionPrefsProps["alerts"]>;
+}): JSX.Element {
   return (
     <fieldset class="SubscriptionPrefs-alerts">
       <legend class="SubscriptionPrefs-legend">{alerts.legend}</legend>
@@ -183,7 +219,7 @@ function Alerts({ alerts }: { alerts: NonNullable<SubscriptionPrefsProps["alerts
       <p class="SubscriptionPrefs-hint">{alerts.hint}</p>
       <div class="SubscriptionPrefs-categories">
         {alerts.categories.map((c) => (
-          <label key={c.value} class="SubscriptionPrefs-category">
+          <label class="SubscriptionPrefs-category">
             <input
               type="checkbox"
               name="follow-category"
@@ -200,7 +236,7 @@ function Alerts({ alerts }: { alerts: NonNullable<SubscriptionPrefsProps["alerts
       ) : (
         <ul class="SubscriptionPrefs-topics">
           {alerts.topics.map((w) => (
-            <li key={w.value} class="SubscriptionPrefs-topic">
+            <li class="SubscriptionPrefs-topic">
               <input
                 type="checkbox"
                 name="follow-topic"
@@ -219,6 +255,6 @@ function Alerts({ alerts }: { alerts: NonNullable<SubscriptionPrefsProps["alerts
 
 function hidden(fields: Readonly<Record<string, string>> | undefined) {
   return Object.entries(fields ?? {}).map(([name, value]) => (
-    <input key={name} type="hidden" name={name} value={value} />
+    <input type="hidden" name={name} value={value} />
   ));
 }

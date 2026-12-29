@@ -97,44 +97,201 @@
   }
 
   /*
-   * Which reports to get (ADR 0040): the group's name and a checkbox per
-   * report on one row, wrapping when there is no room. A report's label is
-   * a line of small text; its hit area is `control-min-height` high.
+   * Which reports to get (ADR 0040): the group's name on its own line, then
+   * a small drawn newspaper per report (owner, 2026-12-27): its name as the
+   * nameplate over a double rule, lines of greeked text, and under it the
+   * edges of the sheets below, more for the reports that come less often.
+   * The checkbox is the round stamp on the sheet's corner: red with a tick
+   * when the report is chosen, a dashed ring when it is not. The whole
+   * sheet is the label, taller than `control-min-height`.
    */
   .SubscribeForm-reports {
     flex-basis: 100%;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-4);
+    align-items: flex-end;
+    gap: var(--space-4) var(--space-5);
     min-width: 0;
+    padding-block-end: var(--space-3);
     font-size: var(--type-small-size);
     line-height: var(--type-small-line);
   }
 
   .SubscribeForm-reports-legend {
+    flex-basis: 100%;
     color: var(--ink-2);
   }
 
   .SubscribeForm-report {
+    --subscribe-sheet: var(--ink-2);
+
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    inline-size: var(--subscribe-paper);
+    min-block-size: var(--subscribe-paper-height);
+    padding: var(--space-2) var(--space-2) 0;
+    border: var(--rule-thin) solid var(--subscribe-sheet);
+    background: var(--paper);
+    color: var(--ink-2);
     cursor: pointer;
 
+    /* The nameplate. */
+    & > span {
+      padding-block-end: var(--space-1);
+      border-block-end: var(--subscribe-paper-rule) double var(--subscribe-sheet);
+      font-family: var(--font-display);
+      font-weight: var(--type-clip-headline-weight);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* The greeked text. */
+    &::before {
+      content: "";
+      order: 1;
+      flex: 1;
+      margin-block: var(--space-2);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        var(--hair) 0 var(--subscribe-paper-line),
+        transparent var(--subscribe-paper-line) var(--subscribe-paper-line-gap)
+      );
+    }
+
+    /* The stamp. */
     & > input {
-      flex: none;
+      appearance: none;
+      position: absolute;
+      inset-block-end: calc(var(--subscribe-stamp) / -3);
+      inset-inline-end: calc(var(--subscribe-stamp) / -3);
+      box-sizing: border-box;
+      inline-size: var(--subscribe-stamp);
+      block-size: var(--subscribe-stamp);
       margin: 0;
-      accent-color: var(--ink);
+      border: var(--rule-thin) dashed var(--ink-2);
+      border-radius: var(--radius-round);
+      background: var(--paper);
+      cursor: pointer;
+
+      &:checked {
+        border: var(--rule-thin) solid var(--red);
+        background: var(--red);
+      }
+    }
+
+    /* The stamp's tick, in the paper's colour. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block-end: calc(var(--subscribe-stamp) / -3);
+      inset-inline-end: calc(var(--subscribe-stamp) / -3);
+      inline-size: var(--subscribe-stamp);
+      block-size: var(--subscribe-stamp);
+      background: var(--paper);
+      clip-path: polygon(24% 52%, 32% 44%, 44% 56%, 68% 30%, 76% 38%, 44% 72%);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    &:has(> input:checked) {
+      --subscribe-sheet: var(--ink);
+
+      color: var(--ink);
+
+      &::after {
+        visibility: visible;
+      }
     }
   }
 
-  /* The hit area, at least `control-min-height` high (#141, `CONTROL.hitInset`). */
-  .SubscribeForm-report::after {
-    content: "";
-    position: absolute;
-    inset: var(--control-hit-inset) 0;
+  /* How often the report comes, under the nameplate (owner's prototype, 2026-12-28). */
+  .SubscribeForm-when {
+    padding-block-start: var(--space-1);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-label-size);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /*
+   * With a character for the stamp (the prototype's "订"): a postmark on
+   * the sheet's top corner, two red rings around the character, turned a
+   * little; the whole sheet is the checkbox, and one not chosen fades and
+   * carries no stamp.
+   */
+  .SubscribeForm-report[data-stamp] {
+    & > input,
+    & > input:checked {
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      border: 0;
+      border-radius: var(--radius-none);
+      background: transparent;
+      opacity: 0;
+    }
+
+    &::after {
+      content: attr(data-stamp);
+      inset-block: calc(var(--subscribe-stamp) / -3) auto;
+      border-radius: var(--radius-round);
+      box-shadow:
+        inset 0 0 0 calc(var(--rule-thin) * 2) var(--red),
+        inset 0 0 0 calc(var(--rule-thin) * 3) var(--paper),
+        inset 0 0 0 calc(var(--rule-thin) * 4) var(--red);
+      background: var(--paper);
+      clip-path: none;
+      color: var(--red);
+      font-family: var(--font-display);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-masthead-weight);
+      line-height: var(--subscribe-stamp);
+      text-align: center;
+      transform: rotate(-14deg);
+    }
+
+    &:not(:has(> input:checked)) {
+      opacity: 0.5;
+    }
+
+    &:has(> input:focus-visible) {
+      outline: var(--focus-width) solid var(--blue);
+      outline-offset: var(--focus-offset);
+    }
+  }
+
+  /* The sheets under the first: two more for the weekly, four for the monthly. */
+  .SubscribeForm-report:nth-of-type(2) {
+    box-shadow:
+      var(--subscribe-paper-step) var(--subscribe-paper-step) 0 calc(var(--rule-thin) * -1)
+      var(--paper),
+      var(--subscribe-paper-step) var(--subscribe-paper-step) 0 0 var(--subscribe-sheet),
+      calc(var(--subscribe-paper-step) * 2) calc(var(--subscribe-paper-step) * 2) 0
+      calc(var(--rule-thin) * -1) var(--paper),
+      calc(var(--subscribe-paper-step) * 2) calc(var(--subscribe-paper-step) * 2) 0 0
+      var(--subscribe-sheet);
+  }
+
+  .SubscribeForm-report:nth-of-type(n + 3) {
+    box-shadow:
+      var(--subscribe-paper-step) var(--subscribe-paper-step) 0 calc(var(--rule-thin) * -1)
+      var(--paper),
+      var(--subscribe-paper-step) var(--subscribe-paper-step) 0 0 var(--subscribe-sheet),
+      calc(var(--subscribe-paper-step) * 2) calc(var(--subscribe-paper-step) * 2) 0
+      calc(var(--rule-thin) * -1) var(--paper),
+      calc(var(--subscribe-paper-step) * 2) calc(var(--subscribe-paper-step) * 2) 0 0
+      var(--subscribe-sheet),
+      calc(var(--subscribe-paper-step) * 3) calc(var(--subscribe-paper-step) * 3) 0
+      calc(var(--rule-thin) * -1) var(--paper),
+      calc(var(--subscribe-paper-step) * 3) calc(var(--subscribe-paper-step) * 3) 0 0
+      var(--subscribe-sheet),
+      calc(var(--subscribe-paper-step) * 4) calc(var(--subscribe-paper-step) * 4) 0
+      calc(var(--rule-thin) * -1) var(--paper),
+      calc(var(--subscribe-paper-step) * 4) calc(var(--subscribe-paper-step) * 4) 0 0
+      var(--subscribe-sheet);
   }
 
   /* The solid button (Button README: ink ground, paper text, only for subscribing). */

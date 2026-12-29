@@ -1,39 +1,52 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The 404 page (#488, #534), in the language of the address: the landing
  * page's masthead outside `<main>` (the language menu, the theme switch, the
- * sections' links on the front page), then the message and a link to the
- * front page in `<main class="page">`, with the page's margins.
+ * sections' links on the front page), then `LandingNotFound` in
+ * `<main class="page">`, with the page's margins: the "404" with the two
+ * mascots in it, the heading, a line of text and two ways out, the landing
+ * page's front page and the first live beat's (owner, 2026-12-28).
  */
 import type { Language } from "@bd/contracts";
+import { LandingNotFound } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
+import type { Beat } from "../beats.ts";
 import { pathIn } from "../languages.ts";
+import { beatFront } from "../links.ts";
 import { translator } from "../strings/index.ts";
 import { ICON_LINKS } from "./head.tsx";
 import { landingMasthead } from "./masthead.tsx";
 
-export function notFoundPage(lang: Language): VNode {
+/** `beat` is the first live beat: the second way out. */
+export function notFoundPage(lang: Language, beat: Beat): JSX.Element {
+  const t = translator(lang);
   return (
     <Document
       lang={lang}
-      title={`${translator(lang)("notFound.page")} · Breaker Delta`}
-      skip={translator(lang)("skip.main")}
+      title={`${t("notFound.page")} · Breaker Delta`}
+      skip={t("skip.main")}
       head={
         <>
           <meta name="robots" content="noindex" />
           {ICON_LINKS.map((link) => (
-            <link key={link.href} {...link} />
+            <link {...link} />
           ))}
         </>
       }
     >
       {landingMasthead(lang)}
       <main class="page" id={MAIN_ID} tabindex={-1}>
-        <h1>{translator(lang)("notFound.page")}</h1>
-        <p>
-          <a href={pathIn("/", lang)}>{translator(lang)("notFound.home")}</a>
-        </p>
+        <LandingNotFound
+          title={t("landing.notFound.title")}
+          text={t("landing.notFound.text")}
+          home={{ href: pathIn("/", lang), text: t("notFound.home") }}
+          beat={{
+            href: beatFront(beat.origin, lang),
+            text: t("landing.cta.beat", { beat: beat.name[lang] }),
+          }}
+          art={t("landing.notFound.art")}
+        />
       </main>
     </Document>
   );

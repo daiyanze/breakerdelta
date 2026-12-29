@@ -13,11 +13,11 @@ an island.
   (`design/boards/Search2Mobile.dc.html`), the three bands under the box;
   `design/system/components/Headline/README.md` for a wave going out
   (`ink-2`, weight 500) and the red number of a wave formed today.
-- Each section is a `Band`; the first opens under `rule-heavy`, as board 26
-  draws it under the box. An echo's and a source's tile is `SourceTile`'s
-  markup (`tile.tsx`), outlined and small, as the board's tiles draw in the
-  text's colour; a source's name goes in with its marks (`Tile`'s
-  `marked`).
+- Since the newspaper layout (owner's prototype, 2026-12-28) the results
+  are one column `SEARCH.column` wide in the middle of the page. Each
+  section opens under a double rule with its name in `blue` and its note on
+  the same line; a wave's height is a numeral in a gutter before its
+  headline; a match is on a pale `blue` ground.
 - Tokens: a wave's title is `headline-3` on desktop (its usage: a wave going
   out drops to weight 500; board 26 draws 30px at line 1.15, the token's
   line is 1.1), an echo's `clip-headline` (its usage names clippings and

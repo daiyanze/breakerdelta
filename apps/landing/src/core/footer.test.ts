@@ -36,6 +36,13 @@ function landingWith(beats: readonly Beat[], outcome: SubscribeOutcome = "sent")
 }
 
 const footerOf = (html: string) => html.slice(html.indexOf('<footer class="Footer">'));
+/** The front page's coupon, where the form is (owner, 2026-12-27: the footer has none). */
+const couponOf = (html: string) => {
+  const from = html.indexOf('<aside class="LandingFront-coupon"');
+  return html.slice(from, html.indexOf("</aside>", from));
+};
+const whole = async (beats: readonly Beat[], path: string) =>
+  (await landingWith(beats).landing.fetch(new Request(`https://example.org${path}`))).text();
 const get = async (beats: readonly Beat[], path: string) =>
   footerOf(
     await (
@@ -74,26 +81,35 @@ describe("the landing page's footer (issue 487)", () => {
     expect(year).toBeLessThan(html.indexOf(STRINGS.en["footer.open"]));
   });
 
-  test("no form when no live beat has mail on; the form with its bot check when one has", async () => {
-    expect(
-      await get(
-        BEATS.map((b) => ({ ...b, mail: false })),
-        "/",
-      ),
-    ).not.toContain("SubscribeForm");
-    const html = await get(withMail, "/ja/");
+  test("the footer has no form, with mail on or off (owner, 2026-12-27)", async () => {
+    expect(await get(withMail, "/")).not.toContain("SubscribeForm");
+    expect(await get(two, "/ja/")).not.toContain("<form");
+  });
+});
+
+describe("the front page's coupon (owner, 2026-12-28)", () => {
+  test("no form when no live beat has mail on: the feed instead; the form with its bot check when one has", async () => {
+    const none = await whole(
+      BEATS.map((b) => ({ ...b, mail: false })),
+      "/",
+    );
+    expect(none).not.toContain("SubscribeForm");
+    expect(couponOf(none)).toContain(STRINGS.en["landing.front.coupon.none"]);
+    expect(couponOf(none)).toContain(`href="${first.origin}/feed.xml"`);
+    const html = couponOf(await whole(withMail, "/ja/"));
     expect(html).toContain('action="/ja/signup"');
     expect(html).toContain('name="website"');
     expect(html).toContain(`name="since" value="${NOW}"`);
     expect(html).toContain(`href="${first.origin}/ja/privacy"`);
-    // Breaker carries the letter over the footer's sea, not beside the form (one mascot per picture).
+    expect(html).toContain(STRINGS.ja["landing.front.coupon.text"]);
+    // Breaker carries the letter on the coupon's corner, not beside the form's label.
     expect(html).not.toContain("SubscribeForm-heading");
-    expect(html).toContain('<div class="Footer-gull"><svg class="Mascot"');
+    expect(html).toContain('data-mascot="breaker" data-pose="letter"');
   });
 
   test("the beat choice shows only with two or more live beats with mail on", async () => {
-    expect(await get(withMail, "/")).not.toContain("<select");
-    const html = await get(two, "/zh-hans/");
+    expect(couponOf(await whole(withMail, "/"))).not.toContain("<select");
+    const html = couponOf(await whole(two, "/zh-hans/"));
     expect(html).toContain('name="beat"');
     expect(html).toContain('<option value="ai-tech"');
     expect(html).toContain('<option value="climate"');
@@ -149,7 +165,7 @@ describe("the subscribe form's post (issue 487)", () => {
         post({ email: "reader@example.com", website: "", since: "1" }),
       );
       expect(res.status).toBe(status);
-      const html = footerOf(await res.text());
+      const html = couponOf(await res.text());
       expect(html).toContain(shows);
       expect(html).toContain("reader@example.com");
     });

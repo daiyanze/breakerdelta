@@ -332,6 +332,12 @@ export const EditionSchema = z.object({
   startsAt: InstantSchema,
   /** The slot's local time in the site's time zone, e.g. "14:00". */
   label: z.string().regex(/^\d{2}:\d{2}$/),
+  /**
+   * The edition's number, counted from the site's first kept run (the
+   * `issues` table): the dateline's "No. 13". Null for a run numbered by
+   * nothing, and in an edition from a site before the count.
+   */
+  issue: z.number().int().positive().nullable().default(null),
   seaState: SeaStateSchema,
   waveCount: z.number().int().nonnegative(),
   formedToday: z.number().int().nonnegative(),
@@ -383,6 +389,54 @@ export const EditionListSchema = z.object({
   slots: z.array(EditionSlotSchema),
 });
 export type EditionList = z.infer<typeof EditionListSchema>;
+
+// ------------------------------------------------------------------ coverage
+
+/** The days `coverage` looks back when none is named, and the most it may. */
+export const COVERAGE_DAYS = 31;
+export const COVERAGE_DAYS_MAX = 62;
+/** The most echoes `coverage` lists; the newest are kept. */
+export const COVERAGE_ECHOES_MAX = 6000;
+
+/**
+ * One echo of a wave, as the data page counts it (owner's prototype,
+ * 2026-12-27): which wave, which fetch group, and when Breaker Delta first
+ * saw it, and which companies its title names (code matches the title
+ * against the `companies` setting). No title, no address and no model text:
+ * the page counts echoes, it does not list them.
+ */
+export const CoverageEchoSchema = z.object({
+  slug: SlugSchema,
+  groupId: IdSchema,
+  firstSeenAt: InstantSchema,
+  /** The ids of the companies its title names (the `companies` setting), in the setting's order. */
+  companies: z.array(z.string().min(1)).default([]),
+});
+
+/** A company an echo of the span names: its id, and its name as `CompanySchema` has it. */
+export const CoverageCompanySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  zh: z.string().min(1).optional(),
+  zhHant: z.string().min(1).optional(),
+});
+
+/**
+ * The echoes of the topics that were ever a wave, first seen in the days
+ * `from` to `to` (calendar days in the site's time zone, both included; `to`
+ * is the latest run's day), newest first. An echo of a topic merged away
+ * counts for the topic it was merged into. `truncated` says that the span
+ * holds more than `COVERAGE_ECHOES_MAX` and the oldest were left out.
+ */
+export const CoverageSchema = z.object({
+  from: DaySchema,
+  to: DaySchema,
+  echoes: z.array(CoverageEchoSchema).max(COVERAGE_ECHOES_MAX),
+  truncated: z.boolean(),
+  /** The companies the echoes name, in the setting's order; one no echo names is not listed. */
+  companies: z.array(CoverageCompanySchema).default([]),
+});
+export type Coverage = z.infer<typeof CoverageSchema>;
 
 // -------------------------------------------------------------- waves formed
 
@@ -446,6 +500,15 @@ export const ReportArchiveEntrySchema = z.object({
    * as it stands now; null when that topic is no longer on the site.
    */
   lead: z.object(TopicNameFields).nullable(),
+  /**
+   * Topics that were up at a run in the period, and the tallest any stood
+   * (owner's prototype of the back issues, 2026-12-28: "60 waves, tallest
+   * 173"). Counted from the runs' own rows, a topic merged away as itself,
+   * so a period's count may be a few over its report's `waveCount`. Missing
+   * in a reply from a site before these fields: 0 and null.
+   */
+  waveCount: z.number().int().nonnegative().default(0),
+  peak: HeightSchema.nullable().default(null),
 });
 export type ReportArchiveEntry = z.infer<typeof ReportArchiveEntrySchema>;
 
@@ -769,9 +832,24 @@ export type ImportedTopicPage = z.infer<typeof ImportedTopicPageSchema>;
  * editions by day, each with the imported topics that appeared in it.
  * Nothing in it is measured: no height, rank or count of sources.
  */
+/** How many of a day's titles the archive's list of days carries. */
+export const ARCHIVE_DAY_LEADS = 3;
+
 export const ArchiveSchema = z.object({
-  /** Every day with an old edition, newest first, with its appearances. */
-  days: z.array(z.object({ day: DaySchema, appearances: z.number().int().positive() })).min(1),
+  /**
+   * Every day with an old edition, newest first, with its appearances and
+   * the titles of its first few entries (`leads`, in the day's own order),
+   * for the list of days.
+   */
+  days: z
+    .array(
+      z.object({
+        day: DaySchema,
+        appearances: z.number().int().positive(),
+        leads: z.array(z.array(LocalizedTextSchema).min(1)).max(ARCHIVE_DAY_LEADS).default([]),
+      }),
+    )
+    .min(1),
   /** The day shown. */
   day: DaySchema,
   /** That day's old editions, oldest first. */
@@ -788,6 +866,8 @@ export const ArchiveSchema = z.object({
               /** The topic's summary version this appearance is: 1 for its first. */
               version: z.number().int().positive(),
               headlines: z.array(LocalizedTextSchema).min(1),
+              /** That appearance's old text, per language; none when it had no body. */
+              summaries: z.array(LocalizedTextSchema).default([]),
             }),
           )
           .min(1),
@@ -985,4 +1065,10 @@ export interface ReadQueries {
    * `REPORT_WAVES_MAX`) is the most waves it lists.
    */
   report(opts: { kind: ReportKind; period?: string; limit?: number }): Promise<Report | null>;
+  /**
+   * The waves' echoes of the last `days` days (default `COVERAGE_DAYS`, at
+   * most `COVERAGE_DAYS_MAX`) up to the latest run, for the data page's
+   * counts. Null before the first run.
+   */
+  coverage(opts?: { days?: number }): Promise<Coverage | null>;
 }

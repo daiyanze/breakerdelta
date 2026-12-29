@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import type { ChangeRowsItem, ChangeRowsProps, ChangeRun } from "./ChangeRows.tsx";
 import { ChangeRows } from "./ChangeRows.tsx";

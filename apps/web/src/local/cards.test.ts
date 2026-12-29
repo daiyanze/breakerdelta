@@ -8,7 +8,7 @@ import { siteCardOf } from "../core/pages/head.tsx";
 import { REMOVED_PATHS, ROUTES } from "../core/routes.ts";
 import { createSite } from "../core/site.ts";
 
-const REMOVED: ReadonlySet<string> = new Set(REMOVED_PATHS);
+const REMOVED: ReadonlySet<string> = new Set([...REMOVED_PATHS, "/sources", "/sources/:group"]); // and the sources' old addresses, which go to the data page
 
 // #129 and #154: a share card as the site answers it. The drawing is the
 // pipeline's (`apps/pipeline/test/cards.test.ts`); here the port is a stand-in.
@@ -187,7 +187,7 @@ describe("the topic page", () => {
 
   test("a site with no pipeline names no image", async () => {
     const bare = createSite(() => createFixtureReadQueries("busy"));
-    for (const path of [`/topic/${SLUG}`, "/", "/waves", "/ja/"]) {
+    for (const path of [`/topic/${SLUG}`, "/", "/reports", "/ja/"]) {
       const html = await (await bare.fetch(new Request(`https://news.example${path}`))).text();
       expect(html).toContain("</head>");
       expect(metas(html).filter(([name]) => name?.startsWith("og:image"))).toEqual([]);
@@ -220,7 +220,7 @@ describe("the topic page", () => {
 
   test("other pages' previews are titled by their own <title> (#71)", async () => {
     const { get } = site();
-    for (const path of ["/", "/waves", "/ja/", "/sources"]) {
+    for (const path of ["/", "/reports", "/ja/", "/data"]) {
       const html = await (await get(path)).text();
       const own = /<title>([^<]*)<\/title>/.exec(html)?.[1];
       expect([path, metas(html).filter(([name]) => name === "og:title")]).toEqual([
@@ -306,8 +306,7 @@ describe("the site's own cards", () => {
       ["/", "front"],
       ["/edition/20261119T0500", "front"],
       ["/topic/anything", "about"],
-      ["/sources", "front"],
-      ["/sources/github-trending", "front"],
+      ["/data", "front"],
       ["/search", "front"],
       ["/about", "about"],
       ["/privacy", "about"],
@@ -326,6 +325,8 @@ describe("the site's own cards", () => {
       day: "2026-11-12",
       // A report of the busy set's day.
       kind: "daily",
+      // A category of the busy set.
+      key: "agents",
       period: "2026-11-19",
     };
     const { get } = site();

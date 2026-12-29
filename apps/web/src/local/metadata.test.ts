@@ -22,6 +22,8 @@ const VALUES: Record<string, string> = {
   day: "2026-11-12",
   // A report of the busy set's day.
   kind: "daily",
+  // A category of the busy set.
+  key: "agents",
   period: "2026-11-19",
 };
 const LANGS = ["en", "zh", "ja"] as const;
@@ -66,7 +68,7 @@ function graph(head: string): Node[] {
 }
 
 /** The routes of pages, not of the redirects that stand where pages were taken off (2026-12). */
-const removed: ReadonlySet<string> = new Set(REMOVED_PATHS);
+const removed: ReadonlySet<string> = new Set([...REMOVED_PATHS, "/sources", "/sources/:group"]); // and the sources' old addresses, which go to the data page
 const PAGES = ROUTES.filter((route) => !removed.has(route.pattern.pathname));
 
 /** One path per page route, in `lang`. */
@@ -149,7 +151,7 @@ describe("each page type's structured data", () => {
     });
     expect(node?.["@type"]).toBe("WebPage");
     // Other pages name the site but not its search.
-    const [other] = graph((await page("/waves")).head);
+    const [other] = graph((await page("/reports")).head);
     expect(other?.potentialAction).toBeUndefined();
   });
 
@@ -183,9 +185,8 @@ describe("each page type's structured data", () => {
   test("lists are collection pages, and search a results page", async () => {
     for (const [path, type] of [
       ["/edition/20261119T0500", "CollectionPage"],
-      ["/waves", "CollectionPage"],
-      ["/sources", "CollectionPage"],
-      ["/sources/google_news", "CollectionPage"],
+      ["/reports", "CollectionPage"],
+      ["/data", "CollectionPage"],
       ["/search?q=chip", "SearchResultsPage"],
     ] as const) {
       const [, node] = graph((await page(path)).head);
@@ -194,7 +195,7 @@ describe("each page type's structured data", () => {
   });
 
   test("every page names the site's publisher, one Organization with its repository (issue 647)", async () => {
-    for (const path of ["/", "/zh-hans/about", `/ja/topic/${SLUG}`, "/waves"]) {
+    for (const path of ["/", "/zh-hans/about", `/ja/topic/${SLUG}`, "/reports"]) {
       const nodes = graph((await page(path)).head);
       const [site] = nodes;
       expect([path, site?.publisher]).toEqual([path, { "@id": `${ORIGIN}/#organization` }]);
@@ -215,13 +216,6 @@ describe("each page type's structured data", () => {
         },
       ]);
     }
-  });
-
-  test("a source page's title and description name its group", async () => {
-    const { head } = await page("/sources/google_news");
-    const name = title(head).split(" · ")[0] ?? "";
-    expect(name.length).toBeGreaterThan(0);
-    expect(metas(head, "description")[0]).toContain(name);
   });
 
   test("the URL of a search page leaves out the query", async () => {

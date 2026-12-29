@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The one button shape of the site (`design/system/components/Button`,
  * #112): square, outlined, inverted on hover. Three variants: `default`
@@ -13,14 +13,14 @@
  * (`CopyLink`, #125). `disabled` shows an action that cannot be taken now,
  * in `ink-2` (#152, board 45). Styles: `Button.css`.
  */
-import type { ComponentChildren, VNode } from "preact";
+import type { Child, JSX } from "dicra/jsx-runtime";
 
 export type ButtonVariant = "default" | "solid" | "secondary";
 
 interface ButtonCommon {
   variant?: ButtonVariant;
   /** What the button shows: its text, and an icon (`.Button-icon`) before it if any. */
-  children: ComponentChildren;
+  children: Child;
 }
 
 export type ButtonProps = ButtonCommon &
@@ -47,7 +47,7 @@ export type ButtonProps = ButtonCommon &
       }
   );
 
-export function Button(props: ButtonProps): VNode {
+export function Button(props: ButtonProps): JSX.Element {
   const variant =
     props.variant === undefined || props.variant === "default"
       ? {}
@@ -72,8 +72,8 @@ export function Button(props: ButtonProps): VNode {
       {...(props.disabled === true ? { disabled: true } : {})}
       {...(props.name === undefined ? {} : { name: props.name })}
       {...(props.value === undefined ? {} : { value: props.value })}
-      {...(props.formAction === undefined ? {} : { formAction: props.formAction })}
-      onClick={props.onClick}
+      {...(props.formAction === undefined ? {} : { formaction: props.formAction })}
+      {...(props.onClick === undefined ? {} : { onClick: props.onClick })}
     >
       {props.children}
     </button>

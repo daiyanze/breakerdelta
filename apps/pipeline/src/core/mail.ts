@@ -35,6 +35,7 @@ import {
   type WrittenEmail,
 } from "@bd/mail";
 import { fill, MAIL_STRINGS } from "./mail-strings.ts";
+import { firstSentence } from "./sentence.ts";
 
 interface Base {
   /** The subscriber's language. */
@@ -223,6 +224,28 @@ async function waveName(
   return { title: headline?.text ?? row.sourceHeadline.text, summary: own?.body ?? null };
 }
 
+/**
+ * A ranked list's line (owner's prototype, 2026-12-28): its place, the
+ * wave's name, one sentence of its summary when one may be shown, and its
+ * height said before the line about it.
+ */
+function rankedLine(
+  place: number,
+  name: { title: string; summary: string | null },
+  height: number,
+  meta: string,
+  lang: Language,
+): Pick<WaveLine, "height" | "rank" | "title" | "summary" | "meta"> {
+  const said = fill(MAIL_STRINGS[lang].alert.meta, { height: whole(height, lang) });
+  return {
+    height: whole(height, lang),
+    rank: whole(place, lang),
+    title: name.title,
+    ...(name.summary ? { summary: firstSentence(name.summary, lang) } : {}),
+    meta: `${said}${lang === "en" ? " " : ""}${meta}`,
+  };
+}
+
 function whole(n: number, lang: Language): string {
   return new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(n);
 }
@@ -284,11 +307,9 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
     return fill(s.alsoSteady, { sources });
   };
   const also: WaveLine[] = [];
-  for (const row of ranking.slice(1, 5)) {
+  for (const [i, row] of ranking.slice(1, 5).entries()) {
     also.push({
-      height: whole(row.height, lang),
-      title: (await waveName(queries, row, lang)).title,
-      meta: alsoMeta(row),
+      ...rankedLine(i + 2, await waveName(queries, row, lang), row.height, alsoMeta(row), lang),
       href: href(`/topic/${row.slug}`),
       ...followOf(input, row.slug),
     });
@@ -425,14 +446,19 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
   const latest = [...editions].reverse().find((e) => e !== null) ?? null;
   const up = latest ? latest.ranking.length : 0;
   const tallest: WaveLine[] = [];
-  for (const w of [...waves.values()]
+  for (const [i, w] of [...waves.values()]
     .sort((a, b) => b.peak - a.peak)
-    .slice(0, input.waves ?? WEEKLY_WAVES_DEFAULT)) {
+    .slice(0, input.waves ?? WEEKLY_WAVES_DEFAULT)
+    .entries()) {
     const day = weekday(days[w.at] as number, lang, tz, "long");
     tallest.push({
-      height: whole(w.peak, lang),
-      title: (await waveName(queries, w.row, lang)).title,
-      meta: fill(w.up ? s.peakedUp : s.peakedFlat, { day }),
+      ...rankedLine(
+        i + 1,
+        await waveName(queries, w.row, lang),
+        w.peak,
+        fill(w.up ? s.peakedUp : s.peakedFlat, { day }),
+        lang,
+      ),
       href: href(`/topic/${w.row.slug}`),
       ...followOf(input, w.row.slug),
     });
@@ -627,12 +653,16 @@ export async function monthlyEmail(input: MonthlyInput): Promise<Mail> {
   const formed = report?.formedCount ?? 0;
 
   const tallest: WaveLine[] = [];
-  for (const w of report?.waves ?? []) {
+  for (const [i, w] of (report?.waves ?? []).entries()) {
     const date = dateShort(Date.parse(w.peakAt), lang, tz);
     tallest.push({
-      height: whole(w.peak, lang),
-      title: (await waveName(queries, w, lang)).title,
-      meta: fill(w.formed ? s.peakedFormed : s.peaked, { date }),
+      ...rankedLine(
+        i + 1,
+        await waveName(queries, w, lang),
+        w.peak,
+        fill(w.formed ? s.peakedFormed : s.peaked, { date }),
+        lang,
+      ),
       href: href(`/topic/${w.slug}`),
       ...followOf(input, w.slug),
     });
@@ -682,6 +712,8 @@ export interface AlertInput extends Base {
   lines: readonly AlertLine[];
   /** The reader's preferences page, where they change what they follow. */
   manageHref: string;
+  /** The `alertMailsPerDay` setting, which the email states; left out, it says nothing of it. */
+  perDay?: number;
 }
 
 /**
@@ -703,10 +735,14 @@ export async function alertEmail(input: AlertInput): Promise<Mail> {
     if (found?.kind === "redirect") found = await queries.topic(found.to);
     if (found?.kind !== "topic") continue;
     const topic = found.topic;
+    const shown = shownSummary(found);
     const title =
-      shownSummary(found) === null
+      shown === null
         ? topic.sourceHeadline.text
         : (topic.headlines.find((h) => h.lang === lang)?.text ?? topic.sourceHeadline.text);
+    // One sentence of the summary in the reader's language, where it may be shown.
+    const body = shown?.texts.find((x) => x.lang === lang)?.body;
+    const sentence = body === undefined ? "" : firstSentence(body, lang);
     const group =
       line.trigger === "category"
         ? fill(s.formedIn, { category: s.categories[line.category ?? ""] ?? line.category ?? "" })
@@ -718,8 +754,13 @@ export async function alertEmail(input: AlertInput): Promise<Mail> {
     const waves = groups.get(group) ?? [];
     waves.push({
       height: whole(topic.height, lang),
+      dot: true,
       title,
-      meta: fill(s.meta, { height: whole(topic.height, lang) }),
+      ...(sentence === "" ? {} : { summary: sentence }),
+      meta: fill(s.line, {
+        height: whole(topic.height, lang),
+        sources: whole(topic.sourceCount, lang),
+      }),
       href: href(`/topic/${topic.slug}`),
       // A wave told of for its category is not followed yet; the others are.
       ...(line.trigger === "category" ? followOf(input, topic.slug) : {}),
@@ -739,7 +780,9 @@ export async function alertEmail(input: AlertInput): Promise<Mail> {
     preview: fill(s.preview, { title: first ?? "" }),
     siteName: input.siteName,
     tag: fill(s.tag, { n: whole(n, lang) }),
+    intro: fill(s.intro, { n: whole(n, lang) }),
     groups: [...groups].map(([title, waves]) => ({ title, waves })),
+    ...(input.perDay === undefined ? {} : { note: fill(s.note, { n: whole(input.perDay, lang) }) }),
     manage: { label: s.manage, href: input.manageHref },
     footer: fill(s.footer, { site: new URL(input.origin).host }),
     links: [

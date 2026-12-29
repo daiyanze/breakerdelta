@@ -50,13 +50,13 @@ describe("the site's machine-readable files (#67)", () => {
 
   test("the sitemap lists each page in every enabled language", async () => {
     const body = await (await get("/sitemap.xml")).text();
-    for (const loc of ["http://x/", "http://x/zh-hans/", "http://x/ja/", "http://x/ja/sources"]) {
+    for (const loc of ["http://x/", "http://x/zh-hans/", "http://x/ja/", "http://x/ja/data"]) {
       expect(body).toContain(`<loc>${loc}</loc>`);
     }
     expect(body).not.toContain("/search");
   });
 
-  test("the sitemap reads the two lists and no page (a topic or source page per row went past D1's limit)", async () => {
+  test("the sitemap reads one list and no page (a topic page per row went past D1's limit)", async () => {
     const fixtures = createFixtureReadQueries("busy");
     const reads: string[] = [];
     const queries = new Proxy(fixtures, {
@@ -75,14 +75,13 @@ describe("the site's machine-readable files (#67)", () => {
       queries,
       await fixtures.siteMeta(),
     );
-    expect(reads.sort()).toEqual(["edition", "sources"]);
+    expect(reads.sort()).toEqual(["edition"]);
     const body = await res.text();
     expect(edition?.ranking.length).toBeGreaterThan(0);
     for (const row of edition?.ranking ?? []) expect(body).toContain(`/topic/${row.slug}</loc>`);
+    // The source groups have no page of their own (owner, 2026-12-29).
     expect(sources.groups.length).toBeGreaterThan(0);
-    for (const group of sources.groups) {
-      expect(body).toContain(`/sources/${encodeURIComponent(group.id)}</loc>`);
-    }
+    expect(body).not.toContain("/sources/");
   });
 
   test("an English-only site's sitemap has no language prefix and no alternates", async () => {

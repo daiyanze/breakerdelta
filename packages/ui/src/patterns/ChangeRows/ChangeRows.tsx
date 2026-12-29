@@ -1,11 +1,11 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The Changes page's list (#134, boards 11 and 12): one `Band` per run,
  * newest first, its time in the rail with how many changes it brought, and
  * its `ChangeRow`s under one another; then the link to earlier runs. With no
  * run it is one sentence. Styles: `ChangeRows.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Band } from "../Band/Band.tsx";
 import { ChangeRow, type ChangeRowProps } from "../ChangeRow/ChangeRow.tsx";
@@ -32,16 +32,16 @@ export interface ChangeRowsProps {
   earlier?: { href: string; text: string };
 }
 
-export function ChangeRows(props: ChangeRowsProps): VNode {
+export function ChangeRows(props: ChangeRowsProps): JSX.Element {
   const { runs, earlier } = props;
   return (
     <div class="ChangeRows">
       {runs.length === 0 ? <p class="ChangeRows-empty">{props.empty}</p> : null}
       {runs.map((run) => (
-        <Band key={run.id} id={run.id} name={run.name} note={run.note}>
+        <Band id={run.id} name={run.name} note={run.note}>
           <ol class="ChangeRows-list">
             {run.rows.map(({ id, ...row }) => (
-              <li key={id} class="ChangeRows-item">
+              <li class="ChangeRows-item">
                 <ChangeRow {...row} />
               </li>
             ))}

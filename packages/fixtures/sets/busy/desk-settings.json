@@ -62,6 +62,11 @@
     "earlyGroups": ["official_blogs", "gh_releases", "openrouter"],
     "earlyHeatPercentile": 80,
     "mediaGroups": ["tech_media", "google_news"],
+    "companies": [
+      { "id": "chipmaker", "name": "Chipmaker", "zh": "芯片厂", "zhHant": "晶片廠", "aliases": ["Chipmaker", "芯片厂", "半導体大手"], "exact": [] },
+      { "id": "ai-lab", "name": "AI lab", "aliases": ["AI lab", "AI 实验室", "AI 研究所"], "exact": [] },
+      { "id": "retailer", "name": "Retailer", "aliases": ["Retailer"], "exact": [] }
+    ],
     "earlyShown": 5,
     "launchGroups": ["producthunt", "hackernews", "github", "hf_spaces", "huggingface", "openrouter", "gh_releases", "makers"],
     "launchHours": 48,

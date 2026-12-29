@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * One report as a page to read (owner, 2026-12-22, the redesign;
  * `design/system/components/ReportIssue`): the article, each paragraph with
@@ -8,9 +8,9 @@
  * open. The page fills it from the guide a model wrote, or, with none, from
  * the tallest waves' own summaries. Not an island. Styles: `ReportIssue.css`.
  */
-import type { VNode } from "preact";
-import { type AreaBox, area } from "../Mosaic/area.ts";
+import type { JSX } from "dicra/jsx-runtime";
 import { AreaChart } from "../WavePeek/AreaChart.tsx";
+import { type AreaBox, area } from "../WavePeek/area.ts";
 
 /** A text with its own language. */
 export interface ReportText {
@@ -104,6 +104,32 @@ export interface ReportIssueProps {
     earlier?: { href: string; label: string };
     later?: { href: string; label: string };
   };
+  /**
+   * The page's head as a newspaper page's (owner's prototype, 2026-12-28):
+   * a way back to the back issues, the kind's name as the page's first
+   * heading, and the period. With it the article's title is a second
+   * heading, and the article and the rail stand in two columns.
+   */
+  heading?: { back: { href: string; label: string }; title: string; note: string };
+  /** One sentence of the period's figures, under the head. */
+  lede?: string;
+  /** The period's tallest waves, ranked, each with one sentence and its figures. */
+  top?: { title: string; rows: readonly ReportTopRow[] };
+  /** How many of the period's waves each category has, the most first. */
+  categories?: { title: string; rows: readonly { name: string; count: number }[] };
+  /** The waves that formed in the period. */
+  fresh?: { title: string; rows: readonly ReportWaveRow[] };
+}
+
+export interface ReportTopRow {
+  href: string;
+  title: ReportText;
+  /** One sentence of its summary, where it has one. */
+  summary?: ReportText;
+  /** "Agents, height 173, 9 sources". */
+  meta: string;
+  /** "New": it formed in the period. */
+  tag?: string;
 }
 
 /** Other waves shown before the button that opens the rest. */
@@ -112,10 +138,10 @@ export const REPORT_OTHERS = 20;
 const BOX: AreaBox = { width: 78, height: 26 };
 
 /** One wave: the whole row is the link. */
-const waveRow = (wave: ReportWaveRow, max: number, points: number): VNode => {
+const waveRow = (wave: ReportWaveRow, max: number, points: number): JSX.Element => {
   const drawn = area(wave.trend ?? [], { max, points, box: BOX });
   return (
-    <li key={wave.href}>
+    <li>
       <a class="ReportIssue-wave" href={wave.href}>
         <span class="ReportIssue-number">{Math.round(wave.height)}</span>
         <span class="ReportIssue-wave-title" lang={wave.title.lang}>
@@ -132,7 +158,7 @@ const waveRow = (wave: ReportWaveRow, max: number, points: number): VNode => {
 };
 
 /** Whole in its frame, loaded from the publisher with no referrer (ADR 0031). */
-const picture = (image: ReportImage): VNode => (
+const picture = (image: ReportImage): JSX.Element => (
   <figure class="ReportIssue-picture">
     <div class="ReportIssue-frame">
       <img
@@ -154,8 +180,8 @@ const picture = (image: ReportImage): VNode => (
   </figure>
 );
 
-const launch = (it: ReportLaunch): VNode => (
-  <li class="ReportIssue-launch" key={it.href}>
+const launch = (it: ReportLaunch): JSX.Element => (
+  <li class="ReportIssue-launch">
     <h3 class="ReportIssue-launch-title">
       <a class="ReportIssue-link" href={it.href} lang={it.title.lang}>
         {it.title.text}
@@ -176,10 +202,10 @@ const launch = (it: ReportLaunch): VNode => (
   </li>
 );
 
-const issues = (items: readonly ReportArchiveItem[]): VNode => (
+const issues = (items: readonly ReportArchiveItem[]): JSX.Element => (
   <ul class="ReportIssue-issues">
     {items.map((entry) => (
-      <li key={entry.href}>
+      <li>
         <a
           class="ReportIssue-issue"
           href={entry.href}
@@ -197,18 +223,70 @@ const issues = (items: readonly ReportArchiveItem[]): VNode => (
   </ul>
 );
 
-export function ReportIssue(props: ReportIssueProps): VNode {
+export function ReportIssue(props: ReportIssueProps): JSX.Element {
   const { kinds, archive, image, parts, points, others, launches, pager } = props;
   const listed = parts.flatMap((p) => p.waves);
   const max = Math.max(0, ...listed.flatMap((w) => w.trend ?? []));
   const past = archive === undefined || archive.items.length === 0 ? undefined : archive;
+  const { heading, top, categories, fresh } = props;
+  const most = Math.max(1, ...(categories?.rows.map((r) => r.count) ?? []));
+  const rail =
+    categories === undefined && fresh === undefined ? null : (
+      <aside class="ReportIssue-rail">
+        {categories === undefined || categories.rows.length === 0 ? null : (
+          <section class="ReportIssue-box">
+            <h2 class="ReportIssue-box-name">{categories.title}</h2>
+            <ul class="ReportIssue-bars">
+              {categories.rows.map((r) => (
+                <li class="ReportIssue-bar-row">
+                  <span class="ReportIssue-bar-name">{r.name}</span>
+                  <svg
+                    class="ReportIssue-bar"
+                    viewBox="0 0 100 4"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <rect width={Math.max(1, Math.round((r.count / most) * 100))} height={4} />
+                  </svg>
+                  <span class="ReportIssue-bar-figure">{r.count}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {fresh === undefined || fresh.rows.length === 0 ? null : (
+          <section class="ReportIssue-box">
+            <h2 class="ReportIssue-box-name">{fresh.title}</h2>
+            <ul class="ReportIssue-fresh">
+              {fresh.rows.map((w) => (
+                <li>
+                  <a class="ReportIssue-fresh-link" href={w.href}>
+                    <span lang={w.title.lang}>{w.title.text}</span>
+                    <span class="ReportIssue-fresh-figure">{Math.round(w.height)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </aside>
+    );
   return (
-    <div class="ReportIssue">
+    <div class="ReportIssue" data-sheet={heading === undefined ? undefined : ""}>
+      {heading === undefined ? null : (
+        <header class="ReportIssue-head">
+          <a class="ReportIssue-back" href={heading.back.href}>
+            {heading.back.label}
+          </a>
+          <h1 class="ReportIssue-head-title">{heading.title}</h1>
+          <span class="ReportIssue-head-note">{heading.note}</span>
+        </header>
+      )}
+      {props.lede === undefined ? null : <p class="ReportIssue-lede">{props.lede}</p>}
       <div class="ReportIssue-side">
         <nav class="ReportIssue-kinds" aria-label={kinds.label}>
           {kinds.items.map((kind) => (
             <a
-              key={kind.href}
               class="ReportIssue-kind"
               href={kind.href}
               {...(kind.current ? { "aria-current": "page" } : {})}
@@ -230,10 +308,18 @@ export function ReportIssue(props: ReportIssueProps): VNode {
         )}
       </div>
       <article class="ReportIssue-body" aria-labelledby={props.id}>
-        <p class="ReportIssue-period">{props.period}</p>
-        <h1 class="ReportIssue-title" id={props.id} lang={props.title.lang}>
-          {props.title.text}
-        </h1>
+        {heading === undefined ? (
+          <>
+            <p class="ReportIssue-period">{props.period}</p>
+            <h1 class="ReportIssue-title" id={props.id} lang={props.title.lang}>
+              {props.title.text}
+            </h1>
+          </>
+        ) : (
+          <h2 class="ReportIssue-title" id={props.id} lang={props.title.lang}>
+            {props.title.text}
+          </h2>
+        )}
         {parts.map((part, i) => {
           const shown = i === 0 ? image : undefined;
           const waves =
@@ -243,11 +329,7 @@ export function ReportIssue(props: ReportIssueProps): VNode {
               </ul>
             );
           return (
-            <div
-              // biome-ignore lint/suspicious/noArrayIndexKey: an article's paragraphs, in order, never reordered.
-              key={i}
-              class="ReportIssue-part"
-            >
+            <div class="ReportIssue-part">
               <div class="ReportIssue-words">
                 {part.text === undefined ? null : (
                   <p class="ReportIssue-text" lang={part.text.lang}>
@@ -261,6 +343,41 @@ export function ReportIssue(props: ReportIssueProps): VNode {
           );
         })}
         {props.note === undefined ? null : <p class="ReportIssue-note">{props.note}</p>}
+        {top === undefined || top.rows.length === 0 ? null : (
+          <section class="ReportIssue-block">
+            <h2 class="ReportIssue-heading">{top.title}</h2>
+            <ol class="ReportIssue-top">
+              {top.rows.map((r, i) => (
+                <li class="ReportIssue-top-row">
+                  <span class="ReportIssue-rank" data-first={i === 0 ? "" : undefined}>
+                    {i + 1}
+                  </span>
+                  <div class="ReportIssue-top-text">
+                    <h3 class="ReportIssue-top-title">
+                      <a class="ReportIssue-link" href={r.href} lang={r.title.lang}>
+                        {r.title.text}
+                      </a>
+                    </h3>
+                    {r.summary === undefined ? null : (
+                      <p class="ReportIssue-top-summary" lang={r.summary.lang}>
+                        {r.summary.text}
+                      </p>
+                    )}
+                    <p class="ReportIssue-meta">
+                      {r.meta}
+                      {r.tag === undefined ? null : (
+                        <>
+                          {" "}
+                          <span class="ReportIssue-tag">{r.tag}</span>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
         {others === undefined || others.waves.length === 0 ? null : (
           <section class="ReportIssue-block">
             <h2 class="ReportIssue-heading">{others.title}</h2>
@@ -282,7 +399,7 @@ export function ReportIssue(props: ReportIssueProps): VNode {
         )}
         {launches === undefined || launches.items.length === 0 ? null : (
           <section class="ReportIssue-block">
-            <h2 class="ReportIssue-heading" id={launches.id} tabIndex={-1}>
+            <h2 class="ReportIssue-heading" id={launches.id} tabindex={-1}>
               {launches.name}
             </h2>
             <ul class="ReportIssue-launches">{launches.items.map(launch)}</ul>
@@ -303,6 +420,7 @@ export function ReportIssue(props: ReportIssueProps): VNode {
           </nav>
         )}
       </article>
+      {rail}
     </div>
   );
 }

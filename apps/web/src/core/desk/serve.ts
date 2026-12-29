@@ -15,7 +15,7 @@
 import type { Language } from "@bd/contracts";
 import type { DeskActions, DeskEditor, DeskMail } from "@bd/ports";
 import { renderDocument } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import {
   DESK_LANGUAGE_PATH,
   DESK_PATH,
@@ -65,7 +65,11 @@ export function isDeskPath(pathname: string): boolean {
 
 const PRIVATE = { "cache-control": "no-store", "x-frame-options": "DENY" } as const;
 
-function page(document: VNode, status: number, headers: Record<string, string> = {}): Response {
+function page(
+  document: JSX.Element,
+  status: number,
+  headers: Record<string, string> = {},
+): Response {
   return new Response(renderDocument(document), {
     status,
     headers: { "content-type": "text/html; charset=utf-8", ...PRIVATE, ...headers },

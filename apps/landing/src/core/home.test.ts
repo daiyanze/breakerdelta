@@ -3,7 +3,7 @@ import { BEATS } from "./beats.ts";
 import { createLanding } from "./landing.ts";
 import { STRINGS } from "./strings/index.ts";
 
-const landing = createLanding({ beats: BEATS });
+const landing = createLanding({ beats: BEATS, now: () => Date.UTC(2031, 5, 1) });
 const page = async (path: string) =>
   (await landing.fetch(new Request(`https://example.org${path}`))).text();
 const beat = BEATS[0];
@@ -21,21 +21,31 @@ describe("the front page: masthead and first screen (issue 484)", () => {
     ["/zh-hans/", "zh"],
     ["/ja/", "ja"],
   ] as const) {
-    test(`${path}: the masthead is a header before <main>, the first screen the first thing in it`, async () => {
+    test(`${path}: the nameplate is a header before <main>, the newspaper page the one thing in it`, async () => {
       const html = await page(path);
       const header = html.indexOf('<header class="page">');
-      const main = html.indexOf('<main id="main"');
+      const main = html.indexOf('<main class="page" id="main"');
       expect(header).toBeGreaterThan(-1);
       expect(header).toBeLessThan(main);
-      expect(html.slice(header, main)).toContain("data-compact");
-      expect(html.slice(header, main)).not.toContain("<h1");
+      const head = html.slice(header, main);
+      expect(head).not.toContain("<h1");
+      // Breaker on the "e", Delta on the "D", and the dateline with the day.
+      expect(head).toContain('data-mascot="breaker" data-pose="standing"');
+      expect(head).toContain('data-mascot="delta" data-pose="napping"');
+      expect(head).toContain('<time datetime="2031-06-01">');
       expect(html.slice(main)).toMatch(
-        /^<main id="main" tabindex="-1"><section class="LandingHero">/,
+        /^<main class="page" id="main" tabindex="-1"><div class="LandingFront"><h1 class="LandingFront-banner">/,
       );
       expect(html.match(/<h1/g)?.length).toBe(1);
       const text = STRINGS[lang];
-      for (const key of ["landing.headline", "landing.intro", "landing.cta.how"] as const) {
-        expect(html).toContain(text[key].replaceAll("&", "&amp;"));
+      for (const key of [
+        "landing.front.banner.1",
+        "landing.front.banner.2",
+        "landing.front.deck",
+        "landing.front.article.1",
+        "landing.front.note",
+      ] as const) {
+        expect(html).toContain(text[key].replaceAll("&", "&amp;").replaceAll("'", "&#39;"));
       }
     });
   }
@@ -46,32 +56,27 @@ describe("the front page: masthead and first screen (issue 484)", () => {
     expect(await page("/ja/")).toContain(`${beat?.name.ja}版を開く`);
   });
 
-  test("the masthead links to the page's sections and the language menu to each language's front page", async () => {
+  test("the nameplate has no section links; its tools are the language menu and the theme switch", async () => {
     const html = await page("/zh-hans/");
-    for (const anchor of ["#beats", "#how", "#run"]) expect(html).toContain(`href="${anchor}"`);
+    const head = html.slice(html.indexOf('<header class="page">'), html.indexOf("<main"));
+    expect(head).not.toContain("Masthead-link");
     for (const href of ['href="/"', 'href="/zh-hans/"', 'href="/ja/"'])
-      expect(html).toContain(href);
-    expect(html).toContain('class="Masthead-home" href="/zh-hans/"'); // the wordmark, in the page's language
-    expect(html).toContain('<bd-island name="ThemeSwitch"');
+      expect(head).toContain(href);
+    // The name, in the page's language.
+    expect(head).toContain('class="LandingNameplate-home" href="/zh-hans/"');
+    expect(head).toContain('<bd-island name="ThemeSwitch"');
   });
 
-  test("after the sections, the masthead links to the docs site in the page's language (owner, 2026-12-13)", async () => {
+  test("the index links to the docs site in the page's language (owner, 2026-12-13)", async () => {
     for (const [path, href, label] of [
       ["/", "https://docs.breakerdelta.com/", "Docs"],
       ["/zh-hans/", "https://docs.breakerdelta.com/zh-hans/", "文档"],
       ["/ja/", "https://docs.breakerdelta.com/ja/", "ドキュメント"],
     ] as const) {
-      const html = await page(path);
-      const run = html.indexOf('<a class="Masthead-link" href="#run">');
-      const docs = html.indexOf(`<a class="Masthead-link" href="${href}">${label}</a>`);
-      expect(run).toBeGreaterThan(-1);
-      expect(docs).toBeGreaterThan(run);
+      expect(await page(path)).toContain(
+        `<a class="LandingFront-row-name" href="${href}">${label}</a>`,
+      );
     }
-  });
-
-  test("the masthead's last section link is the boards' word for running your own", async () => {
-    expect(await page("/zh-hans/")).toContain('<a class="Masthead-link" href="#run">自己运行</a>');
-    expect(await page("/ja/")).toContain('<a class="Masthead-link" href="#run">自分で動かす</a>');
   });
 
   test("no sample figure from the boards is written into the page", async () => {

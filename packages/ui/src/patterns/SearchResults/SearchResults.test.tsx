@@ -1,6 +1,6 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import boxStates from "../SearchBox/SearchBox.states.tsx";
 import { SearchBox } from "../SearchBox/SearchBox.tsx";
@@ -10,7 +10,7 @@ import { markedParts } from "./marked.tsx";
 import resultStates from "./SearchResults.states.tsx";
 import { SearchResults } from "./SearchResults.tsx";
 
-function body(node: VNode): string {
+function body(node: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
       {node}
@@ -110,10 +110,9 @@ describe("search results, issue 142", () => {
   const html = body(<SearchResults {...state(resultStates, "default")} />);
 
   test("three bands in order, each a list of links", () => {
-    const names = [...html.matchAll(/<h2 id="band-(\w+)" class="Band-name">([^<]+)</g)].map((m) => [
-      m[1],
-      m[2],
-    ]);
+    const names = [
+      ...html.matchAll(/<h2 class="SearchResults-name" id="band-(\w+)">([^<]+)</g),
+    ].map((m) => [m[1], m[2]]);
     expect(names).toEqual([
       ["waves", "Waves"],
       ["echoes", "Echoes"],
@@ -181,7 +180,7 @@ describe("the search box, issue 142", () => {
   test("a GET form to the page itself, the label its h1, the sentence a status", () => {
     const html = body(<SearchBox {...state(boxStates, "default")} />);
     expect(html).toMatch(
-      /^<div class="SearchBox"><search class="SearchBox-search"><form class="SearchBox-form" action="\/search" method="get"><h1 class="SearchBox-label"><label for="(search-q-[\w-]+)">Search headlines, summaries and source names<\/label><\/h1><input id="\1" class="SearchBox-field" type="search" name="q" value="chipmaker" autocomplete="off"\/><button type="submit" class="Button" data-variant="solid">Search<\/button><\/form><\/search>/,
+      /^<div class="SearchBox"><search class="SearchBox-search"><form class="SearchBox-form" action="\/search" method="get"><h1 class="SearchBox-label"><label for="(search-q-[\w-]+)">Search headlines, summaries and source names<\/label><\/h1><input id="\1" class="SearchBox-field" type="search" name="q" value="chipmaker" autocomplete="off"><button type="submit" class="Button" data-variant="solid">Search<\/button><\/form><\/search>/,
     );
     expect(html).toContain(
       '<p class="SearchBox-summary" role="status">3 waves, 31 echoes and 1 source',
@@ -189,6 +188,15 @@ describe("the search box, issue 142", () => {
     expect(html).toContain(
       '<a class="Filters-item" href="/search?q=chipmaker" aria-current="page">Everything</a>',
     );
+  });
+
+  test("with a heading, the page's name is the h1 and the label is the field's", () => {
+    const html = body(<SearchBox {...state(boxStates, "sheet")} />);
+    expect(html).toContain(
+      '<header class="SearchBox-head"><span class="SearchBox-head-note">Page 12</span><h1 class="SearchBox-head-title">Search</h1>',
+    );
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(html).toContain('<label class="SearchBox-label" for="search-q-sheet">');
   });
 
   test("before a search and with nothing found: the box alone", () => {

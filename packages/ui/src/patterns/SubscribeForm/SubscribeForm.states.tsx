@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { SubscribeForm, type SubscribeFormProps } from "./SubscribeForm.tsx";
 
@@ -123,11 +123,12 @@ export default states(SubscribeForm, {
     reports: {
       legend: "我要收",
       options: [
-        { value: "daily", label: "日报" },
-        { value: "weekly", label: "周报" },
-        { value: "monthly", label: "月报" },
+        { value: "daily", label: "日报", note: "每天" },
+        { value: "weekly", label: "周报", note: "每周" },
+        { value: "monthly", label: "月报", note: "每月" },
       ],
       chosen: ["daily", "weekly"],
+      stamp: "订",
     },
   }),
   // The landing page with two or more live beats (ADR 0026, section 5): what

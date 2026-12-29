@@ -10,11 +10,21 @@
  */
 import type { ReactElement } from "react";
 import { Block, Button, type Frame, type Link, Shell, TextLink } from "./Shell.tsx";
-import { font, HAIR, INK, INK_2, SPACE, THIN } from "./style.ts";
+import { font, HAIR, INK, INK_2, RED, SPACE, THIN } from "./style.ts";
 
-/** A wave in a list: its height, its name and one line about it. */
+/**
+ * A wave in a list: its name and one line about it, after its place in the
+ * list when it has one (owner's prototype, 2026-12-28: a ranked list, the
+ * height said in `meta`), else after its height.
+ */
 export interface WaveLine {
   height: string;
+  /** Its place in the list, "2"; shown in place of the height. */
+  rank?: string;
+  /** A red dot in place of the number (the alert email): news of one wave, not a place in a list. */
+  dot?: boolean;
+  /** One sentence of its summary, under the title; left out when none may be shown. */
+  summary?: string;
   title: string;
   meta: string;
   href: string;
@@ -50,6 +60,7 @@ export interface MorningData extends Frame {
     /** "Tallest wave this morning". */
     kicker: string;
     title: string;
+    /** Not shown since 2026-12-28: a newspaper's lead has no number over its headline. */
     height: string;
     /** The summary's text; null when there is none to show. */
     summary: string | null;
@@ -113,7 +124,7 @@ export function WaveRows({ waves }: { waves: WaveLine[] }): ReactElement {
         {waves.map((w) => (
           <tr key={w.href}>
             <td
-              width={64}
+              width={w.dot === true ? 20 : w.rank === undefined ? 64 : 40}
               valign="top"
               style={{
                 ...font("clip-headline"),
@@ -123,15 +134,27 @@ export function WaveRows({ waves }: { waves: WaveLine[] }): ReactElement {
                 borderTop: `${THIN} solid ${HAIR}`,
               }}
             >
-              {w.height}
+              {w.dot === true ? <span style={{ color: RED }}>●</span> : (w.rank ?? w.height)}
             </td>
             <td
               valign="top"
               style={{ padding: `${SPACE.sm} 0`, borderTop: `${THIN} solid ${HAIR}` }}
             >
-              <a href={w.href} style={{ color: INK, textDecoration: "none", ...font("label") }}>
+              <a
+                href={w.href}
+                style={{
+                  color: INK,
+                  textDecoration: "none",
+                  ...font(w.rank === undefined && w.dot !== true ? "label" : "clip-headline"),
+                }}
+              >
                 {w.title}
               </a>
+              {w.summary === undefined ? null : (
+                <p style={{ margin: `${SPACE.xs} 0 0`, ...font("small"), color: INK }}>
+                  {w.summary}
+                </p>
+              )}
               <MetaLine meta={w.meta} follow={w.follow} />
             </td>
           </tr>
@@ -152,12 +175,7 @@ export function Morning({ data }: { data: MorningData }): ReactElement {
       {lead ? (
         <Block>
           <Kicker>{lead.kicker}</Kicker>
-          <p
-            style={{ margin: `0 0 ${SPACE.sm}`, ...font("wave-number"), lineHeight: 1, color: INK }}
-          >
-            {lead.height}
-          </p>
-          <h1 style={{ margin: `0 0 ${SPACE.md}`, ...font("section"), color: INK }}>
+          <h1 style={{ margin: `0 0 ${SPACE.md}`, ...font("headline-3"), color: INK }}>
             {lead.title}
           </h1>
           {lead.summary ? (

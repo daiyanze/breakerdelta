@@ -1,37 +1,61 @@
 /*
- * The search page's header (#142, boards 26 to 28): the label on its own
- * line in small `ink-2` type, then the box, a heavy rule under display type
- * at the board's size, with its button at the right while both fit and
- * under it when they do not; then the sentence and the filters. The values
- * are `SEARCH` in `src/tokens/supplement.ts`. The markup is `SearchBox.tsx`.
+ * The search page's header as a newspaper page's (owner's prototype,
+ * 2026-12-28): the page number, the name and the count on one line over a
+ * thin rule, then the box in the middle of the page: a small label, a line
+ * of text over an ink rule with its button beside it; then the filters. The
+ * values are `SEARCH` in `src/tokens/supplement.ts`. The markup is
+ * `SearchBox.tsx`.
  */
 @layer patterns {
   .SearchBox {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
-    padding-block: var(--space-5);
+    gap: var(--space-4);
+    padding-block: var(--space-4) var(--space-5);
+  }
 
-    @media (min-width: 960px) {
-      gap: var(--space-6);
-      padding-block: var(--space-7) var(--space-6);
+  .SearchBox-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: var(--space-4);
+    padding-block-end: var(--space-2);
+    border-block-end: var(--rule-thin) solid var(--ink);
+
+    & > :last-child {
+      text-align: end;
     }
+  }
+
+  .SearchBox-head-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-lead);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: 1;
+  }
+
+  .SearchBox-head-note,
+  .SearchBox-label {
+    margin: 0;
+    color: var(--ink-2);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-small-size);
+    font-weight: var(--type-small-weight);
+    line-height: var(--type-small-line);
   }
 
   .SearchBox-form {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: var(--space-3) var(--space-5);
+    gap: var(--space-2) var(--space-2);
+    max-width: var(--search-box);
+    margin-inline: auto;
   }
 
   .SearchBox-label {
     flex: 0 0 100%;
-    margin: 0;
-    color: var(--ink-2);
-    font-size: var(--type-small-size);
-    font-weight: var(--type-small-weight);
-    line-height: var(--type-small-line);
   }
 
   .SearchBox-field {
@@ -39,7 +63,7 @@
     min-width: 0;
     min-height: var(--control-min-height);
     margin: 0;
-    padding: 0 0 var(--search-query-padding);
+    padding: 0 var(--space-1) var(--search-query-padding);
     border: 0;
     border-bottom: var(--rule-heavy) solid var(--ink);
     border-radius: var(--radius-none);
@@ -55,23 +79,21 @@
     @media (min-width: 960px) {
       font-size: var(--search-query);
     }
-
-    &:lang(zh),
-    &:lang(ja) {
-      letter-spacing: var(--cjk-title-tracking);
-    }
   }
 
+  /* What matched, a small line under the box; the filters under it, all in the middle. */
   .SearchBox-summary {
-    max-width: var(--search-measure);
-    margin: 0;
+    max-width: var(--search-column);
+    margin: 0 auto;
     color: var(--ink-2);
-    font-size: var(--search-summary-phone);
-    line-height: var(--type-lead-body-line);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    text-align: center;
     overflow-wrap: anywhere;
+  }
 
-    @media (min-width: 960px) {
-      font-size: var(--type-lead-body-size);
-    }
+  .SearchBox > .Filters {
+    justify-content: center;
   }
 }

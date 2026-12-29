@@ -15,24 +15,26 @@ other data file, not even one in `src/tokens`.
 | Folder (`src/`) | Holds | May import |
 | --- | --- | --- |
 | `tokens` | values and CSS variables from `design/system/tokens.json`, the font faces | `design/system/tokens.json` |
-| `runtime` | `Document`, `renderDocument`, `island`, `states`, the loader | `tokens`, `preact`, `preact-render-to-string` |
-| `primitives` | Button, Menu, Tabs, Notice, form fields, Icon | the two above, `preact` |
-| `patterns` | Band, Masthead, Newsstand and the other Tide Paper parts | the three above, `preact`, `@bd/contracts` types |
+| `runtime` | `Document`, `renderDocument`, `island`, `states`, the loader | `tokens`, `dicra`, `dicra/jsx-runtime`, `dicra/server`, `dicra/hydrate` |
+| `primitives` | Button, Menu, Tabs, Notice, form fields, Icon | the two above, `dicra`, `dicra/jsx-runtime`, `dicra/filters` |
+| `patterns` | Band, Masthead, Newsstand and the other Tide Paper parts | the three above, `dicra` as in `primitives`, `@bd/contracts` types |
 | `styles` | `uiCss()`: the whole stylesheet as text | `tokens`, the components' `.css` |
-| `catalog` | every component's states, for `/_catalog` | the layers, `preact` |
+| `catalog` | every component's states, for `/_catalog` | the layers, `dicra` as in `primitives` |
 | `build` | `buildClient()`: the client files, bundled with Bun | everything above, `bun`, `node:` |
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `BackIssues` (with its island), `Band`,
-`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DateStrip`, `DeskBar`, `DeskSetting` (an island), `DeskSignIn`, `DeskTabs` (with its island), `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults`, `TideTable`, `WaveEchoes` and `SourceTile` (with its island), `primitives` `Button`,
+`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DeskBar`, `DeskFind` (an island), `DeskSetting` (an island), `DeskTable` (an island), `DeskSignIn`, `DeskTabs` (with its island), `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
 
 ## `@bd/ui/runtime` and `@bd/ui/patterns`
 
-- Components are Preact, rendered on the server. Every `.tsx` file starts
-  with `/** @jsxImportSource preact */` on its first line
+- Components are dicra's JSX (ADR 0046), rendered on the server: a component runs once,
+  attributes have their HTML names (`class`, `for`, `tabindex`), and in an island what changes is a
+  signal or a function that reads one. Every `.tsx` file starts
+  with `/** @jsxImportSource dicra */` on its first line
   (`scripts/jsx-pragma.test.ts` fails otherwise): Bun reads JSX settings
   from the working directory's tsconfig, not the file's. This package's
   `tsconfig.json` extends the base (`jsx: react-jsx`); wrangler's bundler
@@ -42,8 +44,8 @@ under no rule and fails `check-deps`.
   paint), the font preloads, the
   stylesheet at `CLIENT.css`, the loader at `CLIENT.loader` as a module,
   the page's own `head`, its structured data `data` as JSON-LD, then its
-  children. The theme script and the JSON-LD are the two uses of
-  `dangerouslySetInnerHTML` (ADR 0020, section 2, amended for #71): the
+  children. The theme script and the JSON-LD are the only two texts
+  written as code (ADR 0020, section 2, amended for #71): the
   JSON-LD's text is written only by `jsonLd`, which escapes `<`, `>`, `&`,
   U+2028 and U+2029, so page data cannot close the script. `renderDocument` turns it into
   HTML with its doctype. It is the only place HTML text is made, so
@@ -59,7 +61,7 @@ under no rule and fails `check-deps`.
   `runtime/island.ts` and `runtime/theme.ts` directly, never the runtime's
   index, so the renderer stays out of its bundle.
 - The loader (`runtime/loader.ts`, `/client/loader.js`) defines
-  `<bd-island>`. It imports nothing up front: Preact and an island's
+  `<bd-island>`. It imports nothing up front: dicra and an island's
   module come by dynamic import, so a page without an island loads the
   loader alone.
 - Drop-down menus (`runtime/menu.ts`, #112): a `<details>` with
@@ -110,31 +112,6 @@ under no rule and fails `check-deps`.
   `CHANGE_ROW` (`--change-row-*`). Classes `.ChangeRow` (`data-kind`),
   `-kind`, `-tag`, `-body`, `-main`, `-title`, `-detail`, `-time`; `.ChangeRows`,
   `-list`, `-item`, `-empty`, `-earlier`. `SPEC.md` in each folder.
-- `ClassifiedAd` (`patterns/ClassifiedAd`, #124): one classified, a framed
-  box that is one link: the small source tile with the source's name and
-  time, the source's own title, one line. `variant` `plain`, `sun`,
-  `inverse` or `own` (the site's own ad, dashed, no source), written as
-  `data-variant`. `Classifieds` (`patterns/Classifieds`, boards 01 and 02)
-  is the front page's section of them in a `Band` with the bottle and the
-  link to the Echoes page, at most two columns on phones and three on
-  desktop; with no echo it is one sentence and the link. The Echoes page
-  (#135) passes no link, `paged` and only the boxes it shows: those past
-  `ECHOES_SHOWN.boxes` (11) are in a second list, and `more` is a link with
-  `.Button`'s class to the next batch (`ECHOES_MORE.boxes`, #517). Values the type
-  scale lacks are `CLASSIFIED` in the supplement (`--classified-*`). Classes
-  `.ClassifiedAd`, `-title`, `-text`; `.Classifieds`, `-none`, `-list`,
-  `-item`, `-rest`, `-more`, `-bottle`; in the drawing
-  `-line`, `-far`, `-float`, `-glass`,
-  `-paper`, `-writing`, `-seal`, `-shine`, `-cork`, `-near`, `-ripple`.
-- `DateStrip` (`patterns/DateStrip`, boards 01 and 02, #109): the row
-  above the masthead: a tear-off calendar, the date with the issue number
-  and the sea state, the yellow wave-count tag, then the page's controls
-  (children: the language menu and the theme switch) and the `SearchEntry`.
-  All its text is finished text; the site fills the numbers in from data.
-  On phones the date is clipped, not removed, and the tag keeps its short
-  line. Classes `.DateStrip` and `-when`, `-calendar`, `-month`, `-day`,
-  `-text`, `-date`, `-line`, `-tag`, `-count`, `-note`, `-short`,
-  `-controls`. `SPEC.md` in its folder.
 - `DeskBar` (`patterns/DeskBar`, board 24, #139): the desk's dark top
   bar: name, "the desk", account, the in-page language switch (a
   drop-down whose buttons post the language), sign-out, back to the site.
@@ -148,6 +125,15 @@ under no rule and fails `check-deps`.
   island that switches in place (arrow keys, Home, End). Classes
   `.DeskTabs` and `-list`, `-tab`, `-panel`, `-head`, `-title`, `-note`.
   `SPEC.md` in its folder.
+- `DeskTable` (`patterns/DeskTable`, an island, ADR 0046): a record table
+  of the desk (scans, sends) on dicra's `DataTable`, with a search field
+  and one choice filter over it. The server writes the first page of rows, so
+  it reads without script. The words come from the page. `SPEC.md` in its
+  folder.
+- `DeskFind` (`patterns/DeskFind`, an island): a search field over the
+  desk's source groups. It hides the rows that do not match and never
+  removes them, so the form still sends every group. `SPEC.md` in its
+  folder.
 - `DeskSetting` (`patterns/DeskSetting`, an island, board 24, #139): a
   settings row of the desk, the name and its sentences on the left, a
   select on the right; each option has its own help line, which follows
@@ -193,16 +179,6 @@ under no rule and fails `check-deps`.
   finished text. Classes `.Headline`, `-lead`, `-story`, `-second`,
   `-third`, `-columns`, `-title`, `-fading`, `-link`, `-number`, `-new`,
   `-kicker`, `-figures`, `-trend`, `-chart`, `-note`, `-meta`, `-key`.
-- `Index` (`patterns/Index`, an island, boards 01 and 02, #120) and
-  `IndexRow` (`patterns/IndexRow`): the whole ranking beside the headlines,
-  one row per wave (rank, short title, dotted leader, change, height), the
-  row a link. Desktop shows every row and fills the front band's right
-  rail; phones show the first `INDEX_PHONE_ROWS` (8) and a button that
-  shows the rest, the one thing the island does. A wave formed today has a
-  red number and change. Values the type scale lacks are `INDEX` in the
-  supplement (`--index-*`). Classes `.Index`, `-head`, `-name`, `-order`,
-  `-list`, `-open`, `-item`, `-note`, `-more`; `.IndexRow`, `-rank`,
-  `-title`, `-leader`, `-change`, `-number`, `-new`.
 - `LanguageMenu` (`patterns/LanguageMenu`, boards 01 and 02, #107): links to
   the same page in each language inside a `<details>`, so it opens without
   JavaScript; the current one has `aria-current`. It takes finished text:
@@ -215,7 +191,7 @@ under no rule and fails `check-deps`.
   with `heading`), the navigation with the `current` page marked, and the
   wave with its boat, moved by CSS alone and still under reduced motion. On
   phones the navigation is a `<details>` "Sections" disclosure. Its mark is
-  `oneInkMark` of `apps/web/src/core/icon.ts` redrawn in Preact;
+  `oneInkMark` of `apps/web/src/core/icon.ts` redrawn as a component;
   `icon.test.ts` compares the shapes. `SPEC.md` in its folder.
 - `Mascot` (`patterns/Mascot`, board 33, #146): Delta the cat or Breaker the
   gull in one of nine poses each, an inline SVG that takes the theme.
@@ -301,18 +277,20 @@ under no rule and fails `check-deps`.
   `-legend`, `-item`, `-key`, `-summary`, `-empty`; `.SourceEchoes`,
   `-list`, `-item`, `-row`, `-time`, `-title`, `-note`, `-empty`;
   `.SourceMembers`, `-item`. `SPEC.md` in each folder.
-- `Footer` (`patterns/Footer`, boards 01 and 02, #111): the footer every
+- `Footer` (`patterns/Footer`, #111; the owner's mockups of 2026-12-28): the footer every
   public page ends with: the subscribe form (`SubscribeForm`, left out
-  with no `subscribe` prop, when the site sends no email), the links, the
-  lighthouse drawing with its CSS-only motion (still under reduced motion),
-  and the solid bar. On phones the drawing shows its right half. Classes
-  `.Footer`, `-top`, `-nav`, `-link`,
-  `-long`, `-short`, `-art`, `-svg`, `-bar`, `-notes`, `-note`; in the
-  drawing `-beam`, `-gulls`, `-solid`, `-edge`, `-tower`, `-red`, `-lamp`,
-  `-drift` (`-drift-back`, `-drift-mid`, `-drift-front`), `-sky`, `-blue`,
-  `-hatch`, `-boat`, `-mast`, `-jib`. Its timings, angles, beam opacity
+  with no `subscribe` prop, when the site sends no email), the links and the notes,
+  and after them the shore's picture with its CSS-only motion (still
+  under reduced motion): the reef with the lighthouse and the two mascots
+  seen from behind, the sea in swells that grow toward the shore. Classes
+  `.Footer`, `-text`, `-columns`, `-lead`, `-brand`, `-top`, `-nav`,
+  `-group`, `-link`, `-notes`, `-note`, `-bar-link`; in the picture
+  `-scene`, `-decor`, `-sea`, `-swells`, `-swell`, `-water`, `-crest`,
+  `-glint`, `-boat`, `-shore`, `-beams`, `-rock`, `-foam`, `-watcher`. Its
+  sizes and swell timings are `--footer-scene-*` (`FOOTER_SCENE`), its
+  beam and boat timings
   and link weight are `--footer-*` (`FOOTER` in `supplement.ts`); the
-  field's id is unique per footer (`useId`). `SPEC.md` in its folder.
+  field's id is `footer`, or the `id` prop where a page has a second footer. `SPEC.md` in its folder.
 - `SubscribeForm` (`patterns/SubscribeForm`, an island, board 32, #145):
   the footer's form in its six states. The island checks the address on
   submit (`isEmailAddress`, never while typing), keeps what was typed, and
@@ -446,17 +424,6 @@ under no rule and fails `check-deps`.
   `-call`, `-criterion`, `-topic`, `-evidence`, `-dates`, `-empty`,
   `-more`, `-showAll`, `-showFewer`; `.WriterScores`, `-list`, `-row`,
   `-text`, `-bar`, `-track`, `-rate`, `-empty`. `SPEC.md` in each folder.
-- `WaveEchoes` (`patterns/WaveEchoes`, boards 13 and 14, #135): the Echoes
-  page's "Already in a wave", in a `Band`: one row per echo, the row a link
-  to the wave's topic page, with the source tile (drawn as in a
-  `ClassifiedAd`), name and time, the source's own title, the wave it is
-  part of and its height. Three lines on phones. The page passes only the
-  rows it shows (`ECHOES_SHOWN.rows`, 4, at first), and `more` is a link
-  with `.Button`'s class to the next batch (`ECHOES_MORE.rows`, #517).
-  Finished text, no island. Values: `ECHOES` (`--echoes-*`).
-  Classes `.WaveEchoes`, `-empty`, `-list`, `-item`, `-row`, `-source`,
-  `-time`, `-title`, `-wave`, `-part`, `-height`, `-more`. `SPEC.md` in its
-  folder.
 
 ## `@bd/ui/styles` and `@bd/ui/build`
 
@@ -465,7 +432,7 @@ under no rule and fails `check-deps`.
   `tokens, base, primitives, patterns`. Page defaults are
   `styles/base.css`; a component's styles are `Name.css` in its folder.
 - `uiCss()` imports each file as text and joins them in layer order, after
-  the font faces and `tokensCss()`, and adds `papers.ts`'s rules last. A new `.css` file goes into
+  the font faces and `tokensCss()`. A new `.css` file goes into
   `CSS_FILES` in `styles/index.ts`; `styles.test.ts` fails until it does.
 - Themed colours are one `light-dark()` variable each; the shadows keep
   three blocks. `<html data-theme="light|dark">` overrides the system.
@@ -480,7 +447,7 @@ under no rule and fails `check-deps`.
 - `buildClient()` returns the files served under `/client/`: `ui.css`,
   `fonts-zh.css` and `fonts-ja.css` (the Noto Serif faces only Chinese and
   Japanese pages link, #147, #376), `loader.js`, one `<Name>.island.js` per island and the shared
-  `chunk-<hash>.js` files (Preact), bundled with `Bun.build` from
+  `chunk-<hash>.js` files (dicra), bundled with `Bun.build` from
   the package folder (`packages/ui`), so the names do not depend on the working directory.
   `scripts/write-client.ts <dir>/client` writes them: `build:local` embeds
   `dist/client` in the executable, and wrangler's build command writes
@@ -525,11 +492,11 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   and `SITE_CARD`, pixels of an image the pipeline draws, #129 and #154) are
   also CSS variables:
   `--phone-*`, `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
-  `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
-  `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
+  `--echo-stack-*`, `--headline-*`, `--footer-*`,
+  `--tide-*`, `--topic-*`, `--summary-*`,
   `--masthead-*`, `--mascot-*`,
-  `--page-hero-*`, `--record-*`, `--ledger-*`, `--change-row-*`, `--echoes-*`, `--clippings-*`,
-  `--related-*`, `--search-*`, `--empty-state-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--sources-*`, `--subscribe-*`, `--mail-answer-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
+  `--page-hero-*`, `--change-row-*`, `--clippings-*`,
+  `--search-*`, `--empty-state-*`, `--sources-*`, `--subscribe-*`, `--mail-answer-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The daily, weekly and monthly reports (owner, 2026-12-20): what code
  * compiles from the runs' records. The read contracts' `report` gives
@@ -9,7 +9,8 @@
  * 0039), else the tallest waves' own summaries; then the other waves and
  * the new launches, with the past issues beside them.
  *
- * `/reports` shows the three current reports as tiles. `/reports/<kind>`
+ * `/reports` is the back issues (owner, 2026-12-28): a calendar of every
+ * report the archives name, a month's report over its weeks. `/reports/<kind>`
  * is that kind's report of the latest run's period,
  * `/reports/<kind>/<period>` one period's: a day, a week's Monday or a
  * month. A kind or a period that is none, and a period with no wave, is not
@@ -20,37 +21,49 @@ import {
   REPORT_WAVES_MAX,
   type ReadQueries,
   type Report,
+  type ReportArchiveEntry,
   type ReportKind,
   ReportKindSchema,
   ReportPeriodSchema,
-  type SiteMeta,
 } from "@bd/contracts";
 import {
   EmptyState,
+  IssueCalendar,
+  type IssueLink,
+  type IssueMonth,
   PageHero,
-  REPORT_LINES,
   type ReportArchiveItem,
   ReportIssue,
   type ReportPart,
-  Reports,
   type ReportWaveRow,
 } from "@bd/ui/patterns";
+import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
+import { ARCHIVE_PATH } from "./archive-path.ts";
+import { monthWeeks } from "./calendar.ts";
+import { categoryName } from "./categories.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { REPORTS_PATH, reportPath } from "./reports-path.ts";
+import { firstSentence } from "./sentence.ts";
 import { pageStrip } from "./strip.tsx";
 import { stripTime, topicPath } from "./topic.tsx";
 
 export { REPORTS_PATH, reportPath };
 
+/** The waves a report ranks with a sentence each; the rest are a list. */
+export const REPORT_TOP = 10;
+
 export const KINDS = ReportKindSchema.options;
 const DAY_MS = 86_400_000;
+
+/** The last day of the week that starts on `monday`. */
+const sundayOf = (monday: string) =>
+  new Date(Date.parse(`${monday}T00:00:00Z`) + 6 * DAY_MS).toISOString().slice(0, 10);
 
 /** A calendar day at noon UTC: a date to format with no time zone in play. */
 const noon = (day: string) => Date.parse(`${day}T12:00:00Z`);
@@ -79,7 +92,7 @@ export const KIND_NAME = {
   weekly: "reports.name.weekly",
   monthly: "reports.name.monthly",
 } as const;
-const ACTION = {
+const _ACTION = {
   daily: "reports.action.daily",
   weekly: "reports.action.weekly",
   monthly: "reports.action.monthly",
@@ -151,6 +164,9 @@ export function articleOf(report: Pick<Report, "waves" | "guide">, lang: Languag
   };
 }
 
+/** How many waves of a report are read after its tallest. */
+const REPORT_LINES = 3;
+
 /** The current report of each kind; a kind with none is left out. */
 async function current(queries: Pick<ReadQueries, "report">): Promise<Report[]> {
   const reports = await Promise.all(
@@ -159,42 +175,113 @@ async function current(queries: Pick<ReadQueries, "report">): Promise<Report[]> 
   return reports.flatMap((r) => (r === null ? [] : [r]));
 }
 
+/** A week's number in its year (ISO 8601), from its Monday. */
+export function weekNumber(monday: string): number {
+  const thursday = noon(monday) + 3 * DAY_MS;
+  const year = new Date(thursday).getUTCFullYear();
+  return Math.floor((thursday - Date.UTC(year, 0, 1)) / (7 * DAY_MS)) + 1;
+}
+
 /**
- * The three current reports as tiles. Null when no report has a wave, or
- * when they cannot be read.
+ * The small line under an issue's headline: how many waves the period had
+ * and how tall the tallest stood, as its archive entry counts them. The
+ * report's own period takes the report's own figures, so the calendar and
+ * the report never differ; an entry from a site before the counts has none,
+ * and then a week has its number alone and a day or a month nothing.
  */
-export async function reportTiles(
-  queries: Pick<ReadQueries, "report">,
-  meta: SiteMeta,
+function noteOf(
+  kind: ReportKind,
+  period: string,
+  entry: Partial<Pick<ReportArchiveEntry, "waveCount" | "peak">>,
+  report: Partial<Pick<Report, "waveCount" | "waves">> | undefined,
+  t: Translate,
+): { note?: string } {
+  const count = report?.waveCount ?? entry.waveCount ?? 0;
+  const top = report?.waves?.[0]?.peak ?? entry.peak ?? null;
+  const figures = count > 0 && top !== null ? { count, height: Math.round(top) } : null;
+  if (kind === "weekly") {
+    const week = weekNumber(period);
+    return {
+      note:
+        figures === null
+          ? t("reports.note.week", { week })
+          : t("reports.note.week.count", { week, ...figures }),
+    };
+  }
+  return figures === null ? {} : { note: t("reports.note.count", figures) };
+}
+
+/**
+ * The back issues as a calendar (owner, 2026-12-28; `IssueCalendar`): every
+ * period the three current reports' archives name, by month, newest first.
+ * A month is listed when a daily, a weekly or its own report is in it.
+ */
+export function issueMonths(
+  reports: readonly (Pick<Report, "kind" | "period" | "archive"> &
+    Partial<Pick<Report, "waveCount" | "waves">>)[],
   lang: Language,
   t: Translate,
-): Promise<VNode | null> {
-  const reports = await current(queries).catch((error: unknown) => {
-    console.error("the reports block did not load", error);
-    return [];
-  });
-  if (reports.length === 0) return null;
-  return (
-    <Reports
-      title={t("reports.title")}
-      note={t("reports.note")}
-      tiles={reports.map((report) => ({
-        kind: report.kind,
-        name: t(KIND_NAME[report.kind]),
-        period: periodLabel(report.kind, report.period, lang, t),
-        figures: t(report.complete ? "reports.tile.figures" : "reports.tile.figures.open", {
-          count: report.waveCount,
-          formed: report.formedCount,
+  href: (kind: ReportKind, period: string) => string,
+): IssueMonth[] {
+  const of = (kind: ReportKind) => {
+    const report = reports.find((r) => r.kind === kind);
+    const link = (period: string): IssueLink | undefined => {
+      const entry = report?.archive.find((e) => e.period === period);
+      if (report === undefined || entry === undefined) return undefined;
+      return {
+        href: href(kind, period),
+        label: t("reports.issue", {
+          name: t(KIND_NAME[kind]),
+          period: periodLabel(kind, period, lang, t),
         }),
-        href: pathIn(reportPath(report.kind, report.period), lang, meta),
-        action: t(ACTION[report.kind]),
-        waves: report.waves.map((wave) => ({
-          title: titleOf(wave, lang),
-          height: wave.peak,
-          isNew: wave.formed,
-        })),
-      }))}
-    />
+        ...(entry.lead === null ? {} : { title: titleOf(entry.lead, lang) }),
+        ...noteOf(kind, period, entry, period === report.period ? report : undefined, t),
+        ...(period === report.period ? { current: true } : {}),
+      };
+    };
+    return { periods: report?.archive.map((e) => e.period) ?? [], link };
+  };
+  const [daily, weekly, monthly] = [of("daily"), of("weekly"), of("monthly")];
+  const months = new Set([
+    ...daily.periods.map((day) => day.slice(0, 7)),
+    // A week is in the month of each of its days that has one.
+    ...weekly.periods.flatMap((monday) => [monday.slice(0, 7), sundayOf(monday).slice(0, 7)]),
+    ...monthly.periods,
+  ]);
+  return [...months]
+    .sort()
+    .reverse()
+    .map((month) => {
+      const own = monthly.link(month);
+      return {
+        id: month,
+        name: periodLabel("monthly", month, lang, t),
+        ...(own === undefined
+          ? {}
+          : { monthly: { ...own, name: t(KIND_NAME.monthly), go: t("reports.go") } }),
+        weeks: monthWeeks(month).map((week) => {
+          const report = weekly.link(week.monday);
+          return {
+            days: week.days.map((day) => {
+              if (day === null) return null;
+              const issue = daily.link(day);
+              return {
+                day: Number(day.slice(8)),
+                ...(issue === undefined ? {} : { report: issue }),
+              };
+            }),
+            ...(report === undefined ? {} : { weekly: report }),
+          };
+        }),
+      };
+    });
+}
+
+/** Monday to Sunday as the page's language abbreviates them. */
+export function weekdayNames(lang: Language, width: "short" | "long" = "short"): string[] {
+  // 2026-11-16 is a Monday.
+  return Array.from({ length: 7 }, (_, i) =>
+    format(lang, { weekday: width }, noon("2026-11-16") + i * DAY_MS),
   );
 }
 
@@ -222,18 +309,30 @@ const notFound = () => new Response("not found", { status: 404 });
 
 /** `/reports`: the three current reports. */
 export async function reportsPage(ctx: RouteContext): Promise<RouteResult> {
-  const [meta, edition] = await Promise.all([ctx.queries.siteMeta(), ctx.queries.edition()]);
+  const [meta, edition, reports, old] = await Promise.all([
+    ctx.queries.siteMeta(),
+    ctx.queries.edition(),
+    // A site whose reports cannot be read still has its page.
+    current(ctx.queries).catch((error: unknown) => {
+      console.error("the back issues did not load", error);
+      return [];
+    }),
+    ctx.queries.archive().catch(() => null),
+  ]);
   const t = translator(ctx.lang);
-  const title = `${t("reports.title")} · ${meta.siteName}`;
+  const title = `${t("nav.reports")} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
     title,
     description: t("meta.reports", { site: meta.siteName }),
     node: { "@type": "CollectionPage" },
   });
-  const tiles = await reportTiles(ctx.queries, meta, ctx.lang, t);
+  const months = issueMonths(reports, ctx.lang, t, (kind, period) =>
+    pathIn(reportPath(kind, period), ctx.lang, meta),
+  );
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -248,11 +347,32 @@ export async function reportsPage(ctx: RouteContext): Promise<RouteResult> {
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
-          <PageHero title={t("reports.page.title")} text={t("reports.page.text")} />
-          {tiles ?? <EmptyState title={t("empty.title")} text={t("reports.none")} />}
+        <main class="page" id={MAIN_ID} tabindex={-1}>
+          {months.length === 0 ? (
+            <>
+              <PageHero title={t("reports.page.title")} text={t("reports.page.text")} />
+              <EmptyState title={t("empty.title")} text={t("reports.none")} />
+            </>
+          ) : (
+            <IssueCalendar
+              heading={t("nav.reports")}
+              weekdays={weekdayNames(ctx.lang, "long")}
+              weeklyName={t(KIND_NAME.weekly)}
+              weekName={t("reports.week.column")}
+              hint={t("reports.hint")}
+              months={months}
+            />
+          )}
+          {/* The editions from before 1.0 (ADR 0029), when the site has any. */}
+          {old === null ? null : (
+            <p>
+              <Button variant="secondary" href={pathIn(ARCHIVE_PATH, ctx.lang, meta)}>
+                {t("reports.before")}
+              </Button>
+            </p>
+          )}
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
   };
@@ -306,8 +426,39 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
     return { ...row(wave), ...(trend === undefined ? {} : { trend }) };
   };
   const parts: ReportPart[] = article.parts.map((p) => ({ ...p, waves: p.waves.map(cited) }));
-  const told = new Set(article.parts.flatMap((p) => p.waves.map((w) => w.slug)));
-  const others = report.waves.filter((w) => !told.has(w.slug));
+  // The tallest ten are ranked with a sentence each (owner's prototype, 2026-12-28); the rest follow as a list.
+  const ranked = report.waves.slice(0, REPORT_TOP);
+  const others = report.waves.slice(REPORT_TOP);
+  const sentence = (wave: Wave): { text: string; lang: string } | undefined => {
+    const summary =
+      wave.summaries.find((x) => x.lang === ctx.lang) ??
+      (ctx.lang === "zh-Hant" ? wave.summaries.find((x) => x.lang === "zh") : undefined);
+    if (summary === undefined) return undefined;
+    return { text: firstSentence(summary.text, ctx.lang), lang: summary.lang };
+  };
+  const top = ranked.map((wave) => ({
+    ...row(wave),
+    ...(() => {
+      const summary = sentence(wave);
+      return summary === undefined ? {} : { summary };
+    })(),
+    meta: t("reports.row.meta", {
+      category: wave.category === null ? t("sheet.other") : categoryName(wave.category, t),
+      height: Math.round(wave.peak),
+      sources: wave.sourceCount,
+    }),
+    ...(wave.formed ? { tag: t("reports.fresh.tag") } : {}),
+  }));
+  const counts = new Map<string, number>();
+  for (const wave of report.waves) {
+    const name = wave.category === null ? t("sheet.other") : categoryName(wave.category, t);
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  const categories = [...counts]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count);
+  const fresh = report.waves.filter((w) => w.formed).slice(0, REPORT_TOP);
+  const tallest = report.waves[0];
   // The first image among the waves the first paragraph is about. Code chooses it, never the model.
   const image = meta.newsImages
     ? (article.parts[0]?.waves.find((w) => w.image !== null)?.image ?? null)
@@ -347,6 +498,7 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -361,7 +513,7 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           <ReportIssue
             id="report"
             kinds={{
@@ -383,6 +535,23 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
                   },
                 })}
             period={period}
+            heading={{
+              back: { href: pathIn(REPORTS_PATH, ctx.lang, meta), label: t("nav.reports") },
+              title: name,
+              note: period,
+            }}
+            {...(tallest === undefined
+              ? {}
+              : {
+                  lede: t("reports.lede", {
+                    count: report.waveCount,
+                    height: Math.round(tallest.peak),
+                    formed: report.formedCount,
+                  }),
+                })}
+            top={{ title: t("reports.top", { count: top.length }), rows: top }}
+            categories={{ title: t("reports.byCategory"), rows: categories }}
+            fresh={{ title: t("reports.fresh"), rows: fresh.map(row) }}
             title={article.title}
             {...(image === null
               ? {}
@@ -433,7 +602,7 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
                 })}
           />
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
   };

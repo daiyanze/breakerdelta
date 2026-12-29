@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import newsImageStates from "../NewsImage/NewsImage.states.tsx";
 import { Clipping, type ClippingProps } from "./Clipping.tsx";

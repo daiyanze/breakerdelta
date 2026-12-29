@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * `/_catalog` (#258, ADR 0020 section 12): every component of `@bd/ui` in
  * every state it declares, in one theme and one language per page. A route
@@ -45,7 +45,12 @@ function onePage(theme: Theme, lang: Language, shot: string): string | null {
   const entry = CATALOG.find((e) => e.name === name);
   if (entry === undefined || state === undefined || !entry.states.includes(state)) return null;
   return renderDocument(
-    <Document lang={lang} title={`${translator(lang)("catalog.name")}: ${shot}`} theme={theme}>
+    <Document
+      dicra
+      lang={lang}
+      title={`${translator(lang)("catalog.name")}: ${shot}`}
+      theme={theme}
+    >
       <main class="page">
         <div data-shot={shot}>{entry.render(state)}</div>
       </main>
@@ -56,7 +61,7 @@ function onePage(theme: Theme, lang: Language, shot: string): string | null {
 function page(theme: Theme, lang: Language): string {
   const t = translator(lang);
   return renderDocument(
-    <Document lang={lang} title={t("catalog.name")} theme={theme}>
+    <Document dicra lang={lang} title={t("catalog.name")} theme={theme}>
       <header class="page">
         <h1>{t("catalog.name")}</h1>
         <p>
@@ -71,7 +76,7 @@ function page(theme: Theme, lang: Language): string {
         <ul>
           {THEMES.flatMap((t) =>
             LANGUAGES.map((l) => (
-              <li key={`${t}-${l}`}>
+              <li>
                 <a
                   href={catalogHref(t, l)}
                   {...(t === theme && l === lang ? { "aria-current": "page" } : {})}
@@ -84,7 +89,7 @@ function page(theme: Theme, lang: Language): string {
         </ul>
         <ul>
           {CATALOG.map((e) => (
-            <li key={e.name}>
+            <li>
               <a href={`#${e.name}`}>{e.name}</a> ({e.layer}): {e.states.join(", ")}
             </li>
           ))}
@@ -92,11 +97,11 @@ function page(theme: Theme, lang: Language): string {
       </header>
       <main class="page">
         {CATALOG.map((e) => (
-          <section key={e.name} id={e.name} aria-labelledby={`catalog-${e.name}`}>
+          <section id={e.name} aria-labelledby={`catalog-${e.name}`}>
             <h2 id={`catalog-${e.name}`}>{e.name}</h2>
             <p>{t("catalog.states", { layer: e.layer, count: e.states.length })}</p>
             {e.states.map((state) => (
-              <div key={state}>
+              <div>
                 <h3>{state}</h3>
                 <div data-shot={`${e.name}/${state}`}>{e.render(state)}</div>
               </div>

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The top of the topic page (#125; owner, 2026-12-22, the redesign;
  * `design/system/components/TopicHeader`): the headline, the summary under
@@ -9,7 +9,7 @@
  * place. Server-rendered; `CopyLink` in it is an island, the earlier versions
  * are a `<details>`. Every string is finished text. Styles: `TopicHeader.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import CopyLink, { type CopyLinkProps } from "../../primitives/CopyLink/CopyLink.island.tsx";
 
@@ -62,8 +62,12 @@ export interface TopicImage {
 export interface TopicHeaderProps {
   /** The id of the headline, which names the section. */
   id: string;
-  /** The headline, in its own language. */
-  title: TopicText;
+  /**
+   * The headline, in its own language. Left out inside a `StorySheet`,
+   * which sets the headline with this `id` over the columns: then the
+   * picture comes first and the summary under it, in one column.
+   */
+  title?: TopicText;
   /** Lines under the headline: that the wave went flat, that another topic was merged into it. */
   notes?: readonly (readonly TopicNoteRun[])[];
   summary: TopicSummary | TopicNotice;
@@ -78,24 +82,16 @@ export interface TopicHeaderProps {
 /** Between two sentences: a full-width stop brings its own space. */
 const gap = (sentence: string) => (/[。）]$/.test(sentence) ? "" : " ");
 
-const note = (runs: readonly TopicNoteRun[], key: number) => (
-  <p key={key} class="TopicHeader-note">
-    {runs.map((run, k) =>
-      typeof run === "string" ? (
-        run
-      ) : (
-        <span key={k} lang={run.lang}>
-          {run.text}
-        </span>
-      ),
-    )}
+const note = (runs: readonly TopicNoteRun[]) => (
+  <p class="TopicHeader-note">
+    {runs.map((run) => (typeof run === "string" ? run : <span lang={run.lang}>{run.text}</span>))}
   </p>
 );
 
 const published = (s: TopicSummary) => (
   <>
     {s.cautions.map((c) => (
-      <p key={c.kind} class="TopicHeader-caution" data-kind={c.kind}>
+      <p class="TopicHeader-caution" data-kind={c.kind}>
         <strong>{c.name}</strong> {c.why}
       </p>
     ))}
@@ -103,7 +99,7 @@ const published = (s: TopicSummary) => (
       {s.body.text}
     </p>
     {s.corrections.map((c) => (
-      <p key={c.id} class="TopicHeader-correction">
+      <p class="TopicHeader-correction">
         <strong>{c.title}</strong> <span lang={c.text.lang}>{c.text.text}</span>
       </p>
     ))}
@@ -116,7 +112,7 @@ const published = (s: TopicSummary) => (
           <summary class="TopicHeader-toggle">{s.earlier.name}</summary>
           <ol class="TopicHeader-versions">
             {s.earlier.versions.map((v) => (
-              <li key={v.version}>
+              <li>
                 {v.text}
                 {gap(v.text)}
                 <span lang={v.reason.lang}>{v.reason.text}</span>
@@ -153,18 +149,22 @@ const picture = (image: TopicImage) => (
   </figure>
 );
 
-export function TopicHeader(props: TopicHeaderProps): VNode {
+export function TopicHeader(props: TopicHeaderProps): JSX.Element {
   const { summary, image, save } = props;
   return (
     <section
       class="TopicHeader"
       aria-labelledby={props.id}
       {...(image === undefined ? {} : { "data-picture": true })}
+      {...(props.title === undefined ? { "data-sheet": true } : {})}
     >
+      {props.title !== undefined || image === undefined ? null : picture(image)}
       <div class="TopicHeader-words">
-        <h1 id={props.id} class="TopicHeader-title" lang={props.title.lang}>
-          {props.title.text}
-        </h1>
+        {props.title === undefined ? null : (
+          <h1 id={props.id} class="TopicHeader-title" lang={props.title.lang}>
+            {props.title.text}
+          </h1>
+        )}
         {(props.notes ?? []).map(note)}
         {summary.kind === "published" ? (
           published(summary)
@@ -176,7 +176,7 @@ export function TopicHeader(props: TopicHeaderProps): VNode {
           </p>
         )}
       </div>
-      {image === undefined ? null : picture(image)}
+      {props.title === undefined || image === undefined ? null : picture(image)}
       <div class="TopicHeader-actions">
         <CopyLink {...props.copy} />
         {save === undefined ? null : (

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * One newspaper clipping (#128, `design/system/components/Clipping`, boards
  * 03 and 04): an echo with its source's tile and name, how many echoes that
@@ -7,7 +7,7 @@
  * page may link to is the same clipping without the link. Styles:
  * `Clipping.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { SourceTile, type SourceTileProps } from "../SourceTile/SourceTile.tsx";
 
 export interface ClippingProps {
@@ -29,7 +29,7 @@ export interface ClippingProps {
   thumb?: { src: string; width: number | null; height: number | null };
 }
 
-export function Clipping(props: ClippingProps): VNode {
+export function Clipping(props: ClippingProps): JSX.Element {
   const thumb = props.thumb;
   const inside = (
     <>

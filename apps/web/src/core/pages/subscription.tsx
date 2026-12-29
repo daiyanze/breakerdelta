@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The subscription preferences page (#149, boards 39 and 40): where the
  * "Switch to weekly" and "Switch to daily" links in the emails, and the
@@ -26,11 +26,11 @@
 import type { Language } from "@bd/contracts";
 import { SubscriptionPrefs } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
-import { categoryName } from "./categories.tsx";
+import { categoryName } from "./categories.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
@@ -72,7 +72,7 @@ const HEADERS = { "x-robots-tag": "noindex", "cache-control": "private, no-store
 export async function subscriptionPage(
   ctx: RouteContext,
   prefs: Preferences,
-): Promise<{ document: VNode; headers: Readonly<Record<string, string>> }> {
+): Promise<{ document: JSX.Element; headers: Readonly<Record<string, string>> }> {
   const [meta, edition] = await Promise.all([ctx.queries.siteMeta(), ctx.queries.edition()]);
   const t = translator(ctx.lang);
   // The waves they follow (ADR 0041), named as the site names them now.
@@ -89,6 +89,10 @@ export async function subscriptionPage(
   );
   const fields = { token: prefs.token };
   const time = { time: prefs.time };
+  const paper = (kind: "daily" | "weekly" | "monthly") => ({
+    name: t(`reports.name.${kind}`),
+    when: t(`reports.when.${kind}`),
+  });
   const day = t(`weekday.${prefs.weeklyDay % 7}` as "weekday.1");
   const title = t("prefs.title");
   // The site's own description: this page is one reader's, so its tags name no address or schedule.
@@ -100,6 +104,7 @@ export async function subscriptionPage(
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={`${title} · ${meta.siteName}`}
@@ -114,7 +119,7 @@ export async function subscriptionPage(
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           <SubscriptionPrefs
             id="prefs"
             title={title}
@@ -142,20 +147,29 @@ export async function subscriptionPage(
               legend: t("prefs.reports"),
               // Checkboxes (ADR 0040).
               options: [
-                { value: "daily", title: t("prefs.daily"), text: t("prefs.daily.text", time) },
+                {
+                  value: "daily",
+                  title: t("prefs.daily"),
+                  text: t("prefs.daily.text", time),
+                  paper: paper("daily"),
+                },
                 {
                   value: "weekly",
                   title: t("prefs.weekly", { day }),
                   text: t("prefs.weekly.text", time),
+                  paper: paper("weekly"),
                 },
                 {
                   value: "monthly",
                   title: t("prefs.monthly"),
                   text: t("prefs.monthly.text", time),
+                  paper: paper("monthly"),
                 },
               ],
               chosen: (["daily", "weekly", "monthly"] as const).filter((r) => prefs.reports[r]),
               hint: t("prefs.reports.hint"),
+              // Each report a small drawn newspaper, as on the subscribe form.
+              stamp: t("footer.stamp"),
             }}
             alerts={{
               legend: t("prefs.alerts"),
@@ -182,7 +196,7 @@ export async function subscriptionPage(
             mascot={{ mascot: "breaker", pose: "standing" }}
           />
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
     headers: HEADERS,

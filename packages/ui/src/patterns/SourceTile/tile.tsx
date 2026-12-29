@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The source tile's markup, shared by the plain component (`SourceTile.tsx`,
  * a tile with no favicon) and the island (`SourceTile.island.tsx`, a tile
@@ -13,7 +13,7 @@
  * no browser's broken-image mark can show.
  */
 import type { SourceGroup } from "@bd/contracts";
-import type { ComponentChildren, Ref, VNode } from "preact";
+import type { Child, JSX } from "dicra/jsx-runtime";
 
 /** The generic icons, one per kind of source (README, "图标内容"). */
 export const SOURCE_KINDS = ["forum", "account", "press", "search", "mail", "code"] as const;
@@ -73,8 +73,8 @@ export function faviconLoaded(img: { complete: boolean; naturalWidth: number } |
 }
 
 /** The generic icons on an 18-unit board, drawn as on boards 01 and 03. */
-function Glyph(props: { kind: SourceKind }): VNode {
-  const shapes: Record<SourceKind, VNode> = {
+function Glyph(props: { kind: SourceKind }): JSX.Element {
+  const shapes: Record<SourceKind, JSX.Element> = {
     forum: <path d="M3 4 H15 V12 H8 L5 15 V12 H3 Z" />,
     account: (
       <>
@@ -103,8 +103,8 @@ function Glyph(props: { kind: SourceKind }): VNode {
 
 /** How the island drives the favicon; the plain component passes none. */
 export interface FaviconState {
-  loaded: boolean;
-  ref: Ref<HTMLImageElement>;
+  loaded: () => boolean;
+  ref: (img: HTMLImageElement) => void;
   onLoad: () => void;
 }
 
@@ -114,8 +114,8 @@ export interface FaviconState {
  * plain component takes it, since an island's props are JSON.
  */
 export function Tile(
-  props: SourceTileProps & { faviconState?: FaviconState; marked?: ComponentChildren },
-): VNode {
+  props: SourceTileProps & { faviconState?: FaviconState; marked?: Child },
+): JSX.Element {
   const named =
     props.label === undefined
       ? { "aria-hidden": true as const }
@@ -132,7 +132,7 @@ export function Tile(
             alt=""
             decoding="async"
             referrerpolicy="no-referrer"
-            data-loaded={state.loaded ? "" : undefined}
+            data-loaded={() => state.loaded()}
             onLoad={state.onLoad}
           />
         ) : null}

@@ -1,16 +1,16 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument, states } from "../../runtime/index.ts";
 import bandStates from "./Band.states.tsx";
 import { Band } from "./Band.tsx";
 
 // The band's styles and their tests: `packages/ui/src/styles/styles.test.ts`.
 // Moved from `apps/web/src/core/layout.test.ts` (#271): the same landmark,
-// ids, heading and text; the markup is Preact's, so no line breaks.
+// ids, heading and text; the markup is the renderer's, so no line breaks.
 
 /** What the band renders to, through the one renderer the site uses. */
-function renderToString(band: VNode): string {
+function renderToString(band: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
       {band}

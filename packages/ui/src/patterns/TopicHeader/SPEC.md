@@ -18,7 +18,9 @@ earlier versions are a `<details>`.
 ## Props
 
 - `id`: the headline's id, which names the section.
-- `title`: the headline and its own language.
+- `title`: the headline and its own language. Left out inside a
+  `StorySheet`, which sets the headline with this `id`: then there is no
+  `<h1>` here, and the picture stands over the words in one column.
 - `notes`: lines under it, each a list of runs: finished text, or a
   `{ text, lang }` in its own language (the name of a topic merged in).
 - `summary`: `published`, with `cautions` (what to know before reading,

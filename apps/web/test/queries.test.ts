@@ -2,6 +2,7 @@ import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import {
   ArchiveSchema,
+  COVERAGE_DAYS_MAX,
   EDITION_SUMMARIES,
   LanguageSchema,
   SourceDetailSchema,
@@ -106,6 +107,8 @@ describe("on a database the pipeline wrote", () => {
     }
     const edition = await q.edition();
     expect(edition?.slot).toBe(ticks.at(-1)?.slot);
+    // The runner numbered each finished run (the `issues` table); the latest has the last number.
+    expect(edition?.issue).toBe(ticks.length);
     expect(edition?.ranking.map((r) => r.rank)).toEqual(edition?.ranking.map((_, i) => i + 1));
     expect(edition?.ranking.length).toBe(slugs.length);
     for (const row of edition?.ranking ?? []) {
@@ -332,7 +335,7 @@ describe("the pages of a site whose last run is too old to be an edition (editio
     const site = createSite(() => queries);
     const slugs = ["rise", "today", "fall", "gone", "again", "draft", "flat"];
     for (const lang of ["", "/zh-hans", "/ja"]) {
-      for (const path of ["/", "/waves", ...slugs.map((s) => `/topic/${s}-slug`)]) {
+      for (const path of ["/", "/reports", ...slugs.map((s) => `/topic/${s}-slug`)]) {
         const res = await site.fetch(new Request(`http://site.example${lang}${path}`));
         expect([lang, path, res.status]).toEqual([lang, path, 200]);
         expect(await res.text()).toEndWith("</html>");
@@ -393,22 +396,24 @@ describe("the papers of an edition's page on the database", () => {
       // run's page is still there.
       expect(front).not.toContain('class="Newsstand');
       expect(front).not.toContain("BackIssues");
-      expect(front).not.toContain("Mosaic-paper");
       const papers = runs
         .slice(-4, -1)
         .reverse()
         .map((slot) => `/edition/${slot}`);
-      expect(front).not.toContain('class="Mosaic-all" href="/"');
+      const back = '<a class="Button" href="/" data-variant="secondary">';
+      expect(front).not.toContain(back);
       for (const href of papers) {
         const page = await get(href);
-        // Each page shows its own run's heights: a wave was one lower each run.
+        // Each page shows its own run's heights: a wave was one lower each
+        // run. The lead's story carries no number (owner, 2026-12-27); the
+        // briefs under it do.
         const at = runs.indexOf(href.slice("/edition/".length));
-        const heights = [...page.matchAll(/class="Mosaic-(?:height-)?number">(\d+)</g)].map((m) =>
+        const heights = [...page.matchAll(/class="FrontSheet-number">(\d+)</g)].map((m) =>
           Number(m[1]),
         );
-        expect([href, heights]).toEqual([href, [190, 150, 110, 70].map((base) => base - at)]);
+        expect([href, heights]).toEqual([href, [150, 110, 70].map((base) => base - at)]);
         // The way back is on every page but the latest edition's.
-        expect([href, page.includes('class="Mosaic-all" href="/"')]).toEqual([href, true]);
+        expect([href, page.includes(back)]).toEqual([href, true]);
       }
     });
   }
@@ -755,7 +760,12 @@ describe("an imported topic (ADR 0029)", () => {
   test("the archive lists its old editions by day (ADR 0029, item 9)", async () => {
     const { q } = await imported();
     const archive = ArchiveSchema.parse(await q.archive());
-    expect(archive.days).toEqual([{ day: "2026-11-12", appearances: 2 }]);
+    expect(archive.days.map((d) => [d.day, d.appearances])).toEqual([["2026-11-12", 2]]);
+    // The list of days carries each day's first titles, as they were in that edition.
+    expect(archive.days[0]?.leads.length).toBe(2);
+    expect(archive.days[0]?.leads[0]).toContainEqual({ lang: "en", text: "Old topic one" });
+    // An entry carries that appearance's old text.
+    expect(archive.editions[0]?.entries[0]?.summaries.map((x) => x.lang)).toContain("en");
     expect(archive.day).toBe("2026-11-12");
     expect(
       archive.editions.map((e) => [e.slot, e.entries.map((x) => [x.slug, x.version])]),
@@ -788,7 +798,14 @@ describe("an imported topic (ADR 0029)", () => {
     const site = createSite(() => q);
     const get = (path: string) =>
       site.fetch(new Request(`https://bd.test${path}`, { redirect: "manual" }));
-    for (const path of ["/archive", "/archive/2026-11-12", "/zh-hans/archive/2026-11-12"]) {
+    // The list of days: each day links to its page and shows its first titles.
+    const list = await get("/archive");
+    expect(list.status).toBe(200);
+    const days = await list.text();
+    expect(days).toContain('href="/archive/2026-11-12"');
+    expect(days).toContain("Old topic one");
+    expect(days).not.toMatch(/topic\/old-topic-one/);
+    for (const path of ["/archive/2026-11-12", "/zh-hans/archive/2026-11-12"]) {
       const res = await get(path);
       expect([path, res.status]).toEqual([path, 200]);
       const html = await res.text();
@@ -931,6 +948,91 @@ describe("a period's report (owner, 2026-12-20)", () => {
     expect(daily.archive.find((e) => e.period === daily.period)?.lead?.slug).toBe(
       daily.waves[0]?.slug,
     );
+  });
+
+  test("an archive entry counts its period's waves and names how tall the tallest stood (owner's prototype, 2026-12-28)", async () => {
+    const { queries } = await world();
+    for (const kind of ["daily", "weekly", "monthly"] as const) {
+      const report = await queries().report({ kind, limit: 50 });
+      if (report === null) throw new Error(`the world has a ${kind} report`);
+      const own = report.archive.find((e) => e.period === report.period);
+      // No topic of the world was merged away, so the two counts are one.
+      expect([kind, own?.waveCount, own?.peak]).toEqual([
+        kind,
+        report.waveCount,
+        report.waves[0]?.peak ?? null,
+      ]);
+      for (const entry of report.archive) {
+        expect(entry.waveCount).toBeGreaterThan(0);
+        expect(entry.peak).not.toBeNull();
+        // Every other period is read the same way when asked for by name.
+        const named = await queries().report({ kind, period: entry.period, limit: 1 });
+        expect([entry.period, named?.waveCount, named?.waves[0]?.peak]).toEqual([
+          entry.period,
+          entry.waveCount,
+          entry.peak ?? undefined,
+        ]);
+      }
+    }
+  });
+
+  test("coverage: the waves' echoes of the last days, newest first, each with its wave and its group", async () => {
+    const { queries } = await world();
+    const [edition, all, day] = await Promise.all([
+      queries().edition(),
+      queries().coverage(),
+      queries().coverage({ days: 1 }),
+    ]);
+    if (edition === null || all === null || day === null) throw new Error("the world has echoes");
+    expect(all.to).toBe(edition.startsAt.slice(0, 10));
+    expect(day.from).toBe(day.to);
+    expect(all.truncated).toBe(false);
+    expect(all.echoes.length).toBeGreaterThan(day.echoes.length - 1);
+    expect(all.echoes.length).toBeGreaterThan(0);
+    // Every echo of a wave on the board that its own page lists in the span is counted once.
+    const top = edition.ranking[0];
+    if (top === undefined) throw new Error("the board has a wave");
+    const found = await queries().topic(top.slug);
+    if (found?.kind !== "topic") throw new Error("the wave has a page");
+    const inSpan = found.topic.clippings.filter((c) => c.firstSeenAt.slice(0, 10) >= all.from);
+    const counted = all.echoes.filter((e) => e.slug === top.slug);
+    expect(counted.map((e) => `${e.groupId} ${e.firstSeenAt}`).sort()).toEqual(
+      inSpan.map((c) => `${c.groupId} ${c.firstSeenAt}`).sort(),
+    );
+    // A span longer than the most allowed is the most allowed.
+    const long = await queries().coverage({ days: 9999 });
+    expect(Date.parse(`${long?.to}T00:00:00Z`) - Date.parse(`${long?.from}T00:00:00Z`)).toBe(
+      (COVERAGE_DAYS_MAX - 1) * 86_400_000,
+    );
+  });
+
+  test("coverage: an echo names the companies of the setting that its title holds, by code", async () => {
+    const { sqlite, queries } = await world();
+    const before = await queries().coverage();
+    const first = before?.echoes[0];
+    if (before === null || first === undefined) throw new Error("the world has echoes");
+    // No title of the world names one of the owner's companies.
+    expect(before.companies).toEqual([]);
+    expect(before.echoes.every((e) => e.companies.length === 0)).toBe(true);
+    const companies = [
+      { id: "northfab", name: "Northfab", zh: "北方厂", aliases: ["Northfab"] },
+      { id: "lumen", name: "Lumen Labs", aliases: ["Lumen"] },
+      { id: "unnamed", name: "Unnamed", aliases: ["Nobody Writes This"] },
+    ];
+    sqlite.run("UPDATE settings SET json = json_set(json, '$.companies', json(?1)) WHERE id = 1", [
+      JSON.stringify(companies),
+    ]);
+    sqlite.run(
+      `UPDATE echoes SET title = 'Lumen and NORTHFAB sign a deal' WHERE id = (
+         SELECT id FROM echoes WHERE topic_id IS NOT NULL ORDER BY first_seen_at DESC, id DESC LIMIT 1)`,
+    );
+    const after = await queries().coverage();
+    expect(after?.echoes[0]).toEqual({ ...first, companies: ["northfab", "lumen"] });
+    expect(after?.echoes.slice(1).every((e) => e.companies.length === 0)).toBe(true);
+    expect(after?.companies).toEqual([
+      { id: "northfab", name: "Northfab", zh: "北方厂" },
+      { id: "lumen", name: "Lumen Labs" },
+    ]);
   });
 
   test("a week is from its Monday, a month from its 1st; the limit cuts the list, not the counts", async () => {

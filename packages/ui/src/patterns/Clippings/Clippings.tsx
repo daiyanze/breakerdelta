@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The topic page's "The clippings" band (#128, boards 03 and 04): the echoes
  * as clippings in two newspaper columns, one on phones, and in the rail the
@@ -6,7 +6,7 @@
  * opens under a button, a `<details>`, so it works without JavaScript.
  * Styles: `Clippings.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 import { Clipping, type ClippingProps } from "../Clipping/Clipping.tsx";
 import type { SourceTileProps } from "../SourceTile/SourceTile.tsx";
@@ -31,11 +31,11 @@ export interface ClippingsProps {
   open?: boolean;
 }
 
-function List(props: { items: readonly ClippingsItem[] }): VNode {
+function List(props: { items: readonly ClippingsItem[] }): JSX.Element {
   return (
     <ol class="Clippings-list">
       {props.items.map(({ id, ...clipping }) => (
-        <li key={id} class="Clippings-item">
+        <li class="Clippings-item">
           <Clipping {...clipping} />
         </li>
       ))}
@@ -43,7 +43,7 @@ function List(props: { items: readonly ClippingsItem[] }): VNode {
   );
 }
 
-export function Clippings(props: ClippingsProps): VNode {
+export function Clippings(props: ClippingsProps): JSX.Element {
   const { rest } = props;
   return (
     <Band
@@ -54,7 +54,7 @@ export function Clippings(props: ClippingsProps): VNode {
         <ul class="Clippings-legend">
           {(["solid", "outline"] as const).map((fill) =>
             props.legend[fill] === undefined ? null : (
-              <li key={fill} class="Clippings-key">
+              <li class="Clippings-key">
                 <span class="Clippings-tile" data-fill={fill} aria-hidden="true" />
                 {props.legend[fill]}
               </li>

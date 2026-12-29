@@ -103,6 +103,12 @@ set where the instance runs, so that no desk editor can change them. See
   turns it off.
 - `mediaGroups` (default `tech_media, google_news`): the groups that stand
   for "the media had it", for a wave's lead time.
+- `companies` (default: the 34 companies the owner listed): the companies
+  the data page counts. An echo names a company when its title holds one of
+  the company's `aliases` (in any case; one in Latin letters only as whole
+  words; `#` stands for a number, as in `GPT-#`) or one of its `exact`
+  words written exactly so. `name` is shown on English and Japanese pages,
+  `zh` and `zhHant` on Chinese ones. A change counts past echoes again.
 - `earlyShown` (default `5`): how many early signals the waves page and the
   morning email show at most, highest score first. `0` shows none.
 - `launchGroups` (default `producthunt, hackernews, github, hf_spaces, huggingface, openrouter, gh_releases, makers`):
@@ -169,7 +175,8 @@ set where the instance runs, so that no desk editor can change them. See
   calls in a row, assign stops for the run.
 - `summariesPerRun` (default `3`): summaries written per run at most.
 - `rewriteAfterNewEchoes` (default `5`): new echoes after which a wave's
-  summary is written again.
+  summary is written again. One that repeats a headline the wave already
+  has does not count.
 - `enrichPagesPerTopic` (default `3`): source pages read for one summary;
   0 reads none and writes from titles only.
 - `enrichPagesPerRun` (default `9`): source pages read per run at most.

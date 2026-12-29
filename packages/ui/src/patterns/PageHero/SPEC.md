@@ -11,6 +11,10 @@ parts that are not built here.
 
 ## Design
 
+- `design/newspaper/README.md` (owner, 2026-12-27/28) is what it looks
+  like now: the title centred in the front sheet's banner size, the
+  explanation centred under it, a double rule closing the head. The boards
+  below are its earlier look; their sizes for the title are no longer used.
 - `design/system/components/PageHero/README.md`: the title in `display` at
   weight 900, clamp(56px, 7.6vw, 116px) on desktop and 52px on phones; the
   explanation 22px (19px on phones) in `ink-2`, at most 30em wide; the two
@@ -56,6 +60,8 @@ parts that are not built here.
   filter's ready `href`, label and whether it is `current`. The page builds
   each URL, with whatever else its query holds. Left out on a page without
   filters (Sources, boards 15 and 16).
+- `level`: 2 makes the heading an `h2`, for a second part of a page that
+  has its `h1` already (the sources on the data page).
 
 ## States
 

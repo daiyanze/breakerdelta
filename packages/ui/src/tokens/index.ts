@@ -11,64 +11,53 @@
 import { CJK_LANGUAGES, cjkFamilies } from "./fonts.ts";
 import {
   ABOUT,
-  BACK_ISSUES,
   BEAT_CARD,
   CHANGE_ROW,
   CJK,
-  CLASSIFIED,
   CLIPPINGS,
   CONSENT_BAR,
   CONTROL,
+  DATA_DESK,
   DESK,
   DESK_MAIL,
   DESK_SETUP,
   DESK_SIGN_IN,
   DOCS_PAGE,
   ECHO_STACK,
-  ECHOES,
-  EDITION_PAPER,
   EMPTY_STATE,
   FOCUS,
   FOOTER,
   FOOTER_SCENE,
   FRONT_BLOCKS,
+  FRONT_SHEET,
   HEADLINE,
   ICON,
   ILLUSTRATION,
-  INDEX,
-  LANDING_HERO,
-  LANDING_SCENE,
-  LANDING_SECTIONS,
-  LEDGER,
-  LIFE,
+  ISSUE_CALENDAR,
+  LANDING_FRONT,
+  LANDING_NAMEPLATE,
+  LANDING_NOT_FOUND,
   MAIL_ANSWER,
   MARK,
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
   MOSAIC,
-  NEWSSTAND,
-  NEWSSTAND_CAT,
-  NOT_FOUND,
+  NEWSPRINT,
   PAGE_HERO,
   PHONE,
-  RECORD,
-  RELATED,
   REPORT_ISSUE,
   RIPPLE,
   SEARCH,
-  SECTION_NAV,
   SOURCE_TILE,
   SOURCES,
   STAMP,
-  STUB,
+  STORY_SHEET,
   SUBSCRIBE,
   SUBSCRIPTION_PREFS,
   SUMMARY,
   TEXT_PAGE,
-  TIDE,
   TOPIC,
-  WAVE_EDGE,
 } from "./supplement.ts";
 import {
   COLORS,
@@ -101,75 +90,59 @@ export {
 } from "./fonts.ts";
 export {
   ABOUT,
-  BACK_ISSUES,
   BEAT_CARD,
   CHANGE_ROW,
   CJK,
-  CLASSIFIED,
   CLIPPINGS,
   CLIPPINGS_SCREEN,
   CONSENT_BAR,
   CONTROL,
+  DATA_DESK,
   DESK,
   DESK_MAIL,
   DESK_SETUP,
   DESK_SIGN_IN,
   DOCS_PAGE,
   ECHO_STACK,
-  ECHOES,
-  ECHOES_MORE,
-  ECHOES_SHOWN,
-  EDITION_PAPER,
   EMPTY_STATE,
   FOCUS,
   FOOTER,
   FOOTER_SCENE,
   FRONT_BLOCKS,
+  FRONT_SHEET,
   HEADLINE,
   ICON,
   ILLUSTRATION,
-  INDEX,
-  INDEX_PHONE_ROWS,
-  LANDING_HERO,
-  LANDING_SCENE,
-  LANDING_SECTIONS,
-  LEDGER,
-  LEDGER_ROWS,
-  LIFE,
+  ISSUE_CALENDAR,
+  LANDING_FRONT,
+  LANDING_NAMEPLATE,
+  LANDING_NOT_FOUND,
   MAIL_ANSWER,
   MARK,
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
   MOSAIC,
-  NEWSSTAND,
-  NEWSSTAND_CAT,
-  NEWSSTAND_PAPERS,
-  NOT_FOUND,
+  NEWSPRINT,
   PAGE_HERO,
   PHONE,
-  RECORD,
-  RELATED,
   REPORT_ISSUE,
   RIPPLE,
   SEARCH,
   SEARCH_ECHOES_FIRST,
-  SECTION_NAV,
   SHARE_CARD,
   SITE_CARD,
   SOURCE_TILE,
   SOURCES,
   STAMP,
-  STUB,
+  STORY_SHEET,
   SUBSCRIBE,
   SUBSCRIPTION_PREFS,
   SUMMARY,
   TEXT_PAGE,
   THREE_COLUMNS_FROM,
-  TIDE,
   TOPIC,
   TWO_COLUMNS_FROM,
-  WAVE_EDGE,
 } from "./supplement.ts";
 export type {
   ColorToken,
@@ -284,68 +257,54 @@ function staticVars(): string {
   }
   for (const [name, v] of Object.entries(SOURCES)) out.push(decl(`sources-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(STAMP)) out.push(decl(`stamp-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(STUB)) out.push(decl(`stub-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(MARK)) out.push(decl(`mark-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(ECHO_STACK)) {
     out.push(decl(`echo-stack-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(HEADLINE)) out.push(decl(`headline-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(INDEX)) out.push(decl(`index-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(MOSAIC)) out.push(decl(`mosaic-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(FRONT_BLOCKS)) {
     out.push(decl(`front-blocks-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(SECTION_NAV)) {
-    out.push(decl(`section-nav-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(CLASSIFIED)) {
-    out.push(decl(`classified-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(FOOTER)) out.push(decl(`footer-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(FOOTER_SCENE)) {
     out.push(decl(`footer-scene-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(FOCUS)) out.push(decl(`focus-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(TIDE)) out.push(decl(`tide-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(PAGE_HERO)) out.push(decl(`page-hero-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(REPORT_ISSUE)) {
     out.push(decl(`report-issue-${kebab(name)}`, v));
   }
-  for (const [name, v] of Object.entries(LANDING_HERO)) {
-    out.push(decl(`landing-hero-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(LANDING_SCENE)) {
-    out.push(decl(`landing-scene-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(WAVE_EDGE)) out.push(decl(`wave-edge-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(BEAT_CARD)) out.push(decl(`beat-card-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(LANDING_SECTIONS)) {
-    out.push(decl(`landing-sections-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(LANDING_NAMEPLATE)) {
+    out.push(decl(`landing-nameplate-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(LANDING_FRONT)) {
+    out.push(decl(`landing-front-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(FRONT_SHEET)) {
+    out.push(decl(`front-sheet-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(STORY_SHEET)) {
+    out.push(decl(`story-sheet-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(ISSUE_CALENDAR)) {
+    out.push(decl(`issue-calendar-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(DATA_DESK)) {
+    out.push(decl(`data-desk-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(LANDING_NOT_FOUND)) {
+    out.push(decl(`landing-not-found-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(TOPIC)) out.push(decl(`topic-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(LIFE)) out.push(decl(`life-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(SUMMARY)) out.push(decl(`summary-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(RECORD)) out.push(decl(`record-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(LEDGER)) out.push(decl(`ledger-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(ECHOES)) out.push(decl(`echoes-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CHANGE_ROW))
     out.push(decl(`change-row-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(RELATED)) out.push(decl(`related-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(SEARCH)) out.push(decl(`search-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(EMPTY_STATE)) {
     out.push(decl(`empty-state-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(EDITION_PAPER)) {
-    out.push(decl(`edition-paper-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(NEWSSTAND)) out.push(decl(`newsstand-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(NEWSSTAND_CAT)) {
-    if (typeof v === "string") out.push(decl(`newsstand-cat-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(NOT_FOUND)) out.push(decl(`not-found-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(BACK_ISSUES)) {
-    out.push(decl(`back-issues-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(DESK)) out.push(decl(`desk-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(DESK_MAIL)) out.push(decl(`desk-mail-${kebab(name)}`, v));
@@ -377,6 +336,25 @@ export function tokensCss(): string {
       const f = cjkFamilies(lang);
       return `:root:lang(${lang}){${decl("font-display", f.display)}${decl("font-body", f.body)}}`;
     }),
+  ].join("\n");
+}
+
+/**
+ * A newspaper page (`<html data-sheet>`): `NEWSPRINT`'s colours in place of
+ * the tokens of the same names, and the serif for whatever names no family
+ * of its own, so a story's text is set as a newspaper's. `uiCss()` puts it
+ * in the base layer, after the tokens.
+ */
+export function newsprintCss(): string {
+  const colors = Object.entries(NEWSPRINT)
+    .map(([name, v]) => decl(name, `light-dark(${v.light},${v.dark})`))
+    .join("");
+  // The sans stays for the small lines a newspaper sets apart (`--font-ui`).
+  return [
+    `:root[data-sheet]{${colors}${decl("font-ui", FAMILIES.body)}--font-body:var(--font-display);font-family:var(--font-display);}`,
+    ...CJK_LANGUAGES.map(
+      (lang) => `:root[data-sheet]:lang(${lang}){${decl("font-ui", cjkFamilies(lang).body)}}`,
+    ),
   ].join("\n");
 }
 

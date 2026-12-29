@@ -1,7 +1,8 @@
 # 0015 UI: Tide Paper, no landing page, "edition" is a display name
 
 Date: 2026-11-21. Status: accepted. Amended by 0026 (2026-12-09): the
-official root domain has a landing page; an instance still has none.
+official root domain has a landing page; an instance still has none. Amended
+by 0046 (2026-12-28): dicra is used, and no other component library.
 
 ## Decision
 

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * Where the links in the emails land (#148, boards 36 to 38; #145, boards
  * 30 and 31): "You are in." when the confirm link is good, opened the
@@ -24,7 +24,7 @@ import type { SiteMeta } from "@bd/contracts";
 import type { SubscriberView } from "@bd/ports";
 import { MailAnswer, type MailAnswerProps } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -97,7 +97,7 @@ type Answer = (
 async function landing(
   ctx: RouteContext,
   build: Answer,
-): Promise<{ document: VNode; headers: Readonly<Record<string, string>> }> {
+): Promise<{ document: JSX.Element; headers: Readonly<Record<string, string>> }> {
   const [meta, edition] = await Promise.all([ctx.queries.siteMeta(), ctx.queries.edition()]);
   const t = translator(ctx.lang);
   const { title, answer } = build(meta, t);
@@ -110,6 +110,7 @@ async function landing(
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={`${title} · ${meta.siteName}`}
@@ -124,13 +125,13 @@ async function landing(
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           <MailAnswer
             {...answer}
             home={{ href: pathIn("/", ctx.lang, meta), text: t("confirm.home") }}
           />
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
     headers: HEADERS,

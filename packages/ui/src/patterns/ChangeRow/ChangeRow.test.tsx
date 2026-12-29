@@ -1,7 +1,7 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { ChangeTypeSchema } from "@bd/contracts";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import changeRowsStates from "../ChangeRows/ChangeRows.states.tsx";
 import { ChangeRows, type ChangeRowsProps } from "../ChangeRows/ChangeRows.tsx";
@@ -10,7 +10,7 @@ import { CHANGE_KINDS, ChangeRow, type ChangeRowProps } from "./ChangeRow.tsx";
 
 // The styles: `packages/ui/src/styles/change-row.test.ts`.
 
-function body(node: VNode): string {
+function body(node: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
       {node}

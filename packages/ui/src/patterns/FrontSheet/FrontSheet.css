@@ -1,0 +1,537 @@
+/*
+ * A newspaper page of stories (owner, 2026-12-27 and 28). From 960px the
+ * sheet has six columns; a band is a row of modules two, three or four
+ * columns wide, with a thin line between two modules and between two
+ * stories in one. Narrower windows read the same modules one under
+ * another. A story's headline is sized by its place; its text is set
+ * justified in the body face, in two columns of its own from three columns
+ * on, with its picture beside it. The subscribe module is a fixed box. The
+ * briefs are an index in columns under a double rule. The markup is
+ * `FrontSheet.tsx`.
+ */
+@layer patterns {
+  .FrontSheet {
+    display: flex;
+    flex-direction: column;
+    padding-block: var(--space-5) var(--space-7);
+  }
+
+  .FrontSheet-banner {
+    padding-block-end: var(--space-4);
+    text-align: center;
+
+    & .FrontSheet-title {
+      font-size: var(--front-sheet-phone-lead);
+
+      @media (min-width: 960px) {
+        font-size: var(--front-sheet-banner);
+      }
+    }
+
+    & .FrontSheet-deck {
+      max-inline-size: 40em;
+      margin-inline: auto;
+    }
+
+    & .FrontSheet-by {
+      justify-content: center;
+    }
+  }
+
+  /* A section's head: its name centred between its page number and its count, a thin line under them. */
+  .FrontSheet-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: var(--space-3);
+    margin-block-end: var(--front-sheet-band-gap);
+    padding-block-end: var(--space-2);
+    border-block-end: var(--rule-thin) solid var(--ink);
+  }
+
+  .FrontSheet-head + .FrontSheet-band {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .FrontSheet-head-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-section-size);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-weight: var(--cjk-headline-weight);
+    }
+  }
+
+  .FrontSheet-head-note {
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+
+    &:last-child {
+      text-align: end;
+    }
+  }
+
+  .FrontSheet-band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5) var(--front-sheet-gutter);
+    padding-block: var(--front-sheet-band-gap);
+    border-block-start: var(--rule-thin) solid var(--hair);
+
+    &:first-child,
+    .FrontSheet-banner + & {
+      padding-block-start: 0;
+      border-block-start: 0;
+    }
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  .FrontSheet-cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+
+    /* One under another on a phone, a line between two. */
+    & + & {
+      padding-block-start: var(--space-5);
+      border-block-start: var(--rule-thin) solid var(--hair);
+    }
+
+    @media (min-width: 960px) {
+      & + & {
+        padding-block-start: 0;
+        border-block-start: 0;
+      }
+
+      &[data-span="2"] {
+        grid-column: span 2;
+      }
+
+      &[data-span="3"] {
+        grid-column: span 3;
+      }
+
+      &[data-span="4"] {
+        grid-column: span 4;
+      }
+
+      /* The column rule, in the middle of the gutter. */
+      & + &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(var(--front-sheet-gutter) / -2);
+        border-inline-start: var(--rule-thin) solid var(--hair);
+      }
+    }
+  }
+
+  .FrontSheet-story {
+    min-width: 0;
+
+    & + & {
+      padding-block-start: var(--space-4);
+      border-block-start: var(--rule-thin) solid var(--hair);
+    }
+  }
+
+  .FrontSheet-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-phone-title);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+    letter-spacing: var(--type-headline-2-tracking);
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-weight: var(--cjk-headline-weight);
+      letter-spacing: var(--cjk-title-tracking);
+    }
+
+    [data-role="lead"] > & {
+      font-size: var(--front-sheet-phone-lead);
+    }
+
+    @media (min-width: 960px) {
+      font-size: var(--front-sheet-narrow);
+
+      [data-span="3"] > [data-role="main"] > & {
+        font-size: var(--front-sheet-half);
+      }
+
+      [data-span="4"] > [data-role="main"] > & {
+        font-size: var(--front-sheet-wide);
+      }
+
+      [data-role="lead"] > & {
+        font-size: var(--front-sheet-lead);
+      }
+
+      [data-role="sub"] > & {
+        font-size: var(--front-sheet-sub);
+      }
+    }
+  }
+
+  .FrontSheet-link {
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  .FrontSheet-deck {
+    margin: var(--space-2) 0 0;
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-deck);
+    font-weight: var(--type-clip-headline-weight);
+    line-height: var(--type-lead-body-line);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* Centred under the headline, in the sans: the one line of a story that is not the paper's serif. */
+  .FrontSheet-by {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1) var(--space-2);
+    margin: var(--space-2) 0 0;
+    color: var(--ink-2);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-label-size);
+    line-height: var(--type-small-line);
+
+    & .WavePeek-area {
+      inline-size: var(--front-sheet-chart-width);
+      block-size: var(--front-sheet-chart-height);
+    }
+  }
+
+  .FrontSheet-fresh {
+    padding-inline: var(--space-1);
+    border: var(--rule-thin) solid var(--red);
+    color: var(--red);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+  }
+
+  .FrontSheet-body {
+    margin-block-start: var(--space-3);
+
+    /* The float's wrapper clears itself. */
+    &::after {
+      content: "";
+      display: block;
+      clear: both;
+    }
+  }
+
+  .FrontSheet-text {
+    font-size: var(--front-sheet-text);
+    line-height: var(--front-sheet-text-line);
+    text-align: justify;
+    overflow-wrap: anywhere;
+
+    & p {
+      margin: 0;
+    }
+
+    & p + p {
+      text-indent: var(--front-sheet-indent);
+    }
+  }
+
+  .FrontSheet-figure {
+    margin: 0 0 var(--space-3);
+  }
+
+  .FrontSheet-frame {
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: var(--tint);
+  }
+
+  /* Whole, never cropped (ADR 0031): the frame's ground shows beside another shape. */
+  .FrontSheet-image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .FrontSheet-credit {
+    margin-block-start: var(--space-1);
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+    line-height: var(--type-small-line);
+  }
+
+  .FrontSheet-credit-link {
+    display: inline-block;
+    padding-block: var(--control-hit-pad);
+    margin-block: calc(-1 * var(--control-hit-pad));
+    color: inherit;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  @media (min-width: 960px) {
+    /* Two columns wide: the picture floats at the text's end, and the text runs round it. */
+    [data-span="2"] > [data-role="main"] .FrontSheet-figure {
+      float: inline-end;
+      inline-size: var(--front-sheet-float);
+      margin: var(--space-1) 0 var(--space-2) var(--space-3);
+    }
+
+    /* From three columns: the picture in one half, the text in the other; with no picture, a long text in two columns. */
+    :is([data-span="3"], [data-span="4"]) > :is([data-role="main"], [data-role="lead"]) {
+      & > .FrontSheet-body[data-columns] {
+        columns: 2;
+        column-gap: var(--front-sheet-gutter);
+      }
+
+      & > .FrontSheet-body:not([data-columns], [data-picture]) {
+        max-inline-size: 36em;
+      }
+
+      & > .FrontSheet-body[data-picture] {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--front-sheet-gutter);
+        columns: auto;
+      }
+
+      & .FrontSheet-figure {
+        margin: 0;
+      }
+    }
+  }
+
+  /* The subscribe module: one fixed box in the middle of its cell, with no frame. */
+  .FrontSheet-subscribe {
+    display: grid;
+    align-content: center;
+    inline-size: 100%;
+    max-inline-size: var(--front-sheet-subscribe-width);
+    min-block-size: var(--front-sheet-subscribe-height);
+    margin: auto;
+  }
+
+  /*
+   * Centred, as a notice in the paper (owner's prototype, 2026-12-28):
+   * Breaker over the title, then the three papers, the field and the link.
+   */
+  .FrontSheet-subscribe .SubscribeForm-form {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .FrontSheet-subscribe .SubscribeForm-heading {
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: var(--space-2);
+
+    & .SubscribeForm-label {
+      flex: none;
+    }
+  }
+
+  .FrontSheet-subscribe .SubscribeForm-reports {
+    justify-content: center;
+  }
+
+  .FrontSheet-subscribe .SubscribeForm-reports-legend {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .FrontSheet-briefs {
+    margin-block-start: var(--space-5);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--rule-heavy) double var(--ink);
+  }
+
+  .FrontSheet-briefs-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+    margin-block-end: var(--space-4);
+  }
+
+  .FrontSheet-briefs-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-narrow);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-weight: var(--cjk-headline-weight);
+    }
+  }
+
+  .FrontSheet-briefs-note {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .FrontSheet-index {
+    columns: 3 var(--front-sheet-brief-column);
+    column-gap: var(--front-sheet-brief-gap);
+    column-rule: var(--rule-thin) solid var(--hair);
+  }
+
+  .FrontSheet-group {
+    margin-block-end: var(--space-5);
+  }
+
+  .FrontSheet-group-name {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-1);
+    break-after: avoid;
+    color: var(--blue);
+    font-size: var(--type-small-size);
+    font-weight: bold;
+    line-height: var(--type-small-line);
+  }
+
+  .FrontSheet-group-count {
+    color: var(--ink-2);
+    font-weight: normal;
+  }
+
+  .FrontSheet-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .FrontSheet-row {
+    display: grid;
+    grid-template-columns: var(--front-sheet-brief-number) minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    break-inside: avoid;
+
+    & + & {
+      border-block-start: var(--rule-thin) dotted var(--hair);
+    }
+  }
+
+  .FrontSheet-number {
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-brief-number-size);
+    font-weight: var(--type-wave-number-weight);
+    line-height: var(--type-body-line);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .FrontSheet-row-link {
+    display: inline-block;
+    padding-block: var(--control-hit-pad);
+    margin-block: calc(-1 * var(--control-hit-pad));
+    color: var(--ink);
+    font-weight: bold;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+  }
+
+  .FrontSheet-row-text {
+    display: -webkit-box;
+    margin: var(--space-1) 0 0;
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  /*
+   * What the others wrote, under a story's text (owner's prototype,
+   * 2026-12-28): a centred head, then a line a publisher, its name in bold
+   * before its own headline, and the way to all of them at the end.
+   */
+  .FrontSheet-wire {
+    margin-block-start: var(--space-3);
+    font-size: var(--type-label-size);
+    line-height: var(--type-small-line);
+    text-align: start;
+  }
+
+  .FrontSheet-wire-title {
+    margin: 0 0 var(--space-1);
+    font-size: inherit;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .FrontSheet-wire-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .FrontSheet-wire-item {
+    break-inside: avoid;
+    padding-block: var(--space-1);
+    overflow-wrap: anywhere;
+  }
+
+  .FrontSheet-wire-source {
+    margin-inline-end: var(--space-3);
+  }
+
+  .FrontSheet-wire-link {
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+  }
+
+  .FrontSheet-wire-all {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: var(--control-min-height);
+    color: var(--ink);
+  }
+}

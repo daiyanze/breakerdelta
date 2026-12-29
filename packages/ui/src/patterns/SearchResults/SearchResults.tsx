@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The search page's results (#142, boards 26 and 27): a band per section,
  * Waves, Echoes and Sources, each a list of rows that are links, with the
@@ -12,9 +12,8 @@
  * link to more of it, and a note. Finished text and ready hrefs; no island.
  * Styles: `SearchResults.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
-import { Band } from "../Band/Band.tsx";
 import type { SourceKind } from "../SourceTile/tile.tsx";
 import { Tile } from "../SourceTile/tile.tsx";
 import { Marked, type MarkedText } from "./marked.tsx";
@@ -85,7 +84,7 @@ export interface SearchResultsProps {
 
 const lang = (t: { lang: string }) => (t.lang === "und" ? undefined : t.lang);
 
-function WaveRow({ row }: { row: SearchWaveRow }): VNode {
+function WaveRow({ row }: { row: SearchWaveRow }): JSX.Element {
   return (
     <>
       <span class="SearchResults-text">
@@ -112,7 +111,7 @@ function WaveRow({ row }: { row: SearchWaveRow }): VNode {
   );
 }
 
-function EchoRow({ row }: { row: SearchEchoRow }): VNode {
+function EchoRow({ row }: { row: SearchEchoRow }): JSX.Element {
   return (
     <>
       <span class="SearchResults-source">
@@ -128,7 +127,7 @@ function EchoRow({ row }: { row: SearchEchoRow }): VNode {
   );
 }
 
-function SourceRow({ row }: { row: SearchSourceRow }): VNode {
+function SourceRow({ row }: { row: SearchSourceRow }): JSX.Element {
   return (
     <>
       <span class="SearchResults-source">
@@ -150,7 +149,7 @@ function SourceRow({ row }: { row: SearchSourceRow }): VNode {
   );
 }
 
-function Row({ row }: { row: SearchRow }): VNode {
+function Row({ row }: { row: SearchRow }): JSX.Element {
   const inner =
     row.kind === "wave" ? (
       <WaveRow row={row} />
@@ -170,17 +169,23 @@ function Row({ row }: { row: SearchRow }): VNode {
   );
 }
 
-export function SearchResults(props: SearchResultsProps): VNode {
+export function SearchResults(props: SearchResultsProps): JSX.Element {
   return (
     <div class="SearchResults">
       {props.sections.map((s) => (
-        <Band key={s.id} id={s.id} name={s.name} note={s.note}>
+        <section class="SearchResults-part" aria-labelledby={`band-${s.id}`}>
+          <header class="SearchResults-head">
+            <h2 class="SearchResults-name" id={`band-${s.id}`}>
+              {s.name}
+            </h2>
+            <p class="SearchResults-note">{s.note}</p>
+          </header>
           {s.rows.length === 0 ? (
             <p class="SearchResults-empty">{s.empty}</p>
           ) : (
             <ul class="SearchResults-list">
-              {s.rows.map((row, k) => (
-                <li key={k} class="SearchResults-item">
+              {s.rows.map((row) => (
+                <li class="SearchResults-item">
                   <Row row={row} />
                 </li>
               ))}
@@ -192,7 +197,7 @@ export function SearchResults(props: SearchResultsProps): VNode {
             </p>
           )}
           {s.after === undefined ? null : <p class="SearchResults-after">{s.after}</p>}
-        </Band>
+        </section>
       ))}
     </div>
   );

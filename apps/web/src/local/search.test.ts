@@ -14,7 +14,8 @@ async function page(q: ReadQueries, path: string): Promise<string> {
 
 const main = (html: string) => html.slice(html.indexOf("<main"), html.indexOf("</main>"));
 const title = (html: string) => /<title>([^<]*)<\/title>/.exec(html)?.[1];
-const bands = (html: string) => [...html.matchAll(/<h2 id="band-(\w+)"/g)].map((m) => m[1]);
+const bands = (html: string) =>
+  [...html.matchAll(/<h2 class="SearchResults-name" id="band-(\w+)"/g)].map((m) => m[1]);
 
 describe("the search page, issue 142", () => {
   const busy = createFixtureReadQueries("busy");
@@ -119,7 +120,7 @@ describe("the search page, issue 142", () => {
     expect(html).not.toContain("Filters");
     expect(html).toContain('<svg class="SearchNone-art"');
     expect(html).toContain(
-      '<a class="Button" href="/">See the 16 waves up now</a><a class="SearchNone-link" href="/sources">Check the sources</a>',
+      '<a class="Button" href="/">See the 16 waves up now</a><a class="SearchNone-link" href="/data#sources">Check the sources</a>',
     );
   });
 
@@ -148,7 +149,10 @@ describe("the search page, issue 142", () => {
   test("in Chinese and Japanese: the page's own words and paths", async () => {
     const zh = await page(busy, "/zh-hans/search?q=chipmaker");
     expect(zh).toContain('action="/zh-hans/search"');
-    expect(zh).toContain('<label for="search-q-');
+    expect(zh).toContain('<label class="SearchBox-label" for="search-q">');
+    // The page's name is its one first heading; the label is the field's.
+    expect(zh.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(zh).toContain('<h1 class="SearchBox-head-title">搜索</h1>');
     expect(zh).toContain(">搜索标题、摘要和来源名称</label>");
     expect(zh).toContain("2 个浪、31 条回波和 1 个来源提到“chipmaker”。");
     expect(zh).toContain('href="/zh-hans/search?q=chipmaker&amp;in=echoes">回波，31</a>');

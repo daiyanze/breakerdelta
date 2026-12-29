@@ -80,6 +80,11 @@ export const FOCUS = {
  *   drawing's units: a length in a transform of an SVG element is in its
  *   user units.
  * - `linkWeight`: `.tp .nav a{… font-weight:500}`, the footer's links.
+ *
+ * Since 2026-12-28 the footer's picture is the shore (`FOOTER_SCENE`): its
+ * swells take `FOOTER_SCENE`'s timings and its beams `FOOTER_SCENE`'s
+ * angles, so `waveBack`, `waveMid`, `waveFront`, `beamFrom` and `beamTo`
+ * are the boards' record and no CSS reads them.
  */
 export const FOOTER = {
   beamOpacity: "0.55",
@@ -96,98 +101,78 @@ export const FOOTER = {
 } as const;
 
 /**
- * The footer as one picture (owner, 2026-12-13: an immersive footer, the
- * content inside the lighthouse scene, no rule and no bar; day in the light
- * theme and night in the dark one). No board draws it: the values are the
- * agent's, from the mockups the owner chose ("实心光束"), for the owner to
- * accept.
+ * The footer's layout and its picture (owner, 2026-12-28: the words on
+ * top, the picture last; from the mockups the owner chose, "在海岸边看海").
+ * No board draws it: the values are the agent's, from those mockups, for
+ * the owner to accept.
  *
- * - `skyMin`, `skyTop`, `skyBottom`: the sky's least height, and the room
- *   above and below the form from the two-column breakpoint, which keep the
- *   form inside the beam's wedge.
- * - `skyBottomPhone`: the room under the form on phones, for the lighthouse.
- * - `skyFade`, `skyFadePhone`: the band above the sky where the page's
- *   ground turns into the sky's `tint`, so the footer has no hard top edge
- *   and more open sky (owner, 2026-12-21).
- * - `form`, `formShare`: the form's greatest width beside the lighthouse,
- *   and the most of the column it takes, so its far end stays in the wedge.
- * - `lightWidth`, `lightHeight`: the box of the rock and the lighthouse
- *   (the drawing's 420 × 280 units, one unit a pixel).
- * - `lightEndPhone`: how far that box runs past the window's edge on phones.
- * - `lightSink`: how far the box reaches under the first wave.
- * - `lampEnd`, `lampRise`: the lamp's centre from the box's right edge and
- *   from the sky's bottom edge; the beams start there.
- * - `beamTop`, `beamBottom`: where the wedge's two edges meet the window's
- *   left edge, as shares of the sky's height.
- * - `beamFrom`, `beamTo`: the wedge and the short beam turn together about
- *   the lamp between these two angles and back, so both sides move by the
- *   same amount (owner, 2026-12-18; the boards' -4deg to 6deg swung the short
- *   side too far).
- * - `beamFarUp`, `beamFarDown`, `beamReach`: the short beam on the other
- *   side: how far above and below the lamp it ends, and how far past the
- *   window's edge it is drawn, so its end never shows while it turns.
- * - `beamPhoneUp`, `beamPhoneDown`: on phones, how far above and below the
- *   lamp the wedge's two rays meet the window's left edge; the wedge passes
- *   under the form (owner, 2026-12-21).
- * - `gull`, `gullPhone`, `gullEnd`, `gullRise`: Breaker with the letter:
- *   its width, its distance from the window's right edge (a share of the
- *   width), and on phones its height above the water.
- * - `decorWidth`: the box of the cloud (day) or the moon and stars (night).
- * - `waterHeight`, `waveMid`, `waveNear`: the strip the three waves share,
- *   and where the second and third start below the first.
- * - `boatWidth`, `boatStart`, `boatStartPhone`, `boatLift`: the sailboat's
- *   box, its place along the water, and how far it stands above the strip.
- * - `shimmerWidth`, `shimmerDrop`: the lamp's light on the water at night.
+ * - `leadShare`, `navShare`: the name and the form's block against the
+ *   columns of links, from the two-column breakpoint.
+ * - `brandMeasure`, `titleWeight`: the greatest width of the line under the
+ *   name, and the weight of a column's title (owner, 2026-12-19).
+ * - `sky`, `skyPhone`: the open sky over the horizon.
+ * - `sea`, `seaPhone`: the sea, from the horizon to the page's bottom edge.
+ *   The swells are drawn `sea` tall (`SEA.height` in `Footer.tsx`); a phone
+ *   shows less of the nearest one.
+ * - `seaDrift`: one tile of a swell (`SEA.drift`); a swell drifts that far
+ *   and starts again.
+ * - `swell1` to `swell5`: how long each swell takes to drift one tile, the
+ *   farthest first: the far ones slow, the near ones quick.
+ * - `shoreWidth`, `shoreHeight`: the reef's box (`SHORE`: 1440 × 200
+ *   units), one unit a pixel from the two-column breakpoint.
+ * - `shoreWidthPhone`, `shoreEndPhone`: its width on phones, and how far it
+ *   runs past the window's right edge, so the ledge and the lighthouse
+ *   fill the window.
+ * - `shoreStartRise`, `shoreEndRise`: the reef's height at its box's two
+ *   ends (`SHORE.startRise`, `endRise`), carried on to the window's edges.
+ * - `lampX`, `lampY`: the lamp's middle in the reef's box, in its units
+ *   (`SHORE_LAMP`); the beams turn about it.
+ * - `beamFrom`, `beamTo`: both beams turn together about the lamp between
+ *   these two angles and back (owner, 2026-12-18).
+ * - `decorWidth`, `decorWidthPhone`, `decorEnd`, `decorStartPhone`: the box
+ *   of the cloud (day) or the moon and stars (night), and where it hangs.
+ * - `glintWidth`, `glintEnd`: the moon's light on the water, under the
+ *   moon, from the two-column breakpoint.
+ * - `boatWidth`, `boatWidthPhone`, `boatStart`, `boatStartPhone`,
+ *   `boatLift`: the far sailboat's box, its place along the horizon, and
+ *   how far its box stands above the horizon.
  */
 export const FOOTER_SCENE = {
-  skyMin: "440px",
-  skyTop: "160px",
-  skyBottom: "140px",
-  skyBottomPhone: "300px",
-  skyFade: "220px",
-  skyFadePhone: "120px",
-  form: "460px",
-  formShare: "38%",
-  /** The form's corners toward the lamp are round, so a tall form does not stick out of the narrowing beam. */
-  formCorner: "64px",
-  lightWidth: "420px",
-  lightHeight: "280px",
-  lightEndPhone: "-130px",
-  lightSink: "24px",
-  lampEnd: "220px",
-  lampRise: "209px",
-  beamTop: "8%",
-  beamBottom: "96%",
+  leadShare: "5fr",
+  navShare: "7fr",
+  brandMeasure: "24em",
+  titleWeight: "600",
+  sky: "195px",
+  skyPhone: "160px",
+  sea: "215px",
+  seaPhone: "170px",
+  seaDrift: "600px",
+  swell1: "300s",
+  swell2: "220s",
+  swell3: "150s",
+  swell4: "100s",
+  swell5: "70s",
+  shoreWidth: "1440px",
+  shoreHeight: "200px",
+  shoreWidthPhone: "950px",
+  shoreEndPhone: "-10px",
+  shoreStartRise: "18px",
+  shoreEndRise: "54px",
+  lampX: "1172px",
+  lampY: "-111.32px",
   beamFrom: "-1deg",
   beamTo: "1deg",
-  beamFarUp: "30px",
-  beamFarDown: "22px",
-  beamReach: "240px",
-  beamPhoneUp: "90px",
-  beamPhoneDown: "50px",
-  gull: "128px",
-  gullPhone: "96px",
-  gullEnd: "34%",
-  gullRise: "70px",
-  decorWidth: "300px",
-  waterHeight: "88px",
-  waveMid: "24px",
-  waveNear: "50px",
-  boatWidth: "82px",
-  boatStart: "46%",
-  boatStartPhone: "12%",
-  boatLift: "58px",
-  shimmerWidth: "80px",
-  shimmerDrop: "14px",
-  /**
-   * The deep water's columns (owner, 2026-12-19, from the mockup the owner
-   * chose): the name's block against the columns of links, the greatest
-   * width of the line under the name, and the weight of a column's title.
-   */
-  brandShare: "1fr",
-  navShare: "3fr",
-  brandMeasure: "18em",
-  titleWeight: "700",
+  decorWidth: "240px",
+  decorWidthPhone: "160px",
+  decorEnd: "44%",
+  decorStartPhone: "4%",
+  glintWidth: "100px",
+  glintEnd: "calc(44% + 22px)",
+  boatWidth: "30px",
+  boatWidthPhone: "24px",
+  boatStart: "24%",
+  boatStartPhone: "16%",
+  boatLift: "8px",
 } as const;
 
 /**
@@ -295,14 +280,6 @@ export const STAMP = {
 } as const;
 
 /**
- * The large stub's day ticks: board 03 draws them in a 312-wide `viewBox`
- * at `max-width: 312px`. `tokens.test.ts` checks that the board still does.
- */
-export const STUB = {
-  ticksWidth: "312px",
-} as const;
-
-/**
  * A verdict mark: `design/system/components/VerdictMark/README.md`,
  * "直径 26px，间隔 8px，桌面每行 14 个，手机每行 10 个" (26px across, 8px
  * apart, 14 to a row on desktop and 10 on phones). The gap is `space-2`;
@@ -326,18 +303,6 @@ export const ECHO_STACK = {
   phoneWidth: "68px",
   loop: "7s",
   step: "0.14s",
-} as const;
-
-/**
- * The tide table's chart (#121): boards 01 and 02 draw it in an SVG 270
- * high (`viewBox="0 0 860 270"`), the sea surface with `stroke-width: 3`
- * and each wave's dot with `r="5.5"` (board 01). The design system names
- * none of them. `tokens.test.ts` checks that board 01 still says so.
- */
-export const TIDE = {
-  height: "270px",
-  surface: "3px",
-  dot: "5.5px",
 } as const;
 
 /**
@@ -379,7 +344,8 @@ export const HEADLINE = {
 } as const;
 
 /**
- * The front page's news (`Mosaic`, `design/system/components/Mosaic`;
+ * The front page's news and the headings shared with the topic and report pages
+ * (`design/system/components/Mosaic`;
  * owner, 2026-12-22, the sixth design of the redesign). Sizes come in
  * pairs, `…Phone` under the two-column breakpoint. The lead: its headline
  * `frontTitle`, its wave height `frontNumber`, its chart's height
@@ -485,24 +451,6 @@ export const FRONT_BLOCKS = {
 } as const;
 
 /**
- * The front page's section bar (`SectionNav`,
- * `design/system/components/SectionNav`; owner, 2026-12-20): a panel waits
- * `wait` under the pointer before it opens, so a pointer on its way across
- * the row opens none, and stays as long after the pointer left, so one on
- * its way down into the panel does not lose it. It fades in over `move`,
- * sliding `rise` down into place. `leadMeasure` is the widest the panel's
- * lead wave runs, `summaryLines` where its summary is cut. The agent's
- * choice.
- */
-export const SECTION_NAV = {
-  wait: "0.1s",
-  move: "0.16s",
-  rise: "6px",
-  leadMeasure: "400px",
-  summaryLines: "3",
-} as const;
-
-/**
  * A report's page (`ReportIssue`, `design/system/components/ReportIssue`;
  * owner, 2026-12-22, the redesign): `measure` is the widest a line of the
  * article runs, `shelf` the column of kinds and past issues, `kind` a
@@ -523,62 +471,6 @@ export const REPORT_ISSUE = {
   textPhone: "17px",
   textLine: "1.8",
   area: "26px",
-} as const;
-
-/**
- * The index beside the headlines (#120,
- * `design/system/components/IndexRow/README.md`): "短标题 600 字重" (the
- * short title at weight 600), "2px `hair` 点线" (a 2px dotted leader) and
- * "浪高数字右对齐，占固定 38px" (the number right-aligned in a fixed 38px
- * column). The number's size (22px) and the rank's column (24px on
- * desktop, 22px on phones) are the boards' (01 `Front2.dc.html`, 02
- * `FrontMobile.dc.html`): the type scale has no style for them.
- * `tokens.test.ts` checks that the README and the boards still say so.
- */
-export const INDEX = {
-  titleWeight: "600",
-  leader: "2px",
-  numberColumn: "38px",
-  numberSize: "22px",
-  rankColumn: "24px",
-  phoneRankColumn: "22px",
-} as const;
-
-/**
- * The rows the index shows on phones before its "Show all" button: the
- * IndexRow README, "手机只显示前 8 行" (phones show the first 8 rows).
- * `tokens.test.ts` checks that the README still says so.
- */
-export const INDEX_PHONE_ROWS = 8;
-
-/**
- * The classifieds (#124), from
- * `design/system/components/ClassifiedAd/README.md`, "标题加大到 26px、800
- * 字重" (the `sun` box's title, 26px at weight 800), and the design system
- * README's motion list, "分类广告 | 左栏有漂流瓶插画，轻轻起伏 | 4 秒一循环"
- * (the bottle rises and falls in 4 seconds).
- *
- * Not in either, from boards 01 (`Front2.dc.html`) and 02
- * (`FrontMobile.dc.html`) as drawn: the narrowest a column of boxes gets
- * (`columns: 3 210px`, `columns: 2 150px`; the counts are the README's and
- * the list's `columns` in `Classifieds.css`); the titles on phones, 18px
- * and 21px, which the type scale has no size for; the bottle's widths,
- * 260px and 120px; and the `@keyframes bob` it rises with, 6px of the
- * drawing's units and 2 degrees. `tokens.test.ts` checks each against its
- * text.
- */
-export const CLASSIFIED = {
-  column: "210px",
-  phoneColumn: "150px",
-  phoneTitle: "18px",
-  sunTitle: "26px",
-  phoneSunTitle: "21px",
-  sunWeight: "800",
-  art: "260px",
-  phoneArt: "120px",
-  bob: "4s",
-  rise: "6px",
-  pitch: "2deg",
 } as const;
 
 /**
@@ -616,124 +508,6 @@ export const PAGE_HERO = {
   measure: "30em",
   cjkTitleLine: "1.16",
   cjkTitleTracking: "0",
-} as const;
-
-/**
- * The landing page's first screen (`design/landing/LandingEn.dc.html`,
- * ADR 0026, #484): no token's usage names these roles. The first screen is
- * one window high, at most `firstScreenMax` (the brief); the rest are the
- * board's: the italic tagline, the title's clamp (the `headline-lead`
- * style's 96px at most), the introduction and the copy's column (the
- * picture beside it is `LANDING_SCENE`'s). The tagline, title and
- * introduction copy the `kicker`, `headline-lead` and `lead-body` values on
- * purpose, as the board sets them: a later change to those styles does not
- * reach this component. `masthead` and `mastheadPhone` are measurements of
- * the compact masthead (one row; a 390px phone), not values it reads; the
- * phone value is an upper bound (116px between 640px and 960px).
- */
-export const LANDING_HERO = {
-  firstScreenMax: "900px",
-  /**
-   * The compact masthead's height, which the page draws above the hero,
-   * outside its <main>: measured 124px in one row and 164px on a phone (it
-   * is taller where it wraps, 960px to about 1050px, and the hero then
-   * grows by that much). The first screen is the masthead plus the hero.
-   */
-  masthead: "124px",
-  mastheadPhone: "164px",
-  kickerSize: "22px",
-  kickerLine: "1.3",
-  titleMin: "46px",
-  titleFluid: "7vw",
-  titleMax: "96px",
-  titleLine: "0.95",
-  titleTracking: "-0.03em",
-  introSize: "22px",
-  introLine: "1.6",
-  introMeasure: "620px",
-  copyColumn: "520px",
-  /** The Chinese and Japanese boards' title and introduction. */
-  cjkTitleMin: "40px",
-  cjkTitleFluid: "5.8vw",
-  cjkTitleMax: "76px",
-  cjkTitleLine: "1.2",
-  cjkIntroSize: "19px",
-  cjkIntroLine: "1.75",
-} as const;
-
-/**
- * The landing page's scene (owner, 2026-12-12: an open sea seen from above
- * behind the first screen, an island with the lighthouse, the newspaper
- * box, Delta and Breaker; the beam moves up and down, Breaker flies across
- * and back, Delta is the newsstand's cat). No board draws it; the values
- * are the agent's, from the picture the owner approved, each measured in
- * Chromium.
- *
- * - `seaRise`: how far the sea reaches up from the hero, behind the
- *   masthead (taller than the masthead at any width; what is above the
- *   page's top is not drawn).
- * - `islandWidth`, `islandWidthPhone`, `islandBottom`: the island's box,
- *   at the window's right on desktop and centred under the copy on phones,
- *   and its distance from the hero's bottom edge.
- * - `copyShare`: the most of the column the copy takes beside the island.
- * - `beamSweep`, `beamFrom`, `beamTo`: the beam turns about the lamp
- *   between two angles, there and back.
- * - `gullWidth`, `gullWidthPhone`, `flight`, `flap`, `flapDown`,
- *   `flapOrigin`, `bob`, `bobRise`, `rest`: Breaker's size, one round trip
- *   (out with the letter, back without), one wing beat, how far the wings
- *   come down (a share of their height, turned over at the shoulder,
- *   `flapOrigin` in the drawing's units), its rise and fall on the way, and
- *   where it hangs when motion is reduced (a share of the window's width).
- * - `cat…`: the newsstand cat's own values (`NEWSSTAND_CAT`: 112px wide)
- *   as shares of the island's box (`cqi`), so the cat keeps its place on
- *   the box at every width: 92 of the scene's 840 units wide.
- * - `boatBob`, `boatRise`, `buoyTilt`: the boat and the buoy on the swell.
- * - `shoreFar`, `shoreMid`, `shoreNear`: the three lines of surf the sea
- *   ends in, each one's height from the hero's bottom edge.
- */
-export const LANDING_SCENE = {
-  seaRise: "480px",
-  islandWidth: "min(58vw, 820px)",
-  islandWidthPhone: "min(116vw, 600px)",
-  islandBottom: "40px",
-  copyShare: "46%",
-  beamSweep: "9s",
-  beamFrom: "-2.5deg",
-  beamTo: "3.5deg",
-  gullWidth: "150px",
-  gullWidthPhone: "104px",
-  flight: "32s",
-  flap: "0.5s",
-  flapDown: "-0.5",
-  flapOrigin: "80px 60px",
-  bob: "3.2s",
-  bobRise: "-10px",
-  rest: "54%",
-  catWidth: "10.95cqi",
-  catRoof: "4.7cqi",
-  catSinkLying: "0.29cqi",
-  catSinkStanding: "0.39cqi",
-  catHopUp: "-3.13cqi",
-  catHopDown: "6.26cqi",
-  catHopBackUp: "-2.54cqi",
-  boatBob: "4s",
-  boatRise: "5px",
-  buoyTilt: "5deg",
-  shoreFar: "62px",
-  shoreMid: "44px",
-  shoreNear: "26px",
-} as const;
-
-/**
- * A wave for an edge (owner, 2026-12-12: no rule between the landing
- * page's sections): one period of a sine, `period` by `height`, the curve
- * in the tile's upper half and solid below it, as a mask repeated along
- * the edge. The element behind the mask gives the colour.
- */
-export const WAVE_EDGE = {
-  height: "26px",
-  period: "180px",
-  mask: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 26' preserveAspectRatio='none'%3E%3Cpath d='M0 8Q45-4 90 8T180 8V26H0Z'/%3E%3C/svg%3E")`,
 } as const;
 
 /**
@@ -783,23 +557,117 @@ export const BEAT_CARD = {
 } as const;
 
 /**
- * The landing page's middle sections (`design/landing/LandingEn.dc.html`,
- * "How a wave forms", "Were we right?" and "Run your own"; ADR 0026; #486):
- * no token's usage names these roles. Each step's drawing (its title is
- * `headline-3`), the track record's statement (its weight and tracking are
- * `headline-lead`'s) and the measure of the sentences under it.
+ * The landing page's nameplate (owner, 2026-12-28; `LandingNameplate`): the
+ * name's clamp and line, the mark beside it, the room above the name for
+ * the gull, and the two mascots' places in the name's em, measured on
+ * `display` at the masthead's weight: the gull's feet on the top of the
+ * first "e", the cat's body on the top of the "D" with its paws on the
+ * serif.
  */
-export const LANDING_SECTIONS = {
-  /** The narrowest step before the row drops a column (the boards: three across, one under 760px). */
-  stepMin: "220px",
-  stepArtWidth: "120px",
-  stepArtHeight: "90px",
-  statementMin: "36px",
-  statementFluid: "5vw",
-  statementMax: "64px",
-  statementLine: "1.16",
-  measure: "640px",
-  commandLine: "1.5",
+export const LANDING_NAMEPLATE = {
+  min: "40px",
+  fluid: "10.5vw",
+  max: "132px",
+  line: "1",
+  tracking: "-0.02em",
+  mark: "0.86em",
+  headroom: "0.32em",
+  gullWidth: "0.4em",
+  gullShift: "-0.19em",
+  gullRise: "0.548em",
+  catWidth: "0.55em",
+  catStart: "-0.035em",
+  catRise: "0.818em",
+} as const;
+
+/**
+ * The landing page's front page (owner, 2026-12-28; `LandingFront`): the
+ * page set as one newspaper front page. The banner headline's clamp, the
+ * deck's size and the short rule under it, the six-column grid's gaps, the
+ * wave figure's chart height, the stamp's size, the coupon's gull and the
+ * big figures of the sea report.
+ */
+export const LANDING_FRONT = {
+  bannerMin: "40px",
+  bannerFluid: "7.5vw",
+  bannerMax: "97px",
+  bannerLine: "1.1",
+  deckRule: "64px",
+  columnGap: "40px",
+  chart: "170px",
+  chartPhone: "120px",
+  stamp: "84px",
+  gull: "104px",
+  figureMin: "36px",
+  figureFluid: "4vw",
+  figureMax: "54px",
+  labelTracking: "0.3em",
+  dots: "7px",
+} as const;
+
+/**
+ * A newspaper page of stories (owner, 2026-12-27 and 28; `FrontSheet`):
+ * the gutter between two of the six columns, the headline's size by a
+ * story's place (the lead, a banner across the sheet, a module of four,
+ * three or two columns, a shorter story under another, and each on a
+ * phone), the text's size and line, the small chart beside the sources,
+ * a floated picture's share of a two-column module, the subscribe
+ * module's fixed box, and the briefs' columns and number gutter.
+ */
+export const FRONT_SHEET = {
+  gutter: "28px",
+  bandGap: "16px",
+  lead: "40px",
+  banner: "58px",
+  wide: "30px",
+  half: "27px",
+  narrow: "22px",
+  sub: "19px",
+  phoneLead: "27px",
+  phoneTitle: "22px",
+  titleLine: "1.2",
+  deck: "17px",
+  text: "16px",
+  textLine: "1.7",
+  indent: "2em",
+  chartWidth: "84px",
+  chartHeight: "22px",
+  float: "42%",
+  subscribeWidth: "340px",
+  subscribeHeight: "300px",
+  briefColumn: "300px",
+  briefGap: "36px",
+  briefNumber: "2.2em",
+  briefNumberSize: "19px",
+  /** A page of text on the newspaper (about, the bands of any reader's page): its column and its side headings' rail. */
+  column: "900px",
+  rail: "168px",
+  /** The about page's two small drawings. */
+  drawing: "200px",
+} as const;
+
+/**
+ * The landing page's 404 page (owner, 2026-12-28; `LandingNotFound`): the
+ * number, and the two mascots in it. The mascots' sizes and places are in
+ * the number's em, measured on `display` at the masthead's weight: the cat
+ * as wide as a zero and a little under the baseline, where its round back
+ * meets the digits' feet; the gull's feet on the top of the last four.
+ */
+export const LANDING_NOT_FOUND = {
+  numberMin: "140px",
+  numberFluid: "24vw",
+  numberMax: "280px",
+  numberLine: "0.9",
+  numberTracking: "-0.02em",
+  numberGap: "0.03em",
+  /** Room above the number for the gull, which stands higher than the digits. */
+  headroom: "0.3em",
+  catWidth: "0.8em",
+  catSink: "0.02em",
+  gullWidth: "0.4em",
+  gullEnd: "0.115em",
+  gullRise: "0.8em",
+  measure: "31em",
 } as const;
 
 /**
@@ -816,19 +684,6 @@ export const TOPIC = {
   bodyLine: "1.8",
   timeColumn: "130px",
   sourceColumn: "200px",
-} as const;
-
-/**
- * "The life of a wave" (owner, 2026-12-22;
- * `design/system/components/WaveLife`): the curve's height, the mark's line
- * and dot (their strokes). The agent's choice, as drawn on the approved
- * mockup.
- */
-export const LIFE = {
-  plot: "220px",
-  plotPhone: "120px",
-  line: "3px",
-  dot: "16px",
 } as const;
 
 /**
@@ -878,14 +733,6 @@ export const CLIPPINGS = {
 export const CLIPPINGS_SCREEN = 6;
 
 /**
- * "Also up right now" (#128): the width a wave's column needs on desktop,
- * board 03's `flex: 1 1 240px`. `tokens.test.ts` checks that it still says so.
- */
-export const RELATED = {
-  column: "240px",
-} as const;
-
-/**
  * The search page (#142), as boards 26 (`Search2`), 27 (`Search2Mobile`) and
  * 28 (`SearchNone2`) draw it; no token's usage names these roles. The other
  * sizes are tokens: a wave's title is `headline-3` (its usage: a wave going
@@ -909,14 +756,18 @@ export const RELATED = {
  *   beside it (`flex: 0 0 250px`, `flex: 1 1 280px`).
  * - `art`, `rim`: the telescope's width (`width: 220px`) and its rims'
  *   stroke (`stroke-width: 7`).
+ * - Since the newspaper layout (owner's prototype, 2026-12-28): the query is
+ *   a line of text in a box `box` wide in the middle of the page, the
+ *   results a column `column` wide, a wave's height a numeral `number`
+ *   tall in a gutter `gutter` wide at the left.
  * - `underline`, `underlineOffset`: a hovered result's title
  *   (`text-decoration-thickness:3px;text-underline-offset:5px`).
  */
 export const SEARCH = {
-  query: "84px",
-  queryPhone: "40px",
-  queryWeight: "900",
-  queryTracking: "-0.03em",
+  query: "24px",
+  queryPhone: "20px",
+  queryWeight: "500",
+  queryTracking: "0",
   queryLine: "1",
   queryPadding: "6px",
   queryBasis: "320px",
@@ -924,9 +775,12 @@ export const SEARCH = {
   measure: "34em",
   wavePhone: "22px",
   echoPhone: "20px",
-  number: "44px",
-  numberLine: "0.9",
-  mark: "3px",
+  number: "24px",
+  numberLine: "1.2",
+  mark: "1px",
+  column: "720px",
+  box: "560px",
+  gutter: "56px",
   source: "250px",
   textBasis: "280px",
   art: "220px",
@@ -953,16 +807,6 @@ export const EMPTY_STATE = {
 } as const;
 
 /**
- * The not-found page's lifebuoy (#138), as board 21 (`NotFound2`) draws it:
- * `flex: 0 1 360px` with `max-width: 360px`, beside the text on desktop and
- * under it on phones. No token's usage names this role. `tokens.test.ts`
- * checks that the board still says so.
- */
-export const NOT_FOUND = {
-  art: "360px",
-} as const;
-
-/**
  * Below this width a band is one column: the rail becomes a heading above
  * the content. The design system names no breakpoint; this is the agent's
  * choice (#106): the narrowest width where the rail at its full `rail` width,
@@ -978,9 +822,8 @@ export const TWO_COLUMNS_FROM = "960px";
  * with the index at 4/5 of `rail`, the rail at `rail` and two `space-7`
  * gaps, the headlines keep about 430px. The docs page (`DocsPage`, ADR 0028
  * amendment of 2026-12-13) shows its third column, the page's own contents,
- * from the same width, and the front page's mosaic (`Mosaic`, owner
- * 2026-12-19) is six columns from it, four below. The only other width a
- * query may name; every other component keeps to `TWO_COLUMNS_FROM`.
+ * from the same width. The only other width a query may name; every other
+ * component keeps to `TWO_COLUMNS_FROM`.
  */
 export const THREE_COLUMNS_FROM = "1200px";
 
@@ -1008,120 +851,6 @@ export const RIPPLE = {
 export const ILLUSTRATION = {
   stroke: "2.5px",
 } as const;
-
-/**
- * The track record's overview (#130), as boards 06 (`Record2`), 07
- * (`Record2Done`) and 08 (`Record2Mobile`) draw it; the type scale has no
- * style for these roles. `tokens.test.ts` checks that the boards still say
- * so.
- *
- * - `leadBasis`, `sideBasis`: the width the header's two parts start from
- *   (`flex: 1 1 480px`, `1 1 380px`).
- * - `score`, `phoneScore`: the rate's size (148px, 96px on board 08).
- * - `none`, `noneLine`: the sentence in its place (56px, line 1).
- * - `fieldName`, `fieldNameLine`, `fieldNameWeight`: "Every wave so far"
- *   (26px, 800, 1.1). `fieldText`, `fieldMarks`: its two parts' widths.
- * - `stepNumber`, `stepNumberLine`, `stepText`: a step's number (44px, 0.9)
- *   and text (19px).
- * - `art`, `phoneArt`: the rubber stamp's width (200px, 120px on board 08).
- * - `bob`, `bobRise`, `bobPitch`: its motion (`.boat`, `@keyframes bob`).
- *
- * Agent's choice (#130): `labelWidth`, the label's width beside the rate,
- * so that it breaks as board 07's `<br>` does in English and stays beside
- * the rate on phones and at 1024 (`styles/record.test.ts` lists where).
- */
-export const RECORD = {
-  leadBasis: "480px",
-  sideBasis: "380px",
-  score: "148px",
-  phoneScore: "96px",
-  labelWidth: "9em",
-  none: "56px",
-  noneLine: "1",
-  fieldName: "26px",
-  fieldNameLine: "1.1",
-  fieldNameWeight: "800",
-  fieldText: "260px",
-  fieldMarks: "320px",
-  stepNumber: "44px",
-  stepNumberLine: "0.9",
-  stepText: "19px",
-  art: "200px",
-  phoneArt: "120px",
-  bob: "4s",
-  bobRise: "6px",
-  bobPitch: "2deg",
-} as const;
-
-/**
- * The track record's ledger and its scores by writer (#131), as boards 06
- * (`Record2`), 07 (`Record2Done`) and 08 (`Record2Mobile`) draw them; the
- * type scale has no style for these roles (the TicketStub README gives a
- * test its face, "斜体 display 字", and no size). `tokens.test.ts` checks
- * that the boards still say so.
- *
- * - `stamp`, `call`, `dates`: a row's three columns (`flex: 0 0 170px`,
- *   `1 1 320px`, `0 0 150px`).
- * - `criterion`, `phoneCriterion`, `criterionLine`: the test (24px, 20px on
- *   board 08, line 1.25).
- * - `empty`: the sentence in place of a list (20px).
- * - `writers`, `bar`: the writers' widest column (620px) and a bar's height
- *   (14px).
- */
-export const LEDGER = {
-  stamp: "170px",
-  call: "320px",
-  dates: "150px",
-  criterion: "24px",
-  phoneCriterion: "20px",
-  criterionLine: "1.25",
-  empty: "20px",
-  writers: "620px",
-  bar: "14px",
-} as const;
-
-/**
- * The rows the ledger shows above its "Show all" button: boards 06, 07 and
- * 08 each draw six. `tokens.test.ts` checks that they still do.
- */
-export const LEDGER_ROWS = 6;
-
-/**
- * The Echoes page's rows of echoes already in a wave (#135), as boards 13
- * (`Echoes2`) and 14 (`Echoes2Mobile`) draw them; the type scale has no
- * style for a row's height number, and the design system names no width.
- * `tokens.test.ts` checks that the boards still say so.
- *
- * - `source`, `title`, `wave`: a row's three parts on desktop (`flex: 0 0
- *   230px`, `1 1 280px`, `0 0 250px`); they wrap, as on board 14, when the
- *   row is narrower.
- * - `phoneTitle`: the title on board 14 (20px); on desktop it is
- *   `clip-headline`, the boards' 24px.
- * - `height`: the wave's height at the row's end (26px, weight 900, the
- *   `wave-number` weight).
- */
-export const ECHOES = {
-  source: "230px",
-  title: "280px",
-  wave: "250px",
-  phoneTitle: "20px",
-  height: "26px",
-} as const;
-
-/**
- * How many of each list the Echoes page shows before its "Show N more"
- * button (#135): boards 13 and 14 each draw eleven boxes, the site's own ad
- * besides, and four rows. `tokens.test.ts` counts them.
- */
-export const ECHOES_SHOWN = { boxes: 11, rows: 4 } as const;
-
-/**
- * How many more of each list a press of "Show N more" adds (#517): the page
- * renders only what it shows and the button loads the next batch. Not on
- * the boards; picked by the agent for #517 (two dozen boxes, twenty rows),
- * for the owner to change.
- */
-export const ECHOES_MORE = { boxes: 24, rows: 20 } as const;
 
 /**
  * A row of the Changes page (#134): `design/system/components/ChangeRow/`,
@@ -1178,175 +907,6 @@ export const MASCOT_WIDTH = {
   breakerBehind: "120px",
   breakerPost: "140px",
   breakerCalling: "170px",
-} as const;
-
-/**
- * One small paper of the newsstand (#116), from
- * `design/system/components/EditionPaper/README.md`, "1.5px `ink` 框"
- * (`border`), "悬停上移 5px" (`lift`), "上移 9px、旋转 -3°" (`pickedLift`,
- * `pickedTilt`: the selected one), and
- * `design/system/components/Newsstand/README.md`, "手机上小报缩到 56×84"
- * (`phoneWidth`, `phoneHeight`).
- *
- * Not in either, from boards 01 (`Front2.dc.html`) and 02
- * (`FrontMobile.dc.html`) as drawn (agent's choice, #116): `width` and
- * `height` on desktop (the two components' previews each draw another size),
- * `phonePadding`, the gap between a paper's lines (`gap`, `phoneGap`), the
- * time's sizes and weight, the three bars' heights, and `move`, the time
- * the lift takes. `tokens.test.ts` checks each against its text.
- */
-export const EDITION_PAPER = {
-  width: "68px",
-  height: "92px",
-  phoneWidth: "56px",
-  phoneHeight: "84px",
-  phonePadding: "6px",
-  gap: "6px",
-  phoneGap: "5px",
-  border: "1.5px",
-  time: "16px",
-  phoneTime: "15px",
-  timeWeight: "800",
-  bar1: "6px",
-  bar2: "4px",
-  bar3: "3px",
-  lift: "-5px",
-  pickedLift: "-9px",
-  pickedTilt: "-3deg",
-  move: "0.18s",
-} as const;
-
-/**
- * The newsstand around its papers (#116), from boards 01 and 02 as drawn
- * (agent's choice): the component README describes the parts and gives no
- * sizes. `tokens.test.ts` checks each against its board.
- *
- * - `sign`, `signPhone`, `signWeight`, `signLine`: the title of the selected
- *   edition on the sign. `line`: the sign's, the stripes', the counter's and
- *   the bundle's thin outline.
- * - `roof`: the height kept above the awning for the cat (#118): 46, and 2
- *   above it.
- * - `awning`, `post`, `counter`: the awning's height, the posts' width and
- *   the counter's height.
- * - `bundle`, `bundleWidth`: the tied bundle of the next edition, 134 × 44
- *   in its drawing. `string`: its two strings' stroke. `stringInset`: the
- *   upright string's distance from the right edge (142 less 128).
- */
-export const NEWSSTAND = {
-  sign: "26px",
-  signPhone: "20px",
-  signWeight: "600",
-  signLine: "1.3",
-  line: "1.5px",
-  roof: "48px",
-  awning: "44px",
-  post: "3px",
-  counter: "10px",
-  bundle: "44px",
-  bundleWidth: "134px",
-  string: "2.5px",
-  stringInset: "14px",
-} as const;
-
-/**
- * The most papers on the newsstand: `design/system/components/Newsstand/README.md`,
- * "一排最多 12 份（最近 12 次运行" (at most 12 in a row, the last 12 runs).
- * `tokens.test.ts` checks that the README still says so.
- */
-export const NEWSSTAND_PAPERS = 12;
-
-/**
- * Delta the cat on the newsstand's roof (#118). The issue gives two of these:
- * "the tail flicks every 7 seconds" (`flick`) and "jumps back after 5
- * seconds" (`hidden`, from the double click, as the board's
- * `setTimeout(…, 5000)`); the Newsstand README says the same of the 5
- * seconds. The rest are boards 01 and 02 as drawn (agent's choice): the
- * README describes the motion and gives no values. `tokens.test.ts` checks
- * each against the boards.
- *
- * - `width`: the drawing, 112 wide in its view box and on the page, on both
- *   boards. `line`: the roof line in the drawing's units, the bottom of the
- *   boards' view box (`40 22 112 46`): what lies below it is cut off. The
- *   Mascot poses' view boxes end lower (`napping` at 71, `standing` at 72),
- *   so each is sunk by the difference (`sinkLying`, `sinkStanding`).
- * - `flick`, `flickBack`, `flickForth`, `flickOrigin`: the tail's flick
- *   while it sleeps (`@keyframes tail`). `wag`, `wagFrom`, `wagTo`,
- *   `wagOrigin`: the wag after one click (`@keyframes wag`). `awake`: how
- *   long one click keeps it awake (`petCat`'s `setTimeout(…, 1800)`).
- * - `away`, `hopUp`, `hopDown`: the jump behind the stand after a double
- *   click (`@keyframes hopaway`, `.85s`); `back`, `hopBackUp`: the jump back
- *   (`@keyframes hopback`, `1.1s`). `hopDown` is more than the standing cat
- *   is tall above the roof line (`newsstand.test.ts`), so the whole cat is
- *   below it.
- */
-export const NEWSSTAND_CAT = {
-  width: "112px",
-  line: 68,
-  sinkLying: "3px",
-  sinkStanding: "4px",
-  flick: "7s",
-  flickBack: "-13deg",
-  flickForth: "7deg",
-  flickOrigin: "118px 56px",
-  wag: "0.26s",
-  wagFrom: "-16deg",
-  wagTo: "12deg",
-  wagOrigin: "120px 58px",
-  awake: "1.8s",
-  away: "0.85s",
-  hopUp: "-32px",
-  hopDown: "64px",
-  hidden: "5s",
-  back: "1.1s",
-  hopBackUp: "-26px",
-} as const;
-
-/**
- * The Earlier pile and the Back issues drawer (#117), from boards 01 and 02
- * as drawn (agent's choice): the Newsstand README describes them and gives
- * no sizes. `tokens.test.ts` checks each against its board.
- *
- * - `width`, `height` (`phone…`): the pile's box; `sheetWidth`,
- *   `sheetHeight`: each of its three sheets; `padding`: the top sheet's.
- * - `pileBack`, `pileMiddle`: where the two lower sheets lie; `fanBack`,
- *   `fanMiddle`, `fanTop`: where the three lie while the drawer is open, and
- *   `fanMove`, how long they take. On phones the board's fan would lie on the
- *   oldest paper (its back sheet turned 7° reaches 79px past the pile's left
- *   edge, the paper starts at 74), so `phoneFanBack` and `phoneFanMiddle`
- *   turn less (agent's choice).
- * - `phoneEarlier`: "Earlier" on the phone pile (desktop: the paper's time).
- *   The board's 14px is 44.8px wide with the time's tracking, past the
- *   sheet's 42px inside; 13px is 41.6 (agent's choice, measured in Chromium).
- * - `move`: how long the drawer takes to open or shut.
- * - `name`, `nameWeight`: the drawer's heading.
- * - `columns`, `phoneColumns`: papers to a row, at most on desktop, and on
- *   phones, where the issue sets five.
- */
-export const BACK_ISSUES = {
-  width: "86px",
-  height: "102px",
-  phoneWidth: "66px",
-  phoneHeight: "94px",
-  sheetWidth: "72px",
-  sheetHeight: "88px",
-  phoneSheetWidth: "54px",
-  phoneSheetHeight: "82px",
-  padding: "8px 7px 7px",
-  phonePadding: "6px 5px 5px",
-  pileBack: "translate(12px, 12px)",
-  pileMiddle: "translate(6px, 6px)",
-  fanBack: "translate(20px, 6px) rotate(7deg)",
-  fanMiddle: "translate(10px, 3px) rotate(3.5deg)",
-  fanTop: "translate(0, -4px) rotate(-2deg)",
-  phoneFanBack: "translate(14px, 6px) rotate(4deg)",
-  phoneFanMiddle: "translate(7px, 3px) rotate(2deg)",
-  fanMove: "0.25s",
-  phoneEarlier: "13px",
-  move: "0.38s",
-  name: "26px",
-  nameWeight: "800",
-  columns: "12",
-  phoneColumns: "5",
 } as const;
 
 /**
@@ -1409,12 +969,26 @@ export const CJK = {
  * letter beside the landing page's form (`design/landing/LandingEn.dc.html`,
  * `width: 104px`; ADR 0026, section 12; #487). `tokens.test.ts` checks that
  * the boards still say so.
+ *
+ * The reports to get are three small drawn newspapers (owner, 2026-12-27;
+ * `design/newspaper/README.md`): `paper` and `paperHeight` one sheet's
+ * size, `paperStep` how far each sheet under it shows (two more for the
+ * weekly, four more for the monthly), `paperRule` the double rule under its
+ * nameplate, `paperLine` and `paperLineGap` its lines of greeked text,
+ * `stamp` the round mark on its corner.
  */
 export const SUBSCRIBE = {
   gull: "96px",
   invalidRule: "3px",
   messageWeight: "600",
   letterGull: "104px",
+  paper: "88px",
+  paperHeight: "100px",
+  paperStep: "3px",
+  paperRule: "3px",
+  paperLine: "2px",
+  paperLineGap: "7px",
+  stamp: "26px",
 } as const;
 
 /**
@@ -1869,4 +1443,59 @@ export const CONSENT_BAR = {
   padY: "18px",
   gapX: "32px",
   gapY: "14px",
+} as const;
+
+/**
+ * A story's page as a newspaper sets it (owner, 2026-12-27;
+ * `design/newspaper/README.md`): how wide its centred headline runs. The
+ * rest is the front sheet's (`FRONT_SHEET`). The agent's choice.
+ */
+export const STORY_SHEET = {
+  titleMeasure: "1100px",
+  // The rail's chart, a report's time and source columns, and the text's dropped first letter (2026-12-29).
+  chart: "150px",
+  time: "44px",
+  source: "140px",
+  cap: "54px",
+  capLine: "0.95",
+} as const;
+
+/**
+ * The back issues as a calendar (owner, 2026-12-28;
+ * `design/newspaper/README.md`): the week's report's column, a cell's
+ * least height, and the room a day's number takes in a phone's list. The
+ * agent's choice.
+ */
+export const ISSUE_CALENDAR = {
+  weekly: "190px",
+  cell: "124px",
+  day: "44px",
+  sheet: "4px",
+  sheets: "8px",
+} as const;
+
+/** The data page's lists of days (owner's prototype, 2026-12-27): a day, a bar, a figure. */
+export const DATA_DESK = {
+  day: "44px",
+  bar: "72px",
+  figure: "64px",
+} as const;
+
+/**
+ * The newspaper pages' own ink (owner's prototype, 2026-12-28; confirmed
+ * 2026-12-29: "the latest prototype" is the design, and the built pages
+ * had kept the site's navy). A reader's page of `apps/web` is printed in
+ * black on newsprint, and at night in pale ink on near-black; the landing
+ * page, the docs, the desk and the emails keep Tide Paper's colours
+ * (coordinator, 2026-12-29, until the owner says otherwise). Each replaces
+ * the token of the same name on a page that asks for it (`<html
+ * data-sheet>`, `Document`'s `sheet`). The mascots keep their own colours.
+ */
+export const NEWSPRINT = {
+  paper: { light: "#E2E0DA", dark: "#14171C" },
+  ink: { light: "#191919", dark: "#E9E6DD" },
+  "ink-2": { light: "#4C4C4C", dark: "#A8AAA7" },
+  hair: { light: "#8D8B85", dark: "#4B5058" },
+  tint: { light: "#D5D3CC", dark: "#232830" },
+  solid: { light: "#191919", dark: "#0B0D10" },
 } as const;

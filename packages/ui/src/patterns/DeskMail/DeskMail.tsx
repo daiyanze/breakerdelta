@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The desk's Mail tab (#156, board 49; `design/system/components/DeskTabs`,
  * the email templates of board 50 and their fields on board 52): six
@@ -12,7 +12,7 @@
  * - Delivery: one form, the method, sender, time, weekday and zone, the
  *   SMTP values the configuration sets (read only, shown with SMTP picked),
  *   and the domain check with its button.
- * - Recent sends: a table, rows stacked under the two-column width.
+ * - Recent sends: a table to search and sort (`DeskTable`).
  * - Subscribers: the four counts in a row, Find, the person found with
  *   their two actions (or the question before a delete), the export of the
  *   list, then "Add people by hand" (`MailAdd.island.tsx`) and what the
@@ -21,7 +21,8 @@
  * Every form posts to the page's paths; the page passes finished text.
  * Styles: `DeskMail.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
+import DeskTable, { type DeskTableProps } from "../DeskTable/DeskTable.island.tsx";
 import MailAdd, { type MailAddProps } from "./MailAdd.island.tsx";
 import MailComposer, { type MailComposerProps } from "./MailComposer.island.tsx";
 
@@ -91,10 +92,8 @@ export interface DeskMailProps {
   sends: {
     title: string;
     note: string;
-    /** The seven column headings. */
-    heads: readonly string[];
-    rows: readonly { cells: readonly string[]; held: boolean }[];
-    empty: string;
+    /** One line per edition, newest first. */
+    table: DeskTableProps;
   };
   subscribers: {
     title: string;
@@ -131,7 +130,7 @@ export interface DeskMailProps {
   };
 }
 
-function Notice(props: { notice: DeskMailNotice | undefined }): VNode | null {
+function Notice(props: { notice: DeskMailNotice | undefined }): JSX.Element | null {
   if (props.notice === undefined) return null;
   return (
     <p class="DeskMail-notice" data-alert={props.notice.alert ? "true" : "false"} role="status">
@@ -141,11 +140,9 @@ function Notice(props: { notice: DeskMailNotice | undefined }): VNode | null {
 }
 
 const hiddenFields = (fields: Readonly<Record<string, string>>) =>
-  Object.entries(fields).map(([name, value]) => (
-    <input key={name} type="hidden" name={name} value={value} />
-  ));
+  Object.entries(fields).map(([name, value]) => <input type="hidden" name={name} value={value} />);
 
-function Head(props: { title: string; note: string }): VNode {
+function Head(props: { title: string; note: string }): JSX.Element {
   return (
     <div class="DeskMail-head">
       <h2 class="DeskMail-title">{props.title}</h2>
@@ -154,7 +151,7 @@ function Head(props: { title: string; note: string }): VNode {
   );
 }
 
-function Next(props: DeskMailProps["next"] & { off: boolean }): VNode {
+function Next(props: DeskMailProps["next"] & { off: boolean }): JSX.Element {
   return (
     <section class="DeskMail-block">
       <Head title={props.title} note={props.note} />
@@ -214,7 +211,7 @@ function Next(props: DeskMailProps["next"] & { off: boolean }): VNode {
   );
 }
 
-function Delivery(props: DeskMailProps["delivery"]): VNode {
+function Delivery(props: DeskMailProps["delivery"]): JSX.Element {
   const text = (
     id: string,
     f: { label: string; value: string },
@@ -227,8 +224,7 @@ function Delivery(props: DeskMailProps["delivery"]): VNode {
       <input
         id={`DeskMail-${id}`}
         class="DeskMail-control"
-        // Preact's types tie each `type` to its own attributes; these three share them.
-        type={type as "text"}
+        type={type}
         name={id}
         value={f.value}
         {...(type === "email" ? { autocomplete: "off" } : {})}
@@ -246,7 +242,7 @@ function Delivery(props: DeskMailProps["delivery"]): VNode {
       </label>
       <select id={`DeskMail-${id}`} class="DeskMail-control" name={id}>
         {options.map((o) => (
-          <option key={o.value} value={o.value} selected={o.value === f.value}>
+          <option value={o.value} selected={o.value === f.value}>
             {o.label}
           </option>
         ))}
@@ -264,7 +260,7 @@ function Delivery(props: DeskMailProps["delivery"]): VNode {
           <p class="DeskMail-label">{props.smtp.title}</p>
           <dl class="DeskMail-lines">
             {props.smtp.lines.map((l) => (
-              <div class="DeskMail-line" key={l.label}>
+              <div class="DeskMail-line">
                 <dt>{l.label}</dt>
                 <dd>{l.value}</dd>
               </div>
@@ -289,7 +285,6 @@ function Delivery(props: DeskMailProps["delivery"]): VNode {
           <ul class="DeskMail-checks">
             {props.domain.lines.map((l) => (
               <li
-                key={l.text}
                 class="DeskMail-check"
                 data-ok={l.ok === null ? "unknown" : l.ok ? "true" : "false"}
               >
@@ -301,7 +296,7 @@ function Delivery(props: DeskMailProps["delivery"]): VNode {
             {props.domain.checked === undefined ? null : (
               <span class="DeskMail-small">{props.domain.checked}</span>
             )}
-            <button type="submit" class="Button" formAction={props.domain.button.action}>
+            <button type="submit" class="Button" formaction={props.domain.button.action}>
               {props.domain.button.label}
             </button>
           </div>
@@ -317,49 +312,22 @@ function Delivery(props: DeskMailProps["delivery"]): VNode {
   );
 }
 
-function Sends(props: DeskMailProps["sends"]): VNode {
+function Sends(props: DeskMailProps["sends"]): JSX.Element {
   return (
     <section class="DeskMail-block">
       <Head title={props.title} note={props.note} />
-      <table class="DeskMail-sends">
-        <thead>
-          <tr>
-            {props.heads.map((h) => (
-              <th key={h} scope="col">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {props.rows.length === 0 ? (
-            <tr>
-              <td colSpan={props.heads.length}>{props.empty}</td>
-            </tr>
-          ) : (
-            props.rows.map((r, i) => (
-              <tr key={i} data-held={r.held ? "true" : "false"}>
-                {r.cells.map((c, j) => (
-                  <td key={j} data-label={props.heads[j] ?? ""}>
-                    {c}
-                  </td>
-                ))}
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+      <DeskTable {...props.table} />
     </section>
   );
 }
 
-function Subscribers(props: DeskMailProps["subscribers"] & { off: boolean }): VNode {
+function Subscribers(props: DeskMailProps["subscribers"] & { off: boolean }): JSX.Element {
   return (
     <section class="DeskMail-block">
       <Head title={props.title} note={props.note} />
       <ul class="DeskMail-counts">
         {props.counts.map((c) => (
-          <li class="DeskMail-count" key={c.label}>
+          <li class="DeskMail-count">
             <span class="DeskMail-number">{c.number}</span>
             <span class="DeskMail-small">{c.label}</span>
           </li>
@@ -442,11 +410,11 @@ function Subscribers(props: DeskMailProps["subscribers"] & { off: boolean }): VN
         <p class="DeskMail-note">{props.add.note}</p>
         <Notice notice={props.add.notice} />
         {(props.add.lists ?? []).map((l) => (
-          <div key={l.label}>
+          <div>
             <p class="DeskMail-small">{l.label}</p>
             <ul class="DeskMail-list">
               {l.items.map((item) => (
-                <li key={item}>{item}</li>
+                <li>{item}</li>
               ))}
             </ul>
           </div>
@@ -457,7 +425,7 @@ function Subscribers(props: DeskMailProps["subscribers"] & { off: boolean }): VN
   );
 }
 
-export function DeskMail(props: DeskMailProps): VNode {
+export function DeskMail(props: DeskMailProps): JSX.Element {
   const off = props.unavailable !== undefined;
   return (
     <div class="DeskMail">

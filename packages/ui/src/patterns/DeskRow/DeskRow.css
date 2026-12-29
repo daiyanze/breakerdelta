@@ -20,6 +20,11 @@
     gap: var(--space-1);
     padding-block: var(--space-3);
     border-bottom: var(--rule-thin) solid var(--hair);
+
+    /* Left out by the search over it (`DeskFind`). */
+    &[hidden] {
+      display: none;
+    }
   }
 
   .DeskRow-line {

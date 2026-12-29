@@ -6,6 +6,7 @@
 import {
   ArchiveSchema,
   CorrectionTopicsSchema,
+  CoverageSchema,
   DeskCorrectionsSchema,
   DeskMailSchema,
   type DeskQueries,
@@ -67,6 +68,37 @@ const NotOlderThanOffered = {
     if (day !== null && days.every((offered) => day < offered)) {
       throw new Error(`edition() is of ${day}: older than the days editionList() offers`);
     }
+    return value;
+  },
+};
+
+/**
+ * The coverage up to the latest run, or none before it: its span ends on
+ * the latest run's day and is in order, its echoes are newest first and
+ * every one was first seen inside the span.
+ */
+const CoverageOfLatest = {
+  parse(value: unknown): unknown {
+    const [latest, found] = value as [unknown, unknown];
+    const edition = EditionSchema.nullable().parse(latest);
+    const c = CoverageSchema.nullable().parse(found);
+    const fail = (why: string) => {
+      throw new Error(`coverage(): ${why}`);
+    };
+    if (edition === null) {
+      if (c !== null) fail("some, though there is no edition");
+      return value;
+    }
+    if (c === null) return fail("none, though there is an edition");
+    if (c.from > c.to) fail("its span is backwards");
+    if (c.to !== edition.startsAt.slice(0, 10))
+      fail("its span does not end on the latest run's day");
+    const times = c.echoes.map((e) => Date.parse(e.firstSeenAt));
+    if (times.some((t, i) => i > 0 && t > (times[i - 1] ?? t)))
+      fail("its echoes are not newest first");
+    const day = (instant: string) => instant.slice(0, 10);
+    if (c.echoes.some((e) => day(e.firstSeenAt) < c.from || day(e.firstSeenAt) > c.to))
+      fail("an echo was first seen outside its span");
     return value;
   },
 };
@@ -172,6 +204,16 @@ export function readContractChecks(q: ReadQueries, probes: ReadProbes): Contract
     { name: "sources()", schema: SourceListSchema, run: () => q.sources() },
     { name: "search(no match)", schema: SearchResultSchema, run: () => q.search("zzzz-no-match") },
     { name: "archive()", schema: ArchiveSchema.nullable(), run: () => q.archive() },
+    {
+      name: "coverage()",
+      schema: CoverageOfLatest,
+      run: async () => [await q.edition(), await q.coverage()],
+    },
+    {
+      name: "coverage(one day)",
+      schema: CoverageOfLatest,
+      run: async () => [await q.edition(), await q.coverage({ days: 1 })],
+    },
     {
       name: "archive(each day it lists)",
       schema: ArchiveSchema.array(),

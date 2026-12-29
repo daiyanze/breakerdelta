@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { Footer, type FooterBeats, type FooterProps } from "./Footer.tsx";
 
@@ -47,7 +47,7 @@ const EN: FooterProps = {
       ],
     },
   ],
-  art: "A lighthouse on a rock sweeps its beam over rolling waves and a small sailboat",
+  art: "Delta the cat and Breaker the gull sit on the rocks beside the lighthouse and look out over the sea",
   notes: ["© 2026 Breaker Delta", "Breaker Delta is open source."],
 };
 
@@ -99,7 +99,7 @@ function sisters(lang: "en" | "zh" | "ja"): FooterBeats {
 // and each language's own text are states (ADR 0020, section 12). The form
 // is hidden when the site sends no email (#81): `no-form`. The form's
 // answers are `SubscribeForm`'s states (#145).
-export default states(Footer, {
+const STATES: Readonly<Record<string, FooterProps>> = {
   default: EN,
   "no-form": NO_FORM,
   // A link after the notes (#155): the cookie choice.
@@ -190,7 +190,7 @@ export default states(Footer, {
         ],
       },
     ],
-    art: "礁石上的灯塔把光束扫过起伏的海浪和一艘小帆船",
+    art: "黑猫 Delta 和海鸥 Breaker 坐在灯塔旁的礁石上，背对着我们看海",
     notes: ["© 2026 Breaker Delta", "Breaker Delta 是开源项目。"],
   },
   ja: {
@@ -238,7 +238,7 @@ export default states(Footer, {
         ],
       },
     ],
-    art: "岩の上の灯台が、うねる波と小さな帆船の上に光を走らせています",
+    art: "猫の Delta とカモメの Breaker が、灯台のそばの岩場に座って海を眺めています",
     notes: ["© 2026 Breaker Delta", "Breaker Delta はオープンソースです。"],
   },
   // "Sister beats" (#491, `design/landing/BeatSite.dc.html`): two other
@@ -250,4 +250,12 @@ export default states(Footer, {
   },
   beatsZh: { ...EN, beats: sisters("zh") },
   beatsJa: { ...EN, beats: sisters("ja") },
-});
+};
+
+// The catalog shows them all on one page, so each has ids of its own.
+export default states(
+  Footer,
+  Object.fromEntries(
+    Object.entries(STATES).map(([name, props]) => [name, { id: `footer-${name}`, ...props }]),
+  ),
+);

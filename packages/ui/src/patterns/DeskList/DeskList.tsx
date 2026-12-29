@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * A list on the desk (#140, board 24): the summary providers in the order
  * they are tried, the topics a search found, a topic's recent corrections,
@@ -11,7 +11,7 @@
  * the title's own language (a topic's title may be in another). Styles:
  * `DeskList.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/index.ts";
 
 export interface DeskListItem {
@@ -37,9 +37,9 @@ export interface DeskListProps {
   items: readonly DeskListItem[];
 }
 
-export function DeskList(props: DeskListProps): VNode {
+export function DeskList(props: DeskListProps): JSX.Element {
   const items = props.items.map((item) => (
-    <li key={item.id} class="DeskList-item">
+    <li class="DeskList-item">
       {item.lead === undefined ? null : <span class="DeskList-lead">{item.lead}</span>}
       <div class="DeskList-body">
         {item.title === undefined && item.badge === undefined ? null : (
@@ -55,15 +55,13 @@ export function DeskList(props: DeskListProps): VNode {
             {item.badge === undefined ? null : <span class="DeskList-badge">{item.badge}</span>}
           </p>
         )}
-        {(item.lines ?? []).map((line, k) => (
-          <p key={k} class="DeskList-line">
-            {line}
-          </p>
+        {(item.lines ?? []).map((line) => (
+          <p class="DeskList-line">{line}</p>
         ))}
         {item.actions === undefined || item.actions.length === 0 ? null : (
           <p class="DeskList-actions">
             {item.actions.map((a) => (
-              <Button key={a.href} href={a.href} variant="secondary">
+              <Button href={a.href} variant="secondary">
                 {a.label}
               </Button>
             ))}

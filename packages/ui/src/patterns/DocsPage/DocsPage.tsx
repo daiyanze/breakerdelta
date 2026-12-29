@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * A page of the docs site (ADR 0028, amendment of 2026-12-13): the layout of
  * open-source docs sites, in three columns. On the left the list of every
@@ -16,7 +16,7 @@
  * and the stylesheet shows one, so the page needs no script to move it. Not
  * an island. The masthead is the page's, above this. Styles: `DocsPage.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { MAIN_ID } from "../../runtime/index.ts";
 import { type CopyWords, type TextSection, textBlock } from "../TextPage/TextPage.tsx";
@@ -108,7 +108,7 @@ export interface DocsResult {
   text: readonly (string | { mark: string })[];
 }
 
-function searchForm(s: NonNullable<DocsPageProps["search"]>, fold: boolean): VNode {
+function searchForm(s: NonNullable<DocsPageProps["search"]>, fold: boolean): JSX.Element {
   return (
     <search class={fold ? "DocsPage-search DocsPage-searchFold" : "DocsPage-search"}>
       <form class="DocsPage-searchForm" action={s.action} method="get">
@@ -129,7 +129,7 @@ function searchForm(s: NonNullable<DocsPageProps["search"]>, fold: boolean): VNo
   );
 }
 
-function results(r: NonNullable<DocsPageProps["results"]>): VNode {
+function results(r: NonNullable<DocsPageProps["results"]>): JSX.Element {
   return (
     <section class="DocsPage-section" aria-labelledby="docs-results">
       <h2 id="docs-results" class="DocsPage-heading">
@@ -140,7 +140,7 @@ function results(r: NonNullable<DocsPageProps["results"]>): VNode {
       ) : (
         <ol class="DocsPage-results">
           {r.items.map((item) => (
-            <li key={item.href}>
+            <li>
               <a class="DocsPage-result" href={item.href}>
                 <span class="DocsPage-resultName">
                   {item.page}
@@ -149,8 +149,8 @@ function results(r: NonNullable<DocsPageProps["results"]>): VNode {
                   )}
                 </span>
                 <span class="DocsPage-resultText">
-                  {item.text.map((part, i) =>
-                    typeof part === "string" ? part : <mark key={i}>{part.mark}</mark>,
+                  {item.text.map((part) =>
+                    typeof part === "string" ? part : <mark>{part.mark}</mark>,
                   )}
                 </span>
               </a>
@@ -162,13 +162,13 @@ function results(r: NonNullable<DocsPageProps["results"]>): VNode {
   );
 }
 
-function pageList(groups: readonly DocsGroup[]): VNode[] {
+function pageList(groups: readonly DocsGroup[]): JSX.Element[] {
   return groups.map((g) => (
-    <div key={g.label} class="DocsPage-group">
+    <div class="DocsPage-group">
       <p class="DocsPage-groupName">{g.label}</p>
       <ul class="DocsPage-links">
         {g.links.map((l) => (
-          <li key={l.href}>
+          <li>
             <a
               class="DocsPage-link"
               href={l.href}
@@ -186,11 +186,11 @@ function pageList(groups: readonly DocsGroup[]): VNode[] {
 /** A numbered section's number and its name: "1. Get the code" is ["1", "Get the code"]. */
 const STEP = /^(\d+)[.．、]\s*(.+)$/u;
 
-function contents(sections: readonly TextSection[]): VNode {
+function contents(sections: readonly TextSection[]): JSX.Element {
   return (
     <ul class="DocsPage-contents">
       {sections.map((s) => (
-        <li key={s.id}>
+        <li>
           <a class="DocsPage-entry" href={`#${s.id}`}>
             {s.heading}
           </a>
@@ -200,7 +200,7 @@ function contents(sections: readonly TextSection[]): VNode {
   );
 }
 
-export function DocsPage(props: DocsPageProps): VNode {
+export function DocsPage(props: DocsPageProps): JSX.Element {
   const { nav, updated, pager } = props;
   const steps = props.sections.flatMap((s) => {
     const m = STEP.exec(s.heading);
@@ -238,7 +238,7 @@ export function DocsPage(props: DocsPageProps): VNode {
               </h2>
               <ul class="DocsPage-cards">
                 {props.cards.items.map((c) => (
-                  <li key={c.href}>
+                  <li>
                     <a class="DocsPage-card" href={c.href}>
                       <span class="DocsPage-cardTitle">{c.title}</span>
                       <span class="DocsPage-cardText">{c.text}</span>
@@ -252,7 +252,7 @@ export function DocsPage(props: DocsPageProps): VNode {
             <nav class="DocsPage-steps" aria-label={props.steps}>
               <ol class="DocsPage-stepList">
                 {steps.map((st) => (
-                  <li key={st.id}>
+                  <li>
                     <a class="DocsPage-stepLink" href={`#${st.id}`}>
                       <span class="DocsPage-stepNumber" aria-hidden="true">
                         {st.number}
@@ -271,11 +271,11 @@ export function DocsPage(props: DocsPageProps): VNode {
             </details>
           )}
           {props.sections.map((s) => (
-            <section key={s.id} class="DocsPage-section" aria-labelledby={s.id}>
+            <section class="DocsPage-section" aria-labelledby={s.id}>
               <h2 id={s.id} class="DocsPage-heading">
                 {s.heading}
               </h2>
-              <div class="TextPage-body">{s.body.map((b, i) => textBlock(b, i, props.copy))}</div>
+              <div class="TextPage-body">{s.body.map((b) => textBlock(b, props.copy))}</div>
             </section>
           ))}
         </article>

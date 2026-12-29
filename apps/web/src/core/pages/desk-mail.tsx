@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The desk's Mail tab (#156, board 49): the props of `DeskMail` from what
  * the pipeline's `mailView` says and what the last action left
@@ -18,9 +18,15 @@ import type {
   DeskMailSendLine,
   DeskMailView,
 } from "@bd/ports";
-import { DeskMail, type DeskMailNotice, type DeskMailProps } from "@bd/ui/patterns";
-import type { VNode } from "preact";
+import {
+  DeskMail,
+  type DeskMailNotice,
+  type DeskMailProps,
+  type DeskTableRow,
+} from "@bd/ui/patterns";
+import type { JSX } from "dicra/jsx-runtime";
 import type { Translate } from "../strings/index.ts";
+import { dicraWords } from "./dicra-words.ts";
 
 export const MAIL_PATH = "/admin/tab/mail";
 /** The next edition as it would go out now, in a window of its own. */
@@ -118,7 +124,12 @@ function zones(current: string): string[] {
   return all.includes(current) ? all : [current, ...all];
 }
 
-function sendRow(t: Translate, lang: Language, timeZone: string, s: DeskMailSendLine) {
+function sendRow(
+  t: Translate,
+  lang: Language,
+  timeZone: string,
+  s: DeskMailSendLine,
+): DeskTableRow {
   const name =
     s.kind === "morning"
       ? t("mail.em")
@@ -140,16 +151,16 @@ function sendRow(t: Translate, lang: Language, timeZone: string, s: DeskMailSend
           ? t("mail.s2", { n: count(s.retrying) })
           : t("mail.s1");
   return {
-    cells: [
-      name,
-      stamp(s.at, timeZone, lang),
-      count(s.to),
-      count(s.delivered),
-      count(s.failed),
-      count(s.bounced),
-      state,
-    ],
-    held: s.status === "held",
+    id: s.id,
+    cells: {
+      name: { value: name },
+      at: { value: s.at, text: stamp(s.at, timeZone, lang) },
+      to: { value: s.to, text: count(s.to) },
+      delivered: { value: s.delivered, text: count(s.delivered) },
+      failed: { value: s.failed, text: count(s.failed) },
+      bounced: { value: s.bounced, text: count(s.bounced) },
+      state: { value: state },
+    },
   };
 }
 
@@ -224,7 +235,7 @@ export function domainLines(
 }
 
 /** The Mail tab's content. */
-export function mailTab(t: Translate, lang: Language, panel: MailPanel): VNode {
+export function mailTab(t: Translate, lang: Language, panel: MailPanel): JSX.Element {
   const { view, state } = panel;
   const zone = view.delivery.timeZone;
   const notice = (block: MailBlock) =>
@@ -401,17 +412,23 @@ export function mailTab(t: Translate, lang: Language, panel: MailPanel): VNode {
     sends: {
       title: t("mail.rs"),
       note: t("mail.rsd"),
-      heads: [
-        t("mail.h1"),
-        t("mail.h2"),
-        t("mail.h3"),
-        t("mail.h4"),
-        t("mail.h5"),
-        t("mail.h6"),
-        t("mail.h7"),
-      ],
-      rows: view.sends.map((s) => sendRow(t, lang, zone, s)),
-      empty: t("mail.noSends"),
+      table: {
+        id: "sends",
+        label: t("mail.rs"),
+        columns: [
+          { key: "name", label: t("mail.h1") },
+          { key: "at", label: t("mail.h2"), nowrap: true },
+          { key: "to", label: t("mail.h3"), align: "end" },
+          { key: "delivered", label: t("mail.h4"), align: "end" },
+          { key: "failed", label: t("mail.h5"), align: "end" },
+          { key: "bounced", label: t("mail.h6"), align: "end" },
+          { key: "state", label: t("mail.h7") },
+        ],
+        rows: view.sends.map((s) => sendRow(t, lang, zone, s)),
+        search: { label: t("desktab.search"), placeholder: t("mail.sendsFind") },
+        choice: { column: "state", label: t("mail.h7") },
+        words: { ...dicraWords(lang), empty: t("mail.noSends"), none: t("desktab.noRow") },
+      },
     },
     subscribers: {
       title: t("mail.sb"),

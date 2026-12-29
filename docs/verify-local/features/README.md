@@ -18,7 +18,7 @@ in `../README.md`.
 | Follow the site from a feed reader, a crawler or a model | `feeds.md` | not driven in CI; the routes: `apps/web/src/local/files.test.ts` (`bun run check`) |
 | Read the board and a topic as JSON (`/api/v1`) | `api.md` | not driven in CI; the routes, the contract checks and the rate limit: `apps/web/test/api.test.ts` (`bun run check`) |
 | Search the waves, echoes and sources | `search.md` | not driven in CI; the route: `apps/web/src/local/search.test.ts` (`bun run check`) |
-| Read the sources page and a source group's page | `sources.md` | not driven in CI; the routes: `apps/web/src/local/sources.test.ts` (`bun run check`) |
+| Read the sources on the data page and a source group's page | `sources.md` | not driven in CI; the routes: `apps/web/src/local/sources.test.ts` (`bun run check`) |
 | Use the subscribe form; the unsubscribed page's states | `subscribe-form.md` | not driven in CI; the markup and the address rule: `packages/ui/src/patterns/SubscribeForm/SubscribeForm.test.tsx`, `MailAnswer/MailAnswer.test.tsx` (`bun run check`) |
 | Read the site in another language | `languages.md` | not driven in CI; the routes: `apps/web/src/local/languages.test.ts` (`bun run check`) |
 | Read a Chinese or Japanese page (its type and fonts) | `cjk-type.md` | not driven in CI; the markup and the rules: `packages/ui/src/runtime/Document.test.tsx`, `packages/ui/src/styles/styles.test.ts`, `packages/ui/src/build/build.test.ts` (`bun run check`); the pictures: the `screenshots` job in `screens.yml` |

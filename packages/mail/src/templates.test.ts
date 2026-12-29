@@ -82,6 +82,8 @@ const monthly = (): MonthlyData => ({
 
 const alert = (): AlertData => ({
   ...frame(),
+  intro: m(),
+  note: m(),
   groups: [
     { title: m(), waves: [wave(), wave()] },
     { title: m(), waves: [wave()] },

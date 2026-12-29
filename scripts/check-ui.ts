@@ -10,8 +10,11 @@
  *   tokens list as a breakpoint (`BREAKPOINTS`) is the only literal allowed;
  * - `font`: a `font-family` or `font` shorthand that is not a variable;
  * - `global`: `document` or `window` outside a `*.island.tsx`;
- * - `inner-html`: `dangerouslySetInnerHTML` outside its two uses in
- *   `Document` (the theme script and `jsonLd`);
+ * - `inner-html`: text that is written as it is, not escaped: dicra's `raw`,
+ *   `<Html>` and `html`, the import of a dicra name that writes so
+ *   (renamed or not, `mount` and `* as` too), or a `<script>` that does not
+ *   close itself on its line, so may hold text. `Document` has the only two
+ *   uses, the theme script and `jsonLd`;
  * - `island-import`: an island importing an island, or anything but types
  *   from `@bd/contracts` (a value import or re-export, or a bare import);
  * - `app-css`: a `.css` file in `apps/*`, or a `style` attribute, a
@@ -54,7 +57,7 @@ export interface Exception {
   /**
    * When given, the exception covers only a finding whose own text this
    * matches, so it allows one use, not the whole file. For `inner-html`
-   * the text is that one use: from `dangerouslySetInnerHTML` to the next
+   * the text is that one use: from its first character to the next
    * use on its line or the line's end, trailing spaces kept.
    */
   text?: RegExp;
@@ -65,14 +68,14 @@ export const EXCEPTIONS: readonly Exception[] = [
   {
     file: "packages/ui/src/runtime/Document.tsx",
     rule: "inner-html",
-    text: /^dangerouslySetInnerHTML=\{\{ __html: THEME_SCRIPT \}\} \/>$/,
+    text: /^<script>\{THEME_SCRIPT\}<\/script>$/,
     reason:
       "the constant theme script, applied before first paint (ADR 0020, sections 2 and 4); one of the two uses the ADR allows",
   },
   {
     file: "packages/ui/src/runtime/Document.tsx",
     rule: "inner-html",
-    text: /^dangerouslySetInnerHTML=\{\{ __html: jsonLd\(props\.data\) \}\}$/,
+    text: /^<script type="application\/ld\+json">\{jsonLd\(props\.data\)\}<\/script>$/,
     reason:
       "the page's JSON-LD, written only by Document's escaping serializer `jsonLd` (#71; ADR 0020, section 2, amended by the owner on 2026-12-05); the other use the ADR allows",
   },
@@ -81,6 +84,12 @@ export const EXCEPTIONS: readonly Exception[] = [
     rule: "global",
     reason:
       "THEME_SCRIPT is the text of that script, which runs in the browser before any island; it is a string here, not a call",
+  },
+  {
+    file: "packages/ui/src/testing/dom.ts",
+    rule: "global",
+    reason:
+      "it makes the document the islands' tests run in; only tests import it, and no page or island does",
   },
   {
     file: "packages/ui/src/styles/checks.ts",
@@ -152,7 +161,12 @@ export function fontNamed(value: string): boolean {
 
 const GLOBAL =
   /(?<![\w.$])(?:document|window)\s*(?:\.|\?\.|\[)|\bglobalThis\.(?:document|window)\b/g;
-const INNER_HTML = /\bdangerouslySetInnerHTML\b/g;
+const INNER_HTML =
+  /<script\b(?![^>]*\/>)|(?<![\w.$])raw\s*\(|<Html\b|(?<![\w.$])html`|\b(?:toHtml|innerHTML|dangerouslySetInnerHTML)\b/g;
+/** What dicra exports that writes markup as it is. */
+const RAW_NAMES = /^(?:type\s+)?(?:raw|Raw|html|Html|toHtml|mount)\b/;
+const DICRA_IMPORT =
+  /\bimport\s+(?!type\b)(?:\{([^}]*)\}|(\*\s*as\s+\w+))\s*from\s*["']dicra(?:\/[\w-]+)?["']/g;
 const STYLE_ATTR = /(?<![\w-])style\s*=|<style\b/g;
 const CLASS_RULE = /(?<![\w$)\]])\.[A-Za-z][\w-]*\s*\{|@(?:media|layer|font-face|container)\b/g;
 const QUERY = /@(?:media|container)\b/;
@@ -422,6 +436,12 @@ function scan(root: string, files: readonly string[]): Found[] {
       });
     }
     if (isCode) {
+      for (const m of read.code.matchAll(DICRA_IMPORT)) {
+        const names = m[2] ?? m[1]?.split(",").find((n) => RAW_NAMES.test(n.trim()));
+        if (names === undefined) continue;
+        const at = read.code.slice(0, m.index).split("\n").length;
+        add(file, at, "inner-html", `imports "${names.trim()}" of dicra, which writes unescaped`);
+      }
       read.code.split("\n").forEach((line, i) => {
         const at = i + 1;
         if (!file.endsWith(".island.tsx")) {
@@ -437,10 +457,10 @@ function scan(root: string, files: readonly string[]): Found[] {
         // Each use is matched with its own text only: from its name to the
         // next use on the line, so an exception's pattern cannot be met by
         // another use or a string beside it.
-        const uses = [...line.matchAll(INNER_HTML)].map((m) => m.index ?? 0);
-        uses.forEach((start, i) => {
-          const own = line.slice(start, uses[i + 1] ?? line.length);
-          add(file, at, "inner-html", "dangerouslySetInnerHTML outside Document", own);
+        const uses = [...line.matchAll(INNER_HTML)];
+        uses.forEach((m, i) => {
+          const own = line.slice(m.index, uses[i + 1]?.index ?? line.length);
+          add(file, at, "inner-html", `"${m[0]}" is written unescaped`, own);
         });
         if (inApp) {
           for (const m of line.matchAll(STYLE_ATTR)) {

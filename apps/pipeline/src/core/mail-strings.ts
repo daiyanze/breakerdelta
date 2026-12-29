@@ -101,6 +101,12 @@ export interface MailStrings extends ConfirmStrings {
     corrected: string;
     withdrawn: string;
     meta: string;
+    /** One sentence over the blocks: how many waves have news. */
+    intro: string;
+    /** A wave's figures in an alert: its height and its independent sources. */
+    line: string;
+    /** How many alert emails a day at most. */
+    note: string;
     manage: string;
     footer: string;
     /** The categories' names by key, as the site shows them. */
@@ -129,7 +135,7 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
     manage: "Manage subscription",
     subject: "Confirm your subscription",
     preview: "One click and the morning edition is yours.",
-    title: "One click and the morning edition is yours.",
+    title: "One more step: confirm your subscription",
     text: "You asked to get the morning edition by email. Confirm, and the first one arrives with the next edition.",
     button: "Confirm my subscription",
     note: "This link works for {hours} hours. If you did not ask for this, do nothing and we will not write again.",
@@ -209,6 +215,9 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       corrected: "Corrected",
       withdrawn: "Summary withdrawn",
       meta: "Height {height}.",
+      intro: "Waves with news for you: {n}.",
+      line: "Height {height}, {sources} independent sources.",
+      note: "At most {n} alert emails a day; the daily, weekly and monthly reports are not counted.",
       manage: "Change what you follow",
       footer: "You get this because you follow waves or categories at {site}.",
       categories: {
@@ -240,7 +249,7 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
     manage: "管理订阅",
     subject: "请确认订阅",
     preview: "点一下，晨间版就会送到你的邮箱。",
-    title: "点一下，晨间版就是你的了。",
+    title: "还差一步：确认你的订阅",
     text: "你申请通过邮件接收晨间版。确认后，下一期出版时第一封就会送到。",
     button: "确认订阅",
     note: "这个链接 {hours} 小时内有效。如果不是你申请的，什么都不用做，我们不会再来信。",
@@ -320,6 +329,9 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       corrected: "有更正",
       withdrawn: "摘要已撤回",
       meta: "浪高 {height}。",
+      intro: "你关注的内容里，有 {n} 道浪有新消息。",
+      line: "浪高 {height}，{sources} 个独立来源。",
+      note: "提醒邮件每天最多 {n} 封，日报、周报、月报不算在内。",
       manage: "修改我关注的内容",
       footer: "你在 {site} 关注了浪或板块，所以收到这封信。",
       categories: {
@@ -350,7 +362,7 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
     manage: "管理訂閱",
     subject: "請確認訂閱",
     preview: "點一下，晨間版就會送到你的郵箱。",
-    title: "點一下，晨間版就是你的了。",
+    title: "還差一步：確認你的訂閱",
     text: "你申請通過郵件接收晨間版。確認後，下一期出版時第一封就會送到。",
     button: "確認訂閱",
     note: "這個連結 {hours} 小時內有效。如果不是你申請的，什麼都不用做，我們不會再來信。",
@@ -430,6 +442,9 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       corrected: "有更正",
       withdrawn: "摘要已撤回",
       meta: "浪高 {height}。",
+      intro: "你關注的內容裡，有 {n} 道浪有新訊息。",
+      line: "浪高 {height}，{sources} 個獨立來源。",
+      note: "提醒郵件每天最多 {n} 封，日報、週報、月報不算在內。",
       manage: "修改我關注的內容",
       footer: "你在 {site} 關注了浪或板塊，所以收到這封信。",
       categories: {
@@ -460,7 +475,7 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
     manage: "配信設定",
     subject: "購読を確認してください",
     preview: "ワンクリックで朝刊があなたのもとに届きます。",
-    title: "ワンクリックで、朝刊はあなたのものです。",
+    title: "あと一歩：購読を確認してください",
     text: "朝刊をメールで受け取るお申し込みがありました。確認すると、次の版から最初の一通が届きます。",
     button: "購読を確認する",
     note: "このリンクは {hours} 時間有効です。お申し込みに覚えがなければ、何もしなくてかまいません。こちらから再びご連絡することはありません。",
@@ -540,6 +555,9 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       corrected: "訂正があります",
       withdrawn: "要約を取り下げました",
       meta: "波高 {height}。",
+      intro: "フォロー中の内容で、{n} 件の波に動きがありました。",
+      line: "波高 {height}、独立した情報源 {sources}。",
+      note: "お知らせメールは 1 日 {n} 通までです。日報・週報・月報は数に含みません。",
       manage: "フォローを変更する",
       footer: "{site} で波や分野をフォローされたため、このメールをお送りしています。",
       categories: {

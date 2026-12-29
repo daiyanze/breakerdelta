@@ -1,0 +1,100 @@
+/*
+ * The landing page's 404 page (owner, 2026-12-28): everything in one
+ * centred column. The number is `display` at the masthead's weight; its
+ * zero is the curled-up cat, set on the digits' baseline, and the gull
+ * stands on the last four, so the number keeps room above itself for the
+ * gull. The mascots are sized in the number's own em, so they keep their
+ * place at every width. The markup is `LandingNotFound.tsx`.
+ */
+@layer patterns {
+  .LandingNotFound {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+    padding-block: var(--space-5) var(--space-8);
+    text-align: center;
+  }
+
+  .LandingNotFound-number {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: var(--landing-not-found-number-gap);
+    max-width: 100%;
+    margin: 0;
+    padding-block-start: var(--landing-not-found-headroom);
+    font-family: var(--font-display);
+    font-size: clamp(
+      var(--landing-not-found-number-min),
+      var(--landing-not-found-number-fluid),
+      var(--landing-not-found-number-max)
+    );
+    font-weight: var(--type-masthead-weight);
+    line-height: var(--landing-not-found-number-line);
+    letter-spacing: var(--landing-not-found-number-tracking);
+  }
+
+  .LandingNotFound-digit {
+    position: relative;
+    display: inline-block;
+  }
+
+  .LandingNotFound-zero {
+    flex: none;
+    inline-size: var(--landing-not-found-cat-width);
+    transform: translateY(var(--landing-not-found-cat-sink));
+  }
+
+  .LandingNotFound-gull {
+    position: absolute;
+    inset-inline-end: var(--landing-not-found-gull-end);
+    inset-block-end: var(--landing-not-found-gull-rise);
+    inline-size: var(--landing-not-found-gull-width);
+  }
+
+  .LandingNotFound-zero .Mascot,
+  .LandingNotFound-gull .Mascot {
+    inline-size: 100%;
+    overflow: visible;
+  }
+
+  .LandingNotFound-title {
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--phone-section-size);
+    font-weight: var(--type-headline-2-weight);
+    line-height: var(--type-headline-2-line);
+    letter-spacing: var(--type-headline-2-tracking);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      font-size: var(--type-headline-2-size);
+    }
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-weight: var(--cjk-headline-weight);
+      line-height: var(--cjk-title-line);
+      letter-spacing: var(--cjk-title-tracking);
+    }
+  }
+
+  .LandingNotFound-text {
+    max-width: min(100%, var(--landing-not-found-measure));
+    margin: 0;
+    color: var(--ink-2);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .LandingNotFound-ways {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    max-width: 100%;
+  }
+}

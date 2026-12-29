@@ -1,0 +1,31 @@
+/*
+ * The search over the desk's source groups (ADR 0046, step 3): dicra's text
+ * field with how many rows show at the row's end. The markup is
+ * `DeskFind.island.tsx`.
+ */
+@layer patterns {
+  .DeskFind {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-3) var(--space-5);
+    margin-block-end: var(--space-4);
+
+    &[hidden] {
+      display: none;
+    }
+
+    & .fld input {
+      min-height: var(--control-min-height);
+    }
+  }
+
+  .DeskFind-count {
+    margin: 0;
+    margin-inline-start: auto;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    font-variant-numeric: tabular-nums;
+  }
+}

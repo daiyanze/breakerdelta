@@ -73,6 +73,21 @@ describe("migrate", () => {
     expect(has()).toBe(1);
   });
 
+  test("0029 numbers the finished runs it finds from 1, in slot order", () => {
+    const sqlite = new SQLite(":memory:");
+    const at = MIGRATIONS.findIndex((m) => m.name === "0029_issues.sql");
+    migrate(sqlite, MIGRATIONS.slice(0, at));
+    const add = sqlite.prepare("INSERT INTO runs (slot, status, started_at) VALUES (?, ?, 0)");
+    add.run("20261202T0100", "done");
+    add.run("20261201T0100", "done");
+    add.run("20261201T0200", "failed");
+    migrate(sqlite, MIGRATIONS.slice(0, at + 1));
+    expect(sqlite.query("SELECT slot, number FROM issues ORDER BY number").all()).toEqual([
+      { slot: "20261201T0100", number: 1 },
+      { slot: "20261202T0100", number: 2 },
+    ]);
+  });
+
   test("a failing migration leaves nothing behind and is not recorded", () => {
     const sqlite = new SQLite(":memory:");
     const bad = [

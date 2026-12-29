@@ -10,22 +10,20 @@
  * props; hover and focus are not states, the screenshot run moves the
  * pointer and the focus (section 12).
  */
-import { type ComponentType, h, type VNode } from "preact";
+import { type JSX, jsx } from "dicra/jsx-runtime";
 import aboutComicStates from "../patterns/AboutComic/AboutComic.states.tsx";
-import backIssuesStates from "../patterns/BackIssues/BackIssues.states.tsx";
 import bandStates from "../patterns/Band/Band.states.tsx";
-import beatCardStates from "../patterns/BeatCard/BeatCard.states.tsx";
-import beatDirectoryStates from "../patterns/BeatDirectory/BeatDirectory.states.tsx";
-import beatTileStates from "../patterns/BeatTile/BeatTile.states.tsx";
 import changeRowStates from "../patterns/ChangeRow/ChangeRow.states.tsx";
 import changeRowsStates from "../patterns/ChangeRows/ChangeRows.states.tsx";
 import clippingStates from "../patterns/Clipping/Clipping.states.tsx";
 import clippingsStates from "../patterns/Clippings/Clippings.states.tsx";
+import colophonStates from "../patterns/Colophon/Colophon.states.tsx";
 import consentBarStates from "../patterns/ConsentBar/ConsentBar.states.tsx";
+import dataDeskStates from "../patterns/DataDesk/DataDesk.states.tsx";
 import dataLinksStates from "../patterns/DataLinks/DataLinks.states.tsx";
-import dateStripStates from "../patterns/DateStrip/DateStrip.states.tsx";
 import deskBarStates from "../patterns/DeskBar/DeskBar.states.tsx";
 import deskFieldStates from "../patterns/DeskField/DeskField.states.tsx";
+import deskFindStates from "../patterns/DeskFind/DeskFind.states.tsx";
 import deskListStates from "../patterns/DeskList/DeskList.states.tsx";
 import deskMailStates from "../patterns/DeskMail/DeskMail.states.tsx";
 import deskPreviewStates from "../patterns/DeskPreview/DeskPreview.states.tsx";
@@ -33,60 +31,41 @@ import deskRowStates from "../patterns/DeskRow/DeskRow.states.tsx";
 import deskSettingStates from "../patterns/DeskSetting/DeskSetting.states.tsx";
 import deskSetupStates from "../patterns/DeskSetup/DeskSetup.states.tsx";
 import deskSignInStates from "../patterns/DeskSignIn/DeskSignIn.states.tsx";
+import deskTableStates from "../patterns/DeskTable/DeskTable.states.tsx";
 import deskTabsStates from "../patterns/DeskTabs/DeskTabs.states.tsx";
 import docsPageStates from "../patterns/DocsPage/DocsPage.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
-import editionPaperStates from "../patterns/EditionPaper/EditionPaper.states.tsx";
 import emptyStateStates from "../patterns/EmptyState/EmptyState.states.tsx";
-import firstSeenStates from "../patterns/FirstSeen/FirstSeen.states.tsx";
 import footerStates from "../patterns/Footer/Footer.states.tsx";
-import frontBlocksStates from "../patterns/FrontBlocks/FrontBlocks.states.tsx";
-import headlineStates from "../patterns/Headline/Headline.states.tsx";
+import frontSheetStates from "../patterns/FrontSheet/FrontSheet.states.tsx";
 import independentSourcesStates from "../patterns/IndependentSources/IndependentSources.states.tsx";
-import indexStates from "../patterns/Index/Index.states.tsx";
-import indexRowStates from "../patterns/IndexRow/IndexRow.states.tsx";
-import landingCallStates from "../patterns/LandingCall/LandingCall.states.tsx";
-import landingHeroStates from "../patterns/LandingHero/LandingHero.states.tsx";
+import issueCalendarStates from "../patterns/IssueCalendar/IssueCalendar.states.tsx";
+import landingFrontStates from "../patterns/LandingFront/LandingFront.states.tsx";
+import landingNameplateStates from "../patterns/LandingNameplate/LandingNameplate.states.tsx";
+import landingNotFoundStates from "../patterns/LandingNotFound/LandingNotFound.states.tsx";
 import languageMenuStates from "../patterns/LanguageMenu/LanguageMenu.states.tsx";
 import mailAnswerStates from "../patterns/MailAnswer/MailAnswer.states.tsx";
 import mascotStates from "../patterns/Mascot/Mascot.states.tsx";
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
-import mosaicStates from "../patterns/Mosaic/Mosaic.states.tsx";
-import newsBoxStates from "../patterns/NewsBox/NewsBox.states.tsx";
 import newsImageStates from "../patterns/NewsImage/NewsImage.states.tsx";
-import newsstandStates from "../patterns/Newsstand/Newsstand.states.tsx";
-import newsstandCatStates from "../patterns/NewsstandCat/NewsstandCat.states.tsx";
-import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
-import nextWavesStates from "../patterns/NextWaves/NextWaves.states.tsx";
-import notFoundStates from "../patterns/NotFound/NotFound.states.tsx";
+import oldIssuesStates from "../patterns/OldIssues/OldIssues.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
-import rankingStates from "../patterns/Ranking/Ranking.states.tsx";
-import relatedWavesStates from "../patterns/RelatedWaves/RelatedWaves.states.tsx";
 import reportIssueStates from "../patterns/ReportIssue/ReportIssue.states.tsx";
-import reportsStates from "../patterns/Reports/Reports.states.tsx";
 import runYourOwnStates from "../patterns/RunYourOwn/RunYourOwn.states.tsx";
-import scanHistoryStates from "../patterns/ScanHistory/ScanHistory.states.tsx";
 import searchBoxStates from "../patterns/SearchBox/SearchBox.states.tsx";
 import searchNoneStates from "../patterns/SearchNone/SearchNone.states.tsx";
 import searchResultsStates from "../patterns/SearchResults/SearchResults.states.tsx";
-import sectionNavStates from "../patterns/SectionNav/SectionNav.states.tsx";
-import sourceEchoesStates from "../patterns/SourceEchoes/SourceEchoes.states.tsx";
-import sourceHeaderStates from "../patterns/SourceHeader/SourceHeader.states.tsx";
 import sourceListStates from "../patterns/SourceList/SourceList.states.tsx";
-import sourceMembersStates from "../patterns/SourceMembers/SourceMembers.states.tsx";
 import sourceRowStates from "../patterns/SourceRow/SourceRow.states.tsx";
 import sourceTileStates from "../patterns/SourceTile/SourceTile.states.tsx";
+import storySheetStates from "../patterns/StorySheet/StorySheet.states.tsx";
 import subscribeFormStates from "../patterns/SubscribeForm/SubscribeForm.states.tsx";
 import subscriptionPrefsStates from "../patterns/SubscriptionPrefs/SubscriptionPrefs.states.tsx";
 import textPageStates from "../patterns/TextPage/TextPage.states.tsx";
-import tideTableStates from "../patterns/TideTable/TideTable.states.tsx";
 import topicHeaderStates from "../patterns/TopicHeader/TopicHeader.states.tsx";
 import waveArtStates from "../patterns/WaveArt/WaveArt.states.tsx";
-import waveEchoesStates from "../patterns/WaveEchoes/WaveEchoes.states.tsx";
 import waveHeightStates from "../patterns/WaveHeight/WaveHeight.states.tsx";
-import waveLifeStates from "../patterns/WaveLife/WaveLife.states.tsx";
 import wavePeekStates from "../patterns/WavePeek/WavePeek.states.tsx";
-import waveStepsStates from "../patterns/WaveSteps/WaveSteps.states.tsx";
 import whatHappenedStates from "../patterns/WhatHappened/WhatHappened.states.tsx";
 import whoDoesWhatStates from "../patterns/WhoDoesWhat/WhoDoesWhat.states.tsx";
 import buttonStates from "../primitives/Button/Button.states.tsx";
@@ -95,7 +74,7 @@ import filtersStates from "../primitives/Filters/Filters.states.tsx";
 import noticeStates from "../primitives/Notice/Notice.states.tsx";
 import searchEntryStates from "../primitives/SearchEntry/SearchEntry.states.tsx";
 import themeSwitchStates from "../primitives/ThemeSwitch/ThemeSwitch.states.tsx";
-import type { States } from "../runtime/index.ts";
+import type { Component, States } from "../runtime/index.ts";
 import type { Theme } from "../tokens/index.ts";
 
 /** The layers a component lives in, first to last. */
@@ -113,14 +92,14 @@ export interface CatalogEntry {
   /** The state names, in the order the states file declares them. */
   states: readonly string[];
   /** The component in one of its states. */
-  render(state: string): VNode;
+  render(state: string): JSX.Element;
 }
 
 /** The themes every state is shown in. */
 export const THEMES: readonly Theme[] = ["light", "dark"];
 
 function entry<P>(name: string, layer: ComponentLayer, declared: States<P>): CatalogEntry {
-  const component = declared.component as ComponentType<P> & { islandName?: string };
+  const component = declared.component as Component<P> & { islandName?: string };
   return {
     name,
     layer,
@@ -129,7 +108,10 @@ function entry<P>(name: string, layer: ComponentLayer, declared: States<P>): Cat
     render(state) {
       const props = declared.states[state];
       if (props === undefined) throw new Error(`${name} has no state "${state}"`);
-      return h(declared.component as ComponentType<object>, props as object);
+      return jsx(
+        declared.component as (props: object) => JSX.Element,
+        props as Record<string, unknown>,
+      );
     },
   };
 }
@@ -142,72 +124,49 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Notice", "primitives", noticeStates),
   entry("SearchEntry", "primitives", searchEntryStates),
   entry("ThemeSwitch", "primitives", themeSwitchStates),
-  entry("BackIssues", "patterns", backIssuesStates),
   entry("Band", "patterns", bandStates),
-  entry("BeatCard", "patterns", beatCardStates),
-  entry("BeatDirectory", "patterns", beatDirectoryStates),
-  entry("BeatTile", "patterns", beatTileStates),
   entry("ChangeRow", "patterns", changeRowStates),
   entry("ChangeRows", "patterns", changeRowsStates),
   entry("Clipping", "patterns", clippingStates),
   entry("Clippings", "patterns", clippingsStates),
-  entry("DateStrip", "patterns", dateStripStates),
   entry("EchoStack", "patterns", echoStackStates),
-  entry("EditionPaper", "patterns", editionPaperStates),
   entry("EmptyState", "patterns", emptyStateStates),
-  entry("Headline", "patterns", headlineStates),
-  entry("Index", "patterns", indexStates),
-  entry("IndexRow", "patterns", indexRowStates),
-  entry("LandingCall", "patterns", landingCallStates),
-  entry("LandingHero", "patterns", landingHeroStates),
+  entry("FrontSheet", "patterns", frontSheetStates),
+  entry("StorySheet", "patterns", storySheetStates),
+  entry("IssueCalendar", "patterns", issueCalendarStates),
+  entry("LandingFront", "patterns", landingFrontStates),
+  entry("LandingNameplate", "patterns", landingNameplateStates),
+  entry("LandingNotFound", "patterns", landingNotFoundStates),
   entry("LanguageMenu", "patterns", languageMenuStates),
   entry("Mascot", "patterns", mascotStates),
   entry("Masthead", "patterns", mastheadStates),
   entry("NewsImage", "patterns", newsImageStates),
   entry("WaveArt", "patterns", waveArtStates),
-  entry("Mosaic", "patterns", mosaicStates),
-  entry("FrontBlocks", "patterns", frontBlocksStates),
-  entry("SectionNav", "patterns", sectionNavStates),
   entry("ReportIssue", "patterns", reportIssueStates),
-  entry("Ranking", "patterns", rankingStates),
-  entry("Reports", "patterns", reportsStates),
-  entry("NewsBox", "patterns", newsBoxStates),
-  entry("Newsstand", "patterns", newsstandStates),
-  entry("NewsstandCat", "patterns", newsstandCatStates),
   entry("ConsentBar", "patterns", consentBarStates),
-  entry("NextEdition", "patterns", nextEditionStates),
-  entry("NotFound", "patterns", notFoundStates),
+  entry("Colophon", "patterns", colophonStates),
+  entry("OldIssues", "patterns", oldIssuesStates),
   entry("PageHero", "patterns", pageHeroStates),
   entry("TextPage", "patterns", textPageStates),
   entry("DocsPage", "patterns", docsPageStates),
-  entry("RelatedWaves", "patterns", relatedWavesStates),
   entry("SearchBox", "patterns", searchBoxStates),
   entry("SearchNone", "patterns", searchNoneStates),
   entry("SearchResults", "patterns", searchResultsStates),
   entry("SourceTile", "patterns", sourceTileStates),
   entry("SourceRow", "patterns", sourceRowStates),
   entry("SourceList", "patterns", sourceListStates),
-  entry("SourceHeader", "patterns", sourceHeaderStates),
-  entry("ScanHistory", "patterns", scanHistoryStates),
-  entry("SourceEchoes", "patterns", sourceEchoesStates),
-  entry("SourceMembers", "patterns", sourceMembersStates),
   entry("AboutComic", "patterns", aboutComicStates),
   entry("WaveHeight", "patterns", waveHeightStates),
   entry("IndependentSources", "patterns", independentSourcesStates),
-  entry("WaveSteps", "patterns", waveStepsStates),
   entry("WhoDoesWhat", "patterns", whoDoesWhatStates),
   entry("RunYourOwn", "patterns", runYourOwnStates),
+  entry("DataDesk", "patterns", dataDeskStates),
   entry("DataLinks", "patterns", dataLinksStates),
   entry("Footer", "patterns", footerStates),
   entry("SubscribeForm", "patterns", subscribeFormStates),
   entry("MailAnswer", "patterns", mailAnswerStates),
   entry("SubscriptionPrefs", "patterns", subscriptionPrefsStates),
-  entry("TideTable", "patterns", tideTableStates),
   entry("TopicHeader", "patterns", topicHeaderStates),
-  entry("FirstSeen", "patterns", firstSeenStates),
-  entry("NextWaves", "patterns", nextWavesStates),
-  entry("WaveEchoes", "patterns", waveEchoesStates),
-  entry("WaveLife", "patterns", waveLifeStates),
   entry("WavePeek", "patterns", wavePeekStates),
   entry("WhatHappened", "patterns", whatHappenedStates),
   entry("DeskBar", "patterns", deskBarStates),
@@ -218,6 +177,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("DeskSignIn", "patterns", deskSignInStates),
   entry("DeskRow", "patterns", deskRowStates),
   entry("DeskField", "patterns", deskFieldStates),
+  entry("DeskFind", "patterns", deskFindStates),
+  entry("DeskTable", "patterns", deskTableStates),
   entry("DeskList", "patterns", deskListStates),
   entry("DeskPreview", "patterns", deskPreviewStates),
 ];

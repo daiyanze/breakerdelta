@@ -17,6 +17,15 @@ weekly and monthly report pages (`apps/web`). Not an island.
 
 ## Props
 
+- `heading`, `lede`, `top`, `categories`, `fresh` (owner's prototype,
+  2026-12-28): the newspaper's page. A head with a way back to the back
+  issues, the kind's name as the one `h1` and the period; one sentence of
+  the period's figures; the kinds on a line. The article (its title an
+  `h2`) and under it the tallest waves, ranked with a numeral, a sentence
+  and their figures, in a wide column; a rail behind a thin rule with the
+  waves by category as bars and the newly formed waves. The past issues
+  open from one line under the kinds at every width.
+
 - `id`: the headline's id, which names the article.
 - `kinds`: `label` (read out) and `items` (`href`, `label`, `current`).
 - `archive`: `title` (read out), `toggle` (the phone's closed line) and
@@ -45,6 +54,8 @@ weekly and monthly report pages (`apps/web`). Not an island.
 Every text is finished text in the page's language, rendered as text.
 
 ## States
+
+- `sheet`: the newspaper's page, with the head, the ranked waves and the rail.
 
 - `default`: three paragraphs, past issues, other waves.
 - `image`: with a news image.

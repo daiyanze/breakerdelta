@@ -278,6 +278,7 @@ export async function drainQueue(
           lines: await alertLines(deps, send.id, reader.id),
           followHref: followLinks(await readerLink(deps, FOLLOW_PATH, reader)),
           manageHref: await readerLink(deps, "/subscription", reader),
+          perDay: settings.alertMailsPerDay,
         });
       } else if (send.kind === "weekly" || send.kind === "morning" || send.kind === "monthly") {
         mail = await renderEdition(send.kind, {

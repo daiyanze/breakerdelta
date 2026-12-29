@@ -1,0 +1,668 @@
+/*
+ * The landing page's front page (owner, 2026-12-28): a newspaper front page
+ * in one column of the page's width. The banner headline and its deck are
+ * centred; under them three rows on a grid of six columns from 960px, each
+ * part two or four columns wide, and one column on phones. No rule between
+ * the parts: a part is told apart by its `tint` ground (the picture, the
+ * news), its dashed border (the coupon) or its label, a word with a row of
+ * ticks after it. The markup is `LandingFront.tsx`.
+ */
+@layer patterns {
+  .LandingFront {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+    padding-block: var(--space-5) var(--space-8);
+  }
+
+  .LandingFront-banner {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(
+      var(--landing-front-banner-min),
+      var(--landing-front-banner-fluid),
+      var(--landing-front-banner-max)
+    );
+    font-weight: var(--type-masthead-weight);
+    line-height: var(--landing-front-banner-line);
+    letter-spacing: var(--type-headline-2-tracking);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.25em;
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    &:lang(zh),
+    &:lang(ja) {
+      column-gap: 0;
+      font-weight: var(--cjk-headline-weight);
+      letter-spacing: var(--cjk-title-tracking);
+    }
+  }
+
+  .LandingFront-banner span {
+    max-width: 100%;
+  }
+
+  .LandingFront-deck {
+    max-width: 34em;
+    margin: calc(var(--space-5) - var(--space-7)) auto 0;
+    font-family: var(--font-display);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-clip-headline-weight);
+    line-height: var(--type-lead-body-line);
+    text-align: center;
+    text-wrap: balance;
+
+    @media (min-width: 960px) {
+      font-size: var(--type-kicker-size);
+    }
+  }
+
+  .LandingFront-deck::after {
+    content: "";
+    display: block;
+    inline-size: var(--landing-front-deck-rule);
+    margin: var(--space-4) auto 0;
+    border-block-start: calc(var(--rule-thin) * 1.5) solid var(--ink);
+  }
+
+  .LandingFront-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-6) var(--landing-front-column-gap);
+    }
+  }
+
+  @media (min-width: 960px) {
+    .LandingFront-article,
+    .LandingFront-coupon,
+    .LandingFront-sea {
+      grid-column: span 2;
+    }
+
+    .LandingFront-wave,
+    .LandingFront-news,
+    .LandingFront-notices {
+      grid-column: span 4;
+    }
+
+    .LandingFront-row > [data-alone] {
+      grid-column: 2 / span 4;
+    }
+  }
+
+  /* A part's label: the word, then a row of ticks to the part's edge. */
+  .LandingFront-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--type-small-size);
+    font-weight: var(--type-masthead-weight);
+    line-height: 1;
+    white-space: nowrap;
+
+    &:lang(zh),
+    &:lang(ja) {
+      letter-spacing: var(--landing-front-label-tracking);
+    }
+  }
+
+  .LandingFront-label::after {
+    content: "";
+    flex: 1;
+    block-size: var(--landing-front-dots);
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--ink) 0 var(--rule-dashed),
+      transparent var(--rule-dashed) calc(var(--rule-dashed) * 2.5)
+    );
+    opacity: 0.55;
+  }
+
+  /* The article. */
+  .LandingFront-article-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-clip-headline-size);
+    font-weight: var(--type-headline-3-weight);
+    line-height: var(--type-kicker-line);
+    text-wrap: balance;
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-weight: var(--cjk-headline-weight);
+    }
+  }
+
+  .LandingFront-article p {
+    margin: var(--space-2) 0 0;
+    line-height: var(--cjk-body-line);
+    text-indent: 2em;
+    hyphens: auto;
+  }
+
+  .LandingFront-article p:first-of-type {
+    margin-block-start: var(--space-3);
+    text-indent: 0;
+  }
+
+  .LandingFront-article p:first-of-type::first-letter {
+    float: inline-start;
+    padding: 0.04em 0.1em 0 0;
+    font-family: var(--font-display);
+    font-size: 3.4em;
+    font-weight: var(--type-masthead-weight);
+    line-height: 1;
+  }
+
+  /* A kana set large reads as a mark, not a letter: Japanese starts plain. */
+  .LandingFront-article:lang(ja) p:first-of-type::first-letter {
+    float: none;
+    padding: 0;
+    font: inherit;
+  }
+
+  .LandingFront-article:lang(zh) p,
+  .LandingFront-article:lang(ja) p {
+    text-align: justify;
+    line-break: strict;
+  }
+
+  .LandingFront-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: var(--space-5);
+  }
+
+  /* The picture of one wave. */
+  .LandingFront-wave {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-5) var(--space-4) var(--space-4);
+    background: var(--tint);
+
+    @media (min-width: 960px) {
+      padding: var(--space-6) var(--space-6) var(--space-4);
+    }
+  }
+
+  .LandingFront-stamp {
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline-end: var(--space-4);
+    display: grid;
+    place-items: center;
+    inline-size: var(--landing-front-stamp);
+    block-size: var(--landing-front-stamp);
+    margin: 0;
+    border: var(--stamp-border) solid var(--red);
+    border-radius: var(--radius-round);
+    color: var(--red);
+    font-family: var(--font-display);
+    font-size: var(--type-kicker-size);
+    font-weight: var(--type-masthead-weight);
+    line-height: 1;
+    text-align: center;
+    transform: rotate(-12deg);
+  }
+
+  .LandingFront-kicker {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    font-weight: var(--type-label-weight);
+  }
+
+  .LandingFront-wave-headline {
+    max-width: calc(100% - var(--landing-front-stamp) - var(--space-3));
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-clip-headline-size);
+    font-weight: var(--type-headline-3-weight);
+    line-height: var(--type-kicker-line);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      font-size: var(--type-headline-3-size);
+    }
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-weight: var(--cjk-headline-weight);
+    }
+  }
+
+  .LandingFront-wave-headline a,
+  .LandingFront-lead-headline a,
+  .LandingFront-more-headline a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .LandingFront-go,
+  .LandingFront-row-name {
+    color: inherit;
+  }
+
+  .LandingFront-wave-headline a:hover,
+  .LandingFront-lead-headline a:hover,
+  .LandingFront-more-headline a:hover {
+    text-decoration: underline;
+  }
+
+  .LandingFront-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--type-small-size);
+    font-weight: var(--type-label-weight);
+  }
+
+  .LandingFront-chart {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--landing-front-chart-phone);
+    margin-block-start: auto;
+    padding-block-start: var(--space-4);
+    overflow: visible;
+
+    @media (min-width: 960px) {
+      block-size: var(--landing-front-chart);
+    }
+  }
+
+  .LandingFront-water {
+    fill: var(--blue);
+    fill-opacity: 0.22;
+  }
+
+  .LandingFront-line {
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: var(--rule-dashed);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .LandingFront-caption {
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+  }
+
+  /* Today's news. */
+  .LandingFront-news {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-4);
+    background: var(--tint);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-5) var(--landing-front-column-gap);
+      padding: var(--space-6);
+    }
+  }
+
+  .LandingFront-news > .LandingFront-label,
+  .LandingFront-go {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .LandingFront-go {
+    display: inline-flex;
+    align-items: center;
+    justify-self: end;
+    min-height: var(--control-min-height);
+    font-weight: var(--type-label-weight);
+  }
+
+  .LandingFront-lead-headline {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-clip-headline-size);
+    font-weight: var(--type-headline-3-weight);
+    line-height: var(--type-kicker-line);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      font-size: var(--type-headline-3-size);
+    }
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-weight: var(--cjk-headline-weight);
+    }
+  }
+
+  .LandingFront-summary {
+    display: -webkit-box;
+    margin: var(--space-3) 0 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 7;
+    line-clamp: 7;
+  }
+
+  .LandingFront-meta {
+    margin: var(--space-2) 0 0;
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+  }
+
+  .LandingFront-more {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .LandingFront-more-headline {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-clip-headline-weight);
+    line-height: var(--type-kicker-line);
+    overflow-wrap: anywhere;
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-weight: var(--cjk-headline-weight);
+    }
+  }
+
+  .LandingFront-more .LandingFront-meta {
+    margin-block-start: var(--space-1);
+  }
+
+  /* The coupon. */
+  .LandingFront-coupon {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    align-self: start;
+    padding: var(--space-5) var(--space-4) var(--space-4);
+    border: var(--rule-dashed) dashed var(--ink);
+
+    @media (min-width: 960px) {
+      padding-inline: var(--space-5);
+    }
+  }
+
+  .LandingFront-scissors {
+    position: absolute;
+    inset-block-start: -0.7em;
+    inset-inline-start: var(--space-5);
+    padding-inline: var(--space-1);
+    background: var(--paper);
+    font-size: var(--type-clip-headline-size);
+    line-height: 1;
+    transform: rotate(-8deg);
+  }
+
+  .LandingFront-gull {
+    position: absolute;
+    inset-block-start: calc(var(--landing-front-gull) * -0.55);
+    inset-inline-end: calc(var(--space-2) * -1);
+    inline-size: var(--landing-front-gull);
+    pointer-events: none;
+
+    @media (min-width: 960px) {
+      inset-inline-end: calc(var(--space-5) * -1);
+    }
+  }
+
+  .LandingFront-gull .Mascot {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .LandingFront-coupon-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-headline-3-size);
+    font-weight: var(--type-masthead-weight);
+    line-height: var(--type-clip-headline-line);
+    text-align: center;
+
+    &:lang(zh),
+    &:lang(ja) {
+      letter-spacing: 0.2em;
+    }
+  }
+
+  .LandingFront-coupon-text {
+    margin: 0;
+    font-size: var(--type-small-size);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* The form's own label is the coupon's line: at the text's size, centred. */
+  .LandingFront-coupon .SubscribeForm-label {
+    font-family: var(--font-body);
+    font-size: var(--type-small-size);
+    font-weight: var(--type-body-weight);
+    line-height: var(--type-small-line);
+    letter-spacing: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .LandingFront-coupon > .Button {
+    align-self: center;
+  }
+
+  .LandingFront-fine {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* The sea report. */
+  .LandingFront-figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .LandingFront-figures div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-1);
+  }
+
+  .LandingFront-figures dt {
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+  }
+
+  .LandingFront-figures dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(
+      var(--landing-front-figure-min),
+      var(--landing-front-figure-fluid),
+      var(--landing-front-figure-max)
+    );
+    font-weight: var(--type-masthead-weight);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .LandingFront-sea-note {
+    margin: var(--space-4) 0 0;
+    font-size: var(--type-small-size);
+  }
+
+  /* The classified notices. */
+  .LandingFront-ads {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .LandingFront-ad {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border: calc(var(--rule-thin) * 1.5) solid var(--ink);
+  }
+
+  .LandingFront-ad:nth-child(2) {
+    border: var(--rule-heavy) double var(--ink);
+    text-align: center;
+  }
+
+  .LandingFront-ad:nth-child(3) {
+    background: var(--tint);
+  }
+
+  .LandingFront-ad-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-headline-3-weight);
+    line-height: var(--type-kicker-line);
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-weight: var(--cjk-headline-weight);
+    }
+  }
+
+  .LandingFront-ad-text {
+    flex: 1;
+    margin: 0;
+    font-size: var(--type-label-size);
+    opacity: 0.8;
+  }
+
+  .LandingFront-code {
+    overflow-x: auto;
+    padding: var(--space-2) var(--space-3);
+    background: var(--tint);
+    color: var(--ink);
+    font-size: var(--type-label-size);
+    text-align: start;
+  }
+
+  .LandingFront-ad:nth-child(3) .LandingFront-code {
+    background: var(--paper);
+  }
+
+  .LandingFront-code pre {
+    margin: 0;
+  }
+
+  .LandingFront-ad .Button {
+    align-self: start;
+  }
+
+  .LandingFront-ad:nth-child(2) .Button {
+    align-self: center;
+  }
+
+  /* The index. */
+  .LandingFront-rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--landing-front-column-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  /* On phones a row is the name, then its note under it; the dots come with the columns. */
+  .LandingFront-rows li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-2);
+
+    @media (min-width: 960px) {
+      flex-wrap: nowrap;
+    }
+  }
+
+  .LandingFront-row-name {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    font-family: var(--font-display);
+    font-weight: var(--type-headline-3-weight);
+  }
+
+  .LandingFront-live {
+    padding: 0 var(--space-2);
+    background: var(--sun);
+    color: var(--on-sun);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    white-space: nowrap;
+  }
+
+  .LandingFront-leader {
+    display: none;
+    flex: 1;
+    min-inline-size: var(--space-4);
+    border-block-end: var(--rule-dashed) dotted var(--ink-2);
+    transform: translateY(-0.3em);
+
+    @media (min-width: 960px) {
+      display: block;
+    }
+  }
+
+  .LandingFront-row-note {
+    flex-basis: 100%;
+    margin-block-end: var(--space-3);
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+
+    @media (min-width: 960px) {
+      flex-basis: auto;
+      margin-block-end: 0;
+      text-align: end;
+    }
+  }
+}

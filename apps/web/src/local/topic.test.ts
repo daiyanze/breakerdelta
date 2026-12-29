@@ -3,7 +3,7 @@ import type { Language } from "@bd/contracts";
 import { type Edition, type ReadQueries, type TopicPage, TopicPageSchema } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { prefixOf } from "../core/languages.ts";
-import { FIRST_SEEN_ROWS } from "../core/pages/first-seen.ts";
+import { STORY_FIRST, STORY_REPORTS, STORY_SOURCES } from "../core/pages/story.ts";
 import { createSite } from "../core/site.ts";
 
 // #125 and the redesign of 2026-12-22: the topic page, from the read contracts. The site core
@@ -40,15 +40,12 @@ async function changed(
 }
 
 const main = (html: string) => html.slice(html.indexOf("<main"), html.indexOf("</main>") + 7);
-/** What the water says before anyone moves its mark: the height, when, and what was known. */
-const told = (html: string) => {
-  const from = html.indexOf('<div class="WaveScrub-told">');
-  const words = html.slice(from, html.indexOf("</div>", from));
-  return [...words.matchAll(/>([^<>]+)</g)].map((m) => (m[1] ?? "").replaceAll("\u00a0", " "));
-};
+/** The rail's facts, in order. */
+const facts = (html: string) =>
+  [...html.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map((x) => [x[1], x[2]]);
 
 describe("the topic page", () => {
-  test("in this order: the headline and the summary, the wave, who had it first, what to read next", async () => {
+  test("in this order: the section's line, the headline, its deck; the text and the reports beside the rail; the stories beside it", async () => {
     const res = await get(createFixtureReadQueries("busy"), `/topic/${SLUG}`);
     expect(res.status).toBe(200);
     const html = await res.text();
@@ -57,20 +54,51 @@ describe("the topic page", () => {
       "<title>Chipmaker board rules out bringing back its founder CEO · Breaker Delta</title>",
     );
     expect(m).toStartWith(
-      '<main class="page" id="main" tabindex="-1"><section class="TopicHeader" aria-labelledby="topic-title">',
+      '<main class="page" id="main" tabindex="-1"><article class="StorySheet" aria-labelledby="topic-title">',
     );
+    // The newspaper's story page (owner's prototype, 2026-12-28): the section with its page, and the way back.
+    expect(m).toContain(
+      '<p class="StorySheet-kicker"><a class="StorySheet-section" href="/section/infrastructure-chips">Page 7, Infrastructure and chips</a><a class="StorySheet-section" href="/">Back to the front page</a></p>',
+    );
+    // The summary's first sentence is the deck; the text starts after it.
+    const deck = /<p class="StorySheet-deck" lang="en">([^<]+)<\/p>/.exec(m)?.[1] ?? "";
+    const text = /<p class="TopicHeader-body" lang="en">([^<]+)<\/p>/.exec(m)?.[1] ?? "";
+    expect(deck).toEndWith(".");
+    expect(text).not.toBe("");
+    expect(text).not.toContain(deck);
+    expect(m).toContain('<p class="StorySheet-byline">6 independent sources, 31 echoes</p>');
+    expect(m).toContain(
+      '<div class="StorySheet-main"><section class="TopicHeader" aria-labelledby="topic-title" data-sheet>',
+    );
+    // The rail: what the read model says of the wave.
+    expect(facts(m)).toEqual([
+      ["Height now", "196"],
+      ["High water", "205, Nov 13"],
+      ["Became a wave", "Nov 12"],
+      ["From first report to wave", "1 h"],
+      ["Ahead of the mainstream press", "3 h"],
+    ]);
     expect([...m.matchAll(/aria-labelledby="([^"]+)"/g)].map((x) => x[1])).toEqual([
       "topic-title",
-      "topic-life",
-      "first-seen",
-      "next-waves",
+      "topic-title",
+      "topic-title-reports",
+    ]);
+    // The rail's blocks, then the reports, in the page's order.
+    expect(
+      [...m.matchAll(/<h2 class="StorySheet-name"[^>]*>([^<]+)<\/h2>/g)].map((x) => x[1]),
+    ).toEqual([
+      "From the sources",
+      "Wave height",
+      "The wave in figures",
+      "Who reported first",
+      "Where the echoes came from",
+      "Also in this section",
     ]);
     expect(m).toContain('lang="en">Chipmaker board rules out bringing back its founder CEO</h1>');
     // The page's one h1 is the headline; the wordmark is not a heading, and
     // no section of the masthead is the current page.
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain('<a class="Masthead-link" href="/">Front page</a>');
-    expect(html).not.toContain("Masthead-edition");
+    expect(html).toContain('<a class="LandingNameplate-link" href="/">Front page</a>');
     expect(html).toContain('<footer class="Footer">');
   });
 
@@ -88,15 +116,15 @@ describe("the topic page", () => {
 
   test("in Chinese and Japanese: its headline, its summary and its section names", async () => {
     const q = createFixtureReadQueries("busy");
-    for (const [path, lang, first, next] of [
-      ["zh-hans", "zh", "谁先说的", "接着读"],
-      ["ja", "ja", "最初に伝えたのは", "続けて読む"],
+    for (const [path, lang, reports, first] of [
+      ["zh-hans", "zh", "各方报道", "谁先报道"],
+      ["ja", "ja", "各社の報道", "最初に報じたのは"],
     ] as const) {
       const m = main(await (await get(q, `/${path}/topic/${SLUG}`)).text());
       expect(m).toMatch(new RegExp(`<h1 [^>]*lang="${lang}">`));
       expect(m).toContain(`<p class="TopicHeader-body" lang="${lang}">`);
-      expect(m).toContain(`id="first-seen">${first}</h2>`);
-      expect(m).toContain(`id="next-waves">${next}</h2>`);
+      expect(m).toContain(`id="topic-title-reports">${reports}</h2>`);
+      expect(m).toContain(`<h2 class="StorySheet-name">${first}</h2>`);
     }
   });
 
@@ -115,20 +143,24 @@ describe("the topic page", () => {
     expect(page.summary.status).toBe("withdrawn");
     const res = await get(q, "/topic/retailer-extension-recall");
     expect(res.status).toBe(200);
-    expect(told(main(await res.text()))[0]).toBe(String(Math.round(page.height)));
+    expect(facts(main(await res.text()))[0]).toEqual([
+      "Height now",
+      String(Math.round(page.height)),
+    ]);
   });
 
-  test("a flat topic (issue 151): a line under the headline, and its peak on pale water", async () => {
+  test("a flat topic (issue 151): a line under the headline, and no height now", async () => {
     const q = createFixtureReadQueries("busy");
     const m = main(await (await get(q, "/topic/chipmaker-arizona-plant-delay")).text());
-    expect(m).toContain('</h1><p class="TopicHeader-note">This wave went flat on Nov 12.</p>');
-    expect(m).toContain('data-flat="true"');
-    expect(told(m)).toEqual([
-      "142",
-      "Nov 10, 09:00",
-      "at its peak",
-      "Chipmaker delays its Arizona plant by a year",
-    ]);
+    expect(m).toContain(
+      '<div class="TopicHeader-words"><p class="TopicHeader-note">This wave went flat on Nov 12.</p>',
+    );
+    // No category in the latest edition: no section line; flat: no height now.
+    expect(m).toContain(
+      '<p class="StorySheet-kicker"><span></span><a class="StorySheet-section" href="/">',
+    );
+    expect(m).not.toContain("<dt>Height now</dt>");
+    expect(facts(m)[0]?.[0]).toBe("High water");
   });
 
   test("every topic of every fixture set is served in every language", async () => {
@@ -220,7 +252,7 @@ describe("a topic later in its life, issue 151", () => {
     const q = createFixtureReadQueries("busy");
     for (const slug of ["chipmaker-arizona-plant-delay", "browser-ships-local-model"]) {
       const html = await (await get(q, `/topic/${slug}`)).text();
-      for (const id of ["topic-title", "topic-life", "first-seen"]) {
+      for (const id of ["topic-title", "topic-title-reports"]) {
         expect(html).toContain(`aria-labelledby="${id}"`);
       }
     }
@@ -253,7 +285,7 @@ describe("a slug that is not a topic's page", () => {
         expect({ slug, status: res.status }).toEqual({ slug, status: 404 });
         // The not-found page (#138), never a page about another topic.
         const html = await res.text();
-        expect(html).toContain('class="NotFound"');
+        expect(html).toContain('class="LandingNotFound"');
         expect(html).not.toContain("TopicHeader");
       }
     }
@@ -281,108 +313,6 @@ describe("a slug that is not a topic's page", () => {
   });
 });
 
-// #126: the life of a wave, under the header. How it words its moments and
-// its table: `core/pages/life.test.ts`.
-describe("the life of a wave, issue 126", () => {
-  const items = (html: string) =>
-    [...html.matchAll(/<li><time datetime="[^"]+">([^<]+)<\/time> ([^<]+)</g)].map(
-      (m) => `${m[1]?.replaceAll("\u00a0", " ")}: ${m[2]}`,
-    );
-  const tables = (html: string) => html.match(/<tbody>(.*?)<\/tbody>/)?.[1] ?? "";
-
-  test("the board's topic: its annotations in order, a point per run, a table of days", async () => {
-    const q = createFixtureReadQueries("busy");
-    const m = main(await (await get(q, `/topic/${SLUG}`)).text());
-    expect(items(m)).toEqual([
-      "Nov 12, 18:00: became a wave",
-      "Nov 12, 18:00: new summary",
-      "Nov 13, 21:00: high water, 205",
-      "Nov 14, 10:00: another topic merged in",
-      "Nov 16, 09:00: new summary",
-      "Nov 18, 09:30: summary corrected",
-      "Nov 19, 14:08: new summary",
-    ]);
-    expect(m.replaceAll("\u00a0", " ")).toContain(
-      'aria-label="Wave height from Nov 12, 18:00 to Nov 19, 14:00: 60 at the first scan, 205 at high water on Nov 13, 21:00, 196 at the last scan."',
-    );
-    expect(tables(m).match(/<tr>/g)).toHaveLength(8);
-    expect(told(m)).toEqual([
-      "196",
-      "Now, Nov 19, 14:00",
-      "6 sources, the latest is DEV.to top posts",
-      "Board will not bring the founder back",
-    ]);
-  });
-
-  test("in Chinese and Japanese", async () => {
-    const q = createFixtureReadQueries("busy");
-    const zh = main(await (await get(q, `/zh-hans/topic/${SLUG}`)).text());
-    expect(zh).toContain(">一个浪的一生</h2>");
-    expect(told(zh)).toEqual([
-      "196",
-      "现在，11月19日 14:00",
-      "6 个来源，最近加入的是 DEV.to top posts",
-      "Board will not bring the founder back",
-    ]);
-    expect(items(zh)[2]).toBe("11月13日 21:00: 满潮，205");
-    const ja = main(await (await get(q, `/ja/topic/${SLUG}`)).text());
-    expect(ja).toContain(">波の一生</h2>");
-    expect(items(ja)[5]).toBe("11月18日 09:30: 要約の訂正");
-  });
-
-  test("one point: formed, its height, nothing more", async () => {
-    const q = createFixtureReadQueries("busy");
-    const m = main(await (await get(q, "/topic/open-weights-quarter-price")).text());
-    expect(items(m)).toEqual(["Nov 19, 14:00: became a wave"]);
-    expect(m).not.toContain("WaveScrub-line");
-    expect(m).not.toContain("NaN");
-  });
-
-  test("a withdrawn summary and a flat topic have their moments", async () => {
-    const q = createFixtureReadQueries("busy");
-    const withdrawn = main(await (await get(q, "/topic/retailer-extension-recall")).text());
-    expect(items(withdrawn).at(-1)).toBe("Nov 19, 12:20: summary withdrawn");
-    const flat = main(await (await get(q, "/topic/chipmaker-arizona-plant-delay")).text());
-    expect(items(flat)).toEqual([
-      "Nov 6, 09:00: became a wave",
-      "Nov 6, 09:00: new summary",
-      "Nov 10, 09:00: high water, 142",
-      "Nov 12, 09:00: went flat",
-    ]);
-  });
-
-  test("no annotations: the forming and the peak the topic has in fields", async () => {
-    const base = await topic(createFixtureReadQueries("busy"), SLUG);
-    const html = await changed({ history: { ...base.history, annotations: [] } });
-    expect(items(html)).toEqual(["Nov 12, 18:00: became a wave", "Nov 13, 21:00: high water, 205"]);
-  });
-
-  test("a year of hourly scans and many moments: a small drawing, a row a day", async () => {
-    const start = Date.parse("2025-11-12T18:00:00+09:00");
-    const iso = (h: number) => new Date(start + h * 3_600_000).toISOString();
-    const html = await changed({
-      formedAt: iso(0),
-      history: {
-        points: Array.from({ length: 8900 }, (_, h) => ({
-          slot: "20251112T0900",
-          at: iso(h),
-          height: 100 + 90 * Math.sin(h / 50),
-        })),
-        annotations: Array.from({ length: 80 }, (_, i) => ({
-          at: iso(i * 100),
-          kind: "summary" as const,
-        })),
-      },
-    });
-    expect(items(html)).toHaveLength(82);
-    expect(items(html)[0]).toBe("Nov 12, 2025, 18:00: became a wave");
-    const drawn = html.match(/WaveScrub-area" d="([^"]*)"/)?.[1] ?? "";
-    expect(drawn.length).toBeGreaterThan(1000);
-    expect(drawn.length).toBeLessThan(20_000);
-    expect(tables(html).match(/<tr>/g)).toHaveLength(372);
-  });
-});
-
 describe("model and source text renders as text", () => {
   test("a headline and a short title with markup add no element and no link", async () => {
     const text = '"><a href="javascript:alert(1)">x</a><script>alert(1)</script>';
@@ -393,8 +323,10 @@ describe("model and source text renders as text", () => {
     const m = main(html);
     expect(m).not.toContain("<script");
     expect(m).not.toContain('href="javascript');
-    const header = m.slice(0, m.indexOf('aria-labelledby="first-seen"'));
+    const header = m.slice(0, m.indexOf('class="StorySheet-wire"'));
     expect([...header.matchAll(/href="([^"]+)"/g)].map((x) => x[1])).toEqual([
+      "/section/infrastructure-chips",
+      "/",
       "/about#who",
       `/api/v1/topics/${SLUG}`,
     ]);
@@ -402,43 +334,44 @@ describe("model and source text renders as text", () => {
   });
 });
 
-// Who had it first, and what to read next (owner, 2026-12-22).
+// What each source wrote, and the rail (owner's prototype, 2026-12-28).
 
 type Clip = TopicPage["clippings"][number];
 
 const board03 = () => topic(createFixtureReadQueries("busy"), SLUG);
-/** A section of the page, by its heading's id; empty when it is not there. */
-const section = (html: string, id: string) => {
-  const start = html.indexOf(`aria-labelledby="${id}"`);
-  return start < 0 ? "" : html.slice(start, html.indexOf("</section>", start));
+/** The reports' section; empty when it is not there. */
+const wire = (html: string) => {
+  const start = html.indexOf('<section class="StorySheet-wire"');
+  return start < 0 ? "" : html.slice(start, html.indexOf("</aside>", start));
 };
 const rows = (html: string) =>
   [
     ...html.matchAll(
-      /<li class="FirstSeen-(?:row|wave)">(?:<strong><time datetime="([^"]*)">([^<]*)<\/time><\/strong>(?:<span>([^<]*)<\/span>)?|<time [^>]*datetime="([^"]*)">([^<]*)<\/time><span class="FirstSeen-source">([^<]*)<\/span><(?:a|span) class="[^"]*"(?: href="([^"]*)")? lang="([^"]*)">([^<]*)<\/(?:a|span)>(?:<span class="FirstSeen-count">([^<]*)<\/span>)?)<\/li>/g,
+      /<li class="StorySheet-report"><span class="StorySheet-time">([^<]*)<\/span><span class="StorySheet-source">([^<]*)(?:<span class="StorySheet-tag">([^<]*)<\/span>)?<\/span><span class="StorySheet-words" lang="([^"]*)">(?:<a class="StorySheet-report-link" href="([^"]*)">)?([^<]*)(?:<\/a>)?<\/span><\/li>/g,
     ),
-  ].map((m) => ({
-    wave: m[2]?.replaceAll("\u00a0", " "),
-    early: m[3],
-    at: m[4] ?? m[1] ?? "",
-    time: m[5]?.replaceAll("\u00a0", " "),
-    name: m[6],
-    href: m[7],
-    lang: m[8],
-    title: m[9],
-    count: m[10],
-  }));
+  ].map((m) => ({ time: m[1], name: m[2], tag: m[3], lang: m[4], href: m[5], title: m[6] }));
 /** Splits the list into what the page shows and what the button opens. */
 const lists = (html: string) => {
-  const whole = section(html, "first-seen");
+  const whole = wire(html).slice(0, wire(html).indexOf("</section></div>") + 1 || undefined);
   const cut = whole.indexOf("<details");
   return cut < 0
     ? { shown: rows(whole), rest: [] }
     : { shown: rows(whole.slice(0, cut)), rest: rows(whole.slice(cut)) };
 };
-const seeAll = (html: string) => /<span class="FirstSeen-more">([^<]*)</.exec(html)?.[1];
-const inOrder = (times: string[]) =>
-  times.every((t, k) => k === 0 || Date.parse(times[k - 1] ?? "") <= Date.parse(t));
+const seeAll = (html: string) => /<summary class="StorySheet-all">([^<]*)</.exec(html)?.[1];
+/** A block of the rail by its name: its rows as text. */
+const block = (html: string, name: string) => {
+  const start = html.indexOf(`<h2 class="StorySheet-name">${name}</h2>`);
+  if (start < 0) return null;
+  const part = html.slice(start, html.indexOf("</section>", start));
+  return [...part.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map((m) =>
+    (m[1] ?? "")
+      .replace(/<svg.*?<\/svg>/g, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim(),
+  );
+};
 /** `n` echoes from `sources` sources, newest first, the earliest at `start`. */
 function echoes(n: number, sources: number, base: Clip): Clip[] {
   const start = Date.parse("2026-11-12T16:40:00+09:00");
@@ -457,90 +390,57 @@ async function clip(): Promise<Clip> {
   return first;
 }
 
-describe("who had it first", () => {
-  test("a row a source in the order they came, the wave between them, the day only where it changes", async () => {
-    const { shown, rest } = lists(await changed({}));
-    expect(shown.map((r) => [r.time ?? r.wave, r.name, r.count])).toEqual([
-      ["Nov 12, 16:40", "Hacker News front page and Show HN", "9 reports"],
-      ["17:05", "Bluesky key accounts", "6 reports"],
-      ["18:00: it became a wave.", undefined, undefined],
-      ["19:30", "Tech media and independent authors", "7 reports"],
-      ["20:10", "Google News, tech and AI topics", "4 reports"],
-      ["21:00", "Lobsters hottest", "3 reports"],
-      ["Nov 19, 13:40", "DEV.to top posts", "2 reports"],
-    ]);
-    expect(inOrder(shown.map((r) => r.at))).toBe(true);
-    expect(rest).toHaveLength(25);
-    expect(inOrder(rest.map((r) => r.at))).toBe(true);
-    expect(rest.some((r) => r.count !== undefined)).toBe(false);
+describe("what each source wrote", () => {
+  test("every report by day in the order they came, the earliest tagged; the first screen, then the rest", async () => {
+    const html = await changed({});
+    const { shown, rest } = lists(html);
+    expect(shown).toHaveLength(STORY_REPORTS);
+    expect(rest).toHaveLength(31 - STORY_REPORTS);
+    expect(shown[0]).toMatchObject({
+      time: "16:40",
+      name: "Hacker News front page and Show HN",
+      tag: "First",
+    });
+    expect([...shown, ...rest].filter((r) => r.tag !== undefined)).toHaveLength(1);
+    expect(/<h3 class="StorySheet-date">([^<]*)</.exec(html)?.[1]).toBe("Thursday, Nov 12");
   });
 
   test("every echo is there once, in its source's own words, with its own address", async () => {
     const page = await board03();
     const { shown, rest } = lists(await changed({}));
     const row = (href?: string, title?: string) => `${href} ${title}`;
-    expect(
-      [...shown, ...rest]
-        .filter((r) => r.wave === undefined)
-        .map((r) => row(r.href, r.title))
-        .sort(),
-    ).toEqual(page.clippings.map((c) => row(c.url, c.title.text.replaceAll('"', "&quot;"))).sort());
-  });
-
-  test("how long before the mainstream press, when it was; nothing when it was not or is not known", async () => {
-    const early = async (toMedia: number | null) => {
-      const { leadTime } = await board03();
-      const html = await changed({ leadTime: { ...leadTime, toMedia } });
-      return lists(html).shown.find((r) => r.wave !== undefined)?.early;
-    };
-    expect(await early(45)).toBe("Seen 45 min before the mainstream press.");
-    expect(await early(180)).toBe("Seen 3 h before the mainstream press.");
-    expect(await early(3 * 24 * 60)).toBe("Seen 3 days before the mainstream press.");
-    expect(await early(0)).toBeUndefined();
-    expect(await early(null)).toBeUndefined();
+    expect([...shown, ...rest].map((r) => row(r.href, r.title)).sort()).toEqual(
+      page.clippings.map((c) => row(c.url, c.title.text)).sort(),
+    );
   });
 
   test("in Chinese and Japanese the interface changes, the headlines do not", async () => {
     const en = lists(await changed({})).shown.map((r) => [r.lang, r.title]);
-    for (const [lang, all, first] of [
-      ["zh", "看全部 31 条报道", "11月12日 16:40"],
-      ["ja", "31 件の報道をすべて見る", "11月12日 16:40"],
+    for (const [lang, all, tag] of [
+      ["zh", "看全部 31 条报道", "最早"],
+      ["ja", "31 件の報道をすべて見る", "最初"],
     ]) {
       const html = await changed({}, { path: `/${prefixOf(lang as Language)}/topic/${SLUG}` });
       expect(seeAll(html)).toBe(all);
       const { shown } = lists(html);
-      expect(shown[0]?.time).toBe(first);
+      expect(shown[0]?.tag).toBe(tag);
       expect(shown.map((r) => [r.lang, r.title])).toEqual(en);
     }
   });
 
-  test("the button counts every report, the rest is closed; with one report a source there is no button", async () => {
+  test("the button counts every report and the rest is closed; a short list has no button", async () => {
     const html = await changed({});
     expect(seeAll(html)).toBe("See all 31 reports");
-    expect(html).toContain('<details class="FirstSeen-rest"><summary');
+    expect(html).toContain('<details class="StorySheet-rest"><summary');
     const base = await clip();
-    expect(seeAll(await changed({ clippings: echoes(3, 3, base) }))).toBeUndefined();
-    expect(seeAll(await changed({ clippings: echoes(4, 3, base) }))).toBe("See all 4 reports");
+    expect(seeAll(await changed({ clippings: echoes(STORY_REPORTS, 3, base) }))).toBeUndefined();
+    const more = await changed({ clippings: echoes(STORY_REPORTS + 1, 3, base) });
+    expect(seeAll(more)).toBe(`See all ${STORY_REPORTS + 1} reports`);
+    expect(lists(more).rest).toHaveLength(1);
   });
 
-  test("more sources than the rows hold: the earliest show, the others are behind the button", async () => {
-    const html = await changed({ clippings: echoes(412, FIRST_SEEN_ROWS + 3, await clip()) });
-    const { shown, rest } = lists(html);
-    const sources = shown.filter((r) => r.wave === undefined);
-    expect(sources.map((r) => r.name)).toEqual(
-      Array.from({ length: FIRST_SEEN_ROWS }, (_, k) => `Source ${k}`),
-    );
-    expect(rest).toHaveLength(412 - FIRST_SEEN_ROWS);
-    expect(seeAll(html)).toBe("See all 412 reports");
-  });
-
-  test("one report is singular; none: no section", async () => {
-    const one = await changed({ sourceCount: 1, echoCount: 1, clippings: [await clip()] });
-    expect(lists(one).shown[0]?.count).toBe("1 report");
-    expect(told(one)[2]).toStartWith("1 source: ");
-    const none = await changed({ clippings: [] });
-    expect(section(none, "first-seen")).toBe("");
-    expect(told(none)).toHaveLength(2);
+  test("none: no section", async () => {
+    expect(wire(await changed({ clippings: [] }))).toBe("");
   });
 
   test("markup in a title or a source's name is text", async () => {
@@ -568,50 +468,78 @@ describe("who had it first", () => {
   });
 });
 
-describe("read next", () => {
-  const waves = (html: string) =>
-    [
-      ...section(html, "next-waves").matchAll(
-        /<span class="NextWaves-number">(\d+)<\/span>(<svg)?.*?<a class="NextWaves-link" href="([^"]*)" lang="\w+">[^<]*<\/a><\/h3>(?:<p class="NextWaves-meta">([^<]*)<)?/g,
-      ),
-    ].map(([, height, chart, href, meta]) => [href, height, chart !== undefined, meta]);
-
-  test("board 03's three, each with its height, its chart and one line", async () => {
-    expect(waves(await changed({}))).toEqual([
-      ["/topic/ai-lab-sued-over-agents", "181", true, expect.stringMatching(/^4 sources/)],
-      ["/topic/six-banks-offline", "171", true, expect.stringMatching(/^5 sources/)],
-      ["/topic/frontier-model-backlash", "144", true, "5 sources, down 18%"],
+describe("the rail", () => {
+  test("who reported first: the earliest sources in order, the first with its time, the others with how much later", async () => {
+    expect(block(await changed({}), "Who reported first")).toEqual([
+      "Hacker News front page and Show HN Nov 12 at 16:40",
+      "Bluesky key accounts 25 min later",
+      "Tech media and independent authors 3 h later",
+      "Google News, tech and AI topics 4 h later",
+      "Lobsters hottest 4 h later",
+      "DEV.to top posts 7 days later",
     ]);
+    const many = await changed({ clippings: echoes(40, STORY_FIRST + 3, await clip()) });
+    expect(block(many, "Who reported first")).toHaveLength(STORY_FIRST);
+    // One source: nobody was first.
+    const one = await changed({ sourceCount: 1, clippings: echoes(3, 1, await clip()) });
+    expect(block(one, "Who reported first")).toBeNull();
   });
 
-  test("links are in the page's language", async () => {
-    const html = await changed({}, { path: `/zh-hans/topic/${SLUG}` });
-    const links = waves(html).map(([href]) => String(href).startsWith("/zh-hans/topic/"));
-    expect(links).toEqual([true, true, true]);
-  });
-
-  test("none related, or none of them up: no section", async () => {
-    expect(section(await changed({ related: [] }), "next-waves")).toBe("");
-    const { related } = await board03();
-    const flat = related.map((r) => ({ ...r, state: "flat" as const }));
-    expect(section(await changed({ related: flat }), "next-waves")).toBe("");
-    const one = await changed({ related: [...flat.slice(0, 2), ...related.slice(2)] });
-    expect(waves(one)).toHaveLength(1);
-  });
-
-  test("the topic itself is never listed, even when the read model relates it", async () => {
-    const [other] = (await board03()).related;
-    if (other === undefined) throw new Error("no related wave");
-    const self = { ...other, slug: SLUG };
-    const html = await changed({ related: [self, other] });
-    expect(waves(html).map(([href]) => href)).toEqual([`/topic/${other.slug}`]);
-    expect(section(await changed({ related: [self] }), "next-waves")).toBe("");
-  });
-
-  test("a wave the ranking does not list has neither a chart nor a line", async () => {
-    const html = await changed({}, { edition: () => null });
-    expect(waves(html).map(([, , chart, meta]) => [chart, meta])).toEqual(
-      Array(3).fill([false, undefined]),
+  test("where the echoes came from: a bar a source, the most first, the others as one row", async () => {
+    expect(block(await changed({}), "Where the echoes came from")).toEqual([
+      "Hacker News front page and Show HN 9",
+      "Tech media and independent authors 7",
+      "Bluesky key accounts 6",
+      "Google News, tech and AI topics 4",
+      "Lobsters hottest 3",
+      "DEV.to top posts 2",
+    ]);
+    const n = STORY_SOURCES + 3;
+    const many = block(
+      await changed({ clippings: echoes(n * 2, n, await clip()) }),
+      "Where the echoes came from",
     );
+    expect(many).toHaveLength(STORY_SOURCES + 1);
+    expect(many?.at(-1)).toBe("Others 6");
+  });
+
+  test("the wave's height over its life, its echoes under the same span, and the span's days", async () => {
+    const html = await changed({});
+    const page = await board03();
+    expect(html).toContain('<svg class="StorySheet-chart" viewBox="0 0 320 134"');
+    expect(html.match(/<rect class="StorySheet-chart-echo"/g)?.length).toBeLessThanOrEqual(
+      page.clippings.length,
+    );
+    expect(html).toMatch(
+      /<p class="StorySheet-span"><span>Nov \d+<\/span><span>Nov 19<\/span><\/p>/,
+    );
+    // One point is no line.
+    const point = page.history.points.slice(-1);
+    expect(await changed({ history: { ...page.history, points: point } })).not.toContain(
+      "StorySheet-chart",
+    );
+  });
+
+  test("the section's other stories and the stories beside this one, in the page's language", async () => {
+    const edition = await createFixtureReadQueries("busy").edition();
+    const ranking = edition?.ranking ?? [];
+    const at = ranking.findIndex((row) => row.slug === SLUG);
+    const category = ranking[at]?.category;
+    const others = ranking.filter((row) => row.category === category && row.slug !== SLUG);
+    const html = await changed({}, { path: `/zh-hans/topic/${SLUG}` });
+    expect(
+      [...html.matchAll(/<a class="StorySheet-same-link" href="([^"]*)"/g)].map((m) => m[1]),
+    ).toEqual(others.slice(0, 5).map((row) => `/zh-hans/topic/${row.slug}`));
+    expect(
+      [...html.matchAll(/<a class="StorySheet-step" href="([^"]*)"/g)].map((m) => m[1]),
+    ).toEqual(
+      [ranking[at - 1], ranking[at + 1]].flatMap((row) =>
+        row === undefined ? [] : [`/zh-hans/topic/${row.slug}`],
+      ),
+    );
+    // A wave the latest edition does not list has neither.
+    const off = await changed({}, { edition: () => null });
+    expect(off).not.toContain("StorySheet-same");
+    expect(off).not.toContain("StorySheet-pager");
   });
 });

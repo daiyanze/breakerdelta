@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * What the search page shows when nothing matched (#142, board 28): a
  * telescope over the sea in the rail, one sentence as the heading, a line
@@ -8,7 +8,7 @@
  * the page's header. Finished text and ready hrefs; no island. Styles:
  * `SearchNone.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 
 export interface SearchNoneProps {
@@ -23,7 +23,7 @@ export interface SearchNoneProps {
 }
 
 /** Board 28's telescope on two lines of sea, drawn in the theme's colours. Decoration. */
-function Telescope(): VNode {
+function Telescope(): JSX.Element {
   const sea = (y: number) => `M0,${y} q15,-7 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0`;
   return (
     <svg class="SearchNone-art" viewBox="0 0 240 150" aria-hidden="true">
@@ -40,7 +40,7 @@ function Telescope(): VNode {
   );
 }
 
-export function SearchNone(props: SearchNoneProps): VNode {
+export function SearchNone(props: SearchNoneProps): JSX.Element {
   return (
     <section class="SearchNone" aria-labelledby="search-none">
       <div class="SearchNone-rail">

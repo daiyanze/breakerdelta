@@ -1,8 +1,8 @@
 /**
  * The loader (ADR 0020, sections 2 and 11): `/client/loader.js`, on every
  * page. It defines `<bd-island>`; each one imports its island's module
- * (`<name>.island.js`, beside the loader) and Preact, and hydrates the
- * component with the props read back from its `props` attribute. Preact is
+ * (`<name>.island.js`, beside the loader) and dicra, and hydrates the
+ * component with the props read back from its `props` attribute. dicra is
  * imported only when a page has an island, so a page without one loads
  * this file alone.
  *
@@ -10,7 +10,7 @@
  * file: a menu works without JavaScript, and the loader is the one script
  * every page has.
  */
-import type { ComponentType } from "preact";
+import type { Component } from "./island.ts";
 import { watchMenus } from "./menu.ts";
 
 /**
@@ -24,10 +24,13 @@ const ISLAND_TAG = "bd-island";
 const NAME = /^[A-Z][A-Za-z0-9]*$/;
 
 interface IslandModule {
-  default: { component: ComponentType<object> };
+  default: { component: Component<object> };
 }
 
 class IslandElement extends HTMLElement {
+  /** The island runs: what a screenshot waits for (`apps/web/scripts/screens.ts`). */
+  hydrated = false;
+
   connectedCallback(): void {
     const name = this.getAttribute("name");
     if (name === null || !NAME.test(name)) {
@@ -36,8 +39,11 @@ class IslandElement extends HTMLElement {
     }
     const props = JSON.parse(this.getAttribute("props") ?? "{}") as object;
     const url = new URL(`${name}.island.js`, import.meta.url).href;
-    void Promise.all([import("preact"), import(url) as Promise<IslandModule>]).then(
-      ([{ h, hydrate }, module]) => hydrate(h(module.default.component, props), this),
+    void Promise.all([import("dicra/hydrate"), import(url) as Promise<IslandModule>]).then(
+      ([{ hydrate }, module]) => {
+        hydrate(this, () => module.default.component(props));
+        this.hydrated = true;
+      },
     );
   }
 }

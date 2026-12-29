@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The search page (#142, boards 26 to 28): `/search?q=…`, the query in the
  * URL so a result page can be shared. The search box is the page's header;
@@ -35,18 +35,20 @@ import {
 } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { SEARCH_ECHOES_FIRST } from "@bd/ui/tokens";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
+import { NAMES } from "./categories.ts";
 import { webUrl } from "./clippings.tsx";
+import { localClock } from "./clock.ts";
 import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
 import { headline } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
+import { DATA_PATH, SOURCES_ID } from "./sources.tsx";
 import { pageStrip } from "./strip.tsx";
-import { localClock } from "./tide.tsx";
 
 export const SEARCH_PATH = "/search";
 
@@ -221,7 +223,8 @@ export function sourceRow(source: Source, c: RowContext): SearchSourceRow {
       : [scanText(scanned, c), echoes].join(c.lang === "en" ? " " : "");
   return {
     kind: "source",
-    href: pathIn(`/sources/${source.id}`, c.lang, c.meta),
+    // The groups have no page of their own (owner, 2026-12-29): the list on the data page.
+    href: `${pathIn(DATA_PATH, c.lang, c.meta)}#${SOURCES_ID}`,
     name: { text: source.name, marks: rangesOf(source.matches, "name", "und") },
     sourceKind: kindOf(source.category),
     text: { ...text, marks: rangesOf(source.matches, "description", text.lang) },
@@ -293,7 +296,7 @@ async function results(
   meta: SiteMeta,
   waveCount: number,
   c: RowContext,
-): Promise<{ box: Pick<SearchBoxProps, "summary" | "filters">; body: VNode; title: string }> {
+): Promise<{ box: Pick<SearchBoxProps, "summary" | "filters">; body: JSX.Element; title: string }> {
   const { t, lang } = c;
   const result = await q.search(query);
   if (nothing(result)) {
@@ -312,7 +315,7 @@ async function results(
           title={title}
           text={t("search.none.text")}
           primary={{ href: pathIn("/", lang, meta), text: front }}
-          secondary={{ href: pathIn("/sources", lang, meta), text: t("empty.sources") }}
+          secondary={{ href: `${pathIn("/data", lang, meta)}#sources`, text: t("empty.sources") }}
         />
       ),
     };
@@ -344,7 +347,7 @@ async function results(
   };
 }
 
-export async function searchPage(ctx: RouteContext): Promise<{ document: VNode }> {
+export async function searchPage(ctx: RouteContext): Promise<{ document: JSX.Element }> {
   const [meta, edition] = await Promise.all([ctx.queries.siteMeta(), ctx.queries.edition()]);
   const t = translator(ctx.lang);
   const query = ctx.url.searchParams.get("q") ?? "";
@@ -371,6 +374,7 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: VNode }
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -381,21 +385,25 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: VNode }
           lang: ctx.lang,
           site: meta,
           here: ctx.url.origin,
-          current: null,
+          current: "search",
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <main class="page" id={MAIN_ID} tabindex={-1}>
           <SearchBox
             action={pathIn(SEARCH_PATH, ctx.lang, meta)}
             label={t("search.label")}
+            heading={{
+              page: t("colophon.page", { n: Object.keys(NAMES).length + 4 }),
+              title: name,
+            }}
             query={query}
             button={name}
             {...(found?.box ?? {})}
           />
           {found?.body}
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
   };

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The sources page, `/sources` (boards 15 and 16), and a source group's own
  * page, `/sources/<group>` (boards 22 and 23), issue 136. Both read the
@@ -26,21 +26,9 @@ import type {
   SourceGroup,
   SourceList as SourceListData,
 } from "@bd/contracts";
-import {
-  kindOf,
-  PageHero,
-  type RelatedWave,
-  RelatedWaves,
-  ScanHistory,
-  type SourceEcho,
-  SourceEchoes,
-  SourceHeader,
-  SourceList,
-  type SourceListRow,
-  SourceMembers,
-} from "@bd/ui/patterns";
+import { kindOf, PageHero, SourceList, type SourceListRow } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -55,7 +43,9 @@ import { localTime, pageStrip } from "./strip.tsx";
 import { topicPath } from "./topic.tsx";
 
 export const SOURCES_PATH = "/sources";
-export const sourcePath = (groupId: string) => `${SOURCES_PATH}/${encodeURIComponent(groupId)}`;
+/** The data page, which lists the sources (owner, 2026-12-28), and where on it. */
+export const DATA_PATH = "/data";
+export const SOURCES_ID = "sources";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -112,9 +102,13 @@ const tileOf = (group: SourceGroup, t: Translate) =>
     ? { fill: "solid" as const, kind: kindOf(group.category), label: t("source.started") }
     : { fill: "outline" as const, kind: kindOf(group.category), label: t("source.later") };
 
-function row(group: SourceGroup, meta: SiteMeta, lang: Language, t: Translate): SourceListRow {
+export function sourceRow(
+  group: SourceGroup,
+  meta: SiteMeta,
+  lang: Language,
+  t: Translate,
+): SourceListRow {
   return {
-    href: pathIn(sourcePath(group.id), lang, meta),
     name: group.name,
     description: inLanguage(group.description, lang),
     tile: tileOf(group, t),
@@ -134,14 +128,16 @@ export function sourcesText(list: SourceListData, meta: SiteMeta, t: Translate):
   return t("sources.text", { reporting: list.reporting, total, time });
 }
 
-function shell(
+export function sourcesShell(
   ctx: RouteContext,
   meta: SiteMeta,
   edition: Edition | null,
   title: string,
   description: string,
-  main: VNode,
-): VNode {
+  main: JSX.Element,
+  /** The page draws dicra's components (the data page). */
+  dicra = false,
+): JSX.Element {
   const full = `${title} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
     title: full,
@@ -150,222 +146,26 @@ function shell(
   });
   return (
     <Document
+      sheet
       lang={ctx.lang}
       skip={translator(ctx.lang)("skip.main")}
       title={full}
       head={languages.head}
       data={languages.data}
+      {...(dicra ? { dicra: true as const } : {})}
     >
       {pageMasthead({
         lang: ctx.lang,
         site: meta,
         here: ctx.url.origin,
-        current: "sources",
+        current: "data",
         name: meta.siteName,
         strip: pageStrip(ctx, meta, edition, languages.menu),
       })}
-      <main class="page" id={MAIN_ID} tabIndex={-1}>
+      <main class="page" id={MAIN_ID} tabindex={-1}>
         {main}
       </main>
-      {siteFooter(ctx, meta)}
+      {siteFooter(ctx, meta, edition)}
     </Document>
   );
-}
-
-export async function sourcesPage(ctx: RouteContext): Promise<{ document: VNode }> {
-  const [meta, edition, list] = await Promise.all([
-    ctx.queries.siteMeta(),
-    ctx.queries.edition(),
-    ctx.queries.sources(),
-  ]);
-  const t = translator(ctx.lang);
-  const rows = (role: SourceGroup["role"]) =>
-    list.groups.filter((g) => g.role === role).map((g) => row(g, meta, ctx.lang, t));
-  const started = rows("first_hand");
-  const spread = rows("relaying");
-  return {
-    document: shell(
-      ctx,
-      meta,
-      edition,
-      t("nav.sources"),
-      t("meta.sources", { site: meta.siteName }),
-      <>
-        <PageHero title={t("sources.title")} text={sourcesText(list, meta, t)} />
-        {started.length === 0 ? null : (
-          <SourceList
-            id="started"
-            name={t("sources.started.name")}
-            note={t("sources.started.note")}
-            rows={started}
-          />
-        )}
-        {spread.length === 0 ? null : (
-          <SourceList
-            id="spread"
-            name={t("sources.spread.name")}
-            note={t("sources.spread.note")}
-            rows={spread}
-          />
-        )}
-      </>,
-    ),
-  };
-}
-
-/** One of the day's echoes as a row: its time, its own headline, and whether it is in a wave. */
-export function echoRow(echo: EchoItem, meta: SiteMeta, lang: Language, t: Translate): SourceEcho {
-  const href = webUrl(echo.url);
-  const wave = echo.wave;
-  return {
-    id: echo.id,
-    ...(href === undefined ? {} : { href }),
-    seen: {
-      text: clock(echo.firstSeenAt, lastRunDay(meta), meta.timeZone, t),
-      at: echo.firstSeenAt,
-    },
-    title: plainTitle(echo.title),
-    note:
-      wave === null
-        ? t("group.echoes.seeks")
-        : // A wave with no summary yet has no short title (#248).
-          wave.shortTitles.length === 0
-          ? t("group.echoes.wave", { height: Math.round(wave.height) })
-          : t("group.echoes.part", {
-              wave: inLanguage(wave.shortTitles, lang).text,
-              height: Math.round(wave.height),
-            }),
-  };
-}
-
-/**
- * A wave the group took part in, as `RelatedWaves` draws it: red when it
- * formed on the edition's day (the ranking says when), and the group's
- * place among its sources in the line under it.
- */
-function waveCard(
-  w: SourceDetail["waves"][number],
-  edition: Edition | null,
-  meta: SiteMeta,
-  lang: Language,
-  t: Translate,
-): RelatedWave {
-  const ranked = edition?.ranking.find((r) => r.slug === w.slug);
-  const formedToday =
-    ranked !== undefined &&
-    edition !== null &&
-    dayIn(ranked.formedAt, meta.timeZone) === dayIn(edition.startsAt, meta.timeZone);
-  const date = stampDate(w.joinedAt, lang, meta.timeZone);
-  return {
-    href: pathIn(topicPath(w.slug), lang, meta),
-    title: headline(w, lang),
-    height: w.height,
-    formedToday,
-    fading: w.change24h !== null && Math.round(w.change24h) < 0,
-    delta:
-      w.position === 1
-        ? t("group.waves.first", { date })
-        : t("group.waves.nth", { position: w.position, date }),
-  };
-}
-
-function scanBand(detail: SourceDetail, t: Translate): VNode {
-  const count = (r: "reported" | "late" | "missed") =>
-    detail.scans.filter((s) => s.result === r).length;
-  const counts = { reported: count("reported"), late: count("late"), missed: count("missed") };
-  return (
-    <ScanHistory
-      id="scans"
-      name={t("group.scans.name")}
-      note={t("group.scans.note", { count: detail.scans.length })}
-      scans={detail.scans.map((s) => s.result)}
-      label={t("group.scans.label", { count: detail.scans.length, ...counts })}
-      legend={{
-        reported: t("group.scans.reported"),
-        late: t("group.scans.late"),
-        missed: t("group.scans.missed"),
-      }}
-      summary={t("group.scans.summary", counts)}
-      empty={t("group.scans.empty")}
-    />
-  );
-}
-
-export async function sourcePage(ctx: RouteContext): Promise<RouteResult> {
-  const id = ctx.params.group ?? "";
-  const [detail, meta, edition] = await Promise.all([
-    ctx.queries.source(id),
-    ctx.queries.siteMeta(),
-    ctx.queries.edition(),
-  ]);
-  if (detail === null) return new Response("not found", { status: 404 });
-  const t = translator(ctx.lang);
-  const lang = ctx.lang;
-  const { group } = detail;
-  const status = statusText(group.status, lastRunDay(meta), meta.timeZone, t);
-  const waves = detail.waves.length;
-  const members = detail.memberNames.length;
-  return {
-    document: shell(
-      ctx,
-      meta,
-      edition,
-      `${group.name} · ${t("nav.sources")}`,
-      t("meta.source", { site: meta.siteName, name: group.name }),
-      <>
-        <SourceHeader
-          breadcrumb={t("topic.breadcrumb")}
-          home={{ href: pathIn(SOURCES_PATH, lang, meta), label: t("nav.sources") }}
-          here={t(group.role === "first_hand" ? "sources.started.name" : "sources.spread.name")}
-          name={group.name}
-          tile={tileOf(group, t)}
-          text={t("group.text", { description: inLanguage(group.description, lang).text })}
-          figures={[
-            { value: echoCountText(group.echoesToday, t), label: t("group.today") },
-            { value: echoCountText(group.echoes14d, t), label: t("group.days") },
-            {
-              value: t(waves === 1 ? "group.waves.one" : "group.waves.other", { count: waves }),
-              label: t("group.waves.label"),
-            },
-            {
-              value: status.text,
-              label:
-                group.status.lastScanAt === null
-                  ? t("group.noScan")
-                  : t("group.lastScan", {
-                      time: clock(group.status.lastScanAt, lastRunDay(meta), meta.timeZone, t),
-                    }),
-              problem: status.problem,
-            },
-          ]}
-        />
-        {scanBand(detail, t)}
-        <SourceEchoes
-          id="today"
-          name={t("group.echoes.name")}
-          note={t("group.echoes.note")}
-          echoes={detail.recentEchoes.map((e) => echoRow(e, meta, lang, t))}
-          empty={t("group.echoes.empty")}
-        />
-        {waves === 0 ? null : (
-          <RelatedWaves
-            id="waves"
-            name={t("group.waves.name")}
-            note={t("group.waves.note")}
-            waves={detail.waves.map((w) => waveCard(w, edition, meta, lang, t))}
-          />
-        )}
-        {members === 0 ? null : (
-          <SourceMembers
-            id="inside"
-            name={t("group.members.name")}
-            note={t(members === 1 ? "group.members.one" : "group.members.other", {
-              count: members,
-            })}
-            members={detail.memberNames}
-          />
-        )}
-      </>,
-    ),
-  };
 }

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * "The clippings" band of a topic imported from before 1.0 (ADR 0029,
  * decision 8; `imported.tsx`): the pages its old texts linked to, each in
@@ -10,7 +10,7 @@
 import type { SourceGroup, TopicPage } from "@bd/contracts";
 import { Clippings, type ClippingsItem, kindOf, type SourceKind } from "@bd/ui/patterns";
 import { CLIPPINGS_SCREEN } from "@bd/ui/tokens";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import type { Translate } from "../strings/index.ts";
 import { plainTitle } from "./echo-title.ts";
 
@@ -69,7 +69,7 @@ export function clippingsBand(
   t: Translate,
   /** The line under the name. */
   note: string,
-): VNode | null {
+): JSX.Element | null {
   const { clippings } = topic;
   if (clippings.length === 0) return null;
   const { shown, rest } = clippingScreen(clippings, CLIPPINGS_SCREEN);

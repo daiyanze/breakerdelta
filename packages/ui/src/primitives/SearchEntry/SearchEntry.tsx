@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The way into search (#112; boards 01 and 02, the tools above the
  * masthead): a secondary `Button` with a magnifier that goes to the search
@@ -9,7 +9,7 @@
  * phones the magnifier alone, a square control, while the label stays its
  * name, read out but not shown. Styles: `SearchEntry.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../Button/Button.tsx";
 
 export interface SearchEntryProps {
@@ -19,7 +19,7 @@ export interface SearchEntryProps {
   label: string;
 }
 
-export function SearchEntry(props: SearchEntryProps): VNode {
+export function SearchEntry(props: SearchEntryProps): JSX.Element {
   return (
     <span class="SearchEntry">
       <Button variant="secondary" href={props.href}>

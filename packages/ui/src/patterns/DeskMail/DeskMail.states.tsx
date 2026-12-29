@@ -1,5 +1,7 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
+import dataDeskStates from "../DataDesk/DataDesk.states.tsx";
+import type { DeskTableProps } from "../DeskTable/DeskTable.island.tsx";
 import { DeskMail, type DeskMailProps } from "./DeskMail.tsx";
 
 // Board 49's Mail tab with board 52's fields. The template picked, the
@@ -9,6 +11,30 @@ import { DeskMail, type DeskMailProps } from "./DeskMail.tsx";
 // (ADR 0020, section 12). Addresses are example.org's.
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+const tableWords = dataDeskStates.states.default?.words as DeskTableProps["words"];
+
+const send = (
+  at: number,
+  name: string,
+  day: string,
+  to: string,
+  delivered: string,
+  failed: string,
+  bounced: string,
+  state: string,
+): DeskTableProps["rows"][number] => ({
+  id: String(at),
+  cells: {
+    name: { value: name },
+    at: { value: at, text: day },
+    to: { value: Number(to.replace(",", "")), text: to },
+    delivered: { value: Number(delivered.replace(",", "")), text: delivered },
+    failed: { value: Number(failed.replace(",", "")), text: failed },
+    bounced: { value: Number(bounced.replace(",", "")), text: bounced },
+    state: { value: state },
+  },
+});
 
 const base: DeskMailProps = {
   next: {
@@ -168,10 +194,21 @@ const base: DeskMailProps = {
   sends: {
     title: "Recent sends",
     note: "One line per edition, newest first. Failed means the delivery service refused it and we will retry; bounced means the address does not work.",
-    heads: ["Edition", "Sent", "To", "Delivered", "Failed", "Bounced", "State"],
-    rows: [
-      {
-        cells: [
+    table: {
+      id: "sends",
+      label: "Recent sends",
+      columns: [
+        { key: "name", label: "Edition" },
+        { key: "at", label: "Sent", nowrap: true },
+        { key: "to", label: "To", align: "end" },
+        { key: "delivered", label: "Delivered", align: "end" },
+        { key: "failed", label: "Failed", align: "end" },
+        { key: "bounced", label: "Bounced", align: "end" },
+        { key: "state", label: "State" },
+      ],
+      rows: [
+        send(
+          4,
           "Notice: The morning edition went out twice",
           "Jan 7, 20:00",
           "4",
@@ -179,23 +216,15 @@ const base: DeskMailProps = {
           "0",
           "0",
           "Sent",
-        ],
-        held: false,
-      },
-      {
-        cells: ["The morning edition", "Jan 7, 08:00", "0", "0", "0", "0", "Held by the desk"],
-        held: true,
-      },
-      {
-        cells: ["The morning edition", "Jan 6, 08:00", "1,284", "1,270", "14", "0", "Retrying 14"],
-        held: false,
-      },
-      {
-        cells: ["The weekly edition", "Jan 5, 08:00", "412", "411", "0", "1", "Sent"],
-        held: false,
-      },
-    ],
-    empty: "Nothing sent yet.",
+        ),
+        send(3, "The morning edition", "Jan 7, 08:00", "0", "0", "0", "0", "Held by the desk"),
+        send(2, "The morning edition", "Jan 6, 08:00", "1,284", "1,270", "14", "0", "Retrying 14"),
+        send(1, "The weekly edition", "Jan 5, 08:00", "412", "411", "0", "1", "Sent"),
+      ],
+      search: { label: "Search", placeholder: "A subject, a day" },
+      choice: { column: "state", label: "State" },
+      words: { ...tableWords, empty: "Nothing sent yet." },
+    },
   },
   subscribers: {
     title: "Subscribers",
@@ -367,7 +396,7 @@ export default states(
         },
       },
     },
-    "no-sends": { ...base, sends: { ...base.sends, rows: [] } },
+    "no-sends": { ...base, sends: { ...base.sends, table: { ...base.sends.table, rows: [] } } },
     unavailable: {
       ...base,
       unavailable: "Mail is not available on this installation: it has no list of readers.",

@@ -65,28 +65,56 @@ async function page(path: string, read: (b: typeof beat) => Promise<Edition | nu
   const landing = createLanding({ beats: BEATS, boards: read });
   return (await landing.fetch(new Request(`https://example.org${path}`))).text();
 }
-const between = (html: string) => html.slice(html.indexOf('id="beats"'), html.indexOf("</main>"));
+const between = (html: string) => html.slice(html.indexOf("<main"), html.indexOf("</main>"));
 
-describe("the beat directory (issue 485)", () => {
-  test("with the board: three figures, the tallest wave and the next two with their heights", async () => {
+describe("what the front page takes from the board (issue 485; owner, 2026-12-28)", () => {
+  test("with the board: the tallest wave's picture, today's news and the sea report's three figures", async () => {
     const html = between(await page("/", async () => FULL));
-    expect(html).toContain('<dd class="BeatCard-value">4</dd>');
-    expect(html).toContain('<dd class="BeatCard-value">2</dd>');
-    expect(html).toContain('<div class="BeatCard-figure" data-accent><dt class="BeatCard-label">');
-    expect(html).toContain('<dd class="BeatCard-value">1235</dd>'); // whole and ungrouped, as the site's
-    expect(html).toContain('<li class="BeatCard-lead">Alpha wave</li>');
-    expect(html).toContain('<span class="BeatCard-height">88</span>');
-    expect(html).toContain('<span class="BeatCard-headline" lang="fr">Vague gamma</span>');
-    expect(html).not.toContain("Delta wave");
-    expect(html).toContain(STRINGS.en["headline.kicker.tallest"]);
+    // The picture: the tallest wave, its sources, echoes and height (whole and ungrouped, as the site's).
+    expect(html).toContain(
+      `<p class="LandingFront-wave-headline"><a href="${beat.origin}/topic/wave-1">Alpha wave</a></p>`,
+    );
+    expect(html).toContain("<li>2 independent sources, 3 echoes</li><li>Height 1235</li>");
+    expect(html).toContain('class="LandingFront-chart"');
+    // The news: the same wave as the lead, then the next ones.
+    expect(html).toContain(
+      `<h3 class="LandingFront-lead-headline"><a href="${beat.origin}/topic/wave-1">Alpha wave</a></h3>`,
+    );
+    expect(html).toContain(`<a href="${beat.origin}/topic/wave-2">Beta wave</a>`);
+    expect(html).toContain(`<a href="${beat.origin}/topic/wave-3" lang="fr">Vague gamma</a>`);
+    expect(html).toContain("Delta wave");
+    // The sea report.
+    expect(html).toContain(`<dt>${STRINGS.en["landing.beat.waves"]}</dt><dd>4</dd>`);
+    expect(html).toContain(`<dt>${STRINGS.en["landing.beat.formed"]}</dt><dd>2</dd>`);
+    expect(html).toContain(`<dt>${STRINGS.en["landing.beat.tallest"]}</dt><dd>1235</dd>`);
+    expect(html).toContain(STRINGS.en["landing.front.sea.calm"]);
+  });
+
+  test("the lead carries its summary in the page's language, when the board has one", async () => {
+    const withSummary = board([
+      {
+        ...row(1, 50, "Alpha wave"),
+        summaries: [
+          { lang: "en", text: "An invented summary." },
+          { lang: "ja", text: "作りものの要約。" },
+        ],
+      },
+    ]);
+    expect(between(await page("/ja/", async () => withSummary))).toContain(
+      '<p class="LandingFront-summary">作りものの要約。</p>',
+    );
+    expect(between(await page("/zh-hans/", async () => withSummary))).not.toContain(
+      "LandingFront-summary",
+    );
   });
 
   test("numbers and labels follow the page's language", async () => {
     const html = between(await page("/ja/", async () => FULL));
     expect(html).toContain(STRINGS.ja["landing.beat.waves"]);
     expect(html).toContain(beat.name.ja);
-    expect(html).toContain('<dd class="BeatCard-value">1235</dd>');
+    expect(html).toContain("<dd>1235</dd>");
     expect(html).toContain(`href="${beat.origin}/ja/"`); // the beat's front page in Japanese
+    expect(html).toContain(`href="${beat.origin}/ja/topic/wave-1"`);
   });
 
   test("a source's own headline as the tallest wave keeps its language", async () => {
@@ -95,28 +123,30 @@ describe("the beat directory (issue 485)", () => {
       row(2, 40, "Beta wave"),
     ]);
     const html = between(await page("/", async () => lead));
-    expect(html).toContain('<li class="BeatCard-lead" lang="de">Eine Welle</li>');
+    expect(html).toContain(`<a href="${beat.origin}/topic/wave-1" lang="de">Eine Welle</a>`);
   });
 
-  test("without a board, the card has no figures and no waves, and the page still renders", async () => {
+  test("without a board, no picture, no news and no sea report, and the page still renders", async () => {
     const res = await createLanding({ beats: BEATS, boards: async () => null }).fetch(
       new Request("https://example.org/zh-hans/"),
     );
     expect(res.status).toBe(200);
     const html = between(await res.text());
-    expect(html).toContain('class="BeatCard"');
-    expect(html).not.toContain("BeatCard-figures");
-    expect(html).not.toContain("BeatCard-board");
+    for (const part of ["LandingFront-wave", "LandingFront-news", "LandingFront-sea"])
+      expect(html).not.toContain(part);
+    expect(html).toContain("LandingFront-article");
+    expect(html).toContain("LandingFront-coupon");
     expect(html).toContain(`href="${beat.origin}/zh-hans/"`);
   });
 
-  test("with no wave up, two figures and no waves", async () => {
+  test("with no wave up, the sea report's two figures and neither picture nor news", async () => {
     const html = between(await page("/", async () => board([], 0, 0)));
-    expect(html.match(/class="BeatCard-figure"/g)?.length).toBe(2);
-    expect(html).not.toContain("BeatCard-board");
+    expect(html.match(/<dt>/g)?.length).toBe(2);
+    expect(html).not.toContain("LandingFront-wave");
+    expect(html).not.toContain("LandingFront-news");
   });
 
-  test("only live beats get a card, and the 'your own beat' card closes the row", async () => {
+  test("only live beats are in the index, and 'your own beat' comes after them", async () => {
     const beats = [
       beat,
       {
@@ -139,7 +169,7 @@ describe("the beat directory (issue 485)", () => {
     const html = between(await (await landing.fetch(new Request("https://example.org/"))).text());
     expect(html).not.toContain("Hidden beat");
     expect(html).not.toContain("not-live.example.org");
-    expect(html).toContain('class="BeatTile"');
+    expect(html.match(/class="LandingFront-live"/g)?.length).toBe(2);
     expect(html.indexOf("Second beat")).toBeLessThan(html.indexOf(STRINGS.en["landing.own.title"]));
   });
 

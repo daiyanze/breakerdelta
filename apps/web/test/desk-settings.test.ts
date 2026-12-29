@@ -95,7 +95,7 @@ describe("settings tab (#75)", () => {
   test("the form carries the version it was rendered from", async () => {
     const { actions } = fakeActions(() => ({ kind: "unchanged" }));
     const html = await (await site(actions)("/admin/settings")).text();
-    expect(html).toContain('<input type="hidden" name="settings-version" value="v-rendered"/>');
+    expect(html).toContain('<input type="hidden" name="settings-version" value="v-rendered">');
   });
 
   test("a post without the version is sent as made against nothing current", async () => {

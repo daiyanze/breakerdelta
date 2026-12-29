@@ -260,7 +260,7 @@ async function get(args: string[]) {
  * What `get` prints of a response: the first 2000 characters of an HTML
  * page's `<body>`, since `<head>` holds links and metadata that would fill the
  * limit on their own; other bodies from the start. The site's masthead
- * (#110), the same on every page and mostly drawings, is shortened to
+ * (#110; the nameplate since 2026-12-28), the same on every page and mostly drawings, is shortened to
  * `MASTHEAD_SHOWN` for the same reason, whatever attributes it carries;
  * anything before it in the same header is printed. The front page's
  * section bar, which repeats the waves under it, is shortened to
@@ -272,11 +272,9 @@ export function preview(body: string, limit = 2000): string {
     .slice(at === -1 ? 0 : at)
     // What stands before the masthead in the same header is kept.
     .replace(
-      /<header class="page">((?:(?!<\/header>)[\s\S])*?)<div class="Masthead"[\s>][\s\S]*?<\/header>/,
+      /<header class="page">((?:(?!<\/header>)[\s\S])*?)<div class="(?:LandingNameplate|Masthead)"[\s>][\s\S]*?<\/header>/,
       (_, before: string) => MASTHEAD_SHOWN.replace("<!--", `${before}<!--`),
     )
-    // The front page's section bar: every category's panel, before the news.
-    .replace(/<nav class="SectionNav"[\s>][\s\S]*?<\/nav>/, SECTION_NAV_SHOWN)
     // An island's props say again what its own HTML shows.
     .replace(/(<bd-island name="[^"]*") props="[^"]*"/g, "$1");
   return page.slice(0, limit);
@@ -284,9 +282,6 @@ export function preview(body: string, limit = 2000): string {
 
 /** What `preview` prints in place of the site's masthead. */
 export const MASTHEAD_SHOWN = '<header class="page"><!-- masthead --></header>';
-
-/** What `preview` prints in place of the front page's section bar. */
-export const SECTION_NAV_SHOWN = '<nav class="SectionNav"><!-- section bar --></nav>';
 
 async function sql(args: string[]) {
   const state = need();

@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The desk's first-run setup (#153, board 46): what `/admin` shows until
  * setup is finished, under the desk's bar. Five steps (the board's four and
@@ -22,7 +22,7 @@ import type {
 import { DeskField, DeskSetup, DeskSetupStatus, type DeskSetupStep } from "@bd/ui/patterns";
 import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { type Translate, translator } from "../strings/index.ts";
 import { DESK_PATH, deskBar } from "./desk.tsx";
 import { siteHead } from "./head.tsx";
@@ -67,7 +67,7 @@ export interface SetupView {
 const change = (t: Translate) => <a href={SETTINGS_TAB}>{t("setup.chg")}</a>;
 
 /** The page: the bar, then the five steps; the first not done is in progress. */
-export function deskSetupPage(lang: Language, view: SetupView): VNode {
+export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
   const t = translator(lang);
   const { setup } = view;
   const groupsOn = setup.groups.filter((g) => g.enabled).length;
@@ -82,7 +82,7 @@ export function deskSetupPage(lang: Language, view: SetupView): VNode {
   const state = (i: number) => (done[i] ? "done" : i === now ? "now" : "todo");
   const status = (i: number) =>
     done[i] ? t("setup.done") : i === now ? t("setup.now", { n: i + 1 }) : t("setup.todo");
-  const step = (i: number, title: string, children: VNode): DeskSetupStep => ({
+  const step = (i: number, title: string, children: JSX.Element): DeskSetupStep => ({
     state: state(i),
     status: status(i),
     title,
@@ -114,9 +114,7 @@ export function deskSetupPage(lang: Language, view: SetupView): VNode {
 
   // #451: a chain that calls no model is said on the step, done or not.
   const warnings = chainWarnings(t, setup).map((w) => (
-    <DeskSetupStatus key={w} ok={false}>
-      {w}
-    </DeskSetupStatus>
+    <DeskSetupStatus ok={false}>{w}</DeskSetupStatus>
   ));
 
   const scanBody = (() => {
@@ -245,7 +243,7 @@ export function deskSetupPage(lang: Language, view: SetupView): VNode {
   return (
     <Document lang={lang} skip={t("skip.main")} title={t("setup.bar")} head={siteHead()}>
       {deskBar(lang, view)}
-      <main class="page" id={MAIN_ID} tabIndex={-1}>
+      <main class="page" id={MAIN_ID} tabindex={-1}>
         <DeskSetup
           title={t("setup.title")}
           intro={t("setup.intro")}

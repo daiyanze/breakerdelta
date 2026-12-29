@@ -1,6 +1,6 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import { SourceList, shares } from "../SourceList/SourceList.tsx";
 import { barShare, SourceRow, type SourceRowProps } from "./SourceRow.tsx";
@@ -8,7 +8,7 @@ import { barShare, SourceRow, type SourceRowProps } from "./SourceRow.tsx";
 // SourceRow and SourceList (issue 136): the markup and the bars' lengths;
 // the styles are in `styles/sources.test.ts`.
 
-function body(node: VNode): string {
+function body(node: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
       {node}

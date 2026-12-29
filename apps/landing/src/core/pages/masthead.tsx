@@ -1,4 +1,12 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
+/**
+ * The landing page's masthead (owner, 2026-12-28; ADR 0026, sections 6 to
+ * 8): the nameplate (`LandingNameplate`) in a `<header class="page">` that
+ * each page puts outside its `<main>`, so the skip link skips it. It has no
+ * section links: the front page is one newspaper page, and its index names
+ * the beats, the reports and the docs. The tools are the language menu,
+ * each language's front page, and the theme switch.
+ */
 /**
  * The landing page's masthead (ADR 0026, sections 6 to 8; #484, #534): the
  * compact `Masthead` in a `<header class="page">` that each page puts
@@ -10,61 +18,61 @@
  * the theme switch.
  */
 import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
-import { LanguageMenu, Masthead } from "@bd/ui/patterns";
+import { LandingNameplate, LanguageMenu } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { LANGUAGES, pathIn } from "../languages.ts";
-import { docsIn } from "../links.ts";
-import { LANGUAGE_NAMES, LOCAL_NAMES, type StringKey, translator } from "../strings/index.ts";
+import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
 
 /** The product's name, the wordmark, in every language. */
 export const NAME = "Breaker Delta";
 
-/** The page's sections, in the masthead's order, by their anchors (the boards'). */
-export const SECTIONS = [
-  { anchor: "#beats", label: "landing.nav.beats" },
-  { anchor: "#how", label: "landing.nav.how" },
-  { anchor: "#run", label: "landing.nav.run" },
-] as const satisfies readonly { anchor: string; label: StringKey }[];
-
 export interface MastheadOptions {
-  /** True on the front page, whose sections the links name: bare anchors. */
-  front?: boolean;
+  /**
+   * The front page: the mascots stand on the name, and the dateline shows
+   * with this day (epoch ms, read in UTC). Without it (the 404 page, whose
+   * own picture holds the mascots) the name stands alone.
+   */
+  front?: { now: number };
 }
 
-export function landingMasthead(lang: Language, options: MastheadOptions = {}): VNode {
+/** The nameplate in a `<header>` before `<main>`, with the language menu and the theme switch. */
+export function landingMasthead(lang: Language, options: MastheadOptions = {}): JSX.Element {
   const t = translator(lang);
-  const local = LOCAL_NAMES[lang];
-  const home = pathIn("/", lang);
-  const base = options.front === true ? "" : home;
+  const tag = LANGUAGE_TAGS[lang];
+  const day = options.front === undefined ? undefined : new Date(options.front.now);
+  const words = (o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(tag, { timeZone: "UTC", ...o });
   return (
     <header class="page">
-      <Masthead
-        compact
-        home={home}
+      <LandingNameplate
+        home={pathIn("/", lang)}
         name={NAME}
-        {...(local === undefined ? {} : { localName: local })}
-        navLabel={t("nav.label")}
-        sectionsLabel={t("nav.sections")}
-        links={[
-          ...SECTIONS.map((s) => ({ href: base + s.anchor, label: t(s.label) })),
-          { href: docsIn(lang), label: t("footer.docs") },
-        ]}
-        tools={
-          <>
-            <LanguageMenu
-              label={t("language.menu", { language: LANGUAGE_NAMES[lang] })}
-              links={LANGUAGES.map((l) => ({
-                href: pathIn("/", l),
-                lang: LANGUAGE_TAGS[l],
-                name: LANGUAGE_NAMES[l],
-                current: l === lang,
-              }))}
-            />
-            <ThemeSwitch toDark={t("theme.toDark")} toLight={t("theme.toLight")} />
-          </>
-        }
-      />
+        mascots={day !== undefined}
+        {...(day === undefined
+          ? {}
+          : {
+              dateline: {
+                edition: t("landing.tagline"),
+                month: words({ month: "short" }).format(day),
+                day: String(day.getUTCDate()),
+                date: words({ dateStyle: "full" }).format(day),
+                dateTime: day.toISOString().slice(0, 10),
+                note: t("landing.front.note"),
+              },
+            })}
+      >
+        <LanguageMenu
+          label={t("language.menu", { language: LANGUAGE_NAMES[lang] })}
+          links={LANGUAGES.map((l) => ({
+            href: pathIn("/", l),
+            lang: LANGUAGE_TAGS[l],
+            name: LANGUAGE_NAMES[l],
+            current: l === lang,
+          }))}
+        />
+        <ThemeSwitch toDark={t("theme.toDark")} toLight={t("theme.toLight")} />
+      </LandingNameplate>
     </header>
   );
 }

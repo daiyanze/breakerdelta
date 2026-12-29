@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The visit counters on a public page (#155, board 48), placed right after
  * the skip link: the ones switched on with an ID in the desk's Settings,
@@ -21,7 +21,7 @@
  */
 import { PLAUSIBLE_CLOUD_SCRIPT, type SiteMeta, UMAMI_CLOUD_SCRIPT } from "@bd/contracts";
 import { ConsentBar } from "@bd/ui/patterns";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { translator } from "../strings/index.ts";
@@ -34,7 +34,7 @@ export function siteAnalytics(
   ctx: Pick<RouteContext, "lang">,
   meta: Pick<SiteMeta, "analytics" | "languages" | "defaultLanguage"> &
     Partial<Pick<SiteMeta, "counterScripts">>,
-): VNode | null {
+): JSX.Element | null {
   const { umami, plausible, googleAnalytics } = meta.analytics;
   const scripts = meta.counterScripts ?? { umami: UMAMI_SCRIPT, plausible: PLAUSIBLE_SCRIPT };
   if (umami === null && plausible === null && googleAnalytics === null) return null;

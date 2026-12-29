@@ -349,9 +349,11 @@ async function webSmoke() {
     const body = await res.text();
     record(
       "bd-web: the front page answers 200 with its heading",
-      // The masthead's wordmark is the front page's heading (#110).
+      // The nameplate's name is the front page's heading (#110).
       res.status === 200 &&
-        body.includes('<span class="Masthead-name">Breaker Delta</span></a></h1>'),
+        body.includes(
+          '<h1 class="LandingNameplate-title"><a class="LandingNameplate-home" href="/" aria-label="Breaker Delta">',
+        ),
       `${res.status}`,
     );
   } catch (err) {
@@ -368,7 +370,7 @@ async function webSmoke() {
   const text = css && existsSync(css) ? readFileSync(css, "utf8") : null;
   record(
     "bd-web: client/ui.css is in the built assets",
-    text?.includes("@layer tokens, base, primitives, patterns;") === true,
+    text?.includes("@layer tokens, base, dicra, primitives, patterns;") === true,
     css ?? "no assets directory in wrangler.jsonc",
   );
 }

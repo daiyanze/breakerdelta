@@ -1,36 +1,34 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
- * The landing page's front page in one language (ADR 0026, #484): the
- * compact masthead in a `<header>` outside `<main>`, so the skip link skips
- * it, then the first screen (`LandingHero`) as the first thing in `<main>`,
- * then the beat directory (#485): each live beat, the first with its live
- * figures and top waves from its board, or without them when the board did
- * not answer (ADR 0026, section 4); then how a wave forms and running your
- * own (#486; the track record's band was taken off in 2026-12), each a band at the masthead's anchor. The
- * hero is as wide as the window; the bands keep the page's column, on
- * `paper`, with no rule, strip or wave between them (owner, 2026-12-19). Then
- * the footer (#487), with the subscribe form's answer when the page answers
- * a post of it.
+ * The landing page's front page in one language (owner, 2026-12-28; ADR
+ * 0026, #484): the nameplate in a `<header>` outside `<main>`, so the skip
+ * link skips it, then the page set as one newspaper front page
+ * (`LandingFront`): the banner headline, the article on how a wave is
+ * measured beside the first live beat's tallest wave, today's news from
+ * that beat's board beside the subscription coupon, the sea report beside
+ * the three notices (the read API, the MCP address, running your own),
+ * and the index of beats and pages. Everything from the board is left out
+ * when the board did not answer (ADR 0026, section 4). The coupon holds
+ * the subscribe form, with its answer when the page answers a post of it;
+ * the footer has none (owner, 2026-12-27).
  */
-import type { Edition, Language, RankRow } from "@bd/contracts";
+import { type Edition, LANGUAGE_TAGS, type Language, type RankRow } from "@bd/contracts";
 import {
-  Band,
-  type BeatCardProps,
-  type BeatCardWave,
-  BeatDirectory,
-  type BeatTileProps,
-  LandingCall,
-  LandingHero,
-  WaveSteps,
+  type FrontHeadline,
+  type FrontStory,
+  LandingFront,
+  type LandingFrontProps,
+  SubscribeForm,
 } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import type { Beat } from "../beats.ts";
-import { beatFront, REPOSITORY, RUN_COMMAND } from "../links.ts";
+import { beatFront, beatPath, docsIn, REPOSITORY, RUN_COMMAND } from "../links.ts";
+import { BOARD_PATH } from "../live.ts";
 import type { LiveBeat } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import type { SignupResult } from "../subscribe.ts";
-import { landingFooter } from "./footer.tsx";
+import { ABOUT_PATH, landingFooter, signupForm } from "./footer.tsx";
 import { landingData, landingHead } from "./head.tsx";
 import { landingMasthead } from "./masthead.tsx";
 
@@ -50,10 +48,17 @@ export interface HomeContext {
   now: number;
 }
 
-export function homePage(ctx: HomeContext): VNode {
+export function homePage(ctx: HomeContext): JSX.Element {
   const { lang, beat } = ctx;
   const t = translator(lang);
   const meta = { title: t("landing.title"), description: t("landing.intro") };
+  const first = ctx.live[0] ?? { beat, board: null };
+  const form = signupForm({
+    lang,
+    beats: ctx.beats,
+    now: ctx.now,
+    ...(ctx.result === undefined ? {} : { result: ctx.result }),
+  });
   return (
     <Document
       lang={lang}
@@ -62,139 +67,179 @@ export function homePage(ctx: HomeContext): VNode {
       head={landingHead("/", lang, ctx.origin, meta)}
       data={landingData("/", lang, meta)}
     >
-      {landingMasthead(lang, { front: true })}
-      <main id={MAIN_ID} tabindex={-1}>
-        <LandingHero
-          tagline={t("landing.tagline")}
-          title={t("landing.headline")}
-          intro={t("landing.intro")}
-          primary={{
-            href: beatFront(beat.origin, lang),
-            label: t("landing.cta.beat", { beat: beat.name[lang] }),
+      {landingMasthead(lang, { front: { now: ctx.now } })}
+      <main class="page" id={MAIN_ID} tabindex={-1}>
+        <LandingFront
+          banner={[t("landing.front.banner.1"), t("landing.front.banner.2")]}
+          deck={t("landing.front.deck")}
+          article={{
+            title: t("landing.front.article.title"),
+            paragraphs: [
+              t("landing.front.article.1"),
+              t("landing.front.article.2"),
+              t("landing.front.article.3"),
+            ],
+            actions: [
+              {
+                href: beatFront(beat.origin, lang),
+                label: t("landing.cta.beat", { beat: beat.name[lang] }),
+              },
+              {
+                href: `${beatPath(beat.origin, ABOUT_PATH, lang)}#height`,
+                label: t("landing.front.height"),
+              },
+            ],
           }}
-          secondary={{ href: "#how", label: t("landing.cta.how") }}
-          pictureLabel={t("landing.art.lighthouse")}
-          gullLabel={t("landing.art.breaker")}
-        />
-        <div class="page">
-          <Band
-            id="beats"
-            anchor="beats"
-            name={t("landing.beats.title")}
-            note={t("landing.beats.text")}
-          >
-            <BeatDirectory
-              card={beatCard(ctx.live[0] ?? { beat, board: null }, lang, t)}
-              tiles={[
-                ...ctx.live.slice(1).map(({ beat: other }) => beatTile(other, lang, t)),
-                {
-                  name: t("landing.own.title"),
-                  line: t("landing.own.text"),
-                  link: { href: REPOSITORY, label: t("landing.own.link") },
-                  own: true,
+          {...(first.board === null ? {} : fromBoard(first.board, first.beat, lang, t))}
+          coupon={{
+            title: t("landing.front.coupon"),
+            fine: t("landing.front.coupon.fine"),
+            ...(form === null
+              ? {
+                  text: t("landing.front.coupon.none"),
+                  feed: { href: beatPath(beat.origin, "/feed.xml", lang), label: t("footer.feed") },
+                }
+              : {
+                  form: (
+                    <SubscribeForm id={FORM_ID} {...form} label={t("landing.front.coupon.text")} />
+                  ),
+                }),
+          }}
+          notices={{
+            title: t("landing.front.notices"),
+            items: [
+              {
+                title: t("landing.front.api.title"),
+                text: t("landing.front.api.text"),
+                code: `curl ${beat.origin}${BOARD_PATH}`,
+                codeLabel: t("landing.run.command"),
+              },
+              {
+                title: t("landing.front.mcp.title"),
+                text: t("landing.front.mcp.text"),
+                code: `${beat.origin}/mcp`,
+                codeLabel: t("landing.front.address"),
+              },
+              {
+                title: t("landing.front.own.title"),
+                text: t("landing.front.own.text"),
+                code: RUN_COMMAND,
+                codeLabel: t("landing.run.command"),
+              },
+            ],
+            copy: {
+              label: t("landing.front.copy"),
+              copied: t("topic.copied"),
+              failed: t("landing.front.notCopied"),
+            },
+          }}
+          index={{
+            title: t("landing.front.index"),
+            rows: [
+              ...ctx.live.map(({ beat: one }) => ({
+                link: { href: beatFront(one.origin, lang), label: one.name[lang] },
+                note: one.line[lang],
+                live: t("landing.beat.live"),
+              })),
+              {
+                link: { href: REPOSITORY, label: t("landing.own.title") },
+                note: t("landing.own.link"),
+              },
+              {
+                link: {
+                  href: beatPath(beat.origin, "/reports", lang),
+                  label: t("landing.front.reports"),
                 },
-              ]}
-            />
-          </Band>
-          <Band id="how" anchor="how" name={t("landing.cta.how")} note={t("landing.how.lede")}>
-            <WaveSteps
-              steps={[
-                { title: t("landing.how.echo"), text: t("landing.how.echo.text") },
-                { title: t("landing.how.wave"), text: t("landing.how.wave.text") },
-              ]}
-            />
-          </Band>
-          <Band id="run" anchor="run" name={t("landing.run.title")} note={t("landing.run.lede")}>
-            <LandingCall
-              text={t("landing.run.text")}
-              command={RUN_COMMAND}
-              commandLabel={t("landing.run.command")}
-              link={{ href: REPOSITORY, label: t("landing.run.link") }}
-            />
-          </Band>
-        </div>
+                note: t("landing.front.reports.note"),
+              },
+              {
+                link: { href: docsIn(lang), label: t("footer.docs") },
+                note: t("landing.front.docs.note"),
+              },
+            ],
+          }}
+        />
       </main>
-      {landingFooter({
-        lang,
-        beat,
-        beats: ctx.beats,
-        now: ctx.now,
-        ...(ctx.result === undefined ? {} : { result: ctx.result }),
-      })}
+      {landingFooter({ lang, beat, now: ctx.now })}
     </Document>
   );
 }
 
+/** The id of the coupon's address field. */
+export const FORM_ID = "subscribe-email";
+
+/** How many stories today's news shows after the lead. */
+const MORE_STORIES = 4;
+
+/** How many hourly runs a full day of a wave's `trend` holds (`trendHours`' default). */
+const TREND_POINTS = 24;
+
 /** The model headline in `lang` when there is one, else the source's own, in its language (the site's `headline`). */
-function waveHeadline(row: RankRow, lang: Language): BeatCardWave {
+function headlineOf(row: RankRow, beat: Beat, lang: Language): FrontHeadline {
+  const href = beatPath(beat.origin, `/topic/${row.slug}`, lang);
   const own = row.headlines.find((h) => h.lang === lang);
-  if (own !== undefined) return { headline: own.text };
+  if (own !== undefined) return { text: own.text, href };
   const source = row.sourceHeadline;
   return source.lang === "und"
-    ? { headline: source.text }
-    : { headline: source.text, lang: source.lang };
+    ? { text: source.text, href }
+    : { text: source.text, lang: source.lang, href };
 }
 
 /**
- * The first live beat's big card. Its figures (waves up, new today, the
- * tallest wave's height, shown whole and ungrouped as on the site's
- * ranking) and its top
- * three waves come from the board; with no board, neither is drawn, and
- * with no wave up, the tallest figure and the waves are left out.
+ * What the board gives the page: the picture of its tallest wave (its
+ * heights over the last day, `trend`), today's news (the lead with its
+ * summary in the page's language when it has one, then the next four) and
+ * the sea report's figures. Heights are whole and ungrouped, as on the
+ * site's ranking. With no wave up, only the sea report.
  */
-export function beatCard(live: LiveBeat, lang: Language, t: Translate): BeatCardProps {
-  const { beat, board } = live;
-  const card: BeatCardProps = {
-    name: beat.name[lang],
-    line: beat.line[lang],
-    live: t("landing.beat.live"),
-    href: beatFront(beat.origin, lang),
-    open: t("landing.beat.open"),
-    host: new URL(beat.origin).host,
-    catLabel: t("landing.art.delta"),
-  };
-  return board === null ? card : { ...card, ...fromBoard(board, beat, lang, t) };
-}
-
 function fromBoard(
   board: Edition,
   beat: Beat,
   lang: Language,
   t: Translate,
-): Pick<BeatCardProps, "figures"> & Partial<Pick<BeatCardProps, "board">> {
-  const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
-  // Heights whole and ungrouped, as the site's ranking shows them.
+): Pick<LandingFrontProps, "wave" | "news" | "sea"> {
+  const number = new Intl.NumberFormat(LANGUAGE_TAGS[lang], { maximumFractionDigits: 0 });
   const height = (h: number) => String(Math.round(h));
+  const metaOf = (row: RankRow) =>
+    t("mosaic.meta", {
+      sources: number.format(row.sourceCount),
+      echoes: number.format(row.echoCount),
+    });
+  const story = (row: RankRow): FrontStory => ({
+    headline: headlineOf(row, beat, lang),
+    meta: metaOf(row),
+  });
+  const [tallest, ...rest] = board.ranking;
   const figures = [
     { value: number.format(board.waveCount), label: t("landing.beat.waves") },
     { value: number.format(board.formedToday), label: t("landing.beat.formed") },
   ];
-  const top = board.ranking.slice(0, 3);
-  const tallest = top[0];
-  if (tallest === undefined) return { figures };
+  const sea = {
+    title: t("landing.front.sea"),
+    note: t(`landing.front.sea.${board.seaState}`),
+  };
+  if (tallest === undefined) return { sea: { ...sea, figures } };
+  const summary = tallest.summaries.find((s) => s.lang === lang)?.text;
   return {
-    figures: [
-      ...figures,
-      { value: height(tallest.height), label: t("landing.beat.tallest"), accent: true },
-    ],
-    board: {
-      kicker: t("headline.kicker.tallest"),
-      waves: top.map((row, i) =>
-        i === 0
-          ? waveHeadline(row, lang)
-          : { ...waveHeadline(row, lang), height: height(row.height) },
-      ),
+    wave: {
+      label: t("landing.front.wave.label"),
+      kicker: t("landing.front.wave.kicker"),
+      headline: headlineOf(tallest, beat, lang),
+      stamp: t("landing.front.wave.stamp"),
+      facts: [metaOf(tallest), t("landing.front.wave.height", { height: height(tallest.height) })],
+      trend: tallest.trend,
+      points: TREND_POINTS,
+      caption: t("landing.front.wave.caption"),
+    },
+    news: {
+      title: t("landing.front.news"),
+      lead: { ...story(tallest), ...(summary === undefined ? {} : { summary }) },
+      more: rest.slice(0, MORE_STORIES).map(story),
       front: { href: beatFront(beat.origin, lang), label: t("landing.beat.front") },
     },
-  };
-}
-
-/** Another live beat's small card. */
-function beatTile(beat: Beat, lang: Language, t: Translate): BeatTileProps {
-  return {
-    name: beat.name[lang],
-    line: beat.line[lang],
-    live: t("landing.beat.live"),
-    link: { href: beatFront(beat.origin, lang), label: t("landing.beat.open") },
+    sea: {
+      ...sea,
+      figures: [...figures, { value: height(tallest.height), label: t("landing.beat.tallest") }],
+    },
   };
 }

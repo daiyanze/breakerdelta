@@ -48,13 +48,13 @@ describe("string tables", () => {
         ...STRINGS.ja,
         "front.extra": "x",
         "fixture.note": " ",
-        "mosaic.kicker.past": "{label}",
+        "reports.week": "{first}",
       },
     };
     expect(problems(planted)).toEqual([
       "zh: missing front.name",
       "ja: fixture.note is empty",
-      "ja: mosaic.kicker.past has {label}, not {day,label}",
+      "ja: reports.week has {first}, not {first,last}",
       "ja: front.extra is not an English key",
     ]);
   });
@@ -63,7 +63,7 @@ describe("string tables", () => {
 describe("translator", () => {
   test("fills each {name} and leaves a text without one as it is", () => {
     const t = translator("en");
-    expect(t("strip.first", { time: "09:00" })).toBe("first scan at 09:00");
+    expect(t("strip.count.other", { count: 3 })).toBe("3 waves up");
     expect(t("front.name")).toBe("Front page");
   });
 
@@ -80,7 +80,7 @@ describe("translator", () => {
 
   test("a key that needs values cannot be called without them", () => {
     const t = translator("en");
-    // @ts-expect-error `strip.first` needs `{ time }`.
-    expect(t("strip.first")).toContain("{time}");
+    // @ts-expect-error `strip.count.other` needs `{ count }`.
+    expect(t("strip.count.other")).toContain("{count}");
   });
 });

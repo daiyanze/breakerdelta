@@ -1,0 +1,471 @@
+/*
+ * A story's page as a newspaper sets it (owner, 2026-12-27;
+ * `design/newspaper/README.md`). The values are `--story-sheet-*`
+ * (`STORY_SHEET` in `src/tokens/supplement.ts`) and the front sheet's
+ * (`--front-sheet-*`), so a headline and a gutter are the same on both. One
+ * column under the two-column breakpoint; from it the story has two thirds
+ * and the rail one, a thin line between. The markup is `StorySheet.tsx`.
+ */
+@layer patterns {
+  .StorySheet {
+    min-width: 0;
+    margin-block-start: var(--space-5);
+  }
+
+  /* ------------------------------------------------------------ the head */
+
+  /* The section at the start, the way back at the end, a thin line under them. */
+  .StorySheet-kicker {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin: 0 0 var(--space-4);
+    border-block-end: var(--rule-thin) solid var(--ink);
+    font-size: var(--type-label-size);
+  }
+
+  .StorySheet-section {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-min-height);
+    color: var(--ink);
+    text-underline-offset: var(--space-1);
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  .StorySheet-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block-end: var(--space-4);
+    border-block-end: var(--rule-thin) solid var(--ink);
+    text-align: center;
+  }
+
+  .StorySheet-title {
+    max-inline-size: var(--story-sheet-title-measure);
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-phone-lead);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+    letter-spacing: var(--type-headline-2-tracking);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-weight: var(--cjk-headline-weight);
+      letter-spacing: var(--cjk-title-tracking);
+    }
+
+    @media (min-width: 960px) {
+      font-size: var(--front-sheet-lead);
+    }
+  }
+
+  .StorySheet-deck {
+    max-inline-size: 32em;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-deck);
+    font-weight: var(--type-clip-headline-weight);
+    line-height: var(--type-lead-body-line);
+    text-wrap: balance;
+  }
+
+  .StorySheet-byline {
+    margin: 0;
+    color: var(--ink-2);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-label-size);
+    line-height: var(--type-small-line);
+  }
+
+  /* What the page is, when it is not a wave's: a box of tone under the head. */
+  .StorySheet-note {
+    max-inline-size: var(--search-box);
+    margin: var(--space-2) auto 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--tint);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .StorySheet-fact-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-min-height);
+    color: var(--ink);
+    text-underline-offset: var(--space-1);
+  }
+
+  /* ------------------------------------------------- the story, the rail */
+
+  .StorySheet-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-block-start: var(--space-5);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: calc(var(--front-sheet-gutter) * 2);
+    }
+  }
+
+  .StorySheet-main {
+    min-width: 0;
+  }
+
+  .StorySheet-rail {
+    position: relative;
+    min-width: 0;
+    padding-block-start: var(--space-5);
+    border-block-start: var(--rule-thin) solid var(--hair);
+
+    @media (min-width: 960px) {
+      padding-block-start: 0;
+      border-block-start: 0;
+
+      /* The thin line between the columns, in the middle of the gutter. */
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(var(--front-sheet-gutter) * -1);
+        border-inline-start: var(--rule-thin) solid var(--hair);
+      }
+    }
+  }
+
+  .StorySheet-name {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-sub);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+  }
+
+  .StorySheet-facts {
+    margin: 0;
+  }
+
+  .StorySheet-fact {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-block: var(--space-2);
+    border-block-start: var(--rule-thin) dotted var(--hair);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+
+    & > dt {
+      color: var(--ink-2);
+    }
+
+    & > dd {
+      margin: 0;
+      font-weight: var(--type-label-weight);
+      text-align: end;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* ---------------------------------------------------- the rail's blocks */
+
+  .StorySheet-block + .StorySheet-block,
+  .StorySheet-block + .NextWaves {
+    margin-block-start: var(--space-5);
+  }
+
+  .StorySheet-chart {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--story-sheet-chart);
+    border-block-end: var(--rule-thin) solid var(--hair);
+  }
+
+  .StorySheet-chart-fill {
+    fill: var(--tint);
+  }
+
+  .StorySheet-chart-line {
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: var(--icon-stroke);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .StorySheet-chart-echo {
+    fill: var(--blue);
+  }
+
+  /* The run under the pointer, and what stood then. */
+  .StorySheet-chart-mark {
+    stroke: var(--ink);
+    stroke-width: var(--rule-thin);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .StorySheet-plot {
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  .StorySheet-told {
+    min-block-size: var(--type-small-line);
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .StorySheet-span {
+    display: flex;
+    justify-content: space-between;
+    margin: var(--space-1) 0 0;
+    color: var(--ink-2);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-label-size);
+  }
+
+  .StorySheet-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .StorySheet-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-block: var(--space-1);
+  }
+
+  .StorySheet-row-note {
+    flex: none;
+    color: var(--ink-2);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-label-size);
+  }
+
+  .StorySheet-bar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-1);
+  }
+
+  .StorySheet-bar-name {
+    overflow: hidden;
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-label-size);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .StorySheet-bar {
+    inline-size: 100%;
+    block-size: var(--space-2);
+    fill: var(--blue);
+  }
+
+  .StorySheet-same {
+    padding-block: var(--space-1);
+  }
+
+  .StorySheet-same .StorySheet-row-note {
+    margin-inline-start: var(--space-2);
+  }
+
+  .StorySheet-same-link {
+    color: var(--ink);
+    font-weight: bold;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+  }
+
+  /* ------------------------------------------- what each source wrote */
+
+  .StorySheet-wire {
+    margin-block-start: var(--space-5);
+    padding-block-start: var(--space-3);
+    border-block-start: var(--rule-heavy) double var(--ink);
+  }
+
+  .StorySheet-date {
+    margin: var(--space-3) 0 0;
+    padding-block-end: var(--space-1);
+    border-block-end: var(--rule-thin) solid var(--ink);
+    font-size: var(--type-label-size);
+    font-weight: normal;
+  }
+
+  .StorySheet-reports {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .StorySheet-report {
+    display: grid;
+    grid-template-columns: var(--story-sheet-time) minmax(0, 1fr);
+    gap: 0 var(--space-3);
+    padding-block: var(--space-2);
+    border-block-end: var(--rule-thin) solid var(--hair);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+
+    @media (min-width: 960px) {
+      grid-template-columns: var(--story-sheet-time) var(--story-sheet-source) minmax(0, 1fr);
+    }
+  }
+
+  .StorySheet-time {
+    color: var(--ink-2);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-label-size);
+  }
+
+  .StorySheet-source {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+  }
+
+  .StorySheet-tag {
+    display: inline-block;
+    margin-inline-start: var(--space-2);
+    padding-inline: var(--space-1);
+    border: var(--rule-thin) solid var(--ink);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-label-size);
+    font-weight: normal;
+  }
+
+  .StorySheet-words {
+    grid-column: 2;
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      grid-column: auto;
+    }
+  }
+
+  .StorySheet-report-link {
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+  }
+
+  .StorySheet-all {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-min-height);
+    margin-block-start: var(--space-3);
+    padding-inline: var(--space-3);
+    border: var(--rule-thin) solid var(--ink);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-label-size);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+  }
+
+  .StorySheet-rest[open] > .StorySheet-all {
+    display: none;
+  }
+
+  /* --------------------------------------- the stories beside this one */
+
+  .StorySheet-pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--front-sheet-gutter);
+    margin-block-start: var(--space-5);
+    padding-block-start: var(--space-3);
+    border-block-start: var(--rule-thin) solid var(--ink);
+  }
+
+  .StorySheet-step {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-block-size: var(--control-min-height);
+    color: var(--ink);
+    text-decoration: none;
+
+    &[data-next] {
+      text-align: end;
+    }
+
+    &:hover .StorySheet-step-title {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+  }
+
+  .StorySheet-step-label {
+    color: var(--ink-2);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-label-size);
+  }
+
+  .StorySheet-step-title {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * The story's text (`TopicHeader` without its title): the paper's text
+   * size, justified, in two columns from the two-column breakpoint, its
+   * first letter dropped over three lines.
+   */
+  .StorySheet-main .TopicHeader-body {
+    font-size: var(--front-sheet-text);
+    line-height: var(--front-sheet-text-line);
+    text-align: justify;
+
+    &::first-letter {
+      float: inline-start;
+      margin-inline-end: var(--space-2);
+      font-family: var(--font-display);
+      font-size: var(--story-sheet-cap);
+      font-weight: var(--type-headline-lead-weight);
+      line-height: var(--story-sheet-cap-line);
+    }
+
+    @media (min-width: 960px) {
+      columns: 2;
+      column-gap: var(--front-sheet-gutter);
+      column-rule: var(--rule-thin) solid var(--hair);
+    }
+  }
+}

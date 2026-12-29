@@ -1,4 +1,5 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
+import type { JSX } from "dicra/jsx-runtime";
 import { states } from "../../runtime/index.ts";
 import { DeskSetup, type DeskSetupProps, DeskSetupStatus } from "./DeskSetup.tsx";
 
@@ -38,7 +39,7 @@ const S4 = {
   children: <p>The first scan takes a few minutes. When it ends, your front page is live.</p>,
 };
 
-const s2 = (status: preact.JSX.Element) => ({
+const s2 = (status: JSX.Element) => ({
   state: "now" as const,
   status: "Step 2 of 4",
   title: "Who writes the summaries",

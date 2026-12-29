@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { describe, expect, test } from "bun:test";
 import { FONT_FILES } from "../tokens/index.ts";
 import {
@@ -19,7 +19,7 @@ describe("Document and renderDocument", () => {
         <p>x</p>
       </Document>,
     );
-    expect(html).toStartWith('<!doctype html><html lang="ja"><head><meta charset="utf-8"/>');
+    expect(html).toStartWith('<!doctype html><html lang="ja"><head><meta charset="utf-8">');
     expect(html).toContain("<title>T</title>");
     expect(html).toContain("<body><p>x</p></body></html>");
     expect(html).not.toContain("data-theme");
@@ -47,8 +47,8 @@ describe("Document and renderDocument", () => {
       );
       return html.slice(html.indexOf("<head>"), html.indexOf("</head>"));
     };
-    expect(head("zh")).toContain(`<link rel="stylesheet" href="${cjkFontsHref("zh")}"/>`);
-    expect(head("ja")).toContain(`<link rel="stylesheet" href="${cjkFontsHref("ja")}"/>`);
+    expect(head("zh")).toContain(`<link rel="stylesheet" href="${cjkFontsHref("zh")}">`);
+    expect(head("ja")).toContain(`<link rel="stylesheet" href="${cjkFontsHref("ja")}">`);
     expect(head("zh")).not.toContain("fonts-ja");
     expect(head("ja")).not.toContain("fonts-zh");
     expect(head("en")).not.toContain("fonts-");
@@ -73,6 +73,19 @@ describe("Document and renderDocument", () => {
       expect(preloads(lang)).toEqual(marked.filter((f) => f.style !== "italic").map(url));
     }
     expect(marked.some((f) => f.style === "italic")).toBe(true);
+  });
+
+  test("a page with dicra's components links its stylesheet and names the theme; no other page does (ADR 0046)", () => {
+    const html = (dicra?: true) =>
+      renderDocument(
+        <Document lang="en" title="T" {...(dicra === undefined ? {} : { dicra })}>
+          {null}
+        </Document>,
+      );
+    expect(html(true)).toContain('<html lang="en" data-ui="newspaper">');
+    expect(html(true)).toContain(`<link rel="stylesheet" href="${CLIENT.dicra}">`);
+    expect(html()).not.toContain("dicra");
+    expect(html()).not.toContain("data-ui");
   });
 
   test("a theme sets data-theme on <html>", () => {

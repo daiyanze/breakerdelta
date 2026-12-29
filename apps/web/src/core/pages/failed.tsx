@@ -1,11 +1,12 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * What a reader sees when something fails (#138, boards 20 and 21).
  *
  * - Not found: an address the site does not have, or one a page's read
  *   says does not exist (an unknown topic, source or edition). Status 404,
- *   in the path's language: the masthead, the lifebuoy and two ways out,
- *   the front page and search (`NotFound`).
+ *   in the path's language: the masthead, the picture with the two mascots
+ *   (`LandingNotFound`; owner, 2026-12-28) and two ways out, the front page
+ *   and search.
  * - Did not load: a page whose own read failed. The masthead stays, and in
  *   the content one paragraph and a retry button that loads the same
  *   address again (`EmptyState`), board 20's "The page did not load" row.
@@ -23,10 +24,10 @@
  * Board 20 itself is a reference sheet and is not built as a page.
  */
 import type { Edition, Language, SiteMeta } from "@bd/contracts";
-import { EmptyState, NotFound } from "@bd/ui/patterns";
+import { EmptyState, LandingNotFound } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -50,9 +51,9 @@ export interface FailedContext {
 function page(
   ctx: FailedContext,
   title: string,
-  content: VNode,
+  content: JSX.Element,
   edition: Edition | null | undefined,
-): VNode {
+): JSX.Element {
   const { meta } = ctx;
   const t = translator(ctx.lang);
   const name = meta?.siteName ?? NAME;
@@ -72,6 +73,7 @@ function page(
   );
   return (
     <Document
+      sheet
       lang={ctx.lang}
       skip={t("skip.main")}
       title={`${title} · ${name}`}
@@ -88,10 +90,10 @@ function page(
           ? { tools }
           : { strip: pageStrip(ctx, meta, edition, languages.menu) }),
       })}
-      <main class="page" id={MAIN_ID} tabIndex={-1}>
+      <main class="page" id={MAIN_ID} tabindex={-1}>
         {content}
       </main>
-      {meta === null ? null : siteFooter(ctx, meta)}
+      {meta === null ? null : siteFooter(ctx, meta, edition)}
     </Document>
   );
 }
@@ -106,15 +108,15 @@ const path = (ctx: FailedContext, p: string) =>
 export function notFoundPage(ctx: FailedContext, edition?: Edition | null): RouteResult {
   const t = translator(ctx.lang);
   const content = (
-    <NotFound
+    <LandingNotFound
       title={t("notFound.title")}
       text={t("notFound.text")}
       home={{ href: path(ctx, "/"), text: t("notFound.home") }}
-      search={{
+      beat={{
         href: path(ctx, SEARCH_PATH),
         text: t("notFound.search", { name: ctx.meta?.siteName ?? NAME }),
       }}
-      lifebuoy={t("notFound.lifebuoy")}
+      art={t("notFound.art")}
     />
   );
   return { document: page(ctx, t("notFound.page"), content, edition), status: 404 };

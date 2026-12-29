@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The docs page's contents follow the reader (ADR 0028, amendment of
  * 2026-12-13): in the right-hand column, the entry of the section being read
@@ -16,7 +16,7 @@
  *
  * It imports `island.ts` only, so the renderer never reaches its bundle.
  */
-import { useEffect, useRef } from "preact/hooks";
+import { listen, onCleanup, onMount } from "dicra";
 import { island } from "../../runtime/island.ts";
 
 /** The share of the window's height a heading must pass to count as being read. */
@@ -37,9 +37,9 @@ export function currentIndex(tops: readonly number[], line: number, atEnd = fals
 }
 
 function DocsToc() {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const toc = ref.current?.closest(".DocsPage-toc");
+  let here: HTMLSpanElement | null = null;
+  onMount(() => {
+    const toc = here?.closest(".DocsPage-toc");
     if (toc === null || toc === undefined) return;
     const entries = [...toc.querySelectorAll<HTMLAnchorElement>("a.DocsPage-entry")];
     const headings = entries.map((a) =>
@@ -77,18 +77,22 @@ function DocsToc() {
       landed = null;
       show(i);
     };
-    for (const a of entries) a.addEventListener("click", follow);
+    for (const a of entries) listen(a, "click", follow);
     mark();
-    window.addEventListener("scroll", soon, { passive: true });
-    window.addEventListener("resize", soon);
-    return () => {
-      window.removeEventListener("scroll", soon);
-      window.removeEventListener("resize", soon);
-      for (const a of entries) a.removeEventListener("click", follow);
+    listen(window, "scroll", soon, { passive: true });
+    listen(window, "resize", soon);
+    onCleanup(() => {
       if (frame !== 0) cancelAnimationFrame(frame);
-    };
-  }, []);
-  return <span ref={ref} hidden />;
+    });
+  });
+  return (
+    <span
+      ref={(el) => {
+        here = el;
+      }}
+      hidden
+    />
+  );
 }
 
 export default island("DocsToc", DocsToc);

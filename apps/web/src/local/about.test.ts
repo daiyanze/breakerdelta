@@ -15,7 +15,7 @@ async function page(q: ReadQueries, path = "/about"): Promise<string> {
 const main = (html: string) => html.slice(html.indexOf("<main"), html.indexOf("</main>"));
 
 describe("the about page, issue 132", () => {
-  test("in every language, marked in the masthead, with the four anchors the site links to", async () => {
+  test("in every language, with the four anchors the site links to; the footer links to it, the navigation does not (owner, 2026-12-28)", async () => {
     const q = createFixtureReadQueries("busy");
     for (const [path, lang] of [
       ["/about", "en"],
@@ -23,8 +23,9 @@ describe("the about page, issue 132", () => {
       ["/ja/about", "ja"],
     ] as const) {
       const html = await page(q, path);
-      expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}">`);
-      expect(html).toContain(`href="${path}" aria-current="page"`);
+      expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}" data-sheet>`);
+      expect(html).not.toContain(`<a class="LandingNameplate-link" href="${path}"`);
+      expect(html).toContain(`<a class="Footer-link" href="${path}">`);
       const ids = [...main(html).matchAll(/<section class="Band" id="(\w+)"/g)].map((m) => m[1]);
       expect(ids).toEqual(["height", "who", "own", "open"]);
     }
@@ -45,7 +46,9 @@ describe("the about page, issue 132", () => {
     expect(html).toContain(`every hour. When ${defaults.waveThreshold} independent sources`);
     expect(html).toContain(`halves every ${defaults.halfLifeHours} hours.`);
     expect(html).not.toContain("14 days later");
-    expect(html).toContain('<a class="Band-link" href="/sources">See every source we read</a>');
+    expect(html).toContain(
+      '<a class="Band-link" href="/data#sources">See every source we read</a>',
+    );
     expect(html).toContain(
       '<code class="RunYourOwn-command">bun install &amp;&amp; bun run local</code>',
     );

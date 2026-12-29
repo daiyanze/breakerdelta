@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { SubscriptionPrefs, type SubscriptionPrefsProps } from "./SubscriptionPrefs.tsx";
 
@@ -147,6 +147,38 @@ export default states(SubscriptionPrefs, {
       options: WEEKLY.editions.options.filter((o) => o.value !== "none"),
       chosen: ["daily", "weekly"],
       hint: "Tick none to stop every email.",
+    },
+  },
+  // The reports as three drawn newspapers, the first two ticked (owner's prototype, 2026-12-28).
+  papers: {
+    ...WEEKLY,
+    id: "papers",
+    notice: { ...WEEKLY.notice, text: "Saved. The next email arrives tomorrow at 08:00." },
+    editions: {
+      legend: "Reports",
+      options: [
+        {
+          value: "daily",
+          title: "Daily",
+          text: "Every day at 08:00, with the waves that formed since the last one.",
+          paper: { name: "Daily", when: "every day" },
+        },
+        {
+          value: "weekly",
+          title: "Weekly",
+          text: "Every Monday at 08:00: the seven tallest waves.",
+          paper: { name: "Weekly", when: "Mondays" },
+        },
+        {
+          value: "monthly",
+          title: "Monthly",
+          text: "On the 1st at 08:00: the month's report.",
+          paper: { name: "Monthly", when: "the 1st" },
+        },
+      ],
+      chosen: ["daily", "weekly"],
+      hint: "Tick none to stop every email.",
+      stamp: "✓",
     },
   },
   // ADR 0041: the wave alerts under the reports: two categories ticked, two waves followed.

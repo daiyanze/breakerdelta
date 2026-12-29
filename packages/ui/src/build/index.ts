@@ -1,8 +1,8 @@
 /**
  * `@bd/ui/build` (ADR 0020, section 11): the files the browser loads from
- * `/client/`: `ui.css`, the Chinese and Japanese pages' font faces
+ * `/client/`: `ui.css`, `dicra.css` (ADR 0046), the Chinese and Japanese pages' font faces
  * (`fonts-zh.css`, `fonts-ja.css`, #147), the loader, one module per `*.island.tsx` and their
- * shared chunks (Preact). The only area of `@bd/ui` that may use a Bun API.
+ * shared chunks (dicra). The only area of `@bd/ui` that may use a Bun API.
  *
  * - Local, from source: the site's local adapter calls `buildClient()` at
  *   start and serves the files from memory.
@@ -15,14 +15,14 @@
  * chunk names do not change with where it is run from.
  */
 import { basename, join } from "node:path";
-import { cjkFontsCss, uiCss } from "../styles/index.ts";
+import { cjkFontsCss, dicraCss, uiCss } from "../styles/index.ts";
 import { CJK_LANGUAGES } from "../tokens/index.ts";
 
 export interface ClientFile {
   /** Under `/client/`: "ui.css", "loader.js", "ThemeSwitch.island.js", "chunk-ab12.js". */
   path: string;
   type: "text/css; charset=utf-8" | "text/javascript; charset=utf-8";
-  /** ArrayBuffer-backed, so the DOM's `BodyInit` (which Preact's types bring in) takes it. */
+  /** ArrayBuffer-backed, so the DOM's `BodyInit` takes it. */
   body: Uint8Array<ArrayBuffer>;
 }
 
@@ -50,7 +50,12 @@ async function scripts(): Promise<ClientFile[]> {
     target: "browser",
     format: "esm",
     splitting: true,
+    // No preload helper: with one, the loader would import a chunk up front,
+    // and a page without an island loads the loader alone.
+    modulePreload: false,
     minify: true,
+    // dicra's production build: its messages are numbers (ADR 0046)
+    conditions: ["production"],
     naming: { entry: "[name].[ext]", chunk: "chunk-[hash].[ext]" },
   });
   if (!result.success) {
@@ -103,6 +108,11 @@ function renameChunks(texts: Map<string, string>): Map<string, string> {
 export async function buildClient(): Promise<readonly ClientFile[]> {
   return [
     { path: "ui.css", type: "text/css; charset=utf-8", body: new TextEncoder().encode(uiCss()) },
+    {
+      path: "dicra.css",
+      type: "text/css; charset=utf-8",
+      body: new TextEncoder().encode(dicraCss()),
+    },
     ...CJK_LANGUAGES.map((lang) => ({
       path: `fonts-${lang}.css`,
       type: "text/css; charset=utf-8" as const,

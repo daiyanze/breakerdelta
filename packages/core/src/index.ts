@@ -9,6 +9,8 @@
  */
 
 export * from "@breakerdelta/radar/topic";
+export { companiesIn, type NamedCompany } from "./company.ts";
 export { unverifiedWording } from "./fact-gate.ts";
 export * from "./radar.ts";
 export { type HeatPoint, rankByRise, riseScores } from "./rank.ts";
+export { newHeadlines, titleKey } from "./title.ts";

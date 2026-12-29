@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 import { states } from "../../runtime/index.ts";
 import { ReportIssue, type ReportIssueProps, type ReportWaveRow } from "./ReportIssue.tsx";
 
@@ -114,8 +114,53 @@ const base: ReportIssueProps = {
 
 const { archive: _archive, others: _others, pager: _pager, note: _note, ...bare } = base;
 
+const sheetRow = (n: number, title: string, tag?: string) => ({
+  href: `#sheet-${n}`,
+  title: { text: title, lang: "en" },
+  summary: { text: "One sentence on what happened, in the page's language.", lang: "en" },
+  meta: `Agents, height ${180 - n * 12}, ${6 - (n % 3)} sources`,
+  ...(tag === undefined ? {} : { tag }),
+});
+
 export default states(ReportIssue, {
   default: base,
+  // The newspaper's page: a head, one sentence, the ranked waves and a rail of counts.
+  sheet: {
+    ...base,
+    id: "report-sheet",
+    heading: {
+      back: { href: "#back", label: "Back issues" },
+      title: "Daily",
+      note: "Nov 19, Thursday",
+    },
+    lede: "16 waves stood in this issue, the tallest at 196; 5 of them formed in it.",
+    top: {
+      title: "The 3 tallest waves",
+      rows: [
+        sheetRow(0, "Harbour board votes to move the ferry pier"),
+        sheetRow(1, "Lighthouse keepers ask for a second lamp", "New"),
+        sheetRow(2, "Fish market moves its opening hour"),
+      ],
+    },
+    categories: {
+      title: "Waves by category",
+      rows: [
+        { name: "Agents", count: 6 },
+        { name: "Models", count: 4 },
+        { name: "Research", count: 1 },
+      ],
+    },
+    fresh: {
+      title: "Newly formed",
+      rows: [
+        {
+          href: "#fresh-1",
+          title: { text: "Lighthouse keepers ask for a second lamp", lang: "en" },
+          height: 168,
+        },
+      ],
+    },
+  },
   // With a news image beside the first paragraph, its waves under the words.
   image: {
     ...base,

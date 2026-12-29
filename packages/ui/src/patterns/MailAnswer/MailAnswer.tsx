@@ -1,4 +1,4 @@
-/** @jsxImportSource preact */
+/** @jsxImportSource dicra */
 /**
  * The page a link in an email lands on (#145, boards 30 and 31: "You are
  * unsubscribed."; #148, boards 36 to 38: "You are in.", "That link has
@@ -10,7 +10,7 @@
  * hidden fields it gives (the subscription backend's, #81), so nothing here
  * runs a script or knows what the buttons do. Styles: `MailAnswer.css`.
  */
-import type { VNode } from "preact";
+import type { JSX } from "dicra/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Mascot, type MascotProps } from "../Mascot/Mascot.tsx";
 
@@ -44,7 +44,7 @@ export interface MailAnswerProps {
   mascot: MascotProps;
 }
 
-export function MailAnswer(props: MailAnswerProps): VNode {
+export function MailAnswer(props: MailAnswerProps): JSX.Element {
   const headingId = `mail-answer-${props.id}`;
   const actions = props.actions ?? [];
   return (
@@ -63,9 +63,9 @@ export function MailAnswer(props: MailAnswerProps): VNode {
           {actions.length === 0 ? null : (
             <div class="MailAnswer-actions">
               {actions.map((a) => (
-                <form key={a.text} class="MailAnswer-action" method="post" action={a.action}>
+                <form class="MailAnswer-action" method="post" action={a.action}>
                   {Object.entries(a.fields ?? {}).map(([name, value]) => (
-                    <input key={name} type="hidden" name={name} value={value} />
+                    <input type="hidden" name={name} value={value} />
                   ))}
                   <Button type="submit" {...(a.solid === true ? { variant: "solid" } : {})}>
                     {a.text}

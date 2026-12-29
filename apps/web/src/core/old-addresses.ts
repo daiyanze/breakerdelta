@@ -65,7 +65,7 @@ function moved(path: string): string | null | "gone" {
   }
   const edition = OLD_EDITION.exec(path)?.[1];
   if (edition !== undefined) return archiveDayPath(edition);
-  if (/^\/source-[^/]+$/.test(path)) return "/sources";
+  if (/^\/source-[^/]+$/.test(path)) return "/data";
   return null;
 }
 
