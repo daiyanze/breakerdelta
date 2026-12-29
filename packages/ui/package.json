@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@bd/contracts": "workspace:*",
-    "dicranum": "file:/tmp/s/dicranum-n3.tgz"
+    "dicranum": "0.2.1"
   },
   "devDependencies": {
     "happy-dom": "21.0.4"

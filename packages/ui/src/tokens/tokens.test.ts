@@ -3,11 +3,8 @@ import tokens from "../../../../design/system/tokens.json" with { type: "json" }
 import {
   ABOUT,
   BEAT_CARD,
-  CHANGE_ROW,
   CJK,
   CJK_LANGUAGES,
-  CLIPPINGS,
-  CLIPPINGS_SCREEN,
   CONSENT_BAR,
   CONTROL,
   colorOf,
@@ -16,7 +13,6 @@ import {
   DESK_MAIL,
   DESK_SETUP,
   DESK_SIGN_IN,
-  ECHO_STACK,
   EMPTY_STATE,
   FOCUS,
   FONT_FILES,
@@ -31,7 +27,6 @@ import {
   LANDING_NAMEPLATE,
   LANDING_NOT_FOUND,
   MAIL_ANSWER,
-  MARK,
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
@@ -169,14 +164,13 @@ describe("design tokens as CSS", () => {
     expect(Object.keys(FOOTER)).toHaveLength(11);
   });
 
-  test("the stamp and mark values are variables for the components' CSS", () => {
+  test("the stamp values are variables for the components' CSS", () => {
     expect(root).toContain(`--stamp-border:${STAMP.border};`);
     expect(root).toContain(`--stamp-tilt:${STAMP.tilt};`);
     expect(root).toContain(`--stamp-due-tilt:${STAMP.dueTilt};`);
     expect(root).toContain(`--stamp-wobble:${STAMP.wobble};`);
     expect(root).toContain(`--stamp-swing:${STAMP.swing};`);
     expect(root).toContain(`--stamp-swing-scale:${STAMP.swingScale};`);
-    expect(root).toContain(`--mark-size:${MARK.size};`);
   });
 
   test("the illustration stroke are variables for the components' CSS", () => {
@@ -191,13 +185,6 @@ describe("design tokens as CSS", () => {
     expect(Object.keys(MASTHEAD)).toHaveLength(17);
     expect(root).toContain(`--masthead-compact-fluid:${MASTHEAD.compactFluid};`);
     expect(root).toContain(`--masthead-compact-max:${MASTHEAD.compactMax};`);
-  });
-
-  test("the echo stack's sizes and timing are variables for its CSS", () => {
-    expect(root).toContain(`--echo-stack-width:${ECHO_STACK.width};`);
-    expect(root).toContain(`--echo-stack-phone-width:${ECHO_STACK.phoneWidth};`);
-    expect(root).toContain(`--echo-stack-loop:${ECHO_STACK.loop};`);
-    expect(root).toContain(`--echo-stack-step:${ECHO_STACK.step};`);
   });
 
   test("sun is the same in both themes", () => {
@@ -346,32 +333,6 @@ describe("supplement: values the design states only in prose", () => {
     expect(readme).toContain(`标题行高 ${CJK.titleLine} 到 1.3，字距 ${CJK.titleTracking}`);
     expect(root).toContain(`--cjk-title-line:${CJK.titleLine};`);
     expect(root).toContain(`--cjk-title-tracking:${CJK.titleTracking};`);
-  });
-
-  test("a change row's values are the ChangeRow preview's and boards 11 and 12's (#134)", async () => {
-    const dir = `${import.meta.dir}/../../../../design`;
-    const preview = await Bun.file(`${dir}/system/components/ChangeRow/preview.html`).text();
-    const desk = await Bun.file(`${dir}/boards/Changes2.dc.html`).text();
-    const phone = await Bun.file(`${dir}/boards/Changes2Mobile.dc.html`).text();
-    const c = CHANGE_ROW;
-    const tag = `border:${c.tagBorder} solid var(--ink);font-weight:700;font-size:15px;padding:${c.tagPadding}`;
-    const double = `border-style:double;border-width:${c.tagDouble};border-color:var(--red);color:var(--red);padding:${c.tagDoublePadding}`;
-    expect(preview).toContain(`.k{flex:0 0 ${c.tag}}`);
-    for (const page of [preview, desk, phone]) {
-      expect(page).toContain(tag);
-      expect(page).toContain(double);
-    }
-    expect(desk).toContain(`<span style="flex: 0 0 ${c.tag}; display: flex; padding-top: 4px">`);
-    for (const board of [desk, phone]) {
-      expect(board).toContain(`<span style="flex: 1 1 ${c.main}; min-width: 0;`);
-    }
-  });
-
-  test("a change row's values are variables for its CSS", () => {
-    for (const [name, v] of Object.entries(CHANGE_ROW)) {
-      const kebab = name.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
-      expect(root).toContain(`--change-row-${kebab}:${v};`);
-    }
   });
 
   test("the mascots' colours and widths are the ones their README and board 33 state", async () => {
@@ -530,26 +491,13 @@ describe("supplement: values the design states only in prose", () => {
     );
   });
 
-  test("the large source tile and the sources pages' values are the ones boards 15, 16, 22 and 23 draw", async () => {
+  test("the sources list's values are the ones boards 15 and 16 draw", async () => {
     const design = `${import.meta.dir}/../../../../design`;
     const board = (name: string) => Bun.file(`${design}/boards/${name}.dc.html`).text();
     const list = await board("Sources2");
     const listPhone = await board("Sources2Mobile");
-    const detail = await board("SourceDetail2");
-    const detailPhone = await board("SourceDetail2Mobile");
     const readme = await Bun.file(`${design}/system/components/SourceRow/README.md`).text();
     const s = SOURCES;
-    const t = SOURCE_TILE;
-    for (const page of [detail, detailPhone]) {
-      expect(page).toContain(
-        `width: ${t.largeSize}; height: ${t.largeSize}; border: ${t.border} solid var(--ink); border-radius: ${t.largeRadius};`,
-      );
-      const icon = Number.parseFloat(t.largeIcon);
-      expect(page).toContain(`<svg width="${icon}" height="${icon}" viewBox="0 0 18 18"`);
-      expect(page).toContain(
-        `font-size: ${s.figure}; font-weight: ${s.figureWeight}; line-height: ${s.figureLine};`,
-      );
-    }
     expect(readme).toContain(`横条高 ${s.bar}`);
     for (const page of [list, listPhone]) {
       expect(page).toContain(`<strong style="font-size: ${s.name}">`);
@@ -558,19 +506,6 @@ describe("supplement: values the design states only in prose", () => {
     expect(list).toContain(`flex: 1 1 ${s.nameColumn}; min-width: 0;`);
     expect(list).toContain(`flex: 1 1 ${s.countColumn}; min-width: 0;`);
     expect(list).toContain(`flex: 0 0 ${s.statusColumn}`);
-    expect(detail).toContain(`minmax(${s.figureColumn}, 1fr)`);
-    expect(detailPhone).toContain(`minmax(${s.figurePhoneColumn}, 1fr)`);
-    expect(detail).toContain(`max-width: ${s.scans};`);
-    expect(detail).toContain(`flex: 0 0 ${s.echoTime}; font-weight: 700`);
-    expect(detail).toContain(`flex: 0 0 ${s.echoNote}; text-align: right`);
-    expect(detailPhone).toContain(`min-width: 0; font-size: ${s.echoPhone}; line-height: 1.2`);
-    expect(detail).toContain(
-      `columns: 2 ${s.membersColumn}; column-gap: 48px; font-size: ${s.name}`,
-    );
-    expect(detailPhone).toContain(`columns: 1; column-gap: 48px; font-size: ${s.name}`);
-    for (const page of [detail, detailPhone]) {
-      expect(page).toContain(`<li style="padding: ${s.memberPad} 0; border-bottom: 1px solid`);
-    }
   });
 
   test("the sources pages' values are variables for their CSS", () => {
@@ -598,7 +533,7 @@ describe("supplement: values the design states only in prose", () => {
     expect(stub).toContain(`待到期的章用 \`red\` 框并旋转 ${STAMP.dueTilt.replace("deg", "°")}`);
     const readme = await Bun.file(`${design}/system/README.md`).text();
     expect(readme).toContain(`悬停时印章晃一下 | ${Number.parseFloat(STAMP.wobble)} 秒`);
-    for (const board of ["Front2", "Topic2", "Record2"]) {
+    for (const board of ["Front2", "Topic2"]) {
       const html = await Bun.file(`${design}/boards/${board}.dc.html`).text();
       expect({
         board,
@@ -607,15 +542,6 @@ describe("supplement: values the design states only in prose", () => {
         ),
       }).toEqual({ board, hover: true });
     }
-  });
-
-  test("a verdict mark's size is the one the VerdictMark README states", async () => {
-    const readme = await Bun.file(
-      `${import.meta.dir}/../../../../design/system/components/VerdictMark/README.md`,
-    ).text();
-    expect(readme).toContain(
-      `直径 ${MARK.size}，间隔 ${size("space-2")}，桌面每行 14 个，手机每行 10 个`,
-    );
   });
 
   test("the theme switch's icon size is the one boards 01 and 02 draw", async () => {
@@ -663,24 +589,6 @@ describe("supplement: values the design states only in prose", () => {
     expect(phone).toContain(`<svg viewBox="0 0 390 ${px}" preserveAspectRatio="xMidYMid slice"`);
     expect(desktop).toContain(`.sail{animation:sail ${MASTHEAD.sailDesktop} linear infinite}`);
     expect(phone).toContain(`.sail{animation-duration:${MASTHEAD.sailPhone}}`);
-  });
-
-  test("the echo stack's sizes are the boards', its timing the README's", async () => {
-    const dir = `${import.meta.dir}/../../../../design`;
-    const svg = (size: string) =>
-      `<svg viewBox="0 0 120 220" role="img" aria-label="{{ lead.gaugeAria }}" style="flex: 0 0 auto; ${size}; display: block">`;
-    expect(await Bun.file(`${dir}/boards/Front2.dc.html`).text()).toContain(
-      svg(`width: ${ECHO_STACK.width}; height: 168px`),
-    );
-    expect(await Bun.file(`${dir}/boards/FrontMobile.dc.html`).text()).toContain(
-      svg(`width: ${ECHO_STACK.phoneWidth}; height: 125px`),
-    );
-    expect(await Bun.file(`${dir}/boards/Topic2.dc.html`).text()).toContain(
-      `viewBox="0 0 120 220" role="img" aria-label="Echoes stacking into a wave, 12 layers high" style="flex: 0 0 auto; width: ${ECHO_STACK.width}; height: 168px`,
-    );
-    const readme = await Bun.file(`${dir}/system/components/EchoStack/README.md`).text();
-    expect(readme).toContain(`每层间隔 ${Number.parseFloat(ECHO_STACK.step)} 秒`);
-    expect(readme).toContain(`${Number.parseFloat(ECHO_STACK.loop)} 秒一个循环`);
   });
 
   test("the headline sizes are the Headline README's, and fill the type scale on desktop", async () => {
@@ -872,30 +780,6 @@ describe("supplement: values the design states only in prose", () => {
     }
   });
 
-  test("the clippings' values are the Clipping README's, the shadow token's and the boards'", async () => {
-    const dir = `${import.meta.dir}/../../../../design`;
-    const readme = await Bun.file(`${dir}/system/components/Clipping/README.md`).text();
-    expect(readme).toContain("奇数张旋转 -0.5°，偶数张 +0.6°");
-    expect([CLIPPINGS.odd, CLIPPINGS.even]).toEqual(["-0.5deg", "0.6deg"]);
-    const shadow = tokens.shadow.tokens.find((s) => s.name === "shadow-clip");
-    expect(shadow?.usage).toContain("悬停时投影颜色换成 red");
-    for (const v of [shadow?.value.light, shadow?.value.dark]) {
-      expect(v).toStartWith(`${CLIPPINGS.shadow} #`);
-    }
-    const desk = await Bun.file(`${dir}/boards/Topic2.dc.html`).text();
-    const phone = await Bun.file(`${dir}/boards/Topic2Mobile.dc.html`).text();
-    expect(desk).toContain(`columns: 2 ${CLIPPINGS.column}`);
-    for (const board of [desk, phone]) {
-      expect(board).toContain(`width: ${CLIPPINGS.legend}; height: ${CLIPPINGS.legend}`);
-      expect(board.match(/<a class="clip"/g)).toHaveLength(CLIPPINGS_SCREEN);
-    }
-  });
-
-  test("the clippings' values are variables for their CSS", () => {
-    for (const [name, v] of Object.entries(CLIPPINGS))
-      expect(root).toContain(`--clippings-${name}:${v};`);
-  });
-
   test("the empty state's measure is its preview's, and a variable for its CSS (#137)", async () => {
     const preview = await Bun.file(
       `${import.meta.dir}/../../../../design/system/components/EmptyState/preview.html`,
@@ -923,8 +807,6 @@ describe("supplement: values the design states only in prose", () => {
     const boards = [
       ["Changes2", false],
       ["Changes2Mobile", true],
-      ["Echoes2", false],
-      ["Echoes2Mobile", true],
       ["Sources2", false],
       ["Sources2Mobile", true],
     ] as const;

@@ -12,9 +12,7 @@ import { CJK_LANGUAGES, cjkFamilies } from "./fonts.ts";
 import {
   ABOUT,
   BEAT_CARD,
-  CHANGE_ROW,
   CJK,
-  CLIPPINGS,
   CONSENT_BAR,
   CONTROL,
   DATA_DESK,
@@ -23,7 +21,6 @@ import {
   DESK_SETUP,
   DESK_SIGN_IN,
   DOCS_PAGE,
-  ECHO_STACK,
   EMPTY_STATE,
   FOCUS,
   FOOTER,
@@ -38,7 +35,6 @@ import {
   LANDING_NAMEPLATE,
   LANDING_NOT_FOUND,
   MAIL_ANSWER,
-  MARK,
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
@@ -90,10 +86,7 @@ export {
 export {
   ABOUT,
   BEAT_CARD,
-  CHANGE_ROW,
   CJK,
-  CLIPPINGS,
-  CLIPPINGS_SCREEN,
   CONSENT_BAR,
   CONTROL,
   DATA_DESK,
@@ -102,7 +95,6 @@ export {
   DESK_SETUP,
   DESK_SIGN_IN,
   DOCS_PAGE,
-  ECHO_STACK,
   EMPTY_STATE,
   FOCUS,
   FOOTER,
@@ -117,7 +109,6 @@ export {
   LANDING_NAMEPLATE,
   LANDING_NOT_FOUND,
   MAIL_ANSWER,
-  MARK,
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
@@ -254,10 +245,6 @@ function staticVars(): string {
   }
   for (const [name, v] of Object.entries(SOURCES)) out.push(decl(`sources-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(STAMP)) out.push(decl(`stamp-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(MARK)) out.push(decl(`mark-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(ECHO_STACK)) {
-    out.push(decl(`echo-stack-${kebab(name)}`, v));
-  }
   for (const [name, v] of Object.entries(HEADLINE)) out.push(decl(`headline-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(MOSAIC)) out.push(decl(`mosaic-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(FRONT_BLOCKS)) {
@@ -296,9 +283,6 @@ function staticVars(): string {
   }
   for (const [name, v] of Object.entries(TOPIC)) out.push(decl(`topic-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(SUMMARY)) out.push(decl(`summary-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(CHANGE_ROW))
-    out.push(decl(`change-row-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(SEARCH)) out.push(decl(`search-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(EMPTY_STATE)) {
     out.push(decl(`empty-state-${kebab(name)}`, v));

@@ -9,10 +9,6 @@
 
 import aboutComic from "../patterns/AboutComic/AboutComic.css" with { type: "text" };
 import band from "../patterns/Band/Band.css" with { type: "text" };
-import changeRow from "../patterns/ChangeRow/ChangeRow.css" with { type: "text" };
-import changeRows from "../patterns/ChangeRows/ChangeRows.css" with { type: "text" };
-import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
-import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
 import colophon from "../patterns/Colophon/Colophon.css" with { type: "text" };
 import consentBar from "../patterns/ConsentBar/ConsentBar.css" with { type: "text" };
 import dataDesk from "../patterns/DataDesk/DataDesk.css" with { type: "text" };
@@ -30,7 +26,6 @@ import deskSignIn from "../patterns/DeskSignIn/DeskSignIn.css" with { type: "tex
 import deskTable from "../patterns/DeskTable/DeskTable.css" with { type: "text" };
 import deskTabs from "../patterns/DeskTabs/DeskTabs.css" with { type: "text" };
 import docsPage from "../patterns/DocsPage/DocsPage.css" with { type: "text" };
-import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
 import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
 import frontSheet from "../patterns/FrontSheet/FrontSheet.css" with { type: "text" };
@@ -107,11 +102,6 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "primitives/Notice/Notice.css", layer: "primitives", text: notice },
   { path: "primitives/ThemeSwitch/ThemeSwitch.css", layer: "primitives", text: themeSwitch },
   { path: "patterns/Band/Band.css", layer: "patterns", text: band },
-  { path: "patterns/ChangeRow/ChangeRow.css", layer: "patterns", text: changeRow },
-  { path: "patterns/ChangeRows/ChangeRows.css", layer: "patterns", text: changeRows },
-  { path: "patterns/Clipping/Clipping.css", layer: "patterns", text: clipping },
-  { path: "patterns/Clippings/Clippings.css", layer: "patterns", text: clippings },
-  { path: "patterns/EchoStack/EchoStack.css", layer: "patterns", text: echoStack },
   { path: "patterns/EmptyState/EmptyState.css", layer: "patterns", text: emptyState },
   { path: "patterns/FrontSheet/FrontSheet.css", layer: "patterns", text: frontSheet },
   { path: "patterns/StorySheet/StorySheet.css", layer: "patterns", text: storySheet },

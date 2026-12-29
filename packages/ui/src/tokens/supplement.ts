@@ -280,32 +280,6 @@ export const STAMP = {
 } as const;
 
 /**
- * A verdict mark: `design/system/components/VerdictMark/README.md`,
- * "直径 26px，间隔 8px，桌面每行 14 个，手机每行 10 个" (26px across, 8px
- * apart, 14 to a row on desktop and 10 on phones). The gap is `space-2`;
- * the counts are the grid's columns in `VerdictMark.css`.
- * `tokens.test.ts` checks that the README still says so.
- */
-export const MARK = {
-  size: "26px",
-} as const;
-
-/**
- * The echo stack beside a wave-height number (#114): boards 01 and 03 draw
- * it `width: 92px; height: 168px`, board 02 (phones) `width: 68px; height:
- * 125px`, both over a `viewBox="0 0 120 220"`, so the height follows from
- * the width. The motion is the component README's: "每层间隔 0.14 秒" (one
- * sheet every 0.14 s) and "7 秒一个循环" (a 7-second loop). `tokens.test.ts`
- * checks that the boards and the README still say so.
- */
-export const ECHO_STACK = {
-  width: "92px",
-  phoneWidth: "68px",
-  loop: "7s",
-  step: "0.14s",
-} as const;
-
-/**
  * The front page's three tiers of headlines (#119,
  * `design/system/components/Headline/README.md`). A headline's size is
  * `base + height ÷ 200 × span`: the README's table, desktop and phone. On
@@ -711,28 +685,6 @@ export const SUMMARY = {
 } as const;
 
 /**
- * The clippings (#128). `shadow` is the `shadow-clip` token's offsets without
- * its colour: hovered, the same shadow in `red` (the token's usage, "悬停时投影
- * 颜色换成 red"). `odd` and `even` are the Clipping README's turns, "奇数张
- * 旋转 -0.5°，偶数张 +0.6°". `column`, the width a column needs, and
- * `legend`, the rail's two sample tiles, are board 03's (`columns: 2 300px`,
- * `width: 22px`). `tokens.test.ts` checks that they still say so.
- */
-export const CLIPPINGS = {
-  shadow: "5px 5px 0",
-  odd: "-0.5deg",
-  even: "0.6deg",
-  column: "300px",
-  legend: "22px",
-} as const;
-
-/**
- * The clippings that show before "Read all N echoes" (#128): one screen of
- * them, the six boards 03 and 04 draw. `tokens.test.ts` counts them.
- */
-export const CLIPPINGS_SCREEN = 6;
-
-/**
  * The search page (#142), as boards 26 (`Search2`), 27 (`Search2Mobile`) and
  * 28 (`SearchNone2`) draw it; no token's usage names these roles. The other
  * sizes are tokens: a wave's title is `headline-3` (its usage: a wave going
@@ -835,27 +787,6 @@ export const THREE_COLUMNS_FROM = "1200px";
  */
 export const ILLUSTRATION = {
   stroke: "2.5px",
-} as const;
-
-/**
- * A row of the Changes page (#134): `design/system/components/ChangeRow/`,
- * whose preview draws the tag `.kd{… border:2px solid var(--ink); …
- * padding:1px 10px …}` (`tagBorder`, `tagPadding`), the Withdrawn tag
- * `border-style:double;border-width:4px; … padding:0 9px` (`tagDouble`,
- * `tagDoublePadding`: the frame is 2px thicker and the padding 1px less, so
- * this tag is 2px taller than the others and its text sits 1px further in)
- * and the tag's column `.k{flex:0 0 170px}` (`tag`), as boards 11 and 12 do.
- * Boards 11 and 12 draw the title's column at `flex: 1 1 300px` (`main`);
- * here it is the basis of the title and the time together. `tokens.test.ts`
- * checks that they still say so.
- */
-export const CHANGE_ROW = {
-  tag: "170px",
-  main: "300px",
-  tagBorder: "2px",
-  tagPadding: "1px 10px",
-  tagDouble: "4px",
-  tagDoublePadding: "0 9px",
 } as const;
 
 /**
@@ -1236,7 +1167,7 @@ export const SITE_CARD = {
 } as const;
 
 /**
- * The sources page and a source's own page (#136), boards 15, 16, 22 and 23.
+ * The sources list (#136), boards 15 and 16.
  * From `design/system/components/SourceRow/README.md`: `bar`, "横条高 12px"
  * (the bar is 12px high). The rest the design system does not state, from
  * the boards, which agree on them (agent's choice to take them as drawn):
@@ -1245,16 +1176,6 @@ export const SITE_CARD = {
  *   and 16. No type style names a list row's name.
  * - `nameColumn`, `countColumn`, `statusColumn`: a row's three parts,
  *   `flex: 1 1 260px`, `flex: 1 1 200px` and `flex: 0 0 190px` on board 15.
- * - `figure`, `figureWeight`, `figureLine`: the figures under a source's
- *   title, `font-size: 26px; font-weight: 800; line-height: 1.1` on boards
- *   22 and 23; `figureColumn`, `figurePhoneColumn`: their grid's
- *   `minmax(220px, 1fr)` and `minmax(150px, 1fr)`.
- * - `scans`: the scan strip's widest, `max-width: 522px` on board 22.
- * - `echoTime`, `echoNote`: an echo row's time and note, `flex: 0 0 60px`
- *   and `flex: 0 0 250px` on board 22; `echoPhone`, its headline on board
- *   23, `font-size: 20px` (desktop: the `clip-headline` style).
- * - `membersColumn`, `memberPad`: "Who is inside", `columns: 2 260px` and
- *   each name's `padding: 10px 0` on board 22 (board 23: one column).
  */
 export const SOURCES = {
   bar: "12px",
@@ -1262,17 +1183,6 @@ export const SOURCES = {
   nameColumn: "260px",
   countColumn: "200px",
   statusColumn: "190px",
-  figure: "26px",
-  figureWeight: "800",
-  figureLine: "1.1",
-  figureColumn: "220px",
-  figurePhoneColumn: "150px",
-  scans: "522px",
-  echoTime: "60px",
-  echoNote: "250px",
-  echoPhone: "20px",
-  membersColumn: "260px",
-  memberPad: "10px",
 } as const;
 
 /**

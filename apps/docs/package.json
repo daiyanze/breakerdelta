@@ -11,7 +11,7 @@
   "dependencies": {
     "@bd/contracts": "workspace:*",
     "@bd/ui": "workspace:*",
-    "dicranum": "file:/tmp/s/dicranum-n3.tgz"
+    "dicranum": "0.2.1"
   },
   "devDependencies": {
     "@types/mdast": "^4.0.4",
