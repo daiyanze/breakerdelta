@@ -56,6 +56,11 @@ On the newspaper's pages (`:root[data-sheet]`, owner's prototype of 2026-12-28) 
 
 ## Props
 
+- `editions.stamp` with each option's `paper` (owner's prototype,
+  2026-12-28): with checkboxes, each report is a small drawn newspaper, as
+  on the subscribe form, with this character as its postmark when ticked;
+  what each brings is listed under the row.
+
 - `id`: unique on the page; the heading's id is `subscription-prefs-<id>`,
   the language list's `subscription-prefs-<id>-language`.
 - `title`: the page's `h1`.
@@ -87,6 +92,8 @@ On the newspaper's pages (`:root[data-sheet]`, owner's prototype of 2026-12-28) 
 All text is finished text in the page's language.
 
 ## States
+
+- `papers`: the reports as three drawn newspapers, two ticked.
 
 - `default`: board 39's text: after "Switch to weekly", every Monday chosen.
 - `daily`: after "Switch to daily", every morning chosen, the next one

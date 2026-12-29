@@ -89,6 +89,10 @@ export async function subscriptionPage(
   );
   const fields = { token: prefs.token };
   const time = { time: prefs.time };
+  const paper = (kind: "daily" | "weekly" | "monthly") => ({
+    name: t(`reports.name.${kind}`),
+    when: t(`reports.when.${kind}`),
+  });
   const day = t(`weekday.${prefs.weeklyDay % 7}` as "weekday.1");
   const title = t("prefs.title");
   // The site's own description: this page is one reader's, so its tags name no address or schedule.
@@ -143,20 +147,29 @@ export async function subscriptionPage(
               legend: t("prefs.reports"),
               // Checkboxes (ADR 0040).
               options: [
-                { value: "daily", title: t("prefs.daily"), text: t("prefs.daily.text", time) },
+                {
+                  value: "daily",
+                  title: t("prefs.daily"),
+                  text: t("prefs.daily.text", time),
+                  paper: paper("daily"),
+                },
                 {
                   value: "weekly",
                   title: t("prefs.weekly", { day }),
                   text: t("prefs.weekly.text", time),
+                  paper: paper("weekly"),
                 },
                 {
                   value: "monthly",
                   title: t("prefs.monthly"),
                   text: t("prefs.monthly.text", time),
+                  paper: paper("monthly"),
                 },
               ],
               chosen: (["daily", "weekly", "monthly"] as const).filter((r) => prefs.reports[r]),
               hint: t("prefs.reports.hint"),
+              // Each report a small drawn newspaper, as on the subscribe form.
+              stamp: t("footer.stamp"),
             }}
             alerts={{
               legend: t("prefs.alerts"),

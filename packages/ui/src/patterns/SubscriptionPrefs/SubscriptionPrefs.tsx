@@ -42,6 +42,8 @@ export interface SubscriptionPrefsOption {
   title: string;
   /** What it brings, under the name: "Weekly at 08:00: …". */
   text: string;
+  /** On a drawn newspaper (`editions.stamp`): the report's short name and how often it comes. */
+  paper?: { name: string; when: string };
 }
 
 export interface SubscriptionPrefsProps {
@@ -67,6 +69,12 @@ export interface SubscriptionPrefsProps {
     options: readonly SubscriptionPrefsOption[];
     chosen: string | readonly string[];
     hint?: string;
+    /**
+     * With checkboxes: draw each report as a small newspaper with this
+     * character as its postmark when ticked (owner's prototype,
+     * 2026-12-28), and list what each brings under the row.
+     */
+    stamp?: string;
   };
   /**
    * The wave alerts (ADR 0041): the categories to tick, and the waves
@@ -104,6 +112,7 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): JSX.Element {
   const { undo } = props.notice;
   const { chosen } = props.editions;
   const several = typeof chosen !== "string";
+  const papers = several ? props.editions.stamp : undefined;
   return (
     <div class="SubscriptionPrefs">
       <h1 class="SubscriptionPrefs-title">{props.title}</h1>
@@ -130,7 +139,35 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): JSX.Element {
             {several ? <input type="hidden" name="reports-form" value="1" /> : null}
             <fieldset class="SubscriptionPrefs-editions">
               <legend class="SubscriptionPrefs-legend">{props.editions.legend}</legend>
-              {props.editions.options.map((o) => (
+              {papers === undefined ? null : (
+                <>
+                  <div class="SubscriptionPrefs-papers">
+                    {props.editions.options.map((o) => (
+                      <label class="SubscriptionPrefs-paper" data-stamp={papers}>
+                        <input
+                          type="checkbox"
+                          name="reports"
+                          value={o.value}
+                          checked={chosen.includes(o.value)}
+                        />
+                        <span>{o.paper?.name ?? o.title}</span>
+                        {o.paper === undefined ? null : (
+                          <span class="SubscriptionPrefs-when">{o.paper.when}</span>
+                        )}
+                      </label>
+                    ))}
+                  </div>
+                  <dl class="SubscriptionPrefs-about">
+                    {props.editions.options.map((o) => (
+                      <>
+                        <dt>{o.title}</dt>
+                        <dd>{o.text}</dd>
+                      </>
+                    ))}
+                  </dl>
+                </>
+              )}
+              {(papers === undefined ? props.editions.options : []).map((o) => (
                 <label class="SubscriptionPrefs-option">
                   <input
                     type={several ? "checkbox" : "radio"}
