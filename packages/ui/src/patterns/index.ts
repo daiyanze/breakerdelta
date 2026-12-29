@@ -31,6 +31,7 @@ export {
   default as DataDesk,
 } from "./DataDesk/DataDesk.island.tsx";
 export type { DeskRow as DataDeskRow } from "./DataDesk/desk.ts";
+export type { DeskEchoes as DataDeskEchoes } from "./DataDesk/echoes.ts";
 export { type DataLink, DataLinks, type DataLinksProps } from "./DataLinks/DataLinks.tsx";
 export { DeskBar, type DeskBarProps, type DeskLanguage } from "./DeskBar/DeskBar.tsx";
 export { DeskField, type DeskFieldControl, type DeskFieldProps } from "./DeskField/DeskField.tsx";

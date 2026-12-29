@@ -110,7 +110,59 @@ const base: DataDeskProps = {
   },
 };
 
+const GROUPS = ["Wire desks", "Forums", "Lab blogs", "Code hosts"];
+/** Three to six echoes a wave over its first days, a group joining every few hours. */
+const echoes: NonNullable<DataDeskProps["echoes"]> = {
+  slugs: rows.map((r) => r.slug),
+  groups: GROUPS.map((name, i) => ({ id: `g${i}`, name })),
+  days: Array.from({ length: 22 }, (_, i) => `2026-12-${String(4 + i).padStart(2, "0")}`),
+  rows: rows.flatMap((r, i) =>
+    Array.from({ length: 3 + (i % 4) }, (_, n): [number, number, number, number] => {
+      const day = Number(r.day.slice(8)) - 4;
+      const hours = n * (5 + (i % 3) * 4);
+      return [
+        i,
+        (i + n) % GROUPS.length,
+        day * 1440 + hours * 60,
+        Math.min(21, day + (hours >= 24 ? 1 : 0)),
+      ];
+    }),
+  ),
+};
+
 export default states<DataDeskProps>(DataDesk, {
   default: base,
+  echoes: {
+    ...base,
+    id: "desk-echoes",
+    echoes,
+    reach: {
+      field: "Source group",
+      most: {
+        name: "Groups with the most echoes",
+        note: "By source group.",
+        figure: "{count} echoes",
+      },
+      early: {
+        name: "Who reports early",
+        note: "Median hours behind a story's first echo.",
+        figure: "{hours} h",
+        none: "No group has reported 4 stories yet.",
+      },
+      warm: {
+        name: "How long a story stays warm",
+        note: "Share of the first 72 hours in each 6.",
+        step: "{from}–{to} h",
+        share: "Share of echoes (%)",
+      },
+      spread: {
+        name: "How a story spread",
+        note: "Groups joined by each 6 hours.",
+        figure: "{count} groups",
+        none: "No story has been reported by two groups yet.",
+      },
+      spark: "Echoes by day",
+    },
+  },
   empty: { ...base, id: "desk-empty", rows: [] },
 });

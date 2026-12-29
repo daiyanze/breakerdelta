@@ -200,6 +200,7 @@ async function archiveOf(
     if (was === undefined || top.height > was.height)
       leads.set(p, { id: survivor.get(top.id) ?? top.id, height: top.height });
   }
+  const counts = await periodCounts(ctx, { kind, period, span, board, timeZone });
   const own = leads.get(period);
   if (own !== undefined && at.lead !== null) leads.set(period, { ...own, id: at.lead });
   const names = new Map(
@@ -209,10 +210,12 @@ async function archiveOf(
   );
   return [...leads.entries()]
     .sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
-    .map(([p, { id }]) => {
+    .map(([p, { id, height }]) => {
       const wave = names.get(id);
       return {
         period: p,
+        waveCount: counts.get(p) ?? 0,
+        peak: height,
         lead:
           wave === undefined
             ? null
@@ -224,6 +227,41 @@ async function archiveOf(
               },
       };
     });
+}
+
+const SLOT = /^\d{8}T\d{4}$/;
+const PERIOD = /^\d{4}-\d{2}(-\d{2})?$/;
+
+/**
+ * How many topics were up at a run in each period near `period`: one
+ * statement that joins the runs' rows to the periods' bounds (a list of
+ * values in its `FROM`; the site's handle takes a `SELECT` only). The bounds
+ * are written into the statement, not bound to it (a quarter of days is
+ * more values than D1 binds); each is made here from a day and checked
+ * against its shape first.
+ */
+async function periodCounts(
+  ctx: QueryContext,
+  at: { kind: ReportKind; period: string; span: number; board: string; timeZone: string },
+): Promise<Map<string, number>> {
+  const bounds: string[] = [];
+  for (let i = -at.span; i <= at.span; i++) {
+    const p = shiftPeriod(at.kind, at.period, i);
+    const days = periodDays(at.kind, p);
+    if (days === null) continue;
+    const lo = slotId(dayStart(days.first, at.timeZone), 1);
+    const hi = slotId(dayStart(days.next, at.timeZone), 1);
+    if (!PERIOD.test(p) || !SLOT.test(lo) || !SLOT.test(hi)) continue;
+    bounds.push(`('${p}', '${lo}', '${hi}')`);
+  }
+  if (bounds.length === 0) return new Map();
+  const rows = await ctx.db.values<[string, number]>(sql`
+    SELECT b.column1, COUNT(DISTINCT w.topic_id)
+    FROM (VALUES ${sql.raw(bounds.join(", "))}) AS b
+    JOIN wave_points w ON w.slot >= b.column2 AND w.slot < b.column3
+    WHERE w.state = 'up' AND w.slot <= ${at.board}
+    GROUP BY b.column1`);
+  return new Map(rows);
 }
 
 /**

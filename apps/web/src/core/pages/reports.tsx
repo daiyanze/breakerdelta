@@ -21,6 +21,7 @@ import {
   REPORT_WAVES_MAX,
   type ReadQueries,
   type Report,
+  type ReportArchiveEntry,
   type ReportKind,
   ReportKindSchema,
   ReportPeriodSchema,
@@ -177,21 +178,22 @@ export function weekNumber(monday: string): number {
 }
 
 /**
- * The small line under an issue's headline. The counts are known for the
- * period the report itself is of, which the page has read; an earlier
- * period's are not in its archive entry, so a week has its number alone
- * and a day or a month nothing.
+ * The small line under an issue's headline: how many waves the period had
+ * and how tall the tallest stood, as its archive entry counts them. The
+ * report's own period takes the report's own figures, so the calendar and
+ * the report never differ; an entry from a site before the counts has none,
+ * and then a week has its number alone and a day or a month nothing.
  */
 function noteOf(
   kind: ReportKind,
   period: string,
+  entry: Partial<Pick<ReportArchiveEntry, "waveCount" | "peak">>,
   report: Partial<Pick<Report, "waveCount" | "waves">> | undefined,
   t: Translate,
 ): { note?: string } {
-  const count = report?.waveCount;
-  const top = report?.waves?.[0]?.peak;
-  const counted = count !== undefined && count > 0 && top !== undefined;
-  const figures = counted ? { count, height: Math.round(top) } : null;
+  const count = report?.waveCount ?? entry.waveCount ?? 0;
+  const top = report?.waves?.[0]?.peak ?? entry.peak ?? null;
+  const figures = count > 0 && top !== null ? { count, height: Math.round(top) } : null;
   if (kind === "weekly") {
     const week = weekNumber(period);
     return {
@@ -228,7 +230,7 @@ export function issueMonths(
           period: periodLabel(kind, period, lang, t),
         }),
         ...(entry.lead === null ? {} : { title: titleOf(entry.lead, lang) }),
-        ...noteOf(kind, period, period === report.period ? report : undefined, t),
+        ...noteOf(kind, period, entry, period === report.period ? report : undefined, t),
         ...(period === report.period ? { current: true } : {}),
       };
     };

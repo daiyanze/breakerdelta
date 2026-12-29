@@ -10,6 +10,7 @@ import type { ReadQueries, Settings } from "@bd/contracts";
 import { archive } from "./archive.ts";
 import { shareCard } from "./cards.ts";
 import { type QueryContext, type QueryDeps, queryContext } from "./context.ts";
+import { coverage } from "./coverage.ts";
 import { edition, editionList, siteMeta } from "./editions.ts";
 import { report } from "./report.ts";
 import { search } from "./search.ts";
@@ -64,5 +65,6 @@ function readQueriesOver(ctx: QueryContext): ReadQueries {
     shareCard: (key) => shareCard(ctx, key),
     archive: (opts) => archive(ctx, opts),
     report: (opts) => report(ctx, opts),
+    coverage: (opts) => coverage(ctx, opts),
   };
 }

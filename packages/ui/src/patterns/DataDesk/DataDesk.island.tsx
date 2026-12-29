@@ -38,9 +38,22 @@ import {
   pivot,
   surges,
 } from "./desk.ts";
+import {
+  DESK_ECHOES,
+  type DeskEchoes,
+  daySpan,
+  decode,
+  filterEchoes,
+  groupBars,
+  lags,
+  sparks,
+  spreads,
+  steps,
+  warmth,
+} from "./echoes.ts";
 import { type DataDeskWords, fill, filterWordsOf, tableWordsOf } from "./words.ts";
 
-export type { DataDeskWords };
+export type { DataDeskWords, DeskEchoes };
 
 export interface DataDeskProps {
   /** Unique on the page: the parts' ids start with it. */
@@ -60,6 +73,23 @@ export interface DataDeskProps {
   /** Who held the page each day, and the days a category had far more: names, and "{times} times". */
   fronts?: { name: string; note: string };
   surges?: { name: string; note: string; times: string; none: string };
+  /**
+   * The waves' echoes, each with its source group and when it was first
+   * seen, and the words of what is counted from them: the field that
+   * narrows by group, the groups with the most echoes ("{count} echoes"),
+   * who reported early ("{hours} hours"), how long a story stays warm
+   * ("{from} to {to} hours"), how a story spread ("{count} groups") and
+   * the table's column of echoes by day. Without them none of these shows.
+   */
+  echoes?: DeskEchoes;
+  reach?: {
+    field: string;
+    most: { name: string; note: string; figure: string };
+    early: { name: string; note: string; figure: string; none: string };
+    warm: { name: string; note: string; step: string; share: string };
+    spread: { name: string; note: string; figure: string; none: string };
+    spark: string;
+  };
   table: {
     name: string;
     title: string;
@@ -94,6 +124,7 @@ export function DataDesk(props: DataDeskProps) {
   const day = signal<Filter>({});
   const category = signal<Filter>({});
   const query = signal<Filter>({});
+  const group = signal<Filter>({});
   const across = signal<Filter>({ in: ["week"] });
   const measure = signal<Filter>({ in: ["waves"] });
   // The cross table always counts something by something: a cleared field goes back to its first choice.
@@ -110,11 +141,24 @@ export function DataDesk(props: DataDeskProps) {
   // "" stands for the waves with no category: a field's value is text.
   const NONE = "";
 
+  const reach = props.echoes === undefined ? undefined : props.reach;
+  const every = props.echoes === undefined ? [] : decode(props.echoes);
+  const groupName = (id: string) => props.echoes?.groups.find((g) => g.id === id)?.name ?? id;
+  const titleOf = (slug: string) => props.rows.find((r) => r.slug === slug);
+  // A wave is of a group when one of its echoes is.
+  const ofGroups = computed(() => {
+    const { in: chosen } = group.value;
+    if (!chosen?.length) return null;
+    return new Set(filterEchoes(every, { groups: chosen }).map((e) => e.slug));
+  });
+
   const shown = computed(() => {
     const { from, to } = day.value;
     const { in: chosen } = category.value;
     const { text } = query.value;
-    return filterRows(props.rows, {
+    const reported = ofGroups.value;
+    const rows = reported === null ? props.rows : props.rows.filter((r) => reported.has(r.slug));
+    return filterRows(rows, {
       ...(from === undefined ? {} : { from }),
       ...(to === undefined ? {} : { to }),
       ...(chosen === undefined ? {} : { categories: chosen.map((v) => (v === NONE ? null : v)) }),
@@ -123,6 +167,56 @@ export function DataDesk(props: DataDeskProps) {
   });
 
   const echoes = computed(() => shown.value.reduce((n, r) => n + r.echoes, 0));
+  // The shown waves' echoes, of the chosen groups: what the four counts below read.
+  const heard = computed(() =>
+    filterEchoes(every, {
+      slugs: new Set(shown.value.map((r) => r.slug)),
+      ...(group.value.in?.length ? { groups: group.value.in } : {}),
+    }),
+  );
+  const most = computed(() => groupBars(heard.value).slice(0, DESK_ECHOES.groups));
+  const early = computed(() => lags(heard.value).slice(0, DESK_ECHOES.groups));
+  const warm = computed(() => warmth(heard.value));
+  const spreading = computed(() => spreads(heard.value));
+  const sparkDays = daySpan(props.echoes?.days ?? []);
+  const sparked = sparks(every, sparkDays);
+  const hours = (n: number) => (n < 10 ? n.toFixed(1) : String(Math.round(n)));
+  /** A small still line or columns: numbers in a box 100 wide and 24 tall. */
+  const spark = (values: readonly number[], kind: "line" | "columns") => {
+    const top = Math.max(1, ...values);
+    const w = 100 / Math.max(1, values.length);
+    return (
+      <svg
+        class="DataDesk-spark"
+        viewBox="0 0 100 24"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {kind === "columns" ? (
+          values.map((v, i) =>
+            v === 0 ? null : (
+              <rect
+                x={(i * w).toFixed(2)}
+                y={(24 - (v / top) * 24).toFixed(2)}
+                width={Math.max(0.5, w - 0.5).toFixed(2)}
+                height={((v / top) * 24).toFixed(2)}
+              />
+            ),
+          )
+        ) : (
+          <polyline
+            class="DataDesk-spark-line"
+            points={values
+              .flatMap((v, i) => {
+                const y = (23 - (v / top) * 22).toFixed(2);
+                return [`${(i * w).toFixed(2)},${y}`, `${((i + 1) * w).toFixed(2)},${y}`];
+              })
+              .join(" ")}
+          />
+        )}
+      </svg>
+    );
+  };
   const held = computed(() => fronts(shown.value));
   const surged = computed(() => surges(shown.value));
   const percent = (share: number) => Math.round(share * 100);
@@ -157,6 +251,17 @@ export function DataDesk(props: DataDeskProps) {
     { key: "day", label: table.day, nowrap: true },
     { key: "sources", label: table.sources, align: "end" },
     { key: "echoes", label: table.echoes, align: "end" },
+    ...(reach === undefined || sparkDays.length < 2
+      ? []
+      : [
+          {
+            key: "spark",
+            label: reach.spark,
+            value: () => "",
+            sort: false,
+            cell: (r: DeskRow) => spark(sparked.get(r.slug) ?? [], "columns"),
+          } satisfies Column<DeskRow>,
+        ]),
   ];
 
   const waves = createTable<DeskRow>({
@@ -241,6 +346,15 @@ export function DataDesk(props: DataDeskProps) {
           value={category}
           words={filterWords}
         />
+        {reach === undefined || props.echoes === undefined ? null : (
+          <MultiSelect
+            id={`${props.id}-group`}
+            label={reach.field}
+            items={props.echoes.groups.map((g) => ({ value: g.id, label: g.name }))}
+            value={group}
+            words={filterWords}
+          />
+        )}
         <TextFilter
           id={`${props.id}-query`}
           label={props.fields.query}
@@ -348,6 +462,111 @@ export function DataDesk(props: DataDeskProps) {
               <p class="DataDesk-note">{props.fronts.note}</p>
             </section>
           )}
+        </div>
+      )}
+
+      {reach === undefined ? null : (
+        <div class="DataDesk-charts">
+          <section class="DataDesk-chart" aria-labelledby={`${props.id}-most`}>
+            <h2 class="DataDesk-name" id={`${props.id}-most`}>
+              {reach.most.name}
+            </h2>
+            {() => (
+              <ol class="DataDesk-list">
+                {most.value.map((g) => (
+                  <li class="DataDesk-row" data-named>
+                    <span class="DataDesk-row-name">{groupName(g.group)}</span>
+                    {bar(g.echoes / (most.value[0]?.echoes ?? 1))}
+                    <span class="DataDesk-row-figure">
+                      {fill(reach.most.figure, { count: g.echoes })}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <p class="DataDesk-note">{reach.most.note}</p>
+          </section>
+          <section class="DataDesk-chart" aria-labelledby={`${props.id}-early`}>
+            <h2 class="DataDesk-name" id={`${props.id}-early`}>
+              {reach.early.name}
+            </h2>
+            {() =>
+              early.value.length === 0 ? (
+                <p class="DataDesk-note">{reach.early.none}</p>
+              ) : (
+                <ol class="DataDesk-list">
+                  {early.value.map((g) => (
+                    <li class="DataDesk-row" data-named>
+                      <span class="DataDesk-row-name">{groupName(g.group)}</span>
+                      {bar(g.hours / Math.max(1, ...early.value.map((e) => e.hours)))}
+                      <span class="DataDesk-row-figure">
+                        {fill(reach.early.figure, { hours: hours(g.hours) })}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )
+            }
+            <p class="DataDesk-note">{reach.early.note}</p>
+          </section>
+        </div>
+      )}
+
+      {reach === undefined ? null : (
+        <div class="DataDesk-charts">
+          <figure class="DataDesk-chart">
+            <figcaption class="DataDesk-name">{reach.warm.name}</figcaption>
+            <BarChart
+              label={reach.warm.name}
+              hideLabel
+              data={() =>
+                warm.value.map((share, i) => ({
+                  step: fill(reach.warm.step, {
+                    from: steps()[i] ?? 0,
+                    to: (steps()[i] ?? 0) + DESK_ECHOES.step,
+                  }),
+                  value: Math.round(share * 1000) / 10,
+                }))
+              }
+              x="step"
+              xName={reach.warm.name}
+              series={[{ label: reach.warm.share, key: "value" }]}
+              words={chartWords}
+            />
+            <p class="DataDesk-note">{reach.warm.note}</p>
+          </figure>
+          <section class="DataDesk-chart" aria-labelledby={`${props.id}-spread`}>
+            <h2 class="DataDesk-name" id={`${props.id}-spread`}>
+              {reach.spread.name}
+            </h2>
+            {() =>
+              spreading.value.length === 0 ? (
+                <p class="DataDesk-note">{reach.spread.none}</p>
+              ) : (
+                <ol class="DataDesk-list">
+                  {spreading.value.map((s) => {
+                    const row = titleOf(s.slug);
+                    return (
+                      <li class="DataDesk-row" data-spread>
+                        {spark(s.joined, "line")}
+                        <span class="DataDesk-row-figure">
+                          {fill(reach.spread.figure, { count: s.groups })}
+                        </span>
+                        <a
+                          class="DataDesk-link DataDesk-row-title"
+                          href={row?.href}
+                          lang={row?.lang}
+                        >
+                          {row?.title ?? s.slug}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )
+            }
+            <p class="DataDesk-note">{reach.spread.note}</p>
+          </section>
         </div>
       )}
 

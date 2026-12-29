@@ -2,6 +2,7 @@ import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import {
   ArchiveSchema,
+  COVERAGE_DAYS_MAX,
   EDITION_SUMMARIES,
   LanguageSchema,
   SourceDetailSchema,
@@ -932,6 +933,62 @@ describe("a period's report (owner, 2026-12-20)", () => {
     // Its archive names its own period, led by its own lead.
     expect(daily.archive.find((e) => e.period === daily.period)?.lead?.slug).toBe(
       daily.waves[0]?.slug,
+    );
+  });
+
+  test("an archive entry counts its period's waves and names how tall the tallest stood (owner's prototype, 2026-12-28)", async () => {
+    const { queries } = await world();
+    for (const kind of ["daily", "weekly", "monthly"] as const) {
+      const report = await queries().report({ kind, limit: 50 });
+      if (report === null) throw new Error(`the world has a ${kind} report`);
+      const own = report.archive.find((e) => e.period === report.period);
+      // No topic of the world was merged away, so the two counts are one.
+      expect([kind, own?.waveCount, own?.peak]).toEqual([
+        kind,
+        report.waveCount,
+        report.waves[0]?.peak ?? null,
+      ]);
+      for (const entry of report.archive) {
+        expect(entry.waveCount).toBeGreaterThan(0);
+        expect(entry.peak).not.toBeNull();
+        // Every other period is read the same way when asked for by name.
+        const named = await queries().report({ kind, period: entry.period, limit: 1 });
+        expect([entry.period, named?.waveCount, named?.waves[0]?.peak]).toEqual([
+          entry.period,
+          entry.waveCount,
+          entry.peak ?? undefined,
+        ]);
+      }
+    }
+  });
+
+  test("coverage: the waves' echoes of the last days, newest first, each with its wave and its group", async () => {
+    const { queries } = await world();
+    const [edition, all, day] = await Promise.all([
+      queries().edition(),
+      queries().coverage(),
+      queries().coverage({ days: 1 }),
+    ]);
+    if (edition === null || all === null || day === null) throw new Error("the world has echoes");
+    expect(all.to).toBe(edition.startsAt.slice(0, 10));
+    expect(day.from).toBe(day.to);
+    expect(all.truncated).toBe(false);
+    expect(all.echoes.length).toBeGreaterThan(day.echoes.length - 1);
+    expect(all.echoes.length).toBeGreaterThan(0);
+    // Every echo of a wave on the board that its own page lists in the span is counted once.
+    const top = edition.ranking[0];
+    if (top === undefined) throw new Error("the board has a wave");
+    const found = await queries().topic(top.slug);
+    if (found?.kind !== "topic") throw new Error("the wave has a page");
+    const inSpan = found.topic.clippings.filter((c) => c.firstSeenAt.slice(0, 10) >= all.from);
+    const counted = all.echoes.filter((e) => e.slug === top.slug);
+    expect(counted.map((e) => `${e.groupId} ${e.firstSeenAt}`).sort()).toEqual(
+      inSpan.map((c) => `${c.groupId} ${c.firstSeenAt}`).sort(),
+    );
+    // A span longer than the most allowed is the most allowed.
+    const long = await queries().coverage({ days: 9999 });
+    expect(Date.parse(`${long?.to}T00:00:00Z`) - Date.parse(`${long?.from}T00:00:00Z`)).toBe(
+      (COVERAGE_DAYS_MAX - 1) * 86_400_000,
     );
   });
 

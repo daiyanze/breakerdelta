@@ -6,7 +6,11 @@
 import {
   type Archive,
   ArchiveSchema,
+  COVERAGE_DAYS,
+  COVERAGE_DAYS_MAX,
+  COVERAGE_ECHOES_MAX,
   CorrectionTopicsSchema,
+  type Coverage,
   DeskCorrectionsSchema,
   DeskMailSchema,
   type DeskQueries,
@@ -119,6 +123,17 @@ export function createFixtureReadQueries(name: FixtureSetName = DEFAULT_FIXTURE_
         ReportGuideSchema.nullable().parse(set.reportGuide),
       );
     },
+    async coverage(opts) {
+      const { lastSlot, timeZone } = SiteMetaSchema.parse(set.siteMeta);
+      const latest = lastSlot === null ? undefined : entry(editions, lastSlot);
+      if (latest === undefined) return null;
+      return fixtureCoverage(
+        Object.values(topics).map((raw) => TopicLookupSchema.parse(raw)),
+        EditionSchema.parse(latest).startsAt,
+        timeZone,
+        opts?.days,
+      );
+    },
   };
 }
 
@@ -177,5 +192,46 @@ export function createFixtureDeskQueries(name: FixtureSetName = DEFAULT_FIXTURE_
     async mail() {
       return DeskMailSchema.parse(set.deskMail);
     },
+  };
+}
+
+/**
+ * A set's coverage: the echoes its topic pages list, first seen in the
+ * last days up to the latest run's day, newest first. The day of an
+ * instant is read from its own offset, which is the site's.
+ */
+function fixtureCoverage(
+  found: readonly TopicLookup[],
+  latest: string,
+  _timeZone: string,
+  days: number = COVERAGE_DAYS,
+): Coverage {
+  const span = Math.max(1, Math.min(COVERAGE_DAYS_MAX, Math.floor(days)));
+  const to = latest.slice(0, 10);
+  const from = new Date(Date.parse(`${to}T00:00:00Z`) - (span - 1) * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const echoes = found
+    .flatMap((lookup) =>
+      lookup.kind !== "topic"
+        ? []
+        : lookup.topic.clippings.map((c) => ({
+            slug: lookup.topic.slug,
+            groupId: c.groupId,
+            firstSeenAt: c.firstSeenAt,
+          })),
+    )
+    .filter((e) => e.firstSeenAt.slice(0, 10) >= from && e.firstSeenAt.slice(0, 10) <= to)
+    .sort(
+      (a, b) =>
+        Date.parse(b.firstSeenAt) - Date.parse(a.firstSeenAt) ||
+        (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0) ||
+        (a.groupId < b.groupId ? -1 : a.groupId > b.groupId ? 1 : 0),
+    );
+  return {
+    from,
+    to,
+    echoes: echoes.slice(0, COVERAGE_ECHOES_MAX),
+    truncated: echoes.length > COVERAGE_ECHOES_MAX,
   };
 }

@@ -95,6 +95,16 @@
           1fr
         );
     }
+
+    /* A source group, its bar and its figure. */
+    &[data-named] {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) var(--data-desk-bar);
+    }
+
+    /* A story's small line, how many groups, then its title. */
+    &[data-spread] {
+      grid-template-columns: var(--data-desk-bar) var(--data-desk-bar) minmax(0, 1fr);
+    }
   }
 
   .DataDesk-row-day {
@@ -124,6 +134,21 @@
     block-size: var(--space-2);
     background: var(--tint);
     fill: var(--blue);
+  }
+
+  /* A small still drawing of a row's numbers: columns, or a stepped line. */
+  .DataDesk-spark {
+    display: block;
+    inline-size: var(--data-desk-bar);
+    block-size: var(--space-4);
+    fill: var(--blue);
+  }
+
+  .DataDesk-spark-line {
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: var(--icon-stroke);
+    vector-effect: non-scaling-stroke;
   }
 
   .DataDesk-charts {

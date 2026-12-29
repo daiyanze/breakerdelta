@@ -177,5 +177,11 @@ which is the owner's to approve.
 
 The fields, the table and the charts are dicra's, in its newspaper theme
 (ADR 0046); the component is `DataDesk`. The rows are the waves of the
-two latest monthly reports, at most the tallest fifty of each: the read
-contracts as they are.
+two latest monthly reports, at most the tallest fifty of each. Since
+2026-12-29 the page also reads `coverage()`, the last 31 days' echoes of
+the waves (a wave, a source group, when first seen), and counts from them
+in the browser: the source group field, the groups with the most echoes,
+who reports early, how long a story stays warm, how a story spread, and
+the table's echoes by day. An echo's time is when the site scanned it,
+which the page says. Not built: the prototype's counts by company (no
+rule names a company yet) and by publisher (a source here is a group).
