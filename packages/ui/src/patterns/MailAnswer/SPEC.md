@@ -51,6 +51,8 @@ route serves them until #81.
   has, since no heading names Breaker. Board 38 has no phone board; it is
   board 37's layout. "Sent." has no board.
 
+On the newspaper's pages (`:root[data-sheet]`, owner's prototype of 2026-12-28) the page is one centred column: the mascot over the title, the heading, the paragraphs and the buttons under it, with no rule and no rail.
+
 ## Props
 
 - `id`: unique on the page; the heading's id is `mail-answer-<id>`.
