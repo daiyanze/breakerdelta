@@ -331,15 +331,10 @@ migration numbered the runs still kept at the time from 1 in slot order.
 A topic's `state`, `height`, `rank` (null when not up), source count and
 echo count at one run, computed by `@bd/core` at the slot's start; key
 `(slot, topic_id)`, a `WITHOUT ROWID` table (#449, migration `0014`): a
-point costs two rows written, itself and `wave_points_topic`, not three. The compute step (#29) computes each topic not
-merged away that is up, has an echo first seen in the last
-`calmAfterDays`, or already has a point in that slot; a flat wave's last
-point is the one that turned it flat. Every up or flat result is written.
-An echo result is written only when it is the topic's first point, its
-source or echo count differs from the topic's latest earlier point, or the
-topic already has a point in that slot (#449). A desk correction's
-recount computes the topics it changed whatever else holds, so a topic's
-latest point always has its current counts, and an up topic has a point at every run it
+point costs two rows written, itself and `wave_points_topic`, not three. The compute step
+writes one for every topic whose `event_points` row it wrote in the slot
+(ADR 0038): any topic in resonance, wave or ebb, and an echo only when
+something about it moved (#449), so an up topic has a point at every run it
 was up. The history chart, the newsstand's editions and the 24-hour change
 read up and flat points (ADR 0015).
 `new_participants` (#676, migration 0023) is an up wave's momentum: its
