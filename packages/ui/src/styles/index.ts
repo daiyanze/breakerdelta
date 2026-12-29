@@ -84,7 +84,6 @@ import {
   typeClassesCss,
 } from "../tokens/index.ts";
 import base from "./base.css" with { type: "text" };
-import { papersCss } from "./papers.ts";
 
 export {
   bandColumns,
@@ -197,8 +196,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
  * The stylesheet: the layer order, the font faces (not in a layer: a
  * `@font-face` is not cascaded), the tokens, then every file in layer order.
  * The `.type-<name>` classes go in `base` after its rules, so on an element
- * they win over its default font as they did before the layers. Last, how
- * many papers fit the newsstand (`papers.ts`), worked out from the tokens.
+ * they win over its default font as they did before the layers.
  */
 export function uiCss(): string {
   const rank = (layer: Layer) => LAYERS.indexOf(layer);
@@ -212,7 +210,6 @@ export function uiCss(): string {
     `@layer base {\n${typeClassesCss()}\n${newsprintCss()}\n}`,
     ...at("primitives"),
     ...at("patterns"),
-    `@layer patterns {\n${papersCss()}\n}`,
     "",
   ].join("\n");
 }

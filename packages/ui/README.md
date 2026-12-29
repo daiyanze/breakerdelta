@@ -432,7 +432,7 @@ under no rule and fails `check-deps`.
   `tokens, base, primitives, patterns`. Page defaults are
   `styles/base.css`; a component's styles are `Name.css` in its folder.
 - `uiCss()` imports each file as text and joins them in layer order, after
-  the font faces and `tokensCss()`, and adds `papers.ts`'s rules last. A new `.css` file goes into
+  the font faces and `tokensCss()`. A new `.css` file goes into
   `CSS_FILES` in `styles/index.ts`; `styles.test.ts` fails until it does.
 - Themed colours are one `light-dark()` variable each; the shadows keep
   three blocks. `<html data-theme="light|dark">` overrides the system.
@@ -492,11 +492,11 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   and `SITE_CARD`, pixels of an image the pipeline draws, #129 and #154) are
   also CSS variables:
   `--phone-*`, `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
-  `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
-  `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
+  `--echo-stack-*`, `--headline-*`, `--footer-*`,
+  `--tide-*`, `--topic-*`, `--summary-*`,
   `--masthead-*`, `--mascot-*`,
-  `--page-hero-*`, `--record-*`, `--ledger-*`, `--change-row-*`, `--echoes-*`, `--clippings-*`,
-  `--related-*`, `--search-*`, `--empty-state-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--sources-*`, `--subscribe-*`, `--mail-answer-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
+  `--page-hero-*`, `--change-row-*`, `--clippings-*`,
+  `--search-*`, `--empty-state-*`, `--sources-*`, `--subscribe-*`, `--mail-answer-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.

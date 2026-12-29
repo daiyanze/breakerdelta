@@ -280,14 +280,6 @@ export const STAMP = {
 } as const;
 
 /**
- * The large stub's day ticks: board 03 draws them in a 312-wide `viewBox`
- * at `max-width: 312px`. `tokens.test.ts` checks that the board still does.
- */
-export const STUB = {
-  ticksWidth: "312px",
-} as const;
-
-/**
  * A verdict mark: `design/system/components/VerdictMark/README.md`,
  * "直径 26px，间隔 8px，桌面每行 14 个，手机每行 10 个" (26px across, 8px
  * apart, 14 to a row on desktop and 10 on phones). The gap is `space-2`;
@@ -479,43 +471,6 @@ export const REPORT_ISSUE = {
   textPhone: "17px",
   textLine: "1.8",
   area: "26px",
-} as const;
-
-/**
- * A list of short titles (#120, `design/system/components/IndexRow/README.md`):
- * "短标题 600 字重" (the short title at weight 600). The front page's blocks
- * use it; the ranking's row it was drawn for went with the ranking page.
- */
-export const INDEX = { titleWeight: "600" } as const;
-
-/**
- * The classifieds (#124), from
- * `design/system/components/ClassifiedAd/README.md`, "标题加大到 26px、800
- * 字重" (the `sun` box's title, 26px at weight 800), and the design system
- * README's motion list, "分类广告 | 左栏有漂流瓶插画，轻轻起伏 | 4 秒一循环"
- * (the bottle rises and falls in 4 seconds).
- *
- * Not in either, from boards 01 (`Front2.dc.html`) and 02
- * (`FrontMobile.dc.html`) as drawn: the narrowest a column of boxes gets
- * (`columns: 3 210px`, `columns: 2 150px`; the counts are the README's and
- * the list's `columns` in `Classifieds.css`); the titles on phones, 18px
- * and 21px, which the type scale has no size for; the bottle's widths,
- * 260px and 120px; and the `@keyframes bob` it rises with, 6px of the
- * drawing's units and 2 degrees. `tokens.test.ts` checks each against its
- * text.
- */
-export const CLASSIFIED = {
-  column: "210px",
-  phoneColumn: "150px",
-  phoneTitle: "18px",
-  sunTitle: "26px",
-  phoneSunTitle: "21px",
-  sunWeight: "800",
-  art: "260px",
-  phoneArt: "120px",
-  bob: "4s",
-  rise: "6px",
-  pitch: "2deg",
 } as const;
 
 /**
@@ -732,19 +687,6 @@ export const TOPIC = {
 } as const;
 
 /**
- * "The life of a wave" (owner, 2026-12-22;
- * `design/system/components/WaveLife`): the curve's height, the mark's line
- * and dot (their strokes). The agent's choice, as drawn on the approved
- * mockup.
- */
-export const LIFE = {
-  plot: "220px",
-  plotPhone: "120px",
-  line: "3px",
-  dot: "16px",
-} as const;
-
-/**
  * "What happened" on the topic page (#127). `tokens.test.ts` checks each
  * against its board.
  *
@@ -789,14 +731,6 @@ export const CLIPPINGS = {
  * them, the six boards 03 and 04 draw. `tokens.test.ts` counts them.
  */
 export const CLIPPINGS_SCREEN = 6;
-
-/**
- * "Also up right now" (#128): the width a wave's column needs on desktop,
- * board 03's `flex: 1 1 240px`. `tokens.test.ts` checks that it still says so.
- */
-export const RELATED = {
-  column: "240px",
-} as const;
 
 /**
  * The search page (#142), as boards 26 (`Search2`), 27 (`Search2Mobile`) and
@@ -919,120 +853,6 @@ export const ILLUSTRATION = {
 } as const;
 
 /**
- * The track record's overview (#130), as boards 06 (`Record2`), 07
- * (`Record2Done`) and 08 (`Record2Mobile`) draw it; the type scale has no
- * style for these roles. `tokens.test.ts` checks that the boards still say
- * so.
- *
- * - `leadBasis`, `sideBasis`: the width the header's two parts start from
- *   (`flex: 1 1 480px`, `1 1 380px`).
- * - `score`, `phoneScore`: the rate's size (148px, 96px on board 08).
- * - `none`, `noneLine`: the sentence in its place (56px, line 1).
- * - `fieldName`, `fieldNameLine`, `fieldNameWeight`: "Every wave so far"
- *   (26px, 800, 1.1). `fieldText`, `fieldMarks`: its two parts' widths.
- * - `stepNumber`, `stepNumberLine`, `stepText`: a step's number (44px, 0.9)
- *   and text (19px).
- * - `art`, `phoneArt`: the rubber stamp's width (200px, 120px on board 08).
- * - `bob`, `bobRise`, `bobPitch`: its motion (`.boat`, `@keyframes bob`).
- *
- * Agent's choice (#130): `labelWidth`, the label's width beside the rate,
- * so that it breaks as board 07's `<br>` does in English and stays beside
- * the rate on phones and at 1024 (`styles/record.test.ts` lists where).
- */
-export const RECORD = {
-  leadBasis: "480px",
-  sideBasis: "380px",
-  score: "148px",
-  phoneScore: "96px",
-  labelWidth: "9em",
-  none: "56px",
-  noneLine: "1",
-  fieldName: "26px",
-  fieldNameLine: "1.1",
-  fieldNameWeight: "800",
-  fieldText: "260px",
-  fieldMarks: "320px",
-  stepNumber: "44px",
-  stepNumberLine: "0.9",
-  stepText: "19px",
-  art: "200px",
-  phoneArt: "120px",
-  bob: "4s",
-  bobRise: "6px",
-  bobPitch: "2deg",
-} as const;
-
-/**
- * The track record's ledger and its scores by writer (#131), as boards 06
- * (`Record2`), 07 (`Record2Done`) and 08 (`Record2Mobile`) draw them; the
- * type scale has no style for these roles (the TicketStub README gives a
- * test its face, "斜体 display 字", and no size). `tokens.test.ts` checks
- * that the boards still say so.
- *
- * - `stamp`, `call`, `dates`: a row's three columns (`flex: 0 0 170px`,
- *   `1 1 320px`, `0 0 150px`).
- * - `criterion`, `phoneCriterion`, `criterionLine`: the test (24px, 20px on
- *   board 08, line 1.25).
- * - `empty`: the sentence in place of a list (20px).
- * - `writers`, `bar`: the writers' widest column (620px) and a bar's height
- *   (14px).
- */
-export const LEDGER = {
-  stamp: "170px",
-  call: "320px",
-  dates: "150px",
-  criterion: "24px",
-  phoneCriterion: "20px",
-  criterionLine: "1.25",
-  empty: "20px",
-  writers: "620px",
-  bar: "14px",
-} as const;
-
-/**
- * The rows the ledger shows above its "Show all" button: boards 06, 07 and
- * 08 each draw six. `tokens.test.ts` checks that they still do.
- */
-export const LEDGER_ROWS = 6;
-
-/**
- * The Echoes page's rows of echoes already in a wave (#135), as boards 13
- * (`Echoes2`) and 14 (`Echoes2Mobile`) draw them; the type scale has no
- * style for a row's height number, and the design system names no width.
- * `tokens.test.ts` checks that the boards still say so.
- *
- * - `source`, `title`, `wave`: a row's three parts on desktop (`flex: 0 0
- *   230px`, `1 1 280px`, `0 0 250px`); they wrap, as on board 14, when the
- *   row is narrower.
- * - `phoneTitle`: the title on board 14 (20px); on desktop it is
- *   `clip-headline`, the boards' 24px.
- * - `height`: the wave's height at the row's end (26px, weight 900, the
- *   `wave-number` weight).
- */
-export const ECHOES = {
-  source: "230px",
-  title: "280px",
-  wave: "250px",
-  phoneTitle: "20px",
-  height: "26px",
-} as const;
-
-/**
- * How many of each list the Echoes page shows before its "Show N more"
- * button (#135): boards 13 and 14 each draw eleven boxes, the site's own ad
- * besides, and four rows. `tokens.test.ts` counts them.
- */
-export const ECHOES_SHOWN = { boxes: 11, rows: 4 } as const;
-
-/**
- * How many more of each list a press of "Show N more" adds (#517): the page
- * renders only what it shows and the button loads the next batch. Not on
- * the boards; picked by the agent for #517 (two dozen boxes, twenty rows),
- * for the owner to change.
- */
-export const ECHOES_MORE = { boxes: 24, rows: 20 } as const;
-
-/**
  * A row of the Changes page (#134): `design/system/components/ChangeRow/`,
  * whose preview draws the tag `.kd{… border:2px solid var(--ink); …
  * padding:1px 10px …}` (`tagBorder`, `tagPadding`), the Withdrawn tag
@@ -1087,175 +907,6 @@ export const MASCOT_WIDTH = {
   breakerBehind: "120px",
   breakerPost: "140px",
   breakerCalling: "170px",
-} as const;
-
-/**
- * One small paper of the newsstand (#116), from
- * `design/system/components/EditionPaper/README.md`, "1.5px `ink` 框"
- * (`border`), "悬停上移 5px" (`lift`), "上移 9px、旋转 -3°" (`pickedLift`,
- * `pickedTilt`: the selected one), and
- * `design/system/components/Newsstand/README.md`, "手机上小报缩到 56×84"
- * (`phoneWidth`, `phoneHeight`).
- *
- * Not in either, from boards 01 (`Front2.dc.html`) and 02
- * (`FrontMobile.dc.html`) as drawn (agent's choice, #116): `width` and
- * `height` on desktop (the two components' previews each draw another size),
- * `phonePadding`, the gap between a paper's lines (`gap`, `phoneGap`), the
- * time's sizes and weight, the three bars' heights, and `move`, the time
- * the lift takes. `tokens.test.ts` checks each against its text.
- */
-export const EDITION_PAPER = {
-  width: "68px",
-  height: "92px",
-  phoneWidth: "56px",
-  phoneHeight: "84px",
-  phonePadding: "6px",
-  gap: "6px",
-  phoneGap: "5px",
-  border: "1.5px",
-  time: "16px",
-  phoneTime: "15px",
-  timeWeight: "800",
-  bar1: "6px",
-  bar2: "4px",
-  bar3: "3px",
-  lift: "-5px",
-  pickedLift: "-9px",
-  pickedTilt: "-3deg",
-  move: "0.18s",
-} as const;
-
-/**
- * The newsstand around its papers (#116), from boards 01 and 02 as drawn
- * (agent's choice): the component README describes the parts and gives no
- * sizes. `tokens.test.ts` checks each against its board.
- *
- * - `sign`, `signPhone`, `signWeight`, `signLine`: the title of the selected
- *   edition on the sign. `line`: the sign's, the stripes', the counter's and
- *   the bundle's thin outline.
- * - `roof`: the height kept above the awning for the cat (#118): 46, and 2
- *   above it.
- * - `awning`, `post`, `counter`: the awning's height, the posts' width and
- *   the counter's height.
- * - `bundle`, `bundleWidth`: the tied bundle of the next edition, 134 × 44
- *   in its drawing. `string`: its two strings' stroke. `stringInset`: the
- *   upright string's distance from the right edge (142 less 128).
- */
-export const NEWSSTAND = {
-  sign: "26px",
-  signPhone: "20px",
-  signWeight: "600",
-  signLine: "1.3",
-  line: "1.5px",
-  roof: "48px",
-  awning: "44px",
-  post: "3px",
-  counter: "10px",
-  bundle: "44px",
-  bundleWidth: "134px",
-  string: "2.5px",
-  stringInset: "14px",
-} as const;
-
-/**
- * The most papers on the newsstand: `design/system/components/Newsstand/README.md`,
- * "一排最多 12 份（最近 12 次运行" (at most 12 in a row, the last 12 runs).
- * `tokens.test.ts` checks that the README still says so.
- */
-export const NEWSSTAND_PAPERS = 12;
-
-/**
- * Delta the cat on the newsstand's roof (#118). The issue gives two of these:
- * "the tail flicks every 7 seconds" (`flick`) and "jumps back after 5
- * seconds" (`hidden`, from the double click, as the board's
- * `setTimeout(…, 5000)`); the Newsstand README says the same of the 5
- * seconds. The rest are boards 01 and 02 as drawn (agent's choice): the
- * README describes the motion and gives no values. `tokens.test.ts` checks
- * each against the boards.
- *
- * - `width`: the drawing, 112 wide in its view box and on the page, on both
- *   boards. `line`: the roof line in the drawing's units, the bottom of the
- *   boards' view box (`40 22 112 46`): what lies below it is cut off. The
- *   Mascot poses' view boxes end lower (`napping` at 71, `standing` at 72),
- *   so each is sunk by the difference (`sinkLying`, `sinkStanding`).
- * - `flick`, `flickBack`, `flickForth`, `flickOrigin`: the tail's flick
- *   while it sleeps (`@keyframes tail`). `wag`, `wagFrom`, `wagTo`,
- *   `wagOrigin`: the wag after one click (`@keyframes wag`). `awake`: how
- *   long one click keeps it awake (`petCat`'s `setTimeout(…, 1800)`).
- * - `away`, `hopUp`, `hopDown`: the jump behind the stand after a double
- *   click (`@keyframes hopaway`, `.85s`); `back`, `hopBackUp`: the jump back
- *   (`@keyframes hopback`, `1.1s`). `hopDown` is more than the standing cat
- *   is tall above the roof line (`newsstand.test.ts`), so the whole cat is
- *   below it.
- */
-export const NEWSSTAND_CAT = {
-  width: "112px",
-  line: 68,
-  sinkLying: "3px",
-  sinkStanding: "4px",
-  flick: "7s",
-  flickBack: "-13deg",
-  flickForth: "7deg",
-  flickOrigin: "118px 56px",
-  wag: "0.26s",
-  wagFrom: "-16deg",
-  wagTo: "12deg",
-  wagOrigin: "120px 58px",
-  awake: "1.8s",
-  away: "0.85s",
-  hopUp: "-32px",
-  hopDown: "64px",
-  hidden: "5s",
-  back: "1.1s",
-  hopBackUp: "-26px",
-} as const;
-
-/**
- * The Earlier pile and the Back issues drawer (#117), from boards 01 and 02
- * as drawn (agent's choice): the Newsstand README describes them and gives
- * no sizes. `tokens.test.ts` checks each against its board.
- *
- * - `width`, `height` (`phone…`): the pile's box; `sheetWidth`,
- *   `sheetHeight`: each of its three sheets; `padding`: the top sheet's.
- * - `pileBack`, `pileMiddle`: where the two lower sheets lie; `fanBack`,
- *   `fanMiddle`, `fanTop`: where the three lie while the drawer is open, and
- *   `fanMove`, how long they take. On phones the board's fan would lie on the
- *   oldest paper (its back sheet turned 7° reaches 79px past the pile's left
- *   edge, the paper starts at 74), so `phoneFanBack` and `phoneFanMiddle`
- *   turn less (agent's choice).
- * - `phoneEarlier`: "Earlier" on the phone pile (desktop: the paper's time).
- *   The board's 14px is 44.8px wide with the time's tracking, past the
- *   sheet's 42px inside; 13px is 41.6 (agent's choice, measured in Chromium).
- * - `move`: how long the drawer takes to open or shut.
- * - `name`, `nameWeight`: the drawer's heading.
- * - `columns`, `phoneColumns`: papers to a row, at most on desktop, and on
- *   phones, where the issue sets five.
- */
-export const BACK_ISSUES = {
-  width: "86px",
-  height: "102px",
-  phoneWidth: "66px",
-  phoneHeight: "94px",
-  sheetWidth: "72px",
-  sheetHeight: "88px",
-  phoneSheetWidth: "54px",
-  phoneSheetHeight: "82px",
-  padding: "8px 7px 7px",
-  phonePadding: "6px 5px 5px",
-  pileBack: "translate(12px, 12px)",
-  pileMiddle: "translate(6px, 6px)",
-  fanBack: "translate(20px, 6px) rotate(7deg)",
-  fanMiddle: "translate(10px, 3px) rotate(3.5deg)",
-  fanTop: "translate(0, -4px) rotate(-2deg)",
-  phoneFanBack: "translate(14px, 6px) rotate(4deg)",
-  phoneFanMiddle: "translate(7px, 3px) rotate(2deg)",
-  fanMove: "0.25s",
-  phoneEarlier: "13px",
-  move: "0.38s",
-  name: "26px",
-  nameWeight: "800",
-  columns: "12",
-  phoneColumns: "5",
 } as const;
 
 /**
