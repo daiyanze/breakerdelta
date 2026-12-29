@@ -1,9 +1,9 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 // Its styles and their tests: `packages/ui/src/styles/topic-header.test.ts`.
 // The click runs here in happy-dom; a browser's clipboard, by
 // hand, is `docs/verify-local/features/topic-page.md`.
-import { render } from "dicra";
+import { render } from "dicranum";
 import { renderDocument } from "../../runtime/index.ts";
 import { enterDom, settle } from "../../testing/dom.ts";
 import { unmarked } from "../../testing/html.ts";
@@ -76,7 +76,7 @@ describe("markup", () => {
   test("an island around a secondary button and an empty status", () => {
     expect(html()).toStartWith('<!doctype html><bd-island name="CopyLink" props="');
     expect(html()).toEndWith(
-      '><span class="CopyLink"><button type="button" class="Button" data-variant="secondary"><span class="CopyLink-texts"><span class="CopyLink-text">Copy link</span><span class="CopyLink-text CopyLink-other">Copied</span><span class="CopyLink-text CopyLink-other">Not copied</span></span></button><span class="CopyLink-status" role="status"></span></span></bd-island>',
+      '><span class="CopyLink"><button type="button" class="btn" data-size="small"><span class="CopyLink-texts"><span class="CopyLink-text">Copy link</span><span class="CopyLink-text CopyLink-other">Copied</span><span class="CopyLink-text CopyLink-other">Not copied</span></span></button><span class="CopyLink-status" role="status"></span></span></bd-island>',
     );
     expect(html("idle")).toContain('role="status"></span>');
   });

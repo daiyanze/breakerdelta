@@ -1,17 +1,7 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicra/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import { LandingNotFound } from "./LandingNotFound.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 const props = {
   title: "The tide took this <page>.",
@@ -35,10 +25,10 @@ describe("the landing page's not-found content", () => {
   test("two buttons: the front page is the main action, then the beat", () => {
     const html = body(<LandingNotFound {...props} />);
     expect(html).toContain(
-      '<a class="Button" href="/?a=1&amp;b=2" data-variant="solid">Go to the front page</a>',
+      '<a class="btn" data-kind="main" href="/?a=1&amp;b=2">Go to the front page</a>',
     );
     expect(html).toContain(
-      '<a class="Button" href="https://ai-tech.example.org/">Open the AI and tech beat</a>',
+      '<a class="btn" href="https://ai-tech.example.org/">Open the AI and tech beat</a>',
     );
     expect(html.match(/<a /g)?.length).toBe(2);
   });

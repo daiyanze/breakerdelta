@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The cookie choice bar (#155, board 48): asks whether Google Analytics may
  * count the visit. Only Google Analytics sets cookies, so it is the only
@@ -25,7 +25,7 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import { effect, listen, onCleanup, onMount, signal } from "dicra";
+import { effect, listen, onCleanup, onMount, signal } from "dicranum";
 import { island } from "../../runtime/island.ts";
 import {
   type Answer,
@@ -176,7 +176,7 @@ function ConsentBar(props: ConsentBarProps) {
       <span class="ConsentBar-buttons">
         <button
           type="button"
-          class="Button ConsentBar-button"
+          class="btn ConsentBar-button"
           aria-pressed={() => answer.value === "allow"}
           onClick={() => choose("allow")}
           ref={(el) => {
@@ -187,7 +187,7 @@ function ConsentBar(props: ConsentBarProps) {
         </button>
         <button
           type="button"
-          class="Button ConsentBar-button"
+          class="btn ConsentBar-button"
           aria-pressed={() => answer.value === "no"}
           onClick={() => choose("no")}
         >

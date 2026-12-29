@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The landing page's 404 page (owner, 2026-12-28): a large "404" whose zero
  * is Delta the cat curled up asleep, with Breaker the gull calling from the
@@ -7,8 +7,8 @@
  * landing page's front page and the first beat's. The page passes finished
  * text and ready hrefs; no island. Styles: `LandingNotFound.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
+import { Button } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Mascot } from "../Mascot/Mascot.tsx";
 
 export interface LandingNotFoundProps {
@@ -42,7 +42,7 @@ export function LandingNotFound(props: LandingNotFoundProps): JSX.Element {
       <h1 class="LandingNotFound-title">{props.title}</h1>
       <p class="LandingNotFound-text">{props.text}</p>
       <div class="LandingNotFound-ways">
-        <Button href={props.home.href} variant="solid">
+        <Button href={props.home.href} kind="main">
           {props.home.text}
         </Button>
         <Button href={props.beat.href}>{props.beat.text}</Button>

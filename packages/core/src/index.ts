@@ -4,11 +4,40 @@
  *
  * The rules themselves live in `@breakerdelta/radar/topic` (ADR 0037): the
  * site and radar share one algorithm, changed in radar and taken here by a
- * version bump. This package keeps the `@bd/core` name, so its importers do
- * not change, and its tests, which pin the rules' behaviour for the site.
+ * version bump. Whether a topic is a wave is radar's event model
+ * (`radar.ts`, ADR 0038); of the topic rules only those below are the
+ * site's. radar tests them; the tests here cover what is
+ * the site's own, and participants (invariant 3).
  */
 
-export * from "@breakerdelta/radar/topic";
+export {
+  attentionScore,
+  change24h,
+  countIndependentSources,
+  type EchoLike,
+  EVENT_RISK_FLAGS,
+  type EvidenceSource,
+  isUnverified,
+  leadTimes,
+  mainLabel,
+  mergedTopicStatus,
+  NAMED_RISK_FLAGS,
+  needsAttention,
+  needsSecondVote,
+  normaliseUrl,
+  type ParticipantRule,
+  participantOf,
+  passesAttention,
+  roundScore,
+  type SummaryReason,
+  selectForSummary,
+  slotId,
+  slotStart,
+  summaryDue,
+  type TopicState,
+  unsupportedFacts,
+} from "@breakerdelta/radar/topic";
+export { type BelongDecision, belongDecision, offIds } from "./belong.ts";
 export { companiesIn, type NamedCompany } from "./company.ts";
 export { unverifiedWording } from "./fact-gate.ts";
 export * from "./radar.ts";

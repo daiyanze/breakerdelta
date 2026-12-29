@@ -1,8 +1,8 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { CATALOG } from "@bd/ui/catalog";
 import { Document, renderDocument } from "@bd/ui/runtime";
-import { controlHeights, uiCss } from "@bd/ui/styles";
+import { controlHeights, dicranumCss, uiCss } from "@bd/ui/styles";
 
 // "No control is shorter than 44px" (issue 112): the controls are read from what
 // every catalog state renders, so a component added later is held to it too.
@@ -36,14 +36,12 @@ function controlClasses(): string[] {
 const TEXT_LINKS: Readonly<Record<string, string>> = {
   "ConsentBar-privacy":
     "the privacy link at the end of the cookie choice bar's sentence (issue 155)",
-  "ChangeRow-title": "the topic's title in a change row (ChangeRow, issue 134)",
   "FrontSheet-credit-link":
     "an image's credit under it, its hit area 44px (FrontSheet, 2026-12-28)",
   "FrontSheet-link": "a story's headline: text in a column of text (FrontSheet, 2026-12-28)",
   "FrontSheet-wire-link":
     "another publisher's headline under a story's text (FrontSheet, 2026-12-29)",
   "FrontSheet-row-link": "a brief's title, its hit area 44px (FrontSheet, 2026-12-28)",
-  "Notice-link": "the topic's title in an ebb notice (Notice, issue 122)",
   "ReportIssue-became": "the wave a launch became, in its line of facts (ReportIssue, 2026-12-21)",
   "ReportIssue-link": "a new launch's title; the title is the link (ReportIssue, 2026-12-21)",
   "StorySheet-report-link":
@@ -53,42 +51,31 @@ const TEXT_LINKS: Readonly<Record<string, string>> = {
   "WhatHappened-link": "a link inside a sentence under the summary or its name (issue 127)",
 };
 
+/** dicranum's controls: as tall as its theme says (the last test here), not a rule of this package. */
+const DICRANUM = ["btn", "fld-btn"];
+
 describe("no control is shorter than 44px (issue 112)", () => {
   test("every control the catalog shows has a control height", () => {
     const found = controlClasses();
     expect(found.filter((c) => c in TEXT_LINKS)).toEqual(Object.keys(TEXT_LINKS).sort());
-    const classes = found.filter((c) => !(c in TEXT_LINKS));
+    const classes = found.filter((c) => !(c in TEXT_LINKS) && !DICRANUM.includes(c));
     expect(classes).toEqual([
       "Band-link",
-      "Button",
-      "Clipping",
       "Colophon-link",
       "DataDesk-link",
       "DataLinks-item",
       "DeskBar-button",
       "DeskBar-link",
       "DeskBar-pick",
-      "DeskField-control",
       "DeskMail-cancel",
-      "DeskMail-control",
-      "DeskMail-lang",
-      "DeskMail-tool",
       "DeskPreview-back",
-      "DeskRow-number",
-      "DeskRow-select",
-      "DeskRow-text",
-      "DeskSetting-select",
-      "DeskSignIn-field",
-      "DeskTabs-tab",
       "DocsPage-card",
       "DocsPage-entry",
       "DocsPage-link",
       "DocsPage-result",
-      "DocsPage-searchField",
       "DocsPage-step",
       "DocsPage-stepLink",
       "DocsPage-summary",
-      "Filters-item",
       "Footer-bar-link",
       "Footer-beat-name",
       "Footer-link",
@@ -138,7 +125,6 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "SubscribeForm-choice",
       "SubscribeForm-field",
       "SubscribeForm-submit",
-      "SubscriptionPrefs-language",
       "SubscriptionPrefs-undo-button",
       "ThemeSwitch",
       "TopicHeader-credit",
@@ -147,8 +133,6 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "TopicHeader-who",
       "WavePeek-chart",
       "WhatHappened-toggle",
-      // dicra's field button, given the control height in DataDesk.css.
-      "fld-btn",
     ]);
     expect(controlHeights(uiCss(), classes)).toEqual([]);
   });
@@ -165,5 +149,13 @@ describe("no control is shorter than 44px (issue 112)", () => {
       ".B is given no control height",
       ".A:hover sets min-height: var(--space-6), not a control height",
     ]);
+  });
+
+  test("dicranum's buttons, fields and tabs are at least 44px in its newspaper theme", () => {
+    const css = dicranumCss();
+    for (const name of ["ui-control-h", "ui-row-h", "btn-h", "btn-small-h", "tabs-group-h"]) {
+      const px = Number(new RegExp(`--${name}: (\\d+)px`).exec(css)?.[1]);
+      expect({ name, tall: px >= 44 }).toEqual({ name, tall: true });
+    }
   });
 });

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { Document, renderDocument } from "../../runtime/index.ts";
 // What the island does in a browser (the check on submit, the button that
@@ -124,7 +124,7 @@ describe("the six states", () => {
     expect(html).not.toContain("SubscribeForm-icon");
     expect(html).not.toContain("aria-invalid");
     expect(html).toContain(
-      '<form class="SubscribeForm-resend" method="post" action="/subscribe/resend"><input type="hidden" name="email" value="reader@example.com"><button type="submit" class="Button" data-variant="secondary">Not arriving? Send the last edition again</button></form>',
+      '<form class="SubscribeForm-resend" method="post" action="/subscribe/resend"><input type="hidden" name="email" value="reader@example.com"><button type="submit" class="btn" data-size="small">Not arriving? Send the last edition again</button></form>',
     );
     // A page that offers no resend leaves it out.
     const plain = body({ ...state("already"), answer: { kind: "already", text: "x" } });
@@ -156,9 +156,7 @@ describe("the six states", () => {
     expect(html).toContain(
       '<p class="SubscribeForm-sent-text" role="status" tabindex="-1" autofocus><strong>Check your inbox.</strong> We sent a link to reader@example.com.',
     );
-    expect(html).toContain(
-      '<a class="Button" href="/" data-variant="secondary">Use a different address</a>',
-    );
+    expect(html).toContain('<a class="btn" data-size="small" href="/">Use a different address</a>');
   });
 
   test("a server's answer takes focus on its new page, so its message is read out; no other state does", () => {

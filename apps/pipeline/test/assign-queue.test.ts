@@ -38,7 +38,7 @@ function chain() {
         value: {
           assignments: input.echoes.map((e) => ({
             echoId: e.id,
-            newTopic: { name: `Chain ${e.id}` },
+            newTopic: { name: `Chain topic ${e.id}` },
           })),
         },
         provider: "test",
@@ -264,7 +264,7 @@ describe("the assign step with the queue (ADR 0030)", () => {
       { slot: SLOT, promptVersion: VERSION, now: NOW },
       { echoes: [{ id: "e1", title: "Rust e1 release" }], topics: [] },
     );
-    await t.answer(id, { assignments: [{ echoId: "e1", newTopic: { name: "Rust e1" } }] });
+    await t.answer(id, { assignments: [{ echoId: "e1", newTopic: { name: "Rust e1 release" } }] });
     const out = await t.run(NOW + 60 * MINUTE, "20261119T0600");
     expect(out.assigned).toBe(1);
     expect(out.skipped).toBe(true);

@@ -1,12 +1,12 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The whole HTML document every page is (ADR 0020, sections 1 and 3): the
  * head with the design system, then the page's content. HTML text is
  * produced in one place, `renderDocument`, so escaping is the renderer's,
  * not the caller's: a page passes plain strings and never builds markup.
  */
-import type { Child, JSX } from "dicra/jsx-runtime";
-import { jsxAnywhere, renderToString } from "dicra/server";
+import type { Child, JSX } from "dicranum/jsx-runtime";
+import { jsxAnywhere, renderToString } from "dicranum/server";
 import { type CjkLanguage, HTML_LANG, isCjk, preloadedFonts, type Theme } from "../tokens/index.ts";
 import { THEME_SCRIPT } from "./theme.ts";
 
@@ -16,8 +16,8 @@ jsxAnywhere();
 /** Where both adapters serve the client files and the fonts (ADR 0020, section 11). */
 export const CLIENT = {
   css: "/client/ui.css",
-  /** dicra's shapes and its newspaper theme (ADR 0046), for the pages that ask for it. */
-  dicra: "/client/dicra.css",
+  /** dicranum's shapes and its newspaper theme (ADR 0046). */
+  dicranum: "/client/dicranum.css",
   loader: "/client/loader.js",
   fonts: "/fonts",
 } as const;
@@ -36,11 +36,6 @@ export interface DocumentProps {
   title: string;
   /** Sets `<html data-theme>`; without it the page follows the system. */
   theme?: Theme;
-  /**
-   * The page draws dicra's components (ADR 0046): links `dicra.css` and names
-   * its newspaper theme on `<html>`, where its menus find it too.
-   */
-  dicra?: true;
   /**
    * A newspaper page (owner's prototype, 2026-12-28): black ink on newsprint
    * and the serif for its text (`newsprintCss`). The reader's pages of
@@ -92,7 +87,8 @@ export function jsonLd(data: JsonLd): string {
  * The constant script that applies a stored theme before first paint, a
  * preload for each font the first line uses (`preloadedFonts`), so it is ready before the
  * short block period ends (the faces are `font-display: optional`), the
- * stylesheet, and the island loader (a module, so it runs after parsing).
+ * two stylesheets (this package's, and dicranum's with its newspaper theme
+ * named on `<html>`, where its menus find it too), and the island loader (a module, so it runs after parsing).
  * The theme script and the page's JSON-LD are the two texts written as
  * code (ADR 0020, section 2): the theme script is a constant, and the
  * JSON-LD is page data only through `jsonLd`.
@@ -103,7 +99,7 @@ export function Document(props: DocumentProps): JSX.Element {
     <html
       lang={HTML_LANG[props.lang] ?? props.lang}
       {...(props.theme === undefined ? {} : { "data-theme": props.theme })}
-      {...(props.dicra === true ? { "data-ui": "newspaper" } : {})}
+      data-ui="newspaper"
       {...(props.sheet === true ? { "data-sheet": "" } : {})}
     >
       <head>
@@ -121,7 +117,7 @@ export function Document(props: DocumentProps): JSX.Element {
           />
         ))}
         <link rel="stylesheet" href={CLIENT.css} />
-        {props.dicra === true ? <link rel="stylesheet" href={CLIENT.dicra} /> : null}
+        <link rel="stylesheet" href={CLIENT.dicranum} />
         {isCjk(props.lang) ? <link rel="stylesheet" href={cjkFontsHref(props.lang)} /> : null}
         <script type="module" src={CLIENT.loader} />
         {props.head}

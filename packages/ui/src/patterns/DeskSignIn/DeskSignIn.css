@@ -92,28 +92,15 @@
     min-width: 0;
   }
 
+  /* dicranum's field with the desk's one large control in it. */
   .DeskSignIn-label {
-    display: flex;
-    flex-direction: column;
+    --fld-h: var(--control-height);
+    --fld-border: var(--control-outline) solid var(--ink);
+
     gap: var(--space-2);
     align-self: stretch;
+    font-size: var(--type-body-size);
     font-weight: var(--type-button-weight);
-  }
-
-  .DeskSignIn-field {
-    box-sizing: border-box;
-    width: 100%;
-    min-height: var(--control-height);
-    padding-inline: var(--space-3);
-    border: var(--control-outline) solid var(--ink);
-    border-radius: var(--radius-none);
-    background: var(--paper);
-    color: var(--ink);
-    font-weight: var(--type-body-weight);
-
-    &[aria-invalid="true"] {
-      border-color: var(--red);
-    }
   }
 
   .DeskSignIn-alert {

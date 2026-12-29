@@ -1,0 +1,42 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Halden Robotics",
+    "known": [],
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Halden Robotics shows Porter, a warehouse robot that climbs stairs"
+      },
+      {
+        "id": "e2",
+        "title": "Porter by Halden can carry 40 kg up a flight of stairs"
+      },
+      {
+        "id": "e3",
+        "title": "Halden Robotics settles patent dispute with a former supplier"
+      },
+      {
+        "id": "e4",
+        "title": "ハルデン、階段を上る倉庫ロボット「Porter」を発表"
+      },
+      {
+        "id": "e5",
+        "title": "哈尔登推出会爬楼梯的仓储机器人 Porter"
+      },
+      {
+        "id": "e6",
+        "title": "Halden's lawnmower app adds a holiday mode"
+      },
+      {
+        "id": "e7",
+        "title": "Hands-on with Halden's stair-climbing robot"
+      },
+      {
+        "id": "e8",
+        "title": "Halden's Porter costs less than a forklift, company says"
+      }
+    ]
+  },
+  "expect": ["e3", "e6"]
+}

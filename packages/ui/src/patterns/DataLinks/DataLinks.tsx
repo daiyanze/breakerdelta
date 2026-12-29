@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * "Take the data" on the about page (#132, boards 09 and 10): a band whose
  * content is a grid of the ways to have the site's data without the site,
@@ -7,7 +7,7 @@
  * every word and href, and leaves out what the site does not offer.
  * Styles: `DataLinks.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 
 export interface DataLink {

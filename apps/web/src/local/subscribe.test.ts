@@ -136,7 +136,7 @@ describe("the subscribe form's post (issue 81)", () => {
     ]);
     expect(text).toContain('<div class="SubscribeForm" data-state="sent">');
     expect(text).toContain("reader@example.org にリンクを送りました。");
-    expect(text).toContain('<a class="Button" href="/ja/" data-variant="secondary">');
+    expect(text).toContain('<a class="btn" data-size="small" href="/ja/">');
   });
 
   test("invalid: 400 and the form says so; refused: 429; no pipeline: 503", async () => {

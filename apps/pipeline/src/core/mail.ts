@@ -117,7 +117,7 @@ export interface MorningInput extends Base {
   risingPercent24h?: number;
   /**
    * With radar (ADR 0038): the events radar's digest chose for this edition
-   * (`morningDigest`). Only they are listed; null or left out, v2's edition.
+   * (`morningDigest`). Only they are listed; null or left out, every wave of the board.
    */
   carried?: { ids: ReadonlySet<string>; slugs: ReadonlySet<string> } | null;
 }
@@ -404,7 +404,7 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
-  // With radar a day of resonances only is an edition too; with v2, a wave is needed.
+  // With a digest a day of resonances only is an edition too; without one a wave is needed.
   return { ...rendered, subject, empty: n === 0 && (carried === null || early.length === 0) };
 }
 

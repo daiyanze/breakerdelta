@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A field of a desk form (#140, board 24): its name above it, then the
  * control across the column, then a line of help. The Topics tab's search
@@ -11,9 +11,11 @@
  *   with its own name;
  * - `checks`: several named options, any number picked.
  *
- * It saves nothing: a page puts fields in its form. Styles: `DeskField.css`.
+ * It saves nothing: a page puts fields in its form. One line, a note and a
+ * select look as dicranum's fields do (its `fld` class): the server draws
+ * them with their values, for a form that works without script. Styles: `DeskField.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 
 type Options = readonly { value: string; label: string }[];
 
@@ -94,7 +96,6 @@ export function DeskField(props: DeskFieldProps): JSX.Element {
   if (control.kind === "textarea") {
     field = (
       <textarea
-        class="DeskField-control DeskField-area"
         id={id}
         name={control.name}
         rows={control.rows ?? 4}
@@ -107,7 +108,7 @@ export function DeskField(props: DeskFieldProps): JSX.Element {
     );
   } else if (control.kind === "select") {
     field = (
-      <select class="DeskField-control" id={id} name={control.name} {...described} {...invalid}>
+      <select id={id} name={control.name} {...described} {...invalid}>
         {control.options.map((o) => (
           <option value={o.value} selected={o.value === control.value}>
             {o.label}
@@ -118,7 +119,6 @@ export function DeskField(props: DeskFieldProps): JSX.Element {
   } else if (control.kind === "secret") {
     field = (
       <input
-        class="DeskField-control"
         type="password"
         id={id}
         name={control.name}
@@ -133,7 +133,6 @@ export function DeskField(props: DeskFieldProps): JSX.Element {
       control.kind === "search" ? { type: "search" as const } : { type: "text" as const };
     field = (
       <input
-        class="DeskField-control"
         {...typed}
         id={id}
         name={control.name}
@@ -145,7 +144,7 @@ export function DeskField(props: DeskFieldProps): JSX.Element {
     );
   }
   return (
-    <div class="DeskField">
+    <div class="DeskField fld">
       <label class="DeskField-name" for={id}>
         {props.label}
       </label>

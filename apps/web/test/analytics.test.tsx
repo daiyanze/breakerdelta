@@ -1,10 +1,10 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /** Visit counters (issue 155): the desk's Settings rows and what a public page loads. */
 import { describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
 import type { DeskActions } from "@bd/ports";
 import { Document, renderDocument } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import type { Languages } from "../src/core/languages.ts";
 import { siteAnalytics } from "../src/core/pages/analytics.tsx";
 import { siteFooter } from "../src/core/pages/footer.tsx";
@@ -29,6 +29,8 @@ function desk() {
     sourceGroups: async () => [],
     verdicts: async () => ({ waiting: [], confirmed: [] }),
     findTopics: async () => [],
+    restoreEchoes: async () => ({ kind: "unknown" as const }),
+    echoChecks: async () => ({ days: 7, checked: 0, off: 0, restored: 0, topics: [] }),
     summaries: async () => [],
     scans: async () => [],
     ...SETUP_DONE,

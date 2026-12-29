@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The landing page's front page (owner, 2026-12-28; SPEC.md): the page set
  * as one newspaper front page about the product. A banner headline and its
@@ -8,8 +8,8 @@
  * beats and pages. Server-rendered; the coupon's form and the notices'
  * copy buttons are the page's own islands.
  */
-import type { Child, JSX } from "dicra/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
+import { Button } from "dicranum";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 import CopyLink from "../../primitives/CopyLink/CopyLink.island.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
 import { area } from "../WavePeek/area.ts";
@@ -181,7 +181,7 @@ export function LandingFront(props: LandingFrontProps): JSX.Element {
             <p>{text}</p>
           ))}
           <div class="LandingFront-actions">
-            <Button href={article.actions[0].href} variant="solid">
+            <Button href={article.actions[0].href} kind="main">
               {article.actions[0].label}
             </Button>
             <Button href={article.actions[1].href}>{article.actions[1].label}</Button>

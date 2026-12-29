@@ -1,17 +1,15 @@
 import { describe, expect, setSystemTime, test } from "bun:test";
-import type { Language } from "@bd/contracts";
-import { RankRowSchema, type ReadQueries } from "@bd/contracts";
+import type { Language, ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { prefixOf } from "../core/languages.ts";
 import { localClock } from "../core/pages/clock.ts";
 import { createSite } from "../core/site.ts";
-import { translator } from "../core/strings/index.ts";
 
 /** Every page opens its body with the skip link to `<main id="main">` (#377). */
 const SKIP_LINK = /^<a class="skip-link" href="#main">[^<]+<\/a>/;
 
 // The site core cannot import fixtures (check-deps), so the pages it renders
-// from fixture data are checked here. The pages are dicra's JSX (ADR 0046): the
+// from fixture data are checked here. The pages are dicranum's JSX (ADR 0046): the
 // renderer writes no line breaks and escapes `<`, `&` and, in attributes, `"`.
 
 /**
@@ -52,7 +50,7 @@ describe("every page uses the band", () => {
 
   test("each page has its heading and its bands, named by their rail headings", async () => {
     const { placeholder, busy, fresh } = await pages();
-    expect(placeholder).toContain('<html lang="en" data-sheet>');
+    expect(placeholder).toContain('<html lang="en" data-ui="newspaper" data-sheet>');
     expect(placeholder).toContain(
       '<h1 class="LandingNameplate-title"><a class="LandingNameplate-home" href="/" aria-label="Breaker Delta">',
     );
@@ -140,7 +138,6 @@ describe("the nameplate's tools and dateline", () => {
     expect(tools).toStartWith('<div class="LandingNameplate-tools"><div class="LanguageMenu">');
     expect(tools).toContain('</details></div><bd-island name="ThemeSwitch"');
     expect(tools).toEndWith("</bd-island></div>");
-    expect(tools).not.toContain("SearchEntry");
     expect(html).toContain('<a class="LandingNameplate-link" href="/ja/search">検索</a></nav>');
   });
 });

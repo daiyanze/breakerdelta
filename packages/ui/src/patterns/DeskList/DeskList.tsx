@@ -1,18 +1,18 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A list on the desk (#140, board 24): the summary providers in the order
  * they are tried, the topics a search found, a topic's recent corrections,
  * the scan log. Each item may have, on its left, a time (the scan's
  * `HH:MM`) or a number (a provider's place); then its title, a framed badge
  * ("Done", "Working"), lines in small type, and links that go to an action
- * (Button links, `default` or `secondary`).
+ * (dicranum's `Button` as links).
  *
  * Text is finished, in the page's language, except an item's `lang` names
  * the title's own language (a topic's title may be in another). Styles:
  * `DeskList.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
-import { Button } from "../../primitives/index.ts";
+import { Button } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 
 export interface DeskListItem {
   id: string;
@@ -61,7 +61,7 @@ export function DeskList(props: DeskListProps): JSX.Element {
         {item.actions === undefined || item.actions.length === 0 ? null : (
           <p class="DeskList-actions">
             {item.actions.map((a) => (
-              <Button href={a.href} variant="secondary">
+              <Button href={a.href} size="small">
                 {a.label}
               </Button>
             ))}

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The topic page, `/topic/<slug>` (owner, 2026-12-22, the redesign): the
  * headline with the summary and the news image (`topicHeader`,
@@ -62,7 +62,7 @@ export function stripTime(at: string, timeZone: string, t: Translate): string {
   });
 }
 
-/** The words v2 uses for a flat topic, and radar's for an ebbing or closed one (ADR 0038). */
+/** The words for a flat topic, and radar's for an ebbing or closed one (ADR 0038). */
 const EBB = {
   "life.event.went_flat": "life.event.ebbed",
   "topic.wentFlat": "topic.ebbed",
@@ -75,9 +75,9 @@ const CLOSED = {
 } as const satisfies Partial<Record<StringKey, StringKey>>;
 
 /**
- * `t` with radar's words where v2 says "flat" (ADR 0038, section 7): an
+ * `t` with radar's words where the plain ones say "flat" (ADR 0038, section 7): an
  * ebbing wave is 退潮, a closed one is closed. A topic with no radar facts
- * (`waveAlgorithm` `v2`) keeps v2's words.
+ * (one imported, ADR 0029) keeps the plain ones.
  */
 export function eventWords(topic: Pick<TopicPage, "event">, t: Translate): Translate {
   const state = topic.event?.state;
@@ -221,7 +221,6 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
     return new Response(null, { status: 301, headers: { location } });
   }
   if (lookup.kind === "imported") {
-    const t = translator(ctx.lang);
     return importedTopicPage(ctx, lookup.topic, meta, edition);
   }
   const { topic } = lookup;

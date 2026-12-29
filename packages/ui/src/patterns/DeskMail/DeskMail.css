@@ -1,5 +1,5 @@
 /*
- * The desk's Mail tab (#156, board 49, `design/boards/DeskMail2.dc.html`):
+ * The desk's Mail tab (#156, board 49, `DeskMail2.dc.html`):
  * six blocks a column apart, each a `headline-3` title (phones
  * `phone-section-size`) with its sentence in `ink-2` under it. The next
  * edition sits in a `DESK_MAIL.frame` `ink` frame that turns `sun` with
@@ -70,6 +70,8 @@
   .DeskMail-label {
     margin: 0;
     padding: 0;
+    color: inherit;
+    font-size: var(--type-body-size);
     font-weight: bold;
   }
 
@@ -129,25 +131,6 @@
     flex: 1 1 var(--desk-mail-field);
   }
 
-  .DeskMail-control {
-    box-sizing: border-box;
-    inline-size: 100%;
-    min-width: 0;
-    min-height: var(--control-min-height);
-    padding: var(--space-2) var(--space-3);
-    border: var(--rule-thin) solid var(--ink);
-    border-radius: var(--radius-none);
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--type-small-size);
-    font-weight: var(--desk-control-weight);
-  }
-
-  textarea.DeskMail-control {
-    resize: vertical;
-  }
-
   .DeskMail-set {
     display: flex;
     flex-direction: column;
@@ -192,7 +175,7 @@
       background: var(--sun);
       color: var(--on-sun);
 
-      & .Button {
+      & .btn {
         border-color: var(--on-sun);
         color: var(--on-sun);
 
@@ -202,7 +185,7 @@
         }
       }
 
-      & .DeskMail-control {
+      & .fld :is(input, select, textarea) {
         border-color: var(--on-sun);
       }
 
@@ -295,50 +278,10 @@
     cursor: pointer;
   }
 
-  .DeskMail-langs {
-    display: flex;
-    flex-wrap: wrap;
-    border-bottom: var(--rule-thin) solid var(--ink);
-  }
-
-  .DeskMail-lang {
-    min-height: var(--control-min-height);
-    padding-inline: var(--space-3);
-    border: 0;
-    background: transparent;
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--type-small-size);
-    cursor: pointer;
-
-    &[aria-selected="true"] {
-      background: var(--ink);
-      color: var(--paper);
-    }
-  }
-
   .DeskMail-bar {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1);
-  }
-
-  .DeskMail-tool {
-    min-width: var(--control-min-height);
-    min-height: var(--control-min-height);
-    padding-inline: var(--space-3);
-    border: var(--rule-thin) solid var(--ink);
-    border-radius: var(--radius-none);
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--type-small-size);
-    cursor: pointer;
-
-    &:hover {
-      background: var(--ink);
-      color: var(--paper);
-    }
   }
 
   .DeskMail-bold {

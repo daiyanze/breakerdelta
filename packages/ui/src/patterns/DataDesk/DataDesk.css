@@ -1,7 +1,7 @@
 /*
  * The data page's desk (owner, 2026-12-27; `design/newspaper/README.md`).
- * The fields, the table and the charts are dicra's, in its newspaper theme
- * (`src/styles/dicra.ts`); this sheet only sets them on the page: the
+ * The fields, the table and the charts are dicranum's, in its newspaper theme
+ * (`src/styles/dicranum.ts`); this sheet only sets them on the page: the
  * fields in a row over a thin line, the two charts side by side with a
  * thin line between them, each part under its own name. The markup is
  * `DataDesk.island.tsx`.
@@ -232,15 +232,6 @@
     & > .DataDesk-fields {
       margin-block-end: var(--space-3);
     }
-  }
-
-  /* dicra's fields, at the site's control height (issue 112). */
-  .fld-btn {
-    min-height: var(--control-min-height);
-  }
-
-  .DataDesk .fld input {
-    min-height: var(--control-min-height);
   }
 
   .DataDesk-link {

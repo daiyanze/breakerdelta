@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The footer every public page ends with (#111). Its words come first and
  * its picture last (owner, 2026-12-28: "把 footer 的文字提上面，然后底部
@@ -21,7 +21,7 @@
  * (owner, 2026-12-27). The form and its answers are `SubscribeForm` (#145),
  * an island; the rest is not, the motion is CSS only. Styles: `Footer.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { BREAKER } from "../Mascot/breaker.tsx";
 import { DELTA } from "../Mascot/delta.tsx";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
@@ -192,8 +192,8 @@ export function LighthouseShape(): JSX.Element {
 }
 
 /**
- * The shore's drawing: a box of 1440 × 200 units (`FOOTER_SCENE.shoreWidth`,
- * `shoreHeight`; one unit a pixel from the two-column breakpoint), the
+ * The shore's drawing: a box of 1440 × 200 units (`FOOTER_SCENE.shoreWidth`;
+ * one unit a pixel from the two-column breakpoint), the
  * page's bottom edge at y 200. The reef's ends are `startRise` and
  * `endRise` high, where `Footer.css` carries it on to the window's edges.
  */

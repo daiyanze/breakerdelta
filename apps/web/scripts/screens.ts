@@ -33,7 +33,6 @@ import { dirname, join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { type Browser, type CDPSession, chromium, type Page } from "playwright-core";
 import {
-  BASE_LANGUAGE,
   type Difference,
   fontsSwap,
   judge,

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { states } from "../../runtime/index.ts";
 import { area } from "./area.ts";
 import WavePeek, { type WavePeekProps } from "./WavePeek.island.tsx";

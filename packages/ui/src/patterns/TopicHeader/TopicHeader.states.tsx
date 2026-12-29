@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { states } from "../../runtime/index.ts";
 import { TopicHeader, type TopicHeaderProps, type TopicSummary } from "./TopicHeader.tsx";
 

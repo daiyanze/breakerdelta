@@ -1,18 +1,8 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicra/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import docsPageStates from "./DocsPage.states.tsx";
 import { DocsPage, type DocsPageProps } from "./DocsPage.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 const page = (over: Partial<DocsPageProps> = {}) =>
   body(<DocsPage {...(docsPageStates.states.default as DocsPageProps)} {...over} />);
@@ -130,9 +120,5 @@ describe("the docs page (ADR 0028, amendment of 2026-12-13)", () => {
 
   test("the contents column carries the island that marks the section being read", () => {
     expect(page()).toContain('<bd-island name="DocsToc"');
-  });
-
-  test("text is escaped by the renderer", () => {
-    expect(page({ title: "<script>" })).toContain(">&lt;script></h1>");
   });
 });

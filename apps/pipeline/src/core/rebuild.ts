@@ -8,8 +8,8 @@
  * 1. **Stored.** Every `wave_points` row and every topic's state and dates
  *    are read from `stored`, which is only read.
  * 2. **Reset.** In `scratch`, a copy of `stored` the caller made, every
- *    point is deleted and every topic goes back to `echo` with no dates:
- *    the state before the first run.
+ *    point (`wave_points` and radar's `event_points`) is deleted and every
+ *    topic goes back to `echo` with no dates: the state before the first run.
  * 3. **Replay.** For each slot the compute step ran in (a done `compute`
  *    row in `run_steps`, or a stored point), oldest first, the scratch
  *    settings row is set to the settings in force when that step ran: the
@@ -199,8 +199,9 @@ export async function rebuild(stored: Db, scratch: Db): Promise<RebuildResult> {
 
   await scratch.batch([
     scratch.run(sql`DELETE FROM wave_points`),
+    scratch.run(sql`DELETE FROM event_points`),
     scratch.run(
-      sql`UPDATE topics SET state = 'echo', formed_at = NULL, went_flat_at = NULL
+      sql`UPDATE topics SET state = 'echo', event_state = NULL, formed_at = NULL, went_flat_at = NULL
         WHERE imported_from IS NULL`,
     ),
   ]);

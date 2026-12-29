@@ -22,7 +22,7 @@
       "dependencies": {
         "@bd/contracts": "workspace:*",
         "@bd/ui": "workspace:*",
-        "dicra": "file:../../vendor/dicra-0.1.0.tgz",
+        "dicranum": "0.2.1",
       },
       "devDependencies": {
         "@types/mdast": "^4.0.4",
@@ -37,7 +37,7 @@
       "dependencies": {
         "@bd/contracts": "workspace:*",
         "@bd/ui": "workspace:*",
-        "dicra": "file:../../vendor/dicra-0.1.0.tgz",
+        "dicranum": "0.2.1",
         "zod": "^4.6.7",
       },
       "devDependencies": {
@@ -88,7 +88,7 @@
         "@bd/ports": "workspace:*",
         "@bd/queries": "workspace:*",
         "@bd/ui": "workspace:*",
-        "dicra": "file:../../vendor/dicra-0.1.0.tgz",
+        "dicranum": "0.2.1",
         "drizzle-orm": "^0.45.4",
       },
       "devDependencies": {
@@ -175,7 +175,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@bd/contracts": "workspace:*",
-        "dicra": "file:../../vendor/dicra-0.1.0.tgz",
+        "dicranum": "0.2.1",
       },
       "devDependencies": {
         "happy-dom": "21.0.4",
@@ -590,7 +590,7 @@
 
     "devtools-protocol": ["devtools-protocol@0.0.1182435", "", {}, "sha512-EmlkWb62wSbQNE1gRZZsi4KZYRaF5Skpp183LhRU7+sadKR06O1dHCjZmFSEG6Kv7P6S/UYLxcY3NlYwqKM99w=="],
 
-    "dicra": ["dicra@../../vendor/dicra-0.1.0.tgz", { "peerDependencies": { "preact": ">=10", "react": ">=18", "react-dom": ">=18", "svelte": ">=5.29", "vue": ">=3.3" }, "optionalPeers": ["preact", "react", "react-dom", "svelte", "vue"] }, "sha512-EjoupE4XEeBqRxFYZBP91OKYAYD1htCs4rwyYNI2Lw1EnMeYtzmMOy63WBLepb3wLUN/jtY7Ewa1ta7J8l4tzw=="],
+    "dicranum": ["dicranum@0.2.1", "", { "peerDependencies": { "preact": ">=10", "react": ">=18", "react-dom": ">=18", "svelte": ">=5.29", "vue": ">=3.3" }, "optionalPeers": ["preact", "react", "react-dom", "svelte", "vue"] }, "sha512-MeeKNJv/ZTQJ9XQhg4X4KLAC7LTZSt8y5YRTAPQL7KDneH3VWn065co3otpUkmHw7ndn6x+wIJLcyWoOLaMtmQ=="],
 
     "dom-serializer": ["dom-serializer@2.0.0", "", { "dependencies": { "domelementtype": "^2.3.0", "domhandler": "^5.0.2", "entities": "^4.2.0" } }, "sha512-wIkAryiqt/nV5EQKqQpo3SToSOV9J0DnbJqwK7Wv/Trc92zIAYZ4FlMu+JPFW1DfGFt81ZTCGgDEabffXeLyJg=="],
 

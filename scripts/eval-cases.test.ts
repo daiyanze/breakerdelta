@@ -219,6 +219,38 @@ describe("the value check on synthetic cases", () => {
   });
 });
 
+describe("belong cases (ADR 0047)", () => {
+  const belong = (extra: Record<string, unknown> = {}) => ({
+    synthetic: true,
+    input: { name: "n", known: ["k"], echoes: [{ id: "e1", title: "t" }] },
+    ...extra,
+  });
+
+  test("hold a name, known titles, echoes and the ids that do not belong", () => {
+    expect(parseCase("belong", "b1", belong({ expect: ["e1"] }))).toEqual({
+      id: "b1",
+      synthetic: true,
+      input: { name: "n", known: ["k"], echoes: [{ id: "e1", title: "t" }] },
+      expect: ["e1"],
+    });
+    expect(parseCase("belong", "b1", belong({ expect: [] })).expect).toEqual([]);
+    expect(parseCase("belong", "b1", belong()).expect).toBeUndefined();
+  });
+
+  test("refuse an id that is not one of the echoes, twice the same, or a source", () => {
+    expect(() => parseCase("belong", "b1", belong({ expect: ["x"] }))).toThrow(
+      "expect: must name the case's echoes",
+    );
+    expect(() => parseCase("belong", "b1", belong({ expect: ["e1", "e1"] }))).toThrow("expect");
+    expect(() =>
+      parseCase("belong", "b1", {
+        synthetic: true,
+        input: { name: "n", known: [], echoes: [{ id: "e1", title: "t", group: "g" }] },
+      }),
+    ).toThrow("input.echoes.0.group: is not part of the case format");
+  });
+});
+
 describe("attend cases (#675)", () => {
   const attend = (extra: Record<string, unknown> = {}) => ({
     synthetic: true,
@@ -258,6 +290,6 @@ describe("attend cases (#675)", () => {
         input: { echoes: [{ id: "e1", title: "t" }], topics: [] },
         expect: "pass",
       }),
-    ).toThrow("only attend and categorize cases have expect");
+    ).toThrow("only attend, categorize and belong cases have expect");
   });
 });

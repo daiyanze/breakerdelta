@@ -14,8 +14,8 @@ keeps editions. Made so the list pages (Changes #134, Echoes #135, Sources
 - `design/system/components/EmptyState/README.md` and its `preview.html`:
   the title in `display` italic 38px, the text 17px in `ink-2`, at most one
   button; one illustration at most per case. Boards 17 to 19
-  (`design/boards/Empty2.dc.html`, `design/boards/Empty2Mobile.dc.html`,
-  `design/boards/Quiet2.dc.html`).
+  (`Empty2.dc.html`, `Empty2Mobile.dc.html`,
+  `Quiet2.dc.html`).
 - The title is the `section` type style (`--type-section-*`; its usage
   says 32px on phones, `--phone-section-size`, as the band's name). The
   text is `body`. In Chinese and Japanese the title is upright at

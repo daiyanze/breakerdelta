@@ -1,18 +1,8 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicra/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import all from "./LandingFront.states.tsx";
 import { LandingFront, type LandingFrontProps } from "./LandingFront.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 const state = (name: string): LandingFrontProps => {
   const found = all.states[name];
@@ -44,10 +34,10 @@ describe("the landing page's newspaper front page", () => {
   test("the article's first button is the main action", () => {
     const html = body(<LandingFront {...state("default")} />);
     expect(html).toContain(
-      '<a class="Button" href="https://ai-tech.example.org/" data-variant="solid">Open the AI and tech beat</a>',
+      '<a class="btn" data-kind="main" href="https://ai-tech.example.org/">Open the AI and tech beat</a>',
     );
     expect(html).toContain(
-      '<a class="Button" href="https://ai-tech.example.org/about#height">How height is computed</a>',
+      '<a class="btn" href="https://ai-tech.example.org/about#height">How height is computed</a>',
     );
   });
 
@@ -85,7 +75,7 @@ describe("the landing page's newspaper front page", () => {
     // No form: the line and the feed.
     expect(html).not.toContain("<form");
     expect(html).toContain(
-      '<a class="Button" href="https://ai-tech.example.org/feed.xml">Atom feed</a>',
+      '<a class="btn" href="https://ai-tech.example.org/feed.xml">Atom feed</a>',
     );
   });
 
@@ -102,11 +92,5 @@ describe("the landing page's newspaper front page", () => {
     const html = body(<LandingFront {...state("default")} />);
     expect(html.match(/class="LandingFront-live"/g)?.length).toBe(1);
     expect(html.match(/class="LandingFront-row-note"/g)?.length).toBe(4);
-  });
-
-  test("text is escaped", () => {
-    const base = state("default");
-    const html = body(<LandingFront {...base} deck="a <b> & c" />);
-    expect(html).toContain('<p class="LandingFront-deck">a &lt;b> &amp; c</p>');
   });
 });

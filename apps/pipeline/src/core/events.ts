@@ -22,14 +22,15 @@
  *    `echo_metrics` row from this slot or earlier. Heat references are
  *    radar's `sourceHeatReferences` over every echo first seen in the last
  *    `heatReferenceDays`.
+ *    A topic the belong step holds in the slot (`heldTopics`, ADR 0047) is
+ *    evaluated with the attention gate shut: it cannot become a resonance
+ *    or a wave, and a resonance still ebbs.
  * 5. **Write.** A row for every topic in resonance, wave, ebb or closed;
  *    for an echo only when its revision or its peak heat moved, or the slot
  *    already has its row (#449). `topics.event_state` where it changed.
  *
- * Shadow mode (`waveAlgorithm: v2`): this runs after v2's compute and
- * touches nothing v2 reads. With `radar` it decides: the compute step
- * writes `wave_points` and `topics.state` from its results
- * (`compute-radar.ts`).
+ * The compute step writes `wave_points` and `topics.state` from the results
+ * (`compute.ts`).
  */
 import type { GroupLabels, Settings } from "@bd/contracts";
 import {
@@ -47,7 +48,7 @@ import {
 import { type Db, topics } from "@bd/db";
 import { eq, sql } from "drizzle-orm";
 import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
-import { latestAttention, windowEchoes } from "./compute.ts";
+import { heldTopics, latestAttention, windowEchoes } from "./compute.ts";
 
 /**
  * A group the source list does not name (fixture groups in tests, a group
@@ -229,24 +230,24 @@ async function rowsInSlot(db: Db, slot: string): Promise<Set<string>> {
 }
 
 /**
- * radar's results for every live topic at `slot`, not written. The
- * comparison script calls this on a copy of a database; the compute step
- * calls `computeEvents`, which writes them.
+ * radar's results for every live topic at `slot`, not written. Attend and
+ * belong read them with `gateOpen`: what would leave echo were the
+ * attention gate open.
  */
 export async function evaluateEvents(
   db: Db,
   slot: string,
   settings: Settings,
-  opts: { ignoreSourceDates?: boolean; params?: Params; gateOpen?: boolean } = {},
+  opts: { ignoreSourceDates?: boolean; gateOpen?: boolean } = {},
 ) {
-  const params =
-    opts.params ?? toParams(opts.ignoreSourceDates ? { ...settings, staleHours: 0 } : settings);
+  const params = toParams(opts.ignoreSourceDates ? { ...settings, staleHours: 0 } : settings);
   const now = await radarNow(db, slot);
   const live = await liveEvents(db, slot, now - params.closeDays * DAY);
   const ids = live.map((t) => t.id);
-  const [byTopic, attention, refRows] = await Promise.all([
+  const [byTopic, attention, held, refRows] = await Promise.all([
     observationsOf(db, slot, ids, settings.groupRoles),
     latestAttention(db, slot, ids),
+    heldTopics(db, slot),
     params.heatNormalisation === "source"
       ? windowEchoes(db, slot, now - params.heatReferenceDays * DAY)
       : Promise.resolve([]),
@@ -258,8 +259,11 @@ export async function evaluateEvents(
           params,
         )
       : undefined;
+  // Shut whatever `attentionThreshold` is: with 0 there is no gate to fail.
+  const shut: Params = { ...params, attentionThreshold: Math.max(1, params.attentionThreshold) };
   return live.map((topic) => {
     const prev = topic.previous;
+    const hold = held.has(topic.id);
     const ev = evaluate(
       {
         observations: byTopic.get(topic.id) ?? [],
@@ -268,11 +272,15 @@ export async function evaluateEvents(
             ? null
             : { state: prev.state, peakHeat: prev.peakHeat, waveAt: prev.waveAt },
         now,
-        // A topic never scored waits at echo; `gateOpen` (comparison only) lifts the gate.
-        attention: opts.gateOpen ? undefined : (attention.get(topic.id)?.score ?? null),
+        // A topic never scored waits at echo; `gateOpen` lifts the gate.
+        attention: hold
+          ? null
+          : opts.gateOpen
+            ? undefined
+            : (attention.get(topic.id)?.score ?? null),
         heatReference,
       },
-      params,
+      hold ? shut : params,
     );
     const row: EventRow = {
       topicId: topic.id,
@@ -298,26 +306,16 @@ export async function evaluateEvents(
   });
 }
 
-/** Evaluates every live topic at the slot and writes the results (step 5). */
-export async function computeEvents(
-  db: Db,
-  slot: string,
-  settings: Settings,
-  /** `gateOpen`: the comparison report's replay without the attention gate (ADR 0038). */
-  opts: { ignoreSourceDates?: boolean; gateOpen?: boolean } = {},
-): Promise<EventsOutput> {
-  return (await writeEvents(db, slot, settings, opts)).output;
-}
-
 /**
- * `computeEvents`, with each topic's result and whether its row was
- * written: after the switch the compute step writes `wave_points` from them.
+ * Evaluates every live topic at the slot and writes the results (step 5):
+ * each topic's result and whether its row was written. The compute step
+ * writes `wave_points` from them.
  */
 export async function writeEvents(
   db: Db,
   slot: string,
   settings: Settings,
-  opts: { ignoreSourceDates?: boolean; gateOpen?: boolean } = {},
+  opts: { ignoreSourceDates?: boolean } = {},
 ) {
   const results = await evaluateEvents(db, slot, settings, opts);
   const here = await rowsInSlot(db, slot);

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * "What happened" (#127, boards 03, 04 and 51): the topic page's summary in
  * a band, or the note that stands in its place when the summary is
@@ -6,7 +6,7 @@
  * says a model wrote it. All text is finished text. Styles:
  * `WhatHappened.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Notice } from "../../primitives/Notice/Notice.tsx";
 import { Band } from "../Band/Band.tsx";
 import { NewsImage, type NewsImageProps } from "../NewsImage/NewsImage.tsx";
@@ -93,7 +93,7 @@ function Published(s: PublishedSummary): JSX.Element {
       )}
       {s.caution === undefined ? null : <p class="WhatHappened-aside">{s.caution}</p>}
       {s.corrections.map((c) => (
-        <Notice correction={{ title: c.title, text: c.text, kept: c.kept }} />
+        <Notice title={c.title} text={c.text} kept={c.kept} />
       ))}
       <p
         class={unverified ? "WhatHappened-body" : "WhatHappened-body WhatHappened-drop"}

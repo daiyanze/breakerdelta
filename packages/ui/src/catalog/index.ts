@@ -10,13 +10,9 @@
  * props; hover and focus are not states, the screenshot run moves the
  * pointer and the focus (section 12).
  */
-import { type JSX, jsx } from "dicra/jsx-runtime";
+import { type JSX, jsx } from "dicranum/jsx-runtime";
 import aboutComicStates from "../patterns/AboutComic/AboutComic.states.tsx";
 import bandStates from "../patterns/Band/Band.states.tsx";
-import changeRowStates from "../patterns/ChangeRow/ChangeRow.states.tsx";
-import changeRowsStates from "../patterns/ChangeRows/ChangeRows.states.tsx";
-import clippingStates from "../patterns/Clipping/Clipping.states.tsx";
-import clippingsStates from "../patterns/Clippings/Clippings.states.tsx";
 import colophonStates from "../patterns/Colophon/Colophon.states.tsx";
 import consentBarStates from "../patterns/ConsentBar/ConsentBar.states.tsx";
 import dataDeskStates from "../patterns/DataDesk/DataDesk.states.tsx";
@@ -34,7 +30,6 @@ import deskSignInStates from "../patterns/DeskSignIn/DeskSignIn.states.tsx";
 import deskTableStates from "../patterns/DeskTable/DeskTable.states.tsx";
 import deskTabsStates from "../patterns/DeskTabs/DeskTabs.states.tsx";
 import docsPageStates from "../patterns/DocsPage/DocsPage.states.tsx";
-import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
 import emptyStateStates from "../patterns/EmptyState/EmptyState.states.tsx";
 import footerStates from "../patterns/Footer/Footer.states.tsx";
 import frontSheetStates from "../patterns/FrontSheet/FrontSheet.states.tsx";
@@ -68,11 +63,8 @@ import waveHeightStates from "../patterns/WaveHeight/WaveHeight.states.tsx";
 import wavePeekStates from "../patterns/WavePeek/WavePeek.states.tsx";
 import whatHappenedStates from "../patterns/WhatHappened/WhatHappened.states.tsx";
 import whoDoesWhatStates from "../patterns/WhoDoesWhat/WhoDoesWhat.states.tsx";
-import buttonStates from "../primitives/Button/Button.states.tsx";
 import copyLinkStates from "../primitives/CopyLink/CopyLink.states.tsx";
-import filtersStates from "../primitives/Filters/Filters.states.tsx";
 import noticeStates from "../primitives/Notice/Notice.states.tsx";
-import searchEntryStates from "../primitives/SearchEntry/SearchEntry.states.tsx";
 import themeSwitchStates from "../primitives/ThemeSwitch/ThemeSwitch.states.tsx";
 import type { Component, States } from "../runtime/index.ts";
 import type { Theme } from "../tokens/index.ts";
@@ -118,18 +110,10 @@ function entry<P>(name: string, layer: ComponentLayer, declared: States<P>): Cat
 
 /** Every component with its states, primitives first. */
 export const CATALOG: readonly CatalogEntry[] = [
-  entry("Button", "primitives", buttonStates),
   entry("CopyLink", "primitives", copyLinkStates),
-  entry("Filters", "primitives", filtersStates),
   entry("Notice", "primitives", noticeStates),
-  entry("SearchEntry", "primitives", searchEntryStates),
   entry("ThemeSwitch", "primitives", themeSwitchStates),
   entry("Band", "patterns", bandStates),
-  entry("ChangeRow", "patterns", changeRowStates),
-  entry("ChangeRows", "patterns", changeRowsStates),
-  entry("Clipping", "patterns", clippingStates),
-  entry("Clippings", "patterns", clippingsStates),
-  entry("EchoStack", "patterns", echoStackStates),
   entry("EmptyState", "patterns", emptyStateStates),
   entry("FrontSheet", "patterns", frontSheetStates),
   entry("StorySheet", "patterns", storySheetStates),

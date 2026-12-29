@@ -168,14 +168,9 @@ be up to half a day behind.
 A set of echoes. `slug` is unique and stable. `name` is the assign model's
 proposal, used for the shortlist and never shown. `state` is `echo` (not a
 wave yet), `up` or `flat`, the same words as the read contracts and ADR 0014;
-`formed_at` and `went_flat_at` are set by the compute step (#29,
-`nextTopicStatus` in `@bd/core`): a topic is `up` once its echoes, those with
-`scope` `block`, from a `signal` group (`groupRoles`) or stale
-(`staleHours`) left out (#655), come from `waveThreshold` participants (unless all its echoes are older than `calmAfterDays`:
-the step does not look at it then) and never an echo again; it goes `flat` when its latest
-echo (or its forming, if later) is `calmAfterDays` old, and back `up` when its
-latest echo is inside `calmAfterDays` again (a newer echo, or a longer
-`calmAfterDays`), which clears `went_flat_at`. A merged topic keeps
+`formed_at` and `went_flat_at` are set by the compute step from radar's
+state (ADR 0038): a wave is `up`, one that ebbed or closed `flat`, anything
+else `echo`. `went_flat_at` is when it first left the board. A merged topic keeps
 its row with `merged_into` and `merged_at`, so its slug redirects (#77).
 
 `imported_from` is `pre-1.0` for a topic imported from the program before
@@ -225,6 +220,26 @@ rebuild of an old slot reads the round that slot had. Rows are never
 edited (invariant 4). No text: the data export publishes it. Migration
 0022.
 
+## echo_checks
+
+The belonging check's answers (ADR 0047, migration 0030), one row per echo
+checked in a topic; key `(topic_id, echo_id)`: the run's `slot`, `belongs`
+(0 or 1, the model's answer), the `provider`, `model` and `prompt_version`
+that gave it, `at`, `removed_at` (when code took the echo out of the topic;
+null when it did not, as always with `belongMode: record`), and
+`restored_at` and `restored_by` when an editor overruled it. The answer is
+never edited. Assign does not place an echo in a topic it was taken out of,
+unless restored. No text: the data export publishes it, with
+`restored_by` as `desk`. Rows go when their topic is deleted.
+
+## topic_holds
+
+The topics the belong step kept from forming a wave in a run (ADR 0047,
+migration 0030), one row per `(slot, topic_id)`, with the `reason`:
+`waiting` for an answer, or `mostly_off`, more than half of its echoes found
+not to belong. The compute step keeps them from forming in that slot, unless an editor
+merged a wave into one since. Written only
+with `belongMode: apply`.
 
 ## report_guides, report_guide_texts
 
@@ -289,7 +304,7 @@ batch that stores the change), `source_group` (#76: detail `groupId` and
 the fields changed, `enabled` and/or `minIntervalMinutes`),
 `verdict_confirm`, `verdict_overrule` and `verdict_revise` (#80: detail the
 new verdict's id, the verdict it rules on, the prediction and the outcome),
-and `topic_merge`, `topic_split`, `topic_rename`, `topic_reassign` (#77:
+and `topic_merge`, `topic_split`, `topic_rename`, `topic_reassign`, `topic_echo_restore` (#77, ADR 0047:
 detail the topic and echo ids; `topic_edits` holds the rest), and
 `summary_withdraw`, `summary_correct` (#78: detail the correction, summary
 and topic ids and the languages of its notes), and first-run setup's
@@ -316,21 +331,16 @@ migration numbered the runs still kept at the time from 1 in slot order.
 A topic's `state`, `height`, `rank` (null when not up), source count and
 echo count at one run, computed by `@bd/core` at the slot's start; key
 `(slot, topic_id)`, a `WITHOUT ROWID` table (#449, migration `0014`): a
-point costs two rows written, itself and `wave_points_topic`, not three. The compute step (#29) computes each topic not
-merged away that is up, has an echo first seen in the last
-`calmAfterDays`, or already has a point in that slot; a flat wave's last
-point is the one that turned it flat. Every up or flat result is written.
-An echo result is written only when it is the topic's first point, its
-source or echo count differs from the topic's latest earlier point, or the
-topic already has a point in that slot (#449). A desk correction's
-recount computes the topics it changed whatever else holds, so a topic's
-latest point always has its current counts, and an up topic has a point at every run it
+point costs two rows written, itself and `wave_points_topic`, not three. The compute step
+writes one for every topic whose `event_points` row it wrote in the slot
+(ADR 0038): any topic in resonance, wave or ebb, and an echo only when
+something about it moved (#449), so an up topic has a point at every run it
 was up. The history chart, the newsstand's editions and the 24-hour change
 read up and flat points (ADR 0015).
 `new_participants` (#676, migration 0023) is an up wave's momentum: its
 participants that joined within `momentumHours` after it formed
-(`newParticipants` in `@bd/core`); null for echo and flat points and for
-points written before 0023. The changes step reads it for `wave_rising`.
+(radar's momentum); null for echo and flat points and for
+points written before 0023. `wave_rising` events carry it.
 
 ## event_points
 
@@ -346,8 +356,7 @@ participant's sighting, `lead_hours` to the first mainstream outlet,
 every topic in resonance, wave, ebb or closed; an echo's only when its
 revision or peak heat moved or the slot already has it (#449). The next
 slot reads a topic's latest row before it as radar's previous result.
-`topics.event_state` is its latest state. Under `waveAlgorithm: v2` (shadow
-mode) nothing else reads it yet.
+`topics.event_state` is its latest state.
 
 ## event_deliveries
 
@@ -566,7 +575,8 @@ for `summary_texts`.
 
 One HTTP call a model step (assign or summarize) made in a run (#48): `slot`,
 (the attend step's calls, #675, are recorded under `assign`, whose chain
-they use; their `prompt_version` is `attend-v1`)
+they use; their `prompt_version` is `attend-v1`; so are the belong step's, ADR 0047,
+as `belong-v1`)
 `task`, the `provider` name from settings, its `model`, the
 `prompt_version` (null while unversioned), and `outcome`: `ok` (a valid
 answer), `invalid` (an answer that failed the contract, repaired or not) or

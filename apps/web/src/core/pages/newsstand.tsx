@@ -1,23 +1,13 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
- * The runs a page offers as small papers: the editions tile of the mosaic
- * and the rack of the newspaper box. The newsstand itself and its Back
- * issues drawer are off every page for now (owner, 2026-12-19); the
- * `Newsstand` and `BackIssues` components stay in `@bd/ui`.
+ * The addresses of the runs, and the run before and after one.
  *
- * The papers are the last finished runs (`printed` slots), however far apart
- * the run interval sets them: a day's list holds only that day's, so the
- * lists of earlier days are read until there are enough papers, within the
- * `editionDays` days offered. The next edition is the contract's `nextRunAt`.
- *
- * Each run has its own address, `/edition/<slot>`, and every paper links to
- * its own, the newest too; `/` is always the latest. A link shows its run
- * for as long as the run's day is among the last `editionDays` days (the
- * setting, 7 by default, today included); after that it is a 404, as an
- * older run is no edition (ADR 0015).
+ * Each run has its own address, `/edition/<slot>`, the newest too; `/` is
+ * always the latest. A link shows its run for as long as the run's day is
+ * among the last `editionDays` days (the setting, 7 by default, today
+ * included); after that it is a 404, as an older run is no edition (ADR 0015).
  */
-import type { EditionList, Language, ReadQueries, SiteMeta } from "@bd/contracts";
-import { pathIn } from "../languages.ts";
+import type { EditionList, ReadQueries } from "@bd/contracts";
 import type { Translate } from "../strings/index.ts";
 import { type LocalTime, localTime } from "./strip.tsx";
 
@@ -27,23 +17,6 @@ export type Run = EditionList["slots"][number];
 export const editionPath = (slot: string) => `/edition/${slot}`;
 
 const printed = (list: EditionList): Run[] => list.slots.filter((s) => s.status === "printed");
-
-/** The last `count` finished runs, oldest first; fewer when the offered days hold fewer. */
-export async function lastRuns(
-  queries: Pick<ReadQueries, "editionList">,
-  count: number,
-): Promise<Run[]> {
-  const latest = await queries.editionList();
-  if (latest === null) return [];
-  let runs = printed(latest);
-  for (const { day, exists } of latest.days) {
-    if (runs.length >= count) break;
-    if (!exists || day >= latest.day) continue;
-    const list = await queries.editionList({ day });
-    if (list !== null) runs = [...printed(list), ...runs];
-  }
-  return runs.slice(-count);
-}
 
 /**
  * The finished runs right before and after `slot` (the dateline's steps;
@@ -77,8 +50,6 @@ export async function neighbours(
     day: runs,
   };
 }
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /** A calendar day, "Nov 19". */
 function dayName(day: Pick<LocalTime, "month" | "day">, t: Translate): string {

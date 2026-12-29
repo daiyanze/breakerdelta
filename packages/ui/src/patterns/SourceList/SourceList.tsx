@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * One of the sources page's two groups (#136, boards 15 and 16): first-hand
  * ("Where stories start") or relaying ("Where they spread"), a `Band` with a
@@ -6,7 +6,7 @@
  * against the most any group in this list has (SourceRow README, "宽度按本组
  * 最大值等比"). Styles: `SourceList.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Band } from "../Band/Band.tsx";
 import { SourceRow, type SourceRowProps } from "../SourceRow/SourceRow.tsx";
 

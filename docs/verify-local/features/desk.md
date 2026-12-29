@@ -61,9 +61,7 @@ bun scripts/verify-local.ts down
 ```
 
 **Edges.** `get` cannot send headers or a form; the forwarded, cross-site
-and password cases are driven by `apps/web/test/desk.test.ts` and the
-acceptance checks in `acceptance/m4-01-admin/`; the shell, its language
-memory and the help line by `apps/web/test/desk-shell.test.ts` and
-`acceptance/desk-shell/` (a browser). Access and the proxy need a
+and password cases are driven by `apps/web/test/desk.test.ts`; the shell,
+its language memory and the help line by `apps/web/test/desk-shell.test.ts`. Access and the proxy need a
 real Access team or proxy; their tests use a generated key pair and set
 headers.

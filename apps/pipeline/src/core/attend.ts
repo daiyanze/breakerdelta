@@ -7,11 +7,11 @@
  * 1. **Off.** With `attentionThreshold` 0 there is no gate and no call.
  *    With no attend model (no assign chain, or no attend prompt) the step
  *    is skipped: topics then wait, since compute needs a score to form one.
- * 2. **Candidates.** Topics compute would look at (`liveTopics`) that never
- *    formed, whose forming participants (`formingEchoes`, counted per
- *    participant) reach `waveThreshold`, and that were never scored or have
- *    doubled their participants since (`needsAttention`). Most participants
- *    first, then by id; at most `attentionPerRun` model calls a run.
+ * 2. **Candidates.** Topics radar would move out of echo were the gate open
+ *    (`evaluateEvents` with `gateOpen`; ADR 0038, section 4), never scored
+ *    or with their participants doubled since (`needsAttention`). Most
+ *    participants first, then by id; at most `attentionPerRun` model calls a
+ *    run.
  * 3. **Input.** The topic's earliest `attentionEchoes` echoes, by id, title
  *    and excerpt. No source, group, URL or count: the scorer must not
  *    reward who reported it.
@@ -22,23 +22,6 @@
  *    the round's score is the floor of their mean (`roundScore`). A failed
  *    call stores nothing: the topic is tried again next run.
  *
- * 5. **Early signals** (#677). With `earlyThreshold` above 0, the step
- *    also scores, within `earlyScoresPerRun` calls, topics below
- *    `waveThreshold` that are early candidates (`isEarlyCandidate`: a
- *    first-hand echo, and an echo from `earlyGroups` or one at or above its
- *    group's `earlyHeatPercentile` heat over the same window as compute's
- *    references), when never scored or after their participants doubled.
- *    A first score within `attentionBand` of `earlyThreshold` gets a second
- *    vote. The read layer shows those scoring at least `earlyThreshold`.
- *    When such a topic reaches `waveThreshold`, its participants have at
- *    least doubled from one, or it is scored again as a wave candidate.
- *
- * With `waveAlgorithm: radar` (ADR 0038, section 4) the candidates are
- * radar's: a topic radar would move out of echo were the gate open
- * (`evaluateEvents` with `gateOpen`), never scored or with its participants
- * doubled since. Early signals are radar's early score, so step 5 does not
- * run.
- *
  * A resumed attempt goes on from the rows this slot already has, so no vote
  * is asked twice. The calls are recorded in `model_calls` under the task
  * `assign`, whose chain they use (the table's task names are fixed by
@@ -47,26 +30,15 @@
  * holds counts only.
  */
 import { ATTENTION_AXES } from "@bd/contracts";
-import {
-  attentionScore,
-  countIndependentSources,
-  formingEchoes,
-  groupHeatReferences,
-  isEarlyCandidate,
-  needsAttention,
-  needsSecondVote,
-  slotStart,
-} from "@bd/core";
+import { attentionScore, needsAttention, needsSecondVote } from "@bd/core";
 import { echoes, topicAttention } from "@bd/db";
 import { callsOf, type DriverEcho, type ModelDriver } from "@bd/judge";
 import { asc, sql } from "drizzle-orm";
-import { echoesOf, latestAttention, liveTopics, windowEchoes } from "./compute.ts";
+import { latestAttention } from "./compute.ts";
 import { evaluateEvents } from "./events.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 import { recordCalls } from "./usage.ts";
-
-const DAY_MS = 86_400_000;
 
 export interface AttendDeps {
   /** The assign chain with the attend prompt; null or without `attend`: no model. */
@@ -85,10 +57,8 @@ export interface AttendOutput {
   secondVotes: number;
   /** Model calls that failed (their topics wait for the next run). */
   failed: number;
-  /** Topics left for the next run by `attentionPerRun` or `earlyScoresPerRun`. */
+  /** Topics left for the next run by `attentionPerRun`. */
   deferred: number;
-  /** Of `candidates`, early-signal candidates below the wave threshold (#677). */
-  early: number;
   /** Set when there was no gate (`off`) or no attend model (`no-model`). */
   skipped?: "off" | "no-model";
 }
@@ -104,117 +74,54 @@ export function attendStep(deps: AttendDeps): Step {
         secondVotes: 0,
         failed: 0,
         deferred: 0,
-        early: 0,
       };
-      const radar = settings.waveAlgorithm === "radar";
-      const gate = settings.attentionThreshold > 0;
-      const earlyOn = !radar && settings.earlyThreshold > 0 && settings.earlyScoresPerRun > 0;
-      if (!gate && !earlyOn) return { ...output, skipped: "off" };
+      const line = settings.attentionThreshold;
+      if (line === 0) return { ...output, skipped: "off" };
       const attend = deps.driver?.attend;
       if (!attend) return { ...output, skipped: "no-model" };
 
-      const nowMs = slotStart(ctx.slot);
-      const since = nowMs - settings.calmAfterDays * DAY_MS;
-      const open = (await liveTopics(ctx.db, ctx.slot, since, [])).filter(
-        (t) => t.formedAt === null && !t.forced,
-      );
-      const counting = deps.ignoreSourceDates ? { ...settings, staleHours: 0 } : settings;
-      const byTopic = await echoesOf(
-        ctx.db,
-        ctx.slot,
-        open.map((t) => t.id),
-        counting,
-      );
-      // radar's candidates: what would leave echo with the gate open, and its participants.
-      const radarOpen = radar
-        ? new Map(
-            (
-              await evaluateEvents(ctx.db, ctx.slot, settings, {
-                gateOpen: true,
-                ignoreSourceDates: deps.ignoreSourceDates === true,
-              })
-            )
-              .filter(
-                (r) =>
-                  r.row.state !== "echo" && (r.previous === null || r.previous.state === "echo"),
-              )
-              .map((r) => [r.row.topicId, r.row.participants] as const),
+      // What would leave echo with the gate open, and its participants. A topic
+      // the belong step holds (ADR 0047) stays an echo there: no vote.
+      const open = new Map(
+        (
+          await evaluateEvents(ctx.db, ctx.slot, settings, {
+            gateOpen: true,
+            ignoreSourceDates: deps.ignoreSourceDates === true,
+          })
+        )
+          .filter(
+            (r) => r.row.state !== "echo" && (r.previous === null || r.previous.state === "echo"),
           )
-        : null;
-      const rounds = await latestAttention(
-        ctx.db,
-        ctx.slot,
-        radarOpen ? [...radarOpen.keys()] : open.map((t) => t.id),
+          .map((r) => [r.row.topicId, r.row.participants] as const),
       );
+      const rounds = await latestAttention(ctx.db, ctx.slot, [...open.keys()]);
 
       // The topics that need a vote this run: a new round, or the second
       // vote of this slot's round when an earlier attempt stopped before it.
-      const hot = earlyOn
-        ? groupHeatReferences(
-            await windowEchoes(ctx.db, ctx.slot, since),
-            settings.earlyHeatPercentile,
-          )
-        : new Map<string, number>();
-      // A wave candidate is held to the gate's threshold, an early one to earlyThreshold.
-      type Work = { id: string; participants: number; vote: 1 | 2; early: boolean };
-      const work: Work[] = [];
-      const pool = radarOpen ? [...radarOpen.keys()].map((id) => ({ id })) : open;
-      for (const t of pool) {
-        const list = byTopic.get(t.id) ?? [];
-        const participants = radarOpen?.get(t.id) ?? countIndependentSources(formingEchoes(list));
-        if (radarOpen) {
-          const round = rounds.get(t.id);
-          if (round?.slot === ctx.slot) {
-            if (
-              round.votes === 1 &&
-              needsSecondVote(round.score, settings.attentionThreshold, settings.attentionBand)
-            )
-              work.push({ id: t.id, participants: round.participants, vote: 2, early: false });
-            continue;
-          }
-          if (needsAttention(participants, round?.participants ?? null, 1))
-            work.push({ id: t.id, participants, vote: 1, early: false });
-          continue;
-        }
-        const early = participants < settings.waveThreshold;
-        if (early ? !earlyOn || !isEarlyCandidate(list, settings.earlyGroups, hot) : !gate)
-          continue;
-        const line = early ? settings.earlyThreshold : settings.attentionThreshold;
-        const round = rounds.get(t.id);
+      const work: { id: string; participants: number; vote: 1 | 2 }[] = [];
+      for (const [id, participants] of open) {
+        const round = rounds.get(id);
         if (round?.slot === ctx.slot) {
-          const firstOnly = round.votes === 1;
-          if (firstOnly && needsSecondVote(round.score, line, settings.attentionBand))
-            work.push({ id: t.id, participants: round.participants, vote: 2, early });
-          continue;
+          if (round.votes === 1 && needsSecondVote(round.score, line, settings.attentionBand))
+            work.push({ id, participants: round.participants, vote: 2 });
+        } else if (needsAttention(participants, round?.participants ?? null, 1)) {
+          work.push({ id, participants, vote: 1 });
         }
-        const floor = early ? 1 : settings.waveThreshold;
-        if (needsAttention(participants, round?.participants ?? null, floor))
-          work.push({ id: t.id, participants, vote: 1, early });
       }
-      work.sort(
-        (a, b) =>
-          Number(a.early) - Number(b.early) ||
-          b.participants - a.participants ||
-          (a.id < b.id ? -1 : 1),
-      );
+      work.sort((a, b) => b.participants - a.participants || (a.id < b.id ? -1 : 1));
       output.candidates = work.length;
-      output.early = work.filter((w) => w.early).length;
 
-      const used = { wave: 0, early: 0 };
-      const budget = (w: Work) =>
-        w.early ? settings.earlyScoresPerRun - used.early : settings.attentionPerRun - used.wave;
+      let used = 0;
       for (const w of work) {
-        if (budget(w) <= 0) {
+        if (used >= settings.attentionPerRun) {
           output.deferred++;
           continue;
         }
-        const line = w.early ? settings.earlyThreshold : settings.attentionThreshold;
         const input = { echoes: await inputEchoes(ctx.db, w.id, settings.attentionEchoes) };
         if (input.echoes.length === 0) continue;
         let vote: 1 | 2 = w.vote;
-        while (budget(w) > 0) {
-          if (w.early) used.early++;
-          else used.wave++;
+        while (used < settings.attentionPerRun) {
+          used++;
           let result: Awaited<ReturnType<typeof attend>>;
           try {
             result = await attend(input);

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * One settings row of the desk (#139; `design/system/components/DeskTabs`,
  * board 24): the setting's name on the left and its control, a select, on
@@ -14,8 +14,8 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import { signal } from "dicra";
-import type { JSX } from "dicra/jsx-runtime";
+import { signal } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import { island } from "../../runtime/island.ts";
 
 export interface DeskSettingOption {
@@ -52,21 +52,22 @@ function DeskSetting(props: DeskSettingProps): JSX.Element {
         <label class="DeskSetting-name" for={props.id}>
           {props.label}
         </label>
-        <select
-          class="DeskSetting-select"
-          id={props.id}
-          {...(props.name === undefined ? {} : { name: props.name })}
-          aria-describedby={helpId}
-          onChange={(event) => {
-            value.value = event.currentTarget.value;
-          }}
-        >
-          {props.options.map((o) => (
-            <option value={o.value} selected={o.value === start?.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <span class="DeskSetting-pick fld">
+          <select
+            id={props.id}
+            {...(props.name === undefined ? {} : { name: props.name })}
+            aria-describedby={helpId}
+            onChange={(event) => {
+              value.value = event.currentTarget.value;
+            }}
+          >
+            {props.options.map((o) => (
+              <option value={o.value} selected={o.value === start?.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </span>
       </div>
       {props.note === undefined ? null : <p class="DeskSetting-note">{props.note}</p>}
       <p class="DeskSetting-help" id={helpId} aria-live="polite">

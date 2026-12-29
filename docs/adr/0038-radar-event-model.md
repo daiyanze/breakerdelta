@@ -272,3 +272,12 @@ switch.
   radar release, then a version bump here.
 - Rebuilding a slot computed before the switch recomputes it with the
   algorithm `waveAlgorithm` names now, like any settings change (ADR 0036).
+
+## Amendment, 2026-12-29: v2 is deleted
+
+The owner chose to remove the old rules. `waveAlgorithm` and the eight
+settings only v2 read (`heightScale`, `sourceBonus`, `maxEchoesPerGroup`,
+`heightPerParticipant`, `earlyThreshold`, `earlyScoresPerRun`,
+`earlyGroups`, `earlyHeatPercentile`) are gone; a stored value is ignored.
+There is no shadow mode: the compute step always writes radar's results.
+Rebuilding a slot computed by v2 shows differences.

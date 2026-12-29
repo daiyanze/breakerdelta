@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The search page's results (#142, boards 26 and 27): a band per section,
  * Waves, Echoes and Sources, each a list of rows that are links, with the
@@ -12,8 +12,8 @@
  * link to more of it, and a note. Finished text and ready hrefs; no island.
  * Styles: `SearchResults.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
+import { Button } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import type { SourceKind } from "../SourceTile/tile.tsx";
 import { Tile } from "../SourceTile/tile.tsx";
 import { Marked, type MarkedText } from "./marked.tsx";

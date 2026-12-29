@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The front page. Every piece of text is a plain string; the renderer
  * escapes it. Interface text comes from the string tables in the page's
@@ -23,11 +23,11 @@
  * 18), when the site has stopped, and in place of the tiles for an
  * edition with no wave.
  */
-import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
+import type { Language, RankRow, SiteMeta } from "@bd/contracts";
 import { Band, EmptyState } from "@bd/ui/patterns";
-import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import { Button } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -200,7 +200,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
             {/* An earlier edition's page: the way back to the latest. */}
             {edition.slot === meta.lastSlot ? null : (
               <p>
-                <Button variant="secondary" href={pathIn("/", ctx.lang, meta)}>
+                <Button size="small" href={pathIn("/", ctx.lang, meta)}>
                   {t("newsstand.back")}
                 </Button>
               </p>

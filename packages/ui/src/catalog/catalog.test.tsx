@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { Document, renderDocument } from "../runtime/index.ts";
 import { catalogProblems } from "./check.ts";
@@ -93,7 +93,7 @@ describe("the catalog (issue 258)", () => {
           </Document>,
         );
         expect(html).toContain("<body>");
-        expect(html).toContain(`class="${e.name}"`);
+        expect(html).toMatch(new RegExp(`class="${e.name}[" ]`));
       }
     }
   });

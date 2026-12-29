@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import deskSignInStates from "./DeskSignIn.states.tsx";
@@ -30,8 +30,8 @@ describe("the desk's sign-in page (issue 152)", () => {
       '<h1 class="DeskSignIn-title">Open the desk</h1>',
       '<p class="DeskSignIn-intro">The desk is where',
       '<form class="DeskSignIn-form" method="post" action="/admin/sign-in">',
-      '<label class="DeskSignIn-label">Desk password<input class="DeskSignIn-field" type="password" name="password" autocomplete="current-password" required></label>',
-      '<button type="submit" class="Button" data-variant="solid">Open the desk</button></form>',
+      '<label class="DeskSignIn-label fld">Desk password<input type="password" name="password" autocomplete="current-password" required></label>',
+      '<button type="submit" class="btn" data-kind="main">Open the desk</button></form>',
       '<p class="DeskSignIn-note">Forgot it?',
     ].map((part) => html.indexOf(part));
     expect(order.every((at) => at >= 0)).toBe(true);
@@ -53,14 +53,14 @@ describe("the desk's sign-in page (issue 152)", () => {
     const html = body(state("paused"));
     expect(html).not.toContain("<input");
     expect(html).toContain(
-      '<span>Too many attempts. Try again at 14:32.</span></p><button type="submit" class="Button" data-variant="solid" disabled>Open the desk</button>',
+      '<span>Too many attempts. Try again at 14:32.</span></p><button type="submit" class="btn" data-kind="main" disabled>Open the desk</button>',
     );
   });
 
   test("without a password: the identity, the name strong, and a link to the desk", () => {
     const html = body(state("access"));
     expect(html).toContain(
-      '<p class="DeskSignIn-message">Signed in through Cloudflare Access as <strong>editor@example.com</strong>.</p><a class="Button" href="/admin" data-variant="solid">Go to the desk</a>',
+      '<p class="DeskSignIn-message">Signed in through Cloudflare Access as <strong>editor@example.com</strong>.</p><a class="btn" data-kind="main" href="/admin">Go to the desk</a>',
     );
     expect(html).not.toContain("<form");
     expect(html).not.toContain("<input");
@@ -76,7 +76,7 @@ describe("the desk's sign-in page (issue 152)", () => {
       '<span><strong>editor@example.com</strong> is not on the list of people who can open the desk.</span></p><p class="DeskSignIn-note">Ask whoever',
     );
     for (const html of [other, unlisted]) {
-      for (const part of ["<form", "<input", 'class="Button"']) expect(html).not.toContain(part);
+      for (const part of ["<form", "<input", 'class="btn"']) expect(html).not.toContain(part);
     }
   });
 

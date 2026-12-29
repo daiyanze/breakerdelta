@@ -15,8 +15,8 @@
  * still used, so an upgrade keeps its data.
  *
  * Run from source (`bun run local`), the default stays `.bd-data` in the
- * current folder: the repository's tools (`rebuild`, `freeze-cases`,
- * `height-trial`) read it there, and `.gitignore` keeps it out of git.
+ * current folder: the repository's tools (`rebuild`,
+ * `freeze-cases`) read it there, and `.gitignore` keeps it out of git.
  */
 import { join, resolve } from "node:path";
 

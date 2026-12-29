@@ -1,6 +1,6 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import { unmarked } from "../../testing/html.ts";
 import DeskSetting from "./DeskSetting.island.tsx";
@@ -33,9 +33,7 @@ describe("a desk settings row (issue 139)", () => {
     expect(html).toContain(
       '<label class="DeskSetting-name" for="sign-in">Who can open the desk</label>',
     );
-    expect(html).toContain(
-      '<select class="DeskSetting-select" id="sign-in" aria-describedby="sign-in-help">',
-    );
+    expect(html).toContain('<select id="sign-in" aria-describedby="sign-in-help">');
     expect(html).toContain('<p class="DeskSetting-help" id="sign-in-help" aria-live="polite">');
     expect(help(html)).toStartWith("Nobody signs in");
     expect(html).toContain("Nothing here is fixed");

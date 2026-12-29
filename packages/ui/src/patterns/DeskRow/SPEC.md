@@ -16,13 +16,13 @@ saves nothing: the page puts rows in its form.
   on the right, aligned right; each row's content is 44px high
   (`control-min-height`). The issue (#140): rows in one settings group have
   the same content height (44px), so the help goes under the line.
-- `design/boards/Admin2.dc.html` (board 24): the rows of the Settings tab,
+- `Admin2.dc.html` (board 24): the rows of the Settings tab,
   the name in bold, the unit after the number, the help in `.sm`
   (`type-small`, `ink-2`). The board's number field is 110px wide
   (`DESK.number`, `src/tokens/supplement.ts`) but 48px high with a 2px
   frame; DeskSetting's field (44px, thin frame, `DESK.controlWeight`) is
   followed so the rows share one height.
-- `design/boards/Consent2.dc.html` (board 48): the desk's "Visit
+- `Consent2.dc.html` (board 48): the desk's "Visit
   counters" rows, a tool's name and line, its ID field labelled before it,
   a switch "On" and whether it sets cookies.
 - Tokens: `space-1` to `space-5`, `rule-thin`, `hair`, `ink`, `ink-2`,

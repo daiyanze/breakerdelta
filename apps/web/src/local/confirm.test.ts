@@ -46,7 +46,7 @@ describe("the confirm landing pages, issue 148", () => {
     expect(body).toContain("The first edition arrives tomorrow at 08:00.");
     expect(body).toContain("to reader@example.com every morning");
     expect(body).toContain(
-      '<form class="MailAnswer-action" method="post" action="/subscription/weekly"><input type="hidden" name="token" value="tok-1"><button type="submit" class="Button">Switch to weekly</button></form>',
+      '<form class="MailAnswer-action" method="post" action="/subscription/weekly"><input type="hidden" name="token" value="tok-1"><button type="submit" class="btn">Switch to weekly</button></form>',
     );
     expect(body).toContain('<a class="MailAnswer-home" href="/">Go to the front page</a>');
     // The site's masthead and footer are around it.
@@ -76,7 +76,7 @@ describe("the confirm landing pages, issue 148", () => {
     expect(known).toContain('data-mascot="breaker" data-pose="post"');
     expect(known).toContain("新しいリンクは reader@example.com に届きます。");
     expect(known).toContain(
-      '<form class="MailAnswer-action" method="post" action="/ja/confirm/again"><input type="hidden" name="token" value="old"><button type="submit" class="Button" data-variant="solid">新しいリンクを送る</button></form>',
+      '<form class="MailAnswer-action" method="post" action="/ja/confirm/again"><input type="hidden" name="token" value="old"><button type="submit" class="btn" data-kind="main">新しいリンクを送る</button></form>',
     );
     const unknown = main((await html(expiredPage(ctx(), { token: "old" }))).text);
     expect(unknown).toContain("That link has expired.");

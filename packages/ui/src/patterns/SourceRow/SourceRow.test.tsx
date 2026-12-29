@@ -1,21 +1,11 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicra/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import { SourceList, shares } from "../SourceList/SourceList.tsx";
 import { barShare, SourceRow, type SourceRowProps } from "./SourceRow.tsx";
 
 // SourceRow and SourceList (issue 136): the markup and the bars' lengths;
 // the styles are in `styles/sources.test.ts`.
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 const ROW: SourceRowProps = {
   href: "/sources/google_news",

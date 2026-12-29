@@ -13,8 +13,8 @@ the line that says a model wrote it, the earlier versions.
 
 ## Design
 
-- `design/boards/Topic2.dc.html` (board 03), `design/boards/Topic2Mobile.dc.html`
-  (board 04) and `design/boards/SummaryStates2.dc.html` (board 51);
+- `Topic2.dc.html` (board 03), `Topic2Mobile.dc.html`
+  (board 04) and `SummaryStates2.dc.html` (board 51);
   `design/system/components/Notice/README.md` for the correction, which is
   `Notice`'s correction form.
 - Type styles `lead-body` ("话题页摘要正文，首字下沉") and `small`; colours

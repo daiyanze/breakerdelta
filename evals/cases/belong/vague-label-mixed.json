@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Lattice",
+    "known": [],
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Orrin Labs releases Lattice 2, an open-weights language model"
+      },
+      {
+        "id": "e2",
+        "title": "Lattice 2 weights are up: 70B parameters, permissive licence"
+      },
+      {
+        "id": "e3",
+        "title": "Lattice-based encryption standard enters its second review"
+      },
+      {
+        "id": "e4",
+        "title": "Orrin 发布 Lattice 2 开源模型，支持 20 万字上下文"
+      },
+      {
+        "id": "e5",
+        "title": "Orrin Labs、オープンモデル「Lattice 2」を公開"
+      },
+      {
+        "id": "e6",
+        "title": "How a garden lattice kept my tomatoes upright"
+      },
+      {
+        "id": "e7",
+        "title": "Running Lattice 2 on a single workstation: my notes"
+      },
+      {
+        "id": "e8",
+        "title": "Lattice 2 vs last year's open models: benchmark results"
+      },
+      {
+        "id": "e9",
+        "title": "New optical lattice clock drifts one second in 40 billion years"
+      },
+      {
+        "id": "e10",
+        "title": "Show: a small server for Lattice 2 with streaming"
+      },
+      {
+        "id": "e11",
+        "title": "Is Lattice 2 really better at code? Early impressions"
+      }
+    ]
+  },
+  "expect": ["e3", "e6", "e9"]
+}

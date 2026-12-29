@@ -5,7 +5,7 @@ import { slotStart } from "@bd/core";
 import { drizzleOver } from "@bd/db";
 import { fakeDriver, fakeSummarize, type ModelDriver, type SummarizeInput } from "@bd/judge";
 import type { Blobs } from "@bd/ports";
-import { type CommitOutput, commitStep, sha256, summaryId } from "../src/core/commit.ts";
+import { type CommitOutput, commitStep, summaryId } from "../src/core/commit.ts";
 import { runSlot, type Step, type StepContext } from "../src/core/runner.ts";
 import { selectStep } from "../src/core/select.ts";
 import { changeSettings } from "../src/core/settings.ts";
@@ -21,7 +21,6 @@ import { d1Limited, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const NEXT = "20261119T0600";
 const NEXT_NOW = NOW + 3_600_000;
-const DAY = 86_400_000;
 
 type Row = Record<string, unknown>;
 

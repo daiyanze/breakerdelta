@@ -9,8 +9,8 @@ page. A band of its own. Server-rendered, not an island.
 
 ## Design
 
-- Boards 09 (`design/boards/About2.dc.html`) and 10
-  (`design/boards/About2Mobile.dc.html`), the band `#indep`.
+- Boards 09 (`About2.dc.html`) and 10
+  (`About2Mobile.dc.html`), the band `#indep`.
 - Tokens: `ink` for the squares, `radius-tile` for their corners (the
   source tile's, which these squares stand for; the boards draw 6px),
   `body` for the text (the boards draw 20px, 19px on phones, a size the

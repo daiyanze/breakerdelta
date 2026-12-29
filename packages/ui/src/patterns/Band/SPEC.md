@@ -18,7 +18,7 @@ sections with `Band` and nothing of its own.
   `tint` strip or wave for an edge behind every second band (owner,
   2026-12-19): every band lies on `paper`, told from the next by the
   space between them (`--band-space`).
-- `design/boards/Front2.dc.html` and `design/boards/FrontMobile.dc.html`
+- `Front2.dc.html` and `FrontMobile.dc.html`
   (boards 01 and 02).
 - The phone section size (`--phone-section-size`) and the two-column
   breakpoint (`TWO_COLUMNS_FROM`) come from `src/tokens/supplement.ts`.
@@ -40,7 +40,7 @@ sections with `Band` and nothing of its own.
   desktop, and under the `link` when there is one (board 01's
   "Classifieds"); at the heading's right on phones, level with its end
   (`design/system/README.md`, "版式": "小插画缩小后放在标题右侧";
-  `design/boards/Record2Mobile.dc.html`, board 08, and board 02). The
+  board 02). The
   component that passes it sets its size.
 - `highlight`: the name on a `sun` highlight (design system, colours:
   `sun` is "栏目名高亮", the section name marked "look here"; board 01's

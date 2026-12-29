@@ -1,6 +1,6 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import deskTabsStates from "./DeskTabs.states.tsx";
 import { DeskTabs, moveTo } from "./DeskTabs.tsx";
@@ -22,14 +22,12 @@ const state = (name: string) => {
 
 /** Each tab: its name, whether it is selected, and the panel it controls. */
 const tabs = (html: string) =>
-  [...html.matchAll(/<a class="DeskTabs-tab" role="tab"([^>]*)>([^<]*)<\/a>/g)].map(
-    ([, attributes = "", name]) => ({
-      name,
-      selected: /aria-selected="([^"]*)"/.exec(attributes)?.[1],
-      controls: /aria-controls="([^"]*)"/.exec(attributes)?.[1],
-      tabindex: /tabindex="([^"]*)"/.exec(attributes)?.[1],
-    }),
-  );
+  [...html.matchAll(/<a role="tab"([^>]*)>([^<]*)<\/a>/g)].map(([, attributes = "", name]) => ({
+    name,
+    selected: /aria-selected="([^"]*)"/.exec(attributes)?.[1],
+    controls: /aria-controls="([^"]*)"/.exec(attributes)?.[1],
+    tabindex: /tabindex="([^"]*)"/.exec(attributes)?.[1],
+  }));
 
 /** Each panel: its id and whether it is hidden. */
 const panels = (html: string) =>
@@ -44,7 +42,7 @@ describe("the desk's tabs (issue 139)", () => {
   test("four tabs in board 24's order (Verdicts went, ADR 0033), the open one selected and the only one in the tab order", () => {
     const html = body(<DeskTabs {...state("default")} />);
     expect(html).toContain('<bd-island name="DeskTabs"');
-    expect(html).toContain('<div class="DeskTabs-list" role="tablist" aria-label="Desk">');
+    expect(html).toContain('<div class="tabs-list" role="tablist" aria-label="Desk">');
     expect(tabs(html)).toEqual([
       { name: "Settings", selected: "true", controls: "DeskTabs-panel-settings", tabindex: "0" },
       { name: "Topics", selected: "false", controls: "DeskTabs-panel-topics", tabindex: "-1" },
@@ -61,7 +59,7 @@ describe("the desk's tabs (issue 139)", () => {
   test("each tab is a link to the desk with it open, for a page without scripts", () => {
     const html = body(<DeskTabs {...state("default")} />);
     expect(html).toContain('href="/admin?tab=topics"');
-    expect(html.match(/<a class="DeskTabs-tab"/g)?.length).toBe(4);
+    expect(html.match(/<a role="tab"/g)?.length).toBe(4);
   });
 
   test("one panel per tab, all but the open one hidden, each named by its tab", () => {

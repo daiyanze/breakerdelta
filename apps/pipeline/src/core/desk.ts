@@ -65,6 +65,7 @@ import {
   findDeskTopics,
   readDeskScans,
   readDeskSummaries,
+  readEchoChecks,
   readSourceGroups,
 } from "./desk-reads.ts";
 import { NO_RETRY, type RetryPorts, retryDeskSlot } from "./desk-retry.ts";
@@ -149,6 +150,7 @@ export const PAGE_WRITES = [
   "splitTopic",
   "renameTopic",
   "reassignEcho",
+  "restoreEchoes",
   "setTopicImage",
   "setupName",
   "setupSummaries",
@@ -278,6 +280,7 @@ export function createDeskActions(
       const ok = new Set(topics.map((t) => t.id));
       return found.map((t) => ({ ...t, deletable: ok.has(t.id) }));
     },
+    echoChecks: () => readEchoChecks(database, clock.now()),
     summaries: () => readDeskSummaries(database),
     scans: () => readDeskScans(database, clock.now()),
     retrySlot: (editor, slot) => retryDeskSlot(database, db, clock.now(), editor, slot, retry),

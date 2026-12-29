@@ -4,15 +4,6 @@
  */
 export { AboutComic, type AboutComicProps, type AboutPanel } from "./AboutComic/AboutComic.tsx";
 export { Band, type BandProps } from "./Band/Band.tsx";
-export { CHANGE_KINDS, ChangeRow, type ChangeRowProps } from "./ChangeRow/ChangeRow.tsx";
-export {
-  ChangeRows,
-  type ChangeRowsItem,
-  type ChangeRowsProps,
-  type ChangeRun,
-} from "./ChangeRows/ChangeRows.tsx";
-export { Clipping, type ClippingProps } from "./Clipping/Clipping.tsx";
-export { Clippings, type ClippingsItem, type ClippingsProps } from "./Clippings/Clippings.tsx";
 export { Colophon, type ColophonProps } from "./Colophon/Colophon.tsx";
 export {
   type ConsentBarProps,
@@ -75,13 +66,6 @@ export {
   type DocsPageProps,
   type DocsResult,
 } from "./DocsPage/DocsPage.tsx";
-export {
-  EchoStack,
-  type EchoStackProps,
-  echoStackLayers,
-  MAX_LAYERS as ECHO_STACK_MAX_LAYERS,
-  MIN_LAYERS as ECHO_STACK_MIN_LAYERS,
-} from "./EchoStack/EchoStack.tsx";
 export { EmptyState, type EmptyStateProps } from "./EmptyState/EmptyState.tsx";
 export {
   Footer,

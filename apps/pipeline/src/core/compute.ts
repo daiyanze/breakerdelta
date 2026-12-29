@@ -1,99 +1,54 @@
 /**
- * The compute step (M1-13, #29): each live topic's state, wave height and
- * rank for this run, written as `wave_points` rows, and the topic's state
- * and dates updated to match. Every number comes from
- * `@bd/core` (invariant 1); this step only reads the inputs and writes the
- * results.
+ * The compute step (M1-13, #29; ADR 0038, section 6): radar decides each
+ * topic's state, score and rank. `writeEvents` evaluates every live topic and
+ * writes `event_points`; this module then writes the columns the site
+ * reads from radar's results:
  *
- * 1. **Time.** The slot's start (`slotStart`), not the clock, so a retried
- *    or resumed attempt computes the same numbers.
- * 2. **Topics.** Not merged away, and up, or with an echo first seen in this
- *    slot or the `calmAfterDays` before it, or already given an up or flat
- *    point in this slot (an echo point there says nothing an echo topic's
- *    recent echoes do not: #449). A flat wave or an echo topic with no recent echo gets no new point;
- *    its last one stands, so an echo topic whose echoes are all older never
- *    forms, even if a merge brings it to the threshold. The last clause
- *    keeps a retry's topics the same as the first attempt's, after that
- *    attempt moved a wave to flat.
- * 3. **Echoes.** All of each topic's echoes from this slot or earlier, each
- *    with the heat of its latest `echo_metrics` row from this slot or
- *    earlier, 0 when it has none.
- * 4. **Rules.** `nextTopicStatus` gives the state (a topic not yet a wave
- *    forms only when its latest attention round, `latestAttention`, scores
- *    at least `attentionThreshold`, #675; echoes the assign model
- *    judged off scope, echoes from a `signal` group in `groupRoles` and
- *    echoes older than `staleHours` when first seen, #655, do not count
- *    toward forming; the last two do not keep a wave up either), `waveHeight` the height,
- *    `rankByHeight` the rank among up topics (null for the rest), and
- *    `newParticipants` an up wave's momentum (#676; null for the rest). With
- *    `heightPerParticipant` each participant counts its best echo, weighed
- *    by its group's role (`roleWeights`, a `relay` group's echoes marked
- *    `relay`). Under
- *    `heatNormalisation: "group"`, a group's reference heat is
- *    `groupHeatReferences` over every echo first seen in the same window as
- *    step 2, whatever its topic.
- * 5. **Write.** One batch: the points (written again with the same values on
- *    a retry), and the topics whose state or dates changed. A point that is
- *    up or flat is always written. A point that is still an echo is written
- *    only when it is the topic's first, its source or echo count differs
- *    from the topic's latest earlier point, or the topic already has a point
- *    in this slot (#449). Nothing reads an echo point's height or
- *    needs one per slot: pages and the changes step read up and flat points
- *    only, an echo point counts there as "not up", and the desk reads a
- *    topic's latest counts, which stay current (a desk recount computes the
- *    topics it changed, `topics` below). D1 bills every row written,
- *    and echo topics are most of the live ones. The last clause keeps a
- *    retry, or a desk correction's recount of the slot, from leaving a stale
- *    point behind.
+ * - **`wave_points`**, for every topic whose `event_points` row was written:
+ *   `state` is radar's mapped to the site's three (`v2State`: `wave` -> `up`, an `ebb`
+ *   or `closed` wave -> `flat`, the rest -> `echo`), `height` is radar's
+ *   heat, `rank` the heat rank among waves (`rankWaves`, radar's digest
+ *   order), `source_count` radar's participants, `echo_count` radar's
+ *   observations (off-scope echoes left out), `new_participants` radar's
+ *   momentum for a wave.
+ * - **`topics`**: `state` as above; `formed_at` the time radar first made
+ *   it a wave (`waveAt`), `went_flat_at` the slot's start when it first
+ *   leaves the board, kept after.
+ * - A topic still `up` that radar no longer evaluates (closed or never
+ *   live in radar, as at the switch) gets a point in its mapped state from
+ *   `topics.event_state`, so it leaves the board through the changes step
+ *   like any other.
  *
- * Setting `formed_at` here does not write the wave's `wave_formed` event:
- * the commit step writes it with the first summary (#34; owner's decision,
- * 2026-11-24). The board shows a wave
- * before its summary exists.
+ * Every number is radar's; this module maps and writes. A retried slot
+ * writes the same rows: radar's inputs are stored rows (`events.ts`).
  *
- * Re-running the step for a slot, with the same settings, writes the same
- * rows and returns the same output. The output holds counts and topic ids only.
+ * **Time** is the slot's start (`slotStart`), not the clock. Setting
+ * `formed_at` here does not write the wave's `wave_formed` event: the commit
+ * step writes it with the first summary (#34; owner's decision, 2026-11-24).
+ * The board shows a wave before its summary exists.
  */
-
 import type { Settings } from "@bd/contracts";
 import {
-  countIndependentSources,
-  type EchoLike,
-  groupHeatReferences,
-  isStale,
-  newParticipants,
-  nextTopicStatus,
-  participantOf,
-  rankByHeight,
+  HOUR,
+  rankByRise,
+  rankWaves,
+  riseScores,
   roundScore,
+  slotId,
   slotStart,
   type TopicState,
-  waveHeight,
+  v2State,
 } from "@bd/core";
 import { type Db, echoes, topics } from "@bd/db";
 import { asc, eq, sql } from "drizzle-orm";
-import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
-import { computeRadar } from "./compute-radar.ts";
-import { computeEvents, type EventsOutput } from "./events.ts";
+import { type EventState, type EventsOutput, writeEvents } from "./events.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
-
-/**
- * Each listed group's participant rule (#658), `domain` when it names none.
- * A group not in the source list counts as one participant, itself, as every
- * group did before #658.
- */
-/** Groups whose items' date is not a publication date: never stale (#655). */
-const UNDATED = new Set(
-  LAUNCH_GROUPS.filter((g) => g.datedByPublication === false).map((g) => g.id),
-);
-const RULES = new Map(LAUNCH_GROUPS.map((g) => [g.id, g.participant ?? "domain"] as const));
 
 /** What the step returns; the runner stores it in `run_steps.output`. */
 export interface ComputeOutput {
   /**
-   * Topics computed in this slot. Each is given a point, except an echo topic
-   * whose counts did not change (#449).
+   * Points written in this slot.
    */
   topics: number;
   /** Of those, the ones up after this run. */
@@ -102,11 +57,10 @@ export interface ComputeOutput {
   formed: string[];
   /** Waves that went flat in this slot. */
   wentFlat: string[];
-  /** radar's event model in shadow (ADR 0038): counts, or why it failed. */
-  events: EventsOutput | { error: string };
+  /** radar's results: how many topics it evaluated, by state, and the rows written. */
+  events: EventsOutput;
 }
 
-const DAY_MS = 86_400_000;
 /** Ids per `json_each` parameter, as in ingest. */
 const CHUNK = 500;
 
@@ -122,40 +76,36 @@ const heatAt = (slot: string) =>
     WHERE m.echo_id = ${echoes.id} AND m.slot <= ${slot}
     ORDER BY m.slot DESC LIMIT 1), 0)`;
 
-interface TopicRow {
-  id: string;
-  state: TopicState;
-  formedAt: number | null;
-  wentFlatAt: number | null;
-  /** Live only because the caller named it (`topics`): its counts are recomputed, not its state. */
-  forced: number;
+/**
+ * The topics the belong step keeps from forming in `slot` (ADR 0047). One
+ * that has formed is not among them: an editor merged a wave into it since.
+ */
+export async function heldTopics(db: Db, slot: string): Promise<Set<string>> {
+  const rows = await db.values<[string]>(sql`SELECT h.topic_id FROM topic_holds h
+    JOIN topics t ON t.id = h.topic_id WHERE h.slot = ${slot} AND t.formed_at IS NULL`);
+  return new Set(rows.map(([id]) => id));
 }
 
+/**
+ * The topics a step before compute looks at in `slot`: not merged away, not
+ * imported (ADR 0029), and up, or with an echo first seen since `since`, or
+ * already given an up or flat point in this slot (so a retry sees the same).
+ */
 export async function liveTopics(
   db: Db,
   slot: string,
   since: number,
-  include: readonly string[],
-): Promise<TopicRow[]> {
-  const live = sql`(${topics.state} = 'up'
-    OR EXISTS (SELECT 1 FROM echoes e WHERE e.topic_id = ${topics.id}
-      AND e.first_slot <= ${slot} AND e.first_seen_at >= ${since})
-    OR EXISTS (SELECT 1 FROM wave_points w WHERE w.slot = ${slot}
-      AND w.topic_id = ${topics.id} AND w.state <> 'echo'))`;
+): Promise<{ id: string; state: TopicState }[]> {
   return db
-    .select({
-      id: topics.id,
-      state: topics.state,
-      formedAt: topics.formedAt,
-      wentFlatAt: topics.wentFlatAt,
-      forced: sql<number>`NOT ${live}`,
-    })
+    .select({ id: topics.id, state: topics.state })
     .from(topics)
     .where(
-      // An imported topic (ADR 0029) is frozen: no run computes it.
-      sql`${topics.mergedInto} IS NULL AND ${topics.importedFrom} IS NULL AND (${live}
-        OR (${topics.state} = 'echo'
-          AND ${topics.id} IN (SELECT value FROM json_each(${JSON.stringify(include)}))))`,
+      sql`${topics.mergedInto} IS NULL AND ${topics.importedFrom} IS NULL
+        AND (${topics.state} = 'up'
+          OR EXISTS (SELECT 1 FROM echoes e WHERE e.topic_id = ${topics.id}
+            AND e.first_slot <= ${slot} AND e.first_seen_at >= ${since})
+          OR EXISTS (SELECT 1 FROM wave_points w WHERE w.slot = ${slot}
+            AND w.topic_id = ${topics.id} AND w.state <> 'echo'))`,
     )
     .orderBy(asc(topics.id));
 }
@@ -196,81 +146,6 @@ export async function latestAttention(db: Db, slot: string, ids: readonly string
   return found;
 }
 
-/**
- * Each topic's latest point at or before `slot`: whether it is in `slot`
- * itself, and its state and counts.
- */
-async function latestPoints(db: Db, slot: string, ids: readonly string[]) {
-  const found = new Map<
-    string,
-    { here: boolean; state: string; sourceCount: number; echoCount: number }
-  >();
-  for (const part of chunks(ids)) {
-    const rows = await db.values<[string, string, string, number, number]>(sql`
-      SELECT p.topic_id, p.slot, p.state, p.source_count, p.echo_count FROM wave_points p
-      WHERE p.topic_id IN (SELECT value FROM json_each(${JSON.stringify(part)}))
-        AND p.slot = (SELECT MAX(x.slot) FROM wave_points x
-          WHERE x.topic_id = p.topic_id AND x.slot <= ${slot})`);
-    for (const [id, at, state, sourceCount, echoCount] of rows) {
-      found.set(id, { here: at === slot, state, sourceCount, echoCount });
-    }
-  }
-  return found;
-}
-
-export async function echoesOf(
-  db: Db,
-  slot: string,
-  ids: readonly string[],
-  counting: Pick<Settings, "groupRoles" | "staleHours">,
-) {
-  const byTopic = new Map<string, EchoLike[]>();
-  for (const part of chunks(ids)) {
-    const rows = await db
-      .select({
-        id: echoes.id,
-        topicId: echoes.topicId,
-        groupId: echoes.groupId,
-        firstSeenAt: echoes.firstSeenAt,
-        heat: heatAt(slot),
-        url: echoes.url,
-        title: echoes.title,
-        scope: echoes.scope,
-        publishedAt: echoes.publishedAt,
-      })
-      .from(echoes)
-      .where(
-        sql`${echoes.topicId} IN (SELECT value FROM json_each(${JSON.stringify(part)}))
-          AND ${echoes.firstSlot} <= ${slot}`,
-      )
-      .orderBy(asc(echoes.id));
-    for (const { topicId, url, title, scope, publishedAt, ...row } of rows) {
-      if (topicId === null) continue;
-      // Counted per participant (invariant 3, #658); the title and URL stay here.
-      const echo: EchoLike = {
-        ...row,
-        participant: participantOf(
-          { groupId: row.groupId, url, title },
-          RULES.get(row.groupId) ?? "community",
-        ),
-        // #655: the assign model's plain "off scope" keeps it from forming a wave.
-        ...(scope === "block" ? { outOfScope: true } : {}),
-        // #655: a signal group's echo and old news found late add heat only.
-        ...(counting.groupRoles[row.groupId] === "signal" ? { signalOnly: true } : {}),
-        // #676: a relay group's echo weighs roleWeights.relay in the height.
-        ...(counting.groupRoles[row.groupId] === "relay" ? { relay: true } : {}),
-        ...(!UNDATED.has(row.groupId) && isStale(publishedAt, row.firstSeenAt, counting.staleHours)
-          ? { stale: true }
-          : {}),
-      };
-      const list = byTopic.get(topicId);
-      if (list) list.push(echo);
-      else byTopic.set(topicId, [echo]);
-    }
-  }
-  return byTopic;
-}
-
 /** Every echo first seen in the window, any topic or none: the heat references' input. */
 export async function windowEchoes(db: Db, slot: string, since: number) {
   return db
@@ -279,22 +154,192 @@ export async function windowEchoes(db: Db, slot: string, since: number) {
     .where(sql`${echoes.firstSlot} <= ${slot} AND ${echoes.firstSeenAt} >= ${since}`);
 }
 
+interface Point {
+  topicId: string;
+  state: "echo" | "up" | "flat";
+  height: number;
+  rank: number | null;
+  sourceCount: number;
+  echoCount: number;
+  newParticipants: number | null;
+}
+
+/**
+ * Topics still `up` that radar did not evaluate in this slot, or that a
+ * first attempt of the slot already gave a point as such (so a retry
+ * writes the same), with their event state.
+ */
+async function strandedWaves(db: Db, slot: string, evaluated: ReadonlySet<string>) {
+  const rows = await db.values<[string, string, string | null, number | null, number | null]>(sql`
+    SELECT t.id, t.state, t.event_state, t.formed_at, t.went_flat_at FROM topics t
+    WHERE t.merged_into IS NULL AND t.imported_from IS NULL
+      AND (t.state = 'up' OR EXISTS (SELECT 1 FROM wave_points w
+        WHERE w.slot = ${slot} AND w.topic_id = t.id))
+    ORDER BY t.id`);
+  return rows.filter(([id]) => !evaluated.has(id));
+}
+
+/**
+ * Each wave's rise score at `now` (`riseScores`, owner 2026-12-21), from
+ * the stored `event_points` of the runs back to twice `riseHours` (and one
+ * run older, for the comparison of the window's first run). This slot's
+ * points are written already (`writeEvents`).
+ */
+async function risesAt(db: Db, now: number, riseHours: number): Promise<Map<string, number>> {
+  const from = now - 3 * riseHours * HOUR;
+  // Slot ids sort as their times do (minute ids, "20261220T0500").
+  const lo = slotId(from, 1);
+  const hi = slotId(now, 1);
+  const rows = await db.values<[string, string | null, number | null]>(sql`
+    SELECT r.slot, p.topic_id, p.heat
+    FROM (SELECT DISTINCT slot FROM event_points WHERE slot >= ${lo} AND slot <= ${hi}) r
+    LEFT JOIN event_points p ON p.slot = r.slot AND p.state IN ('wave', 'ebb')
+    ORDER BY r.slot, p.topic_id`);
+  const runs: number[] = [];
+  const points: { at: number; topicId: string; heat: number }[] = [];
+  for (const [slot, topicId, heat] of rows) {
+    const at = slotStart(slot);
+    if (at < from || at > now) continue;
+    runs.push(at);
+    if (topicId !== null && heat !== null) points.push({ at, topicId, heat });
+  }
+  return riseScores(points, runs, now, riseHours);
+}
+
+async function compute(
+  db: Db,
+  slot: string,
+  settings: Settings,
+  opts: { ignoreSourceDates?: boolean },
+): Promise<ComputeOutput> {
+  const nowMs = slotStart(slot);
+  const { output, results, written } = await writeEvents(db, slot, settings, opts);
+  const ids = results.map((r) => r.row.topicId);
+  const before = new Map<
+    string,
+    { state: string; formedAt: number | null; wentFlatAt: number | null }
+  >();
+  for (const part of chunks(ids)) {
+    const rows = await db.values<[string, string, number | null, number | null]>(sql`
+      SELECT id, state, formed_at, went_flat_at FROM topics
+      WHERE id IN (SELECT value FROM json_each(${JSON.stringify(part)}))`);
+    for (const [id, state, formedAt, wentFlatAt] of rows)
+      before.set(id, { state, formedAt, wentFlatAt });
+  }
+
+  const events = results.map((r) => ({
+    event: r.row.topicId,
+    state: r.row.state,
+    heat: r.row.heat,
+  }));
+  const ranked =
+    settings.waveRankOrder === "rise"
+      ? rankByRise(events, await risesAt(db, nowMs, settings.riseHours))
+      : rankWaves(events);
+  const rank = new Map(ranked.map((e, i) => [e.event, i + 1]));
+  const points: Point[] = results
+    .filter((r) => written.has(r.row.topicId))
+    .map((r) => ({
+      topicId: r.row.topicId,
+      state: v2State(r.row.state, r.row.waveAt),
+      height: r.row.heat,
+      rank: rank.get(r.row.topicId) ?? null,
+      sourceCount: r.row.participants,
+      echoCount: r.echoes,
+      newParticipants: r.row.state === "wave" ? r.row.momentum : null,
+    }));
+
+  type Next = {
+    id: string;
+    state: "echo" | "up" | "flat";
+    formedAt: number | null;
+    wentFlatAt: number | null;
+  };
+  const next: Next[] = results.map((r) => {
+    const was = before.get(r.row.topicId);
+    const state = v2State(r.row.state, r.row.waveAt);
+    // The first time it leaves the board; kept after (ADR 0038, section 6).
+    const wentFlatAt = was?.wentFlatAt ?? (state === "flat" ? nowMs : null);
+    return { id: r.row.topicId, state, formedAt: r.row.waveAt, wentFlatAt };
+  });
+
+  const evaluated = new Set(ids);
+  for (const [id, stored, eventState, formedAt, wentFlatAt] of await strandedWaves(
+    db,
+    slot,
+    evaluated,
+  )) {
+    const state = v2State((eventState ?? "echo") as EventState, formedAt);
+    points.push({
+      topicId: id,
+      state,
+      height: 0,
+      rank: null,
+      sourceCount: 0,
+      echoCount: 0,
+      newParticipants: null,
+    });
+    next.push({ id, state, formedAt, wentFlatAt: wentFlatAt ?? (state === "flat" ? nowMs : null) });
+    before.set(id, { state: stored, formedAt, wentFlatAt });
+  }
+
+  const changed = next.filter((n) => {
+    const was = before.get(n.id);
+    return (
+      was === undefined ||
+      was.state !== n.state ||
+      was.formedAt !== n.formedAt ||
+      was.wentFlatAt !== n.wentFlatAt
+    );
+  });
+  const writes = [
+    ...chunks(points).map((part) =>
+      db.run(sql`INSERT INTO wave_points
+          (slot, topic_id, state, height, rank, source_count, echo_count, new_participants)
+        SELECT ${slot}, json_extract(value, '$.topicId'), json_extract(value, '$.state'),
+          json_extract(value, '$.height'), json_extract(value, '$.rank'),
+          json_extract(value, '$.sourceCount'), json_extract(value, '$.echoCount'),
+          json_extract(value, '$.newParticipants')
+        FROM json_each(${JSON.stringify(part)}) WHERE true
+        ON CONFLICT (slot, topic_id) DO UPDATE SET state = excluded.state,
+          height = excluded.height, rank = excluded.rank,
+          source_count = excluded.source_count, echo_count = excluded.echo_count,
+          new_participants = excluded.new_participants`),
+    ),
+    ...changed.map((n) =>
+      db
+        .update(topics)
+        .set({ state: n.state, formedAt: n.formedAt, wentFlatAt: n.wentFlatAt })
+        .where(eq(topics.id, n.id)),
+    ),
+  ];
+  const [first, ...rest] = writes;
+  if (first) await db.batch([first, ...rest]);
+
+  // From radar's previous row (read before the slot), so a retry returns the same.
+  return {
+    events: output,
+    topics: points.length,
+    up: ranked.length,
+    formed: results
+      .filter((r) => r.row.waveAt !== null && (r.previous?.waveAt ?? null) === null)
+      .map((r) => r.row.topicId),
+    wentFlat: results
+      .filter(
+        (r) => r.previous?.state === "wave" && (r.row.state === "ebb" || r.row.state === "closed"),
+      )
+      .map((r) => r.row.topicId),
+  };
+}
+
 /**
  * `settings`: the settings to compute with instead of the current ones. A
  * desk correction's recount passes those the slot was computed with (#77),
  * so a change saved since still takes effect from the next run only.
- * `topics`: echo topics to recount even when step 2 leaves them out. A
- * recount passes the topics its correction changed, so an echo topic left
- * with no recent echo still gets a point with its new counts: one that
- * skipped this slot (#449) has no point here to make it live. Such a topic
- * keeps its state (it stays an echo, whatever its counts), and a topic in
- * any other state is not added, so a recount never forms a wave or moves a
- * flat one from echoes step 2 would not look at.
  */
 export function computeStep(
   opts: {
     settings?: Settings;
-    topics?: readonly string[];
     /** Recorded fixtures' dates are the recording's: no echo is stale (#655). */
     ignoreSourceDates?: boolean;
   } = {},
@@ -303,148 +348,9 @@ export function computeStep(
     name: "compute",
     async run(ctx): Promise<ComputeOutput> {
       const settings = opts.settings ?? (await readSettings(ctx.db, ctx.now())).settings;
-      // ADR 0038: after the switch radar decides, and v2's rules do not run.
-      if (settings.waveAlgorithm === "radar") {
-        return computeRadar(ctx.db, ctx.slot, settings, {
-          ignoreSourceDates: opts.ignoreSourceDates === true,
-        });
-      }
-      const nowMs = slotStart(ctx.slot);
-      const since = nowMs - settings.calmAfterDays * DAY_MS;
-      const live = await liveTopics(ctx.db, ctx.slot, since, opts.topics ?? []);
-      const byTopic = await echoesOf(
-        ctx.db,
-        ctx.slot,
-        live.map((t) => t.id),
-        opts.ignoreSourceDates ? { ...settings, staleHours: 0 } : settings,
-      );
-      const attention = await latestAttention(
-        ctx.db,
-        ctx.slot,
-        live.filter((t) => t.formedAt === null).map((t) => t.id),
-      );
-      const params = {
-        waveThreshold: settings.waveThreshold,
-        calmAfterDays: settings.calmAfterDays,
-        attentionThreshold: settings.attentionThreshold,
-        halfLifeHours: settings.halfLifeHours,
-        heightScale: settings.heightScale,
-        sourceBonus: settings.sourceBonus,
-        maxEchoesPerGroup: settings.maxEchoesPerGroup,
-        heatNormalisation: settings.heatNormalisation,
-        perParticipant: settings.heightPerParticipant,
-        roleWeights: settings.roleWeights,
-      };
-      const reference =
-        settings.heatNormalisation === "group"
-          ? groupHeatReferences(
-              await windowEchoes(ctx.db, ctx.slot, since),
-              settings.heatReferencePercentile,
-            )
-          : undefined;
-
-      const results = live.map((topic) => {
-        const list = byTopic.get(topic.id) ?? [];
-        // A forced topic keeps its state: its echoes are all older than the
-        // window, so a recount must not form a wave from them (step 2).
-        const next = topic.forced
-          ? { state: topic.state, formedAt: topic.formedAt, wentFlatAt: topic.wentFlatAt }
-          : nextTopicStatus(topic, list, nowMs, params, attention.get(topic.id)?.score ?? null);
-        return {
-          topic,
-          next,
-          height: waveHeight(list, nowMs, params, reference),
-          // #676: momentum, for the changes step's rising rule; only up waves have one.
-          newParticipants:
-            next.state === "up"
-              ? newParticipants(list, next.formedAt, nowMs, settings.momentumHours)
-              : null,
-          sourceCount: countIndependentSources(list),
-          echoCount: list.length,
-        };
+      return compute(ctx.db, ctx.slot, settings, {
+        ignoreSourceDates: opts.ignoreSourceDates === true,
       });
-      const ranks = rankByHeight(
-        results
-          .filter((r) => r.next.state === "up")
-          .map((r) => ({ id: r.topic.id, height: r.height })),
-      );
-
-      const computed = results.map((r) => ({
-        topicId: r.topic.id,
-        state: r.next.state,
-        height: r.height,
-        rank: ranks.get(r.topic.id) ?? null,
-        sourceCount: r.sourceCount,
-        echoCount: r.echoCount,
-        newParticipants: r.newParticipants,
-      }));
-      const latest = await latestPoints(
-        ctx.db,
-        ctx.slot,
-        computed.filter((p) => p.state === "echo").map((p) => p.topicId),
-      );
-      const points = computed.filter((p) => {
-        if (p.state !== "echo") return true;
-        const last = latest.get(p.topicId);
-        return (
-          last === undefined ||
-          last.here ||
-          last.state !== "echo" ||
-          last.sourceCount !== p.sourceCount ||
-          last.echoCount !== p.echoCount
-        );
-      });
-      const changed = results.filter(
-        (r) =>
-          r.next.state !== r.topic.state ||
-          r.next.formedAt !== r.topic.formedAt ||
-          r.next.wentFlatAt !== r.topic.wentFlatAt,
-      );
-      const writes = [
-        // One JSON parameter per chunk: D1 allows few bound parameters per statement.
-        ...chunks(points).map((part) =>
-          ctx.db.run(sql`INSERT INTO wave_points
-              (slot, topic_id, state, height, rank, source_count, echo_count, new_participants)
-            SELECT ${ctx.slot}, json_extract(value, '$.topicId'), json_extract(value, '$.state'),
-              json_extract(value, '$.height'), json_extract(value, '$.rank'),
-              json_extract(value, '$.sourceCount'), json_extract(value, '$.echoCount'),
-              json_extract(value, '$.newParticipants')
-            FROM json_each(${JSON.stringify(part)}) WHERE true
-            ON CONFLICT (slot, topic_id) DO UPDATE SET state = excluded.state,
-              height = excluded.height, rank = excluded.rank,
-              source_count = excluded.source_count, echo_count = excluded.echo_count,
-              new_participants = excluded.new_participants`),
-        ),
-        ...changed.map((r) =>
-          ctx.db
-            .update(topics)
-            .set({ state: r.next.state, formedAt: r.next.formedAt, wentFlatAt: r.next.wentFlatAt })
-            .where(eq(topics.id, r.topic.id)),
-        ),
-      ];
-      const [first, ...rest] = writes;
-      if (first) await ctx.db.batch([first, ...rest]);
-
-      // ADR 0038, shadow mode: radar's event model beside v2, in its own
-      // table. It must not stop v2's run: a failure is reported, not thrown.
-      let events: EventsOutput | { error: string };
-      try {
-        events = await computeEvents(ctx.db, ctx.slot, settings, {
-          ignoreSourceDates: opts.ignoreSourceDates === true,
-        });
-      } catch (e) {
-        events = { error: e instanceof Error ? e.message.slice(0, 500) : "radar failed" };
-      }
-
-      return {
-        events,
-        topics: computed.length,
-        up: ranks.size,
-        formed: results.filter((r) => r.next.formedAt === nowMs).map((r) => r.topic.id),
-        wentFlat: results
-          .filter((r) => r.next.state === "flat" && r.next.wentFlatAt === nowMs)
-          .map((r) => r.topic.id),
-      };
     },
   };
 }

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
 import whatHappenedStates from "./WhatHappened.states.tsx";
@@ -120,7 +120,7 @@ describe("what happened", () => {
     for (const lang of ["zh", "ja"]) {
       expect(html(lang)).toMatch(
         new RegExp(
-          `<article class="Notice" data-kind="correction"><h3 class="Notice-title">[^<]+</h3><p class="Notice-change"><span lang="${lang}">`,
+          `<article class="Notice"><h3 class="Notice-title">[^<]+</h3><p class="Notice-change"><span lang="${lang}">`,
         ),
       );
     }

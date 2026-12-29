@@ -23,8 +23,7 @@ export const PHONE = {
  * A control's height: `design/system/components/Button/README.md`,
  * "高度不小于 44px，桌面默认 48px" (at least 44px; 48px on desktop by default).
  * The button's side padding the README does not state: the Button preview and every
- * board draw `.btn{… padding:0 20px …}` (#112). `tokens.test.ts` checks
- * that the README and the preview still say so.
+ * board draw `.btn{… padding:0 20px …}` (#112).
  */
 const CONTROL_MIN_HEIGHT = "44px";
 export const CONTROL = {
@@ -55,7 +54,6 @@ export const CONTROL = {
 /**
  * The keyboard focus ring, the same on every control (#112): every board
  * draws `.tp :focus-visible{outline:3px solid var(--blue);outline-offset:3px}`.
- * `tokens.test.ts` checks that boards 01 and 02 still say so.
  */
 export const FOCUS = {
   width: "3px",
@@ -63,8 +61,7 @@ export const FOCUS = {
 } as const;
 
 /**
- * The footer's drawing and links (#111). `tokens.test.ts` checks each
- * against its text.
+ * The footer's drawing and links (#111).
  *
  * From `design/system/README.md`:
  * - `beamOpacity`: "灯塔光束的 55% 黄色是唯一例外" (the beam's 55% yellow
@@ -89,11 +86,6 @@ export const FOCUS = {
 export const FOOTER = {
   beamOpacity: "0.55",
   beamSweep: "7s",
-  waveBack: "22s",
-  waveMid: "13s",
-  waveFront: "9s",
-  beamFrom: "-4deg",
-  beamTo: "6deg",
   boatBob: "4s",
   boatRise: "6px",
   boatPitch: "2deg",
@@ -153,7 +145,6 @@ export const FOOTER_SCENE = {
   swell4: "100s",
   swell5: "70s",
   shoreWidth: "1440px",
-  shoreHeight: "200px",
   shoreWidthPhone: "950px",
   shoreEndPhone: "-10px",
   shoreStartRise: "18px",
@@ -179,8 +170,7 @@ export const FOOTER_SCENE = {
  * Interface icons: design system README, "图标": "线宽约 1.8px，18px 画板"
  * (a stroke of about 1.8px on an 18px board). The theme switch's icon is
  * the one exception, 20 × 20 inside the square button on boards 01 and 02
- * (`<svg width="20" height="20">`). `tokens.test.ts` checks that the README
- * and both boards still say so.
+ * (`<svg width="20" height="20">`).
  */
 export const ICON = {
   size: "18px",
@@ -192,7 +182,7 @@ export const ICON = {
  * The masthead (`design/system/components/Masthead/README.md`, #110), from
  * its README and the `masthead` type style's usage in `tokens.json`
  * ("桌面 clamp(56px, 7.4vw, 104px)，手机 38px"; the 104px is the style's own
- * size). `tokens.test.ts` checks that both still say so.
+ * size).
  *
  * - `wordmarkMin`, `wordmarkFluid`: the desktop wordmark's lower bound and
  *   its size relative to the viewport.
@@ -249,7 +239,6 @@ export const MASTHEAD = {
  * The large tile in the source detail page's title (#136) is not in the
  * README: boards 22 and 23 draw it 56px with 12px corners and a 34 × 34
  * icon (`largeSize`, `largeRadius`, `largeIcon`).
- * `tokens.test.ts` checks that the README and the boards still say so.
  */
 export const SOURCE_TILE = {
   size: "34px",
@@ -262,192 +251,60 @@ export const SOURCE_TILE = {
 } as const;
 
 /**
- * The stamp on a ticket stub (#115): `design/system/components/TicketStub/README.md`,
- * "印章：3px 框" (a 3px frame), "旋转 -4°" (turned -4°) for a verdict, and
- * "待到期的章用 `red` 框并旋转 -5°" on the front and topic pages. Its hover
- * is the design system README's motion list, "悬停时印章晃一下 | 0.2 秒"
- * (the stamp wobbles once, 0.2 seconds), swinging to the turn and size that
- * boards 01, 03 and 06 give a hovered stamp (`rotate(3deg) scale(1.06)`).
- * `tokens.test.ts` checks that the READMEs and the boards still say so.
+ * The frame of a rubber stamp drawn on a page.
  */
 export const STAMP = {
   border: "3px",
-  tilt: "-4deg",
-  dueTilt: "-5deg",
-  wobble: "0.2s",
-  swing: "3deg",
-  swingScale: "1.06",
 } as const;
 
 /**
- * A verdict mark: `design/system/components/VerdictMark/README.md`,
- * "直径 26px，间隔 8px，桌面每行 14 个，手机每行 10 个" (26px across, 8px
- * apart, 14 to a row on desktop and 10 on phones). The gap is `space-2`;
- * the counts are the grid's columns in `VerdictMark.css`.
- * `tokens.test.ts` checks that the README still says so.
- */
-export const MARK = {
-  size: "26px",
-} as const;
-
-/**
- * The echo stack beside a wave-height number (#114): boards 01 and 03 draw
- * it `width: 92px; height: 168px`, board 02 (phones) `width: 68px; height:
- * 125px`, both over a `viewBox="0 0 120 220"`, so the height follows from
- * the width. The motion is the component README's: "每层间隔 0.14 秒" (one
- * sheet every 0.14 s) and "7 秒一个循环" (a 7-second loop). `tokens.test.ts`
- * checks that the boards and the README still say so.
- */
-export const ECHO_STACK = {
-  width: "92px",
-  phoneWidth: "68px",
-  loop: "7s",
-  step: "0.14s",
-} as const;
-
-/**
- * The front page's three tiers of headlines (#119,
- * `design/system/components/Headline/README.md`). A headline's size is
- * `base + height ÷ 200 × span`: the README's table, desktop and phone. On
- * desktop, base + span is the size of the tier's type style in
- * `tokens.json` (`headline-lead` 96, `headline-2` 46, `headline-3` 30).
- * A wave going out is set at the README's weight 500 ("字重 500").
- * The kicker's and wave numbers' phone sizes, the numbers' desktop sizes
- * below the lead and the phone number column are the boards' (01
- * `Front2.dc.html`, 02 `FrontMobile.dc.html`): the type scale has only the
- * lead's number (`wave-number`) and kicker. The trend line draws itself in
- * the design system README's "1.8 秒，一次" (1.8 s, once). `tokens.test.ts`
- * checks that the README and the boards still say so.
+ * A headline's size by its wave's height: `base + height ÷ 200 × span`, for
+ * the first, second and third tier. On desktop, base + span is the size of
+ * the tier's type style in `tokens.json` (`headline-lead` 96, `headline-2`
+ * 46, `headline-3` 30). `fadingWeight` is the weight of a wave going out.
  */
 export const HEADLINE = {
   leadBase: "44px",
   leadSpan: "52px",
-  leadPhoneBase: "30px",
-  leadPhoneSpan: "18px",
   secondBase: "22px",
   secondSpan: "24px",
-  secondPhoneBase: "19px",
-  secondPhoneSpan: "8px",
   thirdBase: "17px",
   thirdSpan: "13px",
-  thirdPhoneBase: "16px",
-  thirdPhoneSpan: "4px",
   fadingWeight: "500",
-  leadPhoneKicker: "19px",
-  leadPhoneNumber: "104px",
-  secondNumber: "40px",
-  secondPhoneNumber: "34px",
-  thirdNumber: "28px",
-  thirdPhoneNumber: "26px",
-  phoneNumberColumn: "62px",
-  trendDraw: "1.8s",
 } as const;
 
 /**
- * The front page's news and the headings shared with the topic and report pages
- * (`design/system/components/Mosaic`;
- * owner, 2026-12-22, the sixth design of the redesign). Sizes come in
- * pairs, `…Phone` under the two-column breakpoint. The lead: its headline
- * `frontTitle`, its wave height `frontNumber`, its chart's height
- * `leadArea`, its summary `leadSummary` within `leadMeasure`, its image
- * `leadPicture` wide, `leadGap` from the words. A story: `storyNumber`,
- * `area` (its chart's height), `storyTitle`, `summary`, `storyPicture`;
- * a compact one on a phone: `compact…`. `name` is a section's heading,
- * `sectionGap` the space over it. `rowNumber` and `rowNumberColumn` are a
- * row's. `nightWater` is how much `blue` is in the dark theme's water.
- *
- * On the subscribe tile the form's button is a newsstand (owner,
- * 2026-12-20): `stand` is its width, `standLabel` the size of the form's
- * heading beside it (smaller on a narrow phone so a phrase stays on one
- * line), `standCat` and `standCatBox` the lying cat's width and height on
- * its roof, `standRoof` the roof's thickness, `standAwning` the awning's
- * height, of which `standOverhang` lies over the button, `standEave` how
- * far the roof and the awning reach past the button at each side,
- * `standFoot` the ground line under it.
- *
- * The rest are the sizes the reports and the section bar share: `gap`
- * between tiles, `leadTitle` and `leadNumber` with their phone sizes,
- * `wideTitle`, `wideNumber`, `smallNumber`, `titleWeight`, and
- * `moreColumn`, the least width of a column of a list. All the agent's
- * choice from the mockups the owner accepted.
+ * The headings and rows the topic, report and search pages share (owner,
+ * 2026-12-22). Sizes come in pairs, `…Phone` under the two-column
+ * breakpoint: `frontTitle` a page's headline, `leadPicture` its image's
+ * width, `leadGap` from the words; `name` a section's heading, `sectionGap`
+ * the space over it; `storyTitle` a story's; `rowNumber` and
+ * `rowNumberColumn` a row's. All the agent's choice from the mockups the
+ * owner accepted.
  */
 export const MOSAIC = {
   frontTitle: "58px",
   frontTitlePhone: "33px",
   frontTitleLine: "1.18",
-  frontNumber: "84px",
-  frontNumberPhone: "56px",
-  numberLine: "0.8",
-  leadArea: "56px",
-  leadAreaPhone: "31px",
-  leadSummary: "19px",
-  leadMeasure: "760px",
   leadPicture: "400px",
   leadGap: "56px",
   name: "36px",
   namePhone: "28px",
   sectionGap: "64px",
-  storyNumber: "60px",
-  storyNumberPhone: "50px",
-  area: "34px",
   storyTitle: "25px",
-  storyTitlePhone: "22px",
   storyTitleLine: "1.38",
-  summary: "16px",
-  storyPicture: "minmax(0, 58%)",
-  compactNumber: "32px",
-  compactNumberColumn: "62px",
-  compactArea: "18px",
-  compactTitle: "18px",
-  compactPicture: "96px",
   rowNumber: "28px",
   rowNumberColumn: "56px",
-  nightWater: "48%",
-  gap: "8px",
-  leadTitle: "36px",
-  leadTitlePhone: "26px",
-  leadNumber: "44px",
-  leadNumberPhone: "36px",
-  wideTitle: "19px",
-  wideNumber: "30px",
   smallNumber: "24px",
   peek: "360px",
   titleWeight: "800",
-  moreColumn: "280px",
-  stand: "clamp(112px, 33vw, 148px)",
-  standLabel: "clamp(16px, 5vw, 19px)",
-  standCat: "112px",
-  standCatBox: "46px",
-  standRoof: "6px",
-  standAwning: "22px",
-  standOverhang: "9px",
-  standEave: "8px",
-  standFoot: "5px",
 } as const;
 
 /**
- * The blocks under the front page's news (`FrontBlocks`,
- * `design/system/components/FrontBlocks`; owner, 2026-12-22). `hours` is
- * the size of an early wave's number, `text` a guide paragraph's first
- * sentence, `number` and `numberColumn` a listed wave's height, `category`
- * the column a section's name stands in, `itemTitle` a title in the
- * display face. The headings are the mosaic's. The agent's choice.
+ * `itemTitle`: a list item's title in the display face.
  */
 export const FRONT_BLOCKS = {
-  hours: "52px",
-  hoursPhone: "38px",
-  hoursColumnPhone: "104px",
-  guideTitle: "44px",
-  guideTitlePhone: "33px",
-  text: "21px",
-  textPhone: "18px",
-  number: "28px",
-  numberSmall: "22px",
-  numberColumn: "68px",
-  numberSmallColumn: "52px",
   itemTitle: "20px",
-  category: "108px",
-  sectionsShare: "1.4fr",
 } as const;
 
 /**
@@ -475,7 +332,6 @@ export const REPORT_ISSUE = {
 
 /**
  * The list pages' header (#133, `design/system/components/PageHero/README.md`).
- * `tokens.test.ts` checks each against its text.
  *
  * From the README:
  * - `titleMin`, `titleFluid`, `titleMax`, `titlePhone`, `titleWeight`: "标题用
@@ -500,60 +356,19 @@ export const PAGE_HERO = {
   titleWeight: "900",
   titleLine: "0.92",
   titleTracking: "-0.035em",
-  titleColumn: "480px",
-  textSize: "22px",
-  textPhone: "19px",
   textLine: "1.5",
-  textColumn: "380px",
   measure: "30em",
   cjkTitleLine: "1.16",
   cjkTitleTracking: "0",
 } as const;
 
 /**
- * The landing page's beat directory (`design/landing/LandingEn.dc.html`,
- * the "Beats" section; ADR 0026, sections 3 and 4; #485): no token's usage
- * names these roles. The big card's two columns, Delta napping on its top
- * edge (the card leaves `catRise` above its frame, so the drawing stays in
- * the component's box), the beat's name, its line, the three figures, the
- * tallest wave and the next two with their heights, and the small cards'
- * names. The kicker takes the boards' 18px, not the `kicker` style's 22px
- * (owner, 2026-12-10, #528). Chinese and
- * Japanese take their boards' lead (26px, line 1.3). The values copy the
- * board, not the type styles, on purpose: a later change to those styles
- * does not reach this component.
+ * A beat's name on its card on the landing page (ADR 0026, sections 3 and 4;
+ * #485; `design/landing/LandingEn.dc.html`, the "Beats" section).
  */
 export const BEAT_CARD = {
-  infoColumn: "300px",
-  boardColumn: "320px",
-  catWidth: "150px",
-  catRight: "36px",
-  catRise: "62px",
-  nameMin: "36px",
-  nameFluid: "4vw",
-  nameMax: "52px",
-  nameLine: "1.1",
-  nameTracking: "-0.03em",
-  lineSize: "19px",
-  figureSize: "56px",
-  figureLine: "0.8",
-  figureTracking: "-0.04em",
-  kickerSize: "18px",
-  leadSize: "30px",
-  leadLine: "1.05",
-  leadTracking: "-0.03em",
-  cjkLeadSize: "26px",
-  cjkLeadLine: "1.3",
-  rowSize: "20px",
-  rowLine: "1.3",
-  /** The boards' 700: between the type styles' 600 and 800, none of which names this role. */
-  rowWeight: "700",
-  heightSize: "30px",
-  heightLine: "1",
   tileNameSize: "28px",
   tileNameLine: "1.2",
-  /** The narrowest small card before the row drops a column (the boards: three across, one under 760px). */
-  tileMin: "220px",
 } as const;
 
 /**
@@ -682,13 +497,10 @@ export const TOPIC = {
   body: "20px",
   bodyPhone: "17px",
   bodyLine: "1.8",
-  timeColumn: "130px",
-  sourceColumn: "200px",
 } as const;
 
 /**
- * "What happened" on the topic page (#127). `tokens.test.ts` checks each
- * against its board.
+ * "What happened" on the topic page (#127).
  *
  * - `phoneSize`: the summary on phones (board 04: 19px); on desktop it is
  *   `lead-body`, whose usage names it.
@@ -711,34 +523,11 @@ export const SUMMARY = {
 } as const;
 
 /**
- * The clippings (#128). `shadow` is the `shadow-clip` token's offsets without
- * its colour: hovered, the same shadow in `red` (the token's usage, "悬停时投影
- * 颜色换成 red"). `odd` and `even` are the Clipping README's turns, "奇数张
- * 旋转 -0.5°，偶数张 +0.6°". `column`, the width a column needs, and
- * `legend`, the rail's two sample tiles, are board 03's (`columns: 2 300px`,
- * `width: 22px`). `tokens.test.ts` checks that they still say so.
- */
-export const CLIPPINGS = {
-  shadow: "5px 5px 0",
-  odd: "-0.5deg",
-  even: "0.6deg",
-  column: "300px",
-  legend: "22px",
-} as const;
-
-/**
- * The clippings that show before "Read all N echoes" (#128): one screen of
- * them, the six boards 03 and 04 draw. `tokens.test.ts` counts them.
- */
-export const CLIPPINGS_SCREEN = 6;
-
-/**
  * The search page (#142), as boards 26 (`Search2`), 27 (`Search2Mobile`) and
  * 28 (`SearchNone2`) draw it; no token's usage names these roles. The other
  * sizes are tokens: a wave's title is `headline-3` (its usage: a wave going
  * out drops to weight 500), an echo's `clip-headline`, the sentence under
- * the box `lead-body`'s size. `tokens.test.ts` checks that the boards still
- * say so.
+ * the box `lead-body`'s size.
  *
  * - `query`, `queryPhone`, `queryWeight`, `queryTracking`, `queryLine`,
  *   `queryPadding`: the search box's text (`.q`, `font-size: 84px` and
@@ -771,10 +560,7 @@ export const SEARCH = {
   queryLine: "1",
   queryPadding: "6px",
   queryBasis: "320px",
-  summaryPhone: "19px",
   measure: "34em",
-  wavePhone: "22px",
-  echoPhone: "20px",
   number: "24px",
   numberLine: "1.2",
   mark: "1px",
@@ -799,8 +585,7 @@ export const SEARCH_ECHOES_FIRST = 3;
 /**
  * The empty state's widest line (#137): the component's preview,
  * `design/system/components/EmptyState/preview.html`, sets
- * `max-width:34em`; its README gives no width. `tokens.test.ts` checks that
- * the preview still says so.
+ * `max-width:34em`; its README gives no width.
  */
 export const EMPTY_STATE = {
   measure: "34em",
@@ -828,56 +613,19 @@ export const TWO_COLUMNS_FROM = "960px";
 export const THREE_COLUMNS_FROM = "1200px";
 
 /**
- * The ebb notice's ripple: design system README, "数据驱动的规则",
- * "启事波纹振幅 | 浪高 ÷ 200 × 16，最小 2" (amplitude = height ÷ 200 × 16, at
- * least 2), and "图和动效清单", "退潮启事 | 波纹缓慢流动；左栏有落日插画 |
- * 9 秒一循环" (the ripple drifts slowly, one cycle in 9 seconds).
- * `tokens.test.ts` checks that the README still says so. The amplitude is in
- * the ripple's own drawing units, a 240 × 40 board as on boards 01 and 02.
- */
-export const RIPPLE = {
-  per: 200,
-  scale: 16,
-  min: 2,
-  cycle: "9s",
-} as const;
-
-/**
  * Drawn lines in illustrations: design system README, "插画风格", "线宽 2 到
  * 3px" (a line of 2 to 3px). Board 01 draws the ebb notices' ripple and the
- * sunset at 2.5. `tokens.test.ts` checks that the README still says so and
- * that the value is in that range.
+ * sunset at 2.5.
  */
 export const ILLUSTRATION = {
   stroke: "2.5px",
 } as const;
 
 /**
- * A row of the Changes page (#134): `design/system/components/ChangeRow/`,
- * whose preview draws the tag `.kd{… border:2px solid var(--ink); …
- * padding:1px 10px …}` (`tagBorder`, `tagPadding`), the Withdrawn tag
- * `border-style:double;border-width:4px; … padding:0 9px` (`tagDouble`,
- * `tagDoublePadding`: the frame is 2px thicker and the padding 1px less, so
- * this tag is 2px taller than the others and its text sits 1px further in)
- * and the tag's column `.k{flex:0 0 170px}` (`tag`), as boards 11 and 12 do.
- * Boards 11 and 12 draw the title's column at `flex: 1 1 300px` (`main`);
- * here it is the basis of the title and the time together. `tokens.test.ts`
- * checks that they still say so.
- */
-export const CHANGE_ROW = {
-  tag: "170px",
-  main: "300px",
-  tagBorder: "2px",
-  tagPadding: "1px 10px",
-  tagDouble: "4px",
-  tagDoublePadding: "0 9px",
-} as const;
-
-/**
  * The mascots' own two colours (#146): `design/system/components/Mascot/README.md`,
  * "海鸥的白是纯白 `#FFFFFF`，粉色是 `#FF7A5C`，都只用在吉祥物身上" (the gull's
  * white is pure white, the pink `#FF7A5C`, both only on the mascots). The
- * same in both themes. `tokens.test.ts` checks that the README still says so.
+ * same in both themes.
  */
 export const MASCOT_COLORS = {
   white: "#FFFFFF",
@@ -886,7 +634,7 @@ export const MASCOT_COLORS = {
 
 /**
  * The width each mascot pose is drawn at on board 33 (`Mascots2`, #146); the
- * design system gives none. `tokens.test.ts` checks the board.
+ * design system gives none.
  */
 export const MASCOT_WIDTH = {
   deltaNapping: "200px",
@@ -914,7 +662,6 @@ export const MASCOT_WIDTH = {
  * "英文用斜体的地方改用字重 500" (where English uses italic, weight 500
  * instead); board 35 says the same. Their headings: "标题行高 1.16 到 1.3，
  * 字距 0" (a line of 1.16 to 1.3, no tracking); the tightest of the range.
- * `tokens.test.ts` checks that the README still says so.
  *
  * The rest are the Chinese and Japanese pages' own type rules (#147), set
  * on `<html lang="zh|ja">` by `styles/base.css`. From the design system
@@ -967,8 +714,7 @@ export const CJK = {
  * `messageWeight` the weight of an error message (`font-weight: 600`).
  * Taken as drawn (agent's choice, #145). `letterGull` is Breaker carrying a
  * letter beside the landing page's form (`design/landing/LandingEn.dc.html`,
- * `width: 104px`; ADR 0026, section 12; #487). `tokens.test.ts` checks that
- * the boards still say so.
+ * `width: 104px`; ADR 0026, section 12; #487).
  *
  * The reports to get are three small drawn newspapers (owner, 2026-12-27;
  * `design/newspaper/README.md`): `paper` and `paperHeight` one sheet's
@@ -997,7 +743,6 @@ export const SUBSCRIBE = {
  * names these. `measure` is the longest a line of body text may be
  * (`max-width: 36em`, which the issue also states); `indent` the list's
  * inset (`padding-left: 1.2em`). Taken as drawn (agent's choice, #150).
- * `tokens.test.ts` checks that the boards still say so.
  */
 export const TEXT_PAGE = {
   measure: "36em",
@@ -1029,7 +774,6 @@ export const DOCS_PAGE = {
  * Breaker seen from the front or on his post, which boards 36 to 38
  * (`Confirmed2.dc.html`, `Confirmed2Mobile.dc.html`, `Expired2.dc.html`,
  * #148) draw narrower than the flying one (`width: 150px`, `width: 90px`).
- * `tokens.test.ts` checks the boards.
  */
 export const MAIL_ANSWER = {
   art: "200px",
@@ -1054,7 +798,6 @@ export const MAIL_ANSWER = {
  *   option's top, level with the name's first line (`width: 22px; height:
  *   22px; margin: 3px 0 0`).
  * - `languageWidth`: the language list's widest (`max-width: 280px`).
- * `tokens.test.ts` checks the boards.
  */
 export const SUBSCRIPTION_PREFS = {
   art: "150px",
@@ -1074,7 +817,7 @@ export const SUBSCRIPTION_PREFS = {
  * names a card's text, so sizes, lines and tracking are the boards'; the
  * weights are the tokens' (`masthead`, `headline-lead` and `wave-number`,
  * which the boards agree with). A line the boards leave to inherit is
- * `body`'s. `tokens.test.ts` checks the values against the boards.
+ * `body`'s.
  *
  * Not on the boards (agent's proposals, #129):
  * - `headlineMin`, `headlineBottom`: the size a long headline shrinks to
@@ -1173,7 +916,6 @@ export const SHARE_CARD = {
  * paper, the band and the header's rule are the topic card's
  * (`SHARE_CARD.landscape`); these are what board 47 adds. No type style's
  * usage names a card's text, so sizes, lines and tracking are the board's.
- * `tokens.test.ts` checks them against it.
  *
  * Weights: the board sets "waves up" and the score's words at 800 and the
  * front page's headlines at 700. The cards' display files hold weight 900
@@ -1219,25 +961,6 @@ export const SITE_CARD = {
     headline: 30,
     headlineLine: 1.15,
   },
-  record: {
-    top: 124,
-    gap: 14,
-    kicker: 26,
-    score: 150,
-    scoreLine: 0.8,
-    scoreWidth: 360,
-    scoreGap: 24,
-    held: 40,
-    heldLine: 1.1,
-    heldPadding: 6,
-    mark: 28,
-    markGap: 6,
-    marksWidth: 760,
-    markRows: 2,
-    none: 76,
-    noneLine: 0.98,
-    noneTracking: -0.03,
-  },
   about: {
     top: 130,
     gap: 18,
@@ -1251,7 +974,7 @@ export const SITE_CARD = {
 } as const;
 
 /**
- * The sources page and a source's own page (#136), boards 15, 16, 22 and 23.
+ * The sources list (#136), boards 15 and 16.
  * From `design/system/components/SourceRow/README.md`: `bar`, "横条高 12px"
  * (the bar is 12px high). The rest the design system does not state, from
  * the boards, which agree on them (agent's choice to take them as drawn):
@@ -1260,16 +983,6 @@ export const SITE_CARD = {
  *   and 16. No type style names a list row's name.
  * - `nameColumn`, `countColumn`, `statusColumn`: a row's three parts,
  *   `flex: 1 1 260px`, `flex: 1 1 200px` and `flex: 0 0 190px` on board 15.
- * - `figure`, `figureWeight`, `figureLine`: the figures under a source's
- *   title, `font-size: 26px; font-weight: 800; line-height: 1.1` on boards
- *   22 and 23; `figureColumn`, `figurePhoneColumn`: their grid's
- *   `minmax(220px, 1fr)` and `minmax(150px, 1fr)`.
- * - `scans`: the scan strip's widest, `max-width: 522px` on board 22.
- * - `echoTime`, `echoNote`: an echo row's time and note, `flex: 0 0 60px`
- *   and `flex: 0 0 250px` on board 22; `echoPhone`, its headline on board
- *   23, `font-size: 20px` (desktop: the `clip-headline` style).
- * - `membersColumn`, `memberPad`: "Who is inside", `columns: 2 260px` and
- *   each name's `padding: 10px 0` on board 22 (board 23: one column).
  */
 export const SOURCES = {
   bar: "12px",
@@ -1277,17 +990,6 @@ export const SOURCES = {
   nameColumn: "260px",
   countColumn: "200px",
   statusColumn: "190px",
-  figure: "26px",
-  figureWeight: "800",
-  figureLine: "1.1",
-  figureColumn: "220px",
-  figurePhoneColumn: "150px",
-  scans: "522px",
-  echoTime: "60px",
-  echoNote: "250px",
-  echoPhone: "20px",
-  membersColumn: "260px",
-  memberPad: "10px",
 } as const;
 
 /**
@@ -1309,7 +1011,6 @@ export const SOURCES = {
  *   `font:500 15px var(--font-body)`.
  * - `number`: a settings row's number field (#140), the board's
  *   `.in{…width:110px}`.
- * `tokens.test.ts` checks that the board and the preview still say so.
  */
 export const DESK = {
   barHeight: "68px",
@@ -1337,7 +1038,6 @@ export const DESK = {
  *   beside it, `flex: 0 0 400px`.
  * - `count`: a count of Subscribers, `font-size: 44px`.
  * - `field`: a short field's width, `flex: 0 0 320px`.
- * `tokens.test.ts` checks that the board still says so.
  */
 export const DESK_MAIL = {
   measure: "1100px",
@@ -1360,8 +1060,6 @@ export const DESK_MAIL = {
  *   tracking (`0.95`, `900`, `-0.03em`) are `headline-lead`'s. On phones
  *   the page header's `PAGE_HERO.titlePhone`, since board 45 has no phone
  *   width.
- *
- * `tokens.test.ts` checks that the board still says so.
  */
 export const DESK_SIGN_IN = {
   rail: "200px",
@@ -1383,8 +1081,7 @@ export const DESK_SIGN_IN = {
  *   font-weight: 800; line-height: 1.15`, in the display face.
  *
  * The page's title is the sign-in page's (`DESK_SIGN_IN.title`, the same
- * 64px at `headline-lead`). `tokens.test.ts` checks that the board still
- * says so.
+ * 64px at `headline-lead`).
  */
 export const DESK_SETUP = {
   rail: "240px",
@@ -1400,7 +1097,6 @@ export const DESK_SETUP = {
  * The about page (#132), boards 09 (`About2.dc.html`) and 10
  * (`About2Mobile.dc.html`): no token's usage names these roles, and the
  * boards agree on them (agent's choice to take them as drawn).
- * `tokens.test.ts` checks that the boards still say so.
  *
  * - `panelBorder`: the frame round each comic drawing, `.panel
  *   svg{border:2px solid var(--ink)…}`.
@@ -1433,7 +1129,6 @@ export const ABOUT = {
  *   on a phone it is `space-4` all round (`padding: 16px`).
  * - `gapX`: between the sentence and the buttons (`gap: 14px 32px`).
  * - `gapY`: the same gap when they stack.
- * `tokens.test.ts` checks the board.
  */
 export const CONSENT_BAR = {
   button: "132px",

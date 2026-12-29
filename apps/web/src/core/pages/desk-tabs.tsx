@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The content of the desk's tabs (#140, board 24): what an editor
  * does in the desk.
@@ -24,10 +24,12 @@
  * Text that comes from the content (topic titles, reasons, notes, echo
  * titles) is shown as stored, in its own language.
  */
+
 import { type Language, LanguageSchema } from "@bd/contracts";
 import type {
   DeskDeletableList,
   DeskDeleteFilter,
+  DeskEchoChecks,
   DeskScan,
   DeskSettingIssue,
   DeskSettingsView,
@@ -49,16 +51,18 @@ import {
   type DeskTableRow,
   WhatHappened,
 } from "@bd/ui/patterns";
-import { Button, Notice } from "@bd/ui/primitives";
-import type { JSX } from "dicra/jsx-runtime";
+import { Notice } from "@bd/ui/primitives";
+import { Button } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import { LANGUAGE_NAMES, STRINGS, type StringKey, type Translate } from "../strings/index.ts";
-import { dicraWords } from "./dicra-words.ts";
+import { dicranumWords } from "./dicranum-words.ts";
 import { chainWarnings, type SummariesOutcome, summariesForm } from "./setup-summaries.tsx";
 
 /** Where each tab's forms post. */
 export const TAB_PATHS = {
   settings: "/admin/tab/settings",
   topic: "/admin/tab/topic",
+  restore: "/admin/tab/restore",
   correction: "/admin/tab/correction",
   delete: "/admin/tab/delete",
   chains: "/admin/tab/chains",
@@ -81,6 +85,8 @@ export interface DeskData {
   scans: DeskScan[];
   /** Where first-run setup stands (#153): the Settings tab changes its summaries choice. */
   setup?: DeskSetup;
+  /** What the belonging check found lately (ADR 0047). */
+  checks?: DeskEchoChecks;
   /** The Topics tab's deletion filter, when one was asked for, and what it found (#460). */
   deleting?: { filter: DeskDeleteFilter; found: DeskDeletableList };
 }
@@ -210,8 +216,16 @@ const MAIL_ROWS = [
   min: number;
 }[];
 
+/** The belonging check's modes (ADR 0047), as `belongMode` takes them. */
+const BELONG_MODES = [
+  { value: "record", label: "desk.bmRecord" },
+  { value: "apply", label: "desk.bmApply" },
+  { value: "off", label: "desk.bmOff" },
+] as const satisfies readonly { value: string; label: StringKey }[];
+
 /** The keys the tab's form can change. */
 export const SETTINGS_KEYS = [
+  "belongMode",
   "runIntervalMinutes",
   ...ROWS.map((r) => r.key),
   ...KEEP_ROWS.map((r) => r.key),
@@ -381,6 +395,19 @@ export function settingsTab(
           );
         })}
         <DeskRow
+          id="set-belongMode"
+          label={t("desk.bmL")}
+          help={issue("belongMode") ? t("desktab.refused") : t("desk.bmH")}
+          controls={[
+            {
+              kind: "select",
+              name: "belongMode",
+              value: value("belongMode"),
+              options: BELONG_MODES.map((m) => ({ value: m.value, label: t(m.label) })),
+            },
+          ]}
+        />
+        <DeskRow
           id="set-languages"
           label={t("desk.lgL")}
           fixed={t("desk.lgE")}
@@ -459,7 +486,7 @@ export function settingsTab(
           placeholder={t("desktab.groupsFindHint")}
           rows={data.groups.map((g) => `group-${g.id}`)}
           count={STRINGS[lang]["desktab.groupsCount"]}
-          words={dicraWords(lang)}
+          words={dicranumWords(lang)}
         />
         {data.groups.map((g) => (
           <DeskRow
@@ -478,7 +505,7 @@ export function settingsTab(
           />
         ))}
         <p>
-          <Button type="submit" variant="solid">
+          <Button type="submit" kind="main">
             {t("desk.save")}
           </Button>{" "}
           <Button href="/admin/settings">{t("desk.hist")}</Button>
@@ -510,7 +537,7 @@ function languageOptions() {
 
 // ---------------------------------------------------------------- Topics
 
-const topicTitle = (topic: DeskTopic, lang: Language) => {
+const topicTitle = (topic: Pick<DeskTopic, "titles" | "name">, lang: Language) => {
   const title = pick(topic.titles, lang);
   return title === undefined ? { text: topic.name } : { text: title.text, lang: title.lang };
 };
@@ -665,6 +692,90 @@ function DeleteSection(props: { t: Translate; data: DeskData }): JSX.Element {
   );
 }
 
+/**
+ * The belonging check (ADR 0047): how many echoes it looked at, and those it
+ * found not to belong, by topic, each with a box to put it back.
+ */
+function ChecksSection(props: {
+  t: Translate;
+  lang: Language;
+  data: DeskData;
+}): JSX.Element | null {
+  const { t, lang, data } = props;
+  const checks = data.checks;
+  if (checks === undefined) return null;
+  const mode = data.settings.current.belongMode;
+  return (
+    <>
+      <h2>{t("desktab.ckT")}</h2>
+      <p>
+        {t(
+          mode === "apply"
+            ? "desktab.ckApply"
+            : mode === "off"
+              ? "desktab.ckOff"
+              : "desktab.ckRecord",
+        )}
+      </p>
+      <p>
+        {t("desktab.ckCount", {
+          days: checks.days,
+          checked: checks.checked,
+          off: checks.off,
+          restored: checks.restored,
+        })}
+      </p>
+      {checks.topics.map((topic) => {
+        const title = topicTitle(topic, lang);
+        const open = topic.echoes.filter((e) => e.state !== "restored");
+        const back = topic.echoes.filter((e) => e.state === "restored");
+        return (
+          <form method="post" action={TAB_PATHS.restore}>
+            {hidden({ topic: topic.id })}
+            <h3 {...(title.lang === undefined ? {} : { lang: title.lang })}>
+              <a href={topicHref(topic.slug)}>{title.text}</a>
+            </h3>
+            {topic.doubtful ? <p>{t("desktab.ckDoubt")}</p> : null}
+            {open.length === 0 ? null : (
+              <>
+                <DeskField
+                  id={`check-${topic.id}`}
+                  label={t("desktab.ckL")}
+                  control={{
+                    kind: "checks",
+                    name: "echo",
+                    options: open.map((e) => ({
+                      value: e.id,
+                      label: `${e.title} · ${e.group} · ${t(
+                        e.state === "removed" ? "desktab.ckRemoved" : "desktab.ckRecorded",
+                      )}`,
+                      lang: e.lang,
+                    })),
+                  }}
+                />
+                <p>
+                  <Button type="submit">{t("desktab.ckB")}</Button>
+                </p>
+              </>
+            )}
+            {back.length === 0 ? null : (
+              <DeskList
+                items={back.map((e) => ({
+                  id: `back-${e.id}`,
+                  title: e.title,
+                  lang: e.lang,
+                  badge: t("desktab.ckRestored"),
+                  lines: [e.group],
+                }))}
+              />
+            )}
+          </form>
+        );
+      })}
+    </>
+  );
+}
+
 /** A deletion about to be sent (#460): what it takes, then the button that sends it. */
 function DeletePreview(props: { t: Translate; preview: DeletionPreview }): JSX.Element {
   const { t, preview } = props;
@@ -745,7 +856,7 @@ function StepForm(props: {
         {hidden({ ...base, step: "send" })}
         <p>{t("desktab.imageI")}</p>
         <p>
-          <Button type="submit" name="hidden" value="1" variant="solid">
+          <Button type="submit" name="hidden" value="1" kind="main">
             {t("desktab.imageHide")}
           </Button>{" "}
           <Button type="submit" name="hidden" value="0">
@@ -765,7 +876,7 @@ function StepForm(props: {
           control={{ kind: "text", name: "name", value: step.name ?? topic.name, required: true }}
         />
         <p>
-          <Button type="submit" variant="solid">
+          <Button type="submit" kind="main">
             {t("desktab.renameB")}
           </Button>
         </p>
@@ -926,6 +1037,7 @@ export function topicsTab(
           />
         </>
       )}
+      <ChecksSection t={t} lang={lang} data={data} />
       <DeleteSection t={t} data={data} />
     </>
   );
@@ -958,11 +1070,9 @@ export function correctionsTab(
       >
         {form.action === "correct" ? (
           <Notice
-            correction={{
-              title: t("summary.correction", { when: when(now) }),
-              text,
-              kept: t("summary.correction.kept"),
-            }}
+            title={t("summary.correction", { when: when(now) })}
+            text={text}
+            kept={t("summary.correction.kept")}
           />
         ) : (
           <WhatHappened
@@ -1040,7 +1150,7 @@ export function correctionsTab(
           control={{ kind: "textarea", name: "note", value: form?.note ?? "", rows: 4 }}
         />
         <p>
-          <Button type="submit" variant="solid">
+          <Button type="submit" kind="main">
             {t("desk.fxB")}
           </Button>
         </p>
@@ -1161,7 +1271,7 @@ export function scansTab(
         rows={data.scans.map((scan) => scanRow(t, scan))}
         search={{ label: t("desktab.search"), placeholder: t("desktab.rnFind") }}
         choice={{ column: "state", label: t("desktab.rnC.state") }}
-        words={{ ...dicraWords(lang), none: t("desktab.noRow") }}
+        words={{ ...dicranumWords(lang), none: t("desktab.noRow") }}
       />
     </>
   );

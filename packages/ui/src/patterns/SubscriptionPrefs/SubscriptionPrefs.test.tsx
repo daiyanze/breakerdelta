@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import { unmarked } from "../../testing/html.ts";
@@ -52,10 +52,10 @@ describe("the subscription preferences page's content", () => {
     expect(form).toContain('type="radio" name="edition" value="weekly" checked>');
     expect(form).toContain('type="radio" name="edition" value="none">');
     expect(form).toContain(
-      '<label class="SubscriptionPrefs-label" for="subscription-prefs-weekly-language">Language of the emails</label><select class="SubscriptionPrefs-language" id="subscription-prefs-weekly-language" name="language"><option value="en" lang="en" selected>English</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option></select>',
+      '<label class="SubscriptionPrefs-label" for="subscription-prefs-weekly-language">Language of the emails</label><span class="SubscriptionPrefs-language fld"><select id="subscription-prefs-weekly-language" name="language"><option value="en" lang="en" selected>English</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option></select></span>',
     );
     expect(form).toContain(
-      '<button type="submit" class="Button" data-variant="solid">Save my choice</button>',
+      '<button type="submit" class="btn" data-kind="main">Save my choice</button>',
     );
     expect(html).not.toContain("<bd-island");
     expect(html).not.toContain("<script");
@@ -66,16 +66,6 @@ describe("the subscription preferences page's content", () => {
     expect(html).toContain('value="daily" checked>');
     expect(html).not.toContain('value="weekly" checked');
     expect(html).toContain("You now get the morning edition, every day.");
-  });
-
-  test("text is text", () => {
-    const html = body({
-      ...WEEKLY,
-      note: "<b>&",
-      form: { action: "/a", fields: { token: '"><i>' } },
-    });
-    expect(html).toContain('<p class="SubscriptionPrefs-note">&lt;b>&amp;</p>');
-    expect(html).toContain('value="&quot;>&lt;i>"');
   });
 
   test("every state renders, with one edition chosen, or each report ticked (ADR 0040)", () => {

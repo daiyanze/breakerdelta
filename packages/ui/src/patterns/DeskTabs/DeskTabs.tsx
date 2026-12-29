@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The desk's tabs and their panels (#139, board 24;
  * `design/system/components/DeskTabs`): a row of tabs under a heavy rule,
@@ -8,7 +8,7 @@
  * (`DeskTabs.island.tsx`); the panels are drawn here, on the server.
  * Styles: `DeskTabs.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import DeskTabsList from "./DeskTabs.island.tsx";
 
 export { type DeskTabLink, type DeskTabsListProps, moveTo } from "./DeskTabs.island.tsx";

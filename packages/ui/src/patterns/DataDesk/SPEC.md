@@ -8,10 +8,10 @@ category) and a cross table (category by week or day). An island: the
 fields narrow the rows in the browser. The server writes all of it, so the
 page reads without script, each wave's title a link to its page.
 
-The fields, the table and the charts are dicra's (ADR
+The fields, the table and the charts are dicranum's (ADR
 0046), in its newspaper theme; the page that shows this component renders
-`<Document dicra>`. dicra has no pivot table: `desk.ts` cross-tabulates
-the rows and the result goes to dicra's table. `desk.ts` is pure (rows in,
+`<Document dicranum>`. dicranum has no pivot table: `desk.ts` cross-tabulates
+the rows and the result goes to dicranum's table. `desk.ts` is pure (rows in,
 rows out) and has its own tests.
 
 ## Design
@@ -22,7 +22,7 @@ rows out) and has its own tests.
 - Tokens: `ink`, `ink-2`, `hair`, `blue`, `rule-thin`, `space-3` to
   `space-6`, the `display` face, `small`, the front sheet's
   `--front-sheet-sub` and `--front-sheet-title-line`,
-  `control-min-height`. dicra's parts take their colours from its
+  `control-min-height`. dicranum's parts take their colours from its
   newspaper theme, which reads the same tokens.
 
 ## Props
@@ -59,7 +59,7 @@ Finished strings in the page's language; JSON only, as for every island.
   last 7 days as a full dot, of the 7 days before as a hollow one). The
   page gives the companies and decides what names one; this component
   only counts.
-- `words`: what dicra's parts say (paging, the date picker, the menus).
+- `words`: what dicranum's parts say (paging, the date picker, the menus).
   A text with a `{name}` is filled in the browser, since a function
   cannot be a prop of an island.
 
@@ -74,5 +74,5 @@ Finished strings in the page's language; JSON only, as for every island.
 
 - Do not add a number the code did not compute (invariant 1): the desk
   counts and sums the rows it is given, nothing else.
-- Do not import dicra anywhere but in a pattern of `@bd/ui`.
+- Do not import dicranum anywhere but in a pattern of `@bd/ui`.
 - Do not pass a function or a `VNode` as a prop.

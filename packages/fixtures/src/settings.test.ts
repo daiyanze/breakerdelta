@@ -7,13 +7,8 @@ describe("settings defaults (#16)", () => {
     const d = SettingsSchema.parse({});
     expect(d.waveThreshold).toBe(3);
     expect(d.halfLifeHours).toBe(24);
-    // Wave height (#28): these keep the scaffold's formula until the owner chooses.
-    expect(d.heightScale).toBe(10);
-    expect(d.sourceBonus).toBe(0.5);
-    expect(d.maxEchoesPerGroup).toBe(0);
-    // v2 (#676, owner 2026-12-15): group heat, per participant, calm after 4 days.
+    // #676, owner 2026-12-15: group heat, calm after 4 days.
     expect(d.heatNormalisation).toBe("group");
-    expect(d.heightPerParticipant).toBe(true);
     expect(d.roleWeights).toEqual({ editorial: 1, relay: 0.6, signal: 0.3 });
     expect(d.calmAfterDays).toBe(4);
     expect([d.momentumHours, d.risingNewParticipants]).toEqual([6, 2]);

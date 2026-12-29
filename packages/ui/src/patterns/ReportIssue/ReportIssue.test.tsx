@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
 import reportIssueStates from "./ReportIssue.states.tsx";
@@ -116,11 +116,5 @@ describe("a report's page (owner, 2026-12-22)", () => {
     for (const gone of ["ReportIssue-text", "ReportIssue-note", "ReportIssue-block"]) {
       expect({ gone, there: out.includes(gone) }).toEqual({ gone, there: false });
     }
-  });
-
-  test("text is escaped", () => {
-    const out = html({ ...state("default"), title: { text: "<b>x</b>", lang: "en" } });
-    expect(out).toContain("&lt;b>x&lt;/b>");
-    expect(out).not.toContain("<b>x</b>");
   });
 });

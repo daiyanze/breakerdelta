@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The search page (#142, boards 26 to 28): `/search?q=…`, the query in the
  * URL so a result page can be shared. The search box is the page's header;
@@ -35,7 +35,7 @@ import {
 } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { SEARCH_ECHOES_FIRST } from "@bd/ui/tokens";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -322,9 +322,9 @@ async function results(
   }
   const list = countList(result.counts, t);
   const filter = (section: SearchSectionId | null, label: string) => ({
+    value: section ?? "all",
     href: searchHref(query, section, lang, meta),
     label,
-    current: section === only,
   });
   const { groups } = await q.sources();
   return {
@@ -335,6 +335,7 @@ async function results(
       ),
       filters: {
         label: t("search.filter"),
+        now: only ?? "all",
         items: [
           filter(null, t("search.filter.all")),
           ...SEARCH_SECTIONS.map((s) =>

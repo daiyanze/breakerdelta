@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { FONT_FILES } from "../tokens/index.ts";
 import {
@@ -19,7 +19,9 @@ describe("Document and renderDocument", () => {
         <p>x</p>
       </Document>,
     );
-    expect(html).toStartWith('<!doctype html><html lang="ja"><head><meta charset="utf-8">');
+    expect(html).toStartWith(
+      '<!doctype html><html lang="ja" data-ui="newspaper"><head><meta charset="utf-8">',
+    );
     expect(html).toContain("<title>T</title>");
     expect(html).toContain("<body><p>x</p></body></html>");
     expect(html).not.toContain("data-theme");
@@ -75,17 +77,14 @@ describe("Document and renderDocument", () => {
     expect(marked.some((f) => f.style === "italic")).toBe(true);
   });
 
-  test("a page with dicra's components links its stylesheet and names the theme; no other page does (ADR 0046)", () => {
-    const html = (dicra?: true) =>
-      renderDocument(
-        <Document lang="en" title="T" {...(dicra === undefined ? {} : { dicra })}>
-          {null}
-        </Document>,
-      );
-    expect(html(true)).toContain('<html lang="en" data-ui="newspaper">');
-    expect(html(true)).toContain(`<link rel="stylesheet" href="${CLIENT.dicra}">`);
-    expect(html()).not.toContain("dicra");
-    expect(html()).not.toContain("data-ui");
+  test("every page links dicranum's stylesheet and names its newspaper theme (ADR 0046)", () => {
+    const html = renderDocument(
+      <Document lang="en" title="T">
+        {null}
+      </Document>,
+    );
+    expect(html).toContain('<html lang="en" data-ui="newspaper">');
+    expect(html).toContain(`<link rel="stylesheet" href="${CLIENT.dicranum}">`);
   });
 
   test("a theme sets data-theme on <html>", () => {
@@ -94,7 +93,7 @@ describe("Document and renderDocument", () => {
         {null}
       </Document>,
     );
-    expect(html).toContain('<html lang="en" data-theme="dark">');
+    expect(html).toContain('<html lang="en" data-theme="dark" data-ui="newspaper">');
   });
 
   test("text and attributes are escaped by the renderer", () => {
@@ -103,7 +102,7 @@ describe("Document and renderDocument", () => {
         <a href={'x" onclick="y'}>{"<script>alert(1)</script>"}</a>
       </Document>,
     );
-    expect(html).toContain('<html lang="en&quot;">');
+    expect(html).toContain('<html lang="en&quot;" data-ui="newspaper">');
     expect(html).toContain("<title>&lt;script>&amp;</title>");
     expect(html).toContain('<a href="x&quot; onclick=&quot;y">&lt;script>alert(1)&lt;/script></a>');
     // Only the document's own two scripts: the theme script and the loader.

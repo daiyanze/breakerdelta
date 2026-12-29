@@ -1,0 +1,37 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Aurora",
+    "known": [
+      "Aurora 5 phone announced with a folding screen",
+      "Aurora 5 hands-on: the fold is almost invisible"
+    ],
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Aurora 5 price and release date"
+      },
+      {
+        "id": "e2",
+        "title": "Aurora seen as far south as the coast last night"
+      },
+      {
+        "id": "e3",
+        "title": "Aurora 5 battery test"
+      },
+      {
+        "id": "e4",
+        "title": "Best places to photograph the aurora this winter"
+      },
+      {
+        "id": "e5",
+        "title": "Aurora 5 repair score is the lowest this year"
+      },
+      {
+        "id": "e6",
+        "title": "Aurora Theatre cancels its spring season"
+      }
+    ]
+  },
+  "expect": ["e2", "e4", "e6"]
+}

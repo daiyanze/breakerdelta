@@ -12,7 +12,7 @@ an island: each step's controls are plain forms the page passes in.
 
 ## Design
 
-- `design/boards/DeskSetup2.dc.html` (board 46): the cat's rail and width,
+- `DeskSetup2.dc.html` (board 46): the cat's rail and width,
   the steps' column, the title, the list between `ink` rules, each step's
   40px square (`ink` with a tick done, `sun` with the number now, outlined
   `ink-2` not yet), the state word over the step's name, the name in

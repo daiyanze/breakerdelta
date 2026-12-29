@@ -1,27 +1,16 @@
 /**
  * The changes step (M1-14, #30): the `wave_rising` and `went_flat` events
  * of this run, read from the `wave_points` the compute step wrote. Whether a
- * wave rose comes from `@bd/core` (`newParticipants`, `crossedRising`);
- * this step only reads the points and writes the events.
+ * wave rose is radar's; this step only reads the points and writes the
+ * events.
  *
  * - **went_flat:** the topic's point in this slot is `flat` and its point
  *   before is `up`.
- * - **wave_rising** (#676, v2 algorithm #679): the point in this slot is
- *   `up`, and its momentum (`new_participants`: participants that joined
- *   within `momentumHours` after it formed) reaches
- *   `risingNewParticipants` while the topic's previous point's did not (a
- *   point with none, an echo or flat point, or one written before migration
- *   0023, counts as not reaching it). One heat spike is no longer a rise:
- *   new participants are. `detail` is `{ from, to, newParticipants, hours }`,
- *   `from` the height 24 hours before when the wave was up then (null
- *   otherwise) and `to` this point's height.
- *   `risingPercent24h` no longer writes events (#676); the mail still uses
- *   it to word a 24-hour change.
- *
- * With `waveAlgorithm: radar` (ADR 0038, section 7) a wave rises when
- * radar's `rising` turns true: its `event_points` row in this slot says
- * rising and its row before does not. `went_flat` reads the points the
- * compute step mapped from radar's states, as above.
+ * - **wave_rising:** radar's `rising` turned true (ADR 0038, section 7): the
+ *   topic's `event_points` row in this slot says rising and its row before
+ *   does not. `detail` is `{ from, to, newParticipants, hours }`, `from` the
+ *   height 24 hours before when the wave was up then (null otherwise) and
+ *   `to` this point's height.
  *
  * `wave_formed` is not written here: the commit step (#34) writes it with
  * the first summary (owner's decision, 2026-11-24, #237 and #30).
@@ -30,7 +19,7 @@
  * unique indexes allow one of each type per topic and slot, so a retried or
  * resumed attempt inserts nothing new and returns the same output.
  */
-import { crossedRising, slotId, slotStart } from "@bd/core";
+import { slotId, slotStart } from "@bd/core";
 import { type Db, wavePoints } from "@bd/db";
 import { asc, eq, sql } from "drizzle-orm";
 import type { Step } from "./runner.ts";
@@ -58,7 +47,6 @@ interface Point {
   slot: string;
   state: string;
   height: number;
-  newParticipants: number | null;
 }
 
 /** The slot id of the minute 24 hours before `slot` starts; slot ids sort as text. */
@@ -78,15 +66,13 @@ const parse = (json: string | null): Point | null => (json === null ? null : JSO
 /** The topic's latest point before this one, as JSON. */
 const previous = sql<
   string | null
->`(SELECT json_object('slot', p.slot, 'state', p.state, 'height', p.height,
-    'newParticipants', p.new_participants)
+>`(SELECT json_object('slot', p.slot, 'state', p.state, 'height', p.height)
   FROM wave_points p WHERE p.topic_id = wave_points.topic_id AND p.slot < wave_points.slot
   ORDER BY p.slot DESC LIMIT 1)`;
 
 /** The topic's latest point at or before `cut`, as JSON. */
 const latestBy = (cut: string) =>
-  sql<string | null>`(SELECT json_object('slot', b.slot, 'state', b.state, 'height', b.height,
-    'newParticipants', b.new_participants)
+  sql<string | null>`(SELECT json_object('slot', b.slot, 'state', b.state, 'height', b.height)
     FROM wave_points b WHERE b.topic_id = wave_points.topic_id AND b.slot <= ${cut}
     ORDER BY b.slot DESC LIMIT 1)`;
 
@@ -136,21 +122,12 @@ export function changesStep(): Step {
     name: "changes",
     async run(ctx): Promise<ChangesOutput> {
       const { settings } = await readSettings(ctx.db, ctx.now());
-      const line = settings.risingNewParticipants;
       const rows = await pointsAt(ctx.db, ctx.slot);
 
       const wentFlat = rows.filter((r) => r.state === "flat" && r.prev?.state === "up");
 
-      // The previous point's momentum counts only when it was up.
-      const momentum = (p: { state: string; newParticipants: number | null } | null) =>
-        p !== null && p.state === "up" ? p.newParticipants : null;
-      const turned =
-        settings.waveAlgorithm === "radar" ? await radarRising(ctx.db, ctx.slot) : null;
-      const rising = rows.filter((r) =>
-        turned !== null
-          ? r.state === "up" && turned.has(r.topicId)
-          : r.state === "up" && crossedRising(momentum(r), momentum(r.prev), line),
-      );
+      const turned = await radarRising(ctx.db, ctx.slot);
+      const rising = rows.filter((r) => r.state === "up" && turned.has(r.topicId));
 
       const events = [
         ...rising.map((r) => ({

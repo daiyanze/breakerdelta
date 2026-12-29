@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The search page's header (#142, boards 26 to 28): a form whose large
  * search box is the header itself, the label above it as the page's one
@@ -12,9 +12,8 @@
  * title, which the page sets from the same counts (`apps/web`'s search
  * page). Styles: `SearchBox.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
-import { Filters, type FiltersProps } from "../../primitives/Filters/Filters.tsx";
+import { Button, type LinkTab, LinkTabs } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 
 export interface SearchBoxProps {
   /** The field's id, "search-q" unless the page has another search box (the catalog's has). */
@@ -32,7 +31,7 @@ export interface SearchBoxProps {
   /** How much matched, finished text; left out with no query or no result. */
   summary?: string;
   /** One filter per section, each with its count; left out with no result. */
-  filters?: FiltersProps;
+  filters?: { label: string; now: string; items: readonly LinkTab[] };
 }
 
 export function SearchBox(props: SearchBoxProps): JSX.Element {
@@ -65,7 +64,7 @@ export function SearchBox(props: SearchBoxProps): JSX.Element {
             value={props.query}
             autocomplete="off"
           />
-          <Button type="submit" variant="solid">
+          <Button type="submit" kind="main">
             {props.button}
           </Button>
         </form>
@@ -75,7 +74,7 @@ export function SearchBox(props: SearchBoxProps): JSX.Element {
           {props.summary}
         </p>
       )}
-      {props.filters === undefined ? null : <Filters {...props.filters} />}
+      {props.filters === undefined ? null : <LinkTabs kind="group" {...props.filters} />}
     </div>
   );
 }

@@ -1,12 +1,7 @@
 /** Model contracts: what a tool-less model call must return (ADR 0003). */
 import { z } from "zod";
 import { COMPANIES_MAX, CompanySchema, DEFAULT_COMPANIES } from "./companies.ts";
-import {
-  EDITION_DAYS_MAX,
-  LanguageSchema,
-  ModelLanguageSchema,
-  WaveAlgorithmSchema,
-} from "./shared.ts";
+import { EDITION_DAYS_MAX, LanguageSchema, ModelLanguageSchema } from "./shared.ts";
 
 /**
  * The base URL of Workers AI reached through the pipeline Worker's `AI`
@@ -349,13 +344,6 @@ export type GroupLabels = z.infer<typeof GroupLabelsSchema>;
 export const SettingsSchema = z.object({
   runIntervalMinutes: z.number().int().min(15).default(60),
   /**
-   * Which rules decide the board (ADR 0038). `radar` (default, owner's
-   * decision of 2026-12-18 after the comparison report): radar's event
-   * model decides. `v2`: the site's earlier topic rules decide, and radar's
-   * event model runs beside them in shadow; deleted one release later.
-   */
-  waveAlgorithm: WaveAlgorithmSchema.default("radar"),
-  /**
    * The board's order under radar (owner, 2026-12-21): `rise`, by each
    * wave's largest heat gain over `riseHours` (`riseScores` in `@bd/core`),
    * or `heat`, by heat now (radar's own digest order).
@@ -372,12 +360,6 @@ export const SettingsSchema = z.object({
   radarParams: z.record(z.string().min(1), z.unknown()).default({}),
   waveThreshold: z.number().int().min(2).default(3),
   halfLifeHours: z.number().positive().default(24),
-  /** Wave height: multiplies the whole height (#28). */
-  heightScale: z.number().positive().max(1000).default(10),
-  /** Wave height: extra weight per independent source after the first (#28). */
-  sourceBonus: z.number().min(0).max(10).default(0.5),
-  /** Wave height: echo scores counted per fetch group, highest first. 0: all (#28). */
-  maxEchoesPerGroup: z.number().int().min(0).max(100).default(0),
   /**
    * Wave height: "group" divides heat by the group's reference heat (#28).
    * Default "group" since #676 (v2 algorithm, owner 2026-12-15): a busy
@@ -386,13 +368,6 @@ export const SettingsSchema = z.object({
   heatNormalisation: z.enum(["none", "group"]).default("group"),
   /** Wave height: the percentile of a group's recent heat used as its reference under "group" (#28). */
   heatReferencePercentile: z.number().int().min(50).max(100).default(90),
-  /**
-   * Wave height (#676, v2 algorithm #679): each participant counts only its
-   * best echo, weighed by its group's role (`roleWeights`), and the source
-   * bonus counts participants. false: the v1 formula, every echo by fetch
-   * group.
-   */
-  heightPerParticipant: z.boolean().default(true),
   /** Wave height (#676): an echo's weight by its group's role (`groupRoles`). */
   roleWeights: z
     .object({
@@ -414,7 +389,7 @@ export const SettingsSchema = z.object({
   momentumHours: z.number().int().min(1).max(72).default(6),
   /**
    * Momentum (#676): a wave is rising when at least this many participants
-   * joined it within `momentumHours` (`newParticipants` in `@bd/core`).
+   * joined it within `momentumHours` (radar's momentum).
    */
   risingNewParticipants: z.number().int().min(1).max(20).default(2),
   rewriteAfterNewEchoes: z.number().int().positive().default(5),
@@ -552,24 +527,24 @@ export const SettingsSchema = z.object({
   /** Echoes of a topic the scorer is shown at most: the earliest ones, by first sighting. */
   attentionEchoes: z.number().int().min(1).max(50).default(12),
   /**
-   * Early signals (#677, v2 algorithm #679): a topic not yet a wave is shown
-   * as an early signal when its attention score is at least this. 0: no
-   * early signals and no scoring call for them. Owner, 2026-12-15.
+   * The belonging check (ADR 0047): before a topic forms a wave, and when
+   * echoes join one, the model says which of its echoes are not part of the
+   * story. `off`: no check. `record`: the answers are stored and shown on
+   * the desk, nothing else changes. `apply`: code takes those echoes out
+   * before it counts sources. Owner, 2026-12-29: `record` first.
    */
-  earlyThreshold: z.number().int().min(0).max(100).default(70),
-  /** Early signals (#677): the most attention calls a run spends on early candidates. */
-  earlyScoresPerRun: z.number().int().min(0).max(200).default(20),
+  belongMode: z.enum(["off", "record", "apply"]).default("record"),
+  /** Belonging calls per run at most; topics about to form go first. */
+  belongPerRun: z.number().int().min(1).max(200).default(6),
+  /** Echoes one belonging call asks about at most: the earliest unchecked ones. */
+  belongEchoes: z.number().int().min(1).max(50).default(20),
+  /** Echoes already found to belong that a belonging call is shown at most, by title. */
+  belongKnown: z.number().int().min(0).max(20).default(6),
   /**
-   * Early signals (#677): fetch groups whose echo makes a topic an early
-   * candidate by itself: first-hand announcements (official blogs, GitHub
-   * releases, OpenRouter's new models).
+   * With `apply`, the runs a topic about to form waits at most since its
+   * last answer; after them it forms by the other rules. 0: no wait.
    */
-  earlyGroups: z.array(z.string().min(1)).default(["official_blogs", "gh_releases", "openrouter"]),
-  /**
-   * Early signals (#677): an echo whose heat is at or above this percentile
-   * of its group's recent heat makes a topic an early candidate.
-   */
-  earlyHeatPercentile: z.number().int().min(50).max(100).default(80),
+  belongWaitRuns: z.number().int().min(0).max(48).default(3),
   /**
    * Lead time (#677): the fetch groups that stand for "the media had it".
    * A wave's lead time is how long before the first echo from one of these
@@ -732,6 +707,23 @@ export const SettingsSchema = z.object({
   assignBatchSize: z.number().int().min(1).max(100).default(20),
   /** Most existing topics offered to the assign model per call. 0: every echo starts a new topic. */
   assignShortlistSize: z.number().int().min(0).max(200).default(30),
+  /**
+   * Titles of a shortlisted topic's earliest echoes sent with its name, so
+   * the assign model sees which story it is. 0: the name and aliases only.
+   */
+  assignTopicTitles: z.number().int().min(0).max(10).default(2),
+  /**
+   * Fewest words in a new topic's name; a shorter one is refused and its
+   * echoes wait for the next run, unless the echo's own title is as short. A name with Chinese, Japanese or Korean
+   * text is not counted. 0 or 1: any name.
+   */
+  assignNameMinWords: z.number().int().min(0).max(10).default(3),
+  /**
+   * When one assign answer puts at least this many echoes in one topic and
+   * more than half of them share no word with it, the group is refused and
+   * its echoes wait for the next run. 0: no check.
+   */
+  assignLopsidedMin: z.number().int().min(0).max(100).default(5),
   /** A topic can be shortlisted while its latest activity (the later of its latest echo and its creation) is at most this old. */
   assignActivityDays: z.number().int().min(1).default(7),
   /**
@@ -1010,6 +1002,15 @@ export const AttentionResultSchema = z
   })
   .strict();
 export type AttentionResult = z.infer<typeof AttentionResultSchema>;
+
+/**
+ * belong (ADR 0047): the ids of the offered echoes that are not part of the
+ * topic's story; empty when all are. Ids only: no reason, wave or count.
+ */
+export const BelongResultSchema = z
+  .object({ notThisStory: z.array(z.string().min(1)).max(50) })
+  .strict();
+export type BelongResult = z.infer<typeof BelongResultSchema>;
 
 /** summarize: per-language text that cites echoes by id only. */
 export const SummarizeResultSchema = z

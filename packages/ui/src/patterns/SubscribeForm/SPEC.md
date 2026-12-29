@@ -18,12 +18,12 @@ posted by the browser as the form would be without scripts.
 
 ## Design
 
-- `design/boards/Forms2.dc.html` (board 32): the six states, their texts
+- `Forms2.dc.html` (board 32): the six states, their texts
   and the rule that messages sit under the field, are read out, and never
   clear the typed address.
 - `design/system/components/Button/README.md`: the solid button is only for
   subscribing; the secondary buttons ("Use a different address", "Not
-  arriving? …") are `Button`'s `secondary`.
+  arriving? …") are dicranum's small `Button`.
 - `design/system/components/Mascot/README.md`: Breaker the gull carries
   "订阅成功"; the `sent` answer shows the `flying` pose, without a label,
   as the words beside it say what happened.

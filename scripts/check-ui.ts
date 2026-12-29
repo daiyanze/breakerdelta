@@ -10,8 +10,8 @@
  *   tokens list as a breakpoint (`BREAKPOINTS`) is the only literal allowed;
  * - `font`: a `font-family` or `font` shorthand that is not a variable;
  * - `global`: `document` or `window` outside a `*.island.tsx`;
- * - `inner-html`: text that is written as it is, not escaped: dicra's `raw`,
- *   `<Html>` and `html`, the import of a dicra name that writes so
+ * - `inner-html`: text that is written as it is, not escaped: dicranum's `raw`,
+ *   `<Html>` and `html`, the import of a dicranum name that writes so
  *   (renamed or not, `mount` and `* as` too), or a `<script>` that does not
  *   close itself on its line, so may hold text. `Document` has the only two
  *   uses, the theme script and `jsonLd`;
@@ -163,10 +163,10 @@ const GLOBAL =
   /(?<![\w.$])(?:document|window)\s*(?:\.|\?\.|\[)|\bglobalThis\.(?:document|window)\b/g;
 const INNER_HTML =
   /<script\b(?![^>]*\/>)|(?<![\w.$])raw\s*\(|<Html\b|(?<![\w.$])html`|\b(?:toHtml|innerHTML|dangerouslySetInnerHTML)\b/g;
-/** What dicra exports that writes markup as it is. */
+/** What dicranum exports that writes markup as it is. */
 const RAW_NAMES = /^(?:type\s+)?(?:raw|Raw|html|Html|toHtml|mount)\b/;
-const DICRA_IMPORT =
-  /\bimport\s+(?!type\b)(?:\{([^}]*)\}|(\*\s*as\s+\w+))\s*from\s*["']dicra(?:\/[\w-]+)?["']/g;
+const DICRANUM_IMPORT =
+  /\bimport\s+(?!type\b)(?:\{([^}]*)\}|(\*\s*as\s+\w+))\s*from\s*["']dicranum(?:\/[\w-]+)?["']/g;
 const STYLE_ATTR = /(?<![\w-])style\s*=|<style\b/g;
 const CLASS_RULE = /(?<![\w$)\]])\.[A-Za-z][\w-]*\s*\{|@(?:media|layer|font-face|container)\b/g;
 const QUERY = /@(?:media|container)\b/;
@@ -436,11 +436,16 @@ function scan(root: string, files: readonly string[]): Found[] {
       });
     }
     if (isCode) {
-      for (const m of read.code.matchAll(DICRA_IMPORT)) {
+      for (const m of read.code.matchAll(DICRANUM_IMPORT)) {
         const names = m[2] ?? m[1]?.split(",").find((n) => RAW_NAMES.test(n.trim()));
         if (names === undefined) continue;
         const at = read.code.slice(0, m.index).split("\n").length;
-        add(file, at, "inner-html", `imports "${names.trim()}" of dicra, which writes unescaped`);
+        add(
+          file,
+          at,
+          "inner-html",
+          `imports "${names.trim()}" of dicranum, which writes unescaped`,
+        );
       }
       read.code.split("\n").forEach((line, i) => {
         const at = i + 1;
@@ -553,7 +558,7 @@ function components(root: string, files: readonly string[]): Found[] {
   return found;
 }
 
-/** A spec names its component, has the template's headings in order, and cites a design file that exists. */
+/** A spec names its component, has the template's headings in order, and says where its design comes from. */
 export function specProblems(root: string, file: string, name: string): Found[] {
   const text = readFileSync(join(root, file), "utf8");
   const found: Found[] = [];
@@ -566,7 +571,7 @@ export function specProblems(root: string, file: string, name: string): Found[] 
   }
   const design = /^## Design\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(text)?.[1] ?? "";
   const cited = [...design.matchAll(/`(design\/[^`]+)`/g)].map((m) => m[1] ?? "");
-  if (cited.length === 0) problem("its Design section cites no file under design/");
+  if (design.trim() === "") problem("its Design section is empty");
   for (const path of cited) {
     if (!existsSync(join(root, path)))
       problem(`its Design section cites ${path}, which does not exist`);

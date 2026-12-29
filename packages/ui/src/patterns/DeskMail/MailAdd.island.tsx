@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * "Add people by hand" (#156, board 49), an island only so its button counts
  * the addresses as they are typed ("Add 3 people"). The form posts as it is
@@ -10,8 +10,8 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import { signal } from "dicra";
-import type { JSX } from "dicra/jsx-runtime";
+import { signal } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import { island } from "../../runtime/island.ts";
 
 export interface MailAddProps {
@@ -44,14 +44,13 @@ function MailAdd(props: MailAddProps): JSX.Element {
   return (
     <form class="DeskMail-add" method="post" action={props.action}>
       <div class="DeskMail-row DeskMail-top">
-        <div class="DeskMail-field DeskMail-grow">
+        <div class="DeskMail-field fld DeskMail-grow">
           <label class="DeskMail-label" for={`${id}-emails`}>
             {text.emails}
           </label>
           <textarea
             id={`${id}-emails`}
             name="emails"
-            class="DeskMail-control"
             rows={4}
             value={emails.peek()}
             onInput={(e) => {
@@ -60,11 +59,11 @@ function MailAdd(props: MailAddProps): JSX.Element {
           />
         </div>
         <div class="DeskMail-stack">
-          <div class="DeskMail-field">
+          <div class="DeskMail-field fld">
             <label class="DeskMail-label" for={`${id}-edition`}>
               {text.edition}
             </label>
-            <select id={`${id}-edition`} name="edition" class="DeskMail-control">
+            <select id={`${id}-edition`} name="edition">
               {props.editions.map((o) => (
                 <option value={o.value} selected={o.value === props.value?.edition}>
                   {o.label}
@@ -72,11 +71,11 @@ function MailAdd(props: MailAddProps): JSX.Element {
               ))}
             </select>
           </div>
-          <div class="DeskMail-field">
+          <div class="DeskMail-field fld">
             <label class="DeskMail-label" for={`${id}-lang`}>
               {text.language}
             </label>
-            <select id={`${id}-lang`} name="lang" class="DeskMail-control">
+            <select id={`${id}-lang`} name="lang">
               {props.languages.map((o) => (
                 <option value={o.value} selected={o.value === props.value?.lang}>
                   {o.label}
@@ -104,7 +103,7 @@ function MailAdd(props: MailAddProps): JSX.Element {
         </label>
       </fieldset>
       <div>
-        <button type="submit" class="Button">
+        <button type="submit" class="btn">
           {() => text.button.replace("{n}", lines(emails.value).toLocaleString("en-US"))}
         </button>
       </div>

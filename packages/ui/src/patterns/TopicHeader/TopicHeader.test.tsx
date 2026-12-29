@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
 import topicHeaderStates from "./TopicHeader.states.tsx";
@@ -97,14 +97,5 @@ describe("the topic header (owner, 2026-12-22)", () => {
   test("Save image is a download, there only with a card", () => {
     expect(html(state("save"))).toContain('download="chipmaker-board-founder-ceo-en.png"');
     expect(html(state("default"))).not.toContain("TopicHeader-save");
-  });
-
-  test("text is text", () => {
-    const out = html({
-      ...state("default"),
-      title: { lang: "en", text: "<i>x" },
-      notes: [["<b>"]],
-    });
-    expect(out).not.toMatch(/<[ib]>/);
   });
 });

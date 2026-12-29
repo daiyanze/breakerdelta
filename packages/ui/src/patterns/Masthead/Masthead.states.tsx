@@ -1,6 +1,5 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 
-import { SearchEntry } from "../../primitives/SearchEntry/SearchEntry.tsx";
 import ThemeSwitch from "../../primitives/ThemeSwitch/ThemeSwitch.island.tsx";
 import { states } from "../../runtime/index.ts";
 import { LanguageMenu } from "../LanguageMenu/LanguageMenu.tsx";
@@ -104,14 +103,6 @@ const TOOLS = (
       ]}
     />
     <ThemeSwitch toDark="Switch to dark mode" toLight="Switch to light mode" />
-  </>
-);
-
-/** The site's tools: the language menu, the theme switch and the search entry. */
-const SITE_TOOLS = (
-  <>
-    {TOOLS}
-    <SearchEntry href="/search" label="Search" />
   </>
 );
 
@@ -239,7 +230,7 @@ export default states(Masthead, {
       dateTime: "2026-11-19",
       line: ", 16 waves up, 5 new today",
     },
-    tools: SITE_TOOLS,
+    tools: TOOLS,
     action: { href: "#subscribe", label: "Subscribe" },
   },
   barEditionNone: {
@@ -251,7 +242,7 @@ export default states(Masthead, {
       dateTime: "2026-11-19",
       line: ", No waves yet, first scan at 16:00",
     },
-    tools: SITE_TOOLS,
+    tools: TOOLS,
   },
   barEditionZh: {
     home: "/zh/",
@@ -267,7 +258,7 @@ export default states(Masthead, {
       dateTime: "2026-11-19",
       line: "，16 个浪，今天新成 5 个",
     },
-    tools: SITE_TOOLS,
+    tools: TOOLS,
     action: { href: "#subscribe", label: "订阅" },
   },
   barLong: {

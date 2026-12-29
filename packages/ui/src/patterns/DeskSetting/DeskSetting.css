@@ -4,8 +4,7 @@
  * the line's end, on one line whose content is `control-min-height` (the
  * README's 44px, #140); the two wrap when there is no room, the select then
  * on its own line and never wider than the row. The sentences follow under
- * the line, a `hair` line under the row. The select is the preview's: thin `ink` outline, `paper`
- * behind, `type-small` at `DESK.controlWeight`. The markup is
+ * the line, a `hair` line under the row. The select is dicranum's field (`fld`). The markup is
  * `DeskSetting.island.tsx`.
  */
 @layer patterns {
@@ -38,17 +37,7 @@
     font-size: var(--type-small-size);
   }
 
-  .DeskSetting-select {
-    min-width: 0;
-    max-width: 100%;
-    min-height: var(--control-min-height);
+  .DeskSetting-pick {
     margin-inline-start: auto;
-    padding-inline: var(--space-3);
-    border: var(--rule-thin) solid var(--ink);
-    border-radius: var(--radius-none);
-    background: var(--paper);
-    color: var(--ink);
-    font-size: var(--type-small-size);
-    font-weight: var(--desk-control-weight);
   }
 }

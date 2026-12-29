@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * What the search page shows when nothing matched (#142, board 28): a
  * telescope over the sea in the rail, one sentence as the heading, a line
@@ -8,8 +8,8 @@
  * the page's header. Finished text and ready hrefs; no island. Styles:
  * `SearchNone.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
+import { Button } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 
 export interface SearchNoneProps {
   /** "Nothing on the horizon for “quantum toaster”." */

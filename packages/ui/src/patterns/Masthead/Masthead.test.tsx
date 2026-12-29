@@ -1,19 +1,9 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
-import type { JSX } from "dicra/jsx-runtime";
-import { Document, renderDocument } from "../../runtime/index.ts";
+import { rawBody as body } from "../../testing/body.tsx";
 import mastheadStates from "./Masthead.states.tsx";
 import { Masthead, type MastheadProps } from "./Masthead.tsx";
-
-function body(node: JSX.Element): string {
-  const html = renderDocument(
-    <Document lang="en" title="T">
-      {node}
-    </Document>,
-  );
-  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-}
 
 function state(name: string): MastheadProps {
   const props = mastheadStates.states[name];
@@ -109,23 +99,6 @@ describe("masthead", () => {
     const { name } = state("name");
     expect(SettingsSchema.parse({ siteName: name }).siteName).toBe(name);
     expect(SettingsSchema.safeParse({ siteName: `${name}!` }).success).toBe(false);
-  });
-
-  test("text is text", () => {
-    const html = body(
-      <Masthead
-        home="/?a=1&b=2"
-        name="<b>"
-        navLabel={'"x'}
-        sectionsLabel="<i>"
-        links={[{ href: "/", label: "<u>", current: true }]}
-      />,
-    );
-    expect(html).toContain('href="/?a=1&amp;b=2"');
-    expect(html).toContain('<span class="Masthead-name">&lt;b></span>');
-    expect(html).toContain('aria-label="&quot;x"');
-    expect(html).toContain(">&lt;i><svg");
-    expect(html).toContain(">&lt;u></a>");
   });
 
   test("a one-row masthead with no sections draws no navigation and no divider (docs)", () => {

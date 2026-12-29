@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The step before a desk action that changes public content is sent (#140:
  * "shows how it will look in public before it is submitted"): a heading,
@@ -10,8 +10,8 @@
  *
  * Styles: `DeskPreview.css`.
  */
-import type { Child, JSX } from "dicra/jsx-runtime";
-import { Button } from "../../primitives/index.ts";
+import { Button } from "dicranum";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 
 export interface DeskPreviewProps {
   /** "How it will look in public". */
@@ -41,7 +41,7 @@ export function DeskPreview(props: DeskPreviewProps): JSX.Element {
         {props.fields.map((f) => (
           <input type="hidden" name={f.name} value={f.value} />
         ))}
-        <Button type="submit" variant="solid">
+        <Button type="submit" kind="main">
           {props.button}
         </Button>
         <a class="DeskPreview-back" href={props.back.href}>

@@ -1,5 +1,5 @@
 /*
- * The search over the desk's source groups (ADR 0046, step 3): dicra's text
+ * The search over the desk's source groups (ADR 0046, step 3): dicranum's text
  * field with how many rows show at the row's end. The markup is
  * `DeskFind.island.tsx`.
  */
@@ -13,10 +13,6 @@
 
     &[hidden] {
       display: none;
-    }
-
-    & .fld input {
-      min-height: var(--control-min-height);
     }
   }
 

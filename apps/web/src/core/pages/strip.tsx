@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * Every public page's tools over the nameplate (the language menu and the
  * theme switch; the search is in the row of sections) and the dateline under it: the
@@ -14,7 +14,7 @@
 import type { Edition, SiteMeta } from "@bd/contracts";
 import type { LandingNameplateProps } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import type { RouteContext } from "../routes.ts";
 import { LOCAL_NAMES, translator } from "../strings/index.ts";
 

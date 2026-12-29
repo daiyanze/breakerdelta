@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The subscription preferences page's content (#149, boards 39 and 40):
  * where a subscriber changes how often the editions come. A link in an
@@ -24,8 +24,8 @@
  * (`follow-topic`, each a link to its page), and `follows-form`.
  * Styles: `SubscriptionPrefs.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
+import { Button } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Mascot, type MascotProps } from "../Mascot/Mascot.tsx";
 
 /** A form's address and its hidden fields, name to value (the link's token). */
@@ -189,14 +189,20 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): JSX.Element {
             <label class="SubscriptionPrefs-label" for={languageId}>
               {props.language.label}
             </label>
-            <select class="SubscriptionPrefs-language" id={languageId} name="language">
-              {props.language.options.map((o) => (
-                <option value={o.value} lang={o.lang} selected={o.value === props.language.chosen}>
-                  {o.text}
-                </option>
-              ))}
-            </select>
-            <Button type="submit" variant="solid">
+            <span class="SubscriptionPrefs-language fld">
+              <select id={languageId} name="language">
+                {props.language.options.map((o) => (
+                  <option
+                    value={o.value}
+                    lang={o.lang}
+                    selected={o.value === props.language.chosen}
+                  >
+                    {o.text}
+                  </option>
+                ))}
+              </select>
+            </span>
+            <Button type="submit" kind="main">
               {props.save}
             </Button>
           </form>
