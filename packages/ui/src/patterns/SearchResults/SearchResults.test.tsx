@@ -142,7 +142,7 @@ describe("search results, issue 142", () => {
 
   test("the link to more of a section is a button; a section with no row says so", () => {
     expect(html).toContain(
-      '<p class="SearchResults-more"><a class="Button" href="/search?q=chipmaker&amp;in=echoes">Show 28 more echoes</a></p>',
+      '<p class="SearchResults-more"><a class="btn" href="/search?q=chipmaker&amp;in=echoes">Show 28 more echoes</a></p>',
     );
     const empty = body(<SearchResults {...state(resultStates, "empty")} />);
     expect(empty).toContain('<p class="SearchResults-empty">No source mentions it.</p>');
@@ -180,14 +180,12 @@ describe("the search box, issue 142", () => {
   test("a GET form to the page itself, the label its h1, the sentence a status", () => {
     const html = body(<SearchBox {...state(boxStates, "default")} />);
     expect(html).toMatch(
-      /^<div class="SearchBox"><search class="SearchBox-search"><form class="SearchBox-form" action="\/search" method="get"><h1 class="SearchBox-label"><label for="(search-q-[\w-]+)">Search headlines, summaries and source names<\/label><\/h1><input id="\1" class="SearchBox-field" type="search" name="q" value="chipmaker" autocomplete="off"><button type="submit" class="Button" data-variant="solid">Search<\/button><\/form><\/search>/,
+      /^<div class="SearchBox"><search class="SearchBox-search"><form class="SearchBox-form" action="\/search" method="get"><h1 class="SearchBox-label"><label for="(search-q-[\w-]+)">Search headlines, summaries and source names<\/label><\/h1><input id="\1" class="SearchBox-field" type="search" name="q" value="chipmaker" autocomplete="off"><button type="submit" class="btn" data-kind="main">Search<\/button><\/form><\/search>/,
     );
     expect(html).toContain(
       '<p class="SearchBox-summary" role="status">3 waves, 31 echoes and 1 source',
     );
-    expect(html).toContain(
-      '<a class="Filters-item" href="/search?q=chipmaker" aria-current="page">Everything</a>',
-    );
+    expect(html).toContain('<a href="/search?q=chipmaker" aria-current="page">Everything</a>');
   });
 
   test("with a heading, the page's name is the h1 and the label is the field's", () => {
@@ -203,7 +201,7 @@ describe("the search box, issue 142", () => {
     for (const name of ["blank", "none"]) {
       const html = body(<SearchBox {...state(boxStates, name)} />);
       expect(html).not.toContain("SearchBox-summary");
-      expect(html).not.toContain("Filters");
+      expect(html).not.toContain("tabs");
     }
   });
 });
@@ -215,9 +213,9 @@ describe("nothing found, issue 142", () => {
     expect(html).toContain(
       '<h2 id="search-none" class="SearchNone-title">Nothing on the horizon for “quantum toaster”.</h2>',
     );
-    expect(html.match(/class="Button"/g)).toHaveLength(1);
+    expect(html.match(/class="btn"/g)).toHaveLength(1);
     expect(html).toContain(
-      '<a class="Button" href="/">See the 16 waves up now</a><a class="SearchNone-link" href="/echoes">Browse today’s 214 echoes</a>',
+      '<a class="btn" href="/">See the 16 waves up now</a><a class="SearchNone-link" href="/echoes">Browse today’s 214 echoes</a>',
     );
   });
 });

@@ -45,11 +45,6 @@ export const pictureKey = (s: Sheet, pose: Pose): string => `${sheetKey(s)}.${po
 export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "AboutComic",
   "Band",
-  "Button",
-  "ChangeRow",
-  "ChangeRows",
-  "Clipping",
-  "Clippings",
   "ConsentBar",
   "CopyLink",
   "DocsPage",
@@ -72,7 +67,6 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "DeskTable",
   "DeskTabs",
   "EmptyState",
-  "Filters",
   "Colophon",
   "OldIssues",
   "Footer",
@@ -88,7 +82,6 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "PageHero",
   "RunYourOwn",
   "SearchBox",
-  "SearchEntry",
   "SearchNone",
   "SearchResults",
   "SourceList",
@@ -111,7 +104,6 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
  * and the nightly run checks the pick (#521).
  */
 export const LANGUAGE_FREE: ReadonlySet<string> = new Set([
-  "EchoStack",
   "Mascot",
   "ThemeSwitch",
   "WaveArt",

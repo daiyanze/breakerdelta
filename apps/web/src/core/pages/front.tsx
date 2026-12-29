@@ -25,8 +25,8 @@
  */
 import type { Language, RankRow, SiteMeta } from "@bd/contracts";
 import { Band, EmptyState } from "@bd/ui/patterns";
-import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
+import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
@@ -200,7 +200,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
             {/* An earlier edition's page: the way back to the latest. */}
             {edition.slot === meta.lastSlot ? null : (
               <p>
-                <Button variant="secondary" href={pathIn("/", ctx.lang, meta)}>
+                <Button size="small" href={pathIn("/", ctx.lang, meta)}>
                   {t("newsstand.back")}
                 </Button>
               </p>

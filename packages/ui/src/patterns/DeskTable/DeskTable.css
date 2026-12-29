@@ -9,10 +9,6 @@
     flex-direction: column;
     gap: var(--space-4);
     min-width: 0;
-
-    & .fld input {
-      min-height: var(--control-min-height);
-    }
   }
 
   .DeskTable-fields {

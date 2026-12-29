@@ -1,7 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import echoesCss from "../patterns/SourceEchoes/SourceEchoes.css" with { type: "text" };
-import headerCss from "../patterns/SourceHeader/SourceHeader.css" with { type: "text" };
-import membersCss from "../patterns/SourceMembers/SourceMembers.css" with { type: "text" };
 import rowCss from "../patterns/SourceRow/SourceRow.css" with { type: "text" };
 import { TWO_COLUMNS_FROM } from "../tokens/index.ts";
 import { cssRules, normalize, parseCss } from "./css.ts";

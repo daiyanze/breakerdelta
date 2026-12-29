@@ -141,8 +141,8 @@ describe("settings change (#75)", () => {
     ],
     [
       "a number over its maximum",
-      { heightScale: 5000 },
-      { key: "heightScale", code: "too_big", limit: 1000 },
+      { riseHours: 5000 },
+      { key: "riseHours", code: "too_big", limit: 168 },
     ],
     [
       "text for a number",

@@ -9,10 +9,6 @@
 
 import aboutComic from "../patterns/AboutComic/AboutComic.css" with { type: "text" };
 import band from "../patterns/Band/Band.css" with { type: "text" };
-import changeRow from "../patterns/ChangeRow/ChangeRow.css" with { type: "text" };
-import changeRows from "../patterns/ChangeRows/ChangeRows.css" with { type: "text" };
-import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
-import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
 import colophon from "../patterns/Colophon/Colophon.css" with { type: "text" };
 import consentBar from "../patterns/ConsentBar/ConsentBar.css" with { type: "text" };
 import dataDesk from "../patterns/DataDesk/DataDesk.css" with { type: "text" };
@@ -30,7 +26,6 @@ import deskSignIn from "../patterns/DeskSignIn/DeskSignIn.css" with { type: "tex
 import deskTable from "../patterns/DeskTable/DeskTable.css" with { type: "text" };
 import deskTabs from "../patterns/DeskTabs/DeskTabs.css" with { type: "text" };
 import docsPage from "../patterns/DocsPage/DocsPage.css" with { type: "text" };
-import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
 import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
 import frontSheet from "../patterns/FrontSheet/FrontSheet.css" with { type: "text" };
@@ -70,11 +65,8 @@ import waveHeight from "../patterns/WaveHeight/WaveHeight.css" with { type: "tex
 import wavePeek from "../patterns/WavePeek/WavePeek.css" with { type: "text" };
 import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
 import whoDoesWhat from "../patterns/WhoDoesWhat/WhoDoesWhat.css" with { type: "text" };
-import button from "../primitives/Button/Button.css" with { type: "text" };
 import copyLink from "../primitives/CopyLink/CopyLink.css" with { type: "text" };
-import filters from "../primitives/Filters/Filters.css" with { type: "text" };
 import notice from "../primitives/Notice/Notice.css" with { type: "text" };
-import searchEntry from "../primitives/SearchEntry/SearchEntry.css" with { type: "text" };
 import themeSwitch from "../primitives/ThemeSwitch/ThemeSwitch.css" with { type: "text" };
 import {
   type CjkLanguage,
@@ -106,19 +98,10 @@ export const FONTS = "/fonts";
 /** Every `.css` file of the package, with its path under `src` and its layer, in layer order. */
 export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] = [
   { path: "styles/base.css", layer: "base", text: base },
-  // Button first: CopyLink and SearchEntry build on its classes and override them.
-  { path: "primitives/Button/Button.css", layer: "primitives", text: button },
   { path: "primitives/CopyLink/CopyLink.css", layer: "primitives", text: copyLink },
-  { path: "primitives/Filters/Filters.css", layer: "primitives", text: filters },
   { path: "primitives/Notice/Notice.css", layer: "primitives", text: notice },
-  { path: "primitives/SearchEntry/SearchEntry.css", layer: "primitives", text: searchEntry },
   { path: "primitives/ThemeSwitch/ThemeSwitch.css", layer: "primitives", text: themeSwitch },
   { path: "patterns/Band/Band.css", layer: "patterns", text: band },
-  { path: "patterns/ChangeRow/ChangeRow.css", layer: "patterns", text: changeRow },
-  { path: "patterns/ChangeRows/ChangeRows.css", layer: "patterns", text: changeRows },
-  { path: "patterns/Clipping/Clipping.css", layer: "patterns", text: clipping },
-  { path: "patterns/Clippings/Clippings.css", layer: "patterns", text: clippings },
-  { path: "patterns/EchoStack/EchoStack.css", layer: "patterns", text: echoStack },
   { path: "patterns/EmptyState/EmptyState.css", layer: "patterns", text: emptyState },
   { path: "patterns/FrontSheet/FrontSheet.css", layer: "patterns", text: frontSheet },
   { path: "patterns/StorySheet/StorySheet.css", layer: "patterns", text: storySheet },

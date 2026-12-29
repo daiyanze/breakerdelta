@@ -45,7 +45,7 @@ describe("what happened", () => {
   });
 
   test("a correction's title is red and bold (Notice README)", () => {
-    const title = '.Notice[data-kind="correction"]>.Notice-title';
+    const title = ".Notice-title";
     const rule = rules.find((r) => r.selector.replace(/\s*>\s*/, ">") === title);
     expect(rule && cssValue(rule, "color")).toBe("var(--red)");
     expect(rule && cssValue(rule, "font-weight")).toBe("bold");

@@ -13,7 +13,7 @@ const T = slotStart(SLOT);
 const who: DeskEditor = { id: "a@example.org", method: "access" };
 
 function setup() {
-  const { sqlite, db } = migratedDatabase({ waveAlgorithm: "v2" });
+  const { sqlite, db } = migratedDatabase();
   let now = NOW;
   const desk = createDeskActions(db, { now: () => now });
   const topic = (
@@ -182,7 +182,7 @@ describe("recount settings (#77, #75)", () => {
     const before = point();
     // Saved after the run: it takes effect from the next run (#75).
     w.advance(60_000);
-    await changeSettings(orm, NOW + 60_000, { heightScale: 500, waveThreshold: 4 });
+    await changeSettings(orm, NOW + 60_000, { halfLifeHours: 1, waveThreshold: 4 });
     w.advance(60_000);
     expect((await w.desk.reassignEcho(who, { echoId: "a1", topicId: "b" })).kind).toBe("ok");
     expect(point()).toEqual(before);
@@ -382,7 +382,7 @@ describe("reassign (#77)", () => {
     ]);
   });
 
-  test("an echo topic left empty after a slot it skipped gets a point with its new counts (#449)", async () => {
+  test("the topic an echo moved to gets a point with its new counts (#449)", async () => {
     const w = setup();
     w.topic("a");
     w.topic("b");
@@ -408,7 +408,6 @@ describe("reassign (#77)", () => {
          ORDER BY slot DESC LIMIT 1`,
         id,
       );
-    expect(latest("a")).toEqual({ slot: next, source_count: 0, echo_count: 0 });
     expect(latest("b")).toEqual({ slot: next, source_count: 1, echo_count: 1 });
   });
 
@@ -436,10 +435,7 @@ describe("reassign (#77)", () => {
       { id: "a", state: "echo", formed_at: null },
       { id: "f", state: "flat", formed_at: old },
     ]);
-    // `a` gets a point with its new counts, still an echo; `f` gets none.
-    expect(
-      w.all("SELECT topic_id, state, source_count, echo_count FROM wave_points ORDER BY topic_id"),
-    ).toEqual([{ topic_id: "a", state: "echo", source_count: 4, echo_count: 4 }]);
+    expect(w.all("SELECT topic_id FROM wave_points")).toEqual([]);
     expect(w.all("SELECT type FROM events")).toEqual([]);
   });
 

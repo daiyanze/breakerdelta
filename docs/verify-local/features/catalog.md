@@ -14,44 +14,7 @@ page (default light, English); the links at its top go to the other five.
   `<body>`: "This page: light, English.", the links to the six pages, and
   the start of a list of every component with its layer and state names; the
   2000 characters end inside that list. The file `get` saved has the whole
-  list, in this order: `Button (primitives): default, solid, secondary,
-  link, long, zh, ja`, `CopyLink (primitives): default, copied, failed,
-  long, zh, ja`, `Filters (primitives): default, counts, long, zh,
-  ja`, `Notice (primitives): default, low, tall, long, zh, ja,
-  correction`, `SearchEntry
-  (primitives): default, long, zh, ja`, `ThemeSwitch (primitives): default,
-  long, zh, ja`, `Band (patterns): default, note, link, long, zh, ja, art,
-  art-link, front`,
-  `Clipping (patterns): default, later, no-link, long, zh, ja`, `Clippings
-  (patterns): default, open, one, long, zh, ja`,
-  `EchoStack (patterns): default, mid, low, tallest`, `Headline (patterns):
-  default, formed, fading, tallest, long, zh, ja`, `LanguageMenu (patterns): default, open, long,
-  zh, ja`, `Mascot (patterns):
-  delta-napping, delta-half-awake, delta-standing, delta-walking,
-  delta-stretching, delta-sitting, delta-behind, delta-curled-up,
-  delta-peeking, breaker-far, breaker-flying, breaker-letter,
-  breaker-standing, breaker-floating, breaker-front, breaker-behind,
-  breaker-post, breaker-calling`, `Masthead (patterns): default, current,
-  open, tools, long, name, zh, ja`, `PageHero (patterns): default, echoes, no-filters, long, zh, ja,
-  long-zh, long-ja`, `RelatedWaves (patterns): default, one, long, source, zh, ja`,
-  `SourceTile (patterns): solid, outline, account, search, mail, code,
-  favicon, favicon-solid, favicon-failed, small, large, long, zh, ja`,
-  `SourceRow (patterns): healthy, slow, failing, paused, not-scanned, long,
-  zh, ja`, `SourceList (patterns): first-hand, relaying, not-scanned, long,
-  zh, ja`, `SourceHeader (patterns): healthy, failing, not-scanned, long,
-  zh, ja`, `ScanHistory (patterns): default, failing, few, empty, zh, ja`,
-  `SourceEchoes (patterns): default, no-link, empty, long, zh, ja`,
-  `SourceMembers (patterns): default, few, long, zh, ja`, `Footer
-  (patterns): default, no-form, long, zh, ja`, `SubscribeForm (patterns):
-  resting, sending, sent, invalid, already, failed, long, zh, ja`,
-  `MailAnswer (patterns): default, long, zh, ja`, `TopicHeader (patterns): default, plain,
-  corrected, open, unverified, flat, merged, withdrawn, none, save, long, zh,
-  ja`, `FirstSeen (patterns): default, open, wave-last, no-link, long, zh`,
-  `NextWaves (patterns): default, one, bare, long, zh`,
-  `WaveLife
-  (patterns): default, one, none, skewed, flat, long, zh`,
-  `WhatHappened (patterns): default, open, unverified, unread, both, short,
-  withdrawn, none, long, long-word, zh, ja`. After it,
+  list, as `packages/ui/src/catalog/index.ts` orders it. After it,
   the saved file has one section per component with one
   `data-shot="<Name>/<state>"` element per state; its `<html>` is `<html
   lang="en" data-theme="light">`.

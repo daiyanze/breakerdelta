@@ -10,8 +10,8 @@ in a `SourceList`, which sets each bar's length. Not an island.
 ## Design
 
 - `design/system/components/SourceRow/README.md`; boards 15
-  (`design/boards/Sources2.dc.html`) and 16
-  (`design/boards/Sources2Mobile.dc.html`).
+  (`Sources2.dc.html`) and 16
+  (`Sources2Mobile.dc.html`).
 - Tokens: `ink`, `ink-2`, `blue`, `hair`, `red`, `space-3`, `space-5`, the
   `small` type style. From `src/tokens/supplement.ts`: `SOURCES` (the bar's
   12px, the name's 19px, the three columns), `SOURCE_TILE.size` (the line

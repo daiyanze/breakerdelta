@@ -20,14 +20,14 @@ for #81's route; no route serves it until then.
 
 ## Design
 
-- `design/boards/Prefs2.dc.html` and `design/boards/Prefs2Mobile.dc.html`
+- `Prefs2.dc.html` and `Prefs2Mobile.dc.html`
   (boards 39 and 40): the layout, the texts, the notice, the options' frames,
   the chosen option's thicker frame on `tint`.
 - `design/system/components/Mascot/README.md`: Breaker the gull carries
   the mail; the `standing` pose, as the boards draw.
 - `design/system/README.md`, "版式": a band under a rule, the rail at most
   `rail` wide, one column on phones with the rail above.
-- `design/system/components/Button/README.md`: `solid` for the page's one
+- `design/system/components/Button/README.md`: dicranum's `Button` of kind `main` for the page's one
   main action, saving.
 - Tokens: colours `sun` and `on-sun` for the notice (the token says `sun`
   marks what is picked, `on-sun` the text on it), `ink`, `ink-2`, `tint`,

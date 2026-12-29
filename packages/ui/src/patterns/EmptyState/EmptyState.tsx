@@ -10,8 +10,8 @@
  * width. The page passes finished text and a ready href. Styles:
  * `EmptyState.css`.
  */
+import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
-import { Button } from "../../primitives/Button/Button.tsx";
 
 export interface EmptyStateProps {
   /** What is missing, as a short sentence: "No waves yet." An `h2`. */

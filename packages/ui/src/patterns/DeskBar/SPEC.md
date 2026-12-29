@@ -18,7 +18,7 @@ site. `Document`'s theme script applies it before first paint on both.
 
 ## Design
 
-- `design/boards/Admin2.dc.html` (board 24): `header.bar2`, `solid` behind
+- `Admin2.dc.html` (board 24): `header.bar2`, `solid` behind
   the light paper, a row that wraps: the name (30px, weight 900, tracking
   -0.04em), "the desk" (22px italic) pushing the rest to the end, the
   account (15px), the globe button with the language's name, sign-out and
@@ -44,7 +44,7 @@ site. `Document`'s theme script applies it before first paint on both.
   light `paper` behind an `ink` icon, as every button. The bar stays
   `solid` with light text in both themes.
 - In Chinese and Japanese "the desk" is weight 500, not italic (#147).
-- `design/boards/DeskSignin2.dc.html` (board 45): the sign-in page's bar,
+- `DeskSignin2.dc.html` (board 45): the sign-in page's bar,
   the name and the language switch. The board draws a lighthouse mark
   before the name and a labelled `<select>`; this bar keeps board 24's
   drop-down (the same switch on every desk page), without the globe

@@ -28,7 +28,7 @@ describe("the empty state (issue 137)", () => {
       '<section class="EmptyState"><div class="EmptyState-body">' +
         '<h2 class="EmptyState-title">No &lt;waves> yet.</h2>' +
         '<p class="EmptyState-text">The first scan runs at 15:00.</p>' +
-        '<a class="Button" href="/sources?a=1&amp;b=2">Check the sources</a></div></section>',
+        '<a class="btn" href="/sources?a=1&amp;b=2">Check the sources</a></div></section>',
     );
   });
 
@@ -53,7 +53,7 @@ describe("the empty state (issue 137)", () => {
   test("no state has more than one button (the README: 最多一个按钮)", () => {
     for (const [name, props] of Object.entries(emptyStateStates.states)) {
       const html = body(<EmptyState {...props} />);
-      expect({ name, buttons: html.match(/class="Button"/g)?.length ?? 0 }).toEqual({
+      expect({ name, buttons: html.match(/class="btn"/g)?.length ?? 0 }).toEqual({
         name,
         buttons: name === "no-action" ? 0 : 1,
       });

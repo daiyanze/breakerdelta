@@ -93,7 +93,7 @@
     overflow-wrap: anywhere;
   }
 
-  .SearchBox > .Filters {
+  .SearchBox .tabs-list {
     justify-content: center;
   }
 }

@@ -176,7 +176,7 @@ function ConsentBar(props: ConsentBarProps) {
       <span class="ConsentBar-buttons">
         <button
           type="button"
-          class="Button ConsentBar-button"
+          class="btn ConsentBar-button"
           aria-pressed={() => answer.value === "allow"}
           onClick={() => choose("allow")}
           ref={(el) => {
@@ -187,7 +187,7 @@ function ConsentBar(props: ConsentBarProps) {
         </button>
         <button
           type="button"
-          class="Button ConsentBar-button"
+          class="btn ConsentBar-button"
           aria-pressed={() => answer.value === "no"}
           onClick={() => choose("no")}
         >

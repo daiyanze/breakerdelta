@@ -83,30 +83,33 @@ function Control(props: {
   switch (control.kind) {
     case "number":
       return (
-        <input
-          class="DeskRow-number"
-          type="number"
-          id={id}
-          name={control.name}
-          value={String(control.value)}
-          inputmode="decimal"
-          {...(control.min === undefined ? {} : { min: control.min })}
-          {...(control.max === undefined ? {} : { max: control.max })}
-          {...(control.step === undefined ? {} : { step: control.step })}
-          {...(control.invalid === true ? { "aria-invalid": true as const } : {})}
-          {...named}
-          {...described}
-        />
+        <span class="DeskRow-number fld">
+          <input
+            type="number"
+            id={id}
+            name={control.name}
+            value={String(control.value)}
+            inputmode="decimal"
+            {...(control.min === undefined ? {} : { min: control.min })}
+            {...(control.max === undefined ? {} : { max: control.max })}
+            {...(control.step === undefined ? {} : { step: control.step })}
+            {...(control.invalid === true ? { "aria-invalid": true as const } : {})}
+            {...named}
+            {...described}
+          />
+        </span>
       );
     case "select":
       return (
-        <select class="DeskRow-select" id={id} name={control.name} {...named} {...described}>
-          {control.options.map((o) => (
-            <option value={o.value} selected={o.value === control.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <span class="fld">
+          <select id={id} name={control.name} {...named} {...described}>
+            {control.options.map((o) => (
+              <option value={o.value} selected={o.value === control.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </span>
       );
     case "switch":
       return (
@@ -125,10 +128,9 @@ function Control(props: {
       );
     case "text":
       return (
-        <label class="DeskRow-field">
+        <label class="DeskRow-field fld">
           <span>{control.label}</span>
           <input
-            class="DeskRow-text"
             type="text"
             id={id}
             name={control.name}

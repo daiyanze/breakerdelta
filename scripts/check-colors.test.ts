@@ -37,12 +37,12 @@ describe("check-colors", () => {
       "@layer patterns {\n  .band {\n    border-color: #14263b;\n  }\n}",
     );
     file("packages/ui/src/styles/base.css", "@layer base {\n  a {\n    color: white;\n  }\n}");
-    file("packages/ui/src/primitives/Button/Button.tsx", 'const c = "rgb(0 0 0)";');
+    file("packages/ui/src/primitives/Mark/Mark.tsx", 'const c = "rgb(0 0 0)";');
     file("packages/ui/src/tokens/tokens.gen.ts", 'export const C = { ink: "#14263B" };');
     const found = hardCodedColors(root).join("\n");
     expect(found).toContain('packages/ui/src/patterns/Band/Band.css:3: "#14263b"');
     expect(found).toContain('packages/ui/src/styles/base.css:3: "color: white"');
-    expect(found).toContain('packages/ui/src/primitives/Button/Button.tsx:1: "rgb("');
+    expect(found).toContain('packages/ui/src/primitives/Mark/Mark.tsx:1: "rgb("');
     expect(found).not.toContain("packages/ui/src/tokens");
   });
 

@@ -32,17 +32,11 @@
  * `assign`, whose chain they use; `belong-v1` tells them apart. Fetched text
  * goes only into the tool-less call (invariant 6); the output holds counts.
  */
-import {
-  belongDecision,
-  countIndependentSources,
-  formingEchoes,
-  offIds,
-  slotStart,
-} from "@bd/core";
+import { belongDecision, offIds, slotStart } from "@bd/core";
 import { type Db, echoes, topics } from "@bd/db";
 import { callsOf, type DriverEcho, type ModelDriver } from "@bd/judge";
 import { eq, inArray, sql } from "drizzle-orm";
-import { echoesOf, liveTopics } from "./compute.ts";
+import { liveTopics } from "./compute.ts";
 import { evaluateEvents } from "./events.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
@@ -155,29 +149,18 @@ export function belongStep(deps: BelongDeps): Step {
       const apply = settings.belongMode === "apply";
 
       const since = slotStart(ctx.slot) - settings.calmAfterDays * DAY_MS;
-      const live = (await liveTopics(ctx.db, ctx.slot, since, [])).filter((t) => !t.forced);
+      const live = await liveTopics(ctx.db, ctx.slot, since);
       const isWave = new Set(live.filter((t) => t.state !== "echo").map((t) => t.id));
       const forming = new Set<string>();
-      if (settings.waveAlgorithm === "radar") {
-        const results = await evaluateEvents(ctx.db, ctx.slot, settings, {
-          gateOpen: true,
-          ignoreSourceDates: deps.ignoreSourceDates === true,
-        });
-        // Still an echo topic on the site, and out of echo with the gate open.
-        const echo = new Set(live.filter((t) => t.state === "echo").map((t) => t.id));
-        for (const r of results)
-          if (r.row.state !== "echo" && r.row.state !== "closed" && echo.has(r.row.topicId))
-            forming.add(r.row.topicId);
-      } else {
-        const open = live.filter((t) => t.formedAt === null).map((t) => t.id);
-        const counting = deps.ignoreSourceDates ? { ...settings, staleHours: 0 } : settings;
-        const byTopic = await echoesOf(ctx.db, ctx.slot, open, counting);
-        for (const id of open)
-          if (
-            countIndependentSources(formingEchoes(byTopic.get(id) ?? [])) >= settings.waveThreshold
-          )
-            forming.add(id);
-      }
+      const results = await evaluateEvents(ctx.db, ctx.slot, settings, {
+        gateOpen: true,
+        ignoreSourceDates: deps.ignoreSourceDates === true,
+      });
+      // Still an echo topic on the site, and out of echo with the gate open.
+      const echo = new Set(live.filter((t) => t.state === "echo").map((t) => t.id));
+      for (const r of results)
+        if (r.row.state !== "echo" && r.row.state !== "closed" && echo.has(r.row.topicId))
+          forming.add(r.row.topicId);
 
       const ids = [...forming, ...isWave];
       const lists = await standings(ctx.db, ctx.slot, ids);

@@ -69,7 +69,7 @@ async function head(html: string): Promise<Head> {
 }
 
 describe("every page links the stylesheet (ADR 0020, section 4)", () => {
-  test("no page holds a <style> or a style attribute, and each links /client/ui.css", async () => {
+  test("no page holds a <style> or a style attribute, and each links the two stylesheets", async () => {
     for (const { name, html } of await pages()) {
       const h = await head(html);
       // A Chinese or Japanese page also links its own font faces (issue 147); English, none.
@@ -78,7 +78,7 @@ describe("every page links the stylesheet (ADR 0020, section 4)", () => {
         name,
         styles: 0,
         inlineStyle: 0,
-        stylesheets: isCjk(lang) ? [CLIENT.css, cjkFontsHref(lang)] : [CLIENT.css],
+        stylesheets: [CLIENT.css, CLIENT.dicranum, ...(isCjk(lang) ? [cjkFontsHref(lang)] : [])],
         fontPreloads: [],
         others: [],
       });

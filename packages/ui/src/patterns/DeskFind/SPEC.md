@@ -11,7 +11,7 @@ not match. The field is dicranum's (ADR 0046), so the page renders
 ## Design
 
 - `design/newspaper/README.md`: the data page's fields.
-- `design/boards/Admin2.dc.html` (board 24): the rows it narrows.
+- `Admin2.dc.html` (board 24): the rows it narrows.
 - Tokens: `space-3` to `space-5`, `ink-2`, `type-small`,
   `control-min-height`.
 

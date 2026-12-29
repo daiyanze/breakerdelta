@@ -75,8 +75,6 @@ test("the launcher's site shows the first run from content.db, and reads its set
     migrate(sqlite);
     await changeSettings(drizzleOver(sqliteDatabase(sqlite)), Date.now(), {
       timeZone,
-      // The fixtures form waves under v2 only (ADR 0038; see the seed's comment).
-      waveAlgorithm: "v2",
     });
     sqlite.close();
   }

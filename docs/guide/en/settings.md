@@ -21,7 +21,6 @@ set where the instance runs, so that no desk editor can change them. See
 ## Runs
 
 - `runIntervalMinutes` (default `60`): minutes between runs, at least 15.
-- `waveAlgorithm` (default `radar`): which rules decide the board. `radar`: `@breakerdelta/radar`'s event model decides states, scores, rank and the mail (ADR 0038). `v2`: the site's earlier topic rules, with radar's event model computed beside them in shadow; removed in the next release.
 - `waveRankOrder` (default `rise`): the board's order. `rise` ranks waves by their largest heat gain over `riseHours`, so a wave that is climbing comes before one that is tall but settled; `heat` ranks by heat now.
 - `riseHours` (default `24`): the window for `rise`, in hours. 1 to 168.
 - `radarParams` (default `{}`): radar parameter names and values that override radar's defaults, for example `{ "ebbHours": 72 }`. A name radar does not know stops the run's compute step with radar's message.
@@ -87,16 +86,6 @@ set where the instance runs, so that no desk editor can change them. See
   shown for comparison.
 - `belongWaitRuns` (default `3`): with `apply`, how many runs without an
   answer a topic waits for the check before it may form a wave without it.
-- `earlyThreshold` (default `70`): a topic not yet a wave is an early
-  signal when its attention score is at least this. `0` turns early
-  signals off.
-- `earlyScoresPerRun` (default `20`): the most attention calls a run
-  spends on early candidates.
-- `earlyGroups` (default `official_blogs, gh_releases, openrouter`): groups
-  whose echo makes a topic an early candidate by itself.
-- `earlyHeatPercentile` (default `80`): an echo at or above this
-  percentile of its group's recent attention makes a topic an early
-  candidate.
 - `guideHours` (default `daily 6, weekly 24, monthly 24`): the least hours
   between two versions of the guide a model writes for a report whose
   period is still open, per kind of report. A period that has ended gets
@@ -132,24 +121,15 @@ set where the instance runs, so that no desk editor can change them. See
 - `launchPerGroup` (default `3`): how many launches of one group the lane
   shows at most.
 - `halfLifeHours` (default `24`): hours for an echo's weight to halve.
-- `heightScale` (default `10`): multiplies every height.
-- `sourceBonus` (default `0.5`): extra weight per independent source after
-  the first.
-- `maxEchoesPerGroup` (default `0`): per source group, only this many of
-  its highest echo scores count; 0 counts all.
 - `heatNormalisation` (default `group`): `group` divides each echo's
   attention by what is usual in its group, so a busy source does not
   outweigh a quiet one.
 - `heatReferencePercentile` (default `90`): under `group`, the percentile
   of a group's recent attention taken as usual.
-- `heightPerParticipant` (default `true`): each participant (a publisher,
-  company or community) counts only its best echo in a wave's height, so
-  one outlet posting many times does not lift it. `false`: every echo
-  counts.
 - `roleWeights` (default `editorial: 1, relay: 0.6, signal: 0.3`): what an
   echo weighs in the height by its group's role (`groupRoles`).
-- `calmAfterDays` (default `4`): days without a new echo after which a wave
-  goes flat. Echoes from `signal` groups do not count.
+- `calmAfterDays` (default `4`): how many days back an echo makes a
+  topic a candidate of the belonging check (`belongMode`).
 - `momentumHours` (default `6`): the window in which new participants are
   counted.
 - `risingNewParticipants` (default `2`): a wave is rising when this many

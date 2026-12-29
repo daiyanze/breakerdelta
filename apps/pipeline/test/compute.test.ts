@@ -1,10 +1,10 @@
 /** The compute step (M1-13, #29) on an in-memory database. */
 import { describe, expect, test } from "bun:test";
-import { type EchoLike, slotStart, type WaveParams, waveHeight } from "@bd/core";
+import { slotStart } from "@bd/core";
 import { drizzleOver } from "@bd/db";
 import { type ComputeOutput, computeStep } from "../src/core/compute.ts";
 import type { StepContext } from "../src/core/runner.ts";
-import { changeSettings, readSettings } from "../src/core/settings.ts";
+import { changeSettings } from "../src/core/settings.ts";
 import { attended, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const DAY = 86_400_000;
@@ -14,18 +14,8 @@ const T = slotStart(SLOT);
 const EARLIER = "20261118T0500";
 const LATER = "20261119T0600";
 
-/** The v1 height settings (before #676), which some tests set to check the step's inputs. */
-const HEIGHT: WaveParams = {
-  waveThreshold: 3,
-  halfLifeHours: 24,
-  heightScale: 10,
-  sourceBonus: 0.5,
-  maxEchoesPerGroup: 0,
-  heatNormalisation: "none",
-};
-
 function setup() {
-  const { db, sqlite } = migratedDatabase({ waveAlgorithm: "v2" });
+  const { db, sqlite } = migratedDatabase();
   const orm = drizzleOver(db);
   const ctx = (slot = SLOT, now = NOW): StepContext => ({
     slot,
@@ -33,10 +23,10 @@ function setup() {
     now: () => now,
     outputs: new Map(),
   });
-  /** v2's output; radar's shadow counts (`events`) are tested in events.test.ts. */
+  /** The output without radar's counts (`events`), which events.test.ts tests. */
   const run = async (slot = SLOT, now = NOW): Promise<Omit<ComputeOutput, "events">> => {
-    const { events: _, ...v2 } = (await computeStep().run(ctx(slot, now))) as ComputeOutput;
-    return v2;
+    const { events: _, ...rest } = (await computeStep().run(ctx(slot, now))) as ComputeOutput;
+    return rest;
   };
 
   const topic = (
@@ -136,33 +126,6 @@ describe("state transitions", () => {
     ]);
   });
 
-  test("echo -> up at the threshold: formed at the slot's start, ranked", async () => {
-    const t = setup();
-    t.topic("t1");
-    threeSources(t, "t1");
-    const out = await t.run();
-    expect(out).toEqual({ topics: 1, up: 1, formed: ["t1"], wentFlat: [] });
-    expect(t.points()).toMatchObject([{ topic_id: "t1", state: "up", rank: 1, source_count: 3 }]);
-    expect(t.topicRows()).toEqual([{ id: "t1", state: "up", formed_at: T, went_flat_at: null }]);
-  });
-
-  test("echoes the assign model blocked do not form a wave (issue 655)", async () => {
-    const t = setup();
-    t.topic("t1");
-    t.topic("t2");
-    threeSources(t, "t1");
-    threeSources(t, "t2");
-    t.sqlite.run("UPDATE echoes SET scope = 'block' WHERE id = 't1-c'");
-    t.sqlite.run("UPDATE echoes SET scope = 'unknown' WHERE id = 't2-c'");
-    const out = await t.run();
-    expect(out.formed).toEqual(["t2"]);
-    // Still counted as sources and echoes on its point.
-    expect(t.points()).toMatchObject([
-      { topic_id: "t1", state: "echo", source_count: 3 },
-      { topic_id: "t2", state: "up", source_count: 3 },
-    ]);
-  });
-
   test("a signal group's echoes and stale echoes do not form a wave (issue 655)", async () => {
     const t = setup();
     for (const id of ["t1", "t2", "t3", "t4"]) t.topic(id);
@@ -184,7 +147,7 @@ describe("state transitions", () => {
 
   test("groupRoles and staleHours come from settings", async () => {
     const t = setup();
-    await changeSettings(t.orm, NOW, { groupRoles: {}, staleHours: 0 });
+    await changeSettings(t.orm, NOW, { groupRoles: { wikipedia: "editorial" }, staleHours: 0 });
     t.topic("t1");
     t.echo("t1-a", "t1", "hn", T + 60_000);
     t.echo("t1-b", "t1", "lobsters", T + 60_000);
@@ -220,16 +183,12 @@ describe("state transitions", () => {
     expect((await t.run()).formed).toEqual([]);
   });
 
-  test("attentionThreshold 0 turns the gate off; a formed wave keeps no gate", async () => {
+  test("attentionThreshold 0 turns the gate off", async () => {
     const t = setup();
     await changeSettings(t.orm, NOW, { attentionThreshold: 0 });
     t.topic("t1", { attention: null });
     threeSources(t, "t1");
     expect((await t.run()).formed).toEqual(["t1"]);
-    const u = setup();
-    u.topic("t2", { state: "up", formedAt: T - HOUR, attention: null });
-    threeSources(u, "t2");
-    expect((await u.run()).up).toBe(1);
   });
 
   test("the threshold comes from settings", async () => {
@@ -241,47 +200,6 @@ describe("state transitions", () => {
     expect((await t.run()).formed).toEqual(["t1"]);
   });
 
-  test("up -> flat calmAfterDays after the latest echo", async () => {
-    const t = setup();
-    t.topic("t1", { state: "up", formedAt: T - 10 * DAY });
-    threeSources(t, "t1", T - 7 * DAY);
-    const out = await t.run();
-    expect(out).toEqual({ topics: 1, up: 0, formed: [], wentFlat: ["t1"] });
-    expect(t.points()).toMatchObject([{ topic_id: "t1", state: "flat", rank: null }]);
-    expect(t.topicRows()).toEqual([
-      { id: "t1", state: "flat", formed_at: T - 10 * DAY, went_flat_at: T },
-    ]);
-  });
-
-  test("a wave with an echo inside the window stays up", async () => {
-    const t = setup();
-    t.topic("t1", { state: "up", formedAt: T - 10 * DAY });
-    threeSources(t, "t1", T - 4 * DAY);
-    t.echo("late", "t1", "hn", T - 4 * DAY + 1);
-    expect((await t.run()).wentFlat).toEqual([]);
-    expect(t.topicRows()[0]?.state).toBe("up");
-  });
-
-  test("calmAfterDays comes from settings", async () => {
-    const t = setup();
-    await changeSettings(t.orm, NOW, { calmAfterDays: 2 });
-    t.topic("t1", { state: "up", formedAt: T - 3 * DAY });
-    threeSources(t, "t1", T - 2 * DAY);
-    expect((await t.run()).wentFlat).toEqual(["t1"]);
-  });
-
-  test("flat -> up when a new echo arrives; wentFlatAt is cleared", async () => {
-    const t = setup();
-    t.topic("t1", { state: "flat", formedAt: T - 20 * DAY, wentFlatAt: T - 10 * DAY });
-    threeSources(t, "t1", T - 20 * DAY);
-    t.echo("new", "t1", "hn", T + 60_000);
-    const out = await t.run();
-    expect(out).toEqual({ topics: 1, up: 1, formed: [], wentFlat: [] });
-    expect(t.topicRows()).toEqual([
-      { id: "t1", state: "up", formed_at: T - 20 * DAY, went_flat_at: null },
-    ]);
-  });
-
   test("a flat wave and an old echo topic with no recent echo get no new point", async () => {
     const t = setup();
     t.topic("flat", { state: "flat", formedAt: T - 20 * DAY, wentFlatAt: T - 10 * DAY });
@@ -290,20 +208,6 @@ describe("state transitions", () => {
     t.echo("o1", "old", "hn", T - 8 * DAY, EARLIER);
     expect(await t.run()).toEqual({ topics: 0, up: 0, formed: [], wentFlat: [] });
     expect(t.points()).toEqual([]);
-  });
-
-  test("a wave that lost sources to a split stays up", async () => {
-    const t = setup();
-    t.topic("t1", { state: "up", formedAt: T - DAY });
-    t.echo("e1", "t1", "hn", T - DAY);
-    await t.run();
-    expect(t.topicRows()[0]).toEqual({
-      id: "t1",
-      state: "up",
-      formed_at: T - DAY,
-      went_flat_at: null,
-    });
-    expect(t.points()).toMatchObject([{ state: "up", rank: 1, source_count: 1 }]);
   });
 });
 
@@ -339,74 +243,6 @@ describe("inputs", () => {
     ]);
   });
 
-  test("height uses each echo's latest heat from this slot or earlier, at the slot's start", async () => {
-    const t = setup();
-    await changeSettings(t.orm, NOW, { heatNormalisation: "none", heightPerParticipant: false });
-    t.topic("t1");
-    t.echo("a", "t1", "hn", T - 2 * HOUR, EARLIER, { [EARLIER]: 10, [SLOT]: 40, [LATER]: 900 });
-    t.echo("b", "t1", "lobsters", T - HOUR, EARLIER, { [EARLIER]: 5 });
-    t.echo("c", "t1", "github", T + 60_000);
-    await t.run();
-    const expected: EchoLike[] = [
-      { id: "a", groupId: "hn", firstSeenAt: T - 2 * HOUR, heat: 40 },
-      { id: "b", groupId: "lobsters", firstSeenAt: T - HOUR, heat: 5 },
-      { id: "c", groupId: "github", firstSeenAt: T + 60_000, heat: 0 },
-    ];
-    expect(t.points()[0]?.height).toBe(waveHeight(expected, T, HEIGHT));
-  });
-
-  test("v2 height (issue 676): one outlet's many posts count once; the momentum is stored", async () => {
-    const t = setup();
-    await changeSettings(t.orm, NOW, { heatNormalisation: "none" });
-    t.topic("t1", { state: "up", formedAt: T - 10 * HOUR });
-    t.topic("t2", { state: "up", formedAt: T - 10 * HOUR });
-    for (const id of ["t1", "t2"]) {
-      t.echo(`${id}-a`, id, "hn", T - 12 * HOUR);
-      t.echo(`${id}-b`, id, "lobsters", T - 12 * HOUR);
-      t.echo(`${id}-c`, id, "github", T - 2 * HOUR);
-    }
-    // t2: three more posts from hn, which is one participant.
-    for (const n of [1, 2, 3]) t.echo(`t2-h${n}`, "t2", "hn", T - 12 * HOUR);
-    await t.run();
-    const [p1, p2] = t.points();
-    expect(p2?.height).toBe(p1?.height as number);
-    // github joined after forming, within momentumHours (6): one new participant.
-    const momentum = t.sqlite
-      .query("SELECT topic_id, new_participants FROM wave_points ORDER BY topic_id")
-      .all();
-    expect(momentum).toEqual([
-      { topic_id: "t1", new_participants: 1 },
-      { topic_id: "t2", new_participants: 1 },
-    ]);
-  });
-
-  test("under group normalisation, heat is divided by the group's reference", async () => {
-    const t = setup();
-    await changeSettings(t.orm, NOW, { heatNormalisation: "group", heatReferencePercentile: 100 });
-    t.topic("t1");
-    t.echo("a", "t1", "hn", T, SLOT, { [SLOT]: 100 });
-    t.echo("b", "t1", "lobsters", T, SLOT, { [SLOT]: 10 });
-    // Outside the window: left out of the references.
-    t.echo("z", null, "hn", T - 8 * DAY, EARLIER, { [EARLIER]: 10_000 });
-    // Unassigned echoes in the window count toward the references.
-    t.echo("x", null, "hn", T, SLOT, { [SLOT]: 400 });
-    t.echo("y", null, "lobsters", T, SLOT, { [SLOT]: 20 });
-    await t.run();
-    const expected = waveHeight(
-      [
-        { id: "a", groupId: "hn", firstSeenAt: T, heat: 100 },
-        { id: "b", groupId: "lobsters", firstSeenAt: T, heat: 10 },
-      ],
-      T,
-      { ...HEIGHT, heatNormalisation: "group" },
-      new Map([
-        ["hn", 400],
-        ["lobsters", 20],
-      ]),
-    );
-    expect(t.points()[0]?.height).toBe(expected);
-  });
-
   test("ranks up topics by height, highest first; echo topics have none", async () => {
     const t = setup();
     t.topic("low");
@@ -437,25 +273,6 @@ describe("inputs", () => {
 });
 
 describe("re-running", () => {
-  test("gives the same rows and output, whatever the clock says", async () => {
-    const t = setup();
-    t.topic("formed");
-    threeSources(t, "formed");
-    t.topic("flat", { state: "up", formedAt: T - 10 * DAY });
-    threeSources(t, "flat", T - 8 * DAY);
-    t.topic("echo");
-    t.echo("q", "echo", "hn", T, SLOT, { [SLOT]: 3 });
-    await readSettings(t.orm, NOW);
-
-    const first = await t.run(SLOT, NOW);
-    const rows = { points: t.allPoints(), topics: t.topicRows() };
-    expect(first).toEqual({ topics: 3, up: 1, formed: ["formed"], wentFlat: ["flat"] });
-
-    const again = await t.run(SLOT, NOW + 40 * 60_000);
-    expect(again).toEqual(first);
-    expect({ points: t.allPoints(), topics: t.topicRows() }).toEqual(rows);
-  });
-
   test("the next slot moves on: no new formed or flat ids, heights decay", async () => {
     const t = setup();
     t.topic("t1");
@@ -484,7 +301,7 @@ describe("echo points only on change (#449)", () => {
     expect(t.points().map((p) => p.topic_id)).toEqual(["e", "w"]);
 
     // Nothing new for `e`: the wave gets its point, the echo topic none.
-    expect(await t.run(NEXT, NOW + HOUR)).toEqual({ topics: 2, up: 1, formed: [], wentFlat: [] });
+    expect(await t.run(NEXT, NOW + HOUR)).toEqual({ topics: 1, up: 1, formed: [], wentFlat: [] });
     expect(t.points(NEXT).map((p) => p.topic_id)).toEqual(["w"]);
 
     // A second echo from another group: the counts change, so a point.
@@ -510,24 +327,6 @@ describe("echo points only on change (#449)", () => {
       )
       .get();
     expect(latest).toEqual({ slot: SLOT, source_count: 1, echo_count: 1 });
-  });
-
-  test("a point already in the slot is written again with the slot's values, not left stale", async () => {
-    const t = setup();
-    t.topic("e");
-    t.echo("e1", "e", "hn", T + 60_000);
-    await t.run();
-    // A point for the next slot with counts a recount would now correct
-    // (an echo moved away at the desk, say), equal to the earlier point's.
-    t.sqlite.run(
-      `INSERT INTO wave_points (slot, topic_id, state, height, rank, source_count, echo_count)
-       VALUES (?1, 'e', 'echo', 1, NULL, 2, 2)`,
-      [NEXT],
-    );
-    await t.run(NEXT, NOW + HOUR);
-    expect(t.points(NEXT).map((p) => [p.topic_id, p.source_count, p.echo_count])).toEqual([
-      ["e", 1, 1],
-    ]);
   });
 
   test("a retry after a skip skips again, and writes the same rows", async () => {

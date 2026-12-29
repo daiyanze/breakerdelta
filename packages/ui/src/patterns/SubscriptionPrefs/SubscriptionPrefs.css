@@ -264,16 +264,15 @@
   }
 
   .SubscriptionPrefs-language {
+    --fld-h: var(--control-height);
+    --fld-border: var(--control-outline) solid var(--ink);
+    --fld-text: var(--type-body-size);
+
+    align-self: flex-start;
     max-width: min(var(--subscription-prefs-language-width), 100%);
-    min-height: var(--control-height);
-    padding-inline: var(--space-3);
-    border: var(--control-outline) solid var(--ink);
-    border-radius: var(--radius-none);
-    background: var(--paper);
-    color: var(--ink);
   }
 
-  .SubscriptionPrefs-form > .Button {
+  .SubscriptionPrefs-form > .btn {
     align-self: flex-start;
     margin-top: var(--space-3);
   }

@@ -58,9 +58,9 @@ only means something next to other waves. Code computes it at every run
 from four things:
 
 - **Echoes**: how many items mention the story.
-- **Sources**: how many independent sources they come from. Each source
-  after the first adds half again to the height by default (setting
-  `sourceBonus`).
+- **Sources**: how many independent sources they come from. Each one
+  counts only its best item, so one outlet posting many times does not lift
+  a wave.
 - **Attention**: points, stars and replies, where the source reports them.
   Attention counts on a log scale, so one very popular item cannot carry a
   wave alone.
@@ -72,14 +72,15 @@ new independent source never lowers it.
 
 ## Rising and going flat
 
-A wave is **rising fast** when its height is at least 50% above its height
-24 hours earlier, by default (setting `risingPercent24h`). It is counted
-once when it crosses that line, not again at every run while it stays
-above it.
+A wave is **rising fast** when at least two new independent sources joined it
+within 6 hours, by default (settings `risingNewParticipants` and
+`momentumHours`). It is counted once when it crosses that line, not again at
+every run while it stays above it.
 
-A wave **goes flat** after 7 days with no new echo, by default (setting
-`calmAfterDays`). It leaves the front page, and its page stays. A new echo
-brings it back up.
+A wave **goes flat** after 48 hours with no new independent source, once its
+height is also under 30% of its peak (radar's `ebbHours` and `ebbHeatRatio`,
+in the setting `radarParams`). It leaves the front page, and its page stays.
+A new source brings it back up, until 7 quiet days close it.
 
 ## A topic page
 

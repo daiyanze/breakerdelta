@@ -40,7 +40,9 @@ describe("the landing page's 404 page (issue 534)", () => {
         `<h1 class="LandingNotFound-title">${STRINGS[lang]["landing.notFound.title"]}</h1>`,
       );
       expect(body).toContain(STRINGS[lang]["landing.notFound.text"]);
-      expect(body).toContain(`data-variant="solid">${STRINGS[lang]["notFound.home"]}</a>`);
+      expect(body).toContain(
+        `data-kind="main" href="${home}">${STRINGS[lang]["notFound.home"]}</a>`,
+      );
       expect(body).toContain(
         STRINGS[lang]["landing.cta.beat"].replace("{beat}", BEATS[0]?.name[lang] ?? ""),
       );

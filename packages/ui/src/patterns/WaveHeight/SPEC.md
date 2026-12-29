@@ -10,8 +10,8 @@ island.
 
 ## Design
 
-- Boards 09 (`design/boards/About2.dc.html`) and 10
-  (`design/boards/About2Mobile.dc.html`), the band `#height`.
+- Boards 09 (`About2.dc.html`) and 10
+  (`About2Mobile.dc.html`), the band `#height`.
 - Tokens: `clip-headline` for a part's name (the boards draw 24px at
   weight 800; the type scale gives that size to "潮汐表对照行里的标题", a
   comparison row's title, at weight 600); `body` for its sentence (the

@@ -164,25 +164,17 @@
     gap: var(--space-2);
   }
 
-  .DocsPage-searchForm > .Button {
+  .DocsPage-searchForm > .btn {
     flex: none;
     white-space: nowrap;
   }
 
   .DocsPage-searchField {
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: var(--control-min-height);
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0 var(--space-3);
-    border: var(--rule-thin) solid var(--ink);
-    border-radius: var(--radius-none);
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
     /* At least 16px: iOS Safari zooms the page into a smaller field on focus. */
-    font-size: var(--type-body-size);
+    --fld-text: var(--type-body-size);
+    --fld-w: 0;
+
+    flex: 1 1 auto;
   }
 
   .DocsPage-results {

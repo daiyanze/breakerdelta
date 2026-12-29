@@ -1,8 +1,6 @@
 /**
  * The topic as a radar event (ADR 0038, section 7): the facts radar's
- * `evaluate` computed by a run, read from `event_points`. Only when
- * `waveAlgorithm` is `radar`: in shadow mode (`v2`) radar's results are
- * the comparison's, not the site's, so a reader sees none (`event: null`).
+ * `evaluate` computed by a run, read from `event_points`.
  */
 import type { EventFacts } from "@bd/contracts";
 import { sql } from "drizzle-orm";
@@ -16,7 +14,7 @@ export async function eventFactsAt(
   slot: string,
   ids: readonly string[],
 ): Promise<Map<string, EventFacts>> {
-  if (ids.length === 0 || (await ctx.settings()).waveAlgorithm !== "radar") return new Map();
+  if (ids.length === 0) return new Map();
   const rows = await ctx.db.values<Row>(sql`
     SELECT p.topic_id, p.state, p.early, p.heat, p.lead_hours, p.to_wave_hours, p.rising
     FROM event_points p
@@ -31,17 +29,15 @@ function facts([, state, early, heat, leadHours, toWaveHours, rising]: Row): Eve
 }
 
 /**
- * The resonance band (ADR 0038, section 7), in place of v2's early
- * signals when `waveAlgorithm` is `radar`: topics whose latest point by
+ * The resonance band (ADR 0038, section 7): topics whose latest point by
  * `slot` is a resonance, highest early score first, then by id; at most
- * `limit`. Null in shadow mode.
+ * `limit`.
  */
 export async function resonancesAt(
   ctx: QueryContext,
   slot: string,
   limit: number,
-): Promise<{ id: string; facts: EventFacts; participants: number }[] | null> {
-  if ((await ctx.settings()).waveAlgorithm !== "radar") return null;
+): Promise<{ id: string; facts: EventFacts; participants: number }[]> {
   if (limit <= 0) return [];
   const rows = await ctx.db.values<[...Row, number]>(sql`
     SELECT p.topic_id, p.state, p.early, p.heat, p.lead_hours, p.to_wave_hours, p.rising,

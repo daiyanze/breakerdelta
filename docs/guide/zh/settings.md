@@ -15,7 +15,6 @@ order: 22
 ## 运行
 
 - `runIntervalMinutes`（默认 `60`）：两次运行之间的分钟数，至少 15。
-- `waveAlgorithm`（默认 `radar`）：由哪套规则决定榜单。`radar`：由 `@breakerdelta/radar` 的事件模型决定状态、分数、排名和邮件（ADR 0038）。`v2`：站点以前的话题规则，radar 的事件模型在旁边并行计算（影子模式），下一个版本删除。
 - `waveRankOrder`（默认 `rise`）：榜单的排法。`rise` 按浪在 `riseHours` 内最大的 heat 涨幅排，正在涨的浪排在虽然高但已经平稳的浪前面；`heat` 按当前 heat 排。
 - `riseHours`（默认 `24`）：`rise` 的时间窗口，单位小时，范围 1 到 168。
 - `radarParams`（默认 `{}`）：覆盖 radar 默认值的参数名和值，例如 `{ "ebbHours": 72 }`。radar 不认识的名字会让本次运行的 compute 步骤带着 radar 的报错停下。
@@ -46,10 +45,6 @@ order: 22
 - `belongEchoes`（默认 `20`）：一次核对最多问多少条回波。
 - `belongKnown`（默认 `6`）：核对时最多附上多少个已确认属于话题的标题作对照。
 - `belongWaitRuns`（默认 `3`）：`apply` 模式下，话题在没有核对结果时最多等多少次运行；超过后不经核对也可以成浪。
-- `earlyThreshold`（默认 `70`）：还不是浪的话题，关注度分数达到这个值就作为早期信号。设为 `0` 关闭早期信号。
-- `earlyScoresPerRun`（默认 `20`）：一次运行最多为早期候选做多少次关注度调用。
-- `earlyGroups`（默认 `official_blogs`、`gh_releases`、`openrouter`）：只要有一条来自这些分组的回波，话题就是早期候选。
-- `earlyHeatPercentile`（默认 `80`）：一条回波的关注度达到所在分组近期的这个百分位，话题就是早期候选。
 - `guideHours`（默认 `daily 6, weekly 24, monthly 24`）：报告的周期还没结束时，模型为它写的导读两版之间至少隔多少小时，日报、周报、月报各一个值。周期结束后再写最后一版。某一种填 `0` 就不给它写导读。
 - `guidesPerRun`（默认 `2`）：一次运行最多写多少篇导读，其余等下一次。填 `0` 关掉导读。
 - `guideWaves`（默认 `12`）：写导读的模型能读到这一期最高的多少个浪的摘要。
@@ -63,14 +58,10 @@ order: 22
 - `launchShown`（默认 `12`）：新品栏最多显示几条。`0` 不显示。
 - `launchPerGroup`（默认 `3`）：同一个分组最多占几条，免得一个渠道占满。
 - `halfLifeHours`（默认 `24`）：回波分量减半所需的小时数。
-- `heightScale`（默认 `10`）：所有浪高乘以这个数。
-- `sourceBonus`（默认 `0.5`）：第一个之后每多一个独立来源增加的权重。
-- `maxEchoesPerGroup`（默认 `0`）：每个来源组只计入得分最高的这么多条回波；0 表示全部计入。
 - `heatNormalisation`（默认 `group`）：设为 `group` 时，每条回波的关注度除以该组的常见水平，热闹的来源就不会压过冷清的来源。
 - `heatReferencePercentile`（默认 `90`）：在 `group` 下，取组内近期关注度的这个百分位作为常见水平。
-- `heightPerParticipant`（默认 `true`）：计算浪高时，每个参与方（一家发布方、公司或社区）只算它最好的一条回波，同一家媒体发很多次也不会把浪抬高。设为 `false` 时每条回波都算。
 - `roleWeights`（默认 `editorial: 1`、`relay: 0.6`、`signal: 0.3`）：按分组角色（`groupRoles`），一条回波在浪高里的权重。
-- `calmAfterDays`（默认 `4`）：连续多少天没有新回波后，浪平息。`signal` 分组的回波不算。
+- `calmAfterDays`（默认 `4`）：归属检查（`belongMode`）看最近多少天内有回波的话题。
 - `momentumHours`（默认 `6`）：统计新参与方的时间窗口（小时）。
 - `risingNewParticipants`（默认 `2`）：在 `momentumHours` 内有这么多新参与方加入，浪就算在上升。
 - `risingPercent24h`（默认 `50`）：早报里 24 小时变化多少百分比算上升或下降。

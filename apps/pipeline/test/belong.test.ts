@@ -35,11 +35,8 @@ const down = () =>
     throw new Error("model down");
   });
 
-async function setup(
-  settings: Parameters<typeof changeSettings>[2] = {},
-  waveAlgorithm: "v2" | "radar" = "v2",
-) {
-  const { db, sqlite } = migratedDatabase({ waveAlgorithm });
+async function setup(settings: Parameters<typeof changeSettings>[2] = {}) {
+  const { db, sqlite } = migratedDatabase();
   const orm = drizzleOver(d1Limited(db));
   await changeSettings(orm, NOW - 1, { belongMode: "apply", ...settings });
   const ctx = (slot = SLOT): StepContext => ({
@@ -126,22 +123,20 @@ describe("belong step", () => {
     ).toEqual([{ task: "assign", n: 3 }]);
   });
 
-  for (const algorithm of ["v2", "radar"] as const) {
-    test(`record stores the answers and changes nothing; apply then acts on them (${algorithm})`, async () => {
-      const t = await setup({ belongMode: "record" }, algorithm);
-      t.topic("a", THREE);
-      const m = scripted(() => ["a-1"]);
-      expect(await t.run(m.driver)).toMatchObject({ checked: 3, off: 1, removed: 0, waiting: 0 });
-      expect(t.topicOf("a-1")).toBe("a");
-      expect(t.holds()).toEqual([]);
-      await changeSettings(t.orm, NOW - 1, { belongMode: "apply" });
-      expect(await t.run(m.driver)).toMatchObject({ checked: 0, removed: 1 });
-      expect(m.inputs).toHaveLength(1);
-      expect(t.topicOf("a-1")).toBeNull();
-      // Two sources left: no wave.
-      expect((await t.compute()).formed).toEqual([]);
-    });
-  }
+  test(`record stores the answers and changes nothing; apply then acts on them`, async () => {
+    const t = await setup({ belongMode: "record" });
+    t.topic("a", THREE);
+    const m = scripted(() => ["a-1"]);
+    expect(await t.run(m.driver)).toMatchObject({ checked: 3, off: 1, removed: 0, waiting: 0 });
+    expect(t.topicOf("a-1")).toBe("a");
+    expect(t.holds()).toEqual([]);
+    await changeSettings(t.orm, NOW - 1, { belongMode: "apply" });
+    expect(await t.run(m.driver)).toMatchObject({ checked: 0, removed: 1 });
+    expect(m.inputs).toHaveLength(1);
+    expect(t.topicOf("a-1")).toBeNull();
+    // Two sources left: no wave.
+    expect((await t.compute()).formed).toEqual([]);
+  });
 
   test("up to half leave a wave; the rest stay", async () => {
     const t = await setup();
@@ -150,20 +145,18 @@ describe("belong step", () => {
     expect([0, 1, 2, 3].map((i) => t.topicOf(`w-${i}`))).toEqual(["w", "w", null, null]);
   });
 
-  for (const algorithm of ["v2", "radar"] as const) {
-    test(`more than half: none leaves, a topic is held and a wave is not (${algorithm})`, async () => {
-      const t = await setup({}, algorithm);
-      t.topic("a", THREE);
-      t.topic("w", THREE, true);
-      const m = scripted((i) => i.echoes.slice(1).map((e) => e.id));
-      expect(await t.run(m.driver)).toMatchObject({ off: 4, removed: 0, mostlyOff: 1, waiting: 0 });
-      expect(t.holds()).toEqual([{ slot: SLOT, topic_id: "a", reason: "mostly_off" }]);
-      expect((await t.compute()).formed).not.toContain("a");
-      // Still so next run, with no new call.
-      expect(await t.run(m.driver, SLOTS[1])).toMatchObject({ mostlyOff: 1, checked: 0 });
-      expect(m.inputs).toHaveLength(2);
-    });
-  }
+  test(`more than half: none leaves, a topic is held and a wave is not`, async () => {
+    const t = await setup({});
+    t.topic("a", THREE);
+    t.topic("w", THREE, true);
+    const m = scripted((i) => i.echoes.slice(1).map((e) => e.id));
+    expect(await t.run(m.driver)).toMatchObject({ off: 4, removed: 0, mostlyOff: 1, waiting: 0 });
+    expect(t.holds()).toEqual([{ slot: SLOT, topic_id: "a", reason: "mostly_off" }]);
+    expect((await t.compute()).formed).not.toContain("a");
+    // Still so next run, with no new call.
+    expect(await t.run(m.driver, SLOTS[1])).toMatchObject({ mostlyOff: 1, checked: 0 });
+    expect(m.inputs).toHaveLength(2);
+  });
 
   test("no answer: the topic waits belongWaitRuns runs, then forms by the old rules", async () => {
     const t = await setup({ belongWaitRuns: 2 });
@@ -269,40 +262,38 @@ describe("belong step", () => {
     expect([t.topicOf("good1"), t.topicOf("w-4")]).toEqual(["w", null]);
   });
 
-  for (const algorithm of ["v2", "radar"] as const) {
-    test(`a wave merged into a held topic stays a wave, and its removed echoes stay out (${algorithm})`, async () => {
-      const t = await setup({}, algorithm);
-      t.topic("held", THREE);
-      t.topic("w", [...THREE, "devto"]);
-      const m = scripted((i) => (i.name === "held" ? i.echoes.slice(1).map((e) => e.id) : ["w-3"]));
-      expect(await t.run(m.driver)).toMatchObject({ mostlyOff: 1, removed: 1 });
-      expect((await t.compute()).formed).toEqual(["w"]);
-      t.sqlite.run(
-        `INSERT INTO run_steps (slot, step, status, attempts, output, finished_at)
+  test(`a wave merged into a held topic stays a wave, and its removed echoes stay out`, async () => {
+    const t = await setup({});
+    t.topic("held", THREE);
+    t.topic("w", [...THREE, "devto"]);
+    const m = scripted((i) => (i.name === "held" ? i.echoes.slice(1).map((e) => e.id) : ["w-3"]));
+    expect(await t.run(m.driver)).toMatchObject({ mostlyOff: 1, removed: 1 });
+    expect((await t.compute()).formed).toEqual(["w"]);
+    t.sqlite.run(
+      `INSERT INTO run_steps (slot, step, status, attempts, output, finished_at)
          VALUES (?1, 'compute', 'done', 1, '{}', ?2)`,
-        [SLOT, NOW],
-      );
-      const desk = createDeskActions(t.db, { now: () => NOW });
-      const who = { id: "ed", method: "access" as const };
-      expect((await desk.mergeTopics(who, { from: "w", into: "held" })).kind).toBe("ok");
-      expect(
-        t.sqlite
-          .query("SELECT state FROM wave_points WHERE topic_id = 'held' AND slot = ?1")
-          .get(SLOT),
-      ).toEqual({ state: "up" });
-      expect(t.sqlite.query("SELECT state FROM topics WHERE id = 'held'").get()).toEqual({
-        state: "up",
-      });
-      expect([...((await takenOutOf(t.orm, ["w-3"])).get("w-3") ?? [])].sort()).toEqual([
-        "held",
-        "w",
-      ]);
+      [SLOT, NOW],
+    );
+    const desk = createDeskActions(t.db, { now: () => NOW });
+    const who = { id: "ed", method: "access" as const };
+    expect((await desk.mergeTopics(who, { from: "w", into: "held" })).kind).toBe("ok");
+    expect(
+      t.sqlite
+        .query("SELECT state FROM wave_points WHERE topic_id = 'held' AND slot = ?1")
+        .get(SLOT),
+    ).toEqual({ state: "up" });
+    expect(t.sqlite.query("SELECT state FROM topics WHERE id = 'held'").get()).toEqual({
+      state: "up",
     });
-  }
+    expect([...((await takenOutOf(t.orm, ["w-3"])).get("w-3") ?? [])].sort()).toEqual([
+      "held",
+      "w",
+    ]);
+  });
 
   for (const threshold of [0, 55]) {
-    test(`radar: a held resonance is still computed and ebbs, never a wave (threshold ${threshold})`, async () => {
-      const t = await setup({ attentionThreshold: threshold }, "radar");
+    test(`a held resonance is still computed and ebbs, never a wave (threshold ${threshold})`, async () => {
+      const t = await setup({ attentionThreshold: threshold });
       t.topic("a", THREE);
       t.sqlite.run(
         `INSERT INTO event_points (slot, topic_id, state, early, heat, peak_heat, wave_at,

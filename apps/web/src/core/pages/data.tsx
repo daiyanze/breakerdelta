@@ -279,7 +279,6 @@ export async function dataPage(ctx: RouteContext): Promise<{ document: JSX.Eleme
           />
         )}
       </>,
-      true,
     ),
   };
 }

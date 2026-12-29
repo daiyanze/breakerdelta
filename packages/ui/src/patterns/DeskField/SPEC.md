@@ -10,7 +10,7 @@ summary, action and note. It saves nothing: the page puts it in its form.
 
 ## Design
 
-- `design/boards/Admin2.dc.html` (board 24): the Corrections tab's
+- `Admin2.dc.html` (board 24): the Corrections tab's
   "Summary", "Action" and the note (`.in` for the note: up to the measure
   wide, 110px high), the Topics tab's "Find a topic", the Verdicts tab's
   "Why you overruled".

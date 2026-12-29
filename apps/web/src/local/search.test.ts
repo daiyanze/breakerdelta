@@ -47,7 +47,7 @@ describe("the search page, issue 142", () => {
   test("filters carry each section's count, each its own URL", async () => {
     const html = await page(busy, "/search?q=chipmaker");
     expect(html).toContain(
-      '<nav class="Filters" aria-label="Filter"><a class="Filters-item" href="/search?q=chipmaker" aria-current="page">Everything</a><a class="Filters-item" href="/search?q=chipmaker&amp;in=waves">Waves, 2</a><a class="Filters-item" href="/search?q=chipmaker&amp;in=echoes">Echoes, 31</a><a class="Filters-item" href="/search?q=chipmaker&amp;in=sources">Sources, 1</a></nav>',
+      '<nav class="tabs" aria-label="Filter"><div class="tabs-list" data-kind="group"><a href="/search?q=chipmaker" aria-current="page">Everything</a><a href="/search?q=chipmaker&amp;in=waves">Waves, 2</a><a href="/search?q=chipmaker&amp;in=echoes">Echoes, 31</a><a href="/search?q=chipmaker&amp;in=sources">Sources, 1</a></div></nav>',
     );
     const echoes = await page(busy, "/search?q=chipmaker&in=echoes");
     expect(bands(echoes)).toEqual(["echoes"]);
@@ -117,10 +117,10 @@ describe("the search page, issue 142", () => {
   test("nothing found: the telescope, one sentence and two ways out: the waves up now and the sources", async () => {
     const html = main(await page(busy, "/search?q=quantum%20toaster"));
     expect(html).not.toContain("SearchBox-summary");
-    expect(html).not.toContain("Filters");
+    expect(html).not.toContain("tabs-list");
     expect(html).toContain('<svg class="SearchNone-art"');
     expect(html).toContain(
-      '<a class="Button" href="/">See the 16 waves up now</a><a class="SearchNone-link" href="/data#sources">Check the sources</a>',
+      '<a class="btn" href="/">See the 16 waves up now</a><a class="SearchNone-link" href="/data#sources">Check the sources</a>',
     );
   });
 

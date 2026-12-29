@@ -4,7 +4,7 @@
 
 The Copy link button of the topic page's header (#125): copies the page's
 address, then reads "Copied". An island for the click:
-`/client/CopyLink.island.js`. Built on `Button` (`secondary`).
+`/client/CopyLink.island.js`. Built on dicranum's small `Button`.
 
 - It copies `path` completed with the address the page is open at, so the
   host is the one the reader sees, and a query or a fragment is left out.
@@ -19,8 +19,8 @@ address, then reads "Copied". An island for the click:
 
 - `design/system/components/Button/README.md`: the secondary button, "用于…话题页的
   Copy link".
-- `design/boards/Topic2.dc.html` (board 03) and
-  `design/boards/Topic2Mobile.dc.html` (board 04). No board draws the
+- `Topic2.dc.html` (board 03) and
+  `Topic2Mobile.dc.html` (board 04). No board draws the
   copied or the refused text; "Copied" is issue #125's.
 - `--control-min-height` from `src/tokens/supplement.ts`, through `Button`.
 

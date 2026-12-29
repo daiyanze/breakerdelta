@@ -559,7 +559,7 @@ describe("check-deps", () => {
       file("packages/ui/src/tokens/extra.json", "{}");
       file("packages/ui/package.json", "{}");
       file("packages/ui/src/patterns/Band/Band.css", ".Band{}");
-      file("packages/ui/src/primitives/Button/Button.css", ".Button{}");
+      file("packages/ui/src/primitives/Mark/Mark.css", ".Mark{}");
       file(
         "packages/ui/src/tokens/planted.ts",
         [
@@ -579,7 +579,7 @@ describe("check-deps", () => {
       );
       file(
         "packages/ui/src/styles/ui.ts",
-        'import a from "../primitives/Button/Button.css" with { type: "text" };\n' +
+        'import a from "../primitives/Mark/Mark.css" with { type: "text" };\n' +
           'import b from "../patterns/Band/Band.css" with { type: "text" };',
       );
       const found = all();

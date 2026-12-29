@@ -36,32 +36,24 @@ function setup() {
   return { db, point, rows, orm: drizzleOver(db) };
 }
 
-const radar = SettingsSchema.parse({ waveAlgorithm: "radar" });
+const settings = SettingsSchema.parse({});
 
 describe("morningDigest", () => {
-  test("with v2 there is none, and nothing is recorded", async () => {
-    const t = setup();
-    expect(
-      await morningDigest(t.db, SettingsSchema.parse({ waveAlgorithm: "v2" }), "2026-11-20", NOW),
-    ).toBeNull();
-    expect(t.rows()).toEqual([]);
-  });
-
   test("carries waves and resonances, records each once per edition, and reads them back", async () => {
     const t = setup();
-    const first = await morningDigest(t.db, radar, "2026-11-20", NOW);
+    const first = await morningDigest(t.db, settings, "2026-11-20", NOW);
     expect([...(first?.ids ?? [])].sort()).toEqual(["calm", "early", "loud"]);
     expect([...(first?.slugs ?? [])].sort()).toEqual(["calm-slug", "early-slug", "loud-slug"]);
     // A retry, or a reader's own render later, reads the same back and writes nothing.
-    expect(await morningDigest(t.db, radar, "2026-11-20", NOW + 60_000)).toEqual(first);
+    expect(await morningDigest(t.db, settings, "2026-11-20", NOW + 60_000)).toEqual(first);
     expect(t.rows()).toHaveLength(3);
   });
 
   test("an event comes back the next day only when its revision moved", async () => {
     const t = setup();
-    await morningDigest(t.db, radar, "2026-11-20", NOW);
+    await morningDigest(t.db, settings, "2026-11-20", NOW);
     t.point("loud", "wave", 40, 95, 2);
-    const next = await morningDigest(t.db, radar, "2026-11-21", NOW + 86_400_000);
+    const next = await morningDigest(t.db, settings, "2026-11-21", NOW + 86_400_000);
     expect([...(next?.ids ?? [])]).toEqual(["loud"]);
     expect(t.rows()).toContainEqual({
       event_id: "loud",
@@ -74,7 +66,6 @@ describe("morningDigest", () => {
   test("digestMaxItems caps it, waves by heat first", async () => {
     const t = setup();
     const one = SettingsSchema.parse({
-      waveAlgorithm: "radar",
       radarParams: { digestMaxItems: 1 },
     });
     expect([...((await morningDigest(t.db, one, "2026-11-20", NOW))?.ids ?? [])]).toEqual(["loud"]);

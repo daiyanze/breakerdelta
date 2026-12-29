@@ -159,7 +159,7 @@ export function deskPage(lang: Language, view: DeskView): JSX.Element {
   // A notice, refused form or preview belongs to the open tab only.
   const state = (id: string): TabState => (id === selected ? (view.state ?? {}) : {});
   return (
-    <Document dicranum lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
+    <Document lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
       {deskBar(lang, view)}
       <main class="page" id={MAIN_ID} tabindex={-1}>
         <DeskTabs
