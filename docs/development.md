@@ -208,6 +208,8 @@ The owner sets this up once:
    it on local mode with the verify-local procedure
    (`docs/verify-local/README.md`) and cite its `steps.tsv`. A unit
    test shows a branch works; it does not show the app does the thing.
+   The evidence goes in the PR's description. One-off acceptance scripts,
+   their pictures and evidence files are never committed.
 5. **PR.** Title: `type(scope): subject`, as in the commit log. The
    description has these headings, empty ones dropped: `## Why` (the goal,
    first), `## What changed`, `## Scope` (protected paths, ADR deviations,

@@ -455,9 +455,7 @@ each ends with a check, and each says how to go back.
 Before you start:
 
 - Merge what is still open of the landing page (the ADR's amendment #511,
-  the 404 page #535, the local verification #536) on `develop`, and read
-  `evidence/landing-page.md` (#493), the local check of all three
-  languages, both themes and the bd-web-down case.
+  the 404 page #535, the local verification #536) on `develop`.
 - `deploy.yml` deploys `bd-landing` with the other two Workers (#492),
   with no route of its own: any production deployment after
   #492 puts it on its `workers.dev` address, where it is public. Until

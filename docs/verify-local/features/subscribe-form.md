@@ -11,7 +11,8 @@ every valid address (never `already`: the form does not tell who is on the
 list), `invalid`, or `failed` past the rate limit. The form links to the
 privacy policy and carries the bot check's hidden fields. The flow itself
 (confirm link, preferences, unsubscribe) is checked by
-`acceptance/subscribe` on local mode. Every state is also in `/_catalog`,
+`apps/web/src/local/{subscribe,subscription,confirm}.test.ts` and
+`apps/pipeline/test/subscriptions.test.ts`. Every state is also in `/_catalog`,
 `SubscribeForm` and `MailAnswer`.
 
 **How to reach it.** `/` on a `busy` instance, the footer; in a browser.

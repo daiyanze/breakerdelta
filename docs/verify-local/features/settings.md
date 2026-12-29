@@ -54,9 +54,8 @@ bun scripts/verify-local.ts down
 ```
 
 A `curl` post sends only the fields it names; the others keep their
-values. **Edges.** The whole flow, a run included, is driven by the
-acceptance checks in `acceptance/m4-02-settings/`; the routes by
-`apps/web/test/desk-settings.test.ts` and the pipeline side by
+values. **Edges.** The whole flow, a run included, is driven by hand;
+the routes by `apps/web/test/desk-settings.test.ts` and the pipeline side by
 `apps/pipeline/test/desk-settings.test.ts`.
 
 ## The model chains (#451)
