@@ -25,6 +25,8 @@ export const SECTIONS = [
   { section: "front", path: "/", label: "nav.front" },
   { section: "reports", path: REPORTS_PATH, label: "nav.reports" },
   { section: "data", path: "/data", label: "nav.data" },
+  // The search is a page of the paper, in the row (owner's prototype, 2026-12-28).
+  { section: "search", path: "/search", label: "search.name" },
 ] as const satisfies readonly { section: string; path: string; label: StringKey }[];
 
 /**

@@ -22,6 +22,7 @@
 import { type SiteMeta, UPSTREAM_REPOSITORY } from "@bd/contracts";
 import {
   CHOICE_HREF,
+  Colophon,
   Footer,
   type SubscribeAnswer,
   type SubscribeFormProps,
@@ -31,7 +32,10 @@ import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { translator } from "../strings/index.ts";
 import { type Beats, footerBeats } from "./beats.ts";
+import { categoryName, NAMES, sectionPath } from "./categories.ts";
+import { SECTIONS } from "./masthead.tsx";
 import { REPORTS_PATH } from "./reports-path.ts";
+import { datelineOf } from "./strip.tsx";
 
 /** The project's name, before the footer's columns. */
 const BRAND = "Breaker Delta";
@@ -110,7 +114,10 @@ export function subscribeForm(
       options: (["daily", "weekly", "monthly"] as const).map((kind) => ({
         value: kind,
         label: t(`reports.name.${kind}`),
+        note: t(`reports.when.${kind}`),
       })),
+      // The postmark's character: the one for "subscribed" where the language has one, else a tick.
+      stamp: t("footer.stamp"),
     },
     since: String(Date.now()),
     trap: t("footer.trap"),
@@ -126,6 +133,8 @@ export function siteFooter(
   meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "mail" | "analytics" | "timeZone"> &
     Partial<Beats> &
     Partial<Pick<SiteMeta, "docsUrl" | "sourceRepository" | "socialX">>,
+  /** The page's edition, which the colophon names; none, the colophon has two parts. */
+  edition: Parameters<typeof datelineOf>[2] = null,
 ): JSX.Element {
   const t = translator(ctx.lang);
   // The project's other beats (#491), this site's own left out by its origin.
@@ -133,76 +142,103 @@ export function siteFooter(
   const at = (path: string) => pathIn(path, ctx.lang, meta);
   const about = (section: string) => `${at("/about")}#${section}`;
   const form = subscribeForm(ctx.lang, meta);
+  const line = datelineOf(ctx.lang, meta, edition);
+  // The paper's pages in the navigation's order (`masthead.tsx`), numbered from the front page.
+  const pages = [
+    ...SECTIONS.slice(0, 1).map((s) => ({ href: at(s.path), label: t(s.label) })),
+    ...Object.keys(NAMES).map((key) => ({
+      href: at(sectionPath(key)),
+      label: categoryName(key, t),
+    })),
+    ...SECTIONS.slice(1).map((s) => ({ href: at(s.path), label: t(s.label) })),
+  ];
   return (
-    <Footer
-      {...(form === undefined
-        ? {}
-        : {
-            anchor: SUBSCRIBE_ANCHOR,
-            subscribe: answered(form, ctx.answer),
-          })}
-      navLabel={t("footer.nav")}
-      brand={{ name: BRAND, line: t("masthead.tagline") }}
-      columns={[
-        {
-          title: t("footer.col.read"),
-          links: [
-            { href: at("/"), label: t("nav.front") },
-            { href: at(REPORTS_PATH), label: t("nav.reports") },
-            { href: at("/data"), label: t("nav.data") },
-          ],
-        },
-        {
-          title: t("footer.col.subscribe"),
-          links: [
-            // The form above, where the site sends email.
-            ...(form === undefined
-              ? []
-              : [{ href: `#${SUBSCRIBE_ANCHOR}`, label: t("footer.mail") }]),
-            { href: at("/feed.xml"), label: t("footer.feed") },
-          ],
-        },
-        {
-          title: t("footer.col.data"),
-          links: [
-            { href: about("open"), label: t("footer.api") },
-            { href: about("own"), label: t("footer.own") },
-            // The docs, where the `docsUrl` setting names them (ADR 0028, section 8; #564).
-            ...(meta.docsUrl === undefined || meta.docsUrl === ""
-              ? []
-              : [{ href: meta.docsUrl, label: t("footer.docs") }]),
-            // The source, where `sourceRepository` names it; left out, the project's own.
-            ...(meta.sourceRepository === ""
-              ? []
-              : [{ href: meta.sourceRepository ?? REPOSITORY, label: t("footer.github") }]),
-          ],
-        },
-        {
-          title: t("footer.col.about"),
-          links: [
-            { href: at("/about"), label: t("footer.about") },
-            { href: about("height"), label: t("footer.scoring") },
-            { href: at(PRIVACY_PATH), label: t("footer.privacy") },
-            { href: at(TERMS_PATH), label: t("footer.terms") },
-          ],
-        },
-        // The site's accounts elsewhere, where a setting names one (`socialX`).
-        {
-          title: t("footer.col.follow"),
-          links:
-            meta.socialX === undefined || meta.socialX === ""
-              ? []
-              : [{ href: meta.socialX, label: t("footer.x") }],
-        },
-      ]}
-      art={t("footer.art")}
-      notes={[t("footer.copyright", { year: yearIn(meta.timeZone) }), t("footer.open")]}
-      // With Google Analytics on, the cookie choice bar's link (#155): it
-      // names the answer and brings the bar back (`ConsentBar`).
-      {...(meta.analytics.googleAnalytics === null
-        ? {}
-        : { barLinks: [{ href: CHOICE_HREF, label: t("consent.link.ask") }] })}
-      {...(beats === undefined ? {} : { beats })}
-    />
+    <>
+      <Colophon
+        brand={{ name: BRAND, line: t("masthead.tagline") }}
+        index={{
+          title: t("colophon.index"),
+          pages: pages.map((p, i) => ({ ...p, page: t("colophon.page", { n: i + 1 }) })),
+        }}
+        {...(line === undefined
+          ? {}
+          : {
+              edition: {
+                title: line.date,
+                lines: [line.edition, line.note].filter((l) => l !== ""),
+              },
+            })}
+      />
+      <Footer
+        {...(form === undefined
+          ? {}
+          : {
+              anchor: SUBSCRIBE_ANCHOR,
+              subscribe: answered(form, ctx.answer),
+            })}
+        navLabel={t("footer.nav")}
+        brand={{ name: BRAND, line: t("masthead.tagline") }}
+        columns={[
+          {
+            title: t("footer.col.read"),
+            links: [
+              { href: at("/"), label: t("nav.front") },
+              { href: at(REPORTS_PATH), label: t("nav.reports") },
+              { href: at("/data"), label: t("nav.data") },
+            ],
+          },
+          {
+            title: t("footer.col.subscribe"),
+            links: [
+              // The form above, where the site sends email.
+              ...(form === undefined
+                ? []
+                : [{ href: `#${SUBSCRIBE_ANCHOR}`, label: t("footer.mail") }]),
+              { href: at("/feed.xml"), label: t("footer.feed") },
+            ],
+          },
+          {
+            title: t("footer.col.data"),
+            links: [
+              { href: about("open"), label: t("footer.api") },
+              { href: about("own"), label: t("footer.own") },
+              // The docs, where the `docsUrl` setting names them (ADR 0028, section 8; #564).
+              ...(meta.docsUrl === undefined || meta.docsUrl === ""
+                ? []
+                : [{ href: meta.docsUrl, label: t("footer.docs") }]),
+              // The source, where `sourceRepository` names it; left out, the project's own.
+              ...(meta.sourceRepository === ""
+                ? []
+                : [{ href: meta.sourceRepository ?? REPOSITORY, label: t("footer.github") }]),
+            ],
+          },
+          {
+            title: t("footer.col.about"),
+            links: [
+              { href: at("/about"), label: t("footer.about") },
+              { href: about("height"), label: t("footer.scoring") },
+              { href: at(PRIVACY_PATH), label: t("footer.privacy") },
+              { href: at(TERMS_PATH), label: t("footer.terms") },
+            ],
+          },
+          // The site's accounts elsewhere, where a setting names one (`socialX`).
+          {
+            title: t("footer.col.follow"),
+            links:
+              meta.socialX === undefined || meta.socialX === ""
+                ? []
+                : [{ href: meta.socialX, label: t("footer.x") }],
+          },
+        ]}
+        art={t("footer.art")}
+        notes={[t("footer.copyright", { year: yearIn(meta.timeZone) }), t("footer.open")]}
+        // With Google Analytics on, the cookie choice bar's link (#155): it
+        // names the answer and brings the bar back (`ConsentBar`).
+        {...(meta.analytics.googleAnalytics === null
+          ? {}
+          : { barLinks: [{ href: CHOICE_HREF, label: t("consent.link.ask") }] })}
+        {...(beats === undefined ? {} : { beats })}
+      />
+    </>
   );
 }

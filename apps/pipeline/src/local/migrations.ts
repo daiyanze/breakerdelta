@@ -52,6 +52,8 @@ import m0027 from "../../../../packages/db/migrations/0027_launch_notes.sql" wit
 import m0028 from "../../../../packages/db/migrations/0028_model_call_rate_limit.sql" with {
   type: "text",
 };
+import m0029 from "../../../../packages/db/migrations/0029_issues.sql" with { type: "text" };
+import m0030 from "../../../../packages/db/migrations/0030_echo_checks.sql" with { type: "text" };
 import p0000 from "../../../../packages/private-db/migrations/0000_subscribers.sql" with {
   type: "text",
 };
@@ -112,6 +114,8 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: "0026_report_guides.sql", sql: m0026 },
   { name: "0027_launch_notes.sql", sql: m0027 },
   { name: "0028_model_call_rate_limit.sql", sql: m0028 },
+  { name: "0029_issues.sql", sql: m0029 },
+  { name: "0030_echo_checks.sql", sql: m0030 },
 ];
 
 /** The private database's migrations (`packages/private-db/migrations`), applied to its own file. */

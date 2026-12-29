@@ -15,7 +15,7 @@ export function placeholderPage(): { document: JSX.Element } {
   const t = translator("en");
   return {
     document: (
-      <Document lang="en" skip={t("skip.main")} title="Breaker Delta" head={siteHead()}>
+      <Document sheet lang="en" skip={t("skip.main")} title="Breaker Delta" head={siteHead()}>
         {pageMasthead({ lang: "en", current: "front", name: "Breaker Delta", heading: true })}
         <main class="page" id={MAIN_ID} tabindex={-1}>
           <Band id="scaffold" name={t("scaffold.name")}>

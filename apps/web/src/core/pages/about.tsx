@@ -193,6 +193,7 @@ export async function aboutPage(ctx: RouteContext): Promise<{ document: JSX.Elem
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -210,7 +211,7 @@ export async function aboutPage(ctx: RouteContext): Promise<{ document: JSX.Elem
         <main class="page" id={MAIN_ID} tabindex={-1}>
           {aboutMain(meta, ctx, t)}
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
   };

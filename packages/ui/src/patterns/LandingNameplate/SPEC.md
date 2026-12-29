@@ -55,6 +55,12 @@ Finished strings in the page's language.
 - `mascots`: false leaves the mascots off (the 404 page). Default true.
 - `dateline`: `edition`, `month` and `day` for the calendar, `date` and
   `dateTime`, `note`. Absent on a page with no dateline.
+  Its `pager` (`previous`, `next`: a `label` and an optional `href`) puts
+  the steps to the editions beside this one after the note, on a page that
+  is an edition; a step with no `href` is shown faint and is not a link.
+  Its `picker` (`label`, `items`: a `label`, an `href`, `current`) is the
+  day's editions as a menu after the date, closed until asked for; the
+  dateline is then a `<div>`, which may hold it.
 - `children`: the tools above the name: `LanguageMenu` and `ThemeSwitch`.
 
 ## States

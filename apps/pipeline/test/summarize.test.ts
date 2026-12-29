@@ -104,7 +104,7 @@ function setup(
     );
     addEchoes(id, count, slot);
   };
-  const addEchoes = (topicId: string, count: number, slot = SLOT, title = "A headline") => {
+  const addEchoes = (topicId: string, count: number, slot = SLOT, title?: string) => {
     const ids: string[] = [];
     for (let i = 0; i < count; i++) {
       n++;
@@ -112,7 +112,15 @@ function setup(
       sqlite.run(
         `INSERT INTO echoes (id, url, group_id, title, first_seen_at, first_slot, topic_id)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
-        [`e${n}`, `https://x.test/${n}`, `g${i}`, title, slotStart(slot) + n, slot, topicId],
+        [
+          `e${n}`,
+          `https://x.test/${n}`,
+          `g${i}`,
+          title ?? `Headline ${n}`,
+          slotStart(slot) + n,
+          slot,
+          topicId,
+        ],
       );
     }
     return ids;

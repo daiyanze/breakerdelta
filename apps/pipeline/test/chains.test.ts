@@ -5,7 +5,7 @@
  * task while no prompts are given, is skipped and the board still updates.
  *
  * These tests inject `PROMPTS`: the input as JSON, which the stand-in
- * endpoint reads back. It is not a real prompt; `assign-v2` and
+ * endpoint reads back. It is not a real prompt; `assign-v3` and
  * `summarize-v4` are tested in `packages/judge/src/`. One test runs assign
  * with the shipped prompts as `pipelineConfig` gives them.
  *
@@ -218,6 +218,7 @@ describe("runModel", () => {
     expect(m).toEqual({
       assign: null,
       attend: null,
+      belong: null,
       categorize: null,
       launch: null,
       guide: null,
@@ -232,6 +233,7 @@ describe("runModel", () => {
     expect(runModel(null, chains, none, fetch)).toEqual({
       assign: null,
       attend: null,
+      belong: null,
       categorize: null,
       launch: null,
       guide: null,
@@ -257,7 +259,7 @@ describe("runModel", () => {
     const m = runModel(null, chains, none, fetch, pipelineConfig({}).prompts ?? null);
     expect(m.assign).not.toBeNull();
     expect(m.summarize).not.toBeNull();
-    expect(SHIPPED.assign?.version).toBe("assign-v2");
+    expect(SHIPPED.assign?.version).toBe("assign-v3");
   });
 
   test("each task gets a model only when its own chain has providers", () => {
@@ -306,15 +308,19 @@ function modelEndpoint() {
     // The shipped attend prompt has echoes and no topics (#675).
     const data = content.includes("<topics>")
       ? { echoes: block("echoes"), topics: block("topics") }
-      : content.includes("<echoes>")
-        ? { attend: { echoes: block("echoes") } }
-        : JSON.parse(content);
+      : content.includes("<group>")
+        ? { belong: block("group") }
+        : content.includes("<echoes>")
+          ? { attend: { echoes: block("echoes") } }
+          : JSON.parse(content);
     const answer =
-      "attend" in data
-        ? fakeAttend(data.attend as AttendInput)
-        : url.host.startsWith("assign")
-          ? fakeAssign(data as AssignInput)
-          : fakeSummarize(data as SummarizeInput);
+      "belong" in data
+        ? { notThisStory: [] }
+        : "attend" in data
+          ? fakeAttend(data.attend as AttendInput)
+          : url.host.startsWith("assign")
+            ? fakeAssign(data as AssignInput)
+            : fakeSummarize(data as SummarizeInput);
     return Response.json({ choices: [{ message: { content: JSON.stringify(answer) } }] });
   };
   return { fetch: impl as typeof fetch, calls };
@@ -446,7 +452,7 @@ describe("a run with chains from settings", () => {
     expect(up(SLOT_2)).toBe(up(SLOT));
   });
 
-  test("with the shipped prompts assign calls its chain at assign-v2", async () => {
+  test("with the shipped prompts assign calls its chain at assign-v3", async () => {
     const t = setup();
     // Summarize's chain is empty, so its step is skipped: this test is about
     // the shipped assign prompt (summarize-v4 is tested in packages/judge).
@@ -468,7 +474,9 @@ describe("a run with chains from settings", () => {
     const at = (version: string) =>
       t.count("SELECT count(*) AS n FROM model_calls WHERE prompt_version = ?", version);
     expect(at("attend-v1")).toBeGreaterThan(0);
-    expect(at("assign-v2") + at("attend-v1")).toBe(t.model.calls.length);
+    // And checks that echoes belong, at belong-v1 (ADR 0047).
+    expect(at("belong-v1")).toBeGreaterThan(0);
+    expect(at("assign-v3") + at("attend-v1") + at("belong-v1")).toBe(t.model.calls.length);
   });
 
   test("with chains set but no prompts no provider is called", async () => {

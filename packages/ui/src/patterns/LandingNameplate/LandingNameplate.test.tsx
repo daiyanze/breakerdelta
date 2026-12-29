@@ -68,6 +68,22 @@ describe("the landing page's nameplate", () => {
     expect(html).toContain('<span class="LandingNameplate-note">Hourly, free, open source</span>');
   });
 
+  test("on an edition's page the steps to the editions beside it follow the note; one with no address is not a link", () => {
+    const html = body(
+      <LandingNameplate
+        home="/"
+        name="Breaker Delta"
+        dateline={{
+          ...dateline,
+          pager: { previous: { label: "Previous", href: "/edition/a" }, next: { label: "Next" } },
+        }}
+      />,
+    );
+    expect(html).toContain(
+      '<span class="LandingNameplate-pager"><span class="LandingNameplate-note">Hourly, free, open source</span><a class="LandingNameplate-step" href="/edition/a">Previous</a><span class="LandingNameplate-step" aria-disabled="true">Next</span></span></p>',
+    );
+  });
+
   test("the tools come before the name", () => {
     const html = body(
       <LandingNameplate home="/" name="Breaker Delta">
@@ -76,6 +92,32 @@ describe("the landing page's nameplate", () => {
     );
     expect(html.indexOf("LandingNameplate-tools")).toBeLessThan(
       html.indexOf("LandingNameplate-home"),
+    );
+  });
+
+  test("the day's editions: a menu after the date that needs no script, the page's own marked; the line is then a division", () => {
+    const html = body(
+      <LandingNameplate
+        home="/"
+        name="Breaker Delta"
+        dateline={{
+          ...dateline,
+          picker: {
+            label: "Editions",
+            items: [
+              { label: "13:00", href: "/edition/a" },
+              { label: "14:00", href: "/", current: true },
+            ],
+          },
+        }}
+      />,
+    );
+    expect(html).toContain('<div class="LandingNameplate-dateline">');
+    expect(html).not.toContain('<p class="LandingNameplate-dateline">');
+    expect(html).toContain(
+      '</time><details class="LandingNameplate-picker"><summary class="LandingNameplate-pick">Editions</summary>' +
+        '<ul class="LandingNameplate-editions"><li><a class="LandingNameplate-pick-link" href="/edition/a">13:00</a></li>' +
+        '<li><a class="LandingNameplate-pick-link" href="/" aria-current="true">14:00</a></li></ul></details></span>',
     );
   });
 

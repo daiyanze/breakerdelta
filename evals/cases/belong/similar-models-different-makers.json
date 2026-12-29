@@ -1,0 +1,42 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Small models",
+    "known": [],
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Finch Mini runs on a phone with 2 GB of memory"
+      },
+      {
+        "id": "e2",
+        "title": "Finch Mini: a tiny model from Kestrel Labs"
+      },
+      {
+        "id": "e3",
+        "title": "Orrin's Wisp is a small model for smart watches"
+      },
+      {
+        "id": "e4",
+        "title": "Kestrel Labs 发布手机端小模型 Finch Mini"
+      },
+      {
+        "id": "e5",
+        "title": "I put Finch Mini on a five-year-old phone"
+      },
+      {
+        "id": "e6",
+        "title": "Tiny model village draws record crowds"
+      },
+      {
+        "id": "e7",
+        "title": "Finch Mini beats models twice its size, says Kestrel"
+      },
+      {
+        "id": "e8",
+        "title": "Finch Mini のライセンスについて"
+      }
+    ]
+  },
+  "expect": ["e3", "e6"]
+}

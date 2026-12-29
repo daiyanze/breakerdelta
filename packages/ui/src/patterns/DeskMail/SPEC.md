@@ -38,7 +38,7 @@ the server and works without scripts.
 - `delivery`: the form's path, settings version, each field's label and
   value, the time zones offered, the SMTP values from the configuration
   (never a password), the domain check's lines and button.
-- `sends`: the seven headings and the rows, finished text.
+- `sends`: its title, a sentence, and the table (`DeskTable`'s props).
 - `subscribers`: the counts, Find, the person found (with "Resume
   sending" when a confirmed address is paused) or the delete question,
   the list export, and the add form (`MailAddProps`) with what the last

@@ -13,7 +13,8 @@ import { SourceTile, type SourceTileProps } from "../SourceTile/SourceTile.tsx";
 
 export interface SourceRowProps {
   /** The group's own page. */
-  href: string;
+  /** Where the name leads; left out, the name is plain (the groups have no page of their own, owner 2026-12-29). */
+  href?: string;
   /** The group's name, as stored. */
   name: string;
   /** The line under the name: what the group reads ("Topic feeds"). */
@@ -37,9 +38,15 @@ export function SourceRow(props: SourceRowProps): JSX.Element {
   return (
     <div class="SourceRow">
       <div class="SourceRow-source">
-        <a class="SourceRow-link" href={props.href}>
-          <SourceTile name={props.name} {...props.tile} />
-        </a>
+        {props.href === undefined ? (
+          <span class="SourceRow-link">
+            <SourceTile name={props.name} {...props.tile} />
+          </span>
+        ) : (
+          <a class="SourceRow-link" href={props.href}>
+            <SourceTile name={props.name} {...props.tile} />
+          </a>
+        )}
         <span class="SourceRow-description" lang={props.description.lang}>
           {props.description.text}
         </span>

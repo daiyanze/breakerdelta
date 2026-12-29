@@ -10,56 +10,113 @@
   .IssueCalendar {
     display: flex;
     flex-direction: column;
-    gap: var(--space-7);
+    gap: var(--space-3);
     min-width: 0;
     margin-block-start: var(--space-5);
   }
 
   .IssueCalendar-month {
     min-width: 0;
+
+    & + & {
+      margin-block-start: var(--space-6);
+    }
   }
 
   /* --------------------------------------- the month, and its own report */
 
+  /* The page's name: a small line over the first month, as a story's section line. */
+  .IssueCalendar-heading {
+    margin: 0;
+    padding-block-end: var(--space-2);
+    border-block-end: var(--rule-thin) solid var(--ink);
+    color: var(--ink-2);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-small-size);
+    font-weight: var(--type-body-weight);
+    line-height: var(--type-small-line);
+  }
+
   .IssueCalendar-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2) var(--space-6);
-    padding-block-end: var(--space-3);
-    border-block-end: var(--rule-heavy) double var(--ink);
+    padding-block: var(--space-4);
+
+    & > .IssueCalendar-link {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-5);
+      padding: 0;
+    }
+  }
+
+  /* The month's report as a drawn paper, two sheets under it. */
+  .IssueCalendar-paper {
+    flex: none;
+    margin-inline-end: var(--issue-calendar-sheets);
+    padding: var(--space-3) var(--space-4);
+    border: var(--rule-thin) solid var(--ink);
+    box-shadow:
+      var(--issue-calendar-sheet) var(--issue-calendar-sheet) 0 calc(-1 * var(--rule-thin))
+      var(--paper),
+      var(--issue-calendar-sheet) var(--issue-calendar-sheet) 0 0 var(--ink),
+      var(--issue-calendar-sheets) var(--issue-calendar-sheets) 0 calc(-1 * var(--rule-thin))
+      var(--paper),
+      var(--issue-calendar-sheets) var(--issue-calendar-sheets) 0 0 var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-half);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: 1;
+  }
+
+  .IssueCalendar-lead {
+    flex: 1;
+    min-width: 0;
+
+    & > .IssueCalendar-title {
+      font-family: var(--font-display);
+      font-size: var(--front-sheet-sub);
+      font-weight: var(--type-headline-lead-weight);
+      line-height: var(--front-sheet-title-line);
+    }
   }
 
   .IssueCalendar-name {
     margin: 0;
+    color: var(--ink-2);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-small-size);
+    font-weight: var(--type-body-weight);
+    line-height: var(--type-small-line);
+  }
+
+  /* A month with no report of its own: its name alone, as a headline. */
+  .IssueCalendar-head > .IssueCalendar-name {
+    color: var(--ink);
     font-family: var(--font-display);
     font-size: var(--front-sheet-half);
     font-weight: var(--type-headline-lead-weight);
     line-height: var(--front-sheet-title-line);
   }
 
-  .IssueCalendar-monthly {
-    flex: 1 1 100%;
-    min-width: 0;
-    margin: 0;
+  .IssueCalendar-go {
+    display: none;
+    flex: none;
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-small-size);
+    font-weight: var(--type-label-weight);
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
 
     @media (min-width: 960px) {
-      flex: 1;
+      display: inline;
     }
+  }
 
-    & > .IssueCalendar-link {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: var(--space-1) var(--space-3);
-      padding: 0;
-    }
-
-    & .IssueCalendar-title {
-      font-family: var(--font-display);
-      font-size: var(--front-sheet-sub);
-      font-weight: var(--type-headline-lead-weight);
-    }
+  .IssueCalendar-hint {
+    margin: 0;
+    color: var(--ink-2);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
   }
 
   /* -------------------------------------------------------------- a cell */
@@ -71,7 +128,9 @@
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr)) var(--issue-calendar-weekly);
       padding-block: var(--space-2);
+      border-block-end: var(--rule-thin) solid var(--ink);
       color: var(--ink-2);
+      font-family: var(--font-ui, var(--font-body));
       font-size: var(--type-small-size);
       line-height: var(--type-small-line);
 
@@ -90,7 +149,7 @@
     @media (min-width: 960px) {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr)) var(--issue-calendar-weekly);
-      border-block-start: var(--rule-thin) solid var(--hair);
+      border-block-end: var(--rule-thin) solid var(--hair);
     }
   }
 
@@ -119,6 +178,11 @@
       &[data-empty] > .IssueCalendar-day {
         padding: var(--space-3);
         color: var(--ink-2);
+      }
+
+      /* The week's report stands on a tone, as the prototype's last column. */
+      &[data-weekly] {
+        background: var(--tint);
       }
     }
   }
@@ -151,7 +215,7 @@
     flex: none;
     min-inline-size: var(--issue-calendar-day);
     font-family: var(--font-display);
-    font-size: var(--front-sheet-sub);
+    font-size: var(--front-sheet-half);
     font-weight: var(--type-headline-lead-weight);
     line-height: 1;
   }
@@ -164,10 +228,21 @@
   .IssueCalendar-kind {
     flex: none;
     min-inline-size: var(--issue-calendar-day);
-    color: var(--blue);
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-sub);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+  }
+
+  .IssueCalendar-note {
+    color: var(--ink-2);
+    font-family: var(--font-ui, var(--font-body));
     font-size: var(--type-label-size);
-    font-weight: var(--type-label-weight);
     line-height: var(--type-small-line);
+
+    @media (min-width: 960px) {
+      margin-block-start: auto;
+    }
   }
 
   .IssueCalendar-title {

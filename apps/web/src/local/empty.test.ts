@@ -24,8 +24,9 @@ const main = (html: string) =>
 
 /** The nameplate's dateline (the date strip's place until 2026-12-19). */
 const strip = (html: string) => {
-  const at = html.indexOf('<p class="LandingNameplate-dateline">');
-  return at === -1 ? "" : html.slice(at, html.indexOf("</p>", at) + 4);
+  // A paragraph, or a division when it holds the day's editions.
+  const at = html.search(/<(p|div) class="LandingNameplate-dateline">/);
+  return at === -1 ? "" : html.slice(at, html.indexOf("<nav", at));
 };
 
 /** What a reader sees between the strip and the footer, tags removed. */

@@ -198,3 +198,78 @@ export function pivot(
     total: measureOf(rows, measure),
   };
 }
+
+/** A day's front: its tallest wave, and that wave's part of the day's summed heights (0 to 1). */
+export interface DeskFront {
+  day: string;
+  row: DeskRow;
+  share: number;
+}
+
+/**
+ * Who held the page each day (owner's prototype, 2026-12-27): for every day
+ * a wave peaked on, the tallest of them and how much of that day's summed
+ * peaks is its own. Oldest day first; a tie goes to the slug that sorts
+ * first.
+ */
+export function fronts(rows: readonly DeskRow[]): DeskFront[] {
+  const byDay = new Map<string, DeskRow[]>();
+  for (const row of rows) byDay.set(row.day, [...(byDay.get(row.day) ?? []), row]);
+  return [...byDay.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([day, list]) => {
+      const [top] = sortRows(list, "peak");
+      const sum = measureOf(list, "peak") === 0 ? 0 : list.reduce((n, r) => n + r.peak, 0);
+      return { day, row: top as DeskRow, share: sum === 0 ? 0 : (top as DeskRow).peak / sum };
+    });
+}
+
+/** A day on which a category had far more waves than on its other days. */
+export interface DeskSurge {
+  day: string;
+  category: string | null;
+  /** The waves that peaked that day, and how many times the category's mean of the other days that is. */
+  count: number;
+  times: number;
+}
+
+/** The fewest waves in a day that count as a surge, and the least it is over the other days' mean. */
+export const DESK_SURGE = { count: 2, times: 2, days: 3 } as const;
+
+/**
+ * The days a category suddenly had more (owner's prototype, 2026-12-27):
+ * a category's waves on a day against its mean over the span's other days,
+ * a day with none counting as zero. Listed when the day has at least
+ * `DESK_SURGE.count` waves and at least `DESK_SURGE.times` the mean; a span
+ * of fewer than `DESK_SURGE.days` days has no surge. The most times first,
+ * `limit` at most.
+ */
+export function surges(rows: readonly DeskRow[], limit = 8): DeskSurge[] {
+  const days = [...new Set(rows.map((r) => r.day))];
+  if (days.length < DESK_SURGE.days) return [];
+  const counts = new Map<string | null, Map<string, number>>();
+  for (const row of rows) {
+    const of = counts.get(row.category) ?? new Map<string, number>();
+    of.set(row.day, (of.get(row.day) ?? 0) + 1);
+    counts.set(row.category, of);
+  }
+  const out: DeskSurge[] = [];
+  for (const [category, of] of counts) {
+    const total = [...of.values()].reduce((a, b) => a + b, 0);
+    for (const [day, count] of of) {
+      const mean = (total - count) / (days.length - 1);
+      // A category seen on one day only has no other day to stand against.
+      if (count < DESK_SURGE.count || mean === 0) continue;
+      const times = count / mean;
+      if (times >= DESK_SURGE.times) out.push({ day, category, count, times });
+    }
+  }
+  return out
+    .sort(
+      (a, b) =>
+        b.times - a.times ||
+        (a.day < b.day ? -1 : a.day > b.day ? 1 : 0) ||
+        String(a.category).localeCompare(String(b.category)),
+    )
+    .slice(0, limit);
+}

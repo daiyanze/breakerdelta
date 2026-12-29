@@ -100,4 +100,21 @@
   .AboutComic-red {
     fill: var(--red);
   }
+
+  /* On the newspaper (owner's prototype, 2026-12-28): two small drawings with no frame, in the page's column. */
+  :root[data-sheet] .AboutComic {
+    max-width: var(--front-sheet-column);
+    margin-inline: auto;
+    padding-block: var(--space-5);
+  }
+
+  :root[data-sheet] .AboutComic-art {
+    width: var(--front-sheet-drawing);
+    border: 0;
+    background: none;
+  }
+
+  :root[data-sheet] .AboutComic-title {
+    font-size: var(--front-sheet-sub);
+  }
 }

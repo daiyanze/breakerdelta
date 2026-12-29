@@ -1,7 +1,7 @@
 /** The step runner (#171) on an in-memory SQLite database. */
 import { describe, expect, test } from "bun:test";
-import { drizzleOver, runSteps, runs } from "@bd/db";
-import { eq } from "drizzle-orm";
+import { drizzleOver, issues, runSteps, runs } from "@bd/db";
+import { eq, sql } from "drizzle-orm";
 import { type RunnerOptions, runSlot, type Step } from "../src/core/runner.ts";
 import { migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
@@ -211,5 +211,48 @@ describe("runSlot", () => {
     await t.run([slow, look]);
     // Renewed after "slow" finished at NOW + 20 min, so it runs to NOW + 50 min.
     expect(leaseSeen).toBe(NOW + 20 * 60_000 + OPTIONS.leaseMs);
+  });
+});
+
+describe("edition numbers (migration 0029)", () => {
+  const LATER = "20991231T2300";
+  const ok: Step = { name: "scan", run: async () => null };
+  const bad: Step = {
+    name: "scan",
+    async run() {
+      throw new Error("no");
+    },
+  };
+
+  test("a finished run takes the next number, and keeps it when it runs again", async () => {
+    const t = setup();
+    await t.run([ok]);
+    expect(await runSlot(t.orm, t.now, LATER, [ok], OPTIONS)).toMatchObject({ status: "done" });
+    await t.run([ok]);
+    // A retry of a finished run ends with the same call; here it is made directly.
+    await t.orm.run(sql`UPDATE runs SET status = 'running' WHERE slot = ${SLOT}`);
+    expect(await t.run([ok])).toMatchObject({ status: "done" });
+    expect(await t.orm.select().from(issues).orderBy(issues.number)).toEqual([
+      { slot: SLOT, number: 1 },
+      { slot: LATER, number: 2 },
+    ]);
+  });
+
+  test("a failed run takes no number, so the next finished one follows the last", async () => {
+    const t = setup();
+    expect(await t.run([bad], { ...OPTIONS, maxAttempts: 1 })).toMatchObject({ status: "failed" });
+    expect(await t.orm.select().from(issues)).toEqual([]);
+    await runSlot(t.orm, t.now, LATER, [ok], OPTIONS);
+    expect(await t.orm.select().from(issues)).toEqual([{ slot: LATER, number: 1 }]);
+  });
+
+  test("a number outlives its run's row, which retention removes", async () => {
+    const t = setup();
+    await t.run([ok]);
+    await t.orm.delete(runs).where(eq(runs.slot, SLOT));
+    await runSlot(t.orm, t.now, LATER, [ok], OPTIONS);
+    expect(await t.orm.select().from(issues).where(eq(issues.slot, LATER))).toEqual([
+      { slot: LATER, number: 2 },
+    ]);
   });
 });

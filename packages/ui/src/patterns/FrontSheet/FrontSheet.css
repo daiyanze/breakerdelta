@@ -38,6 +38,44 @@
     }
   }
 
+  /* A section's head: its name centred between its page number and its count, a thin line under them. */
+  .FrontSheet-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: var(--space-3);
+    margin-block-end: var(--front-sheet-band-gap);
+    padding-block-end: var(--space-2);
+    border-block-end: var(--rule-thin) solid var(--ink);
+  }
+
+  .FrontSheet-head + .FrontSheet-band {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .FrontSheet-head-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-section-size);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--front-sheet-title-line);
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-weight: var(--cjk-headline-weight);
+    }
+  }
+
+  .FrontSheet-head-note {
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+
+    &:last-child {
+      text-align: end;
+    }
+  }
+
   .FrontSheet-band {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -114,6 +152,7 @@
     font-weight: var(--type-headline-lead-weight);
     line-height: var(--front-sheet-title-line);
     letter-spacing: var(--type-headline-2-tracking);
+    text-align: center;
     text-wrap: balance;
     overflow-wrap: anywhere;
 
@@ -163,16 +202,21 @@
     font-size: var(--front-sheet-deck);
     font-weight: var(--type-clip-headline-weight);
     line-height: var(--type-lead-body-line);
+    text-align: center;
+    text-wrap: balance;
   }
 
+  /* Centred under the headline, in the sans: the one line of a story that is not the paper's serif. */
   .FrontSheet-by {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: var(--space-1) var(--space-2);
     margin: var(--space-2) 0 0;
     color: var(--ink-2);
-    font-size: var(--type-small-size);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-label-size);
     line-height: var(--type-small-line);
 
     & .WavePeek-area {
@@ -294,6 +338,36 @@
     margin: auto;
   }
 
+  /*
+   * Centred, as a notice in the paper (owner's prototype, 2026-12-28):
+   * Breaker over the title, then the three papers, the field and the link.
+   */
+  .FrontSheet-subscribe .SubscribeForm-form {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .FrontSheet-subscribe .SubscribeForm-heading {
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: var(--space-2);
+
+    & .SubscribeForm-label {
+      flex: none;
+    }
+  }
+
+  .FrontSheet-subscribe .SubscribeForm-reports {
+    justify-content: center;
+  }
+
+  .FrontSheet-subscribe .SubscribeForm-reports-legend {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .FrontSheet-briefs {
     margin-block-start: var(--space-5);
     padding-block-start: var(--space-4);
@@ -406,5 +480,58 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
+  }
+
+  /*
+   * What the others wrote, under a story's text (owner's prototype,
+   * 2026-12-28): a centred head, then a line a publisher, its name in bold
+   * before its own headline, and the way to all of them at the end.
+   */
+  .FrontSheet-wire {
+    margin-block-start: var(--space-3);
+    font-size: var(--type-label-size);
+    line-height: var(--type-small-line);
+    text-align: start;
+  }
+
+  .FrontSheet-wire-title {
+    margin: 0 0 var(--space-1);
+    font-size: inherit;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .FrontSheet-wire-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .FrontSheet-wire-item {
+    break-inside: avoid;
+    padding-block: var(--space-1);
+    overflow-wrap: anywhere;
+  }
+
+  .FrontSheet-wire-source {
+    margin-inline-end: var(--space-3);
+  }
+
+  .FrontSheet-wire-link {
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+  }
+
+  .FrontSheet-wire-all {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: var(--control-min-height);
+    color: var(--ink);
   }
 }

@@ -1,0 +1,38 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Diffusion",
+    "known": [],
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "SketchFlow: drawing with a diffusion model in real time"
+      },
+      {
+        "id": "e2",
+        "title": "Diffusion models for protein folding: a survey"
+      },
+      {
+        "id": "e3",
+        "title": "SketchFlow turns doodles into images as you draw"
+      },
+      {
+        "id": "e4",
+        "title": "A diffusion approach to weather forecasting beats the old one"
+      },
+      {
+        "id": "e5",
+        "title": "SketchFlow の論文を読んだ"
+      },
+      {
+        "id": "e6",
+        "title": "SketchFlow demo runs in the browser"
+      },
+      {
+        "id": "e7",
+        "title": "SketchFlow：边画边出图的扩散模型"
+      }
+    ]
+  },
+  "expect": ["e2", "e4"]
+}

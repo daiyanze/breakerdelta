@@ -48,11 +48,36 @@ export interface LandingNameplateProps {
     dateTime: string;
     /** Its last part. */
     note: string;
+    /**
+     * The editions before and after this one (owner's prototype,
+     * 2026-12-28), on a page that is an edition: they follow the note in
+     * the last part. One with no `href` is the
+     * end of the run and is shown faint.
+     */
+    pager?: { previous: { label: string; href?: string }; next: { label: string; href?: string } };
+    /**
+     * The day's other editions (owner's prototype, 2026-12-28): a small
+     * menu after the date, closed until asked for, that works with no
+     * script. `label` names it ("Editions"); the page's own is `current`.
+     */
+    picker?: {
+      label: string;
+      items: readonly { label: string; href: string; current?: boolean }[];
+    };
   };
   /** The row of sections under the dateline (the site's pages; the landing page has none). */
   nav?: { label: string; links: readonly LandingNameplateLink[] };
   /** The language menu and the theme switch. */
   children?: Child;
+}
+
+/** The dateline: a paragraph, unless it holds the editions' menu, which a paragraph cannot. */
+function Line(props: { picker: boolean; children?: Child }): JSX.Element {
+  return props.picker ? (
+    <div class="LandingNameplate-dateline">{props.children}</div>
+  ) : (
+    <p class="LandingNameplate-dateline">{props.children}</p>
+  );
 }
 
 export function LandingNameplate(props: LandingNameplateProps): JSX.Element {
@@ -99,7 +124,7 @@ export function LandingNameplate(props: LandingNameplateProps): JSX.Element {
       )}
       {props.heading === true ? <h1 class="LandingNameplate-title">{home}</h1> : home}
       {line === undefined ? null : (
-        <p class="LandingNameplate-dateline">
+        <Line picker={line.picker !== undefined}>
           <span class="LandingNameplate-edition">{line.edition}</span>
           <span class="LandingNameplate-when">
             <span class="LandingNameplate-calendar" aria-hidden="true">
@@ -107,9 +132,44 @@ export function LandingNameplate(props: LandingNameplateProps): JSX.Element {
               <span class="LandingNameplate-day">{line.day}</span>
             </span>
             <time datetime={line.dateTime}>{line.date}</time>
+            {line.picker === undefined ? null : (
+              <details class="LandingNameplate-picker">
+                <summary class="LandingNameplate-pick">{line.picker.label}</summary>
+                <ul class="LandingNameplate-editions">
+                  {line.picker.items.map((item) => (
+                    <li>
+                      <a
+                        class="LandingNameplate-pick-link"
+                        href={item.href}
+                        {...(item.current === true ? { "aria-current": "true" as const } : {})}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </span>
-          <span class="LandingNameplate-note">{line.note}</span>
-        </p>
+          {line.pager === undefined ? (
+            <span class="LandingNameplate-note">{line.note}</span>
+          ) : (
+            <span class="LandingNameplate-pager">
+              <span class="LandingNameplate-note">{line.note}</span>
+              {[line.pager.previous, line.pager.next].map((step) =>
+                step.href === undefined ? (
+                  <span class="LandingNameplate-step" aria-disabled="true">
+                    {step.label}
+                  </span>
+                ) : (
+                  <a class="LandingNameplate-step" href={step.href}>
+                    {step.label}
+                  </a>
+                ),
+              )}
+            </span>
+          )}
+        </Line>
       )}
       {nav === undefined || nav.links.length === 0 ? null : (
         <nav

@@ -113,6 +113,16 @@ export const runs = sqliteTable("runs", {
   retriedBy: text("retried_by"),
 });
 
+/**
+ * An edition's number (migration 0029): one row per finished run, in the
+ * order the runs finished. Apart from `runs`, which retention prunes, so a
+ * number never changes. Written once by the step runner; never updated.
+ */
+export const issues = sqliteTable("issues", {
+  slot: text("slot").primaryKey(),
+  number: integer("number").notNull().unique(),
+});
+
 /** One finished or failed step of a run (the step runner, #171). */
 export const runSteps = sqliteTable(
   "run_steps",
@@ -353,6 +363,54 @@ export const topicAttention = sqliteTable(
     index("topic_attention_topic").on(t.topicId, t.slot),
     check("topic_attention_vote", sql`vote IN (1, 2)`),
     check("topic_attention_score", sql`score BETWEEN 0 AND 100`),
+  ],
+);
+
+/**
+ * Whether an echo belongs to its topic's story, as the model answered (ADR
+ * 0047), one row per echo checked in a topic. `removedAt` is when code took
+ * the echo out of the topic; `restoredAt` and `restoredBy` when an editor
+ * overruled the answer. The answer itself is never edited.
+ */
+export const echoChecks = sqliteTable(
+  "echo_checks",
+  {
+    topicId: text("topic_id").notNull(),
+    echoId: text("echo_id").notNull(),
+    slot: text("slot").notNull(),
+    belongs: integer("belongs", { mode: "boolean" }).notNull(),
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+    promptVersion: text("prompt_version"),
+    at: integer("at").notNull(),
+    removedAt: integer("removed_at"),
+    restoredAt: integer("restored_at"),
+    restoredBy: text("restored_by"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.topicId, t.echoId] }),
+    index("echo_checks_at").on(t.at),
+    index("echo_checks_echo").on(t.echoId),
+    check("echo_checks_belongs", sql`belongs IN (0, 1)`),
+  ],
+);
+
+/**
+ * The topics that may not form a wave in a run (ADR 0047): `waiting` for
+ * the check's answer, or `mostly_off`, most of their echoes found not to
+ * belong. The compute step keeps them echoes in that slot.
+ */
+export const topicHolds = sqliteTable(
+  "topic_holds",
+  {
+    slot: text("slot").notNull(),
+    topicId: text("topic_id").notNull(),
+    reason: text("reason", { enum: ["waiting", "mostly_off"] }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.slot, t.topicId] }),
+    index("topic_holds_topic").on(t.topicId, t.slot),
+    check("topic_holds_reason", sql`reason IN ('waiting', 'mostly_off')`),
   ],
 );
 

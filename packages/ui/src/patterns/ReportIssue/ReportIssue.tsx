@@ -104,6 +104,32 @@ export interface ReportIssueProps {
     earlier?: { href: string; label: string };
     later?: { href: string; label: string };
   };
+  /**
+   * The page's head as a newspaper page's (owner's prototype, 2026-12-28):
+   * a way back to the back issues, the kind's name as the page's first
+   * heading, and the period. With it the article's title is a second
+   * heading, and the article and the rail stand in two columns.
+   */
+  heading?: { back: { href: string; label: string }; title: string; note: string };
+  /** One sentence of the period's figures, under the head. */
+  lede?: string;
+  /** The period's tallest waves, ranked, each with one sentence and its figures. */
+  top?: { title: string; rows: readonly ReportTopRow[] };
+  /** How many of the period's waves each category has, the most first. */
+  categories?: { title: string; rows: readonly { name: string; count: number }[] };
+  /** The waves that formed in the period. */
+  fresh?: { title: string; rows: readonly ReportWaveRow[] };
+}
+
+export interface ReportTopRow {
+  href: string;
+  title: ReportText;
+  /** One sentence of its summary, where it has one. */
+  summary?: ReportText;
+  /** "Agents, height 173, 9 sources". */
+  meta: string;
+  /** "New": it formed in the period. */
+  tag?: string;
 }
 
 /** Other waves shown before the button that opens the rest. */
@@ -202,8 +228,61 @@ export function ReportIssue(props: ReportIssueProps): JSX.Element {
   const listed = parts.flatMap((p) => p.waves);
   const max = Math.max(0, ...listed.flatMap((w) => w.trend ?? []));
   const past = archive === undefined || archive.items.length === 0 ? undefined : archive;
+  const { heading, top, categories, fresh } = props;
+  const most = Math.max(1, ...(categories?.rows.map((r) => r.count) ?? []));
+  const rail =
+    categories === undefined && fresh === undefined ? null : (
+      <aside class="ReportIssue-rail">
+        {categories === undefined || categories.rows.length === 0 ? null : (
+          <section class="ReportIssue-box">
+            <h2 class="ReportIssue-box-name">{categories.title}</h2>
+            <ul class="ReportIssue-bars">
+              {categories.rows.map((r) => (
+                <li class="ReportIssue-bar-row">
+                  <span class="ReportIssue-bar-name">{r.name}</span>
+                  <svg
+                    class="ReportIssue-bar"
+                    viewBox="0 0 100 4"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <rect width={Math.max(1, Math.round((r.count / most) * 100))} height={4} />
+                  </svg>
+                  <span class="ReportIssue-bar-figure">{r.count}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {fresh === undefined || fresh.rows.length === 0 ? null : (
+          <section class="ReportIssue-box">
+            <h2 class="ReportIssue-box-name">{fresh.title}</h2>
+            <ul class="ReportIssue-fresh">
+              {fresh.rows.map((w) => (
+                <li>
+                  <a class="ReportIssue-fresh-link" href={w.href}>
+                    <span lang={w.title.lang}>{w.title.text}</span>
+                    <span class="ReportIssue-fresh-figure">{Math.round(w.height)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </aside>
+    );
   return (
-    <div class="ReportIssue">
+    <div class="ReportIssue" data-sheet={heading === undefined ? undefined : ""}>
+      {heading === undefined ? null : (
+        <header class="ReportIssue-head">
+          <a class="ReportIssue-back" href={heading.back.href}>
+            {heading.back.label}
+          </a>
+          <h1 class="ReportIssue-head-title">{heading.title}</h1>
+          <span class="ReportIssue-head-note">{heading.note}</span>
+        </header>
+      )}
+      {props.lede === undefined ? null : <p class="ReportIssue-lede">{props.lede}</p>}
       <div class="ReportIssue-side">
         <nav class="ReportIssue-kinds" aria-label={kinds.label}>
           {kinds.items.map((kind) => (
@@ -229,10 +308,18 @@ export function ReportIssue(props: ReportIssueProps): JSX.Element {
         )}
       </div>
       <article class="ReportIssue-body" aria-labelledby={props.id}>
-        <p class="ReportIssue-period">{props.period}</p>
-        <h1 class="ReportIssue-title" id={props.id} lang={props.title.lang}>
-          {props.title.text}
-        </h1>
+        {heading === undefined ? (
+          <>
+            <p class="ReportIssue-period">{props.period}</p>
+            <h1 class="ReportIssue-title" id={props.id} lang={props.title.lang}>
+              {props.title.text}
+            </h1>
+          </>
+        ) : (
+          <h2 class="ReportIssue-title" id={props.id} lang={props.title.lang}>
+            {props.title.text}
+          </h2>
+        )}
         {parts.map((part, i) => {
           const shown = i === 0 ? image : undefined;
           const waves =
@@ -256,6 +343,41 @@ export function ReportIssue(props: ReportIssueProps): JSX.Element {
           );
         })}
         {props.note === undefined ? null : <p class="ReportIssue-note">{props.note}</p>}
+        {top === undefined || top.rows.length === 0 ? null : (
+          <section class="ReportIssue-block">
+            <h2 class="ReportIssue-heading">{top.title}</h2>
+            <ol class="ReportIssue-top">
+              {top.rows.map((r, i) => (
+                <li class="ReportIssue-top-row">
+                  <span class="ReportIssue-rank" data-first={i === 0 ? "" : undefined}>
+                    {i + 1}
+                  </span>
+                  <div class="ReportIssue-top-text">
+                    <h3 class="ReportIssue-top-title">
+                      <a class="ReportIssue-link" href={r.href} lang={r.title.lang}>
+                        {r.title.text}
+                      </a>
+                    </h3>
+                    {r.summary === undefined ? null : (
+                      <p class="ReportIssue-top-summary" lang={r.summary.lang}>
+                        {r.summary.text}
+                      </p>
+                    )}
+                    <p class="ReportIssue-meta">
+                      {r.meta}
+                      {r.tag === undefined ? null : (
+                        <>
+                          {" "}
+                          <span class="ReportIssue-tag">{r.tag}</span>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
         {others === undefined || others.waves.length === 0 ? null : (
           <section class="ReportIssue-block">
             <h2 class="ReportIssue-heading">{others.title}</h2>
@@ -298,6 +420,7 @@ export function ReportIssue(props: ReportIssueProps): JSX.Element {
           </nav>
         )}
       </article>
+      {rail}
     </div>
   );
 }

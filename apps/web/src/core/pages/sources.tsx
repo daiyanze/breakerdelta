@@ -26,19 +26,7 @@ import type {
   SourceGroup,
   SourceList as SourceListData,
 } from "@bd/contracts";
-import {
-  kindOf,
-  PageHero,
-  type RelatedWave,
-  RelatedWaves,
-  ScanHistory,
-  type SourceEcho,
-  SourceEchoes,
-  SourceHeader,
-  SourceList,
-  type SourceListRow,
-  SourceMembers,
-} from "@bd/ui/patterns";
+import { kindOf, PageHero, SourceList, type SourceListRow } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
@@ -58,7 +46,6 @@ export const SOURCES_PATH = "/sources";
 /** The data page, which lists the sources (owner, 2026-12-28), and where on it. */
 export const DATA_PATH = "/data";
 export const SOURCES_ID = "sources";
-export const sourcePath = (groupId: string) => `${SOURCES_PATH}/${encodeURIComponent(groupId)}`;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -122,7 +109,6 @@ export function sourceRow(
   t: Translate,
 ): SourceListRow {
   return {
-    href: pathIn(sourcePath(group.id), lang, meta),
     name: group.name,
     description: inLanguage(group.description, lang),
     tile: tileOf(group, t),
@@ -160,6 +146,7 @@ export function sourcesShell(
   });
   return (
     <Document
+      sheet
       lang={ctx.lang}
       skip={translator(ctx.lang)("skip.main")}
       title={full}
@@ -178,164 +165,7 @@ export function sourcesShell(
       <main class="page" id={MAIN_ID} tabindex={-1}>
         {main}
       </main>
-      {siteFooter(ctx, meta)}
+      {siteFooter(ctx, meta, edition)}
     </Document>
   );
-}
-
-/** One of the day's echoes as a row: its time, its own headline, and whether it is in a wave. */
-export function echoRow(echo: EchoItem, meta: SiteMeta, lang: Language, t: Translate): SourceEcho {
-  const href = webUrl(echo.url);
-  const wave = echo.wave;
-  return {
-    id: echo.id,
-    ...(href === undefined ? {} : { href }),
-    seen: {
-      text: clock(echo.firstSeenAt, lastRunDay(meta), meta.timeZone, t),
-      at: echo.firstSeenAt,
-    },
-    title: plainTitle(echo.title),
-    note:
-      wave === null
-        ? t("group.echoes.seeks")
-        : // A wave with no summary yet has no short title (#248).
-          wave.shortTitles.length === 0
-          ? t("group.echoes.wave", { height: Math.round(wave.height) })
-          : t("group.echoes.part", {
-              wave: inLanguage(wave.shortTitles, lang).text,
-              height: Math.round(wave.height),
-            }),
-  };
-}
-
-/**
- * A wave the group took part in, as `RelatedWaves` draws it: red when it
- * formed on the edition's day (the ranking says when), and the group's
- * place among its sources in the line under it.
- */
-function waveCard(
-  w: SourceDetail["waves"][number],
-  edition: Edition | null,
-  meta: SiteMeta,
-  lang: Language,
-  t: Translate,
-): RelatedWave {
-  const ranked = edition?.ranking.find((r) => r.slug === w.slug);
-  const formedToday =
-    ranked !== undefined &&
-    edition !== null &&
-    dayIn(ranked.formedAt, meta.timeZone) === dayIn(edition.startsAt, meta.timeZone);
-  const date = stampDate(w.joinedAt, lang, meta.timeZone);
-  return {
-    href: pathIn(topicPath(w.slug), lang, meta),
-    title: headline(w, lang),
-    height: w.height,
-    formedToday,
-    fading: w.change24h !== null && Math.round(w.change24h) < 0,
-    delta:
-      w.position === 1
-        ? t("group.waves.first", { date })
-        : t("group.waves.nth", { position: w.position, date }),
-  };
-}
-
-function scanBand(detail: SourceDetail, t: Translate): JSX.Element {
-  const count = (r: "reported" | "late" | "missed") =>
-    detail.scans.filter((s) => s.result === r).length;
-  const counts = { reported: count("reported"), late: count("late"), missed: count("missed") };
-  return (
-    <ScanHistory
-      id="scans"
-      name={t("group.scans.name")}
-      note={t("group.scans.note", { count: detail.scans.length })}
-      scans={detail.scans.map((s) => s.result)}
-      label={t("group.scans.label", { count: detail.scans.length, ...counts })}
-      legend={{
-        reported: t("group.scans.reported"),
-        late: t("group.scans.late"),
-        missed: t("group.scans.missed"),
-      }}
-      summary={t("group.scans.summary", counts)}
-      empty={t("group.scans.empty")}
-    />
-  );
-}
-
-export async function sourcePage(ctx: RouteContext): Promise<RouteResult> {
-  const id = ctx.params.group ?? "";
-  const [detail, meta, edition] = await Promise.all([
-    ctx.queries.source(id),
-    ctx.queries.siteMeta(),
-    ctx.queries.edition(),
-  ]);
-  if (detail === null) return new Response("not found", { status: 404 });
-  const t = translator(ctx.lang);
-  const lang = ctx.lang;
-  const { group } = detail;
-  const status = statusText(group.status, lastRunDay(meta), meta.timeZone, t);
-  const waves = detail.waves.length;
-  const members = detail.memberNames.length;
-  return {
-    document: sourcesShell(
-      ctx,
-      meta,
-      edition,
-      `${group.name} · ${t("nav.sources")}`,
-      t("meta.source", { site: meta.siteName, name: group.name }),
-      <>
-        <SourceHeader
-          breadcrumb={t("topic.breadcrumb")}
-          home={{ href: `${pathIn(DATA_PATH, lang, meta)}#${SOURCES_ID}`, label: t("nav.sources") }}
-          here={t(group.role === "first_hand" ? "sources.started.name" : "sources.spread.name")}
-          name={group.name}
-          tile={tileOf(group, t)}
-          text={t("group.text", { description: inLanguage(group.description, lang).text })}
-          figures={[
-            { value: echoCountText(group.echoesToday, t), label: t("group.today") },
-            { value: echoCountText(group.echoes14d, t), label: t("group.days") },
-            {
-              value: t(waves === 1 ? "group.waves.one" : "group.waves.other", { count: waves }),
-              label: t("group.waves.label"),
-            },
-            {
-              value: status.text,
-              label:
-                group.status.lastScanAt === null
-                  ? t("group.noScan")
-                  : t("group.lastScan", {
-                      time: clock(group.status.lastScanAt, lastRunDay(meta), meta.timeZone, t),
-                    }),
-              problem: status.problem,
-            },
-          ]}
-        />
-        {scanBand(detail, t)}
-        <SourceEchoes
-          id="today"
-          name={t("group.echoes.name")}
-          note={t("group.echoes.note")}
-          echoes={detail.recentEchoes.map((e) => echoRow(e, meta, lang, t))}
-          empty={t("group.echoes.empty")}
-        />
-        {waves === 0 ? null : (
-          <RelatedWaves
-            id="waves"
-            name={t("group.waves.name")}
-            note={t("group.waves.note")}
-            waves={detail.waves.map((w) => waveCard(w, edition, meta, lang, t))}
-          />
-        )}
-        {members === 0 ? null : (
-          <SourceMembers
-            id="inside"
-            name={t("group.members.name")}
-            note={t(members === 1 ? "group.members.one" : "group.members.other", {
-              count: members,
-            })}
-            members={detail.memberNames}
-          />
-        )}
-      </>,
-    ),
-  };
 }

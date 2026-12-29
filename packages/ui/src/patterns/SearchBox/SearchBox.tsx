@@ -21,8 +21,10 @@ export interface SearchBoxProps {
   id?: string;
   /** Where the form goes: the search page in the page's language. */
   action: string;
-  /** The box's label, the page's heading: "Search headlines, summaries and source names". */
+  /** The box's label: "Search headlines, summaries and source names". The page's heading when `heading` is left out. */
   label: string;
+  /** The page's head as a newspaper page's: its page number and its name, the first heading. */
+  heading?: { page: string; title: string };
   /** The query, as the reader typed it; empty on a page with no search yet. */
   query: string;
   /** The button's text: "Search". */
@@ -37,11 +39,24 @@ export function SearchBox(props: SearchBoxProps): JSX.Element {
   const field = props.id ?? "search-q";
   return (
     <div class="SearchBox">
+      {props.heading === undefined ? null : (
+        <header class="SearchBox-head">
+          <span class="SearchBox-head-note">{props.heading.page}</span>
+          <h1 class="SearchBox-head-title">{props.heading.title}</h1>
+          <span class="SearchBox-head-note" />
+        </header>
+      )}
       <search class="SearchBox-search">
         <form class="SearchBox-form" action={props.action} method="get">
-          <h1 class="SearchBox-label">
-            <label for={field}>{props.label}</label>
-          </h1>
+          {props.heading === undefined ? (
+            <h1 class="SearchBox-label">
+              <label for={field}>{props.label}</label>
+            </h1>
+          ) : (
+            <label class="SearchBox-label" for={field}>
+              {props.label}
+            </label>
+          )}
           <input
             id={field}
             class="SearchBox-field"

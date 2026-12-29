@@ -4,7 +4,6 @@ import { RankRowSchema, type ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { prefixOf } from "../core/languages.ts";
 import { localClock } from "../core/pages/clock.ts";
-import { change } from "../core/pages/front.tsx";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
 
@@ -44,7 +43,7 @@ describe("every page uses the band", () => {
         .replace(SKIP_LINK, "")
         .replace(/^<header class="page"><div class="LandingNameplate">[\s\S]*?<\/header>/, "")
         .replace(
-          /^<main class="page" id="main" tabindex="-1">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>|<section class="FrontSheet"[\s\S]*?<\/section>(?=<div class="FrontBlocks">|<p><small>|<\/main>)|<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>|<div class="FrontBlocks">[\s\S]*?<\/div>(?=<p><small>|<\/main>)|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
+          /^<main class="page" id="main" tabindex="-1">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>|<section class="FrontSheet"[\s\S]*?<\/section>(?=<div class="FrontBlocks">|<p><small>|<\/main>)|<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>|<div class="FrontBlocks">[\s\S]*?<\/div>(?=<p><small>|<\/main>)|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<div class="Colophon">[\s\S]*?<\/div><footer class="Footer">[\s\S]*<\/footer>)?$/,
           "",
         );
       expect({ name, outside }).toEqual({ name, outside: "" });
@@ -53,7 +52,7 @@ describe("every page uses the band", () => {
 
   test("each page has its heading and its bands, named by their rail headings", async () => {
     const { placeholder, busy, fresh } = await pages();
-    expect(placeholder).toContain('<html lang="en">');
+    expect(placeholder).toContain('<html lang="en" data-sheet>');
     expect(placeholder).toContain(
       '<h1 class="LandingNameplate-title"><a class="LandingNameplate-home" href="/" aria-label="Breaker Delta">',
     );
@@ -94,9 +93,9 @@ describe("every page uses the band", () => {
       expect(html).toContain(
         '</details></div><bd-island name="ThemeSwitch" props="{&quot;toDark&quot;:&quot;Switch to dark mode&quot;,&quot;toLight&quot;:&quot;Switch to light mode&quot;}"><button type="button" class="ThemeSwitch">',
       );
-      // In the date strip, before the search link (#109).
+      // The last of the tools: the search is in the row of sections (owner's prototype, 2026-12-28).
       expect(html).toContain(
-        '<span class="ThemeSwitch-name ThemeSwitch-to-dark">Switch to dark mode</span><span class="ThemeSwitch-name ThemeSwitch-to-light">Switch to light mode</span></button></bd-island><span class="SearchEntry">',
+        '<span class="ThemeSwitch-name ThemeSwitch-to-dark">Switch to dark mode</span><span class="ThemeSwitch-name ThemeSwitch-to-light">Switch to light mode</span></button></bd-island></div>',
       );
     }
     // Its names come from the string tables (#107), so they follow the page's language.
@@ -121,7 +120,12 @@ describe("the nameplate's tools and dateline", () => {
   test("the dateline: the edition's time, the calendar with its day, the wave count; none before the first scan", async () => {
     const busy = await front(createFixtureReadQueries("busy"));
     expect(busy).toContain(
-      '<p class="LandingNameplate-dateline"><span class="LandingNameplate-edition">14:00 edition</span><span class="LandingNameplate-when"><span class="LandingNameplate-calendar" aria-hidden="true"><span class="LandingNameplate-month">Nov</span><span class="LandingNameplate-day">19</span></span><time datetime="2026-11-19">Thursday, Nov 19</time></span><span class="LandingNameplate-note">16 waves up</span></p>',
+      '<div class="LandingNameplate-dateline"><span class="LandingNameplate-edition">No. 42 14:00 edition</span><span class="LandingNameplate-when"><span class="LandingNameplate-calendar" aria-hidden="true"><span class="LandingNameplate-month">Nov</span><span class="LandingNameplate-day">19</span></span><time datetime="2026-11-19">Thursday, Nov 19</time><details class="LandingNameplate-picker"><summary class="LandingNameplate-pick">Editions</summary>',
+    );
+    // The day's editions (owner's prototype, 2026-12-28): each finished run a link, this one marked, the latest the front page itself.
+    expect(busy.match(/<a class="LandingNameplate-pick-link"/g)).toHaveLength(14);
+    expect(busy).toContain(
+      '<li><a class="LandingNameplate-pick-link" href="/edition/20261119T0400">13:00</a></li><li><a class="LandingNameplate-pick-link" href="/" aria-current="true">14:00</a></li></ul></details></span><span class="LandingNameplate-pager"><span class="LandingNameplate-note">16 waves up</span><a class="LandingNameplate-step" href="/edition/20261119T0400">Previous edition</a><span class="LandingNameplate-step" aria-disabled="true">Next edition</span></span></div>',
     );
     const fresh = await front(createFixtureReadQueries("fresh"));
     expect(fresh).not.toContain("LandingNameplate-dateline");
@@ -129,15 +133,15 @@ describe("the nameplate's tools and dateline", () => {
     expect(busy).not.toContain("DateStrip");
   });
 
-  test("the row's tools are the language menu, the theme switch and the search link in the page's language", async () => {
+  test("the row's tools are the language menu and the theme switch; the search is a section, in the page's language", async () => {
     const html = await front(createFixtureReadQueries("busy"), "ja");
     const at = html.indexOf('<div class="LandingNameplate-tools">');
     const tools = html.slice(at, html.indexOf("<h1", at));
     expect(tools).toStartWith('<div class="LandingNameplate-tools"><div class="LanguageMenu">');
     expect(tools).toContain('</details></div><bd-island name="ThemeSwitch"');
-    expect(tools).toContain('</bd-island><span class="SearchEntry"><a class="Button');
-    expect(tools).toContain('href="/ja/search"');
-    expect(tools).toContain('<span class="SearchEntry-label">検索</span></a></span></div>');
+    expect(tools).toEndWith("</bd-island></div>");
+    expect(tools).not.toContain("SearchEntry");
+    expect(html).toContain('<a class="LandingNameplate-link" href="/ja/search">検索</a></nav>');
   });
 });
 
@@ -202,13 +206,13 @@ describe("every page has the masthead", () => {
   test("the Chinese and Japanese pages add the site's name in their language, in the dateline", async () => {
     const busy = createFixtureReadQueries("busy");
     expect(masthead(await front(busy, "zh"))).toContain(
-      '<span class="LandingNameplate-edition">浪尖 14:00 版</span>',
+      '<span class="LandingNameplate-edition">浪尖 第 42 期 14:00 版</span>',
     );
     expect(masthead(await front(busy, "ja"))).toContain(
-      '<span class="LandingNameplate-edition">波頭 14:00 版</span>',
+      '<span class="LandingNameplate-edition">波頭 第 42 号 14:00 版</span>',
     );
     expect(masthead(await front(busy, "en"))).toContain(
-      '<span class="LandingNameplate-edition">14:00 edition</span>',
+      '<span class="LandingNameplate-edition">No. 42 14:00 edition</span>',
     );
   });
 });
@@ -219,7 +223,12 @@ describe("the footer", () => {
   test("the busy set sends email, so its footer has the form; fresh and quiet do not", async () => {
     const busy = await front(createFixtureReadQueries("busy"));
     expect(busy).toContain(
-      '</main><footer class="Footer"><div class="Footer-text"><div class="Footer-columns">',
+      '</div><footer class="Footer"><div class="Footer-text"><div class="Footer-columns">',
+    );
+    // Over it, the colophon: the paper's pages by number, and the edition.
+    expect(busy).toContain('</main><div class="Colophon"><p class="Colophon-part">');
+    expect(busy).toContain(
+      '<a class="Colophon-link" href="/data">Data</a><span class="Colophon-leader" aria-hidden="true"></span><span>Page 11</span>',
     );
     expect(busy).toContain(
       '<div class="Footer-top" id="subscribe"><bd-island name="SubscribeForm"',
@@ -228,7 +237,7 @@ describe("the footer", () => {
     expect(busy).toContain(">The new waves, by email.</label>");
     for (const set of ["fresh", "quiet"] as const) {
       const html = await front(createFixtureReadQueries(set));
-      expect(html).toContain('</main><footer class="Footer"><div class="Footer-text">');
+      expect(html).toContain('</div><footer class="Footer"><div class="Footer-text">');
       expect(html).not.toContain("Footer-top");
       expect(html).not.toContain("<form");
     }
@@ -291,53 +300,6 @@ describe("the footer bar, issue 519", () => {
     } finally {
       setSystemTime();
     }
-  });
-});
-
-describe("the line under a headline, issue 119", () => {
-  // The wording of a wave's 24-hour change, as the topic page and the related
-  // waves show it. The front page's tiles word theirs in `mosaic.test.ts`.
-  test("no change 24 hours ago: today, yesterday or earlier", () => {
-    const cases: ["today" | "yesterday" | "earlier", string, string, string][] = [
-      ["today", "New today.", "今天新成。", "きょうできた波。"],
-      ["yesterday", "Formed yesterday.", "昨天新成。", "きのうできた波。"],
-      [
-        "earlier",
-        "Up again after going flat.",
-        "退平后再次涌起。",
-        "いったん凪いだあと、ふたたび立った波。",
-      ],
-    ];
-    for (const [formed, en, zh, ja] of cases) {
-      const row = { change24h: null };
-      expect(change(row, formed, translator("en"))).toEqual({ delta: en, fading: false });
-      expect(change(row, formed, translator("zh")).delta).toBe(zh);
-      expect(change(row, formed, translator("ja")).delta).toBe(ja);
-    }
-  });
-
-  test("a change is worded as it is shown, rounded; a rounded 0 is level and not going out", () => {
-    const cases: [number, string, boolean][] = [
-      [-0.3, "Level over 24 hours.", false],
-      [0, "Level over 24 hours.", false],
-      [0.4, "Level over 24 hours.", false],
-      [-0.5, "Level over 24 hours.", false],
-      [-0.6, "Down 1% in 24 hours.", true],
-      [0.5, "Up 1% in 24 hours.", false],
-      [-18.4, "Down 18% in 24 hours.", true],
-      [62.7, "Up 63% in 24 hours.", false],
-    ];
-    for (const [change24h, delta, fading] of cases) {
-      expect({ change24h, ...change({ change24h }, "earlier", translator("en")) }).toEqual({
-        change24h,
-        delta,
-        fading,
-      });
-    }
-    expect(change({ change24h: -0.3 }, "earlier", translator("zh")).delta).toBe("24 小时内持平。");
-    expect(change({ change24h: -0.3 }, "earlier", translator("ja")).delta).toBe(
-      "24 時間で横ばい。",
-    );
   });
 });
 

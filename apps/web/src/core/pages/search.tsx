@@ -39,6 +39,7 @@ import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
+import { NAMES } from "./categories.ts";
 import { webUrl } from "./clippings.tsx";
 import { localClock } from "./clock.ts";
 import { stampDate } from "./dates.ts";
@@ -46,6 +47,7 @@ import { siteFooter } from "./footer.tsx";
 import { headline } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
+import { DATA_PATH, SOURCES_ID } from "./sources.tsx";
 import { pageStrip } from "./strip.tsx";
 
 export const SEARCH_PATH = "/search";
@@ -221,7 +223,8 @@ export function sourceRow(source: Source, c: RowContext): SearchSourceRow {
       : [scanText(scanned, c), echoes].join(c.lang === "en" ? " " : "");
   return {
     kind: "source",
-    href: pathIn(`/sources/${source.id}`, c.lang, c.meta),
+    // The groups have no page of their own (owner, 2026-12-29): the list on the data page.
+    href: `${pathIn(DATA_PATH, c.lang, c.meta)}#${SOURCES_ID}`,
     name: { text: source.name, marks: rangesOf(source.matches, "name", "und") },
     sourceKind: kindOf(source.category),
     text: { ...text, marks: rangesOf(source.matches, "description", text.lang) },
@@ -371,6 +374,7 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: JSX.Ele
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -381,7 +385,7 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: JSX.Ele
           lang: ctx.lang,
           site: meta,
           here: ctx.url.origin,
-          current: null,
+          current: "search",
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
@@ -389,13 +393,17 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: JSX.Ele
           <SearchBox
             action={pathIn(SEARCH_PATH, ctx.lang, meta)}
             label={t("search.label")}
+            heading={{
+              page: t("colophon.page", { n: Object.keys(NAMES).length + 4 }),
+              title: name,
+            }}
             query={query}
             button={name}
             {...(found?.box ?? {})}
           />
           {found?.body}
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
   };

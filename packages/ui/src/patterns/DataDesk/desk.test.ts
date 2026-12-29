@@ -1,5 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { bars, type DeskRow, filterRows, measureOf, pivot, sortRows, weekOf } from "./desk.ts";
+import {
+  bars,
+  type DeskRow,
+  filterRows,
+  fronts,
+  measureOf,
+  pivot,
+  sortRows,
+  surges,
+  weekOf,
+} from "./desk.ts";
 
 const row = (slug: string, over: Partial<DeskRow>): DeskRow => ({
   slug,
@@ -109,5 +119,44 @@ describe("the data page's bars and cross table", () => {
       totals: [],
       total: 0,
     });
+  });
+});
+
+describe("who held the page, and the days a category surged", () => {
+  test("a day's front is its tallest wave with its part of the day's heights, oldest day first", () => {
+    const rows = [
+      ...ROWS,
+      row("fab", { peak: 20, day: "2026-11-16" }),
+      row("zero", { peak: 0, day: "2026-11-25" }),
+    ];
+    expect(fronts(rows).map((f) => [f.day, f.row.slug, f.share])).toEqual([
+      ["2026-11-16", "chip", 0.8],
+      ["2026-11-17", "bank", 1],
+      ["2026-11-23", "agent", 1],
+      ["2026-11-24", "taxi", 1],
+      ["2026-11-25", "zero", 0],
+    ]);
+    expect(fronts([])).toEqual([]);
+  });
+
+  test("a surge is a day with at least two waves and twice the category's mean of the other days", () => {
+    const day = (n: number) => `2026-11-${String(n).padStart(2, "0")}`;
+    const rows = [
+      // Security: one wave on each of two days, then four on the 19th.
+      row("s1", { category: "security", day: day(16) }),
+      row("s2", { category: "security", day: day(17) }),
+      ...[1, 2, 3, 4].map((n) => row(`s19-${n}`, { category: "security", day: day(19) })),
+      // Agents: two a day, every day: no surge.
+      ...[16, 17, 18, 19].flatMap((d) =>
+        [1, 2].map((n) => row(`a${d}-${n}`, { category: "agents", day: day(d) })),
+      ),
+      // Seen on one day only: nothing to stand against.
+      row("r1", { category: "research", day: day(18) }),
+      row("r2", { category: "research", day: day(18) }),
+    ];
+    expect(surges(rows)).toEqual([{ day: day(19), category: "security", count: 4, times: 6 }]);
+    // Fewer than three days in the span: none.
+    expect(surges(rows.filter((r) => r.day >= day(18)))).toEqual([]);
+    expect(surges(rows, 0)).toEqual([]);
   });
 });

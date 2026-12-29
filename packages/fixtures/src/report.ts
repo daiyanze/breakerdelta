@@ -101,6 +101,8 @@ export function fixtureReport(
     // Its one period, led by its tallest wave.
     archive: listed.slice(0, 1).map(({ row }) => ({
       period,
+      waveCount: listed.length,
+      peak: row.height,
       lead: {
         slug: row.slug,
         headlines: row.headlines,

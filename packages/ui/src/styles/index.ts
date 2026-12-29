@@ -8,17 +8,18 @@
  */
 
 import aboutComic from "../patterns/AboutComic/AboutComic.css" with { type: "text" };
-import backIssues from "../patterns/BackIssues/BackIssues.css" with { type: "text" };
 import band from "../patterns/Band/Band.css" with { type: "text" };
 import changeRow from "../patterns/ChangeRow/ChangeRow.css" with { type: "text" };
 import changeRows from "../patterns/ChangeRows/ChangeRows.css" with { type: "text" };
 import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
 import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
+import colophon from "../patterns/Colophon/Colophon.css" with { type: "text" };
 import consentBar from "../patterns/ConsentBar/ConsentBar.css" with { type: "text" };
 import dataDesk from "../patterns/DataDesk/DataDesk.css" with { type: "text" };
 import dataLinks from "../patterns/DataLinks/DataLinks.css" with { type: "text" };
 import deskBar from "../patterns/DeskBar/DeskBar.css" with { type: "text" };
 import deskField from "../patterns/DeskField/DeskField.css" with { type: "text" };
+import deskFind from "../patterns/DeskFind/DeskFind.css" with { type: "text" };
 import deskList from "../patterns/DeskList/DeskList.css" with { type: "text" };
 import deskMail from "../patterns/DeskMail/DeskMail.css" with { type: "text" };
 import deskPreview from "../patterns/DeskPreview/DeskPreview.css" with { type: "text" };
@@ -26,20 +27,16 @@ import deskRow from "../patterns/DeskRow/DeskRow.css" with { type: "text" };
 import deskSetting from "../patterns/DeskSetting/DeskSetting.css" with { type: "text" };
 import deskSetup from "../patterns/DeskSetup/DeskSetup.css" with { type: "text" };
 import deskSignIn from "../patterns/DeskSignIn/DeskSignIn.css" with { type: "text" };
+import deskTable from "../patterns/DeskTable/DeskTable.css" with { type: "text" };
 import deskTabs from "../patterns/DeskTabs/DeskTabs.css" with { type: "text" };
 import docsPage from "../patterns/DocsPage/DocsPage.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
-import editionPaper from "../patterns/EditionPaper/EditionPaper.css" with { type: "text" };
 import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "text" };
-import firstSeen from "../patterns/FirstSeen/FirstSeen.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
-import frontBlocks from "../patterns/FrontBlocks/FrontBlocks.css" with { type: "text" };
 import frontSheet from "../patterns/FrontSheet/FrontSheet.css" with { type: "text" };
-import headline from "../patterns/Headline/Headline.css" with { type: "text" };
 import independentSources from "../patterns/IndependentSources/IndependentSources.css" with {
   type: "text",
 };
-import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
 import issueCalendar from "../patterns/IssueCalendar/IssueCalendar.css" with { type: "text" };
 import landingFront from "../patterns/LandingFront/LandingFront.css" with { type: "text" };
 import landingNameplate from "../patterns/LandingNameplate/LandingNameplate.css" with {
@@ -51,22 +48,14 @@ import mailAnswer from "../patterns/MailAnswer/MailAnswer.css" with { type: "tex
 import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
 import newsImage from "../patterns/NewsImage/NewsImage.css" with { type: "text" };
-import newsstand from "../patterns/Newsstand/Newsstand.css" with { type: "text" };
-import newsstandCat from "../patterns/NewsstandCat/NewsstandCat.css" with { type: "text" };
-import nextEdition from "../patterns/NextEdition/NextEdition.css" with { type: "text" };
-import nextWaves from "../patterns/NextWaves/NextWaves.css" with { type: "text" };
+import oldIssues from "../patterns/OldIssues/OldIssues.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
-import relatedWaves from "../patterns/RelatedWaves/RelatedWaves.css" with { type: "text" };
 import reportIssue from "../patterns/ReportIssue/ReportIssue.css" with { type: "text" };
 import runYourOwn from "../patterns/RunYourOwn/RunYourOwn.css" with { type: "text" };
-import scanHistory from "../patterns/ScanHistory/ScanHistory.css" with { type: "text" };
 import searchBox from "../patterns/SearchBox/SearchBox.css" with { type: "text" };
 import searchNone from "../patterns/SearchNone/SearchNone.css" with { type: "text" };
 import searchResults from "../patterns/SearchResults/SearchResults.css" with { type: "text" };
-import sourceEchoes from "../patterns/SourceEchoes/SourceEchoes.css" with { type: "text" };
-import sourceHeader from "../patterns/SourceHeader/SourceHeader.css" with { type: "text" };
 import sourceList from "../patterns/SourceList/SourceList.css" with { type: "text" };
-import sourceMembers from "../patterns/SourceMembers/SourceMembers.css" with { type: "text" };
 import sourceRow from "../patterns/SourceRow/SourceRow.css" with { type: "text" };
 import sourceTile from "../patterns/SourceTile/SourceTile.css" with { type: "text" };
 import storySheet from "../patterns/StorySheet/StorySheet.css" with { type: "text" };
@@ -78,7 +67,6 @@ import textPage from "../patterns/TextPage/TextPage.css" with { type: "text" };
 import topicHeader from "../patterns/TopicHeader/TopicHeader.css" with { type: "text" };
 import waveArt from "../patterns/WaveArt/WaveArt.css" with { type: "text" };
 import waveHeight from "../patterns/WaveHeight/WaveHeight.css" with { type: "text" };
-import waveLife from "../patterns/WaveLife/WaveLife.css" with { type: "text" };
 import wavePeek from "../patterns/WavePeek/WavePeek.css" with { type: "text" };
 import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
 import whoDoesWhat from "../patterns/WhoDoesWhat/WhoDoesWhat.css" with { type: "text" };
@@ -92,11 +80,11 @@ import {
   type CjkLanguage,
   cjkFontFaceCss,
   fontFaceCss,
+  newsprintCss,
   tokensCss,
   typeClassesCss,
 } from "../tokens/index.ts";
 import base from "./base.css" with { type: "text" };
-import { papersCss } from "./papers.ts";
 
 export {
   bandColumns,
@@ -131,10 +119,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Clipping/Clipping.css", layer: "patterns", text: clipping },
   { path: "patterns/Clippings/Clippings.css", layer: "patterns", text: clippings },
   { path: "patterns/EchoStack/EchoStack.css", layer: "patterns", text: echoStack },
-  { path: "patterns/EditionPaper/EditionPaper.css", layer: "patterns", text: editionPaper },
   { path: "patterns/EmptyState/EmptyState.css", layer: "patterns", text: emptyState },
-  { path: "patterns/Headline/Headline.css", layer: "patterns", text: headline },
-  { path: "patterns/IndexRow/IndexRow.css", layer: "patterns", text: indexRow },
   { path: "patterns/FrontSheet/FrontSheet.css", layer: "patterns", text: frontSheet },
   { path: "patterns/StorySheet/StorySheet.css", layer: "patterns", text: storySheet },
   { path: "patterns/IssueCalendar/IssueCalendar.css", layer: "patterns", text: issueCalendar },
@@ -152,24 +137,20 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/LanguageMenu/LanguageMenu.css", layer: "patterns", text: languageMenu },
   { path: "patterns/Mascot/Mascot.css", layer: "patterns", text: mascot },
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
-  { path: "patterns/Newsstand/Newsstand.css", layer: "patterns", text: newsstand },
   // After the Mascot's: its sizes give way to the cat's on the roof.
-  { path: "patterns/NewsstandCat/NewsstandCat.css", layer: "patterns", text: newsstandCat },
   // After the newsstand: the pile and the drawer stand in it.
-  { path: "patterns/BackIssues/BackIssues.css", layer: "patterns", text: backIssues },
   { path: "patterns/ConsentBar/ConsentBar.css", layer: "patterns", text: consentBar },
-  { path: "patterns/NextEdition/NextEdition.css", layer: "patterns", text: nextEdition },
   // After the Mascot's, the papers' and the next edition's: the box sets them in its rack.
-  { path: "patterns/FrontBlocks/FrontBlocks.css", layer: "patterns", text: frontBlocks },
   { path: "patterns/ReportIssue/ReportIssue.css", layer: "patterns", text: reportIssue },
   // After the change row's: in the rail its rows are laid out as on phones.
   { path: "patterns/NewsImage/NewsImage.css", layer: "patterns", text: newsImage },
   { path: "patterns/WaveArt/WaveArt.css", layer: "patterns", text: waveArt },
+  { path: "patterns/Colophon/Colophon.css", layer: "patterns", text: colophon },
+  { path: "patterns/OldIssues/OldIssues.css", layer: "patterns", text: oldIssues },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   // After the page header and the band: the text page sets its first band's rule.
   { path: "patterns/TextPage/TextPage.css", layer: "patterns", text: textPage },
   { path: "patterns/DocsPage/DocsPage.css", layer: "patterns", text: docsPage },
-  { path: "patterns/RelatedWaves/RelatedWaves.css", layer: "patterns", text: relatedWaves },
   { path: "patterns/SearchBox/SearchBox.css", layer: "patterns", text: searchBox },
   { path: "patterns/SearchNone/SearchNone.css", layer: "patterns", text: searchNone },
   { path: "patterns/SearchResults/SearchResults.css", layer: "patterns", text: searchResults },
@@ -177,10 +158,6 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   // After the source tile: a row and a group page's header set it in their own type.
   { path: "patterns/SourceRow/SourceRow.css", layer: "patterns", text: sourceRow },
   { path: "patterns/SourceList/SourceList.css", layer: "patterns", text: sourceList },
-  { path: "patterns/SourceHeader/SourceHeader.css", layer: "patterns", text: sourceHeader },
-  { path: "patterns/ScanHistory/ScanHistory.css", layer: "patterns", text: scanHistory },
-  { path: "patterns/SourceEchoes/SourceEchoes.css", layer: "patterns", text: sourceEchoes },
-  { path: "patterns/SourceMembers/SourceMembers.css", layer: "patterns", text: sourceMembers },
   { path: "patterns/AboutComic/AboutComic.css", layer: "patterns", text: aboutComic },
   { path: "patterns/WaveHeight/WaveHeight.css", layer: "patterns", text: waveHeight },
   {
@@ -200,10 +177,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
     layer: "patterns",
     text: subscriptionPrefs,
   },
-  { path: "patterns/FirstSeen/FirstSeen.css", layer: "patterns", text: firstSeen },
-  { path: "patterns/NextWaves/NextWaves.css", layer: "patterns", text: nextWaves },
   { path: "patterns/TopicHeader/TopicHeader.css", layer: "patterns", text: topicHeader },
-  { path: "patterns/WaveLife/WaveLife.css", layer: "patterns", text: waveLife },
   { path: "patterns/WavePeek/WavePeek.css", layer: "patterns", text: wavePeek },
   { path: "patterns/WhatHappened/WhatHappened.css", layer: "patterns", text: whatHappened },
   { path: "patterns/DeskBar/DeskBar.css", layer: "patterns", text: deskBar },
@@ -214,6 +188,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/DeskSignIn/DeskSignIn.css", layer: "patterns", text: deskSignIn },
   { path: "patterns/DeskRow/DeskRow.css", layer: "patterns", text: deskRow },
   { path: "patterns/DeskField/DeskField.css", layer: "patterns", text: deskField },
+  { path: "patterns/DeskFind/DeskFind.css", layer: "patterns", text: deskFind },
+  { path: "patterns/DeskTable/DeskTable.css", layer: "patterns", text: deskTable },
   { path: "patterns/DeskList/DeskList.css", layer: "patterns", text: deskList },
   { path: "patterns/DeskPreview/DeskPreview.css", layer: "patterns", text: deskPreview },
 ];
@@ -222,8 +198,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
  * The stylesheet: the layer order, the font faces (not in a layer: a
  * `@font-face` is not cascaded), the tokens, then every file in layer order.
  * The `.type-<name>` classes go in `base` after its rules, so on an element
- * they win over its default font as they did before the layers. Last, how
- * many papers fit the newsstand (`papers.ts`), worked out from the tokens.
+ * they win over its default font as they did before the layers.
  */
 export function uiCss(): string {
   const rank = (layer: Layer) => LAYERS.indexOf(layer);
@@ -234,10 +209,9 @@ export function uiCss(): string {
     fontFaceCss(FONTS),
     `@layer tokens {\n${tokensCss()}\n}`,
     ...at("base"),
-    `@layer base {\n${typeClassesCss()}\n}`,
+    `@layer base {\n${typeClassesCss()}\n${newsprintCss()}\n}`,
     ...at("primitives"),
     ...at("patterns"),
-    `@layer patterns {\n${papersCss()}\n}`,
     "",
   ].join("\n");
 }

@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Kestrel flaw",
+    "known": [],
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Critical flaw in Kestrel mail server lets anyone read mail"
+      },
+      {
+        "id": "e2",
+        "title": "Patch now: Kestrel mail server bug is being used"
+      },
+      {
+        "id": "e3",
+        "title": "Kestrel 邮件服务器曝严重漏洞"
+      },
+      {
+        "id": "e4",
+        "title": "Kestrels return to the cathedral tower for a third year"
+      },
+      {
+        "id": "e5",
+        "title": "Kestrelメールサーバーに深刻な脆弱性"
+      },
+      {
+        "id": "e6",
+        "title": "Analysis of the Kestrel bug: one missing check"
+      },
+      {
+        "id": "e7",
+        "title": "Kestrel 4.2.1 security release"
+      },
+      {
+        "id": "e8",
+        "title": "Another week, another router bug: this time it is Dalby"
+      },
+      {
+        "id": "e9",
+        "title": "How we found the Kestrel flaw"
+      },
+      {
+        "id": "e10",
+        "title": "Thousands of Kestrel servers still unpatched"
+      },
+      {
+        "id": "e11",
+        "title": "Scan your network for the Kestrel bug"
+      }
+    ]
+  },
+  "expect": ["e4", "e8"]
+}

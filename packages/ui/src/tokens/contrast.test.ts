@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import tokens from "../../../../design/system/tokens.json" with { type: "json" };
-import { type ColorToken, colorOf, type Theme, tokensCss } from "./index.ts";
+import { type ColorToken, colorOf, NEWSPRINT, type Theme, tokensCss } from "./index.ts";
 
 /*
  * WCAG 2.2 AA contrast (#105, success criteria 1.4.3 and 1.4.11), computed
@@ -132,5 +132,18 @@ describe("sun", () => {
     // A plain value, not `light-dark()`: no theme block changes it.
     expect(tokensCss()).toContain(`--sun:${colorOf("sun", "light")};`);
     expect(tokensCss().match(/--sun:/g)).toHaveLength(1);
+  });
+});
+
+describe("a newspaper page's own ink (owner's prototype, 2026-12-28)", () => {
+  test("its text and its red are readable on its paper in both themes", () => {
+    for (const theme of ["light", "dark"] as const) {
+      expect(contrast(NEWSPRINT.ink[theme], NEWSPRINT.paper[theme])).toBeGreaterThanOrEqual(7);
+      expect(contrast(NEWSPRINT["ink-2"][theme], NEWSPRINT.paper[theme])).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      expect(contrast(colorOf("red", theme), NEWSPRINT.paper[theme])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(colorOf("blue", theme), NEWSPRINT.paper[theme])).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

@@ -449,66 +449,6 @@
 
   /* ------------------------------------------------ Recent sends */
 
-  .DeskMail-sends {
-    inline-size: 100%;
-    border-collapse: collapse;
-    font-size: var(--type-small-size);
-
-    & thead {
-      display: none;
-    }
-
-    & tbody,
-    & tr,
-    & td {
-      display: block;
-    }
-
-    & tr {
-      padding-block: var(--space-2);
-      border-bottom: var(--rule-thin) solid var(--hair);
-    }
-
-    & td {
-      overflow-wrap: anywhere;
-    }
-
-    & td[data-label]::before {
-      content: attr(data-label) " ";
-      font-weight: bold;
-    }
-
-    & th {
-      padding: var(--space-2);
-      border-bottom: var(--rule-thin) solid var(--ink);
-      text-align: start;
-    }
-
-    @media (min-width: 960px) {
-      & thead {
-        display: table-header-group;
-      }
-
-      & tbody {
-        display: table-row-group;
-      }
-
-      & tr {
-        display: table-row;
-      }
-
-      & td {
-        display: table-cell;
-        padding: var(--space-2);
-        border-bottom: var(--rule-thin) solid var(--hair);
-      }
-
-      & td[data-label]::before {
-        content: none;
-      }
-    }
-  }
-
   /* ------------------------------------------------ Subscribers */
 
   .DeskMail-counts {

@@ -8,6 +8,8 @@ import {
   AssignResultSchema,
   type AttentionResult,
   AttentionResultSchema,
+  type BelongResult,
+  BelongResultSchema,
   type CategorizeResult,
   CategorizeResultSchema,
   type GuideResult,
@@ -21,6 +23,7 @@ import type { SpendGuard, TokenPrice } from "./budget.ts";
 import type {
   AssignInput,
   AttendInput,
+  BelongInput,
   CategorizeInput,
   GuideInput,
   LaunchNoteInput,
@@ -426,6 +429,7 @@ export interface DriverPrompts {
   assign?(input: AssignInput): ChatMessage[];
   summarize?(input: SummarizeInput): ChatMessage[];
   attend?(input: AttendInput): ChatMessage[];
+  belong?(input: BelongInput): ChatMessage[];
   guide?(input: GuideInput): ChatMessage[];
   categorize?(input: CategorizeInput): ChatMessage[];
   launch?(input: LaunchNoteInput): ChatMessage[];
@@ -437,6 +441,7 @@ export interface DriverPrompts {
     assign?: string;
     summarize?: string;
     attend?: string;
+    belong?: string;
     guide?: string;
     categorize?: string;
     launch?: string;
@@ -471,6 +476,7 @@ const validSummarize: Validate<SummarizeResult> = contract((raw) =>
 const validAttend: Validate<AttentionResult> = contract((raw) =>
   AttentionResultSchema.safeParse(raw),
 );
+const validBelong: Validate<BelongResult> = contract((raw) => BelongResultSchema.safeParse(raw));
 const validGuide: Validate<GuideResult> = contract((raw) => GuideResultSchema.safeParse(raw));
 const validCategorize: Validate<CategorizeResult> = contract((raw) =>
   CategorizeResultSchema.safeParse(raw),
@@ -496,6 +502,7 @@ export function chainDriver(
     version === undefined ? options : { ...options, promptVersion: version };
   const missing = (task: string) => Promise.reject(new Error(`no ${task} prompt`));
   const attend = prompts.attend;
+  const belong = prompts.belong;
   const guide = prompts.guide;
   const categorize = prompts.categorize;
   const launch = prompts.launch;
@@ -524,6 +531,13 @@ export function chainDriver(
       ? {
           attend: (input: AttendInput) =>
             callChain(providers, attend(input), validAttend, versioned(prompts.versions?.attend)),
+        }
+      : {}),
+    // The belonging check (ADR 0047) goes over the assign chain, as attend does.
+    ...(belong
+      ? {
+          belong: (input: BelongInput) =>
+            callChain(providers, belong(input), validBelong, versioned(prompts.versions?.belong)),
         }
       : {}),
     // A report's guide (ADR 0039) goes over the summarize chain: the
@@ -577,6 +591,11 @@ export function driverPrompts(prompts: Prompts): DriverPrompts {
     out.attend = (input) => p.messages(input);
     versions.attend = p.version;
   }
+  if (prompts.belong) {
+    const p = prompts.belong;
+    out.belong = (input) => p.messages(input);
+    versions.belong = p.version;
+  }
   if (prompts.guide) {
     const p = prompts.guide;
     out.guide = (input) => p.messages(input);
@@ -606,6 +625,7 @@ export function parseJson(text: string): unknown {
   }
 }
 
+export * from "./belong-prompt.ts";
 export * from "./budget.ts";
 export * from "./categorize-prompt.ts";
 export * from "./driver.ts";

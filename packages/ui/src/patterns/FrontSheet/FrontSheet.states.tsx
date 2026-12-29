@@ -26,7 +26,7 @@ const ZH = [
 const story = (
   i: number,
   lang: "en" | "zh",
-  o: { picture?: boolean; paragraphs?: number } = {},
+  o: { picture?: boolean; paragraphs?: number; wire?: boolean } = {},
 ): FrontSheetStory => {
   const words = lang === "en" ? EN : ZH;
   const title =
@@ -58,6 +58,28 @@ const story = (
         ? `${6 - (i % 4)} sources, ${31 - i} echoes`
         : `${6 - (i % 4)} 家来源，${31 - i} 条回波`,
     ...(i % 4 === 2 ? { fresh: lang === "en" ? "New" : "新" } : {}),
+    // What the others wrote: invented headlines of invented publishers.
+    ...(o.wire === true
+      ? {
+          wire: {
+            title: lang === "en" ? "From the sources" : "各方报道",
+            items: [
+              ["Harbour Gazette", "Sample harbour opens two of its three berths"],
+              ["The Quay Post", "Pilots back at work after the storm, port says"],
+              [
+                "Example Wire",
+                "A very long headline from a wire service that runs on and on to show how a line of the list wraps under its publisher",
+              ],
+              ["Dockside Daily", "Night crossing added"],
+            ].map(([source, text], n) => ({
+              source: source as string,
+              title: { text: text as string, lang: "en" },
+              ...(n === 3 ? {} : { href: `${SITE}/a/${i}-${n}` }),
+            })),
+            all: lang === "en" ? `All ${31 - i} reports` : `全部 ${31 - i} 条报道`,
+          },
+        }
+      : {}),
     ...(o.picture === true
       ? {
           image: {
@@ -78,7 +100,9 @@ const page = (lang: "en" | "zh"): FrontSheetCell[][] => [
   [
     {
       span: 4,
-      stories: [{ story: story(0, lang, { picture: true, paragraphs: 3 }), role: "lead" }],
+      stories: [
+        { story: story(0, lang, { picture: true, paragraphs: 3, wire: true }), role: "lead" },
+      ],
     },
     {
       span: 2,
@@ -164,6 +188,13 @@ export default states(FrontSheet, {
       art: "海鸥 Breaker 衔着一封信",
     },
     briefs: briefs("zh"),
+  },
+  // A section's page: its head over the bands, no form.
+  section: {
+    name: "Models",
+    heading: { page: "Page 2", title: "Models", note: "6 waves up" },
+    bands: page("en").slice(0, 1),
+    points: 18,
   },
   // A young site: two waves, no email.
   few: {

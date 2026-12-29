@@ -269,6 +269,13 @@ export interface DeskActions {
   /** Moves one echo into `topicId`. */
   reassignEcho(editor: DeskEditor, change: EchoReassign): Promise<TopicEditResult>;
   /**
+   * Overrules the belonging check (ADR 0047) for `echoIds` of `topicId`: they
+   * belong, are never asked about there again, and one taken out goes back
+   * into the topic. The answers stay as given; the restore is audited.
+   * `invalid` when none of them has an answer to overrule.
+   */
+  restoreEchoes(editor: DeskEditor, change: EchoRestore): Promise<TopicEditResult>;
+  /**
    * Hides the topic's news image, or shows it again (ADR 0031, section 6):
    * a new `image_hides` row, never an edit, audited in the same batch.
    * `invalid` when the image is already as asked.
@@ -291,6 +298,8 @@ export interface DeskActions {
    * or published title. An empty query finds none.
    */
   findTopics(query: string): Promise<DeskTopic[]>;
+  /** What the belonging check found lately (ADR 0047), latest first, up to the pipeline's limit. */
+  echoChecks(): Promise<DeskEchoChecks>;
   /** The latest published summary version of each topic, newest first, up to the pipeline's limit. */
   summaries(): Promise<DeskSummary[]>;
   /** The latest runs, newest first, up to the pipeline's limit. */
@@ -695,6 +704,35 @@ export interface DeskTopic {
   deletable: boolean;
 }
 
+/** The belonging check as the Topics tab shows it (ADR 0047). */
+export interface DeskEchoChecks {
+  /** The days `checked`, `off` and `topics` cover. */
+  days: number;
+  /** Echoes checked in them. */
+  checked: number;
+  /** Of those, found not to belong. */
+  off: number;
+  /** Of `off`, restored by an editor. */
+  restored: number;
+  /** The topics with echoes found not to belong, the latest answer first. */
+  topics: {
+    id: string;
+    slug: string;
+    name: string;
+    titles: { lang: string; text: string }[];
+    /** More than half of its echoes were found not to belong, so none is taken out. */
+    doubtful: boolean;
+    echoes: {
+      id: string;
+      title: string;
+      lang: string;
+      group: string;
+      /** `recorded`: still in the topic; `removed`: taken out; `restored`: an editor put it back. */
+      state: "recorded" | "removed" | "restored";
+    }[];
+  }[];
+}
+
 /** A published summary version as the Corrections tab lists it (#140). */
 export interface DeskSummary {
   id: string;
@@ -851,6 +889,12 @@ export interface TopicImage {
 export interface EchoReassign {
   echoId: string;
   topicId: string;
+}
+
+/** Echoes `echoIds` belong to topic `topicId` after all (ADR 0047). */
+export interface EchoRestore {
+  topicId: string;
+  echoIds: string[];
 }
 
 /**

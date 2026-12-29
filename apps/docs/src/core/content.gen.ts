@@ -4670,6 +4670,86 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "belongMode",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "record",
+                  code: true,
+                },
+                "): whether a model checks that each echo really belongs to its topic, before the topic forms a wave and when echoes join one. ",
+                {
+                  text: "record",
+                  code: true,
+                },
+                " only lists what it found on the desk's Topics tab; ",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " takes those echoes out before sources are counted; ",
+                {
+                  text: "off",
+                  code: true,
+                },
+                " turns the check off. When more than half of a topic would go, nothing is taken out.",
+              ],
+              [
+                {
+                  text: "belongPerRun",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "): the most such checks a run makes.",
+              ],
+              [
+                {
+                  text: "belongEchoes",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "): the most echoes one check asks about.",
+              ],
+              [
+                {
+                  text: "belongKnown",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "): titles already confirmed that a check is shown for comparison.",
+              ],
+              [
+                {
+                  text: "belongWaitRuns",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "): with ",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                ", how many runs without an answer a topic waits for the check before it may form a wave without it.",
+              ],
+              [
+                {
                   text: "earlyThreshold",
                   code: true,
                 },
@@ -4812,6 +4892,48 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 '): the groups that stand for "the media had it", for a wave\'s lead time.',
+              ],
+              [
+                {
+                  text: "companies",
+                  code: true,
+                },
+                " (default: the 34 companies the owner listed): the companies the data page counts. An echo names a company when its title holds one of the company's ",
+                {
+                  text: "aliases",
+                  code: true,
+                },
+                " (in any case; one in Latin letters only as whole words; ",
+                {
+                  text: "#",
+                  code: true,
+                },
+                " stands for a number, as in ",
+                {
+                  text: "GPT-#",
+                  code: true,
+                },
+                ") or one of its ",
+                {
+                  text: "exact",
+                  code: true,
+                },
+                " words written exactly so. ",
+                {
+                  text: "name",
+                  code: true,
+                },
+                " is shown on English and Japanese pages, ",
+                {
+                  text: "zh",
+                  code: true,
+                },
+                " and ",
+                {
+                  text: "zhHant",
+                  code: true,
+                },
+                " on Chinese ones. A change counts past echoes again.",
               ],
               [
                 {
@@ -5199,6 +5321,42 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "assignTopicTitles",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "): titles of each offered topic's earliest echoes sent with its name; 0 sends the name only.",
+              ],
+              [
+                {
+                  text: "assignNameMinWords",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "): a new topic's name with fewer words is refused, and its echoes wait for the next run, unless the echo's own title is as short.",
+              ],
+              [
+                {
+                  text: "assignLopsidedMin",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "): when one answer puts this many echoes or more in one topic and most share no word with it, the group is refused and waits for the next run; 0 turns this off.",
+              ],
+              [
+                {
                   text: "assignActivityDays",
                   code: true,
                 },
@@ -5255,7 +5413,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "5",
                   code: true,
                 },
-                "): new echoes after which a wave's summary is written again.",
+                "): new echoes after which a wave's summary is written again. One that repeats a headline the wave already has does not count.",
               ],
               [
                 {
@@ -10814,6 +10972,86 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "belongMode",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "record",
+                  code: true,
+                },
+                "）：话题成浪之前，以及浪有新回波加入时，是否让模型核对每条回波确实属于这个话题。",
+                {
+                  text: "record",
+                  code: true,
+                },
+                " 只把结果列在编辑台的「话题」页；",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " 会先移出这些回波，再计算来源数；",
+                {
+                  text: "off",
+                  code: true,
+                },
+                " 关闭核对。如果一个话题有一半以上的回波被判为不属于，就一条也不移出。",
+              ],
+              [
+                {
+                  text: "belongPerRun",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：一次运行最多核对多少次。",
+              ],
+              [
+                {
+                  text: "belongEchoes",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一次核对最多问多少条回波。",
+              ],
+              [
+                {
+                  text: "belongKnown",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：核对时最多附上多少个已确认属于话题的标题作对照。",
+              ],
+              [
+                {
+                  text: "belongWaitRuns",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " 模式下，话题在没有核对结果时最多等多少次运行；超过后不经核对也可以成浪。",
+              ],
+              [
+                {
                   text: "earlyThreshold",
                   code: true,
                 },
@@ -10971,6 +11209,48 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：计算领先时间时代表“媒体已报道”的分组。",
+              ],
+              [
+                {
+                  text: "companies",
+                  code: true,
+                },
+                "（默认：站长定下的 34 家公司）：数据页统计的公司。回波标题里出现某家公司的任何一个 ",
+                {
+                  text: "aliases",
+                  code: true,
+                },
+                "（不分大小写；英文别名只认整词；",
+                {
+                  text: "#",
+                  code: true,
+                },
+                " 代表数字，例如 ",
+                {
+                  text: "GPT-#",
+                  code: true,
+                },
+                "），或者一字不差地出现它的 ",
+                {
+                  text: "exact",
+                  code: true,
+                },
+                " 词，就算提到这家公司。中文页面显示 ",
+                {
+                  text: "zh",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "zhHant",
+                  code: true,
+                },
+                "，其他语言显示 ",
+                {
+                  text: "name",
+                  code: true,
+                },
+                "。改了名单后，过去的回波也按新名单重新统计。",
               ],
               [
                 {
@@ -11403,6 +11683,42 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "assignTopicTitles",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：每个已有话题附上几条最早的回波标题，让模型看清是哪件事；0 表示只给名字。",
+              ],
+              [
+                {
+                  text: "assignNameMinWords",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：新话题的名字少于这么多个词就不收，回波留到下一轮（回波自己的标题也这么短时除外）；中日韩文的名字不计词数。",
+              ],
+              [
+                {
+                  text: "assignLopsidedMin",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：一次回答把至少这么多条回波放进同一个话题，且过半和它没有共同词时，整组不收，留到下一轮；0 表示关闭。",
+              ],
+              [
+                {
                   text: "assignActivityDays",
                   code: true,
                 },
@@ -11459,7 +11775,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "5",
                   code: true,
                 },
-                "）：新来多少条回波后重写浪的摘要。",
+                "）：新来多少条回波后重写浪的摘要。标题和浪里已有的重复的不算。",
               ],
               [
                 {
@@ -17018,6 +17334,86 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "belongMode",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "record",
+                  code: true,
+                },
+                "）：話題成浪之前，以及浪有新回波加入時，是否讓模型核對每條回波確實屬於這個話題。",
+                {
+                  text: "record",
+                  code: true,
+                },
+                " 只把結果列在編輯臺的「話題」頁；",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " 會先移出這些回波，再計算來源數；",
+                {
+                  text: "off",
+                  code: true,
+                },
+                " 關閉核對。如果一個話題有一半以上的回波被判為不屬於，就一條也不移出。",
+              ],
+              [
+                {
+                  text: "belongPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：一次執行最多核對多少次。",
+              ],
+              [
+                {
+                  text: "belongEchoes",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一次核對最多問多少條回波。",
+              ],
+              [
+                {
+                  text: "belongKnown",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：核對時最多附上多少個已確認屬於話題的標題作對照。",
+              ],
+              [
+                {
+                  text: "belongWaitRuns",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " 模式下，話題在沒有核對結果時最多等多少次執行；超過後不經核對也可以成浪。",
+              ],
+              [
+                {
                   text: "earlyThreshold",
                   code: true,
                 },
@@ -17175,6 +17571,48 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：計算領先時間時代表“媒體已報導”的分組。",
+              ],
+              [
+                {
+                  text: "companies",
+                  code: true,
+                },
+                "（預設：站長定下的 34 家公司）：資料頁統計的公司。回波標題裡出現某家公司的任何一個 ",
+                {
+                  text: "aliases",
+                  code: true,
+                },
+                "（不分大小寫；英文別名只認整詞；",
+                {
+                  text: "#",
+                  code: true,
+                },
+                " 代表數字，例如 ",
+                {
+                  text: "GPT-#",
+                  code: true,
+                },
+                "），或者一字不差地出現它的 ",
+                {
+                  text: "exact",
+                  code: true,
+                },
+                " 詞，就算提到這家公司。中文頁面顯示 ",
+                {
+                  text: "zh",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "zhHant",
+                  code: true,
+                },
+                "，其他語言顯示 ",
+                {
+                  text: "name",
+                  code: true,
+                },
+                "。改了名單後，過去的回波也按新名單重新統計。",
               ],
               [
                 {
@@ -17607,6 +18045,42 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "assignTopicTitles",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：每個已有話題附上幾條最早的回波標題，讓模型看清是哪件事；0 表示只給名字。",
+              ],
+              [
+                {
+                  text: "assignNameMinWords",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：新話題的名字少於這麼多個詞就不收，回波留到下一輪（回波自己的標題也這麼短時除外）；中日韓文的名字不計詞數。",
+              ],
+              [
+                {
+                  text: "assignLopsidedMin",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：一次回答把至少這麼多條回波放進同一個話題，且過半和它沒有共同詞時，整組不收，留到下一輪；0 表示關閉。",
+              ],
+              [
+                {
                   text: "assignActivityDays",
                   code: true,
                 },
@@ -17663,7 +18137,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "5",
                   code: true,
                 },
-                "）：新來多少條回波後重寫浪的摘要。",
+                "）：新來多少條回波後重寫浪的摘要。標題和浪裡已有的重複的不算。",
               ],
               [
                 {
@@ -23232,6 +23706,86 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "belongMode",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "record",
+                  code: true,
+                },
+                "）：話題が波になる前と、波に新しいエコーが加わったときに、各エコーが本当にその話題のものかをモデルに確認させるかどうか。",
+                {
+                  text: "record",
+                  code: true,
+                },
+                " は結果をデスクの「トピック」タブに出すだけです。",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " はそのエコーを外してからソースを数えます。",
+                {
+                  text: "off",
+                  code: true,
+                },
+                " は確認しません。話題の半分を超えるエコーが外れる場合は、1 件も外しません。",
+              ],
+              [
+                {
+                  text: "belongPerRun",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：一回の実行で行う確認の上限。",
+              ],
+              [
+                {
+                  text: "belongEchoes",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一回の確認でたずねるエコーの上限。",
+              ],
+              [
+                {
+                  text: "belongKnown",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：確認のときに参考として見せる、確認済みのタイトルの上限。",
+              ],
+              [
+                {
+                  text: "belongWaitRuns",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " のとき、話題が確認の結果を得られないまま待つ実行回数の上限。超えると確認なしで波になれます。",
+              ],
+              [
+                {
                   text: "earlyThreshold",
                   code: true,
                 },
@@ -23389,6 +23943,48 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：リードタイムで「メディアが報じた」とみなすグループ。",
+              ],
+              [
+                {
+                  text: "companies",
+                  code: true,
+                },
+                "（既定：オーナーが決めた 34 社）：データページが数える企業。エコーの見出しにその企業の ",
+                {
+                  text: "aliases",
+                  code: true,
+                },
+                " のどれか（大文字小文字は区別しない。ラテン文字の別名は単語単位。",
+                {
+                  text: "#",
+                  code: true,
+                },
+                " は数字で、",
+                {
+                  text: "GPT-#",
+                  code: true,
+                },
+                " のように書く）、または ",
+                {
+                  text: "exact",
+                  code: true,
+                },
+                " の語がそのままの表記であれば、その企業の名前が出たと数えます。中国語のページは ",
+                {
+                  text: "zh",
+                  code: true,
+                },
+                " と ",
+                {
+                  text: "zhHant",
+                  code: true,
+                },
+                "、ほかの言語は ",
+                {
+                  text: "name",
+                  code: true,
+                },
+                " を表示します。リストを変えると、過去のエコーも数え直します。",
               ],
               [
                 {
@@ -23821,6 +24417,42 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "assignTopicTitles",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：既存の話題ごとに添える、最も早いエコーの見出しの数。0 なら名前だけを渡します。",
+              ],
+              [
+                {
+                  text: "assignNameMinWords",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：新しい話題の名前がこの語数より短ければ採用せず、エコーは次の回に回します（エコー自体の見出しも同じくらい短い場合を除きます）。日本語・中国語・韓国語の名前は数えません。",
+              ],
+              [
+                {
+                  text: "assignLopsidedMin",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：一回の回答がこの数以上のエコーを一つの話題に入れ、その過半が話題と共通の語を持たないとき、まとめて採用せず次の回に回します。0 で無効です。",
+              ],
+              [
+                {
                   text: "assignActivityDays",
                   code: true,
                 },
@@ -23877,7 +24509,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "5",
                   code: true,
                 },
-                "）：新しいエコーがいくつ来たら波の要約を書き直すか。",
+                "）：新しいエコーがいくつ来たら波の要約を書き直すか。波にすでにある見出しの繰り返しは数えません。",
               ],
               [
                 {

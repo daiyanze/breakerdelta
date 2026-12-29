@@ -1,0 +1,50 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "AI labelling law",
+    "known": [],
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Parliament passes law requiring labels on AI-made images"
+      },
+      {
+        "id": "e2",
+        "title": "New law: AI images must carry a visible label by July"
+      },
+      {
+        "id": "e3",
+        "title": "What the AI labelling law means for small publishers"
+      },
+      {
+        "id": "e4",
+        "title": "议会通过法案：AI 生成图片必须标注"
+      },
+      {
+        "id": "e5",
+        "title": "Parliament debates new rules for electric scooters"
+      },
+      {
+        "id": "e6",
+        "title": "AI画像に表示義務、新法が成立"
+      },
+      {
+        "id": "e7",
+        "title": "Photo agencies welcome the labelling law"
+      },
+      {
+        "id": "e8",
+        "title": "Critics say the AI label rule cannot be enforced"
+      },
+      {
+        "id": "e9",
+        "title": "Full text of the synthetic media labelling act"
+      },
+      {
+        "id": "e10",
+        "title": "Phone makers ask for more time on AI labels"
+      }
+    ]
+  },
+  "expect": ["e5"]
+}

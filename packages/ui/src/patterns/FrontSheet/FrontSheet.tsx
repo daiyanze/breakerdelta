@@ -46,6 +46,18 @@ export interface FrontSheetStory {
   /** "New", for a wave formed on the edition's day. */
   fresh?: string;
   image?: FrontSheetImage;
+  /**
+   * What the others wrote (owner's prototype, 2026-12-28): one headline a
+   * publisher, in its own words, under the story's text, and the link to
+   * all of them on the story's page.
+   */
+  wire?: {
+    /** "From the sources". */
+    title: string;
+    items: readonly { source: string; title: { text: string; lang: string }; href?: string }[];
+    /** "All 38 reports". */
+    all: string;
+  };
 }
 
 export interface FrontSheetCell {
@@ -79,6 +91,11 @@ export interface FrontSheetBriefs {
 export interface FrontSheetProps {
   /** The page's name, "Front page"; read out, not shown. */
   name: string;
+  /**
+   * A section's page opens with its head (owner's prototype, 2026-12-28):
+   * its page number, its name as the page's heading, and its count.
+   */
+  heading?: { page: string; title: string; note: string };
   /**
    * The first story's headline across the whole sheet (a wave far taller
    * than the next). Its cell then sets the text without the headline.
@@ -176,6 +193,7 @@ export function FrontSheet(props: FrontSheetProps): JSX.Element | null {
     const decked = (bannered || role === "lead" || wide) && more.length > 0;
     const paragraphs = decked || story.deck === undefined ? more : [story.deck.text, ...more];
     const lang = story.text?.lang ?? story.deck?.lang;
+    const wire = story.wire;
     return (
       <article class="FrontSheet-story" data-role={role}>
         {bannered ? null : head(story, max, props, decked)}
@@ -185,11 +203,33 @@ export function FrontSheet(props: FrontSheetProps): JSX.Element | null {
           {...(columns === 2 ? { "data-columns": "" } : {})}
         >
           {picture === null ? null : figure(picture, role === "lead")}
-          {paragraphs.length === 0 ? null : (
+          {paragraphs.length === 0 && wire === undefined ? null : (
             <div class="FrontSheet-text" lang={lang}>
               {paragraphs.map((p) => (
                 <p>{p}</p>
               ))}
+              {wire === undefined ? null : (
+                <div class="FrontSheet-wire">
+                  <h3 class="FrontSheet-wire-title">{wire.title}</h3>
+                  <ul class="FrontSheet-wire-list">
+                    {wire.items.map((item) => (
+                      <li class="FrontSheet-wire-item" lang={item.title.lang}>
+                        <b class="FrontSheet-wire-source">{item.source}</b>
+                        {item.href === undefined ? (
+                          item.title.text
+                        ) : (
+                          <a class="FrontSheet-wire-link" href={item.href}>
+                            {item.title.text}
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  <a class="FrontSheet-wire-all" href={story.href}>
+                    {wire.all}
+                  </a>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -198,6 +238,13 @@ export function FrontSheet(props: FrontSheetProps): JSX.Element | null {
   };
   return (
     <section class="FrontSheet" aria-label={props.name}>
+      {props.heading === undefined ? null : (
+        <header class="FrontSheet-head">
+          <span class="FrontSheet-head-note">{props.heading.page}</span>
+          <h1 class="FrontSheet-head-title">{props.heading.title}</h1>
+          <span class="FrontSheet-head-note">{props.heading.note}</span>
+        </header>
+      )}
       {banner ? (
         <div class="FrontSheet-banner">
           {head(first.story, max, props, (first.story.text?.paragraphs.length ?? 0) > 0)}

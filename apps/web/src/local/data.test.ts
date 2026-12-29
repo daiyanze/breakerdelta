@@ -32,7 +32,13 @@ describe("the data page", () => {
   test("one h1, dicra's sheet and theme, and the desk with the month's waves, tallest first", async () => {
     const html = await page(busy(), "/data");
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain('<h1 class="PageHero-title">The data desk.</h1>');
+    // The page's head as a section page's: its page, its name, the span (owner's prototype, 2026-12-28).
+    expect(html).toMatch(
+      /<header class="DataDesk-head"><span class="DataDesk-head-note">Page 11<\/span><h1 class="DataDesk-head-title">Data<\/h1><span class="DataDesk-head-note">[^<]+, \d+ waves<\/span><\/header>/,
+    );
+    for (const name of ["Who held the page each day", "The days a section surged"]) {
+      expect(html).toContain(`>${name}</h2>`);
+    }
     expect(html).toContain('data-ui="newspaper"');
     expect(html).toContain('<link rel="stylesheet" href="/client/dicra.css">');
     const { rows } = deskProps(html);
@@ -54,17 +60,20 @@ describe("the data page", () => {
     const sources = html.indexOf('<div id="sources">');
     expect(desk).toBeGreaterThan(-1);
     expect(sources).toBeGreaterThan(desk);
-    expect(html.slice(sources)).toContain('href="/sources/hackernews"');
+    // A group is named, and has no page of its own to go to (owner, 2026-12-29).
+    expect(html.slice(sources)).toContain('<span class="SourceRow-link">');
+    expect(html).not.toContain('href="/sources/');
   });
 
   test("in Chinese: the links, the strings and dicra's words are the language's", async () => {
     const html = await page(busy(), "/zh-hans/data");
-    expect(html).toContain('<h1 class="PageHero-title">数据版。</h1>');
+    expect(html).toContain('<h1 class="DataDesk-head-title">数据</h1>');
+    expect(html).toMatch(/符合条件的有 \d+ 道浪，\d+ 条回波/);
     const props = deskProps(html);
     expect(props.words.locale).toBe("zh-Hans");
     // Unfilled: the island fills them as the reader narrows the rows.
     expect(props.words.rows).toBe("第 {from} 到 {to} 条，共 {of} 条");
-    expect(props.count).toBe("显示 {count} 道");
+    expect(props.count).toBe("符合条件的有 {count} 道浪，{echoes} 条回波");
     for (const row of props.rows) expect(row.href).toBe(`/zh-hans/topic/${row.slug}`);
   });
 

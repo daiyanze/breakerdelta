@@ -54,6 +54,8 @@ function fakeActions(
     deleteTopics: async () => ({ kind: "none" }),
     sourceGroups: async () => [],
     findTopics: async () => [],
+    restoreEchoes: async () => ({ kind: "unknown" as const }),
+    echoChecks: async () => ({ days: 7, checked: 0, off: 0, restored: 0, topics: [] }),
     summaries: async () => [],
     scans: async () => [],
     retrySlot: async () => ({ kind: "unknown" as const }),

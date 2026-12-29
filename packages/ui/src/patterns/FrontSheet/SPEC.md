@@ -38,6 +38,11 @@ Finished strings in the page's language.
 - A story: `href`, `title` and optional `deck` and `text` (paragraphs)
   with their language, `trend`, `meta` ("6 sources, 31 echoes"), `fresh`
   ("New") and `image` with its credit.
+- A story's `wire`: what the others wrote (`title`, `items` of `source`,
+  `title` and an optional `href`, and `all`, the link's text to the story's
+  page), set under its text.
+- `heading`: a section's head (`page`, `title`, `note`); the title is the
+  page's `h1`.
 - `points`: heights in a whole day's trend.
 - `subscribe`: `SubscribeForm`'s props; with `art` Breaker carries a
   letter over the form. Left out, a subscribe cell is empty.
@@ -54,6 +59,7 @@ Finished strings in the page's language.
   width, stories under others, the subscribe module, the briefs.
 - `banner`: the first wave far taller than the next.
 - `zh`: Chinese text, whose headlines and justified text set differently.
+- `section`: a section's page, its head over the bands.
 - `few`: two stories and no form: a young site's page.
 
 ## Do not

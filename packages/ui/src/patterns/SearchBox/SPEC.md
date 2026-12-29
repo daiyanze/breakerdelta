@@ -25,6 +25,12 @@ the page's own address, so a result page is a URL that can be shared.
 
 ## Props
 
+- `heading`: the page's head as a newspaper page's (owner's prototype,
+  2026-12-28): its page number and its name, which is then the page's one
+  `h1`; the label is the field's `label` only. The box stands in the middle
+  of the page, `SEARCH.box` wide, the query a line of display type over an
+  ink rule, the sentence and the filters centred under it.
+
 - `action`: the search page's path in the page's language.
 - `label`: the box's label and the page's heading, finished text.
 - `query`: the query as the reader typed it; empty before a search.
@@ -35,6 +41,7 @@ the page's own address, so a result page is a URL that can be shared.
 
 ## States
 
+- `sheet`: the same under the newspaper page's head (page number and name).
 - `default`: board 26's header for "chipmaker", with the sentence and the
   four filters.
 - `blank`: the page before a search: the box alone, empty.
@@ -47,5 +54,5 @@ the page's own address, so a result page is a URL that can be shared.
 
 - Run a script to search as the reader types: each search is a page load,
   and the page's title carries the new count.
-- Put a second `h1` on the page: the label is its heading.
+- Put a second `h1` on the page: the heading's title is it, or the label when there is no heading.
 - Restyle the filters or the button here; they are the primitives'.

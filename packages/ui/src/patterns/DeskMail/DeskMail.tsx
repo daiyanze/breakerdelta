@@ -12,7 +12,7 @@
  * - Delivery: one form, the method, sender, time, weekday and zone, the
  *   SMTP values the configuration sets (read only, shown with SMTP picked),
  *   and the domain check with its button.
- * - Recent sends: a table, rows stacked under the two-column width.
+ * - Recent sends: a table to search and sort (`DeskTable`).
  * - Subscribers: the four counts in a row, Find, the person found with
  *   their two actions (or the question before a delete), the export of the
  *   list, then "Add people by hand" (`MailAdd.island.tsx`) and what the
@@ -22,6 +22,7 @@
  * Styles: `DeskMail.css`.
  */
 import type { JSX } from "dicra/jsx-runtime";
+import DeskTable, { type DeskTableProps } from "../DeskTable/DeskTable.island.tsx";
 import MailAdd, { type MailAddProps } from "./MailAdd.island.tsx";
 import MailComposer, { type MailComposerProps } from "./MailComposer.island.tsx";
 
@@ -91,10 +92,8 @@ export interface DeskMailProps {
   sends: {
     title: string;
     note: string;
-    /** The seven column headings. */
-    heads: readonly string[];
-    rows: readonly { cells: readonly string[]; held: boolean }[];
-    empty: string;
+    /** One line per edition, newest first. */
+    table: DeskTableProps;
   };
   subscribers: {
     title: string;
@@ -317,30 +316,7 @@ function Sends(props: DeskMailProps["sends"]): JSX.Element {
   return (
     <section class="DeskMail-block">
       <Head title={props.title} note={props.note} />
-      <table class="DeskMail-sends">
-        <thead>
-          <tr>
-            {props.heads.map((h) => (
-              <th scope="col">{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {props.rows.length === 0 ? (
-            <tr>
-              <td colspan={props.heads.length}>{props.empty}</td>
-            </tr>
-          ) : (
-            props.rows.map((r) => (
-              <tr data-held={r.held ? "true" : "false"}>
-                {r.cells.map((c, j) => (
-                  <td data-label={props.heads[j] ?? ""}>{c}</td>
-                ))}
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+      <DeskTable {...props.table} />
     </section>
   );
 }

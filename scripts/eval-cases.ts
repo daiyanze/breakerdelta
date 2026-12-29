@@ -39,6 +39,7 @@ import { LanguageSchema } from "../packages/contracts/src/index.ts";
 import type {
   AssignInput,
   AttendInput,
+  BelongInput,
   CategorizeInput,
   DriverEcho,
   DriverTopic,
@@ -48,7 +49,15 @@ import type {
 } from "../packages/judge/src/index.ts";
 
 /** The attention gate (#675) last, so a result lists the older tasks where it did. */
-export const TASKS = ["assign", "summarize", "attend", "guide", "categorize", "launch"] as const;
+export const TASKS = [
+  "assign",
+  "summarize",
+  "attend",
+  "guide",
+  "categorize",
+  "launch",
+  "belong",
+] as const;
 export type Task = (typeof TASKS)[number];
 
 export interface AssignCase {
@@ -113,6 +122,16 @@ export interface LaunchCase {
   input: LaunchNoteInput;
 }
 
+/** One topic for the belonging check (ADR 0047). */
+export interface BelongCase {
+  id: string;
+  synthetic?: true;
+  frozenFrom?: string;
+  input: BelongInput;
+  /** The ids of the echoes that are not part of the story, by hand; empty: all are. */
+  expect?: string[];
+}
+
 export interface Cases {
   assign: AssignCase[];
   /** Left out: none (#675). */
@@ -124,6 +143,8 @@ export interface Cases {
   categorize?: CategorizeCase[];
   /** Left out: none (ADR 0045). */
   launch?: LaunchCase[];
+  /** Left out: none (ADR 0047). */
+  belong?: BelongCase[];
 }
 
 export type AnyCase =
@@ -132,7 +153,8 @@ export type AnyCase =
   | SummarizeCase
   | GuideCase
   | CategorizeCase
-  | LaunchCase;
+  | LaunchCase
+  | BelongCase;
 
 /** A case file that does not fit the format. The message names the file and the path. */
 export class CaseError extends Error {
@@ -213,7 +235,7 @@ function echo(v: unknown, path: string, fail: Fail, withPage = false): DriverEch
 }
 
 function topic(v: unknown, path: string, fail: Fail): DriverTopic {
-  const o = record(v, path, ["id", "name", "aliases"], fail);
+  const o = record(v, path, ["id", "name", "aliases", "titles"], fail);
   const t: DriverTopic = {
     id: text(o.id, `${path}.id`, fail),
     name: text(o.name, `${path}.name`, fail),
@@ -221,6 +243,11 @@ function topic(v: unknown, path: string, fail: Fail): DriverTopic {
   if (o.aliases !== undefined) {
     t.aliases = list(o.aliases, `${path}.aliases`, fail).map((a, i) =>
       text(a, `${path}.aliases.${i}`, fail),
+    );
+  }
+  if (o.titles !== undefined) {
+    t.titles = list(o.titles, `${path}.titles`, fail).map((a, i) =>
+      text(a, `${path}.titles.${i}`, fail),
     );
   }
   return t;
@@ -244,6 +271,7 @@ export function parseCase(
   json: unknown,
   file?: string,
 ): CategorizeCase;
+export function parseCase(task: "belong", id: string, json: unknown, file?: string): BelongCase;
 export function parseCase(task: "launch", id: string, json: unknown, file?: string): LaunchCase;
 export function parseCase(
   task: "summarize",
@@ -295,7 +323,8 @@ function parseBody(
     : { frozenFrom: text(root.frozenFrom, "frozenFrom", fail) };
 
   if (task === "assign") {
-    if (root.expect !== undefined) fail("expect", "only attend and categorize cases have expect");
+    if (root.expect !== undefined)
+      fail("expect", "only attend, categorize and belong cases have expect");
     if (root.input === undefined) fail("input", "is required");
     const o = record(root.input, "input", ["echoes", "topics"], fail);
     const echoes = list(o.echoes, "input.echoes", fail).map((e, i) =>
@@ -347,6 +376,29 @@ function parseBody(
   if (root.scopes !== undefined) fail("scopes", "only assign cases have scopes");
   if (root.input === undefined) fail("input", "is required");
 
+  if (task === "belong") {
+    const o = record(root.input, "input", ["name", "known", "echoes"], fail);
+    const known = list(o.known, "input.known", fail).map((k, i) =>
+      text(k, `input.known.${i}`, fail),
+    );
+    const echoes = list(o.echoes, "input.echoes", fail).map((e, i) =>
+      echo(e, `input.echoes.${i}`, fail),
+    );
+    if (echoes.length === 0) fail("input.echoes", "must have at least one echo");
+    const ids = echoes.map((e) => e.id);
+    unique(ids, "input.echoes", fail);
+    const out: BelongCase = {
+      id,
+      ...frozenFrom,
+      input: { name: text(o.name, "input.name", fail), known, echoes },
+    };
+    if (root.expect !== undefined) {
+      out.expect = list(root.expect, "expect", fail).map((e, i) => text(e, `expect.${i}`, fail));
+      if (!out.expect.every((e) => ids.includes(e))) fail("expect", "must name the case's echoes");
+      unique(out.expect, "expect", fail);
+    }
+    return out;
+  }
   if (task === "attend") {
     const o = record(root.input, "input", ["echoes"], fail);
     const echoes = list(o.echoes, "input.echoes", fail).map((e, i) =>
@@ -507,6 +559,7 @@ export function loadTaskCases(
   task: "categorize",
   options?: LoadOptions,
 ): CategorizeCase[];
+export function loadTaskCases(dir: string, task: "belong", options?: LoadOptions): BelongCase[];
 export function loadTaskCases(dir: string, task: "launch", options?: LoadOptions): LaunchCase[];
 export function loadTaskCases(
   dir: string,
@@ -575,5 +628,6 @@ export function loadCases(dir: string, options: LoadOptions = {}): Cases {
     guide: loadTaskCases(dir, "guide", options),
     categorize: loadTaskCases(dir, "categorize", options),
     launch: loadTaskCases(dir, "launch", options),
+    belong: loadTaskCases(dir, "belong", options),
   };
 }

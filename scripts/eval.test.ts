@@ -177,6 +177,53 @@ describe("runEval", () => {
     expect(attend?.status === "ran" && attend.metrics.citations).toBeUndefined();
   });
 
+  test("scores belong on the assign chain: caught and wrongly named echoes (ADR 0047)", async () => {
+    const names =
+      (...ids: string[]) =>
+      () => ({ notThisStory: ids });
+    // c1: one caught, one missed, one named wrongly. c2: all right. c3: an id not offered.
+    const model = standInModel({
+      "a.test": [names("e1", "e3"), names(), names("zz")],
+      "b.test": [],
+    });
+    const belongCase = (id: string, expect: string[]) => ({
+      id,
+      input: {
+        name: "CASE-TEXT",
+        known: [],
+        echoes: ["e1", "e2", "e3", "e4"].map((e) => ({ id: e, title: "CASE-TEXT title" })),
+      },
+      expect,
+    });
+    const tasks = await runEval({
+      prompts: {
+        belong: {
+          version: "stand-in-belong-1",
+          messages: (input) => [
+            { role: "system", content: "belong" },
+            { role: "user", content: JSON.stringify(input) },
+          ],
+        },
+      },
+      cases: {
+        assign: [],
+        summarize: [],
+        belong: [belongCase("c1", ["e1", "e2"]), belongCase("c2", []), belongCase("c3", ["e1"])],
+      },
+      providers,
+      secret,
+      providerKeyHosts: HOSTS,
+      fetch: model.fetch,
+    });
+    const belong = tasks.find((t) => t.task === "belong");
+    expect(belong?.status === "ran" && belong.metrics).toMatchObject({
+      contract: { n: 3, of: 3 },
+      citations: { n: 2, of: 3 },
+      blocked: { n: 1, of: 2 },
+      wronglyBlocked: { n: 1, of: 6 },
+    });
+  });
+
   test("scores assign through the chain: contract, citations, repair and fallback", async () => {
     // c1: a answers. c2: a's first answer fails the contract, the repair passes.
     // c3: a is down, b answers.
@@ -711,6 +758,7 @@ describe("runEval", () => {
       { task: "guide", status: "no-prompt" },
       { task: "categorize", status: "no-prompt" },
       { task: "launch", status: "no-prompt" },
+      { task: "belong", status: "no-prompt" },
     ]);
     expect(report({ tasks })).toContain("set `A_KEY`");
   });
@@ -1103,7 +1151,7 @@ describe("main", () => {
     });
     expect(called).toBe(false);
     expect(code).toBe(1);
-    expect(lines.join("\n")).toMatch(/assign: prompt `assign-v2`, \d+ cases, but no provider/);
+    expect(lines.join("\n")).toMatch(/assign: prompt `assign-v3`, \d+ cases, but no provider/);
     expect(lines.join("\n")).toMatch(
       /summarize: prompt `summarize-v4`, \d+ cases, but no provider/,
     );
@@ -1352,12 +1400,23 @@ describe("model selection (#52)", () => {
       fetch: model.fetch,
     });
     expect(candidates.map((c) => [c.name, c.tasks.map((t) => t.status)])).toEqual([
-      ["a", ["ran", "ran", "no-prompt", "no-prompt", "no-prompt", "no-prompt"]],
-      ["b", ["ran", "ran", "no-prompt", "no-prompt", "no-prompt", "no-prompt"]],
-      ["c", ["no-provider", "no-provider", "no-prompt", "no-prompt", "no-prompt", "no-prompt"]],
+      ["a", ["ran", "ran", "no-prompt", "no-prompt", "no-prompt", "no-prompt", "no-prompt"]],
+      ["b", ["ran", "ran", "no-prompt", "no-prompt", "no-prompt", "no-prompt", "no-prompt"]],
+      [
+        "c",
+        [
+          "no-provider",
+          "no-provider",
+          "no-prompt",
+          "no-prompt",
+          "no-prompt",
+          "no-prompt",
+          "no-prompt",
+        ],
+      ],
     ]);
     const [a, b] = candidates;
-    // The stand-in prompts have no attend prompt (#675), no guide prompt (ADR 0039), no categorize and no launch prompt.
+    // The stand-in prompts have no attend prompt (#675), no guide prompt (ADR 0039), no categorize, launch or belong prompt.
     const ran = (c?: (typeof candidates)[number]) =>
       (c?.tasks ?? []).filter((t) => t.status !== "no-prompt");
     for (const t of ran(a)) {

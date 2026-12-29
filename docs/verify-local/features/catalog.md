@@ -25,8 +25,7 @@ page (default light, English); the links at its top go to the other five.
   `Clipping (patterns): default, later, no-link, long, zh, ja`, `Clippings
   (patterns): default, open, one, long, zh, ja`,
   `EchoStack (patterns): default, mid, low, tallest`, `Headline (patterns):
-  default, formed, fading, tallest, long, zh, ja`, `IndexRow (patterns): default, new,
-  down, level, long, zh, ja`, `LanguageMenu (patterns): default, open, long,
+  default, formed, fading, tallest, long, zh, ja`, `LanguageMenu (patterns): default, open, long,
   zh, ja`, `Mascot (patterns):
   delta-napping, delta-half-awake, delta-standing, delta-walking,
   delta-stretching, delta-sitting, delta-behind, delta-curled-up,

@@ -1,5 +1,6 @@
 /** Model contracts: what a tool-less model call must return (ADR 0003). */
 import { z } from "zod";
+import { COMPANIES_MAX, CompanySchema, DEFAULT_COMPANIES } from "./companies.ts";
 import {
   EDITION_DAYS_MAX,
   LanguageSchema,
@@ -563,6 +564,25 @@ export const SettingsSchema = z.object({
   /** Echoes of a topic the scorer is shown at most: the earliest ones, by first sighting. */
   attentionEchoes: z.number().int().min(1).max(50).default(12),
   /**
+   * The belonging check (ADR 0047): before a topic forms a wave, and when
+   * echoes join one, the model says which of its echoes are not part of the
+   * story. `off`: no check. `record`: the answers are stored and shown on
+   * the desk, nothing else changes. `apply`: code takes those echoes out
+   * before it counts sources. Owner, 2026-12-29: `record` first.
+   */
+  belongMode: z.enum(["off", "record", "apply"]).default("record"),
+  /** Belonging calls per run at most; topics about to form go first. */
+  belongPerRun: z.number().int().min(1).max(200).default(6),
+  /** Echoes one belonging call asks about at most: the earliest unchecked ones. */
+  belongEchoes: z.number().int().min(1).max(50).default(20),
+  /** Echoes already found to belong that a belonging call is shown at most, by title. */
+  belongKnown: z.number().int().min(0).max(20).default(6),
+  /**
+   * With `apply`, the runs a topic about to form waits at most since its
+   * last answer; after them it forms by the other rules. 0: no wait.
+   */
+  belongWaitRuns: z.number().int().min(0).max(48).default(3),
+  /**
    * Early signals (#677, v2 algorithm #679): a topic not yet a wave is shown
    * as an early signal when its attention score is at least this. 0: no
    * early signals and no scoring call for them. Owner, 2026-12-15.
@@ -587,6 +607,18 @@ export const SettingsSchema = z.object({
    * Breaker Delta first saw the story.
    */
   mediaGroups: z.array(z.string().min(1)).default(["tech_media", "google_news"]),
+  /**
+   * The companies the data page counts (owner, 2026-12-29): an echo names a
+   * company when its title holds one of the company's aliases. Read each
+   * time the page is built, so a change counts past echoes again.
+   */
+  companies: z
+    .array(CompanySchema)
+    .max(COMPANIES_MAX)
+    .refine((list) => new Set(list.map((c) => c.id)).size === list.length, {
+      message: "two companies have the same id",
+    })
+    .default(DEFAULT_COMPANIES),
   /**
    * Early signals (#677): how many the waves page and the morning email
    * show at most, highest score first. 0 shows none (scoring goes on).
@@ -738,6 +770,23 @@ export const SettingsSchema = z.object({
   assignBatchSize: z.number().int().min(1).max(100).default(20),
   /** Most existing topics offered to the assign model per call. 0: every echo starts a new topic. */
   assignShortlistSize: z.number().int().min(0).max(200).default(30),
+  /**
+   * Titles of a shortlisted topic's earliest echoes sent with its name, so
+   * the assign model sees which story it is. 0: the name and aliases only.
+   */
+  assignTopicTitles: z.number().int().min(0).max(10).default(2),
+  /**
+   * Fewest words in a new topic's name; a shorter one is refused and its
+   * echoes wait for the next run, unless the echo's own title is as short. A name with Chinese, Japanese or Korean
+   * text is not counted. 0 or 1: any name.
+   */
+  assignNameMinWords: z.number().int().min(0).max(10).default(3),
+  /**
+   * When one assign answer puts at least this many echoes in one topic and
+   * more than half of them share no word with it, the group is refused and
+   * its echoes wait for the next run. 0: no check.
+   */
+  assignLopsidedMin: z.number().int().min(0).max(100).default(5),
   /** A topic can be shortlisted while its latest activity (the later of its latest echo and its creation) is at most this old. */
   assignActivityDays: z.number().int().min(1).default(7),
   /**
@@ -1016,6 +1065,15 @@ export const AttentionResultSchema = z
   })
   .strict();
 export type AttentionResult = z.infer<typeof AttentionResultSchema>;
+
+/**
+ * belong (ADR 0047): the ids of the offered echoes that are not part of the
+ * topic's story; empty when all are. Ids only: no reason, wave or count.
+ */
+export const BelongResultSchema = z
+  .object({ notThisStory: z.array(z.string().min(1)).max(50) })
+  .strict();
+export type BelongResult = z.infer<typeof BelongResultSchema>;
 
 /** summarize: per-language text that cites echoes by id only. */
 export const SummarizeResultSchema = z

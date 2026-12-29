@@ -29,6 +29,8 @@ function desk() {
     sourceGroups: async () => [],
     verdicts: async () => ({ waiting: [], confirmed: [] }),
     findTopics: async () => [],
+    restoreEchoes: async () => ({ kind: "unknown" as const }),
+    echoChecks: async () => ({ days: 7, checked: 0, off: 0, restored: 0, topics: [] }),
     summaries: async () => [],
     scans: async () => [],
     ...SETUP_DONE,

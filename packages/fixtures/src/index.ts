@@ -4,9 +4,15 @@
  * code exists. Every value is validated against its read contract on read.
  */
 import {
+  ARCHIVE_DAY_LEADS,
   type Archive,
   ArchiveSchema,
+  COVERAGE_DAYS,
+  COVERAGE_DAYS_MAX,
+  COVERAGE_ECHOES_MAX,
+  type Company,
   CorrectionTopicsSchema,
+  type Coverage,
   DeskCorrectionsSchema,
   DeskMailSchema,
   type DeskQueries,
@@ -119,6 +125,18 @@ export function createFixtureReadQueries(name: FixtureSetName = DEFAULT_FIXTURE_
         ReportGuideSchema.nullable().parse(set.reportGuide),
       );
     },
+    async coverage(opts) {
+      const { lastSlot, timeZone } = SiteMetaSchema.parse(set.siteMeta);
+      const latest = lastSlot === null ? undefined : entry(editions, lastSlot);
+      if (latest === undefined) return null;
+      return fixtureCoverage(
+        Object.values(topics).map((raw) => TopicLookupSchema.parse(raw)),
+        EditionSchema.parse(latest).startsAt,
+        timeZone,
+        opts?.days,
+        DeskSettingsSchema.parse(set.deskSettings).current.companies,
+      );
+    },
   };
 }
 
@@ -139,7 +157,12 @@ function fixtureArchive(
           at: a.at,
           day: new Date(a.at).toLocaleDateString("sv-SE", { timeZone }),
           slot: new Date(a.at).toISOString().slice(0, 16).replace(/[-:]/g, ""),
-          entry: { slug: l.topic.slug, version: a.version, headlines: l.topic.headlines },
+          entry: {
+            slug: l.topic.slug,
+            version: a.version,
+            headlines: l.topic.headlines,
+            summaries: l.topic.summary.texts.map((x) => ({ lang: x.lang, text: x.body })),
+          },
         })),
   );
   if (all.length === 0) return null;
@@ -147,7 +170,15 @@ function fixtureArchive(
   for (const a of all) counts.set(a.day, (counts.get(a.day) ?? 0) + 1);
   const days = [...counts]
     .sort(([a], [b]) => (a < b ? 1 : -1))
-    .map(([d, appearances]) => ({ day: d, appearances }));
+    .map(([d, appearances]) => ({
+      day: d,
+      appearances,
+      leads: all
+        .filter((x) => x.day === d)
+        .sort((x, y) => (x.at < y.at ? -1 : 1))
+        .slice(0, ARCHIVE_DAY_LEADS)
+        .map((x) => x.entry.headlines),
+    }));
   const shown = day ?? days[0]?.day;
   const editions: Archive["editions"][number][] = [];
   for (const a of all.filter((x) => x.day === shown).sort((x, y) => (x.at < y.at ? -1 : 1))) {
@@ -177,5 +208,65 @@ export function createFixtureDeskQueries(name: FixtureSetName = DEFAULT_FIXTURE_
     async mail() {
       return DeskMailSchema.parse(set.deskMail);
     },
+  };
+}
+
+/**
+ * A set's coverage: the echoes its topic pages list, first seen in the
+ * last days up to the latest run's day, newest first. The day of an
+ * instant is read from its own offset, which is the site's.
+ */
+function fixtureCoverage(
+  found: readonly TopicLookup[],
+  latest: string,
+  _timeZone: string,
+  days: number = COVERAGE_DAYS,
+  companies: readonly Company[] = [],
+): Coverage {
+  // A plain stand-in for the rule in `@bd/core`, which this package may not import: an alias anywhere in the title.
+  const named = (title: string) =>
+    companies
+      .filter((c) =>
+        [...c.aliases, ...c.exact].some((a) => title.toLowerCase().includes(a.toLowerCase())),
+      )
+      .map((c) => c.id);
+  const span = Math.max(1, Math.min(COVERAGE_DAYS_MAX, Math.floor(days)));
+  const to = latest.slice(0, 10);
+  const from = new Date(Date.parse(`${to}T00:00:00Z`) - (span - 1) * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const echoes = found
+    .flatMap((lookup) =>
+      lookup.kind !== "topic"
+        ? []
+        : lookup.topic.clippings.map((c) => ({
+            slug: lookup.topic.slug,
+            groupId: c.groupId,
+            firstSeenAt: c.firstSeenAt,
+            companies: named(c.title.text),
+          })),
+    )
+    .filter((e) => e.firstSeenAt.slice(0, 10) >= from && e.firstSeenAt.slice(0, 10) <= to)
+    .sort(
+      (a, b) =>
+        Date.parse(b.firstSeenAt) - Date.parse(a.firstSeenAt) ||
+        (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0) ||
+        (a.groupId < b.groupId ? -1 : a.groupId > b.groupId ? 1 : 0),
+    );
+  const kept = echoes.slice(0, COVERAGE_ECHOES_MAX);
+  const seen = new Set(kept.flatMap((e) => e.companies));
+  return {
+    from,
+    to,
+    echoes: kept,
+    truncated: echoes.length > COVERAGE_ECHOES_MAX,
+    companies: companies
+      .filter((c) => seen.has(c.id))
+      .map(({ id, name, zh, zhHant }) => ({
+        id,
+        name,
+        ...(zh === undefined ? {} : { zh }),
+        ...(zhHant === undefined ? {} : { zhHant }),
+      })),
   };
 }

@@ -42,3 +42,17 @@ The emails stay React Email.
 - dicra is the owner's own framework and has no dependencies. What it lacks is
   added there, not worked around here.
 - No other component library is allowed by this record.
+
+## Amendment, 2026-12-29 (agent's proposal)
+
+Steps 1 and 2 are done (#805, #810). In step 3 the desk's scans and recent
+sends are dicra tables, and its source groups have a dicra search field
+(#811). The desk's forms and tabs keep their own markup, rendered by dicra:
+
+- A desk form posts to the server and works before, or without, the page's
+  script. dicra's `<Form>` sends only by script, to an address that answers
+  JSON, so using it would need a second address for every save.
+- The tabs are links to the desk with that tab open, for the same reason.
+
+The desk asks before a delete in a second step drawn by the server, so it
+needs no dialog.

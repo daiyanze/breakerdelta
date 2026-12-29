@@ -281,4 +281,259 @@
   .SubscriptionPrefs-footnote {
     margin: 0;
   }
+
+  /*
+   * The newspaper's page (owner's prototype, 2026-12-28): a centred head
+   * over a double rule, then the form's groups in one column, a thin rule
+   * between them, each under its name set as a small headline. No rail and
+   * no drawing; an option is a row, not a box.
+   */
+  :root[data-sheet] .SubscriptionPrefs {
+    max-inline-size: var(--search-column);
+    margin-inline: auto;
+
+    & .SubscriptionPrefs-title {
+      padding-block: var(--space-6) var(--space-3);
+      font-family: var(--font-display);
+      font-size: var(--front-sheet-lead);
+      font-weight: var(--type-headline-lead-weight);
+      line-height: var(--cjk-title-line);
+      text-align: center;
+    }
+
+    & .SubscriptionPrefs-band {
+      display: block;
+      padding-block: 0 var(--space-7);
+      border: 0;
+    }
+
+    & .SubscriptionPrefs-art {
+      display: none;
+    }
+
+    & .SubscriptionPrefs-heading {
+      order: -2;
+      font-family: var(--font-display);
+      font-size: var(--front-sheet-sub);
+      font-style: normal;
+      font-weight: var(--cjk-emphasis-weight);
+      text-align: center;
+    }
+
+    & .SubscriptionPrefs-note {
+      order: -1;
+      padding-block-end: var(--space-5);
+      border-block-end: var(--rule-heavy) double var(--ink);
+      text-align: center;
+    }
+
+    & .SubscriptionPrefs-body {
+      align-items: stretch;
+      max-width: none;
+    }
+
+    & .SubscriptionPrefs-form {
+      gap: 0;
+    }
+
+    & .SubscriptionPrefs-editions,
+    & .SubscriptionPrefs-alerts {
+      gap: 0;
+      padding-block: var(--space-5);
+      border-block-end: var(--rule-thin) solid var(--hair);
+    }
+
+    & .SubscriptionPrefs-legend,
+    & .SubscriptionPrefs-label {
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: var(--type-body-size);
+      font-weight: var(--type-headline-lead-weight);
+    }
+
+    & .SubscriptionPrefs-label {
+      padding-block-start: var(--space-5);
+    }
+
+    & .SubscriptionPrefs-option {
+      padding: var(--space-3) 0;
+      border: 0;
+      border-block-end: var(--rule-thin) dotted var(--hair);
+
+      &:has(:checked) {
+        border-width: var(--rule-thin);
+        background: none;
+      }
+    }
+
+    & .SubscriptionPrefs-option-title {
+      font-family: var(--font-display);
+    }
+
+    & .SubscriptionPrefs-language {
+      align-self: start;
+      margin-block-end: var(--space-5);
+    }
+
+    & .SubscriptionPrefs-footnote {
+      font-family: var(--font-ui, var(--font-body));
+    }
+  }
+
+  /*
+   * The reports as small drawn newspapers (owner's prototype, 2026-12-28),
+   * as the subscribe form draws them (`--subscribe-*`): the name as the
+   * nameplate over a double rule, how often it comes, lines of greeked
+   * text, more sheets under the ones that come less often. The whole sheet
+   * is the checkbox; a ticked one carries the red postmark, one not ticked
+   * fades.
+   */
+  .SubscriptionPrefs-papers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-4) var(--space-5);
+    padding-block: var(--space-3) var(--space-4);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .SubscriptionPrefs-paper {
+    --subscription-prefs-sheet: var(--ink);
+
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    inline-size: var(--subscribe-paper);
+    min-block-size: var(--subscribe-paper-height);
+    padding: var(--space-2) var(--space-2) 0;
+    border: var(--rule-thin) solid var(--subscription-prefs-sheet);
+    background: var(--paper);
+    cursor: pointer;
+
+    & > span:first-of-type {
+      padding-block-end: var(--space-1);
+      border-block-end: var(--subscribe-paper-rule) double var(--subscription-prefs-sheet);
+      font-family: var(--font-display);
+      font-weight: var(--type-clip-headline-weight);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    &::before {
+      content: "";
+      order: 1;
+      flex: 1;
+      margin-block: var(--space-2);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        var(--hair) 0 var(--subscribe-paper-line),
+        transparent var(--subscribe-paper-line) var(--subscribe-paper-line-gap)
+      );
+    }
+
+    & > input {
+      appearance: none;
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    &::after {
+      content: attr(data-stamp);
+      position: absolute;
+      inset-block-start: calc(var(--subscribe-stamp) / -3);
+      inset-inline-end: calc(var(--subscribe-stamp) / -3);
+      inline-size: var(--subscribe-stamp);
+      block-size: var(--subscribe-stamp);
+      border-radius: var(--radius-round);
+      box-shadow:
+        inset 0 0 0 calc(var(--rule-thin) * 2) var(--red),
+        inset 0 0 0 calc(var(--rule-thin) * 3) var(--paper),
+        inset 0 0 0 calc(var(--rule-thin) * 4) var(--red);
+      background: var(--paper);
+      color: var(--red);
+      font-family: var(--font-display);
+      font-size: var(--type-label-size);
+      font-weight: var(--type-masthead-weight);
+      line-height: var(--subscribe-stamp);
+      text-align: center;
+      transform: rotate(-14deg);
+      pointer-events: none;
+    }
+
+    &:not(:has(> input:checked)) {
+      opacity: 0.5;
+
+      &::after {
+        visibility: hidden;
+      }
+    }
+
+    &:has(> input:focus-visible) {
+      outline: var(--focus-width) solid var(--blue);
+      outline-offset: var(--focus-offset);
+    }
+
+    &:nth-of-type(2) {
+      box-shadow:
+        var(--subscribe-paper-step) var(--subscribe-paper-step) 0 calc(var(--rule-thin) * -1)
+        var(--paper),
+        var(--subscribe-paper-step) var(--subscribe-paper-step) 0 0 var(--subscription-prefs-sheet),
+        calc(var(--subscribe-paper-step) * 2) calc(var(--subscribe-paper-step) * 2) 0
+        calc(var(--rule-thin) * -1) var(--paper),
+        calc(var(--subscribe-paper-step) * 2) calc(var(--subscribe-paper-step) * 2) 0 0
+        var(--subscription-prefs-sheet);
+    }
+
+    &:nth-of-type(n + 3) {
+      box-shadow:
+        var(--subscribe-paper-step) var(--subscribe-paper-step) 0 calc(var(--rule-thin) * -1)
+        var(--paper),
+        var(--subscribe-paper-step) var(--subscribe-paper-step) 0 0 var(--subscription-prefs-sheet),
+        calc(var(--subscribe-paper-step) * 2) calc(var(--subscribe-paper-step) * 2) 0
+        calc(var(--rule-thin) * -1) var(--paper),
+        calc(var(--subscribe-paper-step) * 2) calc(var(--subscribe-paper-step) * 2) 0 0
+        var(--subscription-prefs-sheet),
+        calc(var(--subscribe-paper-step) * 3) calc(var(--subscribe-paper-step) * 3) 0
+        calc(var(--rule-thin) * -1) var(--paper),
+        calc(var(--subscribe-paper-step) * 3) calc(var(--subscribe-paper-step) * 3) 0 0
+        var(--subscription-prefs-sheet),
+        calc(var(--subscribe-paper-step) * 4) calc(var(--subscribe-paper-step) * 4) 0
+        calc(var(--rule-thin) * -1) var(--paper),
+        calc(var(--subscribe-paper-step) * 4) calc(var(--subscribe-paper-step) * 4) 0 0
+        var(--subscription-prefs-sheet);
+    }
+  }
+
+  .SubscriptionPrefs-when {
+    padding-block-start: var(--space-1);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-label-size);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .SubscriptionPrefs-about {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+
+    & > dt {
+      font-family: var(--font-display);
+      font-weight: var(--type-clip-headline-weight);
+    }
+
+    & > dd {
+      margin: 0;
+      color: var(--ink-2);
+    }
+  }
 }

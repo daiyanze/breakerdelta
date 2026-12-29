@@ -32,6 +32,21 @@ function tablesOf(db: SQLite): string[] {
  * or blanked in `REDACT`: a new column is never published unseen.
  */
 const REVIEWED_COLUMNS: Record<string, string[]> = {
+  // ADR 0047: the belonging check's answers and holds; the editor goes out as "desk".
+  echo_checks: [
+    "topic_id",
+    "echo_id",
+    "slot",
+    "belongs",
+    "provider",
+    "model",
+    "prompt_version",
+    "at",
+    "removed_at",
+    "restored_at",
+    "restored_by",
+  ],
+  topic_holds: ["slot", "topic_id", "reason"],
   topic_attention: [
     "id",
     "topic_id",
@@ -67,6 +82,7 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "retried_at",
     "retried_by",
   ],
+  issues: ["slot", "number"],
   run_steps: [
     "slot",
     "step",
@@ -290,12 +306,17 @@ describe("data export", () => {
     db.run(
       "INSERT INTO run_steps (slot, step, status, attempts, error, finished_at) VALUES ('20261119T0500', 'scan', 'failed', 3, 'Error: host.example said no', 2)",
     );
+    db.run(
+      `INSERT INTO echo_checks (topic_id, echo_id, slot, belongs, provider, model, at, restored_at, restored_by)
+       VALUES ('t1', 'e1', '20261119T0500', 0, 'p', 'm', 1, 2, 'owner@example.org')`,
+    );
     const files = exportFiles(db);
     const all = [...files.values()].join("\n");
     expect(all).not.toContain("owner@example.org");
     expect(all).not.toContain("host.example");
     expect(files.get("tables/topic_edits.jsonl")).toContain('"editor":"desk"');
     expect(files.get("tables/topic_edits.jsonl")).toContain('"editor":"pipeline"');
+    expect(files.get("tables/echo_checks.jsonl")).toContain('"restored_by":"desk"');
     expect(files.get("tables/runs.jsonl")).toContain('"retried_by":"desk"');
     for (const t of Object.keys(LEFT_OUT)) expect(files.has(`tables/${t}.jsonl`)).toBe(false);
     expect(REDACT.echoes?.excerpt?.("fetched article text")).toBeNull();

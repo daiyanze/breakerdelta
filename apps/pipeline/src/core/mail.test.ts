@@ -46,6 +46,7 @@ function edition(
     slot: `${day.replace(/-/g, "")}T0700`,
     startsAt: `${day}T07:00:00Z`,
     label: "07:00",
+    issue: null,
     seaState: "calm",
     waveCount: ranking.length,
     formedToday,
@@ -191,6 +192,23 @@ describe("the morning edition and the fact gate (issue 143)", () => {
     "2026-11-20": edition("2026-11-20", 2, [row("top", 196), row("u", 120), row("v", 90)]),
   };
   const now = Date.parse("2026-11-20T08:00:00Z");
+
+  test("the waves under the lead are ranked, each with a sentence of its summary and its height (owner's prototype, 2026-12-28)", async () => {
+    const { text, html } = await morningEmail({
+      ...BASE,
+      queries: fake(today, { top: [], u: [] }),
+      now,
+      weeklyHref: "https://bd.test/w",
+    });
+    // The second wave has a summary that may be shown; the third has none.
+    expect(text).toContain("Summary body u");
+    expect(text).not.toContain("Summary body v");
+    expect(text).toContain("Height 120.");
+    expect(text).toContain("Height 90.");
+    expect(html).toMatch(/>2<\/td>/);
+    expect(html).toMatch(/>3<\/td>/);
+    expect(html).not.toMatch(/>120<\/td>/);
+  });
 
   test("a verified summary shows, with the model's headline", async () => {
     const { text } = await morningEmail({

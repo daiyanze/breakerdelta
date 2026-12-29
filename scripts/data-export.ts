@@ -44,6 +44,8 @@ export const TABLES = [
   "source_texts",
   "source_members",
   "runs",
+  // Migration 0029: the editions' numbers, so a restored site counts on from them.
+  "issues",
   "run_steps",
   "scan_results",
   "echoes",
@@ -53,6 +55,9 @@ export const TABLES = [
   "topic_edits",
   // Attention rounds (#675): scores and model names, no text; compute reads them.
   "topic_attention",
+  // ADR 0047: the belonging check's answers and holds; ids and model names, no text; the editor redacted.
+  "echo_checks",
+  "topic_holds",
   "image_hides",
   "wave_points",
   // ADR 0038: radar's results and delivery record; numbers and ids, no text.
@@ -95,6 +100,7 @@ const blank = () => null;
 export const REDACT: Readonly<Record<string, Readonly<Record<string, (v: unknown) => unknown>>>> = {
   topic_edits: { editor },
   image_hides: { editor },
+  echo_checks: { restored_by: editor },
   verdicts: { editor },
   corrections: { editor },
   // The latest retry's editor (#453): who it was stays in desk_audit, which is left out.

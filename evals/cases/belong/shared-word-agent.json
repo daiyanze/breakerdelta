@@ -1,0 +1,38 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Agents",
+    "known": [],
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Bramble launches Field Agent, an assistant that files expenses"
+      },
+      {
+        "id": "e2",
+        "title": "Estate agents see the slowest December in a decade"
+      },
+      {
+        "id": "e3",
+        "title": "Bramble's Field Agent reads receipts and fills in forms"
+      },
+      {
+        "id": "e4",
+        "title": "Secret agent museum adds a new wing"
+      },
+      {
+        "id": "e5",
+        "title": "Field Agent by Bramble is free for small teams"
+      },
+      {
+        "id": "e6",
+        "title": "Bramble 推出报销助手 Field Agent"
+      },
+      {
+        "id": "e7",
+        "title": "Testing Bramble's Field Agent with 200 receipts"
+      }
+    ]
+  },
+  "expect": ["e2", "e4"]
+}

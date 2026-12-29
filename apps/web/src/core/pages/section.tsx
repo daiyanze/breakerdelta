@@ -40,6 +40,7 @@ export async function sectionPage(ctx: RouteContext): Promise<RouteResult> {
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -59,26 +60,41 @@ export async function sectionPage(ctx: RouteContext): Promise<RouteResult> {
             noEdition(meta, ctx.lang, t)
           ) : (
             <>
-              <h1 class="type-section">{name}</h1>
-              {sheet(rows, {
+              {(await sheet(rows, {
+                queries: ctx.queries,
                 name,
+                heading: {
+                  // Its page in the paper: the front page is the first (`footer.tsx`'s index).
+                  // An owner's own section is not in the index, and has no number.
+                  page:
+                    key in NAMES
+                      ? t("colophon.page", { n: Object.keys(NAMES).indexOf(key) + 2 })
+                      : "",
+                  title: name,
+                  note: t(rows.length === 1 ? "strip.count.one" : "strip.count.other", {
+                    count: rows.length,
+                  }),
+                },
                 edition,
                 meta,
                 lang: ctx.lang,
                 t,
                 href,
                 subscribe: false,
-              }) ?? (
-                <EmptyState
-                  title={name}
-                  text={t("section.empty", { label: edition.label })}
-                  action={{ href: pathIn("/", ctx.lang, meta), label: t("section.front") }}
-                />
+              })) ?? (
+                <>
+                  <h1 class="type-section">{name}</h1>
+                  <EmptyState
+                    title={name}
+                    text={t("section.empty", { label: edition.label })}
+                    action={{ href: pathIn("/", ctx.lang, meta), label: t("section.front") }}
+                  />
+                </>
               )}
             </>
           )}
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
   };

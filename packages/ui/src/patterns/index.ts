@@ -3,12 +3,6 @@
  * per `design/system/components/<Name>`.
  */
 export { AboutComic, type AboutComicProps, type AboutPanel } from "./AboutComic/AboutComic.tsx";
-export {
-  BACK_ISSUES_ID,
-  type BackIssue,
-  BackIssues,
-  type BackIssuesProps,
-} from "./BackIssues/BackIssues.tsx";
 export { Band, type BandProps } from "./Band/Band.tsx";
 export { CHANGE_KINDS, ChangeRow, type ChangeRowProps } from "./ChangeRow/ChangeRow.tsx";
 export {
@@ -19,6 +13,7 @@ export {
 } from "./ChangeRows/ChangeRows.tsx";
 export { Clipping, type ClippingProps } from "./Clipping/Clipping.tsx";
 export { Clippings, type ClippingsItem, type ClippingsProps } from "./Clippings/Clippings.tsx";
+export { Colophon, type ColophonProps } from "./Colophon/Colophon.tsx";
 export {
   type ConsentBarProps,
   default as ConsentBar,
@@ -30,9 +25,11 @@ export {
   default as DataDesk,
 } from "./DataDesk/DataDesk.island.tsx";
 export type { DeskRow as DataDeskRow } from "./DataDesk/desk.ts";
+export type { DeskEchoes as DataDeskEchoes } from "./DataDesk/echoes.ts";
 export { type DataLink, DataLinks, type DataLinksProps } from "./DataLinks/DataLinks.tsx";
 export { DeskBar, type DeskBarProps, type DeskLanguage } from "./DeskBar/DeskBar.tsx";
 export { DeskField, type DeskFieldControl, type DeskFieldProps } from "./DeskField/DeskField.tsx";
+export { type DeskFindProps, default as DeskFind } from "./DeskFind/DeskFind.island.tsx";
 export { DeskList, type DeskListItem, type DeskListProps } from "./DeskList/DeskList.tsx";
 export {
   DeskMail,
@@ -65,6 +62,11 @@ export {
   type DeskSignInProps,
   type DeskSignInText,
 } from "./DeskSignIn/DeskSignIn.tsx";
+export {
+  type DeskTableProps,
+  type DeskTableRow,
+  default as DeskTable,
+} from "./DeskTable/DeskTable.island.tsx";
 export { type DeskTab, DeskTabs, type DeskTabsProps } from "./DeskTabs/DeskTabs.tsx";
 export {
   type DocsGroup,
@@ -80,13 +82,7 @@ export {
   MAX_LAYERS as ECHO_STACK_MAX_LAYERS,
   MIN_LAYERS as ECHO_STACK_MIN_LAYERS,
 } from "./EchoStack/EchoStack.tsx";
-export { EditionPaper, type EditionPaperProps } from "./EditionPaper/EditionPaper.tsx";
 export { EmptyState, type EmptyStateProps } from "./EmptyState/EmptyState.tsx";
-export {
-  FirstSeen,
-  type FirstSeenProps,
-  type FirstSeenRow,
-} from "./FirstSeen/FirstSeen.tsx";
 export {
   Footer,
   type FooterBeat,
@@ -95,7 +91,6 @@ export {
   type FooterProps,
   type FooterSubscribe,
 } from "./Footer/Footer.tsx";
-export { FrontBlocks, type FrontBlocksProps } from "./FrontBlocks/FrontBlocks.tsx";
 export {
   FrontSheet,
   type FrontSheetBriefs,
@@ -105,20 +100,10 @@ export {
   type FrontSheetStory,
 } from "./FrontSheet/FrontSheet.tsx";
 export {
-  FULL_HEIGHT as HEADLINE_FULL_HEIGHT,
-  Headline,
-  type HeadlineLead,
-  type HeadlineProps,
-  type HeadlineStory,
-  type HeadlineTier,
-  headlineSize,
-} from "./Headline/Headline.tsx";
-export {
   IndependentSources,
   type IndependentSourcesProps,
   type SourceRole,
 } from "./IndependentSources/IndependentSources.tsx";
-export { IndexRow, type IndexRowProps } from "./IndexRow/IndexRow.tsx";
 export {
   IssueCalendar,
   type IssueCalendarProps,
@@ -173,22 +158,13 @@ export {
   type NewsImageProps,
   type NewsImageSource,
 } from "./NewsImage/NewsImage.tsx";
-export { Newsstand, type NewsstandProps } from "./Newsstand/Newsstand.tsx";
 export {
-  default as NextEdition,
-  type NextEditionProps,
-} from "./NextEdition/NextEdition.island.tsx";
-export {
-  type NextWave,
-  NextWaves,
-  type NextWavesProps,
-} from "./NextWaves/NextWaves.tsx";
+  type OldDay,
+  type OldEntry,
+  OldIssues,
+  type OldIssuesProps,
+} from "./OldIssues/OldIssues.tsx";
 export { PageHero, type PageHeroProps } from "./PageHero/PageHero.tsx";
-export {
-  type RelatedWave,
-  RelatedWaves,
-  type RelatedWavesProps,
-} from "./RelatedWaves/RelatedWaves.tsx";
 export {
   REPORT_OTHERS,
   type ReportArchiveItem,
@@ -201,12 +177,6 @@ export {
   type ReportWaveRow,
 } from "./ReportIssue/ReportIssue.tsx";
 export { type RunWay, RunYourOwn, type RunYourOwnProps } from "./RunYourOwn/RunYourOwn.tsx";
-export {
-  SCANS_PER_ROW,
-  ScanHistory,
-  type ScanHistoryProps,
-  type ScanResult,
-} from "./ScanHistory/ScanHistory.tsx";
 export { SearchBox, type SearchBoxProps } from "./SearchBox/SearchBox.tsx";
 export { SearchNone, type SearchNoneProps } from "./SearchNone/SearchNone.tsx";
 export {
@@ -222,21 +192,10 @@ export {
   type SearchWaveRow,
 } from "./SearchResults/SearchResults.tsx";
 export {
-  type SourceEcho,
-  SourceEchoes,
-  type SourceEchoesProps,
-} from "./SourceEchoes/SourceEchoes.tsx";
-export {
-  type SourceFigure,
-  SourceHeader,
-  type SourceHeaderProps,
-} from "./SourceHeader/SourceHeader.tsx";
-export {
   SourceList,
   type SourceListProps,
   type SourceListRow,
 } from "./SourceList/SourceList.tsx";
-export { SourceMembers, type SourceMembersProps } from "./SourceMembers/SourceMembers.tsx";
 export { SourceRow, type SourceRowProps } from "./SourceRow/SourceRow.tsx";
 export {
   kindOf,
@@ -245,7 +204,11 @@ export {
   SourceTile,
   type SourceTileProps,
 } from "./SourceTile/SourceTile.tsx";
-export { StorySheet, type StorySheetProps } from "./StorySheet/StorySheet.tsx";
+export {
+  StorySheet,
+  type StorySheetDay,
+  type StorySheetProps,
+} from "./StorySheet/StorySheet.tsx";
 export {
   isEmailAddress,
   type SubscribeAnswer,
@@ -280,12 +243,6 @@ export {
 } from "./TopicHeader/TopicHeader.tsx";
 export { WaveArt, type WaveArtProps } from "./WaveArt/WaveArt.tsx";
 export { WaveHeight, type WaveHeightPart, type WaveHeightProps } from "./WaveHeight/WaveHeight.tsx";
-export {
-  type LifeEvent,
-  type LifeStep,
-  WaveLife,
-  type WaveLifeProps,
-} from "./WaveLife/WaveLife.tsx";
 export {
   type PublishedSummary,
   type SummaryLabel,

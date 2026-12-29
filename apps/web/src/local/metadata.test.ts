@@ -68,7 +68,7 @@ function graph(head: string): Node[] {
 }
 
 /** The routes of pages, not of the redirects that stand where pages were taken off (2026-12). */
-const removed: ReadonlySet<string> = new Set([...REMOVED_PATHS, "/sources"]); // and the sources' old address, which goes to the data page
+const removed: ReadonlySet<string> = new Set([...REMOVED_PATHS, "/sources", "/sources/:group"]); // and the sources' old addresses, which go to the data page
 const PAGES = ROUTES.filter((route) => !removed.has(route.pattern.pathname));
 
 /** One path per page route, in `lang`. */
@@ -187,7 +187,6 @@ describe("each page type's structured data", () => {
       ["/edition/20261119T0500", "CollectionPage"],
       ["/reports", "CollectionPage"],
       ["/data", "CollectionPage"],
-      ["/sources/google_news", "CollectionPage"],
       ["/search?q=chip", "SearchResultsPage"],
     ] as const) {
       const [, node] = graph((await page(path)).head);
@@ -217,13 +216,6 @@ describe("each page type's structured data", () => {
         },
       ]);
     }
-  });
-
-  test("a source page's title and description name its group", async () => {
-    const { head } = await page("/sources/google_news");
-    const name = title(head).split(" · ")[0] ?? "";
-    expect(name.length).toBeGreaterThan(0);
-    expect(metas(head, "description")[0]).toContain(name);
   });
 
   test("the URL of a search page leaves out the query", async () => {

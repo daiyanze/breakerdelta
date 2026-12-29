@@ -14,31 +14,31 @@
  * by its first source's own headline (`named`): the model's headlines are
  * the summary's titles.
  */
-import type { Language, SiteMeta, TopicPage } from "@bd/contracts";
-import {
-  FirstSeen,
-  StorySheet,
-  TopicHeader,
-  type TopicHeaderProps,
-  type TopicNoteRun,
-  WaveLife,
-} from "@bd/ui/patterns";
+import type { Language, RankRow, SiteMeta, TopicPage } from "@bd/contracts";
+import { StorySheet, TopicHeader, type TopicHeaderProps, type TopicNoteRun } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { topicTag } from "../cache.ts";
 import { cardPath } from "../card-path.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type StringKey, type Translate, translator } from "../strings/index.ts";
-import { categoryName, sectionPath } from "./categories.ts";
+import { categoryName, NAMES, sectionPath } from "./categories.ts";
 import { stampDate } from "./dates.ts";
-import { firstSeen, spanText } from "./first-seen.ts";
+import { spanText } from "./first-seen.ts";
 import { siteFooter } from "./footer.tsx";
 import { headline } from "./front.tsx";
 import { organizationId, pageLanguages, siteBase } from "./head.tsx";
 import { importedTopicPage } from "./imported.tsx";
-import { waveLife } from "./life.ts";
 import { pageMasthead } from "./masthead.tsx";
-import { nextWaves } from "./related.tsx";
+import { firstSentence } from "./sentence.ts";
+import {
+  storyChart,
+  storyFirst,
+  storyPager,
+  storyReports,
+  storySame,
+  storySources,
+} from "./story.ts";
 import { localTime, pageStrip } from "./strip.tsx";
 import { named, topicSummary } from "./summary.tsx";
 
@@ -222,9 +222,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   }
   if (lookup.kind === "imported") {
     const t = translator(ctx.lang);
-    return importedTopicPage(ctx, lookup.topic, meta, edition, (at) =>
-      stripTime(at, meta.timeZone, t),
-    );
+    return importedTopicPage(ctx, lookup.topic, meta, edition);
   }
   const { topic } = lookup;
   const t = eventWords(topic, translator(ctx.lang));
@@ -271,13 +269,29 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
       : {}),
   };
   // The sheet sets the headline over the columns; the header under it has none.
-  const { title: _headline, ...story } = header;
-  const reports = firstSeen(topic, meta.timeZone, t);
+  const { title: _headline, ...rest } = header;
+  // The summary's first sentence is the deck when more follows it; the text then starts after it.
+  const whole = rest.summary.kind === "published" ? rest.summary.body : null;
+  const opening = whole === null ? "" : firstSentence(whole.text, ctx.lang);
+  const after = whole === null ? "" : whole.text.trim().slice(opening.length).trim();
+  const decked = whole !== null && opening !== "" && after !== "";
+  const story: typeof rest =
+    decked && rest.summary.kind === "published" && whole !== null
+      ? { ...rest, summary: { ...rest.summary, body: { ...whole, text: after } } }
+      : rest;
+  const href = (row: RankRow) => pathIn(topicPath(row.slug), ctx.lang, meta);
+  const reports = storyReports(topic, meta.timeZone, t);
+  const chart = storyChart(topic, meta, ctx.lang, t);
+  const first = storyFirst(topic, meta.timeZone, t);
+  const sources = storySources(topic, t);
+  const same = storySame(topic, edition, ctx.lang, t, href);
+  const pager = storyPager(topic, edition, ctx.lang, t, href);
   // The wave's section is its row's in the latest edition; a wave not in it has none here.
   const category = edition?.ranking.find((row) => row.slug === slug)?.category ?? null;
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -299,22 +313,36 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
               ? {}
               : {
                   kicker: {
-                    text: categoryName(category, t),
+                    // Its page in the paper, where the section has one (`footer.tsx`'s index).
+                    text:
+                      category in NAMES
+                        ? t("story.page", {
+                            page: t("colophon.page", {
+                              n: Object.keys(NAMES).indexOf(category) + 2,
+                            }),
+                            name: categoryName(category, t),
+                          })
+                        : categoryName(category, t),
                     href: pathIn(sectionPath(category), ctx.lang, meta),
                   },
                 })}
+            back={{ text: t("story.back"), href: pathIn("/", ctx.lang, meta) }}
             title={name}
+            {...(decked && whole !== null ? { deck: { text: opening, lang: whole.lang } } : {})}
             byline={t("mosaic.meta", { sources: topic.sourceCount, echoes: topic.echoCount })}
+            {...(chart === undefined ? {} : { chart })}
             factsName={t("story.facts")}
             facts={storyFacts(topic, meta, ctx.lang, t)}
-            rail={nextWaves(topic, edition, meta, ctx.lang, t)}
+            {...(first === undefined ? {} : { first })}
+            {...(sources === undefined ? {} : { sources })}
+            {...(same === undefined ? {} : { same })}
+            {...(reports === undefined ? {} : { reports })}
+            {...(pager === undefined ? {} : { pager })}
           >
             <TopicHeader {...story} />
-            <WaveLife {...waveLife(topic, { timeZone: meta.timeZone, t })} />
           </StorySheet>
-          {reports === null ? null : <FirstSeen {...reports} />}
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
     // The page cache drops it when a run changes this topic (#70).

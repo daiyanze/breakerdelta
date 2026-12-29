@@ -11,8 +11,11 @@
  *    a published summary is due as `new_echoes` once `rewriteAfterNewEchoes`
  *    of its echoes were first seen in a slot after that summary's slot. An
  *    echo merged in from another topic counts by its own first slot, so one
- *    older than the summary does not count. Only summaries and echoes from
- *    this slot or earlier are read.
+ *    older than the summary does not count. An echo whose headline the wave
+ *    already had (`titleKey` in `@bd/core`: a reprint, or the same headline
+ *    with an outlet's name added) does not count, and a new headline counts
+ *    once: a rewrite from those would have nothing new to say. Only
+ *    summaries and echoes from this slot or earlier are read.
  * 3. **Order and budget.** At most `summariesPerRun` waves. Waves due as
  *    `formed` go before waves due as `new_echoes` (#664). Within each, waves
  *    the previous run left waiting go first, in that run's order; then the
@@ -30,7 +33,7 @@
  * a retried or resumed attempt returns the same output. The output holds
  * topic ids and reasons only.
  */
-import { type SummaryReason, selectForSummary, summaryDue } from "@bd/core";
+import { newHeadlines, type SummaryReason, selectForSummary, summaryDue } from "@bd/core";
 import { type Db, echoes, runSteps, topics, wavePoints } from "@bd/db";
 import { and, asc, desc, eq, isNull, lt, sql } from "drizzle-orm";
 import type { Step } from "./runner.ts";
@@ -93,27 +96,35 @@ export function selectStep(): Step {
         )
         .orderBy(asc(wavePoints.topicId));
 
-      // How many of each summarised wave's echoes are newer than its latest summary.
-      const newEchoes = new Map<string, number>();
-      const summarised = waves.filter((w) => w.published !== null).map((w) => w.topicId);
-      for (const part of chunks(summarised)) {
+      // How many new headlines each summarised wave has since its latest summary.
+      const published = new Map(
+        waves.flatMap((w) => (w.published === null ? [] : [[w.topicId, w.published] as const])),
+      );
+      const titles = new Map<string, { known: string[]; fresh: string[] }>();
+      for (const part of chunks([...published.keys()])) {
         const rows = await ctx.db
-          .select({ topicId: echoes.topicId, n: sql<number>`COUNT(*)` })
+          .select({ topicId: echoes.topicId, title: echoes.title, firstSlot: echoes.firstSlot })
           .from(echoes)
           .where(
             sql`${echoes.topicId} IN (SELECT value FROM json_each(${JSON.stringify(part)}))
-              AND ${echoes.firstSlot} <= ${ctx.slot}
-              AND ${echoes.firstSlot} > (SELECT MAX(s.slot) FROM summaries s
-                WHERE s.topic_id = echoes.topic_id AND s.status = 'published'
-                  AND s.slot <= ${ctx.slot})`,
-          )
-          .groupBy(echoes.topicId);
-        for (const r of rows) if (r.topicId !== null) newEchoes.set(r.topicId, r.n);
+              AND ${echoes.firstSlot} <= ${ctx.slot}`,
+          );
+        for (const r of rows) {
+          const since = r.topicId === null ? undefined : published.get(r.topicId);
+          if (r.topicId === null || since === undefined) continue;
+          const own = titles.get(r.topicId) ?? { known: [], fresh: [] };
+          (r.firstSlot > since ? own.fresh : own.known).push(r.title);
+          titles.set(r.topicId, own);
+        }
       }
+      const newEchoes = (topicId: string) => {
+        const own = titles.get(topicId);
+        return own ? newHeadlines(own.fresh, own.known) : 0;
+      };
 
       const candidates = waves.flatMap((w) => {
         const reason = summaryDue(
-          { published: w.published !== null, newEchoes: newEchoes.get(w.topicId) ?? 0 },
+          { published: w.published !== null, newEchoes: newEchoes(w.topicId) },
           settings.rewriteAfterNewEchoes,
         );
         return reason === null ? [] : [{ id: w.topicId, height: w.height, reason }];

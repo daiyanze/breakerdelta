@@ -50,11 +50,27 @@ export function Confirm({ data }: { data: ConfirmData }): ReactElement {
         ],
       }}
     >
+      {/* One centred column (owner's prototype, 2026-12-29): the ask, the button, the small print. */}
       <Block last>
-        <h1 style={{ margin: `0 0 ${SPACE.md}`, ...font("section"), color: INK }}>{data.title}</h1>
-        <p style={{ margin: `0 0 ${SPACE.lg}`, ...font("body") }}>{data.text}</p>
-        <Button link={{ label: data.button, href: data.href }} />
-        <p style={{ margin: `${SPACE.lg} 0 0`, ...font("small"), color: INK_2 }}>{data.note}</p>
+        <div style={{ textAlign: "center" }}>
+          <h1 style={{ margin: `${SPACE.md} 0`, ...font("headline-3"), color: INK }}>
+            {data.title}
+          </h1>
+          <p style={{ margin: `0 auto ${SPACE.lg}`, maxWidth: "28em", ...font("body") }}>
+            {data.text}
+          </p>
+          <Button link={{ label: data.button, href: data.href }} />
+          <p
+            style={{
+              margin: `${SPACE.lg} auto 0`,
+              maxWidth: "28em",
+              ...font("small"),
+              color: INK_2,
+            }}
+          >
+            {data.note}
+          </p>
+        </div>
       </Block>
     </Shell>
   );

@@ -41,6 +41,11 @@ order: 22
 - `attentionWeights`（默认：每种内容类型一行，沿用 AIHOT 的权重）：每个维度在每种内容类型里占多少。每行加起来是 10。
 - `attentionPerRun`（默认 `20`）：一次运行最多做多少次关注度调用，其余话题等下一次。
 - `attentionEchoes`（默认 `12`）：打分时读话题最早的多少条回波。
+- `belongMode`（默认 `record`）：话题成浪之前，以及浪有新回波加入时，是否让模型核对每条回波确实属于这个话题。`record` 只把结果列在编辑台的「话题」页；`apply` 会先移出这些回波，再计算来源数；`off` 关闭核对。如果一个话题有一半以上的回波被判为不属于，就一条也不移出。
+- `belongPerRun`（默认 `6`）：一次运行最多核对多少次。
+- `belongEchoes`（默认 `20`）：一次核对最多问多少条回波。
+- `belongKnown`（默认 `6`）：核对时最多附上多少个已确认属于话题的标题作对照。
+- `belongWaitRuns`（默认 `3`）：`apply` 模式下，话题在没有核对结果时最多等多少次运行；超过后不经核对也可以成浪。
 - `earlyThreshold`（默认 `70`）：还不是浪的话题，关注度分数达到这个值就作为早期信号。设为 `0` 关闭早期信号。
 - `earlyScoresPerRun`（默认 `20`）：一次运行最多为早期候选做多少次关注度调用。
 - `earlyGroups`（默认 `official_blogs`、`gh_releases`、`openrouter`）：只要有一条来自这些分组的回波，话题就是早期候选。
@@ -51,6 +56,7 @@ order: 22
 - `categorizePerRun`（默认 `30`）：每次运行用一次调用，让模型给多少个最近没有分类的浪补上分类，好让它们进得了首页的各板块。已有的分类不会被改。`0` 关掉。
 - `launchNotesPerRun`（默认 `12`）：每次运行用一次调用，让模型给新品栏里多少个还没有说明的新品各写一句话：它是什么、怎么试。`0` 关掉。
 - `mediaGroups`（默认 `tech_media`、`google_news`）：计算领先时间时代表“媒体已报道”的分组。
+- `companies`（默认：站长定下的 34 家公司）：数据页统计的公司。回波标题里出现某家公司的任何一个 `aliases`（不分大小写；英文别名只认整词；`#` 代表数字，例如 `GPT-#`），或者一字不差地出现它的 `exact` 词，就算提到这家公司。中文页面显示 `zh` 和 `zhHant`，其他语言显示 `name`。改了名单后，过去的回波也按新名单重新统计。
 - `earlyShown`（默认 `5`）：全部的浪页面和早报最多显示几条早期信号，分数高的在前。`0` 不显示。
 - `launchGroups`（默认 `producthunt`、`hackernews`、`github`、`hf_spaces`、`huggingface`、`openrouter`、`gh_releases`、`makers`）：哪些发布类分组的回波可以进入「新品」栏。一个来源就够，不必成浪。
 - `launchHours`（默认 `48`）：回波首次出现后，多少小时内仍是新品候选。
@@ -81,11 +87,14 @@ order: 22
 - `modelBudgetPerMonth`（默认 `10`）：模型链每个自然月最多花多少美元。只计入写了 `price` 的提供方（每百万 token 的美元价，如 `{"input": 0.3, "output": 1.2}`）。额度按天放开，花完就跳过这些提供方，继续问链上的其他提供方。这是按 token 数估算的，不是账单。`0` 表示不限。
 - `assignBatchSize`（默认 `20`）：每次归组调用处理的新回波数。
 - `assignShortlistSize`（默认 `30`）：每次归组调用提供的已有话题数。
+- `assignTopicTitles`（默认 `2`）：每个已有话题附上几条最早的回波标题，让模型看清是哪件事；0 表示只给名字。
+- `assignNameMinWords`（默认 `3`）：新话题的名字少于这么多个词就不收，回波留到下一轮（回波自己的标题也这么短时除外）；中日韩文的名字不计词数。
+- `assignLopsidedMin`（默认 `5`）：一次回答把至少这么多条回波放进同一个话题，且过半和它没有共同词时，整组不收，留到下一轮；0 表示关闭。
 - `assignActivityDays`（默认 `7`）：安静超过这么多天的话题不再提供，回来的故事会开新话题。
 - `assignMaxAgeHours`（默认 `72`）：只把不超过这么多小时的回波交给模型归类，新的先处理；更旧的不归类。
 - `assignStopAfterFailures`（默认 `3`）：归类连续失败这么多次后，本轮不再调用模型。
 - `summariesPerRun`（默认 `3`）：每次运行最多写的摘要数。
-- `rewriteAfterNewEchoes`（默认 `5`）：新来多少条回波后重写浪的摘要。
+- `rewriteAfterNewEchoes`（默认 `5`）：新来多少条回波后重写浪的摘要。标题和浪里已有的重复的不算。
 - `enrichPagesPerTopic`（默认 `3`）：一篇摘要读取的来源页面数；0 表示不读，只根据标题写。
 - `enrichPagesPerRun`（默认 `9`）：每次运行最多读取的来源页面数。至少设为 `summariesPerRun` 的两倍，低于时管理台会提醒。
 - `firstSummaryWaitHours`（默认 `3`）：本次运行的页面预算用完、新浪潮一个来源页面都没读到时，它的第一篇摘要最多等几个小时；超过后只根据标题写。0 表示不等。

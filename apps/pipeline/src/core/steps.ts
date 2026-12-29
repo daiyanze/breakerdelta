@@ -1,6 +1,6 @@
 /**
  * The steps of one run, in order (#36): sources -> scan -> ingest -> assign
- * -> compute -> publish-board -> changes -> select -> enrich -> summarize ->
+ * -> belong -> attend -> compute -> publish-board -> changes -> select -> enrich -> summarize ->
  * validate -> commit -> guide -> categorize -> launch-notes -> publish -> mail -> forget -> retention ->
  * legacy-import -> traditional. Guide (ADR 0039) writes the article that leads
  * a period's report, from the summaries commit published (`guide.ts`); categorize
@@ -35,6 +35,7 @@ import type { Adapter } from "../sources/adapter.ts";
 import type { ListedGroup } from "../sources/launch-groups.ts";
 import { assignStep } from "./assign.ts";
 import { attendStep } from "./attend.ts";
+import { belongStep } from "./belong.ts";
 import { categorizeStep } from "./categorize.ts";
 import { changesStep } from "./changes.ts";
 import { commitStep } from "./commit.ts";
@@ -63,6 +64,7 @@ export const STEP_NAMES = [
   "scan",
   "ingest",
   "assign",
+  "belong",
   "attend",
   "compute",
   "publish-board",
@@ -119,6 +121,10 @@ export function buildSteps(deps: StepDeps): Step[] {
       driver: deps.model.assign,
       queue: deps.model.assignQueue ?? null,
       blobs,
+      ...(deps.replayedSources ? { ignoreSourceDates: true } : {}),
+    }),
+    belongStep({
+      driver: deps.model.belong ?? null,
       ...(deps.replayedSources ? { ignoreSourceDates: true } : {}),
     }),
     attendStep({

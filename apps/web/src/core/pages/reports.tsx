@@ -21,6 +21,7 @@ import {
   REPORT_WAVES_MAX,
   type ReadQueries,
   type Report,
+  type ReportArchiveEntry,
   type ReportKind,
   ReportKindSchema,
   ReportPeriodSchema,
@@ -43,21 +44,22 @@ import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { ARCHIVE_PATH } from "./archive-path.ts";
 import { monthWeeks } from "./calendar.ts";
+import { categoryName } from "./categories.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { REPORTS_PATH, reportPath } from "./reports-path.ts";
+import { firstSentence } from "./sentence.ts";
 import { pageStrip } from "./strip.tsx";
 import { stripTime, topicPath } from "./topic.tsx";
 
 export { REPORTS_PATH, reportPath };
 
+/** The waves a report ranks with a sentence each; the rest are a list. */
+export const REPORT_TOP = 10;
+
 export const KINDS = ReportKindSchema.options;
 const DAY_MS = 86_400_000;
-
-/** The last day of the week that starts on `monday`. */
-const sundayOf = (monday: string) =>
-  new Date(Date.parse(`${monday}T00:00:00Z`) + 6 * DAY_MS).toISOString().slice(0, 10);
 
 /** A calendar day at noon UTC: a date to format with no time zone in play. */
 const noon = (day: string) => Date.parse(`${day}T12:00:00Z`);
@@ -169,13 +171,50 @@ async function current(queries: Pick<ReadQueries, "report">): Promise<Report[]> 
   return reports.flatMap((r) => (r === null ? [] : [r]));
 }
 
+/** A week's number in its year (ISO 8601), from its Monday. */
+export function weekNumber(monday: string): number {
+  const thursday = noon(monday) + 3 * DAY_MS;
+  const year = new Date(thursday).getUTCFullYear();
+  return Math.floor((thursday - Date.UTC(year, 0, 1)) / (7 * DAY_MS)) + 1;
+}
+
+/**
+ * The small line under an issue's headline: how many waves the period had
+ * and how tall the tallest stood, as its archive entry counts them. The
+ * report's own period takes the report's own figures, so the calendar and
+ * the report never differ; an entry from a site before the counts has none,
+ * and then a week has its number alone and a day or a month nothing.
+ */
+function noteOf(
+  kind: ReportKind,
+  period: string,
+  entry: Partial<Pick<ReportArchiveEntry, "waveCount" | "peak">>,
+  report: Partial<Pick<Report, "waveCount" | "waves">> | undefined,
+  t: Translate,
+): { note?: string } {
+  const count = report?.waveCount ?? entry.waveCount ?? 0;
+  const top = report?.waves?.[0]?.peak ?? entry.peak ?? null;
+  const figures = count > 0 && top !== null ? { count, height: Math.round(top) } : null;
+  if (kind === "weekly") {
+    const week = weekNumber(period);
+    return {
+      note:
+        figures === null
+          ? t("reports.note.week", { week })
+          : t("reports.note.week.count", { week, ...figures }),
+    };
+  }
+  return figures === null ? {} : { note: t("reports.note.count", figures) };
+}
+
 /**
  * The back issues as a calendar (owner, 2026-12-28; `IssueCalendar`): every
  * period the three current reports' archives name, by month, newest first.
- * A month is listed when a daily, a weekly or its own report is in it.
+ * A month is listed when a daily, a weekly's Monday or its own report is in it.
  */
 export function issueMonths(
-  reports: readonly Pick<Report, "kind" | "period" | "archive">[],
+  reports: readonly (Pick<Report, "kind" | "period" | "archive"> &
+    Partial<Pick<Report, "waveCount" | "waves">>)[],
   lang: Language,
   t: Translate,
   href: (kind: ReportKind, period: string) => string,
@@ -192,6 +231,7 @@ export function issueMonths(
           period: periodLabel(kind, period, lang, t),
         }),
         ...(entry.lead === null ? {} : { title: titleOf(entry.lead, lang) }),
+        ...noteOf(kind, period, entry, period === report.period ? report : undefined, t),
         ...(period === report.period ? { current: true } : {}),
       };
     };
@@ -200,8 +240,9 @@ export function issueMonths(
   const [daily, weekly, monthly] = [of("daily"), of("weekly"), of("monthly")];
   const months = new Set([
     ...daily.periods.map((day) => day.slice(0, 7)),
-    // A week is in the month of each of its days that has one.
-    ...weekly.periods.flatMap((monday) => [monday.slice(0, 7), sundayOf(monday).slice(0, 7)]),
+    // A week shows in both of its months, but lists only its Monday's: the
+    // running week may end in a month that has not begun.
+    ...weekly.periods.map((monday) => monday.slice(0, 7)),
     ...monthly.periods,
   ]);
   return [...months]
@@ -212,7 +253,9 @@ export function issueMonths(
       return {
         id: month,
         name: periodLabel("monthly", month, lang, t),
-        ...(own === undefined ? {} : { monthly: { ...own, name: t(KIND_NAME.monthly) } }),
+        ...(own === undefined
+          ? {}
+          : { monthly: { ...own, name: t(KIND_NAME.monthly), go: t("reports.go") } }),
         weeks: monthWeeks(month).map((week) => {
           const report = weekly.link(week.monday);
           return {
@@ -232,10 +275,10 @@ export function issueMonths(
 }
 
 /** Monday to Sunday as the page's language abbreviates them. */
-export function weekdayNames(lang: Language): string[] {
+export function weekdayNames(lang: Language, width: "short" | "long" = "short"): string[] {
   // 2026-11-16 is a Monday.
   return Array.from({ length: 7 }, (_, i) =>
-    format(lang, { weekday: "short" }, noon("2026-11-16") + i * DAY_MS),
+    format(lang, { weekday: width }, noon("2026-11-16") + i * DAY_MS),
   );
 }
 
@@ -286,6 +329,7 @@ export async function reportsPage(ctx: RouteContext): Promise<RouteResult> {
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -301,13 +345,18 @@ export async function reportsPage(ctx: RouteContext): Promise<RouteResult> {
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
         <main class="page" id={MAIN_ID} tabindex={-1}>
-          <PageHero title={t("reports.page.title")} text={t("reports.page.text")} />
           {months.length === 0 ? (
-            <EmptyState title={t("empty.title")} text={t("reports.none")} />
+            <>
+              <PageHero title={t("reports.page.title")} text={t("reports.page.text")} />
+              <EmptyState title={t("empty.title")} text={t("reports.none")} />
+            </>
           ) : (
             <IssueCalendar
-              weekdays={weekdayNames(ctx.lang)}
+              heading={t("nav.reports")}
+              weekdays={weekdayNames(ctx.lang, "long")}
               weeklyName={t(KIND_NAME.weekly)}
+              weekName={t("reports.week.column")}
+              hint={t("reports.hint")}
               months={months}
             />
           )}
@@ -320,7 +369,7 @@ export async function reportsPage(ctx: RouteContext): Promise<RouteResult> {
             </p>
           )}
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
   };
@@ -374,8 +423,39 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
     return { ...row(wave), ...(trend === undefined ? {} : { trend }) };
   };
   const parts: ReportPart[] = article.parts.map((p) => ({ ...p, waves: p.waves.map(cited) }));
-  const told = new Set(article.parts.flatMap((p) => p.waves.map((w) => w.slug)));
-  const others = report.waves.filter((w) => !told.has(w.slug));
+  // The tallest ten are ranked with a sentence each (owner's prototype, 2026-12-28); the rest follow as a list.
+  const ranked = report.waves.slice(0, REPORT_TOP);
+  const others = report.waves.slice(REPORT_TOP);
+  const sentence = (wave: Wave): { text: string; lang: string } | undefined => {
+    const summary =
+      wave.summaries.find((x) => x.lang === ctx.lang) ??
+      (ctx.lang === "zh-Hant" ? wave.summaries.find((x) => x.lang === "zh") : undefined);
+    if (summary === undefined) return undefined;
+    return { text: firstSentence(summary.text, ctx.lang), lang: summary.lang };
+  };
+  const top = ranked.map((wave) => ({
+    ...row(wave),
+    ...(() => {
+      const summary = sentence(wave);
+      return summary === undefined ? {} : { summary };
+    })(),
+    meta: t("reports.row.meta", {
+      category: wave.category === null ? t("sheet.other") : categoryName(wave.category, t),
+      height: Math.round(wave.peak),
+      sources: wave.sourceCount,
+    }),
+    ...(wave.formed ? { tag: t("reports.fresh.tag") } : {}),
+  }));
+  const counts = new Map<string, number>();
+  for (const wave of report.waves) {
+    const name = wave.category === null ? t("sheet.other") : categoryName(wave.category, t);
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  const categories = [...counts]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count);
+  const fresh = report.waves.filter((w) => w.formed).slice(0, REPORT_TOP);
+  const tallest = report.waves[0];
   // The first image among the waves the first paragraph is about. Code chooses it, never the model.
   const image = meta.newsImages
     ? (article.parts[0]?.waves.find((w) => w.image !== null)?.image ?? null)
@@ -415,6 +495,7 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -451,6 +532,23 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
                   },
                 })}
             period={period}
+            heading={{
+              back: { href: pathIn(REPORTS_PATH, ctx.lang, meta), label: t("nav.reports") },
+              title: name,
+              note: period,
+            }}
+            {...(tallest === undefined
+              ? {}
+              : {
+                  lede: t("reports.lede", {
+                    count: report.waveCount,
+                    height: Math.round(tallest.peak),
+                    formed: report.formedCount,
+                  }),
+                })}
+            top={{ title: t("reports.top", { count: top.length }), rows: top }}
+            categories={{ title: t("reports.byCategory"), rows: categories }}
+            fresh={{ title: t("reports.fresh"), rows: fresh.map(row) }}
             title={article.title}
             {...(image === null
               ? {}
@@ -501,7 +599,7 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
                 })}
           />
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
   };

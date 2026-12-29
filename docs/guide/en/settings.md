@@ -75,6 +75,18 @@ set where the instance runs, so that no desk editor can change them. See
   the other topics wait for the next.
 - `attentionEchoes` (default `12`): the earliest echoes of a topic the
   scorer reads.
+- `belongMode` (default `record`): whether a model checks that each echo
+  really belongs to its topic, before the topic forms a wave and when
+  echoes join one. `record` only lists what it found on the desk's Topics
+  tab; `apply` takes those echoes out before sources are counted; `off`
+  turns the check off. When more than half of a topic would go, nothing is
+  taken out.
+- `belongPerRun` (default `6`): the most such checks a run makes.
+- `belongEchoes` (default `20`): the most echoes one check asks about.
+- `belongKnown` (default `6`): titles already confirmed that a check is
+  shown for comparison.
+- `belongWaitRuns` (default `3`): with `apply`, how many runs without an
+  answer a topic waits for the check before it may form a wave without it.
 - `earlyThreshold` (default `70`): a topic not yet a wave is an early
   signal when its attention score is at least this. `0` turns early
   signals off.
@@ -103,6 +115,12 @@ set where the instance runs, so that no desk editor can change them. See
   turns it off.
 - `mediaGroups` (default `tech_media, google_news`): the groups that stand
   for "the media had it", for a wave's lead time.
+- `companies` (default: the 34 companies the owner listed): the companies
+  the data page counts. An echo names a company when its title holds one of
+  the company's `aliases` (in any case; one in Latin letters only as whole
+  words; `#` stands for a number, as in `GPT-#`) or one of its `exact`
+  words written exactly so. `name` is shown on English and Japanese pages,
+  `zh` and `zhHant` on Chinese ones. A change counts past echoes again.
 - `earlyShown` (default `5`): how many early signals the waves page and the
   morning email show at most, highest score first. `0` shows none.
 - `launchGroups` (default `producthunt, hackernews, github, hf_spaces, huggingface, openrouter, gh_releases, makers`):
@@ -167,6 +185,14 @@ set where the instance runs, so that no desk editor can change them. See
 - `assignBatchSize` (default `20`): new echoes per grouping call.
 - `assignShortlistSize` (default `30`): existing topics offered per
   grouping call.
+- `assignTopicTitles` (default `2`): titles of each offered topic's
+  earliest echoes sent with its name; 0 sends the name only.
+- `assignNameMinWords` (default `3`): a new topic's name with fewer words
+  is refused, and its echoes wait for the next run, unless the echo's own
+  title is as short.
+- `assignLopsidedMin` (default `5`): when one answer puts this many
+  echoes or more in one topic and most share no word with it, the group is
+  refused and waits for the next run; 0 turns this off.
 - `assignActivityDays` (default `7`): a topic quiet for longer is not
   offered, and a returning story starts a new topic.
 - `assignMaxAgeHours` (default `72`): only echoes at most this old are
@@ -175,7 +201,8 @@ set where the instance runs, so that no desk editor can change them. See
   calls in a row, assign stops for the run.
 - `summariesPerRun` (default `3`): summaries written per run at most.
 - `rewriteAfterNewEchoes` (default `5`): new echoes after which a wave's
-  summary is written again.
+  summary is written again. One that repeats a headline the wave already
+  has does not count.
 - `enrichPagesPerTopic` (default `3`): source pages read for one summary;
   0 reads none and writes from titles only.
 - `enrichPagesPerRun` (default `9`): source pages read per run at most.
