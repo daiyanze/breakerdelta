@@ -44,14 +44,19 @@ import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { ARCHIVE_PATH } from "./archive-path.ts";
 import { monthWeeks } from "./calendar.ts";
+import { categoryName } from "./categories.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { REPORTS_PATH, reportPath } from "./reports-path.ts";
+import { firstSentence } from "./sentence.ts";
 import { pageStrip } from "./strip.tsx";
 import { stripTime, topicPath } from "./topic.tsx";
 
 export { REPORTS_PATH, reportPath };
+
+/** The waves a report ranks with a sentence each; the rest are a list. */
+export const REPORT_TOP = 10;
 
 export const KINDS = ReportKindSchema.options;
 const DAY_MS = 86_400_000;
@@ -421,8 +426,39 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
     return { ...row(wave), ...(trend === undefined ? {} : { trend }) };
   };
   const parts: ReportPart[] = article.parts.map((p) => ({ ...p, waves: p.waves.map(cited) }));
-  const told = new Set(article.parts.flatMap((p) => p.waves.map((w) => w.slug)));
-  const others = report.waves.filter((w) => !told.has(w.slug));
+  // The tallest ten are ranked with a sentence each (owner's prototype, 2026-12-28); the rest follow as a list.
+  const ranked = report.waves.slice(0, REPORT_TOP);
+  const others = report.waves.slice(REPORT_TOP);
+  const sentence = (wave: Wave): { text: string; lang: string } | undefined => {
+    const summary =
+      wave.summaries.find((x) => x.lang === ctx.lang) ??
+      (ctx.lang === "zh-Hant" ? wave.summaries.find((x) => x.lang === "zh") : undefined);
+    if (summary === undefined) return undefined;
+    return { text: firstSentence(summary.text, ctx.lang), lang: summary.lang };
+  };
+  const top = ranked.map((wave) => ({
+    ...row(wave),
+    ...(() => {
+      const summary = sentence(wave);
+      return summary === undefined ? {} : { summary };
+    })(),
+    meta: t("reports.row.meta", {
+      category: wave.category === null ? t("sheet.other") : categoryName(wave.category, t),
+      height: Math.round(wave.peak),
+      sources: wave.sourceCount,
+    }),
+    ...(wave.formed ? { tag: t("reports.fresh.tag") } : {}),
+  }));
+  const counts = new Map<string, number>();
+  for (const wave of report.waves) {
+    const name = wave.category === null ? t("sheet.other") : categoryName(wave.category, t);
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  const categories = [...counts]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count);
+  const fresh = report.waves.filter((w) => w.formed).slice(0, REPORT_TOP);
+  const tallest = report.waves[0];
   // The first image among the waves the first paragraph is about. Code chooses it, never the model.
   const image = meta.newsImages
     ? (article.parts[0]?.waves.find((w) => w.image !== null)?.image ?? null)
@@ -499,6 +535,23 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
                   },
                 })}
             period={period}
+            heading={{
+              back: { href: pathIn(REPORTS_PATH, ctx.lang, meta), label: t("nav.reports") },
+              title: name,
+              note: period,
+            }}
+            {...(tallest === undefined
+              ? {}
+              : {
+                  lede: t("reports.lede", {
+                    count: report.waveCount,
+                    height: Math.round(tallest.peak),
+                    formed: report.formedCount,
+                  }),
+                })}
+            top={{ title: t("reports.top", { count: top.length }), rows: top }}
+            categories={{ title: t("reports.byCategory"), rows: categories }}
+            fresh={{ title: t("reports.fresh"), rows: fresh.map(row) }}
             title={article.title}
             {...(image === null
               ? {}

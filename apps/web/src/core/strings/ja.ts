@@ -309,6 +309,13 @@ export const ja: Table = {
   "reports.issue": "{name}、{period}",
   "reports.before": "1.0 以前の版",
   "reports.none": "まだレポートはありません。波がまだできていません。",
+  "reports.lede":
+    "この号には {count} の波があり、最も高い波は {height}。新しくできた波は {formed} です。",
+  "reports.top": "高い順に {count} の波",
+  "reports.byCategory": "カテゴリごとの波の数",
+  "reports.fresh": "新しくできた波",
+  "reports.fresh.tag": "新着",
+  "reports.row.meta": "{category}、波高 {height}、ソース {sources}",
   "reports.kinds": "レポートの種類",
   "reports.guide.refs": "この段落が扱う波",
   "reports.others.daily": "この日のほかの波",
