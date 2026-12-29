@@ -34,7 +34,7 @@ describe("the data page", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     // The page's head as a section page's: its page, its name, the span (owner's prototype, 2026-12-28).
     expect(html).toMatch(
-      /<header class="DataDesk-head"><span class="DataDesk-head-note">Page 10<\/span><h1 class="DataDesk-head-title">Data<\/h1><span class="DataDesk-head-note">[^<]+, \d+ waves<\/span><\/header>/,
+      /<header class="DataDesk-head"><span class="DataDesk-head-note">Page 11<\/span><h1 class="DataDesk-head-title">Data<\/h1><span class="DataDesk-head-note">[^<]+, \d+ waves<\/span><\/header>/,
     );
     for (const name of ["Who held the page each day", "The days a section surged"]) {
       expect(html).toContain(`>${name}</h2>`);

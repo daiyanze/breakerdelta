@@ -197,3 +197,14 @@ its components (`SourceHeader`, `ScanHistory`, `SourceEchoes`,
 on the data page for good, and a group's name there is plain text. The
 old addresses keep their redirects. `life.ts` (the chart's curve) lives
 in `WavePeek` now.
+
+## Search, about and the text pages (2026-12-29)
+
+To the prototype: the search page has a page's head (number, name), the
+box in the middle (`SearchBox` with `heading`), and its results in one
+column with a wave's height in a gutter before its headline
+(`SearchResults`). On every reader's page (`data-sheet`) a `Band` is a row
+of a page of text: a column `FRONT_SHEET.column` wide under a thin rule,
+its name a small bold side heading, which sets about, privacy and terms
+as the prototype draws them; the about page's two drawings are small and
+have no frame. The page numbers follow the colophon: data 11, search 12.

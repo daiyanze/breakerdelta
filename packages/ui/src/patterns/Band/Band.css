@@ -299,4 +299,38 @@
       }
     }
   }
+
+  /*
+   * On the newspaper (owner's prototype, 2026-12-28; `data-sheet` is the
+   * reader's pages): a band is a row of a page of text, a column in the
+   * middle under a thin rule, its name a small bold side heading.
+   */
+  :root[data-sheet] {
+    --band-space: var(--space-5);
+    --band-name-size: var(--front-sheet-sub);
+  }
+
+  :root[data-sheet] .Band {
+    max-width: var(--front-sheet-column);
+    margin-inline: auto;
+    border-block-start: var(--rule-thin) solid var(--hair);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, var(--front-sheet-rail)) minmax(0, 1fr);
+      column-gap: var(--space-5);
+    }
+  }
+
+  :root[data-sheet] .Band-name {
+    font-weight: var(--type-headline-lead-weight);
+    font-style: normal;
+    line-height: var(--front-sheet-title-line);
+    letter-spacing: 0;
+  }
+
+  :root[data-sheet] .Band-note {
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
 }

@@ -684,6 +684,11 @@ export const FRONT_SHEET = {
   briefGap: "36px",
   briefNumber: "2.2em",
   briefNumberSize: "19px",
+  /** A page of text on the newspaper (about, the bands of any reader's page): its column and its side headings' rail. */
+  column: "900px",
+  rail: "168px",
+  /** The about page's two small drawings. */
+  drawing: "200px",
 } as const;
 
 /**
@@ -817,14 +822,18 @@ export const RELATED = {
  *   beside it (`flex: 0 0 250px`, `flex: 1 1 280px`).
  * - `art`, `rim`: the telescope's width (`width: 220px`) and its rims'
  *   stroke (`stroke-width: 7`).
+ * - Since the newspaper layout (owner's prototype, 2026-12-28): the query is
+ *   a line of text in a box `box` wide in the middle of the page, the
+ *   results a column `column` wide, a wave's height a numeral `number`
+ *   tall in a gutter `gutter` wide at the left.
  * - `underline`, `underlineOffset`: a hovered result's title
  *   (`text-decoration-thickness:3px;text-underline-offset:5px`).
  */
 export const SEARCH = {
-  query: "84px",
-  queryPhone: "40px",
-  queryWeight: "900",
-  queryTracking: "-0.03em",
+  query: "24px",
+  queryPhone: "20px",
+  queryWeight: "500",
+  queryTracking: "0",
   queryLine: "1",
   queryPadding: "6px",
   queryBasis: "320px",
@@ -832,9 +841,12 @@ export const SEARCH = {
   measure: "34em",
   wavePhone: "22px",
   echoPhone: "20px",
-  number: "44px",
-  numberLine: "0.9",
-  mark: "3px",
+  number: "24px",
+  numberLine: "1.2",
+  mark: "1px",
+  column: "720px",
+  box: "560px",
+  gutter: "56px",
   source: "250px",
   textBasis: "280px",
   art: "220px",
