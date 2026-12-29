@@ -3,8 +3,8 @@
  * topics, each old appearance a published summary, each old link that still
  * answers an echo.
  *
- * **Started by a file.** `scripts/legacy-export.ts` writes the export; the
- * owner puts it in the blob store at `LEGACY_KEY`. While it is there, each
+ * **Started by a file.** `scripts/legacy-export.ts` (removed
+ * since; in the git history) wrote the export; the owner puts it in the blob store at `LEGACY_KEY`. While it is there, each
  * run's last step imports the next `LEGACY_BATCH` appearances not yet
  * imported, oldest topic first, until none is left. With no file the step
  * reads one key and writes nothing.

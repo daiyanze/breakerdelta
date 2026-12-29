@@ -23,7 +23,7 @@
  * 18), when the site has stopped, and in place of the tiles for an
  * edition with no wave.
  */
-import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
+import type { Language, RankRow, SiteMeta } from "@bd/contracts";
 import { Band, EmptyState } from "@bd/ui/patterns";
 import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";

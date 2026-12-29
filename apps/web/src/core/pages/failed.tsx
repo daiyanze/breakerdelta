@@ -30,7 +30,7 @@ import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteResult } from "../routes.ts";
-import { type Translate, translator } from "../strings/index.ts";
+import { translator } from "../strings/index.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages, siteHead } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";

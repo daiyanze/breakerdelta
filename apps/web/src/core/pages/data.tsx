@@ -21,7 +21,7 @@ import {
 import type { JSX } from "dicra/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
-import { STRINGS, type StringKey, type Translate, translator } from "../strings/index.ts";
+import { STRINGS, type Translate, translator } from "../strings/index.ts";
 import { categoryName, NAMES } from "./categories.ts";
 import { deskRows } from "./data-rows.ts";
 import { stampDate } from "./dates.ts";

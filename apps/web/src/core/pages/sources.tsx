@@ -17,30 +17,24 @@
  * A group id the read model does not know is a 404.
  */
 import type {
-  EchoItem,
   Edition,
   Language,
   LocalizedText,
   SiteMeta,
-  SourceDetail,
   SourceGroup,
   SourceList as SourceListData,
 } from "@bd/contracts";
-import { kindOf, PageHero, SourceList, type SourceListRow } from "@bd/ui/patterns";
+import { kindOf, type SourceListRow } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicra/jsx-runtime";
-import { pathIn } from "../languages.ts";
-import type { RouteContext, RouteResult } from "../routes.ts";
+import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
-import { echoCountText, webUrl } from "./clippings.tsx";
-import { stampDate } from "./dates.ts";
-import { plainTitle } from "./echo-title.ts";
+import { echoCountText } from "./clippings.tsx";
 import { siteFooter } from "./footer.tsx";
-import { dayIn, headline } from "./front.tsx";
+import { dayIn } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
-import { topicPath } from "./topic.tsx";
 
 export const SOURCES_PATH = "/sources";
 /** The data page, which lists the sources (owner, 2026-12-28), and where on it. */

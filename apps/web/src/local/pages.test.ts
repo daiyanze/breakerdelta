@@ -1,11 +1,9 @@
 import { describe, expect, setSystemTime, test } from "bun:test";
-import type { Language } from "@bd/contracts";
-import { RankRowSchema, type ReadQueries } from "@bd/contracts";
+import type { Language, ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { prefixOf } from "../core/languages.ts";
 import { localClock } from "../core/pages/clock.ts";
 import { createSite } from "../core/site.ts";
-import { translator } from "../core/strings/index.ts";
 
 /** Every page opens its body with the skip link to `<main id="main">` (#377). */
 const SKIP_LINK = /^<a class="skip-link" href="#main">[^<]+<\/a>/;
