@@ -85,8 +85,8 @@ set where the instance runs, so that no desk editor can change them. See
 - `belongEchoes` (default `20`): the most echoes one check asks about.
 - `belongKnown` (default `6`): titles already confirmed that a check is
   shown for comparison.
-- `belongWaitRuns` (default `3`): with `apply`, how many runs in a row a
-  topic waits for the check before it may form a wave without it.
+- `belongWaitRuns` (default `3`): with `apply`, how many runs without an
+  answer a topic waits for the check before it may form a wave without it.
 - `earlyThreshold` (default `70`): a topic not yet a wave is an early
   signal when its attention score is at least this. `0` turns early
   signals off.

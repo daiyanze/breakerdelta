@@ -566,8 +566,8 @@ export const SettingsSchema = z.object({
   /** Echoes already found to belong that a belonging call is shown at most, by title. */
   belongKnown: z.number().int().min(0).max(20).default(6),
   /**
-   * With `apply`, the runs in a row a topic about to form waits for an
-   * answer at most; after them it forms by the other rules. 0: no wait.
+   * With `apply`, the runs a topic about to form waits at most since its
+   * last answer; after them it forms by the other rules. 0: no wait.
    */
   belongWaitRuns: z.number().int().min(0).max(48).default(3),
   /**

@@ -30,7 +30,7 @@ agent's proposal for `summariesPerRun`.
 | `belongPerRun` | 6 | agent, 2026-12-29 (ADR 0047) | Belonging calls per run at most. Topics about to form go first, then waves with the most unchecked echoes. |
 | `belongEchoes` | 20 | agent, 2026-12-29 (ADR 0047) | Echoes one belonging call asks about at most, the earliest unchecked ones: id, title, excerpt; never the source. |
 | `belongKnown` | 6 | agent, 2026-12-29 (ADR 0047) | Titles already found to belong that a belonging call is shown at most. |
-| `belongWaitRuns` | 3 | agent, 2026-12-29 (ADR 0047) | With `apply`, the runs in a row a topic about to form waits for an answer at most; then it forms by the other rules. 0: no wait. |
+| `belongWaitRuns` | 3 | agent, 2026-12-29 (ADR 0047) | With `apply`, the runs a topic about to form waits at most since its last answer; then it forms by the other rules. 0: no wait. |
 | `earlyThreshold` | 70 | owner, 2026-12-15 (#677, v2 algorithm #679) | Early signals: a topic below `waveThreshold` whose latest attention round scores at least this is shown as an early signal, unconfirmed, with no summary. The attend step scores early candidates (`isEarlyCandidate` in `packages/core`: a first-hand echo, and an echo from `earlyGroups` or one at or above its group's `earlyHeatPercentile` heat). 0: no early signals and no calls for them. |
 | `earlyScoresPerRun` | 20 | owner, 2026-12-15 (#677) | The most attend calls a run spends on early candidates, apart from `attentionPerRun`. Most participants first. |
 | `earlyGroups` | `official_blogs`, `gh_releases`, `openrouter` | owner, 2026-12-15 (#677) | First-hand announcement groups: one echo from them makes a topic an early candidate. |

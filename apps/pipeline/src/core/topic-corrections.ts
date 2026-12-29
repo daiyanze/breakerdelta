@@ -209,6 +209,15 @@ export function createTopicCorrections(db: Db, clock: Clock) {
           SELECT 'merge', ${into.id}, ${from.id}, NULL, NULL, ${editor.id}, ${at}
           WHERE NOT EXISTS (SELECT 1 FROM echoes WHERE topic_id = ${from.id})`),
         db.update(echoes).set({ topicId: into.id }).where(eq(echoes.topicId, from.id)),
+        // What the belonging check took out of `from` stays out of `into` (ADR 0047).
+        db.run(sql`INSERT INTO echo_checks (topic_id, echo_id, slot, belongs, provider, model,
+            prompt_version, at, removed_at)
+          SELECT ${into.id}, c.echo_id, c.slot, 0, c.provider, c.model, c.prompt_version, c.at,
+            c.removed_at
+          FROM echo_checks c JOIN echoes e ON e.id = c.echo_id
+          WHERE c.topic_id = ${from.id} AND c.removed_at IS NOT NULL AND c.restored_at IS NULL
+            AND e.topic_id IS NOT ${into.id}
+          ON CONFLICT (topic_id, echo_id) DO NOTHING`),
         db.update(topics).set({ mergedInto: into.id, mergedAt: at }).where(eq(topics.id, from.id)),
         db.update(topics).set(status).where(eq(topics.id, into.id)),
         db.run(sql`INSERT INTO topic_aliases (topic_id, alias, created_at)

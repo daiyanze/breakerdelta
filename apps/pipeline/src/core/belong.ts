@@ -22,8 +22,9 @@
  *    half: none leaves; a topic not yet a wave is held, a wave shows on the
  *    desk as doubtful.
  * 5. **Holds** (`apply`). A `topic_holds` row of the slot keeps a topic that
- *    is not a wave yet out of compute: `mostly_off`, or `waiting` while it
- *    has unchecked echoes, for `belongWaitRuns` runs in a row at most.
+ *    is not a wave yet from becoming one: `mostly_off`, or `waiting` while it
+ *    has unchecked echoes, for at most `belongWaitRuns` runs since its last
+ *    answer.
  *
  * With no belong model the step is skipped: nothing is held or taken out.
  * A resumed attempt goes on from the answers already stored; the slot's

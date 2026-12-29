@@ -13,8 +13,7 @@
  *    slot computes the same rows.
  * 2. **Topics.** Not merged away, not imported, not closed by their latest
  *    point before the slot, and either in resonance, wave or ebb there, or
- *    with an echo first seen in this slot or the `closeDays` before it. A
- *    topic the belong step holds in the slot (ADR 0047) is left out.
+ *    with an echo first seen in this slot or the `closeDays` before it.
  * 3. **Previous result.** The topic's latest `event_points` row before the
  *    slot (never the slot's own row), so a retry reads what the first
  *    attempt read.
@@ -23,6 +22,9 @@
  *    `echo_metrics` row from this slot or earlier. Heat references are
  *    radar's `sourceHeatReferences` over every echo first seen in the last
  *    `heatReferenceDays`.
+ *    A topic the belong step holds in the slot (`heldTopics`, ADR 0047) is
+ *    evaluated with the attention gate shut: it cannot become a resonance
+ *    or a wave, and a resonance still ebbs.
  * 5. **Write.** A row for every topic in resonance, wave, ebb or closed;
  *    for an echo only when its revision or its peak heat moved, or the slot
  *    already has its row (#449). `topics.event_state` where it changed.
@@ -48,7 +50,7 @@ import {
 import { type Db, topics } from "@bd/db";
 import { eq, sql } from "drizzle-orm";
 import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
-import { heldIn, latestAttention, windowEchoes } from "./compute.ts";
+import { heldTopics, latestAttention, windowEchoes } from "./compute.ts";
 
 /**
  * A group the source list does not name (fixture groups in tests, a group
@@ -125,7 +127,6 @@ async function liveEvents(db: Db, slot: string, since: number) {
       AND p.slot = (SELECT MAX(x.slot) FROM event_points x WHERE x.topic_id = t.id AND x.slot < ${slot})
     WHERE t.merged_into IS NULL AND t.imported_from IS NULL
       AND (p.state IS NULL OR p.state <> 'closed')
-      AND t.id NOT IN (${heldIn(slot)})
       AND (p.state IN ('resonance', 'wave', 'ebb')
         OR EXISTS (SELECT 1 FROM echoes e WHERE e.topic_id = t.id
           AND e.first_slot <= ${slot} AND e.first_seen_at >= ${since}))
@@ -246,9 +247,10 @@ export async function evaluateEvents(
   const now = await radarNow(db, slot);
   const live = await liveEvents(db, slot, now - params.closeDays * DAY);
   const ids = live.map((t) => t.id);
-  const [byTopic, attention, refRows] = await Promise.all([
+  const [byTopic, attention, held, refRows] = await Promise.all([
     observationsOf(db, slot, ids, settings.groupRoles),
     latestAttention(db, slot, ids),
+    heldTopics(db, slot),
     params.heatNormalisation === "source"
       ? windowEchoes(db, slot, now - params.heatReferenceDays * DAY)
       : Promise.resolve([]),
@@ -260,8 +262,11 @@ export async function evaluateEvents(
           params,
         )
       : undefined;
+  // Shut whatever `attentionThreshold` is: with 0 there is no gate to fail.
+  const shut: Params = { ...params, attentionThreshold: Math.max(1, params.attentionThreshold) };
   return live.map((topic) => {
     const prev = topic.previous;
+    const hold = held.has(topic.id);
     const ev = evaluate(
       {
         observations: byTopic.get(topic.id) ?? [],
@@ -271,10 +276,14 @@ export async function evaluateEvents(
             : { state: prev.state, peakHeat: prev.peakHeat, waveAt: prev.waveAt },
         now,
         // A topic never scored waits at echo; `gateOpen` (comparison only) lifts the gate.
-        attention: opts.gateOpen ? undefined : (attention.get(topic.id)?.score ?? null),
+        attention: hold
+          ? null
+          : opts.gateOpen
+            ? undefined
+            : (attention.get(topic.id)?.score ?? null),
         heatReference,
       },
-      params,
+      hold ? shut : params,
     );
     const row: EventRow = {
       topicId: topic.id,

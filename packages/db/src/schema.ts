@@ -389,7 +389,7 @@ export const echoChecks = sqliteTable(
   },
   (t) => [
     primaryKey({ columns: [t.topicId, t.echoId] }),
-    index("echo_checks_off").on(t.belongs, t.at),
+    index("echo_checks_at").on(t.at),
     index("echo_checks_echo").on(t.echoId),
     check("echo_checks_belongs", sql`belongs IN (0, 1)`),
   ],
@@ -398,7 +398,7 @@ export const echoChecks = sqliteTable(
 /**
  * The topics that may not form a wave in a run (ADR 0047): `waiting` for
  * the check's answer, or `mostly_off`, most of their echoes found not to
- * belong. The compute step leaves them out of that slot.
+ * belong. The compute step keeps them echoes in that slot.
  */
 export const topicHolds = sqliteTable(
   "topic_holds",

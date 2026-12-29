@@ -242,7 +242,8 @@ unless restored. No text: the data export publishes it, with
 The topics the belong step kept from forming a wave in a run (ADR 0047,
 migration 0030), one row per `(slot, topic_id)`, with the `reason`:
 `waiting` for an answer, or `mostly_off`, more than half of its echoes found
-not to belong. The compute step leaves them out of that slot. Written only
+not to belong. The compute step keeps them from forming in that slot, unless an editor
+merged a wave into one since. Written only
 with `belongMode: apply`.
 
 ## report_guides, report_guide_texts

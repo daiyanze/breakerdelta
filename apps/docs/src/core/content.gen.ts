@@ -4746,7 +4746,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "apply",
                   code: true,
                 },
-                ", how many runs in a row a topic waits for the check before it may form a wave without it.",
+                ", how many runs without an answer a topic waits for the check before it may form a wave without it.",
               ],
               [
                 {
@@ -11021,7 +11021,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "apply",
                   code: true,
                 },
-                " 模式下，话题最多连续等多少次运行的核对结果；超过后不经核对也可以成浪。",
+                " 模式下，话题在没有核对结果时最多等多少次运行；超过后不经核对也可以成浪。",
               ],
               [
                 {
@@ -17356,7 +17356,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "apply",
                   code: true,
                 },
-                " 模式下，話題最多連續等多少次執行的核對結果；超過後不經核對也可以成浪。",
+                " 模式下，話題在沒有核對結果時最多等多少次執行；超過後不經核對也可以成浪。",
               ],
               [
                 {
@@ -23701,7 +23701,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "apply",
                   code: true,
                 },
-                " のとき、話題が確認の結果を続けて待つ実行回数の上限。超えると確認なしで波になれます。",
+                " のとき、話題が確認の結果を得られないまま待つ実行回数の上限。超えると確認なしで波になれます。",
               ],
               [
                 {

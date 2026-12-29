@@ -3,8 +3,9 @@ import { describe, expect, test } from "bun:test";
 import { drizzleOver } from "@bd/db";
 import { type BelongInput, fakeDriver, type ModelDriver } from "@bd/judge";
 import { assignStep } from "../src/core/assign.ts";
-import { type BelongOutput, belongStep } from "../src/core/belong.ts";
+import { type BelongOutput, belongStep, takenOutOf } from "../src/core/belong.ts";
 import { computeStep } from "../src/core/compute.ts";
+import { createDeskActions } from "../src/core/desk.ts";
 import type { StepContext } from "../src/core/runner.ts";
 import { changeSettings } from "../src/core/settings.ts";
 import { attended, d1Limited, migratedDatabase, NOW, SLOT } from "./helpers.ts";
@@ -76,7 +77,7 @@ async function setup(
     ).topic_id;
   const holds = () =>
     sqlite.query("SELECT slot, topic_id, reason FROM topic_holds ORDER BY slot, topic_id").all();
-  return { sqlite, orm, ctx, echo, topic, run, compute, topicOf, holds };
+  return { db, sqlite, orm, ctx, echo, topic, run, compute, topicOf, holds };
 }
 
 describe("belong step", () => {
@@ -241,4 +242,86 @@ describe("belong step", () => {
     expect(await step("other")).toMatchObject({ assigned: 1 });
     expect(t.topicOf("w-3")).toBe("other");
   });
+
+  test("echoes taken out do not count toward a lopsided group with good ones", async () => {
+    const t = await setup();
+    t.topic("w", [...THREE, "devto", "reddit", "lemmy", "mastodon", "arxiv"], true);
+    await t.run(scripted(() => ["w-4", "w-5", "w-6", "w-7"]).driver);
+    t.sqlite.run("UPDATE echoes SET title = 'Unlike anything ' || id WHERE topic_id IS NULL");
+    for (const id of ["good1", "good2"]) {
+      t.echo("w", id, "hn");
+      t.sqlite.run(
+        "UPDATE echoes SET topic_id = NULL, title = 'Something else ' || id WHERE id = ?1",
+        [id],
+      );
+    }
+    const fake = fakeDriver();
+    const driver: ModelDriver = {
+      ...fake,
+      assign: async (input) => ({
+        ...(await fake.assign(input)),
+        value: { assignments: input.echoes.map((e) => ({ echoId: e.id, topicId: "w" })) },
+      }),
+    };
+    expect(
+      await assignStep({ driver, ignoreSourceDates: true }).run(t.ctx(SLOTS[1])),
+    ).toMatchObject({ assigned: 2, rejected: 4 });
+    expect([t.topicOf("good1"), t.topicOf("w-4")]).toEqual(["w", null]);
+  });
+
+  for (const algorithm of ["v2", "radar"] as const) {
+    test(`a wave merged into a held topic stays a wave, and its removed echoes stay out (${algorithm})`, async () => {
+      const t = await setup({}, algorithm);
+      t.topic("held", THREE);
+      t.topic("w", [...THREE, "devto"]);
+      const m = scripted((i) => (i.name === "held" ? i.echoes.slice(1).map((e) => e.id) : ["w-3"]));
+      expect(await t.run(m.driver)).toMatchObject({ mostlyOff: 1, removed: 1 });
+      expect((await t.compute()).formed).toEqual(["w"]);
+      t.sqlite.run(
+        `INSERT INTO run_steps (slot, step, status, attempts, output, finished_at)
+         VALUES (?1, 'compute', 'done', 1, '{}', ?2)`,
+        [SLOT, NOW],
+      );
+      const desk = createDeskActions(t.db, { now: () => NOW });
+      const who = { id: "ed", method: "access" as const };
+      expect((await desk.mergeTopics(who, { from: "w", into: "held" })).kind).toBe("ok");
+      expect(
+        t.sqlite
+          .query("SELECT state FROM wave_points WHERE topic_id = 'held' AND slot = ?1")
+          .get(SLOT),
+      ).toEqual({ state: "up" });
+      expect(t.sqlite.query("SELECT state FROM topics WHERE id = 'held'").get()).toEqual({
+        state: "up",
+      });
+      expect([...((await takenOutOf(t.orm, ["w-3"])).get("w-3") ?? [])].sort()).toEqual([
+        "held",
+        "w",
+      ]);
+    });
+  }
+
+  for (const threshold of [0, 55]) {
+    test(`radar: a held resonance is still computed and ebbs, never a wave (threshold ${threshold})`, async () => {
+      const t = await setup({ attentionThreshold: threshold }, "radar");
+      t.topic("a", THREE);
+      t.sqlite.run(
+        `INSERT INTO event_points (slot, topic_id, state, early, heat, peak_heat, wave_at,
+           first_seen_at, lead_hours, to_wave_hours, momentum, rising, participants, revision)
+         VALUES ('20261119T0400', 'a', 'resonance', 80, 1, 1, NULL, ?1, NULL, NULL, 0, 0, 2, 1)`,
+        [NOW - 60_000],
+      );
+      const state = () =>
+        t.sqlite
+          .query("SELECT slot, state FROM event_points WHERE topic_id = 'a' ORDER BY slot DESC")
+          .get() as { slot: string; state: string };
+      const m = scripted((i) => i.echoes.slice(1).map((e) => e.id));
+      expect(await t.run(m.driver)).toMatchObject({ mostlyOff: 1 });
+      await t.compute();
+      expect(state()).toEqual({ slot: SLOT, state: "resonance" });
+      const later = "20261121T1200";
+      expect(await t.run(m.driver, later)).toMatchObject({ removed: 0 });
+      await t.compute(later);
+      expect(state()).toEqual({ slot: later, state: "ebb" });
+    });
+  }
 });

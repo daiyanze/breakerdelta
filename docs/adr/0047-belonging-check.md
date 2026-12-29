@@ -34,16 +34,18 @@ groups. They cost no call, and catch only what words show.
    the answer (invariant 2).
 4. **Code decides** (`belongDecision` in `packages/core`, invariant 1). Up to
    half of a topic's echoes: they leave it, and assign may place them again,
-   never in the same topic. More than half: it is not clear which part is the
+   never in the same topic (nor in one it is merged into). More than half: it is not clear which part is the
    story, so none leaves; a topic that is not a wave yet is held back, and a
    wave is marked on the desk.
 5. **No answer**: a topic about to form waits for the next run, at most
-   `belongWaitRuns` (3) in a row; then the other rules decide alone. With no
+   `belongWaitRuns` (3) runs since its last answer; then the other rules
+   decide alone. With no
    model on the chain nothing waits.
 6. **Records.** `echo_checks` has a row per echo and topic: the answer, who
    gave it, when the echo was taken out and when an editor overruled it.
    `topic_holds` has the topics a run held back, so computing the slot again
-   gives the same waves. Migration 0030, additive.
+   gives the same waves. A held topic is still computed, so an early signal
+   already shown ebbs as any other; it only cannot rise to a wave. Migration 0030, additive.
 7. **The desk** lists the last 7 days' findings by topic on the Topics tab,
    with a box to restore each. A restored echo, or one an editor placed, is
    never asked about there again.

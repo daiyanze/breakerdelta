@@ -5,7 +5,7 @@
 -- `restored_by`). The answer is never edited. topic_holds: the topics that
 -- may not form a wave in a run, `waiting` for an answer or because the
 -- model says most of their echoes do not belong (`mostly_off`); compute
--- leaves them out of that slot. No text in either.
+-- keeps them echoes in that slot. No text in either.
 -- Migrations only add. docs/schema.md describes them.
 CREATE TABLE IF NOT EXISTS echo_checks (
   topic_id TEXT NOT NULL,
@@ -23,8 +23,8 @@ CREATE TABLE IF NOT EXISTS echo_checks (
   CONSTRAINT echo_checks_belongs CHECK (belongs IN (0, 1))
 );
 
--- The desk's list: the latest echoes found not to belong.
-CREATE INDEX IF NOT EXISTS echo_checks_off ON echo_checks (belongs, at);
+-- The desk's counts and list of the last days' answers.
+CREATE INDEX IF NOT EXISTS echo_checks_at ON echo_checks (at);
 -- Assign reads, by echo, the topics it was taken out of.
 CREATE INDEX IF NOT EXISTS echo_checks_echo ON echo_checks (echo_id);
 

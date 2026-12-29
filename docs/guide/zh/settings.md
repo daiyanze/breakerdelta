@@ -45,7 +45,7 @@ order: 22
 - `belongPerRun`（默认 `6`）：一次运行最多核对多少次。
 - `belongEchoes`（默认 `20`）：一次核对最多问多少条回波。
 - `belongKnown`（默认 `6`）：核对时最多附上多少个已确认属于话题的标题作对照。
-- `belongWaitRuns`（默认 `3`）：`apply` 模式下，话题最多连续等多少次运行的核对结果；超过后不经核对也可以成浪。
+- `belongWaitRuns`（默认 `3`）：`apply` 模式下，话题在没有核对结果时最多等多少次运行；超过后不经核对也可以成浪。
 - `earlyThreshold`（默认 `70`）：还不是浪的话题，关注度分数达到这个值就作为早期信号。设为 `0` 关闭早期信号。
 - `earlyScoresPerRun`（默认 `20`）：一次运行最多为早期候选做多少次关注度调用。
 - `earlyGroups`（默认 `official_blogs`、`gh_releases`、`openrouter`）：只要有一条来自这些分组的回波，话题就是早期候选。
