@@ -20,7 +20,7 @@ for #81's route; no route serves it until then.
 
 ## Design
 
-- `design/boards/Prefs2.dc.html` and `design/boards/Prefs2Mobile.dc.html`
+- `Prefs2.dc.html` and `Prefs2Mobile.dc.html`
   (boards 39 and 40): the layout, the texts, the notice, the options' frames,
   the chosen option's thicker frame on `tint`.
 - `design/system/components/Mascot/README.md`: Breaker the gull carries

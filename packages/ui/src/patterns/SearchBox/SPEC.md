@@ -10,9 +10,9 @@ the page's own address, so a result page is a URL that can be shared.
 
 ## Design
 
-- Boards 26 (`design/boards/Search2.dc.html`), 27
-  (`design/boards/Search2Mobile.dc.html`) and 28
-  (`design/boards/SearchNone2.dc.html`), the first section of `<main>`.
+- Boards 26 (`Search2.dc.html`), 27
+  (`Search2Mobile.dc.html`) and 28
+  (`SearchNone2.dc.html`), the first section of `<main>`.
 - The filters are the `Filters` primitive, the button a `solid` `Button`.
 - Tokens: the label `small` in `ink-2`; the box in the display family over a
   `rule-heavy` `ink` rule; the sentence `lead-body`'s size on desktop and

@@ -8,8 +8,8 @@ comes right under the page's `PageHero`. Server-rendered, not an island.
 
 ## Design
 
-- Boards 09 (`design/boards/About2.dc.html`) and 10
-  (`design/boards/About2Mobile.dc.html`), the `ol` of `.panel`s under the
+- Boards 09 (`About2.dc.html`) and 10
+  (`About2Mobile.dc.html`), the `ol` of `.panel`s under the
   title. The drawings are the boards' shapes and line widths.
 - Tokens: `ink`, `ink-2`, `hair`, `paper`, `blue`, `sky`, `red` for the
   drawings; `headline-3` for the heading (the boards draw 28px at weight

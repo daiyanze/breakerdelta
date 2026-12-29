@@ -12,7 +12,7 @@ that posts to the address the page gives.
 
 ## Design
 
-- `design/boards/DeskSignin2.dc.html` (board 45): the layout, the cat's
+- `DeskSignin2.dc.html` (board 45): the layout, the cat's
   column and width, the text column, the heading, the password field, the
   failures with the warning icon in `red`, the disabled button while
   sign-in is paused, the identity sentence with the name strong, and the

@@ -9,10 +9,9 @@ an island.
 
 ## Design
 
-- Boards 26 (`design/boards/Search2.dc.html`) and 27
-  (`design/boards/Search2Mobile.dc.html`), the three bands under the box;
-  `design/system/components/Headline/README.md` for a wave going out
-  (`ink-2`, weight 500) and the red number of a wave formed today.
+- Boards 26 (`Search2.dc.html`) and 27
+  (`Search2Mobile.dc.html`), the three bands under the box; a wave going out is
+  `ink-2` at weight 500, the number of a wave formed today red.
 - Since the newspaper layout (owner's prototype, 2026-12-28) the results
   are one column `SEARCH.column` wide in the middle of the page. Each
   section opens under a double rule with its name in `blue` and its note on

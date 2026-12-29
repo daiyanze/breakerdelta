@@ -192,8 +192,8 @@ export function LighthouseShape(): JSX.Element {
 }
 
 /**
- * The shore's drawing: a box of 1440 × 200 units (`FOOTER_SCENE.shoreWidth`,
- * `shoreHeight`; one unit a pixel from the two-column breakpoint), the
+ * The shore's drawing: a box of 1440 × 200 units (`FOOTER_SCENE.shoreWidth`;
+ * one unit a pixel from the two-column breakpoint), the
  * page's bottom edge at y 200. The reef's ends are `startRise` and
  * `endRise` high, where `Footer.css` carries it on to the window's edges.
  */

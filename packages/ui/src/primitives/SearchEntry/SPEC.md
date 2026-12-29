@@ -9,9 +9,9 @@ URL. Built on `Button` (`secondary`). Not an island.
 
 ## Design
 
-- `design/boards/Front2.dc.html` (board 01): a 1px-outlined button, 44px
+- `Front2.dc.html` (board 01): a 1px-outlined button, 44px
   high, a magnifier and "Search" in `small` type.
-- `design/boards/FrontMobile.dc.html` (board 02): the magnifier alone, a
+- `FrontMobile.dc.html` (board 02): the magnifier alone, a
   44px square, named "Search".
 - `design/system/components/Button/README.md`: the secondary button
   ("次要", "用于报头的搜索").

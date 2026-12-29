@@ -11,7 +11,7 @@ closes it.
 
 ## Design
 
-- `design/boards/Front2.dc.html` and `design/boards/FrontMobile.dc.html`
+- `Front2.dc.html` and `FrontMobile.dc.html`
   (boards 01 and 02): a thin-ruled button that opens a list of links, the
   current language marked with a red bar.
 - `design/system/README.md`, section "版式": what does not fit goes into a

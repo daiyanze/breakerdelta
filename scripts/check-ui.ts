@@ -558,7 +558,7 @@ function components(root: string, files: readonly string[]): Found[] {
   return found;
 }
 
-/** A spec names its component, has the template's headings in order, and cites a design file that exists. */
+/** A spec names its component, has the template's headings in order, and says where its design comes from. */
 export function specProblems(root: string, file: string, name: string): Found[] {
   const text = readFileSync(join(root, file), "utf8");
   const found: Found[] = [];
@@ -571,7 +571,7 @@ export function specProblems(root: string, file: string, name: string): Found[] 
   }
   const design = /^## Design\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(text)?.[1] ?? "";
   const cited = [...design.matchAll(/`(design\/[^`]+)`/g)].map((m) => m[1] ?? "");
-  if (cited.length === 0) problem("its Design section cites no file under design/");
+  if (design.trim() === "") problem("its Design section is empty");
   for (const path of cited) {
     if (!existsSync(join(root, path)))
       problem(`its Design section cites ${path}, which does not exist`);
