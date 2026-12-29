@@ -14,12 +14,7 @@
  */
 
 import type { Language } from "@bd/contracts";
-import type {
-  DeskNameRefusal,
-  DeskSetupFailure,
-  DeskSignInMethod,
-  DeskSetup as SetupState,
-} from "@bd/ports";
+import type { DeskNameRefusal, DeskSignInMethod, DeskSetup as SetupState } from "@bd/ports";
 import { DeskField, DeskSetup, DeskSetupStatus, type DeskSetupStep } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { Button } from "dicranum";

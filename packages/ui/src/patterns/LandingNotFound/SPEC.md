@@ -12,9 +12,7 @@ site's own 404 uses it too (`apps/web`, owner, 2026-12-28).
 ## Design
 
 - `design/landing/README.md`, "The 404 page": the owner asked for a 404
-  page with both mascots and approved this picture on 2026-12-28. The
-  boards (`design/landing/LandingEn.dc.html` and its siblings) draw no 404
-  page.
+  page with both mascots and approved this picture on 2026-12-28.
 - The picture is the number itself: two fours in `display` at the
   masthead's weight, the zero replaced by `Mascot` `delta` `curled-up`
   (a round sleeping cat reads as the zero), and `breaker` `calling` on the

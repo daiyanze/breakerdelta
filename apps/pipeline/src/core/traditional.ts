@@ -3,15 +3,14 @@
  * Taiwan's wording, when the languages setting has it (owner, 2026-12-14).
  * A summary written without it (before Traditional was turned on) gets a
  * Traditional text converted from the Simplified one with `@bd/zh-hant`, in
- * the same write: a summary's texts (`commit.ts`), a correction's notes
- * (`summary-corrections.ts`) and an imported old summary
- * (`legacy-import.ts`). A Traditional row is a row of its own, never an edit
+ * the same write: a summary's texts (`commit.ts`) and a correction's notes
+ * (`summary-corrections.ts`). A Traditional row is a row of its own, never an edit
  * of the Simplified one (invariant 4).
  *
  * The `traditional` step adds the Traditional row to texts written before
  * this, `TRADITIONAL_BATCH` a run, until none is left: after that it is one
- * read a run that finds nothing. The batch is set here like
- * `LEGACY_BATCH`: it is the size of one catch-up, not a behaviour to tune.
+ * read a run that finds nothing. The batch is set here:
+ * it is the size of one catch-up, not a behaviour to tune.
  */
 import { toTraditional } from "@bd/zh-hant";
 import { sql } from "drizzle-orm";

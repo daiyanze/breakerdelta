@@ -10,7 +10,7 @@ import { sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { dayOf, instant } from "./time.ts";
 
-/** The writer of the import's summaries (`LEGACY_SOURCE` in the pipeline). */
+/** The writer of the import's summaries (ADR 0029). */
 const LEGACY_WRITER = "pre-1.0";
 const LANGS = new Set(["en", "zh", "ja"]);
 

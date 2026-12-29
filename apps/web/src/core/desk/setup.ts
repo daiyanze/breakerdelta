@@ -18,7 +18,6 @@ import type { Language } from "@bd/contracts";
 import type { DeskActions, DeskEditor, DeskSignInMethod } from "@bd/ports";
 import { DESK_PATH } from "../pages/desk.tsx";
 import {
-  deskSetupPage,
   SETTINGS_TAB,
   SETUP_NAME_PATH,
   SETUP_SCAN_PATH,

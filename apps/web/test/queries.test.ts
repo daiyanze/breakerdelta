@@ -20,12 +20,11 @@ import { seaState } from "../../../packages/queries/src/editions.ts";
 import { createDatabaseReadQueries } from "../../../packages/queries/src/index.ts";
 import { narrowBy, rangesIn } from "../../../packages/queries/src/search.ts";
 import { say, WORD_KEYS } from "../../../packages/queries/src/words.ts";
-import { LEGACY_KEY, legacyImportStep } from "../../pipeline/src/core/legacy-import.ts";
 import { syncSources } from "../../pipeline/src/core/sources.ts";
 import { migrate } from "../../pipeline/src/local/migrate.ts";
 import { SEED_START, seedRun } from "../../pipeline/src/local/seed.ts";
 import { LAUNCH_GROUPS, type ListedGroup } from "../../pipeline/src/sources/launch-groups.ts";
-import { d1Limited, memoryBlobs } from "../../pipeline/test/helpers.ts";
+import { d1Limited } from "../../pipeline/test/helpers.ts";
 import { nearestDay } from "../src/core/pages/archive.tsx";
 import { createSite } from "../src/core/site.ts";
 import { en } from "../src/core/strings/en.ts";
@@ -658,36 +657,40 @@ describe("an imported topic (ADR 0029)", () => {
     const sqlite = new SQLite(":memory:");
     migrate(sqlite);
     const db = sqliteDatabase(sqlite);
-    const { blobs, store } = memoryBlobs();
-    const E1 = { id: "2026-11-12-morning", slot: "20261111T2100", at: Date.UTC(2026, 10, 11, 21) };
-    const E2 = { id: "2026-11-12-evening", slot: "20261112T0900", at: Date.UTC(2026, 10, 12, 9) };
-    const texts = (n: string) => [
-      { lang: "zh", title: `旧话题 ${n}`, body: `正文 ${n}` },
-      { lang: "en", title: `Old topic ${n}`, body: `Body ${n}` },
-    ];
-    store.set(
-      LEGACY_KEY,
-      JSON.stringify({
-        source: "pre-1.0",
-        editions: [E1, E2],
-        topics: [
-          {
-            key: "own:old",
-            slug: "old-旧话题",
-            appearances: [
-              { edition: E1.id, texts: texts("one"), links: ["https://a.example.test/1"] },
-              { edition: E2.id, texts: texts("two"), links: ["https://down.example.test/2"] },
-            ],
-          },
-        ],
-      }),
+    // Rows as the import of 2026-12-12 wrote them: one topic in two editions,
+    // whose second text cites a page that no longer answered.
+    const [E1, E2] = [Date.UTC(2026, 10, 11, 21), Date.UTC(2026, 10, 12, 9)];
+    sqlite.run(`INSERT INTO source_groups (id, name, layer, enabled)
+      VALUES ('pre-1.0', 'Breaker Delta before 1.0', 1, 0)`);
+    sqlite.run(
+      `INSERT INTO topics (id, slug, name, state, created_at, formed_at, went_flat_at,
+         imported_from, legacy_slug)
+       VALUES ('tI', 'old-topic-one', 'Old topic one', 'flat', ?1, ?1, ?2, 'pre-1.0', 'old-旧话题')`,
+      [E1, E2 + 4 * DAY],
     );
-    await legacyImportStep({
-      blobs,
-      fetch,
-      fetchTitle: async (url) =>
-        url.includes("down.") ? { ok: false, error: "HTTP 404" } : { ok: true, text: "Page title" },
-    }).run({ slot: "20261119T0500", db: drizzleOver(db), now: () => NOW, outputs: new Map() });
+    sqlite.run(
+      `INSERT INTO echoes (id, url, group_id, title, lang, first_seen_at, first_slot, topic_id)
+       VALUES ('eI', 'https://a.example.test/1', 'pre-1.0', 'Page title', 'und', ?,
+         '20261111T2100', 'tI')`,
+      [E1],
+    );
+    for (const [version, word, slot, at] of [
+      [1, "one", "20261111T2100", E1],
+      [2, "two", "20261112T0900", E2],
+    ] as const) {
+      sqlite.run(
+        `INSERT INTO summaries (id, topic_id, version, status, reason, writer, unverified,
+           source_text_read, risk_flags, slot, created_at)
+         VALUES (?, 'tI', ?, 'published', ?, 'pre-1.0', 1, 0, '[]', ?, ?)`,
+        [`sI${version}`, version, version === 1 ? "formed" : "new_echoes", slot, at],
+      );
+      sqlite.run(
+        `INSERT INTO summary_texts (summary_id, lang, title, body)
+         VALUES (?1, 'zh', ?2, ?3), (?1, 'en', ?4, ?5)`,
+        [`sI${version}`, `旧话题 ${word}`, `正文 ${word}`, `Old topic ${word}`, `Body ${word}`],
+      );
+    }
+    sqlite.run("INSERT INTO summary_evidence (summary_id, echo_id) VALUES ('sI1', 'eI')");
     const q = createDatabaseReadQueries({
       db,
       clock: { now: () => NOW },
