@@ -2,16 +2,8 @@
 import type { JSX } from "dicranum/jsx-runtime";
 import DeskTable, { type DeskTableProps } from "../DeskTable/DeskTable.island.tsx";
 import MailAdd, { type MailAddProps } from "./MailAdd.island.tsx";
-import MailComposer, { type MailComposerProps } from "./MailComposer.island.tsx";
 
 export type { MailAddProps } from "./MailAdd.island.tsx";
-export type {
-  MailComposerAudience,
-  MailComposerProps,
-  MailComposerTemplate,
-  MailDraftValue,
-} from "./MailComposer.island.tsx";
-
 export interface DeskMailNotice {
   text: string;
   alert: boolean;
@@ -37,7 +29,6 @@ export interface DeskMailProps {
     small: string;
     notice?: DeskMailNotice;
   };
-  write: { title: string; note: string; composer: MailComposerProps };
   delivery: {
     title: string;
     note: string;
@@ -395,10 +386,6 @@ export function DeskMail(props: DeskMailProps): JSX.Element {
         </p>
       ) : null}
       <Next {...props.next} off={off} />
-      <section class="DeskMail-block">
-        <Head title={props.write.title} note={props.write.note} />
-        {off ? null : <MailComposer {...props.write.composer} />}
-      </section>
       <Delivery {...props.delivery} />
       <Sends {...props.sends} />
       <Subscribers {...props.subscribers} off={off} />

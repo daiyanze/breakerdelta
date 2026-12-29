@@ -95,12 +95,9 @@ const site = startSite({
   deskMail: {
     mailView: () => pipeline.deskMail.mailView(),
     mailPreviewEdition: (lang) => pipeline.deskMail.mailPreviewEdition(lang),
-    mailPreviewDraft: (draft, lang) => pipeline.deskMail.mailPreviewDraft(draft, lang),
     mailTestEdition: (editor, to, lang) => pipeline.deskMail.mailTestEdition(editor, to, lang),
-    mailTestDraft: (editor, draft, to) => pipeline.deskMail.mailTestDraft(editor, draft, to),
     mailHold: (editor) => pipeline.deskMail.mailHold(editor),
     mailRelease: (editor) => pipeline.deskMail.mailRelease(editor),
-    mailSend: (editor, draft) => pipeline.deskMail.mailSend(editor, draft),
     mailAdd: (editor, add) => pipeline.deskMail.mailAdd(editor, add),
     mailSaveDelivery: (editor, patch, version) =>
       pipeline.deskMail.mailSaveDelivery(editor, patch, version),

@@ -24,10 +24,6 @@ export {
   type DeskMailNotice,
   type DeskMailProps,
   type MailAddProps,
-  type MailComposerAudience,
-  type MailComposerProps,
-  type MailComposerTemplate,
-  type MailDraftValue,
 } from "./DeskMail/DeskMail.tsx";
 export { DeskPreview, type DeskPreviewProps } from "./DeskPreview/DeskPreview.tsx";
 export { DeskRow, type DeskRowControl, type DeskRowProps } from "./DeskRow/DeskRow.tsx";

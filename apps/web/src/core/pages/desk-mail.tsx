@@ -1,12 +1,6 @@
 /** @jsxImportSource dicranum */
 import type { Language } from "@bd/contracts";
-import type {
-  DeskDomainCheck,
-  DeskMailDraft,
-  DeskMailPerson,
-  DeskMailSendLine,
-  DeskMailView,
-} from "@bd/ports";
+import type { DeskDomainCheck, DeskMailPerson, DeskMailSendLine, DeskMailView } from "@bd/ports";
 import {
   DeskMail,
   type DeskMailNotice,
@@ -21,12 +15,11 @@ export const MAIL_PATH = "/admin/tab/mail";
 export const MAIL_EDITION_PATH = "/admin/mail/edition";
 const BACK = "/admin?tab=mail";
 
-export type MailBlock = "nx" | "wr" | "dl" | "sb" | "ad";
+export type MailBlock = "nx" | "dl" | "sb" | "ad";
 
 export interface MailState {
   notice?: DeskMailNotice & { block: MailBlock };
   askTest?: boolean;
-  draft?: DeskMailDraft;
   domain?: DeskDomainCheck;
   find?: string;
   person?: DeskMailPerson | null;
@@ -44,20 +37,6 @@ export interface MailPanel {
 
 const count = (n: number) => n.toLocaleString("en-US");
 
-const TEMPLATE_TEXT = {
-  notice: ["mail.tp1", "mail.td1"],
-  correction: ["mail.tp2", "mail.td2"],
-  announcement: ["mail.tp3", "mail.td3"],
-  letter: ["mail.tp4", "mail.td4"],
-} as const;
-
-const KIND_TEXT = {
-  notice: "mail.kindNotice",
-  correction: "mail.kindCorrection",
-  announcement: "mail.kindAnnouncement",
-  letter: "mail.kindLetter",
-} as const;
-
 const WEEKDAYS = [
   "mail.d1",
   "mail.d2",
@@ -68,15 +47,8 @@ const WEEKDAYS = [
   "mail.d7",
 ] as const;
 
-function languageName(t: Translate, lang: string): string {
-  const label =
-    lang === "zh"
-      ? t("mail.l2", { n: 0 })
-      : lang === "ja"
-        ? t("mail.l3", { n: 0 })
-        : t("mail.l1", { n: 0 });
-  return (label.split(/[,，、]/)[0] ?? label).trim();
-}
+const languageName = (t: Translate, lang: string): string =>
+  t(lang === "zh" ? "mail.l2" : lang === "ja" ? "mail.l3" : "mail.l1");
 
 function clock(at: number, timeZone: string): string {
   return new Intl.DateTimeFormat("en-GB", {
@@ -119,9 +91,7 @@ function sendRow(
           ? t("mail.emo")
           : s.kind === "alert"
             ? t("mail.eal")
-            : s.kind in KIND_TEXT
-              ? t(KIND_TEXT[s.kind as keyof typeof KIND_TEXT], { subject: s.subject ?? "" })
-              : (s.subject ?? s.kind);
+            : (s.subject ?? s.kind);
   const state =
     s.status === "held"
       ? t("mail.s3")
@@ -220,14 +190,9 @@ export function mailTab(t: Translate, lang: Language, panel: MailPanel): JSX.Ele
     state.notice?.block === block
       ? { text: state.notice.text, alert: state.notice.alert }
       : undefined;
-  const sum = (by: Record<string, number>) => Object.values(by).reduce((a, b) => a + b, 0);
-  const all: Record<string, number> = {};
-  for (const by of [view.audience.morning, view.audience.weekly]) {
-    for (const [l, n] of Object.entries(by)) all[l] = (all[l] ?? 0) + n;
-  }
   const keep = { n: "{n}" };
   const notes: { [K in MailBlock]?: DeskMailNotice } = {};
-  for (const b of ["nx", "wr", "dl", "sb", "ad"] as const) {
+  for (const b of ["nx", "dl", "sb", "ad"] as const) {
     const n = notice(b);
     if (n !== undefined) notes[b] = n;
   }
@@ -262,80 +227,6 @@ export function mailTab(t: Translate, lang: Language, panel: MailPanel): JSX.Ele
         : {}),
       small: t("mail.nxn"),
       ...opt("notice", notes.nx),
-    },
-    write: {
-      title: t("mail.wr"),
-      note: t("mail.wrd"),
-      composer: {
-        id: "DeskMail-compose",
-        action: `${MAIL_PATH}/send`,
-        testAction: `${MAIL_PATH}/test`,
-        previewUrl: `${MAIL_PATH}/preview`,
-        text: {
-          template: t("mail.tpl"),
-          to: t("mail.to"),
-          subject: t("mail.sub"),
-          languages: t("mail.languages"),
-          toolbar: t("mail.toolbar"),
-          bold: t("mail.bold"),
-          link: t("mail.lk"),
-          list: t("mail.ls"),
-          linkPrompt: t("mail.linkPrompt"),
-          preview: t("mail.pvl"),
-          previewTitle: t("mail.pvl"),
-          send: t("mail.snd", keep),
-          test: t("mail.ts"),
-          testTo: t("mail.testTo"),
-          testGo: t("mail.testGo"),
-          cancel: t("mail.cancel"),
-          confirm: t("mail.confirm", keep),
-          confirmYes: t("mail.confirmYes"),
-          missing: t("mail.missing", { fields: "{fields}" }),
-          notes: [t("mail.wn1"), t("mail.wn2")],
-        },
-        templates: view.templates.map((tpl) => {
-          const text = TEMPLATE_TEXT[tpl.name as keyof typeof TEMPLATE_TEXT];
-          return {
-            name: tpl.name,
-            label: text === undefined ? tpl.name : t(text[0]),
-            description: text === undefined ? "" : t(text[1]),
-            fields: tpl.fields,
-            required: tpl.required,
-          };
-        }),
-        fields: {
-          headline: t("mail.hl"),
-          message: t("mail.msg"),
-          buttonLabel: t("mail.bl"),
-          buttonHref: t("mail.bk"),
-          wrote: t("mail.wrote"),
-          should: t("mail.should"),
-          greeting: t("mail.greeting"),
-          signoff: t("mail.signoff"),
-        },
-        audiences: [
-          { value: "all", label: t("mail.to1", keep), total: sum(all), byLang: all },
-          {
-            value: "morning",
-            label: t("mail.to2", keep),
-            total: sum(view.audience.morning),
-            byLang: view.audience.morning,
-          },
-          {
-            value: "weekly",
-            label: t("mail.to3", keep),
-            total: sum(view.audience.weekly),
-            byLang: view.audience.weekly,
-          },
-        ],
-        languages: [
-          { lang: "en", label: t("mail.l1", keep) },
-          { lang: "zh", label: t("mail.l2", keep) },
-          { lang: "ja", label: t("mail.l3", keep) },
-        ],
-        ...opt("draft", state.draft),
-        ...opt("notice", notes.wr),
-      },
     },
     delivery: {
       title: t("mail.dl"),

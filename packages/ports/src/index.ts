@@ -160,19 +160,6 @@ export type DeskDeleteResult =
   | { kind: "none" }
   | { kind: "invalid" };
 
-export interface DeskMailDraft {
-  template: string;
-  to: "all" | "morning" | "weekly";
-  subject: string;
-  versions: Record<string, Record<string, string>>;
-}
-
-export interface DeskMailTemplate {
-  name: string;
-  fields: string[];
-  required: string[];
-}
-
 export interface DeskMailSendLine {
   id: string;
   kind: string;
@@ -187,11 +174,6 @@ export interface DeskMailSendLine {
   retrying: number;
 }
 
-export interface DeskMailAudience {
-  morning: Record<string, number>;
-  weekly: Record<string, number>;
-}
-
 export interface DeskMailView {
   available: boolean;
   next: {
@@ -203,8 +185,6 @@ export interface DeskMailView {
     recipients: number;
     held: boolean;
   };
-  templates: DeskMailTemplate[];
-  audience: DeskMailAudience;
   delivery: {
     method: "off" | "smtp" | "cloudflare";
     fromName: string;
@@ -276,12 +256,9 @@ export type DeskDomainCheck =
 export interface DeskMail {
   mailView(): Promise<DeskMailView>;
   mailPreviewEdition(lang: string): Promise<string | null>;
-  mailPreviewDraft(draft: DeskMailDraft, lang: string): Promise<string>;
   mailTestEdition(editor: DeskEditor, to: string, lang: string): Promise<DeskMailResult>;
-  mailTestDraft(editor: DeskEditor, draft: DeskMailDraft, to: string): Promise<DeskMailResult>;
   mailHold(editor: DeskEditor): Promise<DeskMailResult>;
   mailRelease(editor: DeskEditor): Promise<DeskMailResult>;
-  mailSend(editor: DeskEditor, draft: DeskMailDraft): Promise<DeskMailResult>;
   mailAdd(editor: DeskEditor, add: DeskMailAdd): Promise<DeskMailAddResult>;
   mailSaveDelivery(
     editor: DeskEditor,
