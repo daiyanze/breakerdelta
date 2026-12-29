@@ -107,8 +107,14 @@ export interface SubscribeFormProps {
   reports?: {
     /** The group's name: "Send me". */
     legend: string;
-    options: readonly { value: string; label: string }[];
+    /** `note`: how often the report comes, under its name ("Every day"). */
+    options: readonly { value: string; label: string; note?: string }[];
     chosen?: readonly string[];
+    /**
+     * The character a chosen report's postmark carries ("订"), in a language
+     * that has one for "subscribed"; left out, the stamp is a tick.
+     */
+    stamp?: string;
   };
   /** The server's answer to the last post; left out on a page that answers none. */
   answer?: SubscribeAnswer;

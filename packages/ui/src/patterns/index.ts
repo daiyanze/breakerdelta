@@ -19,6 +19,7 @@ export {
 } from "./ChangeRows/ChangeRows.tsx";
 export { Clipping, type ClippingProps } from "./Clipping/Clipping.tsx";
 export { Clippings, type ClippingsItem, type ClippingsProps } from "./Clippings/Clippings.tsx";
+export { Colophon, type ColophonProps } from "./Colophon/Colophon.tsx";
 export {
   type ConsentBarProps,
   default as ConsentBar,

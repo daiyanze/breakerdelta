@@ -14,6 +14,7 @@ import changeRow from "../patterns/ChangeRow/ChangeRow.css" with { type: "text" 
 import changeRows from "../patterns/ChangeRows/ChangeRows.css" with { type: "text" };
 import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
 import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
+import colophon from "../patterns/Colophon/Colophon.css" with { type: "text" };
 import consentBar from "../patterns/ConsentBar/ConsentBar.css" with { type: "text" };
 import dataDesk from "../patterns/DataDesk/DataDesk.css" with { type: "text" };
 import dataLinks from "../patterns/DataLinks/DataLinks.css" with { type: "text" };
@@ -93,6 +94,7 @@ import {
   type CjkLanguage,
   cjkFontFaceCss,
   fontFaceCss,
+  newsprintCss,
   tokensCss,
   typeClassesCss,
 } from "../tokens/index.ts";
@@ -165,6 +167,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   // After the change row's: in the rail its rows are laid out as on phones.
   { path: "patterns/NewsImage/NewsImage.css", layer: "patterns", text: newsImage },
   { path: "patterns/WaveArt/WaveArt.css", layer: "patterns", text: waveArt },
+  { path: "patterns/Colophon/Colophon.css", layer: "patterns", text: colophon },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   // After the page header and the band: the text page sets its first band's rule.
   { path: "patterns/TextPage/TextPage.css", layer: "patterns", text: textPage },
@@ -236,7 +239,7 @@ export function uiCss(): string {
     fontFaceCss(FONTS),
     `@layer tokens {\n${tokensCss()}\n}`,
     ...at("base"),
-    `@layer base {\n${typeClassesCss()}\n}`,
+    `@layer base {\n${typeClassesCss()}\n${newsprintCss()}\n}`,
     ...at("primitives"),
     ...at("patterns"),
     `@layer patterns {\n${papersCss()}\n}`,

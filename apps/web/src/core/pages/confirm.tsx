@@ -110,6 +110,7 @@ async function landing(
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={`${title} · ${meta.siteName}`}
@@ -130,7 +131,7 @@ async function landing(
             home={{ href: pathIn("/", ctx.lang, meta), text: t("confirm.home") }}
           />
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
     headers: HEADERS,

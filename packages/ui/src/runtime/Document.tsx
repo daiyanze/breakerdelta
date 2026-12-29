@@ -41,6 +41,12 @@ export interface DocumentProps {
    * its newspaper theme on `<html>`, where its menus find it too.
    */
   dicra?: true;
+  /**
+   * A newspaper page (owner's prototype, 2026-12-28): black ink on newsprint
+   * and the serif for its text (`newsprintCss`). The reader's pages of
+   * `apps/web` ask for it.
+   */
+  sheet?: true;
   /** More of the `<head>`, after the stylesheet: icons, robots. */
   head?: Child;
   /** Structured data about the page (schema.org), written as JSON-LD by `jsonLd` (#71). */
@@ -98,6 +104,7 @@ export function Document(props: DocumentProps): JSX.Element {
       lang={HTML_LANG[props.lang] ?? props.lang}
       {...(props.theme === undefined ? {} : { "data-theme": props.theme })}
       {...(props.dicra === true ? { "data-ui": "newspaper" } : {})}
+      {...(props.sheet === true ? { "data-sheet": "" } : {})}
     >
       <head>
         <meta charset="utf-8" />

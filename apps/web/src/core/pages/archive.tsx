@@ -120,6 +120,7 @@ export async function archivePage(ctx: RouteContext): Promise<RouteResult> {
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -152,7 +153,7 @@ export async function archivePage(ctx: RouteContext): Promise<RouteResult> {
           />
           <ChangeRows {...archiveList(archive, ctx.lang, meta, t)} />
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
   };

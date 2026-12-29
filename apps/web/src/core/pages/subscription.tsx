@@ -100,6 +100,7 @@ export async function subscriptionPage(
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={`${title} · ${meta.siteName}`}
@@ -182,7 +183,7 @@ export async function subscriptionPage(
             mascot={{ mascot: "breaker", pose: "standing" }}
           />
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
     headers: HEADERS,

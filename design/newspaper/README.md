@@ -25,7 +25,9 @@ section it comes from.
   frame, and with Breaker (the gull) (2026-12-27).
 - The reports to get, in the subscribe form, are three small drawn
   newspapers (daily, weekly, monthly), their stacks one, three and five
-  sheets thick; a chosen one carries a red round stamp with a tick.
+  sheets thick; each says how often it comes, and a chosen one carries a
+  red round stamp with the character for "subscribed" (a tick in the other
+  languages).
 - The stories that do not get a module are briefs: an index by section, a
   wave height, a headline and one sentence each, unlike the main stories
   and easy to scan (2026-12-27).
@@ -35,6 +37,27 @@ section it comes from.
   first "e", Delta on the "D". Under it the dateline with the tear-off
   calendar, then one row of sections.
 - The mascots keep their own colours in the dark theme.
+- The reader's pages are printed in black ink (#191919) on the newsprint
+  grey, in pale ink on near-black at night, and their text is set in the
+  serif, justified where it runs as paragraphs; the small lines (bylines,
+  credits, counts) stay in the sans. The owner pointed at the prototype as
+  the design on 2026-12-29, when the built pages had kept the site's navy
+  and sans. The landing page, the docs, the desk and the emails keep Tide
+  Paper's colours until the owner says otherwise (`NEWSPRINT`,
+  `Document`'s `sheet`).
+- The tools over the name (language, theme) are small and have no frame;
+  the search is a page in the row of sections.
+
+## The colophon
+
+Every reader's page closes with a strip over the footer: a double rule,
+then three parts with thin lines between them. The paper's name and what
+it is; the index of its pages ("本期各版") in two columns, each name
+joined to its page number by a dotted leader; the edition's date, its time
+and how many waves it holds. The prototype also numbered the issue and let
+the reader step to the previous and next edition from the dateline; the
+site keeps no past editions of the front page, so neither is built (the
+back issues are the reports).
 
 ## The sheet
 

@@ -43,7 +43,7 @@ describe("every page uses the band", () => {
         .replace(SKIP_LINK, "")
         .replace(/^<header class="page"><div class="LandingNameplate">[\s\S]*?<\/header>/, "")
         .replace(
-          /^<main class="page" id="main" tabindex="-1">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>|<section class="FrontSheet"[\s\S]*?<\/section>(?=<div class="FrontBlocks">|<p><small>|<\/main>)|<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>|<div class="FrontBlocks">[\s\S]*?<\/div>(?=<p><small>|<\/main>)|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
+          /^<main class="page" id="main" tabindex="-1">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>|<section class="FrontSheet"[\s\S]*?<\/section>(?=<div class="FrontBlocks">|<p><small>|<\/main>)|<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>|<div class="FrontBlocks">[\s\S]*?<\/div>(?=<p><small>|<\/main>)|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<div class="Colophon">[\s\S]*?<\/div><footer class="Footer">[\s\S]*<\/footer>)?$/,
           "",
         );
       expect({ name, outside }).toEqual({ name, outside: "" });
@@ -52,7 +52,7 @@ describe("every page uses the band", () => {
 
   test("each page has its heading and its bands, named by their rail headings", async () => {
     const { placeholder, busy, fresh } = await pages();
-    expect(placeholder).toContain('<html lang="en">');
+    expect(placeholder).toContain('<html lang="en" data-sheet>');
     expect(placeholder).toContain(
       '<h1 class="LandingNameplate-title"><a class="LandingNameplate-home" href="/" aria-label="Breaker Delta">',
     );
@@ -93,9 +93,9 @@ describe("every page uses the band", () => {
       expect(html).toContain(
         '</details></div><bd-island name="ThemeSwitch" props="{&quot;toDark&quot;:&quot;Switch to dark mode&quot;,&quot;toLight&quot;:&quot;Switch to light mode&quot;}"><button type="button" class="ThemeSwitch">',
       );
-      // In the date strip, before the search link (#109).
+      // The last of the tools: the search is in the row of sections (owner's prototype, 2026-12-28).
       expect(html).toContain(
-        '<span class="ThemeSwitch-name ThemeSwitch-to-dark">Switch to dark mode</span><span class="ThemeSwitch-name ThemeSwitch-to-light">Switch to light mode</span></button></bd-island><span class="SearchEntry">',
+        '<span class="ThemeSwitch-name ThemeSwitch-to-dark">Switch to dark mode</span><span class="ThemeSwitch-name ThemeSwitch-to-light">Switch to light mode</span></button></bd-island></div>',
       );
     }
     // Its names come from the string tables (#107), so they follow the page's language.
@@ -128,15 +128,15 @@ describe("the nameplate's tools and dateline", () => {
     expect(busy).not.toContain("DateStrip");
   });
 
-  test("the row's tools are the language menu, the theme switch and the search link in the page's language", async () => {
+  test("the row's tools are the language menu and the theme switch; the search is a section, in the page's language", async () => {
     const html = await front(createFixtureReadQueries("busy"), "ja");
     const at = html.indexOf('<div class="LandingNameplate-tools">');
     const tools = html.slice(at, html.indexOf("<h1", at));
     expect(tools).toStartWith('<div class="LandingNameplate-tools"><div class="LanguageMenu">');
     expect(tools).toContain('</details></div><bd-island name="ThemeSwitch"');
-    expect(tools).toContain('</bd-island><span class="SearchEntry"><a class="Button');
-    expect(tools).toContain('href="/ja/search"');
-    expect(tools).toContain('<span class="SearchEntry-label">検索</span></a></span></div>');
+    expect(tools).toEndWith("</bd-island></div>");
+    expect(tools).not.toContain("SearchEntry");
+    expect(html).toContain('<a class="LandingNameplate-link" href="/ja/search">検索</a></nav>');
   });
 });
 
@@ -218,7 +218,12 @@ describe("the footer", () => {
   test("the busy set sends email, so its footer has the form; fresh and quiet do not", async () => {
     const busy = await front(createFixtureReadQueries("busy"));
     expect(busy).toContain(
-      '</main><footer class="Footer"><div class="Footer-text"><div class="Footer-columns">',
+      '</div><footer class="Footer"><div class="Footer-text"><div class="Footer-columns">',
+    );
+    // Over it, the colophon: the paper's pages by number, and the edition.
+    expect(busy).toContain('</main><div class="Colophon"><p class="Colophon-part">');
+    expect(busy).toContain(
+      '<a class="Colophon-link" href="/data">Data</a><span class="Colophon-leader" aria-hidden="true"></span><span>Page 11</span>',
     );
     expect(busy).toContain(
       '<div class="Footer-top" id="subscribe"><bd-island name="SubscribeForm"',
@@ -227,7 +232,7 @@ describe("the footer", () => {
     expect(busy).toContain(">The new waves, by email.</label>");
     for (const set of ["fresh", "quiet"] as const) {
       const html = await front(createFixtureReadQueries(set));
-      expect(html).toContain('</main><footer class="Footer"><div class="Footer-text">');
+      expect(html).toContain('</div><footer class="Footer"><div class="Footer-text">');
       expect(html).not.toContain("Footer-top");
       expect(html).not.toContain("<form");
     }

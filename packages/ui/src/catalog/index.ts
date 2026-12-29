@@ -18,6 +18,7 @@ import changeRowStates from "../patterns/ChangeRow/ChangeRow.states.tsx";
 import changeRowsStates from "../patterns/ChangeRows/ChangeRows.states.tsx";
 import clippingStates from "../patterns/Clipping/Clipping.states.tsx";
 import clippingsStates from "../patterns/Clippings/Clippings.states.tsx";
+import colophonStates from "../patterns/Colophon/Colophon.states.tsx";
 import consentBarStates from "../patterns/ConsentBar/ConsentBar.states.tsx";
 import dataDeskStates from "../patterns/DataDesk/DataDesk.states.tsx";
 import dataLinksStates from "../patterns/DataLinks/DataLinks.states.tsx";
@@ -164,6 +165,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("NewsstandCat", "patterns", newsstandCatStates),
   entry("ConsentBar", "patterns", consentBarStates),
   entry("NextEdition", "patterns", nextEditionStates),
+  entry("Colophon", "patterns", colophonStates),
   entry("PageHero", "patterns", pageHeroStates),
   entry("TextPage", "patterns", textPageStates),
   entry("DocsPage", "patterns", docsPageStates),

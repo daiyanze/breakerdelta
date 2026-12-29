@@ -286,6 +286,7 @@ export async function reportsPage(ctx: RouteContext): Promise<RouteResult> {
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -320,7 +321,7 @@ export async function reportsPage(ctx: RouteContext): Promise<RouteResult> {
             </p>
           )}
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
   };
@@ -415,6 +416,7 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
   return {
     document: (
       <Document
+        sheet
         lang={ctx.lang}
         skip={t("skip.main")}
         title={title}
@@ -501,7 +503,7 @@ export async function reportPage(ctx: RouteContext): Promise<RouteResult> {
                 })}
           />
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(ctx, meta, edition)}
       </Document>
     ),
   };

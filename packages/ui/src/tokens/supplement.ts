@@ -1802,3 +1802,22 @@ export const ISSUE_CALENDAR = {
   cell: "112px",
   day: "44px",
 } as const;
+
+/**
+ * The newspaper pages' own ink (owner's prototype, 2026-12-28; confirmed
+ * 2026-12-29: "the latest prototype" is the design, and the built pages
+ * had kept the site's navy). A reader's page of `apps/web` is printed in
+ * black on newsprint, and at night in pale ink on near-black; the landing
+ * page, the docs, the desk and the emails keep Tide Paper's colours
+ * (coordinator, 2026-12-29, until the owner says otherwise). Each replaces
+ * the token of the same name on a page that asks for it (`<html
+ * data-sheet>`, `Document`'s `sheet`). The mascots keep their own colours.
+ */
+export const NEWSPRINT = {
+  paper: { light: "#E2E0DA", dark: "#14171C" },
+  ink: { light: "#191919", dark: "#E9E6DD" },
+  "ink-2": { light: "#4C4C4C", dark: "#A8AAA7" },
+  hair: { light: "#8D8B85", dark: "#4B5058" },
+  tint: { light: "#D5D3CC", dark: "#232830" },
+  solid: { light: "#191919", dark: "#0B0D10" },
+} as const;

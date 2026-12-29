@@ -215,4 +215,33 @@
   .LandingNameplate-link[aria-current] {
     box-shadow: inset 0 calc(var(--rule-heavy) * -1) 0 var(--red);
   }
+
+  /*
+   * On a newspaper page (`<html data-sheet>`; owner's prototype, 2026-12-28)
+   * the tools are small and have no frame, and the row of sections is set in
+   * the paper's black: the current one is underlined in ink, not in red.
+   */
+  :root[data-sheet] .LandingNameplate-tools {
+    gap: 0;
+    font-family: var(--font-ui);
+    font-size: var(--type-label-size);
+  }
+
+  :root[data-sheet] .LandingNameplate-tools :is(.ThemeSwitch, .LanguageMenu-button) {
+    border-color: transparent;
+    font-weight: normal;
+  }
+
+  :root[data-sheet] .LandingNameplate-tools .LanguageMenu {
+    padding-block: 0;
+    font-size: var(--type-label-size);
+  }
+
+  :root[data-sheet] .LandingNameplate-dateline {
+    font-size: var(--type-label-size);
+  }
+
+  :root[data-sheet] .LandingNameplate-link[aria-current] {
+    box-shadow: inset 0 calc(var(--rule-thin) * -2) 0 var(--ink);
+  }
 }
