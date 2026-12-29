@@ -182,9 +182,9 @@ describe("a report's page (owner, 2026-12-22)", () => {
         earlier: "2026-11-17",
         later: "2026-12-01",
         archive: [
-          { period: "2026-12-01", lead },
-          { period: "2026-11-19", lead },
-          { period: "2026-11-17", lead: null },
+          { period: "2026-12-01", lead, waveCount: 3, peak: 40 },
+          { period: "2026-11-19", lead, waveCount: 16, peak: 196 },
+          { period: "2026-11-17", lead: null, waveCount: 0, peak: null },
         ],
       }),
     };
@@ -285,15 +285,19 @@ describe("a report's page (owner, 2026-12-22)", () => {
   test("the calendar's months: every period the archives name, newest first; a week in two months is in both", () => {
     const t = translator("en");
     const lead = null;
+    const none = { lead, waveCount: 0, peak: null };
     const months = issueMonths(
       [
         {
           kind: "daily",
           period: "2026-12-02",
-          archive: ["2026-12-02", "2026-12-01", "2026-11-30"].map((period) => ({ period, lead })),
+          archive: ["2026-12-02", "2026-12-01", "2026-11-30"].map((period) => ({
+            period,
+            ...none,
+          })),
         },
-        { kind: "weekly", period: "2026-11-30", archive: [{ period: "2026-11-30", lead }] },
-        { kind: "monthly", period: "2026-12", archive: [{ period: "2026-10", lead }] },
+        { kind: "weekly", period: "2026-11-30", archive: [{ period: "2026-11-30", ...none }] },
+        { kind: "monthly", period: "2026-12", archive: [{ period: "2026-10", ...none }] },
       ],
       "en",
       t,
@@ -328,15 +332,19 @@ describe("a report's page (owner, 2026-12-22)", () => {
     expect(["2026-11-16", "2026-12-28", "2027-01-04", "2024-12-30"].map(weekNumber)).toEqual([
       47, 53, 1, 1,
     ]);
-    // The figures are the report's own period's: the page has read no other.
+    // Every period has its figures; the report's own period takes the report's.
     const counted = issueMonths(
       [
         {
           kind: "daily",
           period: "2026-12-02",
-          archive: ["2026-12-02", "2026-12-01"].map((period) => ({ period, lead })),
+          // The first of December has its entry's own figures; the report's day, the report's.
+          archive: [
+            { period: "2026-12-02", lead, waveCount: 13, peak: 70 },
+            { period: "2026-12-01", lead, waveCount: 9, peak: 41.4 },
+          ],
           waveCount: 12,
-          waves: [{ peak: 74.6 }] as Report["waves"],
+          waves: [{ peak: 74.6 }] as unknown as Report["waves"],
         },
       ],
       "en",
@@ -344,7 +352,7 @@ describe("a report's page (owner, 2026-12-22)", () => {
       (kind, period) => `/${kind}/${period}`,
     );
     expect(counted[0]?.weeks[0]?.days.slice(1, 3).map((d) => d?.report?.note)).toEqual([
-      undefined,
+      "9 waves, tallest 41",
       "12 waves, tallest 75",
     ]);
   });
