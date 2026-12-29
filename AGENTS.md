@@ -58,7 +58,7 @@ bun run docs         # the docs site, locally (ADR 0028)
   `primitives`, `patterns`, each importing only the ones before it, and the
   areas `styles`, `catalog`, `build`. `tokens` is the only reader of
   `design/system/tokens.json`. `runtime` holds `Document` and
-  `renderDocument`, the one place HTML text is made (dicra's JSX, ADR 0046, rendered on the
+  `renderDocument`, the one place HTML text is made (dicranum's JSX, ADR 0046, rendered on the
   server, so escaping is the renderer's). Imports no app. See its README.
 - `packages/queries` - the read query layer (#57, ADR 0024): the read
   contracts' `ReadQueries` over the Database port. Never writes. The site
@@ -77,7 +77,7 @@ bun run docs         # the docs site, locally (ADR 0028)
   and the desk's mail and subscriber actions are done by `apps/pipeline`
   over the service binding (ADR 0009, 0010). Its routes are
   a table of `URLPattern`s (`src/core/routes.ts`); a route reads through the
-  read contracts and returns a dicra document (`src/core/pages`) or a
+  read contracts and returns a dicranum document (`src/core/pages`) or a
   `Response`. It holds no component of its own.
 - `apps/landing` - the official root domain's landing page (ADR 0026), not
   part of an instance: no database; it reads a beat's public read API only.
@@ -109,7 +109,7 @@ imports and relative imports; see "What enforces each rule" for what it does
 not cover.
 
 UI components are built from the Tide Paper design system. No third-party
-component library but dicra, the owner's own framework, which renders every
+component library but dicranum, the owner's own framework, which renders every
 page and island (ADR 0046). An instance (`apps/web`) has no landing page: `/` is its
 front page (ADR 0015). The official root domain's landing page is a separate
 app, not part of an instance (ADR 0026).
