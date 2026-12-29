@@ -35,9 +35,9 @@ describe("the sources page, issue 136", () => {
     expect(started).toBeGreaterThan(-1);
     expect(spread).toBeGreaterThan(started);
     const firstHand = html.slice(started, spread);
-    expect(firstHand).toContain('href="/sources/hackernews"');
-    expect(firstHand).not.toContain('href="/sources/google_news"');
-    expect(html.slice(spread)).toContain('href="/sources/google_news"');
+    expect(firstHand.match(/<li class="SourceList-item">/g)?.length).toBeGreaterThan(0);
+    expect(html.slice(spread)).toContain('<li class="SourceList-item">');
+    expect(html).not.toContain('href="/sources/');
     expect(html.match(/<li class="SourceList-item">/g)).toHaveLength(8);
   });
 
@@ -116,95 +116,22 @@ describe("the sources page, issue 136", () => {
     expect(html).not.toMatch(/class="SourceRow-value" width="[1-9]/);
   });
 
-  test("in Japanese, the strings and the links are the language's", async () => {
+  test("in Japanese, the strings are the language's", async () => {
     const html = await page(busy(), "/ja/data");
     expect(html).toContain("どこに耳を澄ませているか。");
-    expect(html).toContain('href="/ja/sources/official_blogs"');
     expect(html).toContain("11:00 から失敗");
   });
 });
 
-describe("a source group's page, issue 136", () => {
-  test("the header: breadcrumb, the large tile and name as the one h1, and the status figure", async () => {
-    const html = await page(busy(), "/sources/google_news");
-    expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain('<a class="SourceHeader-home" href="/data#sources">Sources</a>');
-    expect(html).toContain('aria-current="page">Where they spread</span>');
-    expect(html).toContain('<span class="SourceTile" data-size="large">');
-    expect(html).toContain(
-      '<span class="SourceHeader-value" data-problem>Failing since 11:00</span><span class="SourceHeader-label">last scan 10:00</span>',
-    );
-    expect(html).toContain(
-      '<p class="SourceHeader-text">Topic feeds. A publisher, company or community counts as one source, whichever group carries it.</p>',
-    );
-  });
-
-  test("its scans, in a strip with the counts in words", async () => {
-    const html = await page(busy(), "/sources/google_news");
-    expect(html).toContain('aria-label="The last 48 scans: 44 reported, 0 late, 4 missed"');
-    expect(html).toContain("44 reported, 0 late and 4 missed.");
-  });
-
-  test("its echoes today, each linking to the original, and the waves it took part in", async () => {
-    const q = busy();
-    const detail = await q.source("official_blogs");
-    const html = await page(q, "/sources/official_blogs");
-    expect(html.match(/<a class="SourceEchoes-row"/g)).toHaveLength(
-      detail?.recentEchoes.length ?? -1,
-    );
-    expect(html).toContain(
-      '<a class="SourceEchoes-row" href="https://official-blogs.example/item/41098"><time class="SourceEchoes-time" datetime="2026-11-19T13:20:00+09:00">13:20</time>',
-    );
-    expect(html).toContain("Seeks a second source");
-    expect(html).toContain("Part of Open-weights model, 126");
-    expect(html).toContain('<h2 id="band-waves" class="Band-name">Waves it took part in</h2>');
-    expect(html).toContain("It was the first source, Nov 19.");
-    expect(html).toContain("It joined as source 2, Nov 17.");
-    expect(html).not.toContain("Band-link");
-  });
-
-  test("before its first scan: no strip, a sentence, and no waves band", async () => {
-    const html = await page(createFixtureReadQueries("fresh"), "/sources/hackernews");
-    expect(html).toContain("It has not been scanned yet.");
-    expect(html).not.toContain("ScanHistory-strip");
-    expect(html).toContain('<span class="SourceHeader-label">no scan yet</span>');
-    expect(html).not.toContain('id="band-waves"');
-  });
-
-  test("who is inside: every member name, in the read model's order, last on the page (boards 22 and 23)", async () => {
-    const q = busy();
-    const detail = await q.source("official_blogs");
-    const html = await page(q, "/sources/official_blogs");
-    expect(html).toContain('<h2 id="band-inside" class="Band-name">Who is inside</h2>');
-    expect(html).toContain("17 names.");
-    const names = [...html.matchAll(/<li class="SourceMembers-item">([^<]*)<\/li>/g)].map(
-      (m) => m[1],
-    );
-    expect(names).toEqual(detail?.memberNames ?? []);
-    expect(html.indexOf('id="band-inside"')).toBeGreaterThan(html.indexOf('id="band-waves"'));
-  });
-
-  test("who is inside, in Japanese: the band's text is the language's, the names stay", async () => {
-    const html = await page(busy(), "/ja/sources/google_news");
-    expect(html).toContain("中にいるのは");
-    expect(html).toContain("2 件。");
-    expect(html).toContain('<li class="SourceMembers-item">Artificial intelligence</li>');
-  });
-
-  test("a group with no member names has no 'Who is inside' band; its waves band stays", async () => {
-    const q = busy();
-    const detail = await q.source("official_blogs");
-    if (detail === null) throw new Error("the busy fixtures have official_blogs");
-    const html = await page(
-      { ...q, source: async () => ({ ...detail, memberNames: [] }) },
-      "/sources/official_blogs",
-    );
-    expect(html).not.toContain('id="band-inside"');
-    expect(html).not.toContain("SourceMembers");
-    expect(html).toContain('<h2 id="band-waves" class="Band-name">Waves it took part in</h2>');
-  });
-
-  test("a group the read model does not know is a 404", async () => {
-    expect((await get(busy(), "/sources/nobody")).status).toBe(404);
+describe("a source group's old address (owner, 2026-12-29)", () => {
+  test("goes to the sources on the data page for good, whatever the group", async () => {
+    const site = createSite(() => busy());
+    for (const [path, to] of [
+      ["/sources/hackernews", "/data#sources"],
+      ["/ja/sources/no-such-group", "/ja/data#sources"],
+    ]) {
+      const res = await site.fetch(new Request(`http://x${path}`));
+      expect([path, res.status, res.headers.get("location")]).toEqual([path, 301, to]);
+    }
   });
 });

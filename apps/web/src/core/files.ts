@@ -21,7 +21,7 @@ import { ARCHIVE_PATH } from "./pages/archive-path.ts";
 import { headline } from "./pages/front.tsx";
 import { REPORTS_PATH } from "./pages/reports-path.ts";
 import { SEARCH_PATH } from "./pages/search.tsx";
-import { DATA_PATH, sourcePath } from "./pages/sources.tsx";
+import { DATA_PATH } from "./pages/sources.tsx";
 import { topicPath } from "./pages/topic.tsx";
 import { translator } from "./strings/index.ts";
 
@@ -147,21 +147,17 @@ export async function serveFeed(
  * the sources list. Search is left out: its results are not pages to
  * index.
  *
- * It reads two lists and no page: on Cloudflare a Worker invocation may
- * send D1 only so many statements, and a topic page takes about 25 and a
- * source page about 10, so reading every one took the sitemap past the
- * limit once a day held some 80 waves (it answered 500). Each listed
- * group has a page, and a ranked topic has one unless the desk merged it
+ * It reads one list and no page: on Cloudflare a Worker invocation may
+ * send D1 only so many statements, and a topic page takes about 25, so
+ * reading every one took the sitemap past the limit once a day held some
+ * 80 waves (it answered 500). The source groups have no page of their own
+ * (owner, 2026-12-29). A ranked topic has one unless the desk merged it
  * after the run: that address redirects to the topic it went into, which
  * a crawler follows.
  */
 async function sitemapPages(queries: ReadQueries): Promise<string[]> {
-  const [edition, sources] = await Promise.all([queries.edition(), queries.sources()]);
-  return [
-    ...SECTIONS,
-    ...(edition?.ranking ?? []).map((row) => topicPath(row.slug)),
-    ...sources.groups.map((group) => sourcePath(group.id)),
-  ];
+  const edition = await queries.edition();
+  return [...SECTIONS, ...(edition?.ranking ?? []).map((row) => topicPath(row.slug))];
 }
 
 /**

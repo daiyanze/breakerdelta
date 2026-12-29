@@ -185,3 +185,15 @@ who reports early, how long a story stays warm, how a story spread, and
 the table's echoes by day. An echo's time is when the site scanned it,
 which the page says. Not built: the prototype's counts by company (no
 rule names a company yet) and by publisher (a source here is a group).
+
+## What was taken off (owner, 2026-12-29)
+
+The owner: "we build to the new layout, the old is deleted". Taken off:
+the components no page showed any more (`FrontBlocks`, `Newsstand`,
+`BackIssues`, `NewsstandCat`, `EditionPaper`, `NextEdition`, `Headline`,
+`WaveLife`, `FirstSeen`, `NextWaves`), and a source group's own page with
+its components (`SourceHeader`, `ScanHistory`, `SourceEchoes`,
+`SourceMembers`, `RelatedWaves`): `/sources/<group>` goes to the sources
+on the data page for good, and a group's name there is plain text. The
+old addresses keep their redirects. `life.ts` (the chart's curve) lives
+in `WavePeek` now.

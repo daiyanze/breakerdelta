@@ -15,14 +15,7 @@
  * the summary's titles.
  */
 import type { Language, RankRow, SiteMeta, TopicPage } from "@bd/contracts";
-import {
-  FirstSeen,
-  StorySheet,
-  TopicHeader,
-  type TopicHeaderProps,
-  type TopicNoteRun,
-  WaveLife,
-} from "@bd/ui/patterns";
+import { StorySheet, TopicHeader, type TopicHeaderProps, type TopicNoteRun } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { topicTag } from "../cache.ts";
 import { cardPath } from "../card-path.ts";

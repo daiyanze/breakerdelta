@@ -12,7 +12,6 @@
  */
 import { type JSX, jsx } from "dicra/jsx-runtime";
 import aboutComicStates from "../patterns/AboutComic/AboutComic.states.tsx";
-import backIssuesStates from "../patterns/BackIssues/BackIssues.states.tsx";
 import bandStates from "../patterns/Band/Band.states.tsx";
 import changeRowStates from "../patterns/ChangeRow/ChangeRow.states.tsx";
 import changeRowsStates from "../patterns/ChangeRows/ChangeRows.states.tsx";
@@ -36,13 +35,9 @@ import deskTableStates from "../patterns/DeskTable/DeskTable.states.tsx";
 import deskTabsStates from "../patterns/DeskTabs/DeskTabs.states.tsx";
 import docsPageStates from "../patterns/DocsPage/DocsPage.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
-import editionPaperStates from "../patterns/EditionPaper/EditionPaper.states.tsx";
 import emptyStateStates from "../patterns/EmptyState/EmptyState.states.tsx";
-import firstSeenStates from "../patterns/FirstSeen/FirstSeen.states.tsx";
 import footerStates from "../patterns/Footer/Footer.states.tsx";
-import frontBlocksStates from "../patterns/FrontBlocks/FrontBlocks.states.tsx";
 import frontSheetStates from "../patterns/FrontSheet/FrontSheet.states.tsx";
-import headlineStates from "../patterns/Headline/Headline.states.tsx";
 import independentSourcesStates from "../patterns/IndependentSources/IndependentSources.states.tsx";
 import issueCalendarStates from "../patterns/IssueCalendar/IssueCalendar.states.tsx";
 import landingFrontStates from "../patterns/LandingFront/LandingFront.states.tsx";
@@ -53,22 +48,13 @@ import mailAnswerStates from "../patterns/MailAnswer/MailAnswer.states.tsx";
 import mascotStates from "../patterns/Mascot/Mascot.states.tsx";
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
 import newsImageStates from "../patterns/NewsImage/NewsImage.states.tsx";
-import newsstandStates from "../patterns/Newsstand/Newsstand.states.tsx";
-import newsstandCatStates from "../patterns/NewsstandCat/NewsstandCat.states.tsx";
-import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
-import nextWavesStates from "../patterns/NextWaves/NextWaves.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
-import relatedWavesStates from "../patterns/RelatedWaves/RelatedWaves.states.tsx";
 import reportIssueStates from "../patterns/ReportIssue/ReportIssue.states.tsx";
 import runYourOwnStates from "../patterns/RunYourOwn/RunYourOwn.states.tsx";
-import scanHistoryStates from "../patterns/ScanHistory/ScanHistory.states.tsx";
 import searchBoxStates from "../patterns/SearchBox/SearchBox.states.tsx";
 import searchNoneStates from "../patterns/SearchNone/SearchNone.states.tsx";
 import searchResultsStates from "../patterns/SearchResults/SearchResults.states.tsx";
-import sourceEchoesStates from "../patterns/SourceEchoes/SourceEchoes.states.tsx";
-import sourceHeaderStates from "../patterns/SourceHeader/SourceHeader.states.tsx";
 import sourceListStates from "../patterns/SourceList/SourceList.states.tsx";
-import sourceMembersStates from "../patterns/SourceMembers/SourceMembers.states.tsx";
 import sourceRowStates from "../patterns/SourceRow/SourceRow.states.tsx";
 import sourceTileStates from "../patterns/SourceTile/SourceTile.states.tsx";
 import storySheetStates from "../patterns/StorySheet/StorySheet.states.tsx";
@@ -78,7 +64,6 @@ import textPageStates from "../patterns/TextPage/TextPage.states.tsx";
 import topicHeaderStates from "../patterns/TopicHeader/TopicHeader.states.tsx";
 import waveArtStates from "../patterns/WaveArt/WaveArt.states.tsx";
 import waveHeightStates from "../patterns/WaveHeight/WaveHeight.states.tsx";
-import waveLifeStates from "../patterns/WaveLife/WaveLife.states.tsx";
 import wavePeekStates from "../patterns/WavePeek/WavePeek.states.tsx";
 import whatHappenedStates from "../patterns/WhatHappened/WhatHappened.states.tsx";
 import whoDoesWhatStates from "../patterns/WhoDoesWhat/WhoDoesWhat.states.tsx";
@@ -138,16 +123,13 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Notice", "primitives", noticeStates),
   entry("SearchEntry", "primitives", searchEntryStates),
   entry("ThemeSwitch", "primitives", themeSwitchStates),
-  entry("BackIssues", "patterns", backIssuesStates),
   entry("Band", "patterns", bandStates),
   entry("ChangeRow", "patterns", changeRowStates),
   entry("ChangeRows", "patterns", changeRowsStates),
   entry("Clipping", "patterns", clippingStates),
   entry("Clippings", "patterns", clippingsStates),
   entry("EchoStack", "patterns", echoStackStates),
-  entry("EditionPaper", "patterns", editionPaperStates),
   entry("EmptyState", "patterns", emptyStateStates),
-  entry("Headline", "patterns", headlineStates),
   entry("FrontSheet", "patterns", frontSheetStates),
   entry("StorySheet", "patterns", storySheetStates),
   entry("IssueCalendar", "patterns", issueCalendarStates),
@@ -159,27 +141,18 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Masthead", "patterns", mastheadStates),
   entry("NewsImage", "patterns", newsImageStates),
   entry("WaveArt", "patterns", waveArtStates),
-  entry("FrontBlocks", "patterns", frontBlocksStates),
   entry("ReportIssue", "patterns", reportIssueStates),
-  entry("Newsstand", "patterns", newsstandStates),
-  entry("NewsstandCat", "patterns", newsstandCatStates),
   entry("ConsentBar", "patterns", consentBarStates),
-  entry("NextEdition", "patterns", nextEditionStates),
   entry("Colophon", "patterns", colophonStates),
   entry("PageHero", "patterns", pageHeroStates),
   entry("TextPage", "patterns", textPageStates),
   entry("DocsPage", "patterns", docsPageStates),
-  entry("RelatedWaves", "patterns", relatedWavesStates),
   entry("SearchBox", "patterns", searchBoxStates),
   entry("SearchNone", "patterns", searchNoneStates),
   entry("SearchResults", "patterns", searchResultsStates),
   entry("SourceTile", "patterns", sourceTileStates),
   entry("SourceRow", "patterns", sourceRowStates),
   entry("SourceList", "patterns", sourceListStates),
-  entry("SourceHeader", "patterns", sourceHeaderStates),
-  entry("ScanHistory", "patterns", scanHistoryStates),
-  entry("SourceEchoes", "patterns", sourceEchoesStates),
-  entry("SourceMembers", "patterns", sourceMembersStates),
   entry("AboutComic", "patterns", aboutComicStates),
   entry("WaveHeight", "patterns", waveHeightStates),
   entry("IndependentSources", "patterns", independentSourcesStates),
@@ -192,9 +165,6 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("MailAnswer", "patterns", mailAnswerStates),
   entry("SubscriptionPrefs", "patterns", subscriptionPrefsStates),
   entry("TopicHeader", "patterns", topicHeaderStates),
-  entry("FirstSeen", "patterns", firstSeenStates),
-  entry("NextWaves", "patterns", nextWavesStates),
-  entry("WaveLife", "patterns", waveLifeStates),
   entry("WavePeek", "patterns", wavePeekStates),
   entry("WhatHappened", "patterns", whatHappenedStates),
   entry("DeskBar", "patterns", deskBarStates),
