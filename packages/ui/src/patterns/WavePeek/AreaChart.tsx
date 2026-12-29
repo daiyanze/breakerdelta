@@ -1,11 +1,11 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A wave's small area chart (owner, 2026-12-22): pale water under one blue
  * line, `--wave-peek-area` high and as wide as its own proportions. The
  * number beside it says the same, so it is hidden from a screen reader.
  * Shared by `WavePeek` and the blocks whose charts only show.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import type { Area } from "./area.ts";
 
 export interface AreaChartProps {

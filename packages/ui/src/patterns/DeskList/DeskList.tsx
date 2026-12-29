@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A list on the desk (#140, board 24): the summary providers in the order
  * they are tried, the topics a search found, a topic's recent corrections,
@@ -11,7 +11,7 @@
  * the title's own language (a topic's title may be in another). Styles:
  * `DeskList.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Button } from "../../primitives/index.ts";
 
 export interface DeskListItem {

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A wave's small area chart that tells what is under it (owner,
  * 2026-12-22): with a mouse over it, or after a tap or Enter, a mark stands
@@ -13,7 +13,7 @@
  * echoes cannot be read, the height is still told. It imports `island.ts`
  * and pure files only, so the renderer never reaches its bundle.
  */
-import { computed, effect, listen, onCleanup, signal } from "dicra";
+import { computed, effect, listen, onCleanup, signal } from "dicranum";
 import { island } from "../../runtime/island.ts";
 import { AreaChart } from "./AreaChart.tsx";
 import type { Area } from "./area.ts";

@@ -1,12 +1,12 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A search field over a long list of settings rows (ADR 0046, step 3): the
  * source groups. It hides the rows whose name does not hold what was typed;
  * they stay in the form, so saving sends every one of them. Without script
  * the field does nothing, so it shows only once the island runs.
  */
-import { effect, type Filter, onMount, signal, TextFilter } from "dicra";
-import type { JSX } from "dicra/jsx-runtime";
+import { effect, type Filter, onMount, signal, TextFilter } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import { island } from "../../runtime/island.ts";
 import { type DataDeskWords, fill, filterWordsOf } from "../DataDesk/words.ts";
 

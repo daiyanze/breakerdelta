@@ -1,5 +1,5 @@
-/** @jsxImportSource dicra */
-import type { JSX } from "dicra/jsx-runtime";
+/** @jsxImportSource dicranum */
+import type { JSX } from "dicranum/jsx-runtime";
 import { states } from "../../runtime/index.ts";
 import { DeskSetup, type DeskSetupProps, DeskSetupStatus } from "./DeskSetup.tsx";
 

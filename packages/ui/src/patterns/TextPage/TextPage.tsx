@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A long text page (#150, boards 41 to 43: privacy, terms): the page
  * header (`PageHero`: a large title and a one-sentence summary beside it),
@@ -10,7 +10,7 @@
  * passes finished text; nothing here runs a script. Styles:
  * `TextPage.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import CopyLink from "../../primitives/CopyLink/CopyLink.island.tsx";
 import { Band } from "../Band/Band.tsx";
 import { PageHero } from "../PageHero/PageHero.tsx";

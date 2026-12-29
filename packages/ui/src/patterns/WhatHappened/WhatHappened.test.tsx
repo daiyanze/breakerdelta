@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
 import whatHappenedStates from "./WhatHappened.states.tsx";

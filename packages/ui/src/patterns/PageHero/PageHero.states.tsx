@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { FilterItem, FiltersProps } from "../../primitives/Filters/Filters.tsx";
 import { states } from "../../runtime/index.ts";
 import { PageHero } from "./PageHero.tsx";

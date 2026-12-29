@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { states } from "../../runtime/index.ts";
 import dataDeskStates from "../DataDesk/DataDesk.states.tsx";
 import DeskTable, { type DeskTableProps } from "./DeskTable.island.tsx";

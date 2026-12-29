@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The desk's first-run setup (#153, board 46): Delta the cat walking on the
  * left with a line under it and, beside it, the title, a sentence, and the
@@ -16,7 +16,7 @@
  * (`role="status"`, or `alert` for a failure). Plain markup: every form is
  * the page's. Styles: `DeskSetup.css`.
  */
-import type { Child, JSX } from "dicra/jsx-runtime";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 import { Mascot } from "../Mascot/Mascot.tsx";
 
 export type DeskSetupState = "done" | "now" | "todo";

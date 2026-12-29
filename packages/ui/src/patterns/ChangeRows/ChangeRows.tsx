@@ -1,11 +1,11 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The Changes page's list (#134, boards 11 and 12): one `Band` per run,
  * newest first, its time in the rail with how many changes it brought, and
  * its `ChangeRow`s under one another; then the link to earlier runs. With no
  * run it is one sentence. Styles: `ChangeRows.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Band } from "../Band/Band.tsx";
 import { ChangeRow, type ChangeRowProps } from "../ChangeRow/ChangeRow.tsx";

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /** What the pages share about an echo: its address and its count, in words. */
 import type { Translate } from "../strings/index.ts";
 

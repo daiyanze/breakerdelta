@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * Delta the cat's nine poses, board 33's drawings (`Mascots2.dc.html`) in
  * their own `viewBox` units. Flat `cat`, no outline; paws, haunch, mouth
@@ -9,7 +9,7 @@
  * edge with a `paper` rectangle, which leaves a sliver of chin and shows on
  * any other ground; here the head's ellipse ends at the edge.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import type { Drawing } from "./drawing.ts";
 
 /** Tail, body and haunch, lying with the paws tucked in. */

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The docs' documents (ADR 0028, section 2, and its amendment of
  * 2026-12-13): the one-row `bar` masthead (the wordmark, the language menu
@@ -20,7 +20,7 @@ import {
 } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, type JsonLd, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { PAGES } from "./content.gen.ts";
 import { type DocPage, findPage, neighbours, pageGroups, pageLabel } from "./content.ts";
 import { alternates, LANGUAGES, pathIn } from "./languages.ts";

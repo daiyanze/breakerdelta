@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The landing page's masthead (owner, 2026-12-28; ADR 0026, sections 6 to
  * 8): the nameplate (`LandingNameplate`) in a `<header class="page">` that
@@ -20,7 +20,7 @@
 import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
 import { LandingNameplate, LanguageMenu } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { LANGUAGES, pathIn } from "../languages.ts";
 import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
 

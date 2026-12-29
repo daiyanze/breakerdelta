@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * What every landing page adds to the `<head>` (#488, #647): the robots
  * rule, the canonical address and the page in each language at the
@@ -9,7 +9,7 @@
 
 import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
 import type { JsonLd } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { AI_CATALOG_PATH, LLMS_PATH } from "../files.ts";
 import { alternates, pathIn } from "../languages.ts";
 import { LANDING } from "../links.ts";

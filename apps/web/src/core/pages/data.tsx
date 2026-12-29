@@ -1,9 +1,9 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * `/data`: the data page (owner, 2026-12-27 and 12-28). The waves of this
  * month and the one before as a table to narrow and sort, two charts and a
  * cross table of the same rows, and what the last month's echoes of those
- * waves say of the source groups (`coverage`, `deskEchoes`) (`DataDesk`, drawn with dicra, ADR 0046),
+ * waves say of the source groups (`coverage`, `deskEchoes`) (`DataDesk`, drawn with dicranum, ADR 0046),
  * then the sources, which had a page of their own until the owner merged
  * them in here. The rows are the two monthly reports' waves
  * (`data-rows.ts`): the read contracts as they are, so at most
@@ -18,14 +18,14 @@ import {
   PageHero,
   SourceList,
 } from "@bd/ui/patterns";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { STRINGS, type Translate, translator } from "../strings/index.ts";
 import { categoryName, NAMES } from "./categories.ts";
 import { deskRows } from "./data-rows.ts";
 import { stampDate } from "./dates.ts";
-import { dicraWords } from "./dicra-words.ts";
+import { dicranumWords } from "./dicranum-words.ts";
 import { dayIn, headline } from "./front.tsx";
 import { SOURCES_ID, sourceRow, sourcesShell, sourcesText } from "./sources.tsx";
 import { topicPath } from "./topic.tsx";
@@ -125,7 +125,7 @@ export function deskWords(
       sources: t("data.measure.sources"),
       peak: t("data.measure.peak"),
     },
-    words: dicraWords(lang),
+    words: dicranumWords(lang),
   };
 }
 

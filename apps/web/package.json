@@ -16,7 +16,7 @@
     "@bd/ports": "workspace:*",
     "@bd/queries": "workspace:*",
     "@bd/ui": "workspace:*",
-    "dicra": "file:../../vendor/dicra-0.1.0.tgz",
+    "dicranum": "0.2.0",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {

@@ -175,7 +175,7 @@ warm, how a story spread, and the small chart in each row of the table.
 They need a read of echoes by day (and a rule that names companies),
 which is the owner's to approve.
 
-The fields, the table and the charts are dicra's, in its newspaper theme
+The fields, the table and the charts are dicranum's, in its newspaper theme
 (ADR 0046); the component is `DataDesk`. The rows are the waves of the
 two latest monthly reports, at most the tallest fifty of each. Since
 2026-12-29 the page also reads `coverage()`, the last 31 days' echoes of

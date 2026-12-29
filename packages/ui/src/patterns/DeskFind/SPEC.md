@@ -5,8 +5,8 @@
 A search field over the desk's source groups in the Settings tab
 (`apps/web/src/core/pages/desk-tabs.tsx`), two dozen rows and growing. An
 island, `/client/DeskFind.island.js`: it hides the `DeskRow`s whose name does
-not match. The field is dicra's (ADR 0046), so the page renders
-`<Document dicra>`.
+not match. The field is dicranum's (ADR 0046), so the page renders
+`<Document dicranum>`.
 
 ## Design
 

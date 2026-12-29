@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A newspaper page of stories (owner, 2026-12-27 and 28; SPEC.md): bands
  * of modules on a six-column sheet, set by the page's layout plan
@@ -10,7 +10,7 @@
  * for the newspaper pages). Server-rendered; only the form is an island.
  * Styles: `FrontSheet.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
 import { AreaChart } from "../WavePeek/AreaChart.tsx";
 import { type AreaBox, area } from "../WavePeek/area.ts";

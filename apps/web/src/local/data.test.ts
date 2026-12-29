@@ -29,7 +29,7 @@ function deskProps(html: string): {
 }
 
 describe("the data page", () => {
-  test("one h1, dicra's sheet and theme, and the desk with the month's waves, tallest first", async () => {
+  test("one h1, dicranum's sheet and theme, and the desk with the month's waves, tallest first", async () => {
     const html = await page(busy(), "/data");
     expect(html.match(/<h1/g)).toHaveLength(1);
     // The page's head as a section page's: its page, its name, the span (owner's prototype, 2026-12-28).
@@ -40,7 +40,7 @@ describe("the data page", () => {
       expect(html).toContain(`>${name}</h2>`);
     }
     expect(html).toContain('data-ui="newspaper"');
-    expect(html).toContain('<link rel="stylesheet" href="/client/dicra.css">');
+    expect(html).toContain('<link rel="stylesheet" href="/client/dicranum.css">');
     const { rows } = deskProps(html);
     expect(rows.length).toBeGreaterThan(1);
     expect(rows.map((r) => r.peak)).toEqual(rows.map((r) => r.peak).sort((a, b) => b - a));
@@ -65,7 +65,7 @@ describe("the data page", () => {
     expect(html).not.toContain('href="/sources/');
   });
 
-  test("in Chinese: the links, the strings and dicra's words are the language's", async () => {
+  test("in Chinese: the links, the strings and dicranum's words are the language's", async () => {
     const html = await page(busy(), "/zh-hans/data");
     expect(html).toContain('<h1 class="DataDesk-head-title">数据</h1>');
     expect(html).toMatch(/符合条件的有 \d+ 道浪，\d+ 条回波/);

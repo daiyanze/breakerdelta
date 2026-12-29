@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The page of a topic imported from Breaker Delta before 1.0 (ADR 0029,
  * decision 8), at its own `/topic/<slug>`: a heading with the line that says

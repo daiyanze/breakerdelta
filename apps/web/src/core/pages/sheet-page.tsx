@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A newspaper page of an edition's waves (owner, 2026-12-27 and 28;
  * `FrontSheet` in `@bd/ui`): the front page's, and a section's. The waves
@@ -19,7 +19,7 @@ import {
   type FrontSheetProps,
   type FrontSheetStory,
 } from "@bd/ui/patterns";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { API_PREFIX } from "../api.ts";
 import type { Translate } from "../strings/index.ts";
 import { categoryName } from "./categories.ts";

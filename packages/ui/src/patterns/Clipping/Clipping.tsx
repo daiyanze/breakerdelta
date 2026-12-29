@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * One newspaper clipping (#128, `design/system/components/Clipping`, boards
  * 03 and 04): an echo with its source's tile and name, how many echoes that
@@ -7,7 +7,7 @@
  * page may link to is the same clipping without the link. Styles:
  * `Clipping.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { SourceTile, type SourceTileProps } from "../SourceTile/SourceTile.tsx";
 
 export interface ClippingProps {
