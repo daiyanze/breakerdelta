@@ -280,7 +280,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
 /**
  * The lead times the page tells: radar's when it has facts (ADR 0038,
  * section 7: hours to the wave, and to the first mainstream outlet), else
- * v2's (#677), in minutes.
+ * those of its echoes (#677), in minutes.
  */
 function leadTimeOf(
   facts: EventFacts | undefined,

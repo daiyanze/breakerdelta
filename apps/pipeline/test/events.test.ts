@@ -1,4 +1,4 @@
-/** radar's event model in the compute step, shadow mode (ADR 0038). */
+/** radar's event model in the compute step (ADR 0038). */
 import { describe, expect, test } from "bun:test";
 import { slotStart } from "@bd/core";
 import { drizzleOver } from "@bd/db";
@@ -15,7 +15,7 @@ const LATER = "20261126T0500";
 const EBB = "20261121T0500";
 
 function setup() {
-  const { db, sqlite } = migratedDatabase({ waveAlgorithm: "v2" });
+  const { db, sqlite } = migratedDatabase();
   const orm = drizzleOver(db);
   const ctx = (slot = SLOT, now = NOW): StepContext => ({
     slot,
@@ -75,7 +75,7 @@ function wave(t: ReturnType<typeof setup>, id: string) {
   t.echo(`${id}c`, id, "tech_media", "press", T - HOUR);
 }
 
-describe("shadow mode (waveAlgorithm v2)", () => {
+describe("event_points", () => {
   test("radar's result is written to event_points and topics.event_state", async () => {
     const t = setup();
     wave(t, "w");
@@ -110,7 +110,7 @@ describe("shadow mode (waveAlgorithm v2)", () => {
     expect(all()).toEqual(first);
   });
 
-  test("first-hand participants alone make a resonance, not a wave; v2 calls it up", async () => {
+  test("first-hand participants alone make a resonance, not a wave", async () => {
     const t = setup();
     t.topic("r");
     t.echo("r1", "r", "official_blogs", "lab", T - 3 * HOUR);
@@ -118,7 +118,7 @@ describe("shadow mode (waveAlgorithm v2)", () => {
     t.echo("r3", "r", "github", "repo", T - HOUR);
     await t.run();
     expect(t.rows()).toEqual([{ topic_id: "r", state: "resonance", participants: 3, revision: 1 }]);
-    expect(t.stored()).toEqual([{ id: "r", state: "up", event_state: "resonance" }]);
+    expect(t.stored()).toEqual([{ id: "r", state: "echo", event_state: "resonance" }]);
   });
 
   test("with no attention round the event waits at echo (the gate)", async () => {
@@ -175,17 +175,7 @@ describe("shadow mode (waveAlgorithm v2)", () => {
     expect(after.events).toMatchObject({ topics: 0, written: 0 });
   });
 
-  test("v2's points do not change: radar writes no wave_points row", async () => {
-    const t = setup();
-    t.topic("e");
-    // Five days old: outside v2's calmAfterDays (4), inside radar's closeDays (7).
-    t.echo("e1", "e", "hackernews", "news", T - 5 * 24 * HOUR, { slot: "20261114T0500" });
-    await t.run();
-    expect(t.sqlite.query("SELECT count(*) AS n FROM wave_points").get()).toEqual({ n: 0 });
-    expect(t.rows()).toEqual([{ topic_id: "e", state: "echo", participants: 1, revision: 1 }]);
-  });
-
-  test("radarParams a radar key overrides; an unknown key is reported and v2 still runs", async () => {
+  test("radarParams a radar key overrides; an unknown key fails the step", async () => {
     const t = setup();
     wave(t, "w");
     await changeSettings(t.orm, NOW, { radarParams: { waveParticipants: 4 } });
@@ -193,16 +183,13 @@ describe("shadow mode (waveAlgorithm v2)", () => {
     // Three participants are short of four: no wave.
     expect(t.rows()).toEqual([{ topic_id: "w", state: "echo", participants: 3, revision: 1 }]);
     await changeSettings(t.orm, NOW, { radarParams: { notARadarKey: 1 } });
-    const out = await t.run(NEXT);
-    expect(out.events).toEqual({ error: expect.stringContaining("notARadarKey") });
-    expect(out.up).toBe(1);
+    await expect(t.run(NEXT)).rejects.toThrow("notARadarKey");
   });
 });
 
-describe("after the switch (waveAlgorithm radar, ADR 0038, section 6)", () => {
-  async function radar() {
+describe("wave_points and topics (ADR 0038, section 6)", () => {
+  function board() {
     const t = setup();
-    await changeSettings(t.orm, NOW - 1, { waveAlgorithm: "radar" });
     const points = (slot = SLOT) =>
       t.sqlite
         .query(
@@ -215,7 +202,7 @@ describe("after the switch (waveAlgorithm radar, ADR 0038, section 6)", () => {
   }
 
   test("radar decides: wave_points and topics.state carry radar's states, heat and heat rank", async () => {
-    const t = await radar();
+    const t = board();
     wave(t, "w");
     t.topic("r");
     t.echo("r1", "r", "official_blogs", "lab2", T - 3 * HOUR);
@@ -227,7 +214,7 @@ describe("after the switch (waveAlgorithm radar, ADR 0038, section 6)", () => {
     const heat = t.sqlite
       .query("SELECT heat FROM event_points WHERE topic_id = 'w' AND slot = ?1")
       .get(SLOT) as { heat: number };
-    // v2 would call the resonance up; radar keeps it an echo on the board.
+    // A resonance is an echo on the board.
     expect(t.points()).toEqual([
       { topic_id: "r", state: "echo", height: expect.any(Number), rank: null, source_count: 3 },
       { topic_id: "w", state: "up", height: heat.heat, rank: 1, source_count: 3 },
@@ -239,7 +226,7 @@ describe("after the switch (waveAlgorithm radar, ADR 0038, section 6)", () => {
   });
 
   test("a retried slot writes the same rows and returns the same output", async () => {
-    const t = await radar();
+    const t = board();
     wave(t, "w");
     const all = () => [
       t.sqlite.query("SELECT * FROM wave_points ORDER BY slot, topic_id").all(),
@@ -253,7 +240,7 @@ describe("after the switch (waveAlgorithm radar, ADR 0038, section 6)", () => {
   });
 
   test("an ebbing wave goes flat once: went_flat_at is when it first left the board", async () => {
-    const t = await radar();
+    const t = board();
     wave(t, "w");
     await t.run();
     const out = await t.run(EBB);
@@ -265,8 +252,8 @@ describe("after the switch (waveAlgorithm radar, ADR 0038, section 6)", () => {
     ]);
   });
 
-  test("a v2 wave radar does not evaluate leaves the board at the switch", async () => {
-    const t = await radar();
+  test("a wave radar does not evaluate leaves the board", async () => {
+    const t = board();
     t.topic("old");
     t.sqlite.run(
       "UPDATE topics SET state = 'up', formed_at = 1, event_state = 'closed' WHERE id = 'old'",

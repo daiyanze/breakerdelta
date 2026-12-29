@@ -1,7 +1,6 @@
 {
   "current": {
     "runIntervalMinutes": 60,
-    "waveAlgorithm": "radar",
     "waveRankOrder": "rise",
     "riseHours": 24,
     "radarParams": {},
@@ -12,12 +11,8 @@
     "categorizePerRun": 30,
     "launchNotesPerRun": 12,
     "halfLifeHours": 48,
-    "heightScale": 10,
-    "sourceBonus": 0.5,
-    "maxEchoesPerGroup": 0,
     "heatNormalisation": "group",
     "heatReferencePercentile": 90,
-    "heightPerParticipant": true,
     "roleWeights": {"editorial": 1, "relay": 0.6, "signal": 0.3},
     "calmAfterDays": 4,
     "risingPercent24h": 50,
@@ -62,10 +57,6 @@
     "belongEchoes": 20,
     "belongKnown": 6,
     "belongWaitRuns": 3,
-    "earlyThreshold": 70,
-    "earlyScoresPerRun": 20,
-    "earlyGroups": ["official_blogs", "gh_releases", "openrouter"],
-    "earlyHeatPercentile": 80,
     "mediaGroups": ["tech_media", "google_news"],
     "companies": [
       { "id": "chipmaker", "name": "Chipmaker", "zh": "芯片厂", "zhHant": "晶片廠", "aliases": ["Chipmaker", "芯片厂", "半導体大手"], "exact": [] },

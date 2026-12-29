@@ -29,10 +29,8 @@
  *    for an echo only when its revision or its peak heat moved, or the slot
  *    already has its row (#449). `topics.event_state` where it changed.
  *
- * Shadow mode (`waveAlgorithm: v2`): this runs after v2's compute and
- * touches nothing v2 reads. With `radar` it decides: the compute step
- * writes `wave_points` and `topics.state` from its results
- * (`compute-radar.ts`).
+ * The compute step writes `wave_points` and `topics.state` from the results
+ * (`compute.ts`).
  */
 import type { GroupLabels, Settings } from "@bd/contracts";
 import {
@@ -232,18 +230,17 @@ async function rowsInSlot(db: Db, slot: string): Promise<Set<string>> {
 }
 
 /**
- * radar's results for every live topic at `slot`, not written. The
- * comparison script calls this on a copy of a database; the compute step
- * calls `computeEvents`, which writes them.
+ * radar's results for every live topic at `slot`, not written. Attend and
+ * belong read them with `gateOpen`: what would leave echo were the
+ * attention gate open.
  */
 export async function evaluateEvents(
   db: Db,
   slot: string,
   settings: Settings,
-  opts: { ignoreSourceDates?: boolean; params?: Params; gateOpen?: boolean } = {},
+  opts: { ignoreSourceDates?: boolean; gateOpen?: boolean } = {},
 ) {
-  const params =
-    opts.params ?? toParams(opts.ignoreSourceDates ? { ...settings, staleHours: 0 } : settings);
+  const params = toParams(opts.ignoreSourceDates ? { ...settings, staleHours: 0 } : settings);
   const now = await radarNow(db, slot);
   const live = await liveEvents(db, slot, now - params.closeDays * DAY);
   const ids = live.map((t) => t.id);
@@ -275,7 +272,7 @@ export async function evaluateEvents(
             ? null
             : { state: prev.state, peakHeat: prev.peakHeat, waveAt: prev.waveAt },
         now,
-        // A topic never scored waits at echo; `gateOpen` (comparison only) lifts the gate.
+        // A topic never scored waits at echo; `gateOpen` lifts the gate.
         attention: hold
           ? null
           : opts.gateOpen
@@ -309,26 +306,16 @@ export async function evaluateEvents(
   });
 }
 
-/** Evaluates every live topic at the slot and writes the results (step 5). */
-export async function computeEvents(
-  db: Db,
-  slot: string,
-  settings: Settings,
-  /** `gateOpen`: the comparison report's replay without the attention gate (ADR 0038). */
-  opts: { ignoreSourceDates?: boolean; gateOpen?: boolean } = {},
-): Promise<EventsOutput> {
-  return (await writeEvents(db, slot, settings, opts)).output;
-}
-
 /**
- * `computeEvents`, with each topic's result and whether its row was
- * written: after the switch the compute step writes `wave_points` from them.
+ * Evaluates every live topic at the slot and writes the results (step 5):
+ * each topic's result and whether its row was written. The compute step
+ * writes `wave_points` from them.
  */
 export async function writeEvents(
   db: Db,
   slot: string,
   settings: Settings,
-  opts: { ignoreSourceDates?: boolean; gateOpen?: boolean } = {},
+  opts: { ignoreSourceDates?: boolean } = {},
 ) {
   const results = await evaluateEvents(db, slot, settings, opts);
   const here = await rowsInSlot(db, slot);

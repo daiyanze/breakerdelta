@@ -118,8 +118,8 @@ export function toParams(settings: RadarSettings): Params {
 }
 
 /**
- * radar's state as one of v2's three (ADR 0038, section 6), for the
- * `wave_points` and `topics.state` columns once radar decides: a wave is
+ * radar's state as one of the site's three (ADR 0038, section 6), for the
+ * `wave_points` and `topics.state` columns: a wave is
  * up; an event that was a wave and ebbed or closed is flat; anything else,
  * a resonance or an event that ebbed before it was ever a wave, is an echo.
  */

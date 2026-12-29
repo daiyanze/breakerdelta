@@ -269,8 +269,8 @@ export const TideEntrySchema = z.object({
 });
 
 /**
- * An early signal (#677): a topic that is not a wave yet, whose attention
- * score reached `earlyThreshold`. Unconfirmed: it has no summary and no
+ * An early signal (#677): a topic in resonance (ADR 0038), not a wave
+ * yet. Unconfirmed: it has no summary and no
  * model text, so it is named by its first echo's own headline, and links
  * to that echo (invariant 2: the URL is the echo's, mapped by code).
  */
@@ -346,9 +346,8 @@ export const EditionSchema = z.object({
   /** Waves formed today, by the time they formed. Each slug is in `ranking`. */
   tideTable: z.array(TideEntrySchema),
   /**
-   * Early signals as of this run (#677), highest score first, at most
-   * `earlyShown`: topics never a wave, seen within `staleHours`, whose
-   * latest attention round reached `earlyThreshold`. Missing in an
+   * Early signals as of this run (#677): radar's resonances, highest
+   * early score first, at most `earlyShown`. Missing in an
    * edition from a site before #677 (the landing page reads other beats'),
    * so it defaults to none.
    */

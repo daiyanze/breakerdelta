@@ -1,15 +1,7 @@
 /** The attention gate (#675): weighting, the second vote, rounds and the gate. */
 import { describe, expect, test } from "bun:test";
 import { type AttentionResult, SettingsSchema } from "@bd/contracts";
-import {
-  attentionScore,
-  needsAttention,
-  needsSecondVote,
-  nextTopicStatus,
-  passesAttention,
-  roundScore,
-  type TopicStatus,
-} from "./index.ts";
+import { attentionScore, needsAttention, needsSecondVote, roundScore } from "./index.ts";
 
 const WEIGHTS = SettingsSchema.parse({}).attentionWeights;
 const axes = (s: number, n: number, c: number, r: number, a: number) => ({
@@ -67,40 +59,5 @@ describe("second vote and rounds", () => {
     expect(needsAttention(3, null, 3)).toBe(true);
     expect(needsAttention(5, 3, 3)).toBe(false);
     expect(needsAttention(6, 3, 3)).toBe(true);
-  });
-});
-
-describe("the gate", () => {
-  const NEW: TopicStatus = { state: "echo", formedAt: null, wentFlatAt: null };
-  const T0 = Date.UTC(2026, 11, 1);
-  const three = ["hn", "lobsters", "github"].map((g, i) => ({
-    id: `e${i}`,
-    groupId: g,
-    firstSeenAt: T0,
-    heat: 0,
-  }));
-  const STATE = { waveThreshold: 3, calmAfterDays: 4, attentionThreshold: 55 };
-
-  test("no gate at 0; otherwise a score at or above the threshold, never none", () => {
-    expect(passesAttention(null, 0)).toBe(true);
-    expect(passesAttention(54, 55)).toBe(false);
-    expect(passesAttention(55, 55)).toBe(true);
-    expect(passesAttention(null, 55)).toBe(false);
-    expect(passesAttention(undefined, 55)).toBe(false);
-  });
-
-  test("enough participants but a low or missing score stays an echo topic", () => {
-    expect(nextTopicStatus(NEW, three, T0, STATE, 54)).toEqual(NEW);
-    expect(nextTopicStatus(NEW, three, T0, STATE)).toEqual(NEW);
-    expect(nextTopicStatus(NEW, three, T0, STATE, 55).state).toBe("up");
-    // Left out of the parameters: no gate, as before #675.
-    expect(nextTopicStatus(NEW, three, T0, { waveThreshold: 3, calmAfterDays: 4 }).state).toBe(
-      "up",
-    );
-  });
-
-  test("a wave is never undone by a later low score", () => {
-    const up: TopicStatus = { state: "up", formedAt: T0, wentFlatAt: null };
-    expect(nextTopicStatus(up, three, T0 + 1000, STATE, 10)).toEqual(up);
   });
 });

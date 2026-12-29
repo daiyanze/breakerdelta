@@ -92,18 +92,6 @@ async function launcherUrls(stdout: ReadableStream<Uint8Array>, output: string[]
 export async function fullRun(options: FullRunOptions): Promise<FullRunResult> {
   const timeout = options.timeoutSeconds ?? 120;
   const dataDir = mkdtempSync(join(tmpdir(), "bd-full-run-"));
-  // The fixtures form waves under v2 only (ADR 0038; see the seed's comment).
-  // Stored settings are parsed over the defaults, so one key is enough; no
-  // package import (the `downloaded` job of spike-local.yml installs nothing).
-  {
-    const sqlite = new SQLite(join(dataDir, "content.db"), { create: true });
-    migrate(sqlite);
-    sqlite.run("INSERT INTO settings (id, json, updated_at) VALUES (1, ?1, ?2)", [
-      JSON.stringify({ waveAlgorithm: "v2" }),
-      Date.now(),
-    ]);
-    sqlite.close();
-  }
   const output: string[] = [];
   const proc = Bun.spawn(options.command, {
     cwd: options.cwd,

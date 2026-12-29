@@ -5,7 +5,6 @@ import { drizzleOver } from "@bd/db";
 import { type ChangesOutput, changesStep } from "../src/core/changes.ts";
 import { computeStep } from "../src/core/compute.ts";
 import type { StepContext } from "../src/core/runner.ts";
-import { changeSettings } from "../src/core/settings.ts";
 import { attended, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const DAY = 86_400_000;
@@ -17,7 +16,7 @@ const DAY_BEFORE = "20261118T0500";
 const DAY_BEFORE_PREV = "20261118T0400";
 
 function setup() {
-  const { db, sqlite } = migratedDatabase({ waveAlgorithm: "v2" });
+  const { db, sqlite } = migratedDatabase();
   const orm = drizzleOver(db);
   const ctx = (slot = SLOT): StepContext => ({
     slot,
@@ -40,6 +39,14 @@ function setup() {
        VALUES (?1, ?2, ?3, ?4, NULL, 3, 3, ?5)`,
       [slot, topicId, state, height, momentum],
     );
+  /** radar's row: a wave, rising or not. */
+  const wave = (slot: string, topicId: string, rising: boolean) =>
+    sqlite.run(
+      `INSERT INTO event_points (slot, topic_id, state, early, heat, peak_heat, wave_at,
+         first_seen_at, lead_hours, to_wave_hours, momentum, rising, participants, revision)
+       VALUES (?1, ?2, 'wave', 50, 100, 100, 0, 0, NULL, NULL, 2, ?3, 4, 1)`,
+      [slot, topicId, rising ? 1 : 0],
+    );
   const events = () =>
     sqlite.query("SELECT type, topic_id, slot, at, detail FROM events ORDER BY id").all() as {
       type: string;
@@ -48,14 +55,16 @@ function setup() {
       at: number;
       detail: string | null;
     }[];
-  return { sqlite, orm, ctx, run, point, events };
+  return { sqlite, ctx, run, point, wave, events };
 }
 
-/** A wave up 24 hours ago at height 100, whose momentum goes from `prev` at PREV to `now`. */
-function risingWave(t: ReturnType<typeof setup>, id: string, now: number, prev = 1) {
+/** A wave up 24 hours ago at height 100 that starts rising in SLOT. */
+function risingWave(t: ReturnType<typeof setup>, id: string) {
   t.point(DAY_BEFORE, id, "up", 100, 0);
-  t.point(PREV, id, "up", 120, prev);
-  t.point(SLOT, id, "up", 160, now);
+  t.point(PREV, id, "up", 120, 1);
+  t.point(SLOT, id, "up", 160, 2);
+  t.wave(PREV, id, false);
+  t.wave(SLOT, id, true);
 }
 
 describe("went flat", () => {
@@ -98,10 +107,10 @@ describe("went flat", () => {
   });
 });
 
-describe("rising (issue 676: new participants)", () => {
-  test("crossing the line writes wave_rising with from, to and the momentum", async () => {
+describe("rising (ADR 0038, section 7)", () => {
+  test("radar's rising turning true writes wave_rising with from, to and the momentum", async () => {
     const t = setup();
-    risingWave(t, "t1", 2);
+    risingWave(t, "t1");
     expect(await t.run()).toEqual({ rising: ["t1"], wentFlat: [] });
     const [event] = t.events();
     expect(event).toMatchObject({ type: "wave_rising", topic_id: "t1", slot: SLOT, at: T });
@@ -113,65 +122,29 @@ describe("rising (issue 676: new participants)", () => {
     });
   });
 
-  test("a wave already at the line at the previous run is not counted again", async () => {
+  test("a wave already rising at the previous run is not counted again", async () => {
     const t = setup();
-    risingWave(t, "t1", 3, 2);
+    t.point(PREV, "t1", "up", 120, 2);
+    t.point(SLOT, "t1", "up", 1_000, 5);
+    t.wave(PREV, "t1", true);
+    t.wave(SLOT, "t1", true);
     expect(await t.run()).toEqual({ rising: [], wentFlat: [] });
     expect(t.events()).toEqual([]);
   });
 
-  test("below the line: no event, however much the height grew", async () => {
+  test("a first point that rises has no base 24 hours ago: from is null", async () => {
     const t = setup();
-    t.point(DAY_BEFORE, "t1", "up", 10, 0);
-    t.point(PREV, "t1", "up", 10, 0);
-    t.point(SLOT, "t1", "up", 1_000, 1);
-    expect(await t.run()).toEqual({ rising: [], wentFlat: [] });
-  });
-
-  test("the line comes from settings (risingNewParticipants); risingPercent24h writes nothing", async () => {
-    const t = setup();
-    risingWave(t, "t1", 2);
-    await changeSettings(t.orm, NOW, { risingNewParticipants: 3 });
-    expect(await t.run()).toEqual({ rising: [], wentFlat: [] });
-    await changeSettings(t.orm, NOW, { risingNewParticipants: 1 });
-    // 1 at PREV already reaches a line of 1, so the wave did not cross now.
-    expect(await t.run()).toEqual({ rising: [], wentFlat: [] });
-    await changeSettings(t.orm, NOW, { risingNewParticipants: 2, risingPercent24h: 1 });
-    expect(await t.run()).toEqual({ rising: ["t1"], wentFlat: [] });
-  });
-
-  test("a previous point that was not up, or has no momentum, counts as below the line", async () => {
-    const t = setup();
-    t.point(PREV, "flat", "flat", 200, null);
-    t.point(SLOT, "flat", "up", 200, 2);
-    t.point(PREV, "old", "up", 200, null);
-    t.point(SLOT, "old", "up", 200, 2);
-    // A first point: no previous one.
     t.point(SLOT, "first", "up", 50, 2);
-    expect(await t.run()).toEqual({ rising: ["first", "flat", "old"], wentFlat: [] });
-    // No base 24 hours ago: from is null.
+    t.wave(SLOT, "first", true);
+    expect(await t.run()).toEqual({ rising: ["first"], wentFlat: [] });
     expect(JSON.parse(t.events()[0]?.detail ?? "null")).toMatchObject({ from: null });
-  });
-
-  test("a point that is not up never rises", async () => {
-    const t = setup();
-    t.point(SLOT, "e", "echo", 50, 5);
-    t.point(SLOT, "f", "flat", 50, 5);
-    expect(await t.run()).toEqual({ rising: [], wentFlat: [] });
-  });
-
-  test("only topics with a point in this slot are looked at", async () => {
-    const t = setup();
-    risingWave(t, "t1", 2);
-    t.sqlite.run("DELETE FROM wave_points WHERE slot = ?1", [SLOT]);
-    expect(await t.run()).toEqual({ rising: [], wentFlat: [] });
   });
 });
 
 describe("idempotent", () => {
   test("a rerun writes nothing new and returns the same output", async () => {
     const t = setup();
-    risingWave(t, "r", 2);
+    risingWave(t, "r");
     t.point(PREV, "f", "up", 40);
     t.point(SLOT, "f", "flat", 12);
     const first = await t.run();
@@ -219,32 +192,14 @@ describe("after compute", () => {
        VALUES ('e1', 'https://x.test/e1', 'hn', 't', ?1, ?2, 't1')`,
       [formed, DAY_BEFORE],
     );
-    t.point(PREV, "t1", "up", 5);
-    await computeStep().run(t.ctx());
-    expect(await t.run()).toEqual({ rising: [], wentFlat: ["t1"] });
-  });
-});
-
-describe("rising with radar (ADR 0038, section 7)", () => {
-  const ev = (t: ReturnType<typeof setup>, slot: string, id: string, rising: boolean) =>
     t.sqlite.run(
       `INSERT INTO event_points (slot, topic_id, state, early, heat, peak_heat, wave_at,
          first_seen_at, lead_hours, to_wave_hours, momentum, rising, participants, revision)
-       VALUES (?1, ?2, 'wave', 50, 100, 100, 0, 0, NULL, NULL, 2, ?3, 4, 1)`,
-      [slot, id, rising ? 1 : 0],
+       VALUES (?1, 't1', 'wave', 50, 1, 100, ?2, ?2, NULL, NULL, 0, 0, 3, 1)`,
+      [PREV, formed],
     );
-
-  test("a wave rises when radar's rising turns true, whatever v2's momentum says", async () => {
-    const t = setup();
-    await changeSettings(t.orm, NOW - 1, { waveAlgorithm: "radar" });
-    // turns: not rising before, rising now; v2's momentum would not cross.
-    risingWave(t, "turns", 0, 0);
-    ev(t, PREV, "turns", false);
-    ev(t, SLOT, "turns", true);
-    // stays: rising before and now, so no new event; v2's momentum would cross.
-    risingWave(t, "stays", 5);
-    ev(t, PREV, "stays", true);
-    ev(t, SLOT, "stays", true);
-    expect(await t.run()).toEqual({ rising: ["turns"], wentFlat: [] });
+    t.point(PREV, "t1", "up", 5);
+    await computeStep().run(t.ctx());
+    expect(await t.run()).toEqual({ rising: [], wentFlat: ["t1"] });
   });
 });
