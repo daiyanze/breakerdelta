@@ -46,10 +46,6 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "AboutComic",
   "Band",
   "Button",
-  "ChangeRow",
-  "ChangeRows",
-  "Clipping",
-  "Clippings",
   "ConsentBar",
   "CopyLink",
   "DocsPage",
@@ -111,7 +107,6 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
  * and the nightly run checks the pick (#521).
  */
 export const LANGUAGE_FREE: ReadonlySet<string> = new Set([
-  "EchoStack",
   "Mascot",
   "ThemeSwitch",
   "WaveArt",

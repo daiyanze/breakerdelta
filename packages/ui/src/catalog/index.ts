@@ -13,10 +13,6 @@
 import { type JSX, jsx } from "dicranum/jsx-runtime";
 import aboutComicStates from "../patterns/AboutComic/AboutComic.states.tsx";
 import bandStates from "../patterns/Band/Band.states.tsx";
-import changeRowStates from "../patterns/ChangeRow/ChangeRow.states.tsx";
-import changeRowsStates from "../patterns/ChangeRows/ChangeRows.states.tsx";
-import clippingStates from "../patterns/Clipping/Clipping.states.tsx";
-import clippingsStates from "../patterns/Clippings/Clippings.states.tsx";
 import colophonStates from "../patterns/Colophon/Colophon.states.tsx";
 import consentBarStates from "../patterns/ConsentBar/ConsentBar.states.tsx";
 import dataDeskStates from "../patterns/DataDesk/DataDesk.states.tsx";
@@ -34,7 +30,6 @@ import deskSignInStates from "../patterns/DeskSignIn/DeskSignIn.states.tsx";
 import deskTableStates from "../patterns/DeskTable/DeskTable.states.tsx";
 import deskTabsStates from "../patterns/DeskTabs/DeskTabs.states.tsx";
 import docsPageStates from "../patterns/DocsPage/DocsPage.states.tsx";
-import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
 import emptyStateStates from "../patterns/EmptyState/EmptyState.states.tsx";
 import footerStates from "../patterns/Footer/Footer.states.tsx";
 import frontSheetStates from "../patterns/FrontSheet/FrontSheet.states.tsx";
@@ -125,11 +120,6 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("SearchEntry", "primitives", searchEntryStates),
   entry("ThemeSwitch", "primitives", themeSwitchStates),
   entry("Band", "patterns", bandStates),
-  entry("ChangeRow", "patterns", changeRowStates),
-  entry("ChangeRows", "patterns", changeRowsStates),
-  entry("Clipping", "patterns", clippingStates),
-  entry("Clippings", "patterns", clippingsStates),
-  entry("EchoStack", "patterns", echoStackStates),
   entry("EmptyState", "patterns", emptyStateStates),
   entry("FrontSheet", "patterns", frontSheetStates),
   entry("StorySheet", "patterns", storySheetStates),
