@@ -57,14 +57,4 @@ const scans: DeskTableProps = {
 export default states(DeskTable, {
   default: scans,
   empty: { ...scans, rows: [] },
-  zh: {
-    ...scans,
-    label: "扫描",
-    columns: scans.columns.map((c, i) => ({
-      ...c,
-      label: ["开始时间", "状态", "来源组", "新回声", "摘要", "说明"][i] ?? "",
-    })),
-    search: { label: "搜索", placeholder: "来源或字词" },
-    choice: { column: "state", label: "状态" },
-  },
 });

@@ -19,12 +19,10 @@ other data file, not even one in `src/tokens`.
 | `primitives` | CopyLink, Notice, ThemeSwitch: small parts dicranum has none of | the two above, `dicranum`, `dicranum/jsx-runtime`, `dicranum/filters` |
 | `patterns` | Band, Masthead, Newsstand and the other Tide Paper parts | the three above, `dicranum` as in `primitives`, `@bd/contracts` types |
 | `styles` | `uiCss()`: the whole stylesheet as text | `tokens`, the components' `.css` |
-| `catalog` | every component's states, for `/_catalog` | the layers, `dicranum` as in `primitives` |
 | `build` | `buildClient()`: the client files, bundled with Bun | everything above, `bun`, `node:` |
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
-(#271) and `primitives` (#272) exist today; `catalog` (#258)
-lists every component of `primitives` and `patterns`. Buttons, tabs, fields,
+(#271) and `primitives` (#272) exist today. Buttons, tabs, fields,
 tables and charts are dicranum's own (`import { Button } from "dicranum"`),
 in its newspaper theme, which `styles/dicranum.ts` joins to the tokens; no
 component here draws a control dicranum has. A file directly under `src/` is
@@ -79,13 +77,13 @@ under no rule and fails `check-deps`.
   (`CONTROL.hitInset`). A form control with no component of its own (the
   desk's plain pages) is at least `control-min-height` tall
   (`styles/base.css`).
-- `states(Component, { name: props })` lists a component's states for the
-  catalog; the props are checked against the component's.
-- What each component is, its props, classes and rules: the `SPEC.md` in
-  its folder.
+- `states(Component, { name: props })` names sets of props a component's
+  test renders (`<Name>.states.tsx`), checked against the component's.
+- What each component is and why it looks so is in the comment at the head
+  of its file, and in `design/`.
 - No control is shorter than `--control-min-height`: `controlHeights`
   (`styles/checks.ts`) reads the sheet for every link, button and menu
-  button class the catalog renders (`apps/web/src/local/controls.test.tsx`).
+  button class in the components' source (`apps/web/src/local/controls.test.ts`).
 
 
 ## `@bd/ui/styles` and `@bd/ui/build`
@@ -175,45 +173,12 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   `typeClassesCss`, `FONT_FILES`, `fontFaceCss`, `CJK_FONT_FILES`,
   `CJK_LANGUAGES`, `isCjk`, `cjkFamilies` and `cjkFontFaceCss`.
 
-## `@bd/ui/catalog`
-
-- `CATALOG` lists every component with its states, from each folder's
-  `<Name>.states.tsx`, primitives first. `catalog.test.tsx` finds the
-  component folders under `primitives` and `patterns` and fails on a folder
-  without a states file, a states file missing from the list, or a listed
-  folder that is gone; it also renders every state on the server.
-- A state is a set of props. Hover and focus are not states. A component
-  whose layout depends on its text has a long-text state and a state per
-  language with its own sample text (`Band`: `long`, `zh`, `ja`).
-- Only the local site adapter imports it (`check-deps` keeps it out of
-  `apps/web/src/cloudflare` and `src/core`): `/_catalog` in
-  `apps/web/src/local/catalog.tsx` shows every state, one theme and one
-  language per page. `bun run ui:screens` (`apps/web/scripts/screens.ts`)
-  puts every state of a component on one page (a sheet; each state's own
-  page is `&shot=`), at 1440 and 390 wide, in both themes, at rest, hovered
-  and focused, in English, and in every language for a component listed in
-  `LANGUAGE_DEPENDENT` (`apps/web/scripts/sheets.ts`). Every component is in
-  that list or in `LANGUAGE_FREE`, and `sheets.test.ts` fails on one in
-  neither: a new component goes in `LANGUAGE_DEPENDENT` unless it looks the
-  same in every language (no text and no `:lang()` rule).
-  `--languages`, run nightly, fails when a `LANGUAGE_FREE` component differs
-  between languages, and reports (as a warning) a `LANGUAGE_DEPENDENT` one
-  that never does. Hover and focus are forced on the
-  first control of every state at once, so they show CSS, not what pointer
-  events do; an island's behaviour is for its tests.
-- The pictures are compared with another commit's, taken on the same machine:
-  none is committed. Each state is cut out with 48px above and below it, so
-  focus rings, outlines and shadows are in it, and compared pixel by pixel.
-  A change within 8 in every channel is noise.
-
 ## Where a new thing goes
 
 - **A token** goes into the design export (`design/system/tokens.json`),
   then the generator. A value the export does not carry yet goes into
   `supplement.ts` with its source.
 - **A component** gets one folder in `primitives` or `patterns`: `Name.tsx`
-  or `Name.island.tsx`, `Name.css`, `Name.states.tsx`, `SPEC.md`, and an
-  entry in `CATALOG` (`catalog/index.ts`).
-  `SPEC.md` follows the template in `packages/ui/SPEC.md`;
-  `scripts/check-ui.ts` fails on a folder without the states file or the
-  spec, and on a page in `apps/*` that styles itself (#259).
+  or `Name.island.tsx`, `Name.css`, its test, and a `Name.states.tsx` when
+  the test needs sample props. `scripts/check-ui.ts` fails on a page in
+  `apps/*` that styles itself (#259).

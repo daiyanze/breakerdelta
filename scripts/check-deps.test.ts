@@ -595,12 +595,10 @@ describe("check-deps", () => {
       expect(found).not.toContain("styles/ui.ts");
     });
 
-    test("styles, catalog and build keep to their rules (L7)", () => {
+    test("styles and build keep to their rules (L7)", () => {
       file("packages/ui/src/patterns/band2.ts", "export const b = 1;");
       file("packages/ui/src/styles/code.ts", 'import { b } from "../patterns/band2.ts";');
       file("packages/ui/src/styles/bun.ts", 'import { file } from "bun";');
-      file("packages/ui/src/catalog/pkg.ts", 'import { z } from "zod";');
-      file("packages/ui/src/catalog/build.ts", 'import { x } from "../build/x.ts";');
       file("packages/ui/src/build/x.ts", "export const x = 1;");
       file("packages/ui/src/build/app.ts", 'import { s } from "@bd/web/local";');
       file(
@@ -612,10 +610,6 @@ describe("check-deps", () => {
         'packages/ui/src/styles/code.ts imports "../patterns/band2.ts", which is in packages/ui/src/patterns',
       );
       expect(found).toContain('ui/src/styles/bun.ts imports "bun"');
-      expect(found).toContain('ui/src/catalog/pkg.ts imports "zod"');
-      expect(found).toContain(
-        'packages/ui/src/catalog/build.ts imports "../build/x.ts", which is in packages/ui/src/build',
-      );
       expect(found).toContain('ui/src/build/app.ts imports "@bd/web/local"');
       expect(found).not.toContain("build/ok.ts");
     });
@@ -669,23 +663,13 @@ describe("check-deps", () => {
       expect(found).toContain('web/src/local/render.ts imports "dicranum/server"');
     });
 
-    test("only the local site adapter imports the catalog; the Worker never does (#258, L7)", () => {
-      const catalog = 'import { CATALOG } from "@bd/ui/catalog";';
-      file("apps/web/src/local/catalog-ok.tsx", catalog);
-      file("apps/web/src/cloudflare/catalog.ts", catalog);
+    test("the Worker imports neither the client build nor the local adapter (L7)", () => {
       file("apps/web/src/cloudflare/build.ts", 'import { buildClient } from "@bd/ui/build";');
-      file("apps/web/src/core/catalog.ts", catalog);
-      file(
-        "apps/web/src/cloudflare/local.ts",
-        'import { serveCatalog } from "../local/catalog.tsx";',
-      );
+      file("apps/web/src/cloudflare/local.ts", 'import { serve } from "../local/server.ts";');
       const found = all();
-      expect(found).not.toContain("apps/web/src/local/catalog-ok.tsx");
-      expect(found).toContain('web/src/cloudflare/catalog.ts imports "@bd/ui/catalog"');
       expect(found).toContain('web/src/cloudflare/build.ts imports "@bd/ui/build"');
-      expect(found).toContain('web/src/core/catalog.ts imports "@bd/ui/catalog"');
       expect(found).toContain(
-        'apps/web/src/cloudflare/local.ts imports "../local/catalog.tsx", which is in apps/web/src/local',
+        'apps/web/src/cloudflare/local.ts imports "../local/server.ts", which is in apps/web/src/local',
       );
     });
 

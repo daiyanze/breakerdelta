@@ -686,12 +686,6 @@ export const zh: Table = {
   "terms.changes.text": "条款变更时，页首的日期会随之更新。之后继续使用本站，即表示你接受新版本。",
   "scaffold.name": "脚手架",
   "scaffold.text": "2.0 脚手架。网站将在 M3 里程碑上线。",
-  "catalog.name": "组件目录",
-  "catalog.summary":
-    "{components} 个组件，{themes} 种主题，{languages} 种语言。本页：{theme}，{language}。",
-  "catalog.states": "{layer}，{count} 种状态",
-  "catalog.theme.light": "浅色",
-  "catalog.theme.dark": "深色",
   "desk.name": "浪尖 · 编辑台",
   "desk.signed": "已登录：{account}",
   "desk.back": "回到站点",

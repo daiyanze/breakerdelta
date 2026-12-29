@@ -746,12 +746,6 @@ export const en = {
     "The date at the top changes when these terms do. Using the site after that means you accept the new version.",
   "scaffold.name": "Scaffold",
   "scaffold.text": "2.0 scaffold. The site arrives in milestone M3.",
-  "catalog.name": "Catalog",
-  "catalog.summary":
-    "{components} components, {themes} themes, {languages} languages. This page: {theme}, {language}.",
-  "catalog.states": "{layer}, {count} states",
-  "catalog.theme.light": "light",
-  "catalog.theme.dark": "dark",
   "desk.name": "Breaker Delta, the desk",
   "desk.signed": "Signed in as {account}",
   "desk.back": "Back to the site",

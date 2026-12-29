@@ -21,7 +21,7 @@ The UI design for Breaker Delta: the Tide Paper design system, the newspaper pag
 
 ## The old boards
 
-The Tide Paper boards of 2026-11 (`boards/<Name>.dc.html`, numbered 01 to 52) were removed on 2026-12-29: most pages they draw were rebuilt as newspaper pages since, and the code is what the rest look like. A comment or a `SPEC.md` that names a board, such as `Front2.dc.html` (board 01), names a file in the git history: `git show 8bda7a65:design/boards/Front2.dc.html`.
+The Tide Paper boards of 2026-11 (`boards/<Name>.dc.html`, numbered 01 to 52) were removed on 2026-12-29: most pages they draw were rebuilt as newspaper pages since, and the code is what the rest look like. A comment that names a board, such as `Front2.dc.html` (board 01), names a file in the git history: `git show 8bda7a65:design/boards/Front2.dc.html`.
 
 ## Landing page boards
 

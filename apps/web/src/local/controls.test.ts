@@ -1,28 +1,27 @@
-/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import { CATALOG } from "@bd/ui/catalog";
-import { Document, renderDocument } from "@bd/ui/runtime";
-import { controlHeights, dicranumCss, uiCss } from "@bd/ui/styles";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { cjkFontsCss, controlHeights, dicranumCss, uiCss } from "@bd/ui/styles";
+import { CJK_LANGUAGES } from "@bd/ui/tokens";
 
-// "No control is shorter than 44px" (issue 112): the controls are read from what
-// every catalog state renders, so a component added later is held to it too.
-// Here, since only an app may join the catalog and the stylesheet.
+// "No control is shorter than 44px" (issue 112): the controls are read from
+// the components' source, so one added later is held to it too.
 
-/** A link, a button, a menu button or a field, and its first class. */
-const CONTROL = /<(a|button|summary|input|select|textarea)\b[^>]*?\sclass="([\w-]+)/g;
+const UI = join(import.meta.dir, "../../../../packages/ui/src");
+
+/** A link, a button, a menu button or a field, and its first class, in JSX. */
+const CONTROL =
+  /<(?:a|button|summary|input|select|textarea|Button)\s(?:[^>]*?=>)*?[^>]*?\bclass=(?:"|\{`|\{[^"`}]*?["`])([\w-]+)/g;
+
+/** Classes the pattern cannot read: their component puts them in a variable. */
+const IN_VARIABLES = ["Masthead-item", "Masthead-link"];
 
 function controlClasses(): string[] {
-  const found = new Set<string>();
-  for (const entry of CATALOG) {
-    for (const state of entry.states) {
-      const html = renderDocument(
-        <Document lang="en" title="T">
-          {entry.render(state)}
-        </Document>,
-      );
-      const body = html.slice(html.indexOf("<body>"));
-      for (const m of body.matchAll(CONTROL)) found.add(m[2] as string);
-    }
+  const found = new Set(IN_VARIABLES);
+  for (const file of new Bun.Glob("{primitives,patterns}/**/*.tsx").scanSync(UI)) {
+    if (/\.(test|states)\.tsx$/.test(file)) continue;
+    const source = readFileSync(join(UI, file), "utf8");
+    for (const m of source.matchAll(CONTROL)) found.add(m[1] as string);
   }
   return [...found].sort();
 }
@@ -48,14 +47,15 @@ const TEXT_LINKS: Readonly<Record<string, string>> = {
     "a report's headline in the list of what each source wrote (StorySheet, 2026-12-29)",
   "StorySheet-same-link": "another story's title in the rail (StorySheet, 2026-12-29)",
   "SubscribeForm-privacy": "the privacy link under the subscribe form's field (issue 81)",
+  "WavePeek-echo": "an echo's title in the list under the chart (WavePeek)",
   "WhatHappened-link": "a link inside a sentence under the summary or its name (issue 127)",
 };
 
 /** dicranum's controls: as tall as its theme says (the last test here), not a rule of this package. */
-const DICRANUM = ["btn", "fld-btn"];
+const DICRANUM = ["btn"];
 
 describe("no control is shorter than 44px (issue 112)", () => {
-  test("every control the catalog shows has a control height", () => {
+  test("every control has a control height", () => {
     const found = controlClasses();
     expect(found.filter((c) => c in TEXT_LINKS)).toEqual(Object.keys(TEXT_LINKS).sort());
     const classes = found.filter((c) => !(c in TEXT_LINKS) && !DICRANUM.includes(c));
@@ -158,4 +158,14 @@ describe("no control is shorter than 44px (issue 112)", () => {
       expect({ name, tall: px >= 44 }).toEqual({ name, tall: true });
     }
   });
+});
+
+test("every face of the site's stylesheets is font-display: optional (issue 354)", () => {
+  for (const css of [uiCss(), ...CJK_LANGUAGES.map((lang) => cjkFontsCss(lang))]) {
+    const faces = css.match(/@font-face\s*\{[^}]*\}/g) ?? [];
+    expect(faces.length).toBeGreaterThan(0);
+    for (const face of faces) {
+      expect(face.match(/font-display\s*:\s*([a-z-]+)/i)?.[1]).toBe("optional");
+    }
+  }
 });

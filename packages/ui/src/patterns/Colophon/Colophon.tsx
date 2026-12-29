@@ -1,7 +1,7 @@
 /** @jsxImportSource dicranum */
 /**
  * The colophon: the strip a newspaper page closes with, over the footer.
- * See `SPEC.md` (owner's prototype, 2026-12-28).
+ * (owner's prototype, 2026-12-28).
  */
 import type { JSX } from "dicranum/jsx-runtime";
 

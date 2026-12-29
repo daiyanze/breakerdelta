@@ -21,10 +21,7 @@
  *   `<style>` element or a class rule in an app's source: a page uses a
  *   `@bd/ui` component and the band layout;
  * - `pragma`: a `.tsx` whose first line is not its JSX pragma
- *   (`scripts/jsx-pragma.ts`);
- * - `component`: a component folder under `primitives` or `patterns`
- *   without its `<Name>.states.tsx` or a `SPEC.md` that follows
- *   `packages/ui/SPEC.md`.
+ *   (`scripts/jsx-pragma.ts`).
  *
  * The allowed exceptions are `EXCEPTIONS`, each with its reason; one that
  * no longer matches anything fails too, so the list stays true.
@@ -46,7 +43,6 @@ export type Rule =
   | "island-import"
   | "app-css"
   | "pragma"
-  | "component"
   | "parse";
 
 export interface Exception {
@@ -114,9 +110,6 @@ export const EXCEPTIONS: readonly Exception[] = [
 /** Widths a media or container query may name: the breakpoints the tokens list. */
 export const BREAKPOINTS: readonly string[] = [TWO_COLUMNS_FROM, THREE_COLUMNS_FROM];
 
-/** The headings every `SPEC.md` has, in the order of `packages/ui/SPEC.md`. */
-export const SPEC_HEADINGS = ["Purpose", "Design", "Props", "States", "Do not"] as const;
-
 /**
  * Where UI code lives: the site's source, the landing page's (ADR 0026), the docs' (ADR 0028),
  * and `@bd/ui` outside `tokens`.
@@ -125,7 +118,6 @@ const UI = [/^apps\/(web|landing|docs)\/src\//, /^packages\/ui\/src\/(?!tokens\/
 const APP_SRC = /^apps\/[^/]+\/src\//;
 const TEST = /\.test\.tsx?$/;
 const CODE = /\.(ts|tsx)$/;
-const COMPONENT = /^packages\/ui\/src\/(primitives|patterns)\/([^/]+)\/(.+)$/;
 
 const SIZE = /(?<![\w.#-])-?\d*\.?\d+(?:px|rem)\b/g;
 // `font-family` (or `fontFamily` in a style object) whose value is not a
@@ -523,62 +515,6 @@ function lineOf(text: string, needle: string): number | undefined {
   return at === -1 ? undefined : text.slice(0, at).split("\n").length;
 }
 
-/** Each component folder's states file and spec, and the spec's headings. */
-function components(root: string, files: readonly string[]): Found[] {
-  const folders = new Map<string, { layer: string; name: string; files: Set<string> }>();
-  for (const f of files) {
-    const m = COMPONENT.exec(f);
-    if (m === null) continue;
-    const [, layer, name, rest] = m as unknown as [string, string, string, string];
-    const key = `${layer}/${name}`;
-    const entry = folders.get(key) ?? { layer, name, files: new Set<string>() };
-    entry.files.add(rest);
-    folders.set(key, entry);
-  }
-  const found: Found[] = [];
-  for (const { layer, name, files: inside } of folders.values()) {
-    const dir = `packages/ui/src/${layer}/${name}`;
-    if (!inside.has(`${name}.states.tsx`)) {
-      found.push({
-        file: dir,
-        rule: "component",
-        message: `no ${name}.states.tsx (ADR 0020, section 12)`,
-      });
-    }
-    if (!inside.has("SPEC.md")) {
-      found.push({
-        file: dir,
-        rule: "component",
-        message: "no SPEC.md (template: packages/ui/SPEC.md)",
-      });
-      continue;
-    }
-    found.push(...specProblems(root, `${dir}/SPEC.md`, name));
-  }
-  return found;
-}
-
-/** A spec names its component, has the template's headings in order, and says where its design comes from. */
-export function specProblems(root: string, file: string, name: string): Found[] {
-  const text = readFileSync(join(root, file), "utf8");
-  const found: Found[] = [];
-  const problem = (message: string) => found.push({ file, rule: "component", message });
-  if (!text.startsWith(`# ${name}\n`)) problem(`the first line is not "# ${name}"`);
-  const headings = [...text.matchAll(/^## (.+)$/gm)].map((m) => (m[1] ?? "").trim());
-  const want = SPEC_HEADINGS.join(", ");
-  if (headings.join(", ") !== want) {
-    problem(`its sections are "${headings.join(", ")}", not "${want}" (packages/ui/SPEC.md)`);
-  }
-  const design = /^## Design\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(text)?.[1] ?? "";
-  const cited = [...design.matchAll(/`(design\/[^`]+)`/g)].map((m) => m[1] ?? "");
-  if (design.trim() === "") problem("its Design section is empty");
-  for (const path of cited) {
-    if (!existsSync(join(root, path)))
-      problem(`its Design section cites ${path}, which does not exist`);
-  }
-  return found;
-}
-
 const format = (f: Found) =>
   `${f.file}${f.line === undefined ? "" : `:${f.line}`}: ${f.rule}: ${f.message}`;
 
@@ -588,7 +524,7 @@ export function uiProblems(
   files: readonly string[] = listFiles(root),
   exceptions: readonly Exception[] = EXCEPTIONS,
 ): string[] {
-  const found = [...scan(root, files), ...components(root, files)];
+  const found = [...scan(root, files)];
   const used = new Set<Exception>();
   const kept = found.filter((f) => {
     const e = exceptions.find(
@@ -619,7 +555,5 @@ if (import.meta.main) {
   const found = uiProblems(root);
   for (const line of found) console.error(line);
   if (found.length > 0) process.exit(1);
-  console.log(
-    "check-ui: pages use Tide Paper tokens and components; every component has states and a spec",
-  );
+  console.log("check-ui: pages use Tide Paper tokens and components");
 }

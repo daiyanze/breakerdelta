@@ -52,8 +52,6 @@ const UI = "packages/ui/src";
 const UI_SITE = /^@bd\/ui\/(tokens|runtime|primitives|patterns)$/;
 /** The local site adapter also builds and checks the client files (ADR 0020, section 11). */
 const UI_CLIENT = /^@bd\/ui\/(build|styles)$/;
-/** `/_catalog` is a route of the local site adapter only (ADR 0020, section 12; #258). */
-const UI_CATALOG = /^@bd\/ui\/catalog$/;
 
 /** The share card engine's wasm files, which each pipeline adapter loads its own way (#129). */
 const CARD_WASM = /^(@resvg\/resvg-wasm\/index_bg|satori\/yoga)\.wasm$/;
@@ -164,22 +162,9 @@ export const RULES: Rule[] = [
     why: "styles join the tokens and the components' .css files (ADR 0020)",
   },
   {
-    dir: `${UI}/catalog`,
-    allow: [DICRANUM, /^bun:test$/],
-    reach: [`${UI}/tokens`, `${UI}/runtime`, `${UI}/primitives`, `${UI}/patterns`],
-    why: "the catalog lists the components' states (ADR 0020)",
-  },
-  {
     dir: `${UI}/build`,
     allow: [/^bun(:.+)?$/, /^node:/],
-    reach: [
-      `${UI}/tokens`,
-      `${UI}/runtime`,
-      `${UI}/primitives`,
-      `${UI}/patterns`,
-      `${UI}/styles`,
-      `${UI}/catalog`,
-    ],
+    reach: [`${UI}/tokens`, `${UI}/runtime`, `${UI}/primitives`, `${UI}/patterns`, `${UI}/styles`],
     why: "the build bundles the client files with Bun (ADR 0020)",
   },
   // ADR 0020 section 7 (#273): the emails, in React and React Email, with
@@ -261,16 +246,7 @@ export const RULES: Rule[] = [
   },
   {
     dir: "apps/web/src/local",
-    allow: [
-      /^@bd\/(contracts|fixtures)$/,
-      DB_BUN,
-      UI_SITE,
-      UI_CLIENT,
-      UI_CATALOG,
-      PORTS,
-      /^bun:/,
-      /^node:/,
-    ],
+    allow: [/^@bd\/(contracts|fixtures)$/, DB_BUN, UI_SITE, UI_CLIENT, PORTS, /^bun:/, /^node:/],
     reach: ["apps/web/src/core", "apps/web/src/select.ts"],
     data: [
       "apps/web/public/fonts/*.woff2",
@@ -293,16 +269,15 @@ export const RULES: Rule[] = [
   },
   {
     dir: "apps/web/src/cloudflare",
-    // No UI_CLIENT (the Worker serves the built files as static assets), no
-    // UI_CATALOG (the Cloudflare adapter never has `/_catalog`, #258) and no
+    // No UI_CLIENT (the Worker serves the built files as static assets) and no
     // DICRANUM (it renders nothing; the core's pages do).
     allow: [/^@bd\/(contracts|db|fixtures)$/, DB_D1, UI_SITE, PORTS, /^cloudflare:/, /^bun:test$/],
     reach: ["apps/web/src/core", "apps/web/src/select.ts"],
-    why: "the Cloudflare site adapter serves the site core: no catalog, no client build (ADR 0020)",
+    why: "the Cloudflare site adapter serves the site core: no client build (ADR 0020)",
   },
   {
     dir: "apps/web/src",
-    // UI_CLIENT, UI_CATALOG and DB_BUN for `src/local`, DB_D1 for
+    // UI_CLIENT and DB_BUN for `src/local`, DB_D1 for
     // `src/cloudflare`, DICRANUM for `src/core`, `@bd/queries` for
     // `src/select.ts` (ADR 0024), which this rule covers too; each has its
     // own rule above. `@bd/core`, `@bd/db` and DRIZZLE are for the tests.
@@ -313,7 +288,6 @@ export const RULES: Rule[] = [
       DRIZZLE,
       UI_SITE,
       UI_CLIENT,
-      UI_CATALOG,
       DICRANUM,
       PORTS,
       /^cloudflare:/,

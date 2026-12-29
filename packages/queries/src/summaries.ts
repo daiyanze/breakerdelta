@@ -2,7 +2,7 @@
  * A topic's summary and its history. Append-only (invariant 4): the summary
  * is the latest published version, and a version is withdrawn by a row in
  * `corrections`. A withdrawn version's text is never returned, and neither
- * is a correction of it, which may quote it (`WhatHappened/SPEC.md`). The
+ * is a correction of it, which may quote it. The
  * same holds for a latest version that rests on no echo the topic still has
  * (`withheld` in `waves.ts`).
  */
