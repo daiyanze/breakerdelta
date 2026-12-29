@@ -1,20 +1,9 @@
 /** @jsxImportSource dicranum */
-/**
- * The about page's two-panel comic (#132, boards 09 and 10): an echo and a
- * wave (the third panel, the verdict, went with predictions, ADR 0033). Each panel is a framed drawing, a numbered heading and a
- * sentence; side by side from the two-column breakpoint, one under another
- * on phones. The drawings are the boards' shapes in flat token colours with
- * `ink` lines, set by class so they follow the theme; nothing moves. The
- * page passes every word, the drawings' names included. Styles: `AboutComic.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 
 export interface AboutPanel {
-  /** The panel's heading: "1. An echo". */
   title: string;
-  /** The sentence under it. */
   text: string;
-  /** The drawing's accessible name. */
   art: string;
 }
 
@@ -23,7 +12,6 @@ export interface AboutComicProps {
   wave: AboutPanel;
 }
 
-/** The sea along the bottom of the drawings: a filled swell and a line of foam. */
 function Sea(): JSX.Element {
   const swell = " t30,0".repeat(9);
   return (
@@ -34,7 +22,6 @@ function Sea(): JSX.Element {
   );
 }
 
-/** One source: a single ripple on the sea. */
 function EchoArt(props: { label: string }): JSX.Element {
   return (
     <svg class="AboutComic-art" viewBox="0 0 300 200" role="img" aria-label={props.label}>
@@ -47,7 +34,6 @@ function EchoArt(props: { label: string }): JSX.Element {
   );
 }
 
-/** The stacked echoes of the wave drawing, widest first: blue and sky, the top one red. */
 const SLABS = [
   { x: 108, y: 140, w: 84, fill: "blue" },
   { x: 114.5, y: 126, w: 74, fill: "sky" },
@@ -57,7 +43,6 @@ const SLABS = [
   { x: 140.5, y: 70, w: 34, fill: "red" },
 ] as const;
 
-/** Two independent sources whose ripples meet, and the echoes stacking into a wave. */
 function WaveArt(props: { label: string }): JSX.Element {
   return (
     <svg class="AboutComic-art" viewBox="0 0 300 200" role="img" aria-label={props.label}>

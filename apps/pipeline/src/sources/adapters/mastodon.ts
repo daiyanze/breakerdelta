@@ -1,7 +1,3 @@
-/**
- * Mastodon trending links (`mastodon`): links shared most on mastodon.social
- * today. `history` is newest day first, with counts as decimal strings.
- */
 import { type Adapter, ParseError, type SourceItem } from "../adapter.ts";
 import { cleanText, count, isWebUrl, parseDate, parseJson, records } from "../parse.ts";
 

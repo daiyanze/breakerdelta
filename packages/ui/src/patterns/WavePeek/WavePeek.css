@@ -1,18 +1,8 @@
-/*
- * A wave's small chart and what it tells (owner, 2026-12-22;
- * `design/system/components/WavePeek`). The chart is as tall as
- * `--wave-peek-area`, which the block around it sets, in a button of a
- * control's height that hangs over the chart and takes no more room than
- * the chart does. The panel is as wide as the nearest positioned block
- * around it, so it never reaches past its story. The markup is
- * `WavePeek.island.tsx`.
- */
 @layer patterns {
   .WavePeek {
     min-width: 0;
   }
 
-  /* Over its story's link, which covers the whole story. */
   .WavePeek-chart {
     position: relative;
     z-index: 1;
@@ -56,7 +46,6 @@
   .WavePeek-panel {
     position: absolute;
     inset-inline: 0;
-    /* Over the charts of the stories after it. */
     z-index: 2;
     max-inline-size: var(--mosaic-peek);
     margin-block-start: var(--space-2);
@@ -67,7 +56,6 @@
     font-size: var(--type-small-size);
     line-height: var(--type-small-line);
 
-    /* A mouse on its way from the chart to the panel stays on both. */
     &::before {
       content: "";
       position: absolute;

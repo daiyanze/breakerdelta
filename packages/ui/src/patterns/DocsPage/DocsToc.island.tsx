@@ -1,32 +1,9 @@
 /** @jsxImportSource dicranum */
-/**
- * The docs page's contents follow the reader (ADR 0028, amendment of
- * 2026-12-13): in the right-hand column, the entry of the section being read
- * is marked (`aria-current="location"`) as the text scrolls. The section
- * being read is the last whose heading has passed a quarter of the way down
- * the window; above the first heading it is the first, and at the end of
- * the page the last. An entry the reader followed stays marked until they
- * scroll on, though a short section's next heading may have passed the
- * line too.
- *
- * It reads everything from the markup `DocsPage` rendered (the entries'
- * `#id` links and the headings with those ids), so it takes no props and
- * renders nothing a reader sees. With JavaScript off no entry is marked,
- * and nothing else changes.
- *
- * It imports `island.ts` only, so the renderer never reaches its bundle.
- */
 import { listen, onCleanup, onMount } from "dicranum";
 import { island } from "../../runtime/island.ts";
 
-/** The share of the window's height a heading must pass to count as being read. */
 export const READ_LINE = 0.25;
 
-/**
- * The index of the section being read: the last of `tops` (each heading's
- * distance from the window's top) at or above `line`; 0 when none is; the
- * last at the end of the page.
- */
 export function currentIndex(tops: readonly number[], line: number, atEnd = false): number {
   if (atEnd && tops.length > 0) return tops.length - 1;
   let at = 0;
@@ -52,7 +29,6 @@ function DocsToc() {
       });
     };
     let frame = 0;
-    // The entry the reader followed, and where the jump to it left the page.
     let followed = -1;
     let landed: number | null = null;
     const mark = () => {

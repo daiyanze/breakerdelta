@@ -12,7 +12,6 @@ const Note = island("Note", function Note(props: NoteProps) {
   return <p class="Note">{props.text}</p>;
 });
 
-/** The decoding an HTML parser does on an attribute value the renderer wrote. */
 const decodeAttribute = (value: string) =>
   value
     .replaceAll("&quot;", '"')
@@ -20,7 +19,6 @@ const decodeAttribute = (value: string) =>
     .replaceAll("&gt;", ">")
     .replaceAll("&amp;", "&");
 
-/** The `name` and `props` attributes of every `<bd-island>`, read with Bun's HTML parser. */
 async function islands(
   html: string,
 ): Promise<{ name: string | null; raw: string; read: string }[]> {
@@ -67,7 +65,6 @@ describe("island (ADR 0020, section 2)", () => {
     expect(found.raw).toContain("&amp;");
     expect(found.raw).toContain("&quot;");
     expect(JSON.parse(found.read)).toEqual(props);
-    // The only <script> elements are the document's own two.
     expect(html.match(/<script/g)).toHaveLength(2);
   });
 });

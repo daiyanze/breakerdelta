@@ -1,29 +1,9 @@
-/**
- * Traditional Chinese (ADR 0032). The model writes `zh-Hant` itself, in
- * Taiwan's wording, when the languages setting has it (owner, 2026-12-14).
- * A summary written without it (before Traditional was turned on) gets a
- * Traditional text converted from the Simplified one with `@bd/zh-hant`, in
- * the same write: a summary's texts (`commit.ts`) and a correction's notes
- * (`summary-corrections.ts`). A Traditional row is a row of its own, never an edit
- * of the Simplified one (invariant 4).
- *
- * The `traditional` step adds the Traditional row to texts written before
- * this, `TRADITIONAL_BATCH` a run, until none is left: after that it is one
- * read a run that finds nothing. The batch is set here:
- * it is the size of one catch-up, not a behaviour to tune.
- */
 import { toTraditional } from "@bd/zh-hant";
 import { sql } from "drizzle-orm";
 import type { Step } from "./runner.ts";
 
-/** Rows of each table converted in one run. */
 export const TRADITIONAL_BATCH = 200;
 
-/**
- * `texts` with a Traditional Chinese one after the Simplified one, when
- * there is a Simplified one and no Traditional one yet. Every string field
- * but `lang` is converted; other fields are kept.
- */
 export function withTraditional<T extends { lang: string }>(texts: readonly T[]): T[] {
   const at = texts.findIndex((t) => t.lang === "zh");
   const zh = texts[at];
@@ -57,7 +37,6 @@ export function traditionalStep(): Step {
           WHERE h.correction_id = x.correction_id AND h.lang = 'zh-Hant')
         ORDER BY x.correction_id LIMIT ${TRADITIONAL_BATCH}`);
       const writes = [
-        // DO NOTHING: a summary committed since the read already has its row.
         ...summaries.map(([id, title, body]) =>
           ctx.db.run(sql`INSERT INTO summary_texts (summary_id, lang, title, body)
             VALUES (${id}, 'zh-Hant', ${toTraditional(title)}, ${toTraditional(body)})

@@ -1,8 +1,3 @@
-/**
- * The docs' interface strings, one table per language with the same keys.
- * A string the landing page has (`apps/landing/src/core/strings/`) is taken
- * from there word for word. The pages' own text is the Markdown's.
- */
 import type { Language } from "@bd/contracts";
 import { zhHant } from "./strings-zh-hant.gen.ts";
 
@@ -122,7 +117,6 @@ const ja: Table = {
 
 export const STRINGS: { readonly [L in Language]: Table } = { en, zh, "zh-Hant": zhHant, ja };
 
-/** Each language's name in itself, for the language menu (the landing page's). */
 export const LANGUAGE_NAMES: { readonly [L in Language]: string } = {
   en: "English",
   zh: "简体中文",
@@ -130,7 +124,6 @@ export const LANGUAGE_NAMES: { readonly [L in Language]: string } = {
   ja: "日本語",
 };
 
-/** The product's local name beside the wordmark (the landing page's). */
 export const LOCAL_NAMES: {
   readonly [L in Language]?: { readonly text: string; readonly reading?: string };
 } = {
@@ -139,7 +132,6 @@ export const LOCAL_NAMES: {
   ja: { text: "波頭", reading: "なみがしら" },
 };
 
-/** The string `key` in `lang`, with `{name}` filled from `values`. */
 export function t(
   lang: Language,
   key: StringKey,

@@ -1,8 +1,6 @@
-/** The site's own share cards (#154): what each shows, where it is stored, what a request may hold. */
 import { describe, expect, setDefaultTimeout, spyOn, test } from "bun:test";
 import { LANGUAGE_TAGS, type Language, LanguageSchema } from "@bd/contracts";
 
-/** The site's URL prefix for a language (`prefixOf` in `apps/web`, ADR 0032). */
 const prefixOf = (lang: Language) => (LANGUAGE_TAGS[lang] ?? lang).toLowerCase();
 
 import type { Blobs, ShareCardRequest } from "@bd/ports";
@@ -15,7 +13,6 @@ import { siteCardSvg } from "../src/cards/site.ts";
 import { engine } from "../src/local/cards.ts";
 import { decodePng, difference, type Pixels } from "./png.ts";
 
-// A draw is about 0.1 s here and slower in CI; some tests make dozens.
 setDefaultTimeout(60_000);
 
 const LANGUAGES = LanguageSchema.options;
@@ -100,7 +97,6 @@ async function pixels(r: ShareCardRequest): Promise<Pixels> {
   return { width, height, data };
 }
 
-/** The card's last layout: the whole card's tree. */
 async function tree(r: ShareCardRequest): Promise<Box> {
   const real = await engine();
   let last: Box | null = null;
@@ -115,7 +111,6 @@ async function tree(r: ShareCardRequest): Promise<Box> {
   return last as unknown as Box;
 }
 
-/** Every text on the card, in order. */
 async function words(r: ShareCardRequest): Promise<string[]> {
   const found: string[] = [];
   const walk = ({ props }: Box) => {
@@ -137,7 +132,6 @@ describe("what each card shows", () => {
     }
   });
 
-  // Issue 154: wave count, formed today, the three highest waves.
   test("the front page: the edition, the count, new today and the three tallest", async () => {
     const h = (lang: Language) => TOP[lang].flatMap((text, i) => [String(heights[i]), text]);
     expect(await words(front("en"))).toEqual([
@@ -210,11 +204,9 @@ describe("what each card shows", () => {
     ];
     for (const r of all("en")) {
       const card = await pixels(r);
-      expect(at(card, 943, 450)).toEqual([0xb8, 0x31, 0x1b]); // the tower's red band
-      expect(at(card, 600, 620)).toEqual([0x14, 0x26, 0x3b]); // the front wave
-      // The icon fills its square at the header's left.
+      expect(at(card, 943, 450)).toEqual([0xb8, 0x31, 0x1b]);
+      expect(at(card, 600, 620)).toEqual([0x14, 0x26, 0x3b]);
       expect(at(card, FORMAT.side + 20, FORMAT.headerTop + 30)).not.toEqual([0xe2, 0xe0, 0xda]);
-      // Where a topic card has its QR code there is paper.
       const qrTop = FORMAT.height - FORMAT.qrBottom - FORMAT.qr;
       expect(at(card, FORMAT.side + 10, qrTop + 10)).toEqual([0xe2, 0xe0, 0xda]);
     }
@@ -265,7 +257,6 @@ describe("long text and large numbers", () => {
     }));
     const found = (await words(front("en", { top }))).filter((w) => w.startsWith("The council"));
     expect(found).toHaveLength(3);
-    // `plain` cuts it to MAX_TOP_HEADLINE before it is laid out.
     expect([...(found[0] ?? "")].length).toBe(MAX_TOP_HEADLINE + 1);
   });
 
@@ -276,7 +267,6 @@ describe("long text and large numbers", () => {
     );
     const left = difference(small, big);
     expect(left?.right).toBeLessThanOrEqual(FORMAT.side + f.numberWidth + 8);
-    // The gap between the height's column and the headline stays paper.
     const tall = await pixels(
       front("en", { top: [{ headline: { lang: "en", text: "i" }, height: 1_234_567 }] }),
     );

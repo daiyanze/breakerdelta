@@ -20,7 +20,6 @@ function tree(files: Record<string, string>): string {
 }
 
 const PRAGMA = "/** @jsxImportSource dicranum */\n";
-/** A component that passes. */
 const component = (name: string) => ({
   [`packages/ui/src/patterns/${name}/${name}.tsx`]: `${PRAGMA}export const ${name} = () => null;\n`,
 });
@@ -30,7 +29,6 @@ const none: readonly Exception[] = [];
 describe("check-ui (issue 259)", () => {
   test("the repository passes", () => {
     expect(uiProblems(join(import.meta.dir, ".."))).toEqual([]);
-    // It parses every UI file; a loaded machine needs more than the default 5s.
   }, 30_000);
 
   test("a literal colour or pixel size in apps/web fails with the file and line", () => {
@@ -190,7 +188,6 @@ describe("check-ui (issue 259)", () => {
     ]);
   });
 
-  // Document's two uses as the formatter writes them (#71).
   const DOC = "packages/ui/src/runtime/Document.tsx";
   const ALLOWED = [
     "export const a = (",
@@ -218,7 +215,6 @@ describe("check-ui (issue 259)", () => {
   test("a second use on the allowed line fails (#378 review)", () => {
     const lines = [...ALLOWED];
     lines[1] = "  <><script>{THEME_SCRIPT}</script><script>{page.data}</script></>";
-    // The page data's use is read on its own.
     expect(innerHtml(lines)).toEqual([at(3)]);
   });
 
@@ -313,10 +309,7 @@ describe("check-ui (issue 259)", () => {
   });
 });
 
-// Each case below was missed or misreported by the line lexer at 2a19ef2
-// (#285): the code is now read with a parser.
 describe("check-ui reads code with a parser (issue 285)", () => {
-  // Written as `${$}{` so the fixtures' template parts are not this file's.
   const $ = "$";
   const ui = (body: string) => tree({ "packages/ui/src/styles/p.tsx": `${PRAGMA}${body}` });
 

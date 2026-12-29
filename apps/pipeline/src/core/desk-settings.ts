@@ -1,17 +1,3 @@
-/**
- * The desk's Settings tab (#75): the settings now and their change history,
- * read from `settings` and `settings_history`, and a change through
- * `changeSettings`, audited in its batch. Every step reads the settings
- * when it runs (`readSettings`), so a saved change takes effect from the
- * next run; the run in progress keeps the values its steps already read.
- *
- * History rows hold the whole settings JSON after each change; the tab shows
- * what each one changed against the row before it. The first row, the seed
- * of the defaults, changed nothing an editor set and is not listed. Each row
- * is read through `SettingsSchema`, so a key the schema gained since then
- * reads as its default and does not show as a change. A row the schema now
- * refuses is compared as stored.
- */
 import { type DeskSettings, type Settings, SettingsSchema } from "@bd/contracts";
 import { type Db, settings, settingsHistory } from "@bd/db";
 import type { DeskEditor, DeskSettingsResult } from "@bd/ports";
@@ -39,7 +25,6 @@ function readHistoryJson(json: string): Settings {
   }
 }
 
-/** The view, with the version a change from it must name. */
 export async function readDeskSettings(db: Db): Promise<DeskSettings & { version: string }> {
   const row = await db
     .select({ json: settings.json, updatedAt: settings.updatedAt })

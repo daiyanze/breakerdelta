@@ -1,21 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The sources page, `/sources` (boards 15 and 16), and a source group's own
- * page, `/sources/<group>` (boards 22 and 23), issue 136. Both read the
- * read contracts' `sources()` and `source(groupId)` only; nothing here
- * writes or names a source the read model did not give.
- *
- * A status is words (SourceRow README): Healthy, Slow since…, Failing
- * since…, Paused, or Not scanned yet. A problem says since when, as a time
- * when it began on the day of the site's last run, else with its date.
- * The bars are each group's echoes over the last 14 days, against the most
- * in its own list (first-hand or relaying).
- *
- * A group's page ends with "Who is inside", the names of what it reads
- * (`memberNames`), all of which count as one source (invariant 3).
- *
- * A group id the read model does not know is a 404.
- */
 import type {
   Edition,
   Language,
@@ -37,23 +20,16 @@ import { pageMasthead } from "./masthead.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
 
 export const SOURCES_PATH = "/sources";
-/** The data page, which lists the sources (owner, 2026-12-28), and where on it. */
 export const DATA_PATH = "/data";
 export const SOURCES_ID = "sources";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** A slot ("20261119T0500", UTC) as an instant. */
 export function slotInstant(slot: string): string {
   const [, y, mo, d, h, mi] = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})$/.exec(slot) ?? [];
   return `${y}-${mo}-${d}T${h}:${mi}:00Z`;
 }
 
-/**
- * An instant as a status or a scan names it, in the site's time zone: the
- * time alone ("11:00") on `today`'s calendar day, else with its date
- * ("Nov 18, 23:00").
- */
 export function clock(at: string, today: string | null, timeZone: string, t: Translate): string {
   const local = localTime(new Date(at), timeZone);
   const time = `${pad(local.hour)}:${pad(local.minute)}`;
@@ -61,7 +37,6 @@ export function clock(at: string, today: string | null, timeZone: string, t: Tra
   return t("topic.time", { month: t(`month.short.${local.month}`), day: local.day, time });
 }
 
-/** A group's status in words, and whether it is a problem (SourceRow README). */
 export function statusText(
   status: SourceGroup["status"],
   today: string | null,
@@ -82,12 +57,10 @@ export function statusText(
   }
 }
 
-/** A text in the page's language, else the first given. */
 function inLanguage(texts: readonly LocalizedText[], lang: Language): LocalizedText {
   return texts.find((x) => x.lang === lang) ?? (texts[0] as LocalizedText);
 }
 
-/** The day the site's last run was on, which a status's time is told against. */
 const lastRunDay = (meta: SiteMeta) =>
   meta.lastRunAt === null ? null : dayIn(meta.lastRunAt, meta.timeZone);
 
@@ -112,7 +85,6 @@ export function sourceRow(
   };
 }
 
-/** The header's sentence: how many groups reported at the last scan. */
 export function sourcesText(list: SourceListData, meta: SiteMeta, t: Translate): string {
   const total = list.groups.length;
   if (list.lastSlot === null) return t("sources.text.none", { total });

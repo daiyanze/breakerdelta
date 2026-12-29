@@ -4,9 +4,6 @@ import { rawBody as body } from "../../testing/body.tsx";
 import { SourceList, shares } from "../SourceList/SourceList.tsx";
 import { barShare, SourceRow, type SourceRowProps } from "./SourceRow.tsx";
 
-// SourceRow and SourceList (issue 136): the markup and the bars' lengths;
-// the styles are in `styles/sources.test.ts`.
-
 const ROW: SourceRowProps = {
   href: "/sources/google_news",
   name: "Google News",

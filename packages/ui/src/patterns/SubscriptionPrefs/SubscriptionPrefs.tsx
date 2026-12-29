@@ -1,108 +1,50 @@
 /** @jsxImportSource dicranum */
-/**
- * The subscription preferences page's content (#149, boards 39 and 40):
- * where a subscriber changes how often the editions come. A link in an
- * email ("Switch to weekly", "Switch to daily") or the confirmation page's
- * button has already made the change when the page shows, so it opens with
- * a yellow notice that says what changed and when the next email arrives,
- * with a button to undo it. Under it the page's title, a band with Breaker
- * standing in the rail and, beside him, a heading, who the page is for, one
- * form with the three editions (every morning, every Monday, not at all) as
- * native radio options, the emails' language and a save button, and a line
- * on why there is no password.
- *
- * Nothing here runs a script or knows what the forms do: the undo form and
- * the save form post to the addresses the page passes, with the hidden
- * fields it passes (the link's token), to the subscription backend (#81),
- * which serves the route, reads the token and makes the change. The save
- * form posts `edition` (one of the options' values) and `language`; when
- * `chosen` is a list (ADR 0040: a reader picks any reports), the options
- * are checkboxes named `reports`, and the form also posts `reports-form`
- * so that a post with none ticked can be told from an older page's.
- * With `alerts` (ADR 0041) the form also has the wave alerts: one checkbox
- * per category (`follow-category`), the followed waves still ticked
- * (`follow-topic`, each a link to its page), and `follows-form`.
- * Styles: `SubscriptionPrefs.css`.
- */
 import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { Mascot, type MascotProps } from "../Mascot/Mascot.tsx";
 
-/** A form's address and its hidden fields, name to value (the link's token). */
 export interface SubscriptionPrefsForm {
   action: string;
   fields?: Readonly<Record<string, string>>;
 }
 
-/** One of the three editions. */
 export interface SubscriptionPrefsOption {
-  /** What the form posts as `edition` (`daily`, `weekly` or `none`), or as `reports` when several may be picked. */
   value: string;
-  /** Its name, in bold: "Every Monday". */
   title: string;
-  /** What it brings, under the name: "Weekly at 08:00: …". */
   text: string;
-  /** On a drawn newspaper (`editions.stamp`): the report's short name and how often it comes. */
   paper?: { name: string; when: string };
 }
 
 export interface SubscriptionPrefsProps {
-  /** Unique on the page: the heading's id is `subscription-prefs-<id>`, the list's `…-<id>-language`. */
   id: string;
-  /** The page's one `h1`: "Your editions." */
   title: string;
-  /** The yellow notice: what just changed and when the next email arrives, and the undo button. */
   notice: { text: string; undo: SubscriptionPrefsForm & { text: string } };
-  /** The band's heading: "How often Breaker the gull visits". */
   heading: string;
-  /** Who the page is for, under the heading: "For reader@example.com. …". */
   note: string;
-  /** Where the save form posts, and its hidden fields. */
   form: SubscriptionPrefsForm;
-  /**
-   * The editions under their group's name ("Edition"), and the value chosen
-   * now: one value (radios), or the values ticked now (checkboxes, ADR 0040).
-   * `hint`, under the checkboxes: what ticking none does.
-   */
   editions: {
     legend: string;
     options: readonly SubscriptionPrefsOption[];
     chosen: string | readonly string[];
     hint?: string;
-    /**
-     * With checkboxes: draw each report as a small newspaper with this
-     * character as its postmark when ticked (owner's prototype,
-     * 2026-12-28), and list what each brings under the row.
-     */
     stamp?: string;
   };
-  /**
-   * The wave alerts (ADR 0041): the categories to tick, and the waves
-   * followed now, each ticked; unticking one unfollows it on save. Left
-   * out: the page has no alerts part.
-   */
   alerts?: {
     legend: string;
     hint: string;
     categories: readonly { value: string; title: string }[];
     chosen: readonly string[];
-    /** The followed waves' heading, and each wave (`value` is what the form posts). */
     topicsLegend: string;
     topics: readonly { value: string; title: string; href: string }[];
-    /** Said in place of the list when no wave is followed. */
     noTopics: string;
   };
-  /** The emails' language: its label, each language (`value` is what the form posts, `lang` its BCP 47 tag), and the one chosen. */
   language: {
     label: string;
     options: readonly { value: string; text: string; lang: string }[];
     chosen: string;
   };
-  /** The save button's text: "Save my choice". */
   save: string;
-  /** The line under the form: why there is no password. */
   footnote: string;
-  /** The rail's drawing: Breaker standing; leave its `label` out when the heading names him. */
   mascot: MascotProps;
 }
 

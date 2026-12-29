@@ -1,4 +1,3 @@
-/** The desk's Settings tab on the site (#75): the form, a change sent to the pipeline, refusals. */
 import { describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
 import type { DeskActions, DeskEditor, DeskSettingsResult, DeskSettingsView } from "@bd/ports";
@@ -6,7 +5,6 @@ import { readSettingsForm } from "../src/core/pages/desk-settings.tsx";
 import { createSite } from "../src/core/site.ts";
 import { SETUP_DONE } from "./setup-done.ts";
 
-/** Where `bun run local` serves the site: a loopback host, as the `local` method needs. */
 const LOCAL = "http://127.0.0.1:8788";
 const DEFAULTS = SettingsSchema.parse({});
 
@@ -60,7 +58,6 @@ function site(actions: DeskActions | null) {
     s.fetch(new Request(`${LOCAL}${path}`, init), { address });
 }
 
-/** The form as the page renders it, with `changes` over its values. */
 function body(changes: Record<string, string>): string {
   const values: Record<string, string> = {};
   for (const [key, value] of Object.entries(DEFAULTS)) {
@@ -128,7 +125,6 @@ describe("settings tab (#75)", () => {
     expect(changes).toHaveLength(1);
     expect(changes[0]?.editor).toEqual({ id: "this-machine", method: "local" });
     expect(changes[0]?.patch).toEqual({ ...DEFAULTS, waveThreshold: 4, languages: ["en"] });
-    // The version the form was rendered from goes with it, and is no setting.
     expect(changes[0]?.version).toBe("v-rendered");
     const after = await (await go("/admin/settings?done=saved")).text();
     expect(after).toContain("Saved. The next run uses the new values.");
@@ -151,7 +147,6 @@ describe("settings tab (#75)", () => {
     expect(html).toContain("Nothing was saved. Fix the values marked below.");
     expect(html).toContain('value="1"');
     expect(html).toContain("Must be at least 2.");
-    // The pipeline refused text it was sent for a list; the page says why: it was not JSON.
     expect(html).toContain("This is not valid JSON.");
     expect(html).toContain('aria-invalid="true"');
   });

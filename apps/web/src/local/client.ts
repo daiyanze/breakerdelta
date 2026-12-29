@@ -1,14 +1,3 @@
-/**
- * The client files under `/client/` (ADR 0020, section 11): `ui.css` today.
- * Run from source, the site builds them when it starts (`buildClient()`)
- * and serves them from memory, so every way of starting it gets them. The
- * executable never builds: `build:local` embeds `dist/client`, and it
- * serves those files only, so an executable built without them answers 404.
- * On Cloudflare the same files are static assets in `public/client`.
- *
- * Every file is revalidated on each load (ETag), so a page and its files
- * come from the same build.
- */
 import { buildClient, type ClientFile } from "@bd/ui/build";
 
 const TYPES: Readonly<Record<string, ClientFile["type"]>> = {
@@ -16,10 +5,8 @@ const TYPES: Readonly<Record<string, ClientFile["type"]>> = {
   js: "text/javascript; charset=utf-8",
 };
 
-/** True in an executable from `bun build --compile`: its own files are embedded. */
 const compiled = () => Bun.embeddedFiles.length > 0;
 
-/** The files `build:local` embedded: `--asset dist/client` names each `client/<path>`. */
 async function embedded(): Promise<ClientFile[]> {
   const out: ClientFile[] = [];
   for (const blob of Bun.embeddedFiles) {
@@ -37,7 +24,6 @@ interface Served {
 }
 
 export interface ClientServer {
-  /** Serves `/client/<path>`, or null for any other path. */
   serve(request: Request): Promise<Response> | null;
 }
 

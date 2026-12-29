@@ -1,10 +1,3 @@
-/**
- * A set's report (the read contracts' `report`): each wave's tallest row
- * in the set's editions of the period. A set holds a few editions of one
- * day, so its daily, weekly and monthly reports read the same rows, and it
- * has no period before or after, and its archive is its own period. A set's guide (`report-guide.json`,
- * invented text) is the guide of each of them.
- */
 import {
   type Edition,
   type RankRow,
@@ -36,7 +29,6 @@ function periodDays(kind: ReportKind, period: string): { first: string; next: st
   return { first: period, next: addDays(period, kind === "daily" ? 1 : 7) };
 }
 
-/** An instant's own calendar day and offset: fixture instants are written in the site's zone. */
 const dayOfInstant = (at: string) => at.slice(0, 10);
 const offsetOf = (at: string) => at.slice(19);
 
@@ -98,7 +90,6 @@ export function fixtureReport(
     earlier: null,
     later: null,
     recent: [],
-    // Its one period, led by its tallest wave.
     archive: listed.slice(0, 1).map(({ row }) => ({
       period,
       waveCount: listed.length,
@@ -110,9 +101,7 @@ export function fixtureReport(
         sourceHeadline: row.sourceHeadline,
       },
     })),
-    // The set's one guide stands for each of its reports, which read the same rows.
     guide,
-    // The latest run's lane, those first seen in the period.
     launches: latest.launches.filter((l) => inPeriod(l.firstSeenAt)),
   };
 }

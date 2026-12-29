@@ -1,4 +1,3 @@
-/** `bun run images`: the caller of the pipeline's `/__images` (ADR 0031). */
 import { describe, expect, test } from "bun:test";
 import type { ImageBackfillOutput } from "../apps/pipeline/src/core/image-backfill.ts";
 import { migratedDatabase, NOW, SLOT } from "../apps/pipeline/test/helpers.ts";
@@ -24,7 +23,6 @@ const step = (over: Partial<ImageBackfillOutput>): ImageBackfillOutput => ({
   ...over,
 });
 
-/** A pipeline that answers with `answers` in turn. */
 function io(answers: (ImageBackfillOutput | number)[], env: Io["env"] = { PROBE_TOKEN: "secret" }) {
   const lines: string[] = [];
   const calls: { url: string; method: string; auth: string | null }[] = [];
@@ -121,11 +119,6 @@ describe("bun run images", () => {
   });
 });
 
-/**
- * `--d1` (ADR 0042), end to end: the backfill runs here over a wrangler
- * stand-in that executes each command on a migrated SQLite database, and
- * pages come from hand-written HTML on a reserved host.
- */
 describe("bun run images --d1", () => {
   function setup(newsImages = true) {
     const { sqlite } = migratedDatabase();
@@ -176,7 +169,6 @@ describe("bun run images --d1", () => {
     const t = setup();
     expect(await main(["--d1"], t.io)).toBe(0);
     expect(t.image().url).toBe("https://x.test/img/og/1.jpg");
-    // Every call names the deployed database by the name in wrangler.jsonc.
     expect(
       t.commands.every((c) => c.slice(0, 5).join(" ") === "d1 execute bd-content --remote --json"),
     ).toBe(true);
@@ -184,7 +176,6 @@ describe("bun run images --d1", () => {
     expect(writes.length).toBe(1);
     expect(writes[0]).toStartWith('update "echoes" set "image_url" = ');
     expect(t.lines.at(-1)).toContain("done: 1 waves got an image");
-    // Counts only: no address is printed (invariant 6).
     expect(t.lines.join("\n")).not.toContain("x.test");
   });
 

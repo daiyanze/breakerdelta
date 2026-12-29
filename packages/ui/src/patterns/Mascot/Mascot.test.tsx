@@ -40,7 +40,6 @@ describe("the colours", () => {
   test("pure white is on the gull alone", () => {
     for (const html of svgs(delta)) expect(html).not.toContain("Mascot-fill-white");
     expect(css.match(/var\(--mascot-white\)/g)).toHaveLength(1);
-    // The letter is not the gull.
     const letter = body(<Mascot mascot="breaker" pose="letter" />);
     expect(letter).toMatch(/<rect class="Mascot-fill-pale /);
   });
@@ -78,7 +77,6 @@ describe("the colours", () => {
       const [, property = "", name = ""] = /^Mascot-(fill|stroke)-(.+)$/.exec(c) ?? [];
       const rule = new RegExp(`\\.${c} \\{([^}]*)\\}`).exec(css)?.[1]?.replace(/\s+/g, " ").trim();
       const own = `${property}: var(--${variable[name] ?? name});`;
-      // `pale` is the light paper in both themes.
       expect(rule).toBe(name === "pale" ? `color-scheme: light; ${own}` : own);
     }
   });

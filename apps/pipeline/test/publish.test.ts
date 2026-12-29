@@ -1,4 +1,3 @@
-/** The publish step (M1-19, #35): the site's cache purge, through the SiteCache port. */
 import { describe, expect, test } from "bun:test";
 import { drizzleOver, runSteps } from "@bd/db";
 import type { PurgeRequest, SiteCache } from "@bd/ports";
@@ -11,7 +10,6 @@ import { changeSettings } from "../src/core/settings.ts";
 import { STEP_NAMES } from "../src/core/steps.ts";
 import { memoryBlobs, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
-/** A site that records each purge and fails the first `failures` calls. */
 function recordingSite(failures = 0, purged = 0) {
   const calls: PurgeRequest[] = [];
   const site: SiteCache = {
@@ -24,7 +22,6 @@ function recordingSite(failures = 0, purged = 0) {
   return { site, calls };
 }
 
-/** Stands in for the commit step: its output is what publish reads. */
 const commit = (output: CommitOutput): Step => ({ name: "commit", run: async () => output });
 
 function setup(stepMaxAttempts?: number) {
@@ -109,7 +106,6 @@ describe("publish", () => {
   });
 });
 
-/** Stands in for the compute step: its output is what publish-board reads. */
 const compute = (output: ComputeOutput): Step => ({ name: "compute", run: async () => output });
 
 describe("publish-board (#70)", () => {
@@ -175,9 +171,6 @@ describe("publish-board (#70)", () => {
 
   test("it runs right after compute, and publish after commit with only the guide, categorize and launch-notes between", () => {
     expect(STEP_NAMES.indexOf("publish-board")).toBe(STEP_NAMES.indexOf("compute") + 1);
-    // The guide (ADR 0039) is written from the summaries commit published,
-    // and before the purge, so a report's cached page is dropped once; so
-    // are the categories the categorize step gives and the launches' lines (ADR 0045).
     expect(
       STEP_NAMES.slice(STEP_NAMES.indexOf("commit"), STEP_NAMES.indexOf("publish") + 1),
     ).toEqual(["commit", "guide", "categorize", "launch-notes", "publish"]);

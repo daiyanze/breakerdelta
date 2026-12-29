@@ -4,16 +4,11 @@ import { join } from "node:path";
 import { cjkFontsCss, controlHeights, dicranumCss, uiCss } from "@bd/ui/styles";
 import { CJK_LANGUAGES } from "@bd/ui/tokens";
 
-// "No control is shorter than 44px" (issue 112): the controls are read from
-// the components' source, so one added later is held to it too.
-
 const UI = join(import.meta.dir, "../../../../packages/ui/src");
 
-/** A link, a button, a menu button or a field, and its first class, in JSX. */
 const CONTROL =
   /<(?:a|button|summary|input|select|textarea|Button)\s(?:[^>]*?=>)*?[^>]*?\bclass=(?:"|\{`|\{[^"`}]*?["`])([\w-]+)/g;
 
-/** Classes the pattern cannot read: their component puts them in a variable. */
 const IN_VARIABLES = ["Masthead-item", "Masthead-link"];
 
 function controlClasses(): string[] {
@@ -26,12 +21,6 @@ function controlClasses(): string[] {
   return [...found].sort();
 }
 
-/**
- * Links that are a run of text, not a control: a headline's or a topic's
- * title is the link itself, as tall as its type. The Button README's height
- * is a control's; WCAG 2.5.8 exempts targets inside text. Each one named
- * here, so a new link is a control until it is listed with its reason.
- */
 const TEXT_LINKS: Readonly<Record<string, string>> = {
   "ConsentBar-privacy":
     "the privacy link at the end of the cookie choice bar's sentence (issue 155)",
@@ -51,7 +40,6 @@ const TEXT_LINKS: Readonly<Record<string, string>> = {
   "WhatHappened-link": "a link inside a sentence under the summary or its name (issue 127)",
 };
 
-/** dicranum's controls: as tall as its theme says (the last test here), not a rule of this package. */
 const DICRANUM = ["btn"];
 
 describe("no control is shorter than 44px (issue 112)", () => {

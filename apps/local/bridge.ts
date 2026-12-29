@@ -1,52 +1,18 @@
-/**
- * The local model bridge (ADR 0005, #49): an HTTP service on 127.0.0.1 that
- * answers the OpenAI-compatible `POST /v1/chat/completions` the judge sends,
- * by running ONE call of an agent CLI on this machine per request.
- *
- * The CLI is whatever `BD_BRIDGE_COMMAND` names (an argv as a JSON array),
- * never hard-wired (invariants 8, 9). It gets the conversation on stdin and
- * answers on stdout; nothing is put in its arguments. Fetched text reaches it
- * only as data in that tool-less call (invariant 6), so the command must run
- * the agent with every tool off and nothing to write to:
- *
- * - The command's own flags turn the tools off. For Claude Code the flags
- *   are in `docs/providers.md` ("Local bridge"), and `toollessProblem`
- *   refuses a `claude` command without them. Another CLI is not checked: the
- *   bridge says so when it starts.
- * - Each call runs in a new empty folder, deleted after the call, so even a
- *   CLI that kept a file tool would find no project to read or change.
- * - A request that offers tools (`tools`, `functions`) or asks to stream is
- *   refused, so the bridge only ever stands for a tool-less call.
- *
- * Only this machine can reach it: it binds 127.0.0.1 and nothing else, and
- * answers only requests addressed to 127.0.0.1 or localhost on its port with
- * no `Origin` header, so a web page in a browser cannot use it (a page's
- * request names its own origin; a DNS-rebound name is not localhost).
- *
- * Nothing the CLI prints on stderr is logged or returned: it may repeat the
- * prompt, which holds fetched text. A failure is reported by exit code only.
- */
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 
-/** The only address the bridge listens on. Not an option. */
 export const BRIDGE_HOST = "127.0.0.1";
 
 export interface BridgeOptions {
-  /** The agent CLI's argv. The prompt goes to its stdin, the answer comes from its stdout. */
   command: readonly string[];
-  /** 0 picks a free port. */
   port: number;
-  /** A call still running after this long is killed and answered with 504. */
   timeoutMs: number;
-  /** The agent's whole environment. Default: `agentEnv(process.env)`. */
   env?: Record<string, string>;
   log?: (line: string) => void;
 }
 
 export interface Bridge {
-  /** `http://127.0.0.1:<port>`; a provider's `baseUrl` is this plus `/v1`. */
   url: string;
   port: number;
   stop(): Promise<void>;
@@ -62,7 +28,6 @@ export interface ChatRequest {
   messages: ChatMessage[];
 }
 
-/** `BD_BRIDGE_COMMAND`: a JSON array of strings, the first one not empty. */
 export function parseCommand(value: string): string[] {
   let parsed: unknown;
   try {
@@ -81,15 +46,6 @@ export function parseCommand(value: string): string[] {
   return parsed;
 }
 
-/**
- * The Claude Code command `docs/providers.md` gives, as `BD_BRIDGE_COMMAND`
- * holds it. `claude --print` answers once and exits; `--tools ""` removes
- * every built-in tool; `--strict-mcp-config` with no `--mcp-config` loads no
- * MCP server; `--setting-sources ""` reads no user, project or local
- * settings, so no hooks, plugins or permissions from them;
- * `--disable-slash-commands` turns skills and commands off;
- * `--no-session-persistence` keeps no transcript of fetched text.
- */
 export const CLAUDE_TOOLLESS: readonly string[] = [
   "claude",
   "--print",
@@ -102,11 +58,6 @@ export const CLAUDE_TOOLLESS: readonly string[] = [
   "--no-session-persistence",
 ];
 
-/**
- * The flags a `claude` command may have: exactly the documented ones, each
- * once, plus `--model <name>`. `--tools` and `--setting-sources` take the
- * empty value only, written `--flag ""` or `--flag=`.
- */
 const CLAUDE_FLAGS: readonly { names: readonly string[]; empty?: true; required: boolean }[] = [
   { names: ["-p", "--print"], required: true },
   { names: ["--tools"], empty: true, required: true },
@@ -118,19 +69,10 @@ const CLAUDE_FLAGS: readonly { names: readonly string[]; empty?: true; required:
 
 const ONLY = 'the claude command may have only the flags in docs/providers.md ("Local bridge")';
 
-/** Whether `toollessProblem` can check this command: Claude Code, by its executable's name. */
 export function isClaudeCommand(command: readonly string[]): boolean {
   return /^claude(\.exe|\.cmd)?$/i.test(basename(command[0] ?? ""));
 }
 
-/**
- * Why `command` is not a tool-less call, or null. For Claude Code the argv
- * must be exactly the documented flags (`CLAUDE_TOOLLESS`), in any order,
- * each once, plus an optional `--model <name>`; anything else is refused,
- * since a second `--tools Bash` or `--setting-sources user` could give
- * tools or settings back. Any other CLI returns null, and the launcher
- * warns that it cannot tell. It reads the argv, not what the CLI does.
- */
 export function toollessProblem(command: readonly string[]): string | null {
   if (!isClaudeCommand(command)) return null;
   const args = command.slice(1);
@@ -171,22 +113,15 @@ export function toollessProblem(command: readonly string[]): string | null {
   return null;
 }
 
-/** What the launcher reads for the bridge (`apps/local/start.ts`). */
 export interface BridgeConfig {
   command: string[];
   port: number;
   timeoutMs: number;
-  /** Extra variable names the agent gets (`BD_BRIDGE_ENV`), on top of `agentEnv`'s. */
   passEnv: string[];
 }
 
 const VAR_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
-/**
- * The bridge's configuration from the launcher's environment, or null when
- * `BD_BRIDGE_COMMAND` is unset. Throws, naming the variable, on a value it
- * cannot use, so the launcher stops instead of starting a broken bridge.
- */
 export function bridgeConfig(
   env: Readonly<Record<string, string | undefined>>,
 ): BridgeConfig | null {
@@ -204,7 +139,6 @@ export function bridgeConfig(
     return n;
   };
   const port = int("BD_BRIDGE_PORT", 8789, 0, 65535);
-  // A day at most: AbortSignal.timeout takes milliseconds up to 2^32 - 1.
   const timeoutMs = int("BD_BRIDGE_TIMEOUT_SECONDS", 120, 1, 86_400) * 1000;
   const passEnv = (env.BD_BRIDGE_ENV ?? "")
     .split(",")
@@ -217,14 +151,7 @@ export function bridgeConfig(
   return { command, port, timeoutMs, passEnv };
 }
 
-/**
- * Variables the agent gets from the launcher's environment: what a program
- * needs to run (paths, home, locale, temp folder, proxy and certificates)
- * and Claude Code's own sign-in. Nothing of the app: no `PROBE_TOKEN` or
- * `REPORT_TOKEN`, no provider key, no `BD_*`.
- */
 export const AGENT_ENV: readonly string[] = [
-  // POSIX
   "PATH",
   "HOME",
   "USER",
@@ -239,7 +166,6 @@ export const AGENT_ENV: readonly string[] = [
   "XDG_DATA_HOME",
   "XDG_CACHE_HOME",
   "XDG_RUNTIME_DIR",
-  // Windows
   "Path",
   "PATHEXT",
   "SystemRoot",
@@ -256,7 +182,6 @@ export const AGENT_ENV: readonly string[] = [
   "PROGRAMDATA",
   "TEMP",
   "TMP",
-  // Network
   "HTTP_PROXY",
   "HTTPS_PROXY",
   "NO_PROXY",
@@ -265,7 +190,6 @@ export const AGENT_ENV: readonly string[] = [
   "no_proxy",
   "NODE_EXTRA_CA_CERTS",
   "SSL_CERT_FILE",
-  // Claude Code's own sign-in and configuration
   "ANTHROPIC_API_KEY",
   "ANTHROPIC_AUTH_TOKEN",
   "ANTHROPIC_BASE_URL",
@@ -273,7 +197,6 @@ export const AGENT_ENV: readonly string[] = [
   "CLAUDE_CONFIG_DIR",
 ];
 
-/** Names `BD_BRIDGE_ENV` may not pass: the app's own secrets and settings. */
 const APP_SECRETS = [
   /^BD_/,
   /^PROBE_TOKEN$/,
@@ -287,7 +210,6 @@ const APP_SECRETS = [
   /^CLOUDFLARE_/,
 ];
 
-/** The agent's environment: `AGENT_ENV` and `extra`, the set ones only. */
 export function agentEnv(
   env: Readonly<Record<string, string | undefined>>,
   extra: readonly string[] = [],
@@ -308,7 +230,6 @@ type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
 const ROLES = new Set(["system", "user", "assistant"]);
 
-/** The parts of a chat-completions body the bridge uses, or why it refuses it. */
 export function parseChatRequest(body: unknown): Parsed<ChatRequest> {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return { ok: false, error: "the body must be a JSON object" };
@@ -332,12 +253,6 @@ export function parseChatRequest(body: unknown): Parsed<ChatRequest> {
   return { ok: true, value: { model: typeof b.model === "string" ? b.model : "", messages } };
 }
 
-/**
- * The one text the CLI reads on stdin. A single user message is passed as
- * it is. Anything else (a system message, the judge's repair turn) is
- * written out as a transcript, oldest first, each message in a tag named
- * for its role, and the CLI is asked for the next assistant message.
- */
 export function renderPrompt(messages: readonly ChatMessage[]): string {
   const [only] = messages;
   if (messages.length === 1 && only?.role === "user") return only.content;
@@ -349,13 +264,6 @@ export type AgentResult =
   | { ok: true; text: string }
   | { ok: false; status: 502 | 504; error: string };
 
-/**
- * Kills the agent and every process it started. POSIX: the agent leads its
- * own process group (`detached`), and the group gets SIGKILL. Windows:
- * `taskkill /T /F` ends the tree under the agent's pid; a process already
- * moved out of that tree (re-parented after its parent exited) is not
- * reached there.
- */
 function killTree(pid: number): void {
   if (process.platform === "win32") {
     Bun.spawnSync(["taskkill", "/pid", String(pid), "/T", "/F"], {
@@ -366,19 +274,9 @@ function killTree(pid: number): void {
   }
   try {
     process.kill(-pid, "SIGKILL");
-  } catch {
-    // The group is already gone.
-  }
+  } catch {}
 }
 
-/**
- * One call of the CLI: `prompt` on stdin, the answer on stdout, in a new
- * empty folder that is deleted afterwards, with only the variables in
- * `env`. When `timeoutMs` passes or `signal` aborts (the client hung up),
- * the whole process tree is killed and the call ends at once, without
- * waiting for its output. After an answer, anything the agent left running
- * is killed too.
- */
 export async function runAgent(
   command: readonly string[],
   prompt: string,
@@ -415,13 +313,11 @@ export async function runAgent(
     if (answer === "") return { ok: false, status: 502, error: "the agent printed nothing" };
     return { ok: true, text: answer };
   } catch (err) {
-    // A spawn error names the program, not the prompt.
     const message = err instanceof Error ? err.message : String(err);
     return { ok: false, status: 502, error: `the agent could not start: ${message}` };
   } finally {
     if (proc !== null) {
       killTree(proc.pid);
-      // The agent itself ends at once after SIGKILL; reap it so it leaves no zombie.
       await Promise.race([proc.exited, Bun.sleep(2000)]);
     }
     if (cwd !== null) rmSync(cwd, { recursive: true, force: true });
@@ -430,7 +326,6 @@ export async function runAgent(
 
 const fail = (status: number, message: string) => Response.json({ error: { message } }, { status });
 
-/** Starts the bridge. It keeps no state between requests. */
 export function startBridge(options: BridgeOptions): Bridge {
   const log = options.log ?? ((line: string) => console.log(line));
   const command = [...options.command];
@@ -438,7 +333,6 @@ export function startBridge(options: BridgeOptions): Bridge {
   const server = Bun.serve({
     hostname: BRIDGE_HOST,
     port: options.port,
-    // A call can take longer than Bun's 10-second default (lesson from #244).
     idleTimeout: 0,
     async fetch(request) {
       const host = request.headers.get("host");

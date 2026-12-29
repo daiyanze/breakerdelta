@@ -1,7 +1,3 @@
-/**
- * OpenRouter models (`openrouter`): the whole model list, each with the time
- * it was added. Which ones are new is decided downstream by that time.
- */
 import { type Adapter, ParseError, type SourceItem } from "../adapter.ts";
 import { cleanText, pageUrl, parseJson, records } from "../parse.ts";
 
@@ -12,7 +8,6 @@ function model(m: Record<string, unknown>): SourceItem | null {
   const url = id === "" ? "" : pageUrl(SITE, `/${id}`);
   const title = cleanText(m.name) || id;
   if (url === "" || title === "") return null;
-  // `created` is Unix seconds.
   const created = typeof m.created === "number" && Number.isFinite(m.created) ? m.created : null;
   return { url, title, publishedAt: created === null ? null : created * 1000, heat: null };
 }

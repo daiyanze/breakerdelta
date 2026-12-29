@@ -53,7 +53,6 @@ describe("first-run setup (#153)", () => {
       firstScan: "none",
       keys: "file",
     });
-    // #451 put the default chains' preset first; the others are unchanged.
     expect(s.presets.map((p) => p.id)).toEqual(["recommended", "anthropic", "openai"]);
     expect(s.groups.length).toBe(23);
     expect(s.groups.filter((g) => g.enabled).map((g) => g.id)).toEqual([...STARTER_GROUPS]);
@@ -294,7 +293,6 @@ describe("a new install waits for setup (#153)", () => {
     expect((await pipeline.tick()).started).toBe(true);
     expect(ran).toEqual(["sources"]);
     sqlite.exec("DELETE FROM setup_steps");
-    // A run exists now: never held again.
     const { setupGate } = await import("../src/core/setup.ts");
     expect(await setupGate(db)).toEqual({ hold: false, titlesOnly: false });
   });
@@ -335,7 +333,6 @@ describe("review fixes (#153)", () => {
 });
 
 describe("the default model chains from the desk (#451)", () => {
-  /** Answers every call, except a 401 from any host in `refuse`. */
   function byHost(refuse: string[] = []) {
     const hosts: string[] = [];
     const f = (async (input: string | URL | Request) => {
@@ -374,7 +371,6 @@ describe("the default model chains from the desk (#451)", () => {
     await empty(desk);
     const result = await desk.setupSummaries(ED, { preset: "recommended", key: "ignored" });
     expect(result.kind).toBe("ok");
-    // Groq and Gemini once each; DeepSeek has no key, Workers AI no binding.
     expect([...model.hosts].sort()).toEqual(["api.groq.com", "generativelanguage.googleapis.com"]);
     const { current } = await desk.settings();
     expect(current.assignProviders).toEqual([...DEFAULT_ASSIGN_PROVIDERS]);
@@ -428,7 +424,6 @@ describe("the default model chains from the desk (#451)", () => {
     expect(last?.action).toBe("settings_changed");
     expect(last?.detail).toContain("assignProviders");
     expect(last?.detail).toContain("summarizeProviders");
-    // From a version that moved on, nothing is stored.
     expect(await desk.useDefaultChains(ED, version)).toEqual({ kind: "conflict" });
   });
 
@@ -474,7 +469,6 @@ describe("the default model chains from the desk (#451)", () => {
     secrets.GROQ_API_KEY = KEY;
     expect((await desk.setup()).summaries).toEqual({ choice: "settings" });
     expect(q("SELECT * FROM setup_steps")).toEqual([]);
-    // A choice made in setup still wins.
     await desk.setupSummaries(ED, { preset: "none" });
     expect((await desk.setup()).summaries).toEqual({ choice: "none" });
   });

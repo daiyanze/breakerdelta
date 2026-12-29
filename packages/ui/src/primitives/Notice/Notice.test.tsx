@@ -4,7 +4,6 @@ import type { JSX } from "dicranum/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import { Notice } from "./Notice.tsx";
 
-/** What the notice renders to, through the one renderer the site uses. */
 function html(node: JSX.Element): string {
   const page = renderDocument(
     <Document lang="en" title="T">

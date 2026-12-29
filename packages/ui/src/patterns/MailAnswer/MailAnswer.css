@@ -1,17 +1,3 @@
-/*
- * The page a link in an email lands on (#145, boards 30 and 31; #148,
- * boards 36 to 38). The title is the page header's (`--page-hero-title-*`,
- * as the boards draw it), with its spacing. Under it a band with a heavy
- * rule: on phones one column, the mascot above the text at its phone
- * width; from the two-column breakpoint (`TWO_COLUMNS_FROM`) the mascot in
- * the rail and the text beside it, as a `Band`'s rail and body. The heading
- * is the section style (italic; in Chinese and Japanese weight 500 instead,
- * `--cjk-emphasis-weight`). The mascot's widths (narrower for the upright
- * poses `front` and `post`, as boards 36 to 38 draw them), the first
- * paragraph's size and the paragraphs' measure are `MAIL_ANSWER`
- * (`--mail-answer-*`) in `src/tokens/supplement.ts`. The markup is
- * `MailAnswer.tsx`.
- */
 @layer patterns {
   .MailAnswer-title {
     margin: 0;
@@ -21,7 +7,6 @@
     font-weight: var(--page-hero-title-weight);
     letter-spacing: var(--page-hero-title-tracking);
 
-    /* Han and kana fill their box: taller lines and no tracking (design system README). */
     &:lang(zh),
     &:lang(ja) {
       line-height: var(--page-hero-cjk-title-line);
@@ -63,7 +48,6 @@
       }
     }
 
-    /* Upright, Breaker is taller than wide: boards 36 to 38 (#148) draw him narrower. */
     & .Mascot:is([data-pose="front"], [data-pose="post"]) {
       inline-size: var(--mail-answer-art-upright-phone);
 
@@ -102,7 +86,6 @@
     }
   }
 
-  /* Never wider than the column, so a long address breaks instead of scrolling the page. */
   .MailAnswer-lead,
   .MailAnswer-note {
     max-width: min(var(--mail-answer-measure), 100%);
@@ -134,10 +117,6 @@
     min-height: var(--control-min-height);
   }
 
-  /*
-   * The newspaper's page (owner's prototype, 2026-12-28): one centred
-   * column, the mascot over the title, no rule and no rail.
-   */
   :root[data-sheet] .MailAnswer {
     display: flex;
     flex-direction: column;

@@ -1,9 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
 
-// `cloudflare:workers` exists only in the Workers runtime. Bun gets a
-// stand-in base class with the runtime's constructor shape (ctx, env), so the
-// adapter's own code runs here; the import is dynamic so the stand-in is in
-// place first.
 mock.module("cloudflare:workers", () => ({
   WorkerEntrypoint: class {
     constructor(
@@ -17,10 +13,6 @@ const { default: worker, PagesEntrypoint, SiteCacheEntrypoint } = await import("
 const get = (path: string, env: Record<string, unknown> = {}) =>
   worker.fetch(new Request(`https://bd.test${path}`), env as never);
 
-/**
- * A D1 binding that records every statement sent to it and answers each
- * as an empty table would, or rejects every call (`fail`).
- */
 function fakeD1(fail = false) {
   const sent: string[] = [];
   const answer = <T>(value: T) =>
@@ -64,7 +56,6 @@ describe("bd-web", () => {
     const body = await (await get("/ja/", { READ_SOURCE: "fixtures" })).text();
     expect(body).toContain('<html lang="ja" data-ui="newspaper" data-sheet>');
     expect(body).toContain("半導体大手の取締役会");
-    // No model headline yet for this wave: the source's own headline shows.
     expect(body).toContain("Open-weights model released with pricing at 25% of flagship");
   });
 
@@ -138,9 +129,6 @@ describe("the SiteCache entrypoint (#35)", () => {
   });
 });
 
-// ADR 0027 (#545): the shared cache in front of the site. Workers Cache is
-// the runtime's; here `ctx.exports` and `ctx.cache` are stand-ins that run
-// the adapter's own PagesEntrypoint.
 describe("the shared cache (ADR 0027)", () => {
   const FIXTURES = { READ_SOURCE: "fixtures" };
 
@@ -269,7 +257,6 @@ describe("the shared cache (ADR 0027)", () => {
       const request = { slot: "s", topicIds: [] };
       await expect(entry.purge(request)).rejects.toThrow("down");
       expect(lines).toEqual(["[site] shared cache purge failed: TypeError"]);
-      // The isolate's cache was emptied before the shared purge failed.
       const plain = new SiteCacheEntrypoint({} as ExecutionContext, {});
       expect(await plain.purge(request)).toEqual({ purged: 0 });
     } finally {

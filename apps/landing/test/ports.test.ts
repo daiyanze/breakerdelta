@@ -3,9 +3,6 @@ import type { SubscribeRequest, SubscribeResult } from "../../../packages/ports/
 import type { SubscribeBinding } from "../src/cloudflare/subscribe.ts";
 import type { SubscribeAsk } from "../src/core/subscribe.ts";
 
-// Compile-time checks, run by the typecheck of this folder: the landing
-// page's copies of the `Subscriptions` port's types stay that port's (review
-// on #532). A field added to or renamed in the port fails here.
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 const askIsRequest: Same<
   SubscribeAsk,

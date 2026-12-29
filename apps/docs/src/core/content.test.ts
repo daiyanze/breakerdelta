@@ -30,7 +30,6 @@ describe("finding a page", () => {
       page("en", "/", { group: "start", order: 0 }),
       page("en", "/read", { title: "Reading.", group: "reading", order: 10 }),
       page("en", "/front", { title: "Front.", group: "reading", order: 5 }),
-      // A translation cannot move a page to another group.
       page("zh", "/read", { title: "阅读。", group: "operating", order: 10 }),
     ];
     expect(pageGroups("zh", list).map((g) => [g.group, g.pages.map((p) => pageLabel(p))])).toEqual([

@@ -1,9 +1,3 @@
-/**
- * Writes `src/tokens/tokens.gen.ts` from `design/system/tokens.json` (ADR
- * 0020, section 5): the token names as literal-union types and their values.
- * Run it after the design export changes: `bun run --filter @bd/ui tokens`.
- * `generate-tokens.test.ts` fails when the committed file differs.
- */
 import { join } from "node:path";
 
 export const SOURCE = join(import.meta.dir, "../../../design/system/tokens.json");
@@ -15,7 +9,6 @@ interface Themed {
   dark: string;
 }
 
-/** The parts of the design tool's export this reads; other fields are ignored. */
 export interface DesignTokens {
   color: { tokens: readonly { name: string; value: Themed }[] };
   shadow: { tokens: readonly { name: string; value: Themed }[] };
@@ -41,12 +34,10 @@ export interface DesignTokens {
 const str = (value: string | number) => JSON.stringify(value);
 const union = (name: string, names: readonly string[]) =>
   `export type ${name} = ${names.map(str).join(" | ")};`;
-/** `export const NAME: { readonly [K in KEY]: VALUE } = { ... };` */
 const table = (name: string, key: string, value: string, entries: [string, string][]) =>
   `export const ${name}: { readonly [K in ${key}]: ${value} } = ` +
   `{${entries.map(([k, v]) => `${str(k)}: ${v}`).join(", ")}};`;
 
-/** The file's text before formatting. */
 function source(t: DesignTokens): string {
   const themed = (v: Themed) => `{ light: ${str(v.light)}, dark: ${str(v.dark)} }`;
   const styles = t.type.groups.flatMap((g) => g.styles.map((s) => ({ ...s, family: g.family })));
@@ -138,7 +129,6 @@ function source(t: DesignTokens): string {
   ].join("\n");
 }
 
-/** The file's text, formatted as `bun run format` would leave it. */
 export function generateTokens(tokens: DesignTokens): string {
   const run = Bun.spawnSync([BIOME, "format", `--stdin-file-path=${TARGET}`], {
     stdin: new TextEncoder().encode(source(tokens)),

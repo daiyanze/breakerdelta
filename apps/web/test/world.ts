@@ -1,11 +1,3 @@
-/**
- * The content the query layer's checks read, written by hand: one busy day,
- * a run that failed, a slot with no run, and a run still going. Made-up
- * titles on `.example` hosts; nothing here was fetched (invariant 6).
- *
- * The site is in Tokyo. The board is the 14:00 run (slot 20261119T0500); it
- * is 15:07, and the 15:00 run (0600) has written everything but its end.
- */
 import { slotId, slotStart } from "@bd/core";
 import {
   corrections,
@@ -34,29 +26,17 @@ import type { Database } from "@bd/ports";
 
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
-/** 15:07 in Tokyo. */
 export const NOW = Date.UTC(2026, 10, 19, 6, 7);
 export const BOARD = "20261119T0500";
 export const RUNNING = "20261119T0600";
-/** 10:00 in Tokyo: the run failed after it wrote its points. */
 export const FAILED = "20261119T0100";
-/** 09:00 in Tokyo: no run. */
 export const SKIPPED = "20261119T0000";
-/** The first run: 12:00 in Tokyo the day before. */
 export const FIRST = "20261118T0300";
 
-/** A time in UTC on a day of November 2026. */
 export const at = (day: number, hour: number, minute = 0) => Date.UTC(2026, 10, day, hour, minute);
 const iso = (ms: number) => `${new Date(ms + 9 * HOUR).toISOString().slice(0, 19)}+09:00`;
 export const tokyo = iso;
 
-/**
- * The source list the written world stores, as `syncSources` would write it:
- * a `source_groups` row (layer 1 is first-hand, 2 relaying), a `source_facts`
- * row, a text a language and a member row a member (none: the group is its
- * one member). `papers_d` is switched off at the desk; `unlisted_z` has a row
- * and no facts, so it is no source.
- */
 export const SOURCES = [
   {
     id: "forum_a",
@@ -101,10 +81,8 @@ export const SOURCES = [
   },
 ] as const;
 
-/** The sources of the written world, as `sources()` orders them: by layer, then id. */
 export const SOURCE_IDS = ["forum_a", "labs_c", "papers_d", "never_e", "press_b"];
 
-/** The display settings the written world stores: low enough for its few rows to reach them. */
 export const DISPLAY = {
   trendHours: 3,
   relatedWaves: 3,
@@ -112,7 +90,6 @@ export const DISPLAY = {
   failingAfterMissed: 2,
 };
 
-/** What the written world stores when a check names no settings. */
 export const WORLD_SETTINGS = {
   summarizeProviders: [{ name: "writer-a", baseUrl: "https://llm.example/v1", model: "m" }],
   timeZone: "Asia/Tokyo",
@@ -121,18 +98,15 @@ export const WORLD_SETTINGS = {
 const HASH = (c: string) => c.repeat(64);
 
 export interface World {
-  /** Stored settings, on top of `DISPLAY`; a writer and Tokyo when omitted. */
   settings?: Record<string, unknown>;
 }
 
-/** Everything a full day of runs, desk actions and one unfinished run leaves behind. */
 export async function writeWorld(database: Database, world: World = {}): Promise<void> {
   const db = drizzleOver(database);
   const put = async (
     table: Parameters<typeof db.insert>[0],
     rows: readonly Record<string, unknown>[],
   ) => {
-    // One row a statement: D1 binds at most 100 values.
     for (const row of rows) await db.insert(table).values(row as never);
   };
 
@@ -140,7 +114,6 @@ export async function writeWorld(database: Database, world: World = {}): Promise
   await put(settings, [{ id: 1, json, updatedAt: at(18, 2) }]);
   await put(settingsHistory, [{ json, changedAt: at(18, 2) }]);
 
-  // ------------------------------------------------------------------ runs
   const runRows: Record<string, unknown>[] = [];
   for (let ms = slotStart(FIRST); ms <= slotStart(BOARD); ms += HOUR) {
     const slot = slotId(ms, 60);
@@ -152,7 +125,6 @@ export async function writeWorld(database: Database, world: World = {}): Promise
   await put(runs, runRows);
   const slots = runRows.map((r) => r.slot as string);
 
-  // ---------------------------------------------------------------- topics
   const topic = (
     id: string,
     state: string,
@@ -175,16 +147,13 @@ export async function writeWorld(database: Database, world: World = {}): Promise
     topic("again", "up", at(15, 4)),
     topic("draft", "up", at(19, 3)),
     topic("flat", "flat", at(5, 0), { wentFlatAt: at(19, 4) }),
-    // The running run brought it back up; on the board it is still flat.
     topic("back", "up", at(6, 0)),
     topic("old", "up", at(11, 0), { mergedInto: "older", mergedAt: at(14, 1) }),
     topic("older", "up", at(11, 1), { mergedInto: "rise", mergedAt: at(15, 1) }),
     topic("pair", "echo", null),
-    // Formed by the running run.
     topic("next", "up", slotStart(RUNNING)),
   ]);
 
-  // ---------------------------------------------------------------- echoes
   const echo = (
     id: string,
     groupId: string,
@@ -207,7 +176,6 @@ export async function writeWorld(database: Database, world: World = {}): Promise
     echo("r1", "forum_a", "rise", at(12, 1), "Chipmaker names a new chief"),
     echo("r2", "press_b", "rise", at(12, 5), "The chief is named"),
     echo("r3", "labs_c", "rise", at(19, 1, 30), "A lab replies"),
-    // Moved here by two merges: seen first by far.
     echo("o1", "press_b", "rise", at(11, 0), "An older story"),
     echo("o2", "forum_a", "rise", at(11, 2), "Another older story"),
     echo("t1", "press_b", "today", at(19, 1, 10), "ÉCOLE opens a CHIP lab"),
@@ -264,7 +232,6 @@ export async function writeWorld(database: Database, world: World = {}): Promise
     },
   ]);
 
-  // ----------------------------------------------------------- wave points
   const points: Record<string, unknown>[] = [];
   const line = (topicId: string, from: number, height: (i: number) => number, sources: number) => {
     slots
@@ -289,7 +256,6 @@ export async function writeWorld(database: Database, world: World = {}): Promise
   line("again", at(15, 4), () => 40, 2);
   line("draft", at(19, 3), () => 30, 2);
   line("next", slotStart(RUNNING), () => 200, 2);
-  // Not a wave yet a day before the board: no base for a 24-hour change.
   points.push({
     slot: "20261118T0400",
     topicId: "draft",
@@ -298,7 +264,6 @@ export async function writeWorld(database: Database, world: World = {}): Promise
     sourceCount: 1,
     echoCount: 1,
   });
-  // Not a wave yet in the run before it formed.
   points.push({
     slot: "20261118T2300",
     topicId: "today",
@@ -370,7 +335,6 @@ export async function writeWorld(database: Database, world: World = {}): Promise
   }
   await put(wavePoints, points);
 
-  // ------------------------------------------------------------- summaries
   const summary = async (
     id: string,
     topicId: string,
@@ -427,7 +391,6 @@ export async function writeWorld(database: Database, world: World = {}): Promise
   await fix("fix-again", "again-1", "correction", at(18, 10), { en: "Wrong words was wrong." });
   await fix("pull-again", "again-1", "withdrawal", at(18, 11), {});
 
-  // ------------------------------------------------- predictions, verdicts
   const prediction = (
     id: string,
     topicId: string,
@@ -477,7 +440,6 @@ export async function writeWorld(database: Database, world: World = {}): Promise
     verdict("v-gone", "p-gone", "miss", "proposed", at(15, 2)),
   ]);
 
-  // ---------------------------------------------------------------- events
   const event = (
     type: string,
     topicId: string,
@@ -505,7 +467,6 @@ export async function writeWorld(database: Database, world: World = {}): Promise
     event("verdict", "flat", RUNNING, at(19, 6, 4), { verdictId: "v-flat-2" }),
   ]);
 
-  // ----------------------------------------------------------------- scans
   const scan = (slot: string, groupId: string, ok: boolean) => ({ slot, groupId, ok });
   const lastFour = ["20261119T0200", "20261119T0300", "20261119T0400", BOARD];
   await put(scanResults, [
@@ -519,7 +480,6 @@ export async function writeWorld(database: Database, world: World = {}): Promise
   await writeSources(db);
 }
 
-/** The rows of `SOURCES`, and a row with no facts. */
 async function writeSources(db: ReturnType<typeof drizzleOver>): Promise<void> {
   for (const s of SOURCES) {
     const enabled = "enabled" in s ? s.enabled : true;
@@ -535,16 +495,10 @@ async function writeSources(db: ReturnType<typeof drizzleOver>): Promise<void> {
   await db.insert(sourceGroups).values({ id: "unlisted_z", name: "Unlisted Z", layer: 2 });
 }
 
-/**
- * Runs and waves only, for the edition queries (#144): settings, the runs
- * given, and each wave's points at every run in which it has a height, with
- * the rank its height gives it. Each wave has one echo, so a name.
- */
 export async function writeRuns(
   database: Database,
   world: {
     settings: Record<string, unknown>;
-    /** Interval changes, oldest first; the settings' own interval throughout when none. */
     intervals?: readonly { minutes: number; from: number }[];
     runs: readonly { slot: string; status: "done" | "failed" | "running" }[];
     waves: Readonly<Record<string, { formedAt: number; height: (slot: string) => number | null }>>;

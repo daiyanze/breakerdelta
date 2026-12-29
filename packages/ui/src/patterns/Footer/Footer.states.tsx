@@ -54,7 +54,6 @@ const EN: FooterProps = {
 const { subscribe: _form, ...NO_FORM } = EN;
 const { brand: _brand, ...NO_BRAND } = NO_FORM;
 
-/** The "Sister beats" sample (#491), in each language. */
 function sisters(lang: "en" | "zh" | "ja"): FooterBeats {
   const t = {
     en: [
@@ -95,19 +94,13 @@ function sisters(lang: "en" | "zh" | "ja"): FooterBeats {
   };
 }
 
-// The form's heading line and the links wrap with their text, so long text
-// and each language's own text are states (ADR 0020, section 12). The form
-// is hidden when the site sends no email (#81): `no-form`. The form's
-// answers are `SubscribeForm`'s states (#145).
 const STATES: Readonly<Record<string, FooterProps>> = {
   default: EN,
   "no-form": NO_FORM,
-  // A link after the notes (#155): the cookie choice.
   "bar-link": {
     ...EN,
     barLinks: [{ href: "#cookie-choice", label: "Cookie choice" }],
   },
-  // No name before the columns, and a column with no link, which is left out.
   bare: {
     ...NO_BRAND,
     columns: [...EN.columns.slice(0, 1), { title: "Subscribe", links: [] }, ...EN.columns.slice(2)],
@@ -241,8 +234,6 @@ const STATES: Readonly<Record<string, FooterProps>> = {
     art: "猫の Delta とカモメの Breaker が、灯台のそばの岩場に座って海を眺めています",
     notes: ["© 2026 Breaker Delta", "Breaker Delta はオープンソースです。"],
   },
-  // "Sister beats" (#491, `design/landing/BeatSite.dc.html`): two other
-  // beats and "All beats"; one beat and no directory; and each language.
   beats: { ...EN, beats: sisters("en") },
   beatsOne: {
     ...NO_FORM,
@@ -252,7 +243,6 @@ const STATES: Readonly<Record<string, FooterProps>> = {
   beatsJa: { ...EN, beats: sisters("ja") },
 };
 
-// The catalog shows them all on one page, so each has ids of its own.
 export default states(
   Footer,
   Object.fromEntries(

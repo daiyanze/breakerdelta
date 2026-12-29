@@ -1,25 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The search page (#142, boards 26 to 28): `/search?q=…`, the query in the
- * URL so a result page can be shared. The search box is the page's header;
- * the results are three bands, Waves, Echoes and Sources, each in the read
- * contract's order (waves that are up first, tallest on top, then flat
- * ones; echoes of the last 14 days, newest first), with the matched words
- * marked from the contract's ranges. `&in=waves|echoes|sources` shows one
- * section; the filters carry each section's count.
- *
- * Every search is a page load (a GET form, no island). The new count reaches
- * a screen reader through the page's title, which says it first; the
- * sentence under the box says it too, in a status. ADR 0020 lists this
- * criterion under its risks (results that update without a load would need
- * an island); this page reads it as "announced on each page load", which the
- * owner is to confirm.
- *
- * A wave's title is its headline in the page's language, else its first
- * source's own headline. A headline match is marked only on the text it was
- * found in: the query layer searches the model's headlines, or the source's
- * headline when the wave has none.
- */
 import type { Language, ReadQueries, SearchResult, SiteMeta, SourceGroup } from "@bd/contracts";
 import {
   kindOf,
@@ -52,7 +31,6 @@ import { pageStrip } from "./strip.tsx";
 
 export const SEARCH_PATH = "/search";
 
-/** The sections, in the page's order; each is also a filter (`&in=`). */
 export const SEARCH_SECTIONS = ["waves", "echoes", "sources"] as const;
 export type SearchSectionId = (typeof SEARCH_SECTIONS)[number];
 
@@ -61,23 +39,16 @@ type Echo = SearchResult["echoes"][number];
 type Source = SearchResult["sources"][number];
 type Match = Wave["matches"][number];
 
-/** The section `&in=` asks for, or null for every section (an unknown value too). */
 export function sectionOf(url: URL): SearchSectionId | null {
   const wanted = url.searchParams.get("in");
   return SEARCH_SECTIONS.find((s) => s === wanted) ?? null;
 }
 
-/** The ranges of `field` matches in `lang`. */
 const rangesOf = (matches: readonly Match[], field: Match["field"], lang: string) =>
   matches
     .filter((m) => m.field === field && m.lang === lang)
     .map(({ start, end }) => ({ start, end }));
 
-/**
- * A wave's title and its marks. A model headline in `lang` carries the
- * headline matches in `lang`; the source's own headline carries them only
- * when the wave has no headline at all, since only then was it searched.
- */
 export function waveTitle(
   wave: Pick<Wave, "headlines" | "sourceHeadline" | "matches">,
   lang: Language,
@@ -91,7 +62,6 @@ export function waveTitle(
   };
 }
 
-/** The search page's address with this query and section. */
 export function searchHref(
   query: string,
   section: SearchSectionId | null,
@@ -103,13 +73,11 @@ export function searchHref(
   return `${pathIn(SEARCH_PATH, lang, meta)}?${params}`;
 }
 
-/** Whether two instants fall on the same day in `timeZone`. */
 const sameDay = (a: string, b: string, timeZone: string) => {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone });
   return day.format(Date.parse(a)) === day.format(Date.parse(b));
 };
 
-/** "3 waves, 31 echoes and 1 source". */
 export function countList(counts: SearchResult["counts"], t: Translate): string {
   const n = (key: "waves" | "echoes" | "sources") =>
     t(counts[key] === 1 ? `search.count.${key}.one` : `search.count.${key}.other`, {
@@ -122,7 +90,6 @@ interface RowContext {
   lang: Language;
   t: Translate;
   timeZone: string;
-  /** The latest scan, the day "today" means; null before the first. */
   now: string | null;
   meta: Pick<SiteMeta, "languages" | "defaultLanguage">;
 }
@@ -163,20 +130,17 @@ export function waveRow(wave: Wave, c: RowContext): SearchWaveRow {
   };
 }
 
-/** An instant's time, with its day when that is not the latest scan's. */
 function moment(at: string, c: RowContext): { time: string; day: string | null } {
   const time = localClock(at, c.timeZone).at;
   const today = c.now !== null && sameDay(at, c.now, c.timeZone);
   return { time, day: today ? null : stampDate(at, c.lang, c.timeZone) };
 }
 
-/** "Today, 13:40", or "Nov 12, 13:40" for another day. */
 function when(at: string, c: RowContext): string {
   const { time, day } = moment(at, c);
   return day === null ? c.t("search.today", { time }) : c.t("search.day", { day, time });
 }
 
-/** "Last scanned at 14:00.", or with the day when it was not today. */
 function scanText(at: string, c: RowContext): string {
   const { time, day } = moment(at, c);
   return day === null
@@ -223,7 +187,6 @@ export function sourceRow(source: Source, c: RowContext): SearchSourceRow {
       : [scanText(scanned, c), echoes].join(c.lang === "en" ? " " : "");
   return {
     kind: "source",
-    // The groups have no page of their own (owner, 2026-12-29): the list on the data page.
     href: `${pathIn(DATA_PATH, c.lang, c.meta)}#${SOURCES_ID}`,
     name: { text: source.name, marks: rangesOf(source.matches, "name", "und") },
     sourceKind: kindOf(source.category),
@@ -232,7 +195,6 @@ export function sourceRow(source: Source, c: RowContext): SearchSourceRow {
   };
 }
 
-/** The bands to show: every section with a row, or the one asked for even when empty. */
 export function sections(
   result: SearchResult,
   only: SearchSectionId | null,
@@ -288,7 +250,6 @@ export function sections(
 const nothing = (r: SearchResult) =>
   r.counts.waves === 0 && r.counts.echoes === 0 && r.counts.sources === 0;
 
-/** What the page holds under the box, and the first part of its title. */
 async function results(
   q: ReadQueries,
   query: string,

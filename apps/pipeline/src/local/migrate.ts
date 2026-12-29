@@ -1,9 +1,3 @@
-/**
- * Apply the migrations to a local SQLite file. On Cloudflare,
- * `wrangler d1 migrations apply` does the same job for D1. Each migration
- * runs once, in name order, inside a transaction; applied names are
- * recorded in `_migrations`.
- */
 import type { Database as SQLite } from "bun:sqlite";
 import { MIGRATIONS, type Migration } from "./migrations.ts";
 

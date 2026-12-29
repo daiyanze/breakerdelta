@@ -57,7 +57,6 @@ import {
   typeStyle,
 } from "./index.ts";
 
-// Checked against `tokens.json` itself, not against the generated file.
 const [
   root = "",
   forcedLight = "",
@@ -68,7 +67,6 @@ const [
   jaPage = "",
 ] = tokensCss().split("\n");
 
-// How `uiCss()` holds these, read as rules: `../styles/styles.test.ts`.
 describe("design tokens as CSS", () => {
   test("seven blocks: the root, light by choice, dark from the system, dark by choice, the zh, zh-Hant and ja pages", () => {
     expect(tokensCss().split("\n")).toHaveLength(7);
@@ -79,7 +77,6 @@ describe("design tokens as CSS", () => {
       ':root:lang(zh){--font-display:"Fraunces", "Noto Serif SC", Georgia, serif;' +
         '--font-body:"Instrument Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, sans-serif;}',
     );
-    // After Simplified's rule, which `:lang(zh)` also matches on a Traditional page (ADR 0032).
     expect(hantPage).toBe(
       ':root:lang(zh-Hant){--font-display:"Fraunces", "Noto Serif TC", Georgia, serif;' +
         '--font-body:"Instrument Sans", "PingFang TC", "Noto Sans CJK TC", "Source Han Sans TC", "Microsoft JhengHei", system-ui, sans-serif;}',
@@ -88,7 +85,6 @@ describe("design tokens as CSS", () => {
       ':root:lang(ja){--font-display:"Fraunces", "Noto Serif JP", Georgia, serif;' +
         '--font-body:"Instrument Sans", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Source Han Sans JP", "Yu Gothic", Meiryo, system-ui, sans-serif;}',
     );
-    // Numbers and Latin letters stay in Fraunces and Instrument Sans: they come first.
     expect(root).toContain('--font-display:"Fraunces", Georgia, serif;');
     expect(root).not.toContain("Noto");
   });
@@ -177,7 +173,6 @@ describe("token values", () => {
   });
 });
 
-/** Each group of `supplement.ts` and the prefix its values take as CSS variables. */
 const GROUPS: Record<string, Readonly<Record<string, string | number>>> = {
   about: ABOUT,
   "beat-card": BEAT_CARD,
@@ -262,7 +257,6 @@ describe("a newspaper page's own ink (owner's prototype, 2026-12-28)", () => {
     expect(root).toStartWith(
       ":root[data-sheet]{--paper:light-dark(#E2E0DA,#14171C);--ink:light-dark(#191919,#E9E6DD);",
     );
-    // Each is a colour token's name: `colorOf` throws on any other.
     for (const name of Object.keys(NEWSPRINT))
       expect(colorOf(name as Parameters<typeof colorOf>[0], "light")).toMatch(/^#/);
     expect(root).toContain(`--font-ui:"Instrument Sans", system-ui, sans-serif;`);

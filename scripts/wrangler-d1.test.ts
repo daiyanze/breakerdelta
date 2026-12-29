@@ -1,8 +1,6 @@
-/** The Database port over `wrangler d1 execute` (ADR 0042). */
 import { describe, expect, test } from "bun:test";
 import { IMAGE_UPDATE, inline, literal, type Wrangler, wranglerDatabase } from "./wrangler-d1.ts";
 
-/** A wrangler that answers `rows` (or fails with `code`) and records its arguments. */
 function fake(rows: Record<string, unknown>[] = [], code = 0, stderr = "") {
   const calls: string[][] = [];
   const wrangler: Wrangler = async (args) => {

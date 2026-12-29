@@ -5,12 +5,10 @@ import { STRINGS } from "../src/core/strings/index.ts";
 const LANGS = ["en", "zh", "ja"] as const;
 type Tables = Record<(typeof LANGS)[number], Readonly<Record<string, string>>>;
 
-/** `design/strings/desk-mail.json`: the Mail tab's approved strings (#156). */
 const approved: Tables = await Bun.file(
   `${import.meta.dir}/../../../design/strings/desk-mail.json`,
 ).json();
 
-/** Keys the table holds as the file writes them. */
 const SIMPLE = [
   "t6",
   "nx",
@@ -96,7 +94,6 @@ const SIMPLE = [
   "a2",
 ];
 
-/** Keys whose sample value is a placeholder in the table: the file's text, the value put back. */
 const SAMPLES: Record<string, Record<string, string>> = {
   nxs: { n: "1,284", zone: "Asia/Tokyo" },
   to1: { n: "1,696" },

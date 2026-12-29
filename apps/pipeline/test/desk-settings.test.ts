@@ -1,4 +1,3 @@
-/** The desk's Settings tab (#75): the view, a change, its audit row and its refusals. */
 import { describe, expect, test } from "bun:test";
 import { DeskSettingsSchema, SettingsSchema } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
@@ -13,7 +12,6 @@ const DEFAULTS = SettingsSchema.parse({});
 const editor: DeskEditor = { id: "a@example.org", method: "access" };
 const HOUR = 60 * 60 * 1000;
 
-/** A change made from the view as it is now, as the form does. */
 async function change(desk: DeskActions, who: DeskEditor, patch: Record<string, unknown>) {
   const { version } = await desk.settings();
   return desk.changeSettings(who, patch, version);
@@ -190,16 +188,13 @@ describe("settings change (#75)", () => {
   test("two editors: a change saved while the other has the form open is not reverted (409)", async () => {
     const { desk, audit, advance } = setup();
     const b: DeskEditor = { id: "b@example.org", method: "access" };
-    // A and B both open the tab, on the defaults (nothing stored yet).
     const seenByA = await desk.settings();
     const seenByB = await desk.settings();
     expect(seenByA.version).toBe(seenByB.version);
-    // B saves a new threshold.
     advance(HOUR);
     expect(
       await desk.changeSettings(b, { ...seenByB.current, waveThreshold: 5 }, seenByB.version),
     ).toEqual({ kind: "saved", changes: [{ key: "waveThreshold", from: 3, to: 5 }] });
-    // A's form still holds the old threshold; A changes only the site name.
     advance(HOUR);
     expect(
       await desk.changeSettings(editor, { ...seenByA.current, siteName: "Tide" }, seenByA.version),
@@ -208,7 +203,6 @@ describe("settings change (#75)", () => {
     expect(now.current).toEqual({ ...DEFAULTS, waveThreshold: 5 });
     expect(now.history.map((h) => h.changes)).toEqual([[{ key: "waveThreshold", from: 3, to: 5 }]]);
     expect(audit().map((r) => r.editor)).toEqual(["b@example.org"]);
-    // From the view as it is now, A's change goes through and keeps B's.
     expect(
       await desk.changeSettings(editor, { ...now.current, siteName: "Tide" }, now.version),
     ).toEqual({ kind: "saved", changes: [{ key: "siteName", from: "Breaker Delta", to: "Tide" }] });

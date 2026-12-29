@@ -1,14 +1,3 @@
-/**
- * Third-party actions in `.github` are pinned to a full commit SHA
- * (security review, #97): a tag can be moved to other code, a commit
- * cannot. Several jobs hold Cloudflare tokens, provider keys or write
- * permissions. Local actions (`./...`) are this repository's own code.
- *
- * Each file is read with the YAML parser (lesson L14), and every `uses:`
- * GitHub runs is checked: a job's reusable workflow (`jobs.*.uses`), a
- * job's steps (`jobs.*.steps[].uses`) and a composite action's steps
- * (`runs.steps[].uses`), in any YAML form (block, flow, quoted).
- */
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -32,14 +21,12 @@ const usesOf = (v: unknown): string[] => {
   return typeof u === "string" ? [u] : [];
 };
 
-/** Every `uses:` of a workflow or composite action, as GitHub reads it. */
 function usesIn(doc: Doc): string[] {
   const jobs = Object.values(record(doc?.jobs) ?? {});
   const steps = [...jobs.flatMap((j) => list(record(j)?.steps)), ...list(record(doc?.runs)?.steps)];
   return [...jobs.flatMap(usesOf), ...steps.flatMap(usesOf)];
 }
 
-/** The refs that are neither local nor pinned to a 40-hex commit. */
 function unpinned(doc: Doc): string[] {
   return usesIn(doc).filter((ref) => !ref.startsWith("./") && !/@[0-9a-f]{40}$/.test(ref));
 }

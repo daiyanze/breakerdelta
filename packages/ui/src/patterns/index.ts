@@ -1,7 +1,3 @@
-/**
- * `@bd/ui/patterns` (ADR 0020, section 3): the Tide Paper parts, one folder
- * per `design/system/components/<Name>`.
- */
 export { AboutComic, type AboutComicProps, type AboutPanel } from "./AboutComic/AboutComic.tsx";
 export { Band, type BandProps } from "./Band/Band.tsx";
 export { Colophon, type ColophonProps } from "./Colophon/Colophon.tsx";

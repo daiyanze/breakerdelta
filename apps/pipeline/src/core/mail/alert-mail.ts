@@ -1,20 +1,3 @@
-/**
- * Alert mail (#84): each alert (`alerts.ts`) is mailed to the owner once.
- *
- * The pipeline checks at every tick, before the run (a gap with no run
- * shows only then: the run about to start clears it) and after it (a run
- * that just failed). The alerts not mailed yet go out in one message to the
- * address in the `ALERT_EMAIL` secret, over the mail transport the
- * settings choose (#157); each is then recorded in the private database
- * (`alert_mails`), so the next tick does not mail it again. A message the
- * transport could not send is tried again at the next tick.
- *
- * Nothing is mailed while mail is off, with no sender address, or with no
- * `ALERT_EMAIL`; the alerts stay in `/__report`. The address is a secret,
- * not a setting, because the settings are public (#85).
- *
- * The message holds slots, step names, ids and times only (invariant 6).
- */
 import type { Settings } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
 import type { Database, MailTransport } from "@bd/ports";
@@ -60,7 +43,6 @@ export interface AlertMailDeps {
   now: number;
 }
 
-/** Mails the alerts not mailed before; returns how many were mailed. */
 export async function mailAlerts(found: readonly Alert[], deps: AlertMailDeps): Promise<number> {
   const db = drizzleOver(deps.privateDb);
   const byKey = new Map(found.map((a) => [alertKey(a), a]));
@@ -97,23 +79,15 @@ export async function mailAlerts(found: readonly Alert[], deps: AlertMailDeps): 
   return fresh.length;
 }
 
-/** What `notifyOwner` needs: the mail ports, the owner's address, the settings. */
 export interface OwnerMailDeps {
   privateDb: Database;
   transport: (settings: Settings) => MailTransport | null;
-  /** `ALERT_EMAIL`; undefined or empty: nothing is mailed. */
   to: string | undefined;
   settings: Pick<Settings, "mailDelivery" | "mailFromAddress" | "mailFromName" | "siteName">;
   now: number;
-  /** Told when the mail could not be sent or recorded; no address, no error text. */
   warn: (message: string) => void;
 }
 
-/**
- * Mails the new alerts to the owner at the end of a tick. Never throws: a
- * failure is reported through `warn` and tried again at the next tick; the
- * alerts stay in `/__report`. Returns how many alerts were mailed.
- */
 export async function notifyOwner(found: readonly Alert[], deps: OwnerMailDeps): Promise<number> {
   const { settings } = deps;
   if (found.length === 0 || !deps.to) return 0;
@@ -130,7 +104,6 @@ export async function notifyOwner(found: readonly Alert[], deps: OwnerMailDeps):
       now: deps.now,
     });
   } catch {
-    // A failed record would mail the same alert again at every tick: say so.
     deps.warn("alert mail: could not send or record the alerts; trying again at the next tick");
     return 0;
   }

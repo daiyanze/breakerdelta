@@ -1,27 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The about page, `/about` (#132, boards 09 and 10): what an echo and a
- * wave are, how wave height is made, what counts as an
- * independent source, who does what (the only place the site shows what a
- * model wrote beside what code decided; the topic page links here), how to
- * run your own, and how to take the data. The footer links to `#height`,
- * `#own` and `#open`, the topic page to `#who`.
- *
- * The page reads `siteMeta()` and `edition()` (for the date strip) and
- * nothing else. The numbers in its sentences are the site's where the read
- * contracts carry them (`runIntervalMinutes`, the site's name). The half-life, the wave threshold and the quiet days are
- * settings the read contracts do not carry, so the page states their
- * defaults from `SettingsSchema` (agent's choice, #132): the boards' 48
- * hours and "a second source" are sample text, and the owner set 24 hours
- * and three sources (`docs/settings.md`).
- *
- * Links go only where something exists: the sources page; the Atom feed
- * in the page's language (`FEED_PATH`); the repository's setup notes
- * (`REPOSITORY#two-ways-to-run`) for both ways to run it; and, for the
- * JSON API and the open data export, which are planned, their issues
- * (#68, #85). The command is the one the repository's README gives. "Daily email" is shown
- * only when the site sends mail, as text: its form is the footer's.
- */
 import { SettingsSchema, type SiteMeta } from "@bd/contracts";
 import {
   AboutComic,
@@ -47,16 +24,13 @@ import { whatItIs } from "./what-it-is.ts";
 
 export const ABOUT_PATH = "/about";
 
-/** The settings the page names that the read contracts do not carry: their defaults. */
 const DEFAULTS = {
   halfLifeHours: SettingsSchema.shape.halfLifeHours.parse(undefined),
   waveThreshold: SettingsSchema.shape.waveThreshold.parse(undefined),
   calmAfterDays: SettingsSchema.shape.calmAfterDays.parse(undefined),
 };
 
-/** The command that starts a copy on your machine: the README's "Two ways to run". */
 const LOCAL_COMMAND = "bun install && bun run local";
-/** The README's section on the two ways to run, which points at both guides. */
 const GUIDES = `${REPOSITORY}#two-ways-to-run`;
 
 function aboutMain(meta: SiteMeta, ctx: RouteContext, t: Translate): JSX.Element {

@@ -1,10 +1,3 @@
-/**
- * Rebuild (M1-21, #37). This is the CI check: a history is built by the real
- * compute and changes steps, run by the step runner over several slots with
- * settings changed between runs; rebuild must recompute exactly what they
- * stored, and must list every difference once a stored row is tampered with.
- * The inputs (topics, echoes, heat) are synthetic rows, never fetched content.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
@@ -27,7 +20,6 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const T0 = slotStart("20261119T0500");
 const slot = (ms: number) => slotId(ms, 60);
-/** Five minutes into a slot: when its run executes. */
 const during = (ms: number) => ms + 5 * 60_000;
 
 function topic(sqlite: SQLite, id: string, at: number) {
@@ -52,13 +44,6 @@ function heat(sqlite: SQLite, id: string, at: number, value: number) {
   ]);
 }
 
-/**
- * Seven runs over four days. Topic `a` forms at run 2 and `b` at run 3 only
- * because the threshold dropped to 2 in between (with 2 from the start, `a`
- * would form at run 1); both go flat at run 5 after `ebbHours` drops to 24,
- * and `a` comes back up at run 6. Run 4 is a slot whose run failed before
- * compute; run 7 takes raw heat.
- */
 async function history() {
   const { sqlite, db } = migratedDatabase();
   const orm = drizzleOver(db);
@@ -71,7 +56,6 @@ async function history() {
     expect(outcome).toEqual({ status: "done", resumed: false });
   };
 
-  // Run 1: `a` has two groups, `b` one; one echo is not assigned.
   topic(sqlite, "a", T0);
   topic(sqlite, "b", T0);
   echo(sqlite, "a1", "a", "hn", T0 + 60_000);
@@ -82,7 +66,6 @@ async function history() {
   heat(sqlite, "a2", T0, 12);
   await run(T0);
 
-  // Run 2: `a` reaches three groups and forms; heat moves.
   const t2 = T0 + HOUR;
   echo(sqlite, "a3", "a", "github", t2 + 60_000);
   heat(sqlite, "a1", t2, 90);
@@ -90,14 +73,12 @@ async function history() {
   await run(t2);
   await changeSettings(orm, during(t2) + 60_000, { waveThreshold: 2 });
 
-  // Run 3: `b` forms on two groups under the new threshold.
   const t3 = T0 + 2 * HOUR;
   echo(sqlite, "b2", "b", "lobsters", t3 + 60_000);
   heat(sqlite, "b2", t3, 25);
   await run(t3);
   await changeSettings(orm, during(t3) + 60_000, { radarParams: { ebbHours: 24 } });
 
-  // Run 4 fails before compute: the slot has no compute row and no points.
   const t4 = T0 + 3 * HOUR;
   const failed = await runSlot(
     orm,
@@ -116,11 +97,9 @@ async function history() {
   );
   expect(failed.status).toBe("failed");
 
-  // Run 5: two days later, both waves have gone flat.
   const t5 = T0 + 2 * DAY;
   await run(t5);
 
-  // Run 6: `a` gets a new participant and comes back up.
   const t6 = t5 + HOUR;
   echo(sqlite, "a4", "a", "devto", t6 + 60_000);
   heat(sqlite, "a4", t6, 300);
@@ -130,7 +109,6 @@ async function history() {
     heatReferencePercentile: 50,
   });
 
-  // Run 7: same echoes, new height settings.
   const t7 = t6 + HOUR;
   heat(sqlite, "a4", t7, 500);
   await run(t7);
@@ -139,7 +117,6 @@ async function history() {
   return { sqlite, orm, scratch, slots: [T0, t2, t3, t5, t6, t7].map(slot) };
 }
 
-/** An in-memory copy of `sqlite`, as the local adapter makes. */
 function migratedCopy(sqlite: SQLite) {
   return sqliteDatabase(SQLite.deserialize(sqlite.serialize()));
 }
@@ -160,7 +137,6 @@ describe("rebuild", () => {
       ["a", "echo"],
       ["b", "echo"],
     ]);
-    // `b` is still an echo with the same counts: no point (#449).
     expect(by(slot(T0 + HOUR))).toEqual([["a", "up"]]);
     expect(by(slot(T0 + 2 * HOUR))).toEqual([
       ["a", "up"],
@@ -187,7 +163,6 @@ describe("rebuild", () => {
 
   test("an echo point that repeats the one before, as stored before #449, is no difference", async () => {
     const h = await history();
-    // What compute wrote for `b` at run 2 before #449: the same counts again.
     h.sqlite.run(
       `INSERT INTO wave_points (slot, topic_id, state, height, rank, source_count, echo_count)
        SELECT ?, topic_id, state, height / 2, rank, source_count, echo_count
@@ -196,7 +171,6 @@ describe("rebuild", () => {
     );
     const { differences } = await rebuild(h.orm, h.scratch());
     expect(differences).toEqual([]);
-    // One whose counts changed is still compared.
     h.sqlite.run(
       "UPDATE wave_points SET echo_count = echo_count + 1 WHERE slot = ? AND topic_id = 'b'",
       [slot(T0 + HOUR)],
@@ -241,8 +215,6 @@ describe("rebuild", () => {
 
   test("uses the settings in force when each slot ran", async () => {
     const h = await history();
-    // Without the history, every slot replays under the current settings,
-    // and their threshold of 2 forms `a` at run 1 instead of run 2.
     h.sqlite.run("DELETE FROM settings_history");
     const { differences } = await rebuild(h.orm, h.scratch());
     expect(differences).toContainEqual({
@@ -256,7 +228,6 @@ describe("rebuild", () => {
 
   test("an echo assigned after its slot ran shows as a difference", async () => {
     const h = await history();
-    // `x1` was first seen in run 1 unassigned; a later assign places it in `b`.
     h.sqlite.run("UPDATE echoes SET topic_id = 'b' WHERE id = 'x1'");
     const { differences } = await rebuild(h.orm, h.scratch());
     expect(differences).toContainEqual({
@@ -395,8 +366,6 @@ describe("the command", () => {
   });
 
   test("works on a file in WAL mode, as local mode leaves it", async () => {
-    // startPipeline (src/local/server.ts) sets journal_mode = WAL; VACUUM INTO
-    // does not, so the tests above alone would miss a WAL-only failure (L9).
     const { dir, file, lines, io } = await onFile();
     expect(file.query("PRAGMA journal_mode = WAL").get()).toEqual({ journal_mode: "wal" });
     const before = state(file);

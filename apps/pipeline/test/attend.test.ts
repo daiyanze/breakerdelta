@@ -1,4 +1,3 @@
-/** The attend step (#675) on an in-memory database, with a scripted scorer. */
 import { describe, expect, test } from "bun:test";
 import type { AttentionResult } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
@@ -11,10 +10,6 @@ import { migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const LATER = "20261119T0600";
 
-/**
- * Every axis `x`: the score is 10x under any weights (each row sums to 10).
- * `scores` are taken in order, one per call; a missing one fails the call.
- */
 function scripted(scores: number[]) {
   const inputs: AttendInput[] = [];
   const fake = fakeDriver();
@@ -117,7 +112,6 @@ describe("attend step", () => {
         score: 80,
       },
     ]);
-    // The scorer sees ids, titles and excerpts only: no group, URL or count.
     expect(m.inputs[0]).toEqual({
       echoes: [
         { id: "ready-0", title: "Title", summary: "An excerpt" },
@@ -130,7 +124,6 @@ describe("attend step", () => {
   test("a first score within the band gets a second vote; compute reads the floor of the mean", async () => {
     const t = setup();
     t.topic("t1", THREE);
-    // 50 is within 12 of 55: a second vote, 70. Mean 60: it forms.
     expect(await t.run(scripted([5, 7]).driver)).toMatchObject({ votes: 2, secondVotes: 1 });
     expect(t.rows().map((r) => [r.vote, r.score])).toEqual([
       [1, 50],
@@ -145,9 +138,7 @@ describe("attend step", () => {
     t.topic("t1", THREE);
     expect(await t.run(scripted([2]).driver)).toMatchObject({ votes: 1, secondVotes: 0 });
     expect(((await computeStep().run(t.ctx())) as { formed: string[] }).formed).toEqual([]);
-    // Next run, same participants: no new round.
     expect(await t.run(scripted([9]).driver, LATER)).toMatchObject({ candidates: 0, votes: 0 });
-    // Six participants: scored again.
     for (const [i, group] of ["reddit", "bluesky", "devto"].entries()) {
       t.sqlite.run(
         `INSERT INTO echoes (id, url, group_id, title, first_seen_at, first_slot, topic_id)
@@ -182,7 +173,6 @@ describe("attend step", () => {
   test("a resumed attempt asks only the missing second vote", async () => {
     const t = setup();
     t.topic("t1", THREE);
-    // The first attempt stored vote 1 (50) and failed before vote 2.
     expect(await t.run(scripted([5]).driver)).toMatchObject({ votes: 1, failed: 1 });
     expect(await t.run(scripted([7]).driver)).toMatchObject({ votes: 1, secondVotes: 1 });
     expect(t.rows().map((r) => r.vote)).toEqual([1, 2]);

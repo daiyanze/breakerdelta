@@ -1,10 +1,8 @@
-/** Reads the PNGs the share card engine writes, for tests: 8 bits, RGB or RGBA, not interlaced. */
 import { inflateSync } from "node:zlib";
 
 export interface Pixels {
   width: number;
   height: number;
-  /** RGBA, row by row. */
   data: Uint8ClampedArray;
 }
 
@@ -33,7 +31,6 @@ export function decodePng(png: Uint8Array): Pixels {
   const raw = inflateSync(Buffer.concat(parts));
   const stride = width * channels;
   const rows = new Uint8Array(stride * height);
-  // One loop with no allocation: a tall card is 8 MB of samples.
   for (let y = 0; y < height; y++) {
     const filter = raw[y * (stride + 1)] as number;
     const row = y * stride;
@@ -61,7 +58,6 @@ export function decodePng(png: Uint8Array): Pixels {
   return { width, height, data };
 }
 
-/** The smallest box that holds every pixel that differs between `a` and `b`; null when none does. */
 export function difference(a: Pixels, b: Pixels) {
   let box: { left: number; top: number; right: number; bottom: number } | null = null;
   for (let i = 0; i < a.width * a.height; i++) {

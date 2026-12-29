@@ -1,8 +1,3 @@
-/**
- * Wikipedia most read (`wikipedia`): English Wikipedia's most viewed articles
- * of the previous UTC day, from the Wikimedia pageviews API. Pages outside
- * the article namespace (`Special:Search`) and the main page are not items.
- */
 import { type Adapter, ParseError, type SourceItem } from "../adapter.ts";
 import { cleanText, count, pageUrl, parseJson, records } from "../parse.ts";
 
@@ -13,12 +8,6 @@ const NAMESPACE =
   /^(Special|Wikipedia|Project|File|Image|MediaWiki|Template|Help|Category|Portal|Draft|Module|TimedText|User|Talk|Media)(_talk)?:/i;
 const NOT_ARTICLES = new Set(["Main_Page", "-"]);
 
-/**
- * An English Wikipedia article's page, or "" when the name is not a path on
- * the site. Encoded as Wikipedia writes its own links: `/`, `:` and `,` stay
- * as they are (`AC/DC`, `Star_Wars:_Episode_IV`), `?`, `#`, `%` and the rest
- * are escaped.
- */
 export function articleUrl(name: string): string {
   const path = encodeURIComponent(name).replace(/%(2F|3A|2C)/g, (e) => decodeURIComponent(e));
   return pageUrl(SITE, `/wiki/${path}`);
@@ -47,7 +36,6 @@ export const wikipedia: Adapter = {
     const data = parseJson(body) as Record<string, unknown> | null;
     if (!Array.isArray(data?.items)) throw new ParseError("wikipedia: expected { items: [...] }");
     return records(data.items).flatMap((list) => {
-      // The day the views were counted stands in for a publication date.
       const [y, m, d] = [list.year, list.month, list.day].map(count);
       const day = y && m && d ? Date.UTC(y, m - 1, d) : null;
       return records(list.articles)

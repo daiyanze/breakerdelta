@@ -1,23 +1,14 @@
 /** @jsxImportSource dicranum */
-/**
- * "What happened" (#127, boards 03, 04 and 51): the topic page's summary in
- * a band, or the note that stands in its place when the summary is
- * withdrawn or there is none yet. A summary always comes with the line that
- * says a model wrote it. All text is finished text. Styles:
- * `WhatHappened.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import { Notice } from "../../primitives/Notice/Notice.tsx";
 import { Band } from "../Band/Band.tsx";
 import { NewsImage, type NewsImageProps } from "../NewsImage/NewsImage.tsx";
 
-/** A text with its own language. */
 export interface SummaryText {
   text: string;
   lang: string;
 }
 
-/** A link to the summary in another language: that language's own name, and where it is. */
 export interface SummaryLink extends SummaryText {
   href: string;
 }
@@ -27,35 +18,23 @@ export interface SummaryLabel {
   text: string;
 }
 
-/** A summary as readers see it. */
 export interface PublishedSummary {
   kind: "published";
-  /** Unverified first when both show (board 51). */
   labels: readonly SummaryLabel[];
-  /** The site's words under an "unverified" label. */
   caution?: string;
-  /** Newest first. */
   corrections: readonly { id: string; title: string; text: SummaryText; kept: string }[];
-  /** The model's text. */
   body: SummaryText;
-  /** Which version this is and when it was written. */
   version: string;
-  /** Why this version was written. */
   reason: SummaryText;
-  /** What the summary rests on, when not on the sources' articles. */
   basis?: string;
-  /** Who wrote the summary and what code decided, and where that is explained. */
   model: { text: string; link: { href: string; text: string } };
-  /** The versions before this one, newest first; left out when there are none. */
   earlier?: {
     name: string;
     versions: readonly { version: number; text: string; reason: SummaryText; corrected?: string }[];
-    /** Starts unfolded, for the catalog; pages leave it out. */
     open?: boolean;
   };
 }
 
-/** What stands in the place of a summary that is not there. */
 export interface SummaryNotice {
   kind: "withdrawn" | "none";
   lead: string;
@@ -63,19 +42,14 @@ export interface SummaryNotice {
 }
 
 export interface WhatHappenedProps {
-  /** Unique on the page, as a band's. */
   id: string;
   name: string;
-  /** Under the name, with a summary only. */
   note?: string;
-  /** The line with the links to the other languages, in pieces. */
   also?: readonly (string | SummaryLink)[];
   summary: PublishedSummary | SummaryNotice;
-  /** The news image in the rail, under the heading (ADR 0031, section 4); left out while the site shows none. */
   image?: NewsImageProps;
 }
 
-/** Between two sentences: a full-width stop brings its own space. */
 const gap = (sentence: string) => (/[。）]$/.test(sentence) ? "" : " ");
 
 function Published(s: PublishedSummary): JSX.Element {

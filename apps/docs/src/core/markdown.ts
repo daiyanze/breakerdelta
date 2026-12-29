@@ -1,15 +1,3 @@
-/**
- * The docs for agents (AgentReady AR-READ-07, AR-READ-09): every page as
- * Markdown at its own address with `.md` (`/api.md`, `/ja/api.md`, the
- * front page at `/index.md`), `llms.txt`, the list of pages with what each
- * is for, and `llms-full.txt`, every English page in one file.
- *
- * The Markdown is written from the parsed pages (`content.gen.ts`), not
- * read from `docs/guide`: the Worker reads no file, and the Traditional
- * Chinese pages exist only as parsed pages. A link to another page is made
- * absolute, to that page's Markdown in the same language, so an agent can
- * follow it without guessing.
- */
 import type { Language } from "@bd/contracts";
 import type { TextBlock, TextLine, TextPart } from "@bd/ui/patterns";
 import { type DocPage, listedPages, pageGroups, pageLabel } from "./content.ts";
@@ -19,10 +7,8 @@ import { t } from "./strings.ts";
 export const LLMS_PATH = "/llms.txt";
 export const LLMS_FULL_PATH = "/llms-full.txt";
 
-/** The address of a page's Markdown, without a language. */
 export const markdownPath = (path: string) => (path === "/" ? "/index.md" : `${path}.md`);
 
-/** The page path a Markdown address names, or null when it names none. */
 export function pagePathOf(markdown: string): string | null {
   if (!markdown.endsWith(".md")) return null;
   const path = markdown.slice(0, -".md".length);
@@ -72,7 +58,6 @@ function block(b: TextBlock, lang: Language, origin: string): string {
   return line(b as TextLine, lang, origin);
 }
 
-/** One page as Markdown: its title, summary and sections, links in `lang` on `origin`. */
 export function pageMarkdown(page: DocPage, lang: Language, origin: string): string {
   const sections = page.sections.map((s) =>
     [`## ${s.heading}`, ...s.body.map((b) => block(b, lang, origin))].join("\n\n"),
@@ -89,7 +74,6 @@ export function pageMarkdown(page: DocPage, lang: Language, origin: string): str
 export const serveMarkdown = (page: DocPage, lang: Language, origin: string) =>
   markdown(pageMarkdown(page, lang, origin));
 
-/** `llms.txt` (llmstxt.org): the docs' pages by group, each with what it is for. */
 export function serveLlms(url: URL, pages: readonly DocPage[]): Response {
   const lang: Language = "en";
   const groups = pageGroups(lang, pages).map((g) =>
@@ -115,7 +99,6 @@ export function serveLlms(url: URL, pages: readonly DocPage[]): Response {
   );
 }
 
-/** `llms-full.txt`: every English page, in the list's order, in one Markdown file. */
 export function serveLlmsFull(url: URL, pages: readonly DocPage[]): Response {
   return markdown(
     listedPages("en", pages)

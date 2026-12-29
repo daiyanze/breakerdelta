@@ -79,8 +79,7 @@ under no rule and fails `check-deps`.
   (`styles/base.css`).
 - `states(Component, { name: props })` names sets of props a component's
   test renders (`<Name>.states.tsx`), checked against the component's.
-- What each component is and why it looks so is in the comment at the head
-  of its file, and in `design/`.
+- Why a component looks as it does is in `design/`.
 - No control is shorter than `--control-min-height`: `controlHeights`
   (`styles/checks.ts`) reads the sheet for every link, button and menu
   button class in the components' source (`apps/web/src/local/controls.test.ts`).

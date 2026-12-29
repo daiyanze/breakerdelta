@@ -1,40 +1,22 @@
 /** @jsxImportSource dicranum */
-/**
- * The desk's tabs and their panels (#139, board 24;
- * `design/system/components/DeskTabs`): a row of tabs under a heavy rule,
- * the open one `ink` with `paper` text, and under it one panel per tab, the
- * others `hidden`. A panel starts with its title and, where it has one, a
- * sentence beside it; the page passes what follows. The row is the island
- * (`DeskTabs.island.tsx`); the panels are drawn here, on the server.
- * Styles: `DeskTabs.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import DeskTabsList from "./DeskTabs.island.tsx";
 
 export { type DeskTabLink, type DeskTabsListProps, moveTo } from "./DeskTabs.island.tsx";
 
 export interface DeskTab {
-  /** The tab's key: part of its element ids, and what `selected` names. */
   id: string;
-  /** The tab's name, finished text. */
   label: string;
-  /** The desk with this tab open: where the tab goes without scripts. */
   href: string;
-  /** The panel's heading, its `h1`. */
   title: string;
-  /** The sentence beside the heading. */
   note?: string;
-  /** What the panel holds under its heading. */
   content?: JSX.Element;
-  /** The panel is the wider measure (`DESK_MAIL.measure`): the Mail tab's form and preview side by side (#156). */
   wide?: boolean;
 }
 
 export interface DeskTabsProps {
-  /** The row's accessible name, "Desk". */
   label: string;
   tabs: readonly DeskTab[];
-  /** The open tab's `id`; the first tab when it names none of them. */
   selected: string;
 }
 

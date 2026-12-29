@@ -1,13 +1,3 @@
-/**
- * Model usage records (#48): a summary names the provider, model and prompt
- * version that wrote it, and each run's model calls, with their tokens and
- * fallbacks, are rows that total per day.
- *
- * The runs use the recorded fixture sources and a stand-in model endpoint
- * that answers with the fake driver's output and a `usage` block. The
- * prompts are test-only (the input as JSON). Assertions compare ids, counts,
- * names and hosts only, never fetched text (invariant 6).
- */
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -36,7 +26,6 @@ const PROMPTS: DriverPrompts = {
   versions: { summarize: "summarize-test-1" },
 };
 
-/** No attend prompt above, so the attention gate is off (#675; chains.test runs it). */
 const NO_GATE = { attentionThreshold: 0 };
 
 const provider = (name: string): Provider => ({
@@ -46,11 +35,6 @@ const provider = (name: string): Provider => ({
   apiKeyRef: "KEY",
 });
 
-/**
- * `down.test` answers 503; `assign.test` and `summarize.test` answer with
- * the fake's output and `usage` (assign: 100 + 20 tokens; summarize: 300 +
- * 50, no total).
- */
 function modelEndpoint() {
   const impl = async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(input));
@@ -156,7 +140,6 @@ describe("model usage records", () => {
         total_tokens: 120,
       });
     }
-    // Each wave: the first provider fails, the chain falls back to the next.
     const summarize = calls.filter((c) => c.task === "summarize");
     expect(summarize.length).toBe(summaries.length * 2);
     const brief = summarize.map((c) => [c.provider, c.outcome, c.fallback, c.prompt_tokens]);
@@ -165,7 +148,6 @@ describe("model usage records", () => {
       expect(brief[i + 1]).toEqual(["summarize", "ok", 1, 300]);
     }
 
-    // Totals per day.
     const day = SLOT.slice(0, 8);
     expect(await usageByDay(t.orm)).toEqual([
       {
@@ -212,7 +194,6 @@ describe("model usage records", () => {
     expect(await usageByDay(t.orm, { toDay: "20261118" })).toEqual([]);
     expect((await usageByDay(t.orm, { fromDay: day, toDay: day })).length).toBe(3);
 
-    // No key in a usage row.
     const stored = JSON.stringify(t.rows("SELECT * FROM model_calls"));
     expect(stored.includes(KEY)).toBe(false);
   });

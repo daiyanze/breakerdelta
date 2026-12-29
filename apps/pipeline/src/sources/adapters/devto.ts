@@ -1,4 +1,3 @@
-/** DEV.to top posts of the last day (`devto`): the public articles API. */
 import { type Adapter, ParseError, type SourceItem } from "../adapter.ts";
 import { cleanText, count, isWebUrl, parseDate, parseJson, records } from "../parse.ts";
 

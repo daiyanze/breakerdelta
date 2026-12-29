@@ -1,9 +1,3 @@
-/**
- * The launch-notes step (ADR 0045; owner, 2026-12-21): a line on what each
- * new launch (新品) is, end to end on the written world: the step writes it
- * through a scripted model, and the read query layer shows it under the
- * launch. The world is the query layer's tests' own (`apps/web/test/world.ts`).
- */
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import type { LaunchNoteResult } from "@bd/contracts";
@@ -23,7 +17,6 @@ import { migrate } from "../src/local/migrate.ts";
 
 type Answer = (input: LaunchNoteInput) => LaunchNoteResult;
 
-/** A plain line for every launch, in every language asked. */
 const plain: Answer = (input) => ({
   notes: input.launches.map((l) => ({
     ref: l.ref,
@@ -58,7 +51,6 @@ async function setup(settings: Record<string, unknown> = {}) {
     settings: {
       ...WORLD_SETTINGS,
       languages: ["en", "zh"],
-      // Every group of the world is a launch site, over the whole world.
       launchGroups: ["forum_a", "labs_c", "papers_d", "press_b"],
       launchHours: 336,
       ...settings,
@@ -123,7 +115,6 @@ describe("the launch-notes step (ADR 0045)", () => {
     const t = await setup();
     const m = scripted(plain);
     await t.run(m.driver);
-    // At once, with the board they were asked from.
     const lane = (await t.site().edition())?.launches ?? [];
     const first = lane[0];
     if (first === undefined) throw new Error("no launch");

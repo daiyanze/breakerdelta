@@ -1,14 +1,3 @@
-/**
- * The site's own share cards as SVG (#154, board 47 `SiteCards2.dc.html`):
- * the front page, the track record and About, 1200x630 each. The paper, the
- * band along the bottom and the header's rule are the topic card's
- * (`layout.ts`); a site card has no QR code. Values are `SITE_CARD` and
- * `SHARE_CARD.landscape` from `@bd/ui/tokens`, words are `CARD_WORDS`.
- *
- * Every display text is weight 900, the only weight the files hold
- * (`SITE_CARD`'s comment). Text from outside (the front page's headlines,
- * the site's name, the host) is only ever a string handed to the engine.
- */
 import { CJK, SHARE_CARD, SITE_CARD } from "@bd/ui/tokens";
 import { band, PAINT } from "./art.ts";
 import { type Box, box, type CardEngine, type Style } from "./engine.ts";
@@ -41,7 +30,6 @@ const editionFonts = (lang: SiteData["lang"]): CardFont[] => [
   ...EDITION[lang],
 ];
 
-/** How wide a line of text is laid out. */
 async function widthOf(layout: Layout, text: Text): Promise<number> {
   const row = box({ display: "flex" }, [
     textBox({ ...text, style: { ...text.style, ...oneLine } }),
@@ -49,7 +37,6 @@ async function widthOf(layout: Layout, text: Text): Promise<number> {
   return (await layout(row, { height: FORMAT.height })).width;
 }
 
-/** A display line (Fraunces, then Noto) shrunk, if it must, to `width`. */
 function displayLine(
   layout: Layout,
   text: string,
@@ -70,7 +57,6 @@ function displayLine(
   );
 }
 
-/** The words beside the wordmark: the edition or the site's host. */
 function labelOf(card: SiteCard, words: CardWords): string | null {
   const { data } = card;
   if (data.card === "about") return new URL(card.url).host;
@@ -79,11 +65,6 @@ function labelOf(card: SiteCard, words: CardWords): string | null {
   return words.editionLine(data.edition.label, month, day);
 }
 
-/**
- * The header: the icon (drawn beside the tree, `icon`), the wordmark and
- * the label at the right, over the topic card's rule. A long label or site
- * name shrinks; the rule stays where it is.
- */
 async function header(layout: Layout, card: SiteCard, words: CardWords): Promise<Box> {
   const { lang } = card.data;
   const { icon, iconGap, label: labelSize } = SITE_CARD;
@@ -124,7 +105,6 @@ async function header(layout: Layout, card: SiteCard, words: CardWords): Promise
   );
 }
 
-/** The product icon at the header's left (board 47 draws it at 40px). */
 function icon(svg: string): string {
   const { side, headerTop } = FORMAT;
   const size = SITE_CARD.icon;
@@ -134,9 +114,6 @@ function icon(svg: string): string {
   );
 }
 
-// ------------------------------------------------------------ front page
-
-/** A front page headline's text style. */
 function headlineStyle(item: Of<"front">["top"][number], lang: string): Style {
   const f = SITE_CARD.front;
   const { text } = item.headline;
@@ -150,13 +127,6 @@ function headlineStyle(item: Of<"front">["top"][number], lang: string): Style {
   };
 }
 
-/**
- * How far the height's baseline is below the headline's first: the board
- * aligns the two on it. Satori aligns a text of several lines by its last
- * line, so the rows are laid out from the top and this is measured: each
- * of two single lines is pushed down in turn, and what the row then needs
- * is the difference between where the two sit on their line.
- */
 async function baselineShift(layout: Layout, height: Text, style: Style, text: string) {
   const ghost = (padding: number) =>
     box({ display: "flex", paddingTop: padding, ...style, ...oneLine }, text);
@@ -166,11 +136,9 @@ async function baselineShift(layout: Layout, height: Text, style: Style, text: s
     (await layout(box({ display: "flex", alignItems: "baseline" }, [a, b]), { width: 4000 }))
       .height;
   const far = 2 * SITE_CARD.front.height;
-  // Each height is the pushed line's ascent and the deepest descent.
   return (await probe(number(far), ghost(0))) - (await probe(number(0), ghost(far)));
 }
 
-/** One of the three tallest: its height, and its headline in as many lines as it is given. */
 function row(height: Text, style: Style, text: string, shift: number, lines: number): Box {
   const f = SITE_CARD.front;
   const width = INNER - (f.listLeft - FORMAT.side) - f.heightColumn - f.rowGap;
@@ -192,11 +160,6 @@ function row(height: Text, style: Style, text: string, shift: number, lines: num
   ]);
 }
 
-/**
- * The three tallest, each in two lines while the rows below it still fit in
- * one above `listBottom`; past that a headline is cut to one line. A
- * headline too long for its lines ends with an ellipsis.
- */
 async function list(layout: Layout, data: Of<"front">): Promise<Box> {
   const f = SITE_CARD.front;
   const width = INNER - (f.listLeft - FORMAT.side);
@@ -308,8 +271,6 @@ async function front(layout: Layout, data: Of<"front">, words: CardWords): Promi
   return data.top.length === 0 ? [left] : [left, await list(layout, data)];
 }
 
-// ----------------------------------------------------------------- about
-
 async function about(layout: Layout, data: Of<"about">, words: CardWords): Promise<Box> {
   const a = SITE_CARD.about;
   const cjk = HAN.test(words.aboutTitle.join(""));
@@ -348,7 +309,6 @@ async function about(layout: Layout, data: Of<"about">, words: CardWords): Promi
   );
 }
 
-/** Every font a site card's text asks for. */
 function fontsOf({ data, siteName }: SiteCard): CardFont[] {
   const { lang } = data;
   const words = CARD_WORDS[lang];
@@ -372,7 +332,6 @@ function fontsOf({ data, siteName }: SiteCard): CardFont[] {
   return [...new Set(all)];
 }
 
-/** The whole card as SVG. All its text is paths. */
 export async function siteCardSvg(engine: CardEngine, card: SiteCard): Promise<string> {
   const { width, height } = FORMAT;
   const fonts = fontsOf(card);

@@ -1,8 +1,3 @@
-/**
- * The contract checks. The same list runs against the fixture query layer
- * and the database query layer (#57), and against `/api/v1` (#68) later:
- * each implementation passes when every check's result parses.
- */
 import {
   ArchiveSchema,
   CorrectionTopicsSchema,
@@ -29,22 +24,12 @@ import {
 } from "@bd/contracts";
 import { type FixtureSetName, RAW_SETS } from "./sets.ts";
 
-/**
- * The sea state of a run, by the design's rule (`design/system/README.md`,
- * "数据驱动的规则"; #109): four or more waves formed today is choppy, two or
- * three moderate, otherwise calm. "flat" is what a page shows before any
- * run, never a run's own state.
- */
 export function seaStateFor(formedToday: number): "calm" | "moderate" | "choppy" {
   if (formedToday >= 4) return "choppy";
   if (formedToday >= 2) return "moderate";
   return "calm";
 }
 
-/**
- * An edition whose sea state follows `seaStateFor` and whose early signals
- * (#677) are highest score first, or no edition.
- */
 const EditionWithSea = EditionSchema.refine((e) => e.seaState === seaStateFor(e.formedToday), {
   message: "seaState does not follow the rule for formedToday",
   path: ["seaState"],
@@ -53,15 +38,9 @@ const EditionWithSea = EditionSchema.refine((e) => e.seaState === seaStateFor(e.
   path: ["early"],
 });
 
-/** The calendar day of an instant in `timeZone`; Swedish writes a date as the contracts do. */
 const dayIn = (at: string, timeZone: string) =>
   new Date(at).toLocaleDateString("sv-SE", { timeZone });
 
-/**
- * The latest edition's day (null with no edition) is not before every day the
- * list offers: the limit `ReadQueries.edition` states. A day after them all
- * passes: a run dated ahead of the site's today is not older.
- */
 const NotOlderThanOffered = {
   parse(value: unknown): unknown {
     const { day, days } = value as { day: string | null; days: string[] };
@@ -72,11 +51,6 @@ const NotOlderThanOffered = {
   },
 };
 
-/**
- * The coverage up to the latest run, or none before it: its span ends on
- * the latest run's day and is in order, its echoes are newest first and
- * every one was first seen inside the span.
- */
 const CoverageOfLatest = {
   parse(value: unknown): unknown {
     const [latest, found] = value as [unknown, unknown];
@@ -103,13 +77,6 @@ const CoverageOfLatest = {
   },
 };
 
-/**
- * The report of the latest run's period, or none: its waves are tallest
- * first, no more than it counts; the latest edition's tallest wave is in
- * it, so it peaks at least that high; a limit is kept; its archive is
- * newest first and names its own period with its own lead; and asking for
- * its period by name gives the same report.
- */
 const ReportOfLatest = {
   parse(value: unknown): unknown {
     const { kind, latest, report, again, named } = value as {
@@ -161,9 +128,7 @@ export interface ContractCheck {
   run(): Promise<unknown>;
 }
 
-/** Which keys to ask for. A real implementation passes keys it knows exist. */
 export interface ReadProbes {
-  /** The `editionDays` setting the query layer reads: the days a list names. */
   editionDays: number;
   slots: string[];
   days: string[];
@@ -250,7 +215,6 @@ export function readContractChecks(q: ReadQueries, probes: ReadProbes): Contract
           q.report({ kind: "daily", period: "2026-12" }),
           q.report({ kind: "monthly", period: "2026-12-19" }),
           q.report({ kind: "monthly", period: "2026-13" }),
-          // 2026-12-15 is a Tuesday.
           q.report({ kind: "weekly", period: "2026-12-15" }),
           q.report({ kind: "daily", period: "2999-01-01" }),
         ]),
@@ -307,7 +271,6 @@ export function deskContractChecks(q: DeskQueries): ContractCheck[] {
   ];
 }
 
-/** Probes for a fixture set: every key it has. */
 export function fixtureProbes(name: FixtureSetName): ReadProbes {
   const set = RAW_SETS[name];
   const shareCards = Object.keys(set.shareCards).map((key) => {

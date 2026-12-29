@@ -1,19 +1,3 @@
-/**
- * First-run setup over HTTP (#153). Until setup is finished, `GET /admin`
- * (with no `?tab=`) draws the setup page from where the pipeline says it
- * stands; each step's form posts to its path under `/admin/setup/`, and
- * every write goes to the pipeline, which audits it.
- *
- * - name (#624): the site's own name; a refused one (blank, too long, the
- *   project's) draws the step again with why (422) and what was typed.
- * - summaries: tests the preset's key with one call and keeps it only when
- *   it works (the key goes to the local key file, never to settings); a
- *   failed test draws the step again with why (422). `skip` is "none":
- *   titles only. `back=settings` returns to the Settings tab, where the
- *   same form changes the choice later.
- * - sources: the groups ticked are on, the rest off.
- * - scan: starts a run now, unless one is going or done.
- */
 import type { Language } from "@bd/contracts";
 import type { DeskActions, DeskEditor, DeskSignInMethod } from "@bd/ports";
 import { DESK_PATH } from "../pages/desk.tsx";
@@ -31,12 +15,10 @@ export interface SetupRequest {
   editor: DeskEditor;
   actions: DeskActions;
   shell: { account: string; canSignOut: boolean; method: DeskSignInMethod };
-  /** Draws a page: `serve.ts`'s. */
   draw: (view: SetupView, status: number) => Response;
   seeOther: (location: string) => Response;
 }
 
-/** The setup page, or null when setup is finished and the desk shows its tabs. */
 export async function showSetup(request: SetupRequest, url: URL): Promise<Response | null> {
   const setup = await request.actions.setup();
   if (setup.finished) return null;

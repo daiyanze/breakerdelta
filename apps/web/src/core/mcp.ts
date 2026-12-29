@@ -1,21 +1,3 @@
-/**
- * The site's MCP server (AgentReady AR-ACT-03 and AR-ACT-10): read-only
- * tools over the read contracts at `/mcp`, on the Streamable HTTP
- * transport. Stateless: every POST is answered on its own with one JSON
- * object, so it runs in a plain Worker with no Durable Object, and no
- * session is minted.
- *
- * It speaks both eras of the protocol (MCP 2026-07-28, "Versioning and
- * Compatibility"): a modern client names its version in each request's
- * `_meta` and may ask `server/discover`; a legacy client (2025-11-25 and
- * earlier) begins with `initialize`. Neither era's client needs a key: the
- * tools read what the pages show.
- *
- * Every request counts against the API's rate limit (the `apiRateLimit`
- * setting, `api.ts`), and the search tool also against search's, as the
- * search page does (#410). A tool's answer is built by code from the read
- * models, so every URL in it is one the read models hold (invariant 2).
- */
 import type { Language, RankRow, ReadQueries, SiteMeta, TopicLookup } from "@bd/contracts";
 import { type ApiOptions, overLimit } from "./api.ts";
 import { pathIn } from "./languages.ts";
@@ -25,20 +7,16 @@ import { topicPath } from "./pages/topic.tsx";
 export const MCP_PATH = "/mcp";
 export const SERVER_CARD_PATH = `${MCP_PATH}/server-card`;
 
-/** Protocol versions this server speaks, newest first: modern, then legacy. */
 export const MODERN_VERSIONS = ["2026-07-28"] as const;
 export const LEGACY_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"] as const;
 const SUPPORTED: readonly string[] = [...MODERN_VERSIONS, ...LEGACY_VERSIONS];
 
-/** The server's own version, for `serverInfo` and the server card. */
 export const SERVER_VERSION = "1.0.0";
 
 const META = "io.modelcontextprotocol/";
 
-/** How long a client may keep the tool list (`ttlMs`): the tools change only with a deploy. */
 const LIST_TTL_MS = 3_600_000;
 
-/** Rows a tool returns at most: a display size, like a page's length. */
 const MAX_ROWS = 100;
 
 type Json = { [key: string]: unknown };
@@ -63,7 +41,6 @@ const ERR = {
   unsupportedVersion: -32022,
 } as const;
 
-/** Text in `lang`, else the first one. */
 const inLanguage = <T extends { lang: string }>(texts: readonly T[], lang: Language) =>
   texts.find((t) => t.lang === lang) ?? texts[0];
 
@@ -149,7 +126,6 @@ async function board(args: Json, ctx: ToolContext) {
   };
 }
 
-/** A slug's topic, following one merge (`redirect`) as the page does. */
 async function lookup(q: ReadQueries, slug: string): Promise<TopicLookup | null> {
   const found = await q.topic(slug);
   return found?.kind === "redirect" ? q.topic(found.to) : found;
@@ -269,7 +245,6 @@ const READ_ONLY = {
   openWorldHint: false,
 };
 
-/** The tools, in a fixed order (MCP 2026-07-28: `tools/list` SHOULD be deterministic). */
 export const TOOLS: readonly Tool[] = [
   {
     name: "get_board",
@@ -342,7 +317,6 @@ const serverInfo = (meta: SiteMeta) => ({
 const instructions = (meta: SiteMeta) =>
   `${meta.siteName} finds waves in the news: stories that enough independent sources carry at once. Start with get_board for what is up now, open one with get_topic, or use search. Every URL in an answer is a source's own or a page of the site; cite them.`;
 
-/** A request's protocol version as `_meta` names it (modern), else null. */
 function metaVersion(params: Json | undefined): string | null {
   const meta = params?._meta;
   if (meta === null || typeof meta !== "object") return null;
@@ -350,7 +324,6 @@ function metaVersion(params: Json | undefined): string | null {
   return typeof v === "string" ? v : null;
 }
 
-/** The answer to one JSON-RPC request, with the HTTP status it goes with. */
 async function handleRequest(
   id: Id,
   method: string,
@@ -450,7 +423,6 @@ async function handleRequest(
       });
     }
     default:
-      // A modern server answers an unknown method with a 404 (Streamable HTTP, "Protocol Version Header").
       return {
         status: modern ? 404 : 200,
         body: rpcError(id, ERR.methodNotFound, `Method not found: ${method}`),
@@ -458,17 +430,12 @@ async function handleRequest(
   }
 }
 
-/**
- * The MCP endpoint. `q` is null when no query layer is configured: every
- * request is then a JSON-RPC error, as the API's reads are 404s.
- */
 export async function serveMcp(
   request: Request,
   url: URL,
   q: ReadQueries | null,
   api: ApiOptions,
 ): Promise<Response> {
-  // A browser page on another site may not drive the tools (DNS rebinding, transport "Security").
   const origin = request.headers.get("origin");
   if (origin !== null && origin !== url.origin) {
     return answer(rpcError(null, ERR.invalidRequest, "Origin not allowed"), 403);
@@ -496,11 +463,9 @@ export async function serveMcp(
   }
   const m = message as Json;
   if (m.jsonrpc !== "2.0" || typeof m.method !== "string") {
-    // A response, or no message at all: nothing this server asked for.
     return answer(rpcError(null, ERR.invalidRequest, "Invalid Request"), 400);
   }
   const params = m.params !== null && typeof m.params === "object" ? (m.params as Json) : undefined;
-  // A notification (`notifications/initialized`, `notifications/cancelled`): accepted, nothing to answer.
   if (!("id" in m)) return new Response(null, { status: 202 });
   const id = m.id;
   if (typeof id !== "string" && typeof id !== "number") {
@@ -521,13 +486,8 @@ export async function serveMcp(
   }
 }
 
-/** The server name in reverse-DNS form, as the server card and the MCP Registry want it. */
 export const serverName = (hostname: string) => `${hostname.split(".").reverse().join(".")}/news`;
 
-/**
- * The server card (MCP SEP-2127, AgentReady AR-ACT-04): what a client needs
- * before it connects, at `<endpoint>/server-card`.
- */
 export function serveServerCard(url: URL, meta: SiteMeta): Response {
   const card = {
     $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",

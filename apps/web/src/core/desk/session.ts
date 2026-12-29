@@ -1,9 +1,3 @@
-/**
- * The password method's session (#74): a cookie holding its expiry and an
- * HMAC of it. The key is derived from the desk password, so the site keeps
- * no state and changing the password signs everyone out. Web Crypto only.
- */
-
 export const SESSION_COOKIE = "bd_desk";
 
 const encoder = new TextEncoder();
@@ -39,17 +33,12 @@ async function key(password: string): Promise<CryptoKey> {
   ]);
 }
 
-/**
- * A cookie value good until `until` (epoch ms). The pipeline sets it from
- * the `deskSessionHours` setting when it lets the sign-in through.
- */
 export async function issueSession(password: string, until: number): Promise<string> {
   const expires = String(Math.floor(until));
   const mac = await crypto.subtle.sign("HMAC", await key(password), encoder.encode(expires));
   return `${expires}.${base64url(new Uint8Array(mac))}`;
 }
 
-/** Whether the value is one `issueSession` made with this password, and not expired. */
 export async function validSession(
   value: string | null,
   password: string,
@@ -61,11 +50,9 @@ export async function validSession(
   if (!/^\d{1,15}$/.test(expires) || Number(expires) <= now) return false;
   const bytes = fromBase64url(mac);
   if (bytes === null) return false;
-  // HMAC verify compares in constant time.
   return crypto.subtle.verify("HMAC", await key(password), bytes, encoder.encode(expires));
 }
 
-/** One cookie's value from the request's Cookie header. */
 export function cookie(request: Request, name: string): string | null {
   for (const part of (request.headers.get("cookie") ?? "").split(";")) {
     const at = part.indexOf("=");
@@ -74,12 +61,6 @@ export function cookie(request: Request, name: string): string | null {
   return null;
 }
 
-/**
- * A Set-Cookie header for the desk: HTTP only, same site only, the desk's
- * paths only. `Secure` when the request came over HTTPS, also when a proxy
- * in front ended TLS and says so (`X-Forwarded-Proto`); a forged header can
- * only add `Secure`, never take it away.
- */
 export function deskCookie(
   name: string,
   value: string,
@@ -92,7 +73,6 @@ export function deskCookie(
   return `${name}=${value}; Path=/admin; HttpOnly; SameSite=Strict; Max-Age=${maxAgeSeconds}${secure}`;
 }
 
-/** The password session's cookie (`deskCookie`). */
 export function sessionCookie(
   value: string,
   request: Request,

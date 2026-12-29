@@ -1,24 +1,3 @@
-/**
- * Drive local mode the way a user does and keep the evidence. The harness
- * behind `docs/verify-local/README.md`; read that first.
- *
- *   bun scripts/verify-local.ts up [--fixtures <set>]   start an isolated instance
- *   bun scripts/verify-local.ts doctor                  is it worth driving?
- *   bun scripts/verify-local.ts tick                    run the current slot now
- *   bun scripts/verify-local.ts report                  the run report (/__report)
- *   bun scripts/verify-local.ts get <path> [--pipeline] GET a page or API route
- *   bun scripts/verify-local.ts sql "<select>"          read the database, read-only
- *   bun scripts/verify-local.ts down                    stop it, keep the evidence
- *
- * Each `up` makes a run folder `.verify/<run>/`: the instance's data, its log,
- * every response saved by `tick`, `report`, `get` and `sql`, and `steps.tsv`, one row per
- * command. `down` stops the process it started and deletes the data folder;
- * everything else stays. Only one instance runs at a time.
- *
- * `get` prints a page only when the instance reads fixtures: a page built
- * from real scans holds fetched text, which must not reach a coding session
- * (invariant 6). The file is saved either way.
- */
 import { Database as SQLite } from "bun:sqlite";
 import {
   appendFileSync,
@@ -47,13 +26,11 @@ export interface State {
   saved: number;
 }
 
-/** The launcher's start-up line: `[local] pipeline <url>, site <url>, data in <dir>`. */
 export function parseStartLine(log: string): { pipelineUrl: string; siteUrl: string } | null {
   const m = log.match(/\[local\] pipeline (http:\/\/\S+), site (http:\/\/\S+), data in /);
   return m?.[1] && m[2] ? { pipelineUrl: m[1], siteUrl: m[2] } : null;
 }
 
-/** A file name for a saved response: counter plus a readable slug of what was asked. */
 export function evidenceName(n: number, what: string, ext: string): string {
   const slug = what
     .replace(/^\/+/, "")
@@ -103,15 +80,10 @@ async function reachable(url: string): Promise<boolean> {
   }
 }
 
-/**
- * The saved pid is ours only while that instance's pipeline still answers:
- * after a crash or a reboot the pid may belong to another process.
- */
 async function ours(state: State): Promise<boolean> {
   return alive(state.pid) && (await reachable(state.pipelineUrl));
 }
 
-/** Fixture sets are the folders under `packages/fixtures/sets`. */
 export function fixtureSets(dir = join(root, "packages", "fixtures", "sets")): string[] {
   return readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory())
@@ -130,8 +102,6 @@ async function up(args: string[]) {
   if (running !== null && (await ours(running))) {
     throw new Error(`an instance is already running (pid ${running.pid}); run \`down\` first`);
   }
-  // A state file whose instance is gone is stale: drop it and its data folder,
-  // keep the rest of its run folder.
   if (running !== null) {
     rmSync(running.dataDir, { recursive: true, force: true });
     rmSync(statePath, { force: true });
@@ -146,7 +116,6 @@ async function up(args: string[]) {
   mkdirSync(dataDir, { recursive: true });
   const logPath = join(runDir, "instance.log");
   const log = openSync(logPath, "w");
-  // Its own session, so it outlives this command and the agent's shell.
   const options = {
     cwd: root,
     env: {
@@ -154,16 +123,11 @@ async function up(args: string[]) {
       BD_DATA_DIR: dataDir,
       BD_PORT: "0",
       BD_WEB_PORT: "0",
-      // The model bridge runs only if BD_BRIDGE_COMMAND is set; never on a fixed port.
       BD_BRIDGE_PORT: "0",
-      // One tick at start-up; later runs are started with `tick`.
       BD_TICK_SECONDS: "86400",
-      // Run at start, without waiting for the desk's first-run setup (#153).
       BD_SETUP: "skip",
       PROBE_TOKEN: TOKEN,
       REPORT_TOKEN: TOKEN,
-      // Recorded fixture sources and the fake model: driving an instance
-      // fetches nothing real and calls no provider (invariant 6), offline.
       BD_SOURCES: "fixtures",
       MODEL_DRIVER: "fake",
       ...(fixtures ? { READ_SOURCE: "fixtures", FIXTURE_SET: fixtures } : {}),
@@ -237,7 +201,6 @@ async function report() {
   const body = await res.text();
   const file = await save(state, "report", "json", body);
   step(state, "report", String(res.status), file);
-  // Counts, names and days only (#53), so it can be printed.
   console.log(`${res.status}\nsaved ${file}\n\n${preview(body)}`);
 }
 
@@ -256,31 +219,18 @@ async function get(args: string[]) {
   console.log(`${res.status} ${type}\nsaved ${file}${show ? `\n\n${preview(body)}` : ""}`);
 }
 
-/**
- * What `get` prints of a response: the first 2000 characters of an HTML
- * page's `<body>`, since `<head>` holds links and metadata that would fill the
- * limit on their own; other bodies from the start. The site's masthead
- * (#110; the nameplate since 2026-12-28), the same on every page and mostly drawings, is shortened to
- * `MASTHEAD_SHOWN` for the same reason, whatever attributes it carries;
- * anything before it in the same header is printed. The front page's
- * section bar, which repeats the waves under it, is shortened to
- * `SECTION_NAV_SHOWN`. An island is printed without its props. The full response is in the saved file.
- */
 export function preview(body: string, limit = 2000): string {
   const at = body.search(/<body[\s>]/i);
   const page = body
     .slice(at === -1 ? 0 : at)
-    // What stands before the masthead in the same header is kept.
     .replace(
       /<header class="page">((?:(?!<\/header>)[\s\S])*?)<div class="(?:LandingNameplate|Masthead)"[\s>][\s\S]*?<\/header>/,
       (_, before: string) => MASTHEAD_SHOWN.replace("<!--", `${before}<!--`),
     )
-    // An island's props say again what its own HTML shows.
     .replace(/(<bd-island name="[^"]*") props="[^"]*"/g, "$1");
   return page.slice(0, limit);
 }
 
-/** What `preview` prints in place of the site's masthead. */
 export const MASTHEAD_SHOWN = '<header class="page"><!-- masthead --></header>';
 
 async function sql(args: string[]) {
@@ -343,7 +293,6 @@ if (import.meta.main) {
     await run(args);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    // A failed command is a step too, when there is an instance to log it in.
     const state = readState();
     if (state !== null) step(state, [command, ...args].join(" "), `failed: ${message}`, "-");
     console.error(`[verify-local] ${message}`);

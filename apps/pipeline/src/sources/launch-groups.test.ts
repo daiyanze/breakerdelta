@@ -8,12 +8,10 @@ import {
 import { ADAPTERS } from "./adapters/index.ts";
 import { LAUNCH_GROUPS, type ListedGroup } from "./launch-groups.ts";
 
-/** 2026-11-23 00:30 UTC: `github` and `wikipedia` put a date in their URL. */
 const NOW = Date.UTC(2026, 10, 23, 0, 30);
 
 const LANGUAGES = LanguageSchema.options;
 const memberCount = (group: ListedGroup) => group.members?.length ?? 1;
-/** Every run of digits, ASCII or full-width. */
 const numbersIn = (text: string) =>
   (text.normalize("NFKC").match(/\d+/g) ?? []).map((digits) => Number(digits));
 

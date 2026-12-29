@@ -1,9 +1,3 @@
-/**
- * Waves formed: the `wave_formed` rows of `events` (ADR 0014), newest first,
- * for the Atom feed. A wave names its topic as it stands on the board now;
- * one whose topic was merged away names the topic it was merged into. The
- * Changes page's read model, which this was part of, was removed (ADR 0034).
- */
 import type { FormedWave, WavesFormed } from "@bd/contracts";
 import { events, wavePoints } from "@bd/db";
 import { and, desc, eq, sql } from "drizzle-orm";
@@ -12,7 +6,6 @@ import { instant } from "./time.ts";
 import { survivors, topicRef, wavesAt } from "./waves.ts";
 import { say } from "./words.ts";
 
-/** The most a caller gets when it names no limit. */
 const DEFAULT_LIMIT = 100;
 
 export async function wavesFormed(

@@ -1,11 +1,3 @@
-/**
- * The whole job queue loop (ADR 0025, #457), in process: a run makes a job,
- * the runner (`apps/local/jobs.ts`, `pollOnce`) asks the pipeline's real
- * `/__jobs` for it, answers it with the judge's fake driver in place of the
- * bridge, posts the answer, and the next run publishes it under the queue
- * entry's name. Only the agent CLI is left out; the bridge has its own
- * tests. The echoes are made-up headlines (invariant 6).
- */
 import { expect, test } from "bun:test";
 import { QUEUE_URL } from "@bd/contracts";
 import { slotStart } from "@bd/core";
@@ -87,7 +79,6 @@ test("a job goes out through /__jobs, comes back, and is published at the next r
     log: () => {},
   };
 
-  // The runner polls first, so the queue is on for the run.
   expect(await pollOnce(runner)).toEqual({ reached: true, answered: 0, failed: 0, refused: 0 });
   wave(SLOT, ["e1", "e2", "e3"]);
   now = NOW + 60_000;

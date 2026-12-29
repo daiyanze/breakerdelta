@@ -7,7 +7,6 @@ import { BEAT_SECTIONS, beatRedirect } from "../src/core/redirects.ts";
 
 const BEAT = "https://ai-tech.breakerdelta.com";
 
-/** The landing page's own first segments, and the language prefixes: never the site's to redirect. */
 const NOT_SECTIONS = new Set([
   "en",
   "zh",
@@ -19,15 +18,9 @@ const NOT_SECTIONS = new Set([
   "client",
   "sitemap.xml",
   "robots.txt",
-  // The landing page's own (AgentReady): what Breaker Delta is, and each beat's.
   "llms.txt",
 ]);
 
-/**
- * The first segments of every path literal in `texts`: any quoted string
- * that starts with `/` and a lower-case name, in whatever statement it sits
- * (a route pattern, a constant, a `startsWith` test).
- */
 function siteSections(texts: readonly string[]): Set<string> {
   const literal = /[`"'](\/[a-z_][a-z0-9._-]*)(?=[/`"'?:$])/g;
   const found = new Set<string>();
@@ -60,7 +53,6 @@ describe("the site's old addresses on the root domain go to the beat (ADR 0026 s
       "/ja/record",
       "/en/topic/x",
       "/search?q=gpu&page=2",
-      // Before 1.0 (ADR 0029): the beat moves each to its v1 page.
       "/track-record",
       "/en/category/ai-models",
       "/source-hn",
@@ -106,7 +98,6 @@ describe("the site's old addresses on the root domain go to the beat (ADR 0026 s
   });
 
   test("the redirect stays on the beat: no other host, no protocol-relative address", () => {
-    // Each of these is redirected, so each is checked.
     for (const path of [
       "/topic//evil.example",
       "/topic/\\evil.example",
@@ -119,7 +110,6 @@ describe("the site's old addresses on the root domain go to the beat (ADR 0026 s
         origin: BEAT,
       });
     }
-    // And these are not redirected at all.
     for (const path of ["//evil.example/topic", "/\\evil.example", "/@evil.example"]) {
       expect(beatRedirect(new URL(`https://breakerdelta.com${path}`), BEAT)).toBeNull();
     }
@@ -136,7 +126,6 @@ describe("the site's old addresses on the root domain go to the beat (ADR 0026 s
     expect([...served].filter((s) => !BEAT_SECTIONS.includes(s)).sort()).toEqual([]);
   });
 
-  // L7: the scan finds a section in each shape a path is written in.
   test("the scan finds an inline prefix, a wrapped constant, an unexported one and a route pattern", () => {
     const found = siteSections([
       'if (url.pathname.startsWith("/embed/")) return embed(url);',

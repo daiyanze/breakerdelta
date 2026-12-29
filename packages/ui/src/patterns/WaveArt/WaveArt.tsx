@@ -1,41 +1,18 @@
 /** @jsxImportSource dicranum */
-/**
- * A wave's own picture (ADR 0031, section 5;
- * `design/system/components/WaveArt`): drawn by code where a news image
- * would stand and the wave has none, and under every news image so one
- * that fails to load leaves it showing. A sky, the sun by day or the moon
- * and stars by night, the site's lighthouse on its rock at the horizon, and
- * four layers of sea whose swell follows the wave's height. The topic's
- * slug shapes it, so a topic always gets the same picture. 16:9; the
- * colours are tokens, so the light theme draws a day sea and the dark
- * theme a night one (`WaveArt.css`). Decoration only: hidden from
- * assistive technology, the frame's line says what it is.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import { LighthouseShape } from "../Footer/Footer.tsx";
 
 export interface WaveArtProps {
-  /** What shapes the picture: the topic's slug. The same seed draws the same picture. */
   seed: string;
-  /**
-   * How rough the sea is, from 0 (calm) to 1 (the roughest on the page):
-   * the page gives the wave's height against the tallest it shows. Values
-   * outside are clamped.
-   */
   swell: number;
 }
 
-/** The picture's box: 16:9. */
 const W = 320;
 const H = 180;
-/** Where the sea meets the sky. */
 const HORIZON = 100;
-/** The lighthouse's size against its own units (`LighthouseShape`: about 350 tall). */
 const TOWER_SCALE = 0.13;
-/** Each layer's baseline, from the farthest. */
 const LAYERS = [HORIZON, 118, 138, 158] as const;
 
-/** A small, steady generator (mulberry32) seeded by a string's FNV-1a hash. */
 export function seeded(seed: string): () => number {
   let h = 0x811c9dc5;
   for (let i = 0; i < seed.length; i++) {
@@ -53,11 +30,6 @@ export function seeded(seed: string): () => number {
 
 const round = (n: number): number => Math.round(n * 10) / 10;
 
-/**
- * One layer of sea: a swell of crests `amp` above and troughs `amp` below
- * `base`, `length` from crest to crest, moved along by `shift`, filled down
- * past the picture's foot and drawn past both sides.
- */
 export function seaPath(base: number, amp: number, length: number, shift: number): string {
   const half = length / 2;
   let x = -length + (shift % length);
@@ -75,12 +47,10 @@ export function seaPath(base: number, amp: number, length: number, shift: number
 export function WaveArt(props: WaveArtProps): JSX.Element {
   const next = seeded(props.seed);
   const swell = Math.min(1, Math.max(0, Number.isFinite(props.swell) ? props.swell : 0));
-  // The lighthouse on one side, the sun or moon on the other.
   const towerLeft = next() < 0.5;
   const towerX = towerLeft ? 40 + next() * 60 : W - 40 - next() * 60;
   const lightX = towerLeft ? 190 + next() * 90 : 40 + next() * 90;
   const lightY = 26 + next() * 30;
-  // Six stars, none on the moon nor the tower's lamp.
   const stars = Array.from({ length: 6 }, () => ({
     x: round(12 + next() * (W - 24)),
     y: round(8 + next() * (HORIZON - 40)),

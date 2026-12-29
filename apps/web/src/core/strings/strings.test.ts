@@ -3,11 +3,6 @@ import { type Language, LanguageSchema } from "@bd/contracts";
 import { en } from "./en.ts";
 import { LANGUAGE_NAMES, placeholders, STRINGS, translator } from "./index.ts";
 
-// #107: every string key exists in every language the site can enable. The
-// type check fails first (`zh.ts` and `ja.ts` are typed `Table`); this test
-// fails too, so a table that reaches the site another way is still caught.
-
-/** What is wrong with the tables, against the English one: keys, empty text, `{names}`. */
 function problems(tables: Readonly<Record<string, Readonly<Record<string, string>>>>): string[] {
   const out: string[] = [];
   const keys = Object.keys(en);

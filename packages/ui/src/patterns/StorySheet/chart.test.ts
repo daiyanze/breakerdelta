@@ -6,7 +6,6 @@ describe("the story page's chart as numbers", () => {
     const { line, area } = chartPaths([0, 5, 10]);
     expect(line).toBe(`M0,${BOX.height} L160,61.5 L${BOX.width},${BOX.top}`);
     expect(area).toBe(`${line} L${BOX.width},${BOX.height} L0,${BOX.height} Z`);
-    // One height is a level line.
     expect(chartPaths([4]).line).toBe(`M0,${BOX.top} L${BOX.width},${BOX.top}`);
   });
 

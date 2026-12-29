@@ -2,10 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { IndependentSources } from "./IndependentSources.tsx";
 
-// Board 09's text, with the wave threshold at the settings' default
-// (three), and the site's Chinese and Japanese for it. The text's length
-// sets the layout, so long text and each language are states (ADR 0020,
-// section 12). The hrefs are samples.
 export default states(IndependentSources, {
   default: {
     id: "independent",

@@ -1,21 +1,9 @@
-/**
- * The morning mail's content with radar (ADR 0038, section 7): radar's
- * digest decides which events the day's morning edition carries, and each
- * one it carries is recorded in `event_deliveries`, so an event comes back
- * in a later edition only when its revision moved (`digest` in
- * `@breakerdelta/radar`, "推送去重").
- *
- * Decided once per edition: the first call writes the rows with the
- * edition's key as their `reason`, and every later call (a retry, a later
- * run that day, a reader's own render) reads them back.
- */
 import type { Settings } from "@bd/contracts";
 import { type DeliverableEvent, type Delivered, digest, toParams } from "@bd/core";
 import { type Db, drizzleOver } from "@bd/db";
 import type { Database } from "@bd/ports";
 import { sql } from "drizzle-orm";
 
-/** The topics one morning edition carries, by id and by slug. */
 export interface Carried {
   ids: ReadonlySet<string>;
   slugs: ReadonlySet<string>;
@@ -32,11 +20,6 @@ async function carriedBy(db: Db, reason: string): Promise<Carried | null> {
   return { ids: new Set(rows.map((r) => r[0])), slugs: new Set(rows.map((r) => r[1])) };
 }
 
-/**
- * The events the morning edition `editionKey` carries. The
- * board is the latest finished run; an event is each topic's latest point
- * by then, merged topics left out.
- */
 export async function morningDigest(
   contentDb: Database,
   settings: Settings,

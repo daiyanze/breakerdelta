@@ -1,16 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The page of a topic imported from Breaker Delta before 1.0 (ADR 0029,
- * decision 8), at its own `/topic/<slug>`: a heading with the line that says
- * it was imported and never measured, its old text with the earlier ones,
- * and the clippings its links still lead to. No height, rank, source count,
- * life strip or call: nothing on it was measured by the current rules.
- * Set as a story of the newspaper (owner's prototype, 2026-12-29): the
- * story page's sheet (`StorySheet`) with the note in a box under the
- * headline, the old text with its first letter large (`TopicHeader`), the
- * old editions it appeared in as the rail, and the pages its text linked
- * to by day.
- */
 import type { Edition, ImportedTopicPage, Language, SiteMeta } from "@bd/contracts";
 import {
   StorySheet,
@@ -32,7 +20,6 @@ import { linkedPages } from "./story.ts";
 import { pageStrip } from "./strip.tsx";
 import { at, inLanguage, WHO_DOES_WHAT, WHO_SECTION } from "./summary.tsx";
 
-/** The line under the heading: imported, when it appeared, and why it has no measure. */
 export function importedLede(
   topic: Pick<ImportedTopicPage, "appearances" | "firstSeenAt" | "lastSeenAt">,
   lang: Language,
@@ -44,13 +31,11 @@ export function importedLede(
   const first = date(topic.firstSeenAt);
   const last = date(topic.lastSeenAt);
   if (count === 1) return t("imported.lede.one", { first });
-  // Two editions of one day (morning and evening) name the day once.
   return first === last
     ? t("imported.lede.day", { count, first })
     : t("imported.lede", { count, first, last });
 }
 
-/** "What happened" for an imported topic: its latest old text, with no label or correction. */
 export function importedSummary(
   topic: ImportedTopicPage,
   meta: SiteMeta,
@@ -103,7 +88,6 @@ export function importedSummary(
   };
 }
 
-/** The old text as the story's body: `importedSummary`'s parts in the sheet's own shape. */
 export function importedStory(
   topic: ImportedTopicPage,
   meta: SiteMeta,
@@ -167,7 +151,6 @@ export async function importedTopicPage(
           meta.timeZone,
           t,
         );
-  // The archive's day of each appearance (ADR 0029, item 9), once each, with its first version.
   const days = new Map<string, number>();
   for (const a of topic.appearances) {
     const day = a.at.slice(0, 10);

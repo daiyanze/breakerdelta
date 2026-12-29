@@ -15,8 +15,6 @@ function skill(dir: string, name: string, content: string | null) {
   if (content !== null) writeFileSync(join(dir, name, "SKILL.md"), content);
 }
 
-// Lessons L7 and L14: a violation in every place the check claims to cover,
-// including frontmatter a YAML parser rejects or reads as empty.
 test("each kind of broken skill is reported", () => {
   const dir = mkdtempSync(join(tmpdir(), "bd-skills-"));
   const ok = "description: Does a thing.";
@@ -52,7 +50,6 @@ test("each kind of broken skill is reported", () => {
   expect(about("good")).toEqual([]);
   expect(about("crlf")).toEqual([]);
   expect(about("quoted")).toEqual([]);
-  // A linked skill is checked like any other: its name is "good", not "linked".
   expect(about("linked").length).toBe(1);
   expect(about("dangling")).toEqual(["dangling: broken link"]);
   for (const name of Object.keys(broken)) {
@@ -90,7 +87,6 @@ test("each kind of broken wiring is reported", () => {
   expect(wiringProblems(copy)).toContain(copied(".claude/skills"));
 
   if (process.platform === "win32") return;
-  // A dangling link counts too: the runtimes would still look there.
   symlinkSync(join(copy, "nowhere"), join(copy, ".agents", "skills"));
   expect(wiringProblems(copy)).toContain(copied(".agents/skills"));
 });

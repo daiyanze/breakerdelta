@@ -13,9 +13,6 @@ import {
   type WeeklyData,
 } from "./index.ts";
 
-// #273, #143: a template holds no text of its own and nothing Gmail strips.
-
-/** A distinct marker per call, shaped like a URL so a link can take it. */
 let n = 0;
 const m = () => `https://m${n++}x.test/k`;
 const MARK = /https:\/\/m\d+x\.test\/k/gi;
@@ -99,7 +96,6 @@ const EMAILS: [string, () => Promise<Rendered>][] = [
   ["alert", () => renderAlert(alert())],
 ];
 
-/** The text a reader of the HTML sees: body text and title. */
 function visible(html: string): string {
   const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "";
   const body = html.replace(/<head[\s\S]*?<\/head>/, " ").replace(/<[^>]+>/g, " ");

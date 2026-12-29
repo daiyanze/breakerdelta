@@ -2,13 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 
-/**
- * The smoke test against a site on this machine (#73): a site whose pages
- * all load passes; a page that leaves the site, or whose own stylesheet
- * answers 404, fails by its path. Needs headless Chromium
- * (`bun run ui:browser`); the `check` job has none, so there the test is
- * skipped.
- */
 const hasBrowser = await chromium.launch().then(
   (b) => b.close().then(() => true),
   () => false,

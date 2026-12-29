@@ -2,10 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { ReportIssue, type ReportIssueProps, type ReportWaveRow } from "./ReportIssue.tsx";
 
-// Sample data from board 01 (the 14:00 edition of Nov 19), written out in
-// English, and in Chinese for the state that follows the language.
-
-/** A last day of heights: up to `to` from `from`, over the last `hours`. */
 const run = (from: number, to: number, hours = 24): number[] =>
   Array.from({ length: hours }, (_, i) =>
     Math.round(from + ((to - from) * i) / Math.max(1, hours - 1)),
@@ -68,7 +64,6 @@ const base: ReportIssueProps = {
       day(19, "Founder CEO is out", true),
       day(18, "An airline bans agents from booking"),
       day(17, "Cloud inference goes down"),
-      // Its lead wave is gone: the day alone.
       day(16),
     ],
   },
@@ -116,9 +111,7 @@ const { archive: _archive, others: _others, pager: _pager, note: _note, ...bare 
 
 export default states(ReportIssue, {
   default: base,
-  // The newspaper's page: a head, one sentence, the ranked waves and a rail of counts.
 
-  // With a news image beside the first paragraph, its waves under the words.
   image: {
     ...base,
     image: {
@@ -128,7 +121,6 @@ export default states(ReportIssue, {
       credit: { text: "Image: news.example", href: "https://news.example/a" },
     },
   },
-  // New launches of the period: one with a line, one that became a wave.
   launches: {
     ...base,
     launches: {
@@ -150,7 +142,6 @@ export default states(ReportIssue, {
       ],
     },
   },
-  // More other waves than are shown at once: a button opens the rest.
   many: {
     ...base,
     others: {
@@ -162,7 +153,6 @@ export default states(ReportIssue, {
       fewer: "Show fewer",
     },
   },
-  // A quiet period: one wave with no summary, no other issue.
   one: {
     ...bare,
     title: { text: "Chipmaker’s board rules out founder’s return as CEO", lang: "en" },

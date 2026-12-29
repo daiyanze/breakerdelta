@@ -1,10 +1,3 @@
-/**
- * The desk's Mail tab actions (#156): every action audited without the
- * address, the add limit and duplicates, add as confirmed only when asked,
- * hold and release, a send kept with its words, delete forgetting the
- * address and keeping the counts, and the domain check. In-memory
- * databases; every address under example.org; no network.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { sqliteDatabase } from "@bd/db/bun";
@@ -25,10 +18,8 @@ let sent: OutgoingMail[];
 let work: Promise<unknown>[];
 let dns: Record<string, string[]>;
 let clock: number;
-/** The most values one statement bound on the private database: D1 takes at most 100. */
 let mostParams: number;
 
-/** The private database, counting the values each statement binds. */
 function counted(database: Database): Database {
   return new Proxy(database, {
     get(target, key) {
@@ -111,7 +102,6 @@ beforeEach(() => {
   desk = make();
 });
 afterEach(async () => {
-  // A test's confirmation emails finish before the next test's databases.
   await Promise.all(work);
   priv.close();
   content.close();
@@ -135,7 +125,6 @@ describe("adding by hand (#156)", () => {
     });
     expect(result.kind).toBe("added");
     if (result.kind !== "added") return;
-    // The limit counts the addresses added: a repeat and a line that is not an address do not use it up.
     expect(result.skipped).toEqual(["old@example.org", "new0@example.org"]);
     expect(result.invalid).toEqual(["not an address"]);
     expect(result.added).toBe(200);
@@ -208,7 +197,6 @@ describe("audit (#156)", () => {
     await desk.mailExportPerson(editor, person?.id ?? "");
     await desk.mailExportList(editor);
     await desk.mailDelete(editor, person?.id ?? "");
-    // Refused actions are recorded too, with why and without the address.
     await desk.mailTestEdition(editor, "refused-to@example", "en");
     await desk.mailAdd(editor, {
       emails: ["refused-add@example.org"],
@@ -242,7 +230,6 @@ describe("audit (#156)", () => {
         .slice(-3)
         .map((r) => JSON.parse(r.detail).refused),
     ).toEqual(["invalid", "not_asked", "invalid"]);
-    // No part of any address: no "@", and no local part, in any row.
     for (const row of audit()) {
       expect(row.detail).not.toContain("@");
       for (const local of ["reader", "hand-added", "refused-to", "refused-add"]) {
@@ -294,7 +281,6 @@ describe("hold, send and delete (#156)", () => {
     expect((await desk.mailView()).next.held).toBe(false);
   });
 
-  // Tokyo is the default time zone and 08:00 the default send time; NOW is 2026-11-19, a Thursday.
   const tokyo = (h: number, m: number) => Date.UTC(2026, 10, 19, h - 9, m);
   const sendRows = () =>
     priv
@@ -306,7 +292,6 @@ describe("hold, send and delete (#156)", () => {
   test("on the first of a month, hold and release take the monthly edition too; Recent sends lists it (ADR 0040)", async () => {
     add("reader@example.org");
     priv.query("UPDATE subscribers SET monthly = 1").run();
-    // 1 December 2026, 07:50 in Tokyo: the next edition is today's, the first of a month.
     clock = Date.UTC(2026, 10, 30, 22, 50);
     await desk.mailHold(editor);
     const months = () =>
@@ -369,7 +354,6 @@ describe("hold, send and delete (#156)", () => {
     await desk.mailRelease(editor);
     expect(sendRows().map((r) => r.edition_key)).toEqual(["2026-11-19"]);
 
-    // An empty edition the run held (#83) is decided: the desk's next is tomorrow, and release keeps it.
     priv.query("DELETE FROM deliveries").run();
     priv.query("DELETE FROM sends").run();
     priv
@@ -383,7 +367,6 @@ describe("hold, send and delete (#156)", () => {
   });
 
   test("the next edition is the next calendar day across a change of clocks", () => {
-    // 2027-03-13 23:30 in New York; the clocks go forward that night.
     const at = Date.UTC(2027, 2, 14, 4, 30);
     const settings = { timeZone: "America/New_York", mailSendTime: "08:00" };
     expect(nextEditionDay(at, settings, true)).toEqual({
@@ -493,7 +476,6 @@ describe("hold, send and delete (#156)", () => {
     expect((await desk.mailFind(editor, "paused@example.org"))?.stopped).toBe(false);
     expect((await desk.mailView()).counts.paused).toBe(1);
 
-    // Not paused, or no such id: nothing changes, and the refusal is recorded too.
     expect(await desk.mailResume(editor, "sub-paused@example.org")).toEqual({ kind: "not_paused" });
     expect(await desk.mailResume(editor, "nobody")).toEqual({ kind: "missing" });
     const rows = audit().filter((r) => r.action === "mail_resume");
@@ -508,7 +490,6 @@ describe("hold, send and delete (#156)", () => {
       expect(r.editor).toBe("this-machine");
     }
 
-    // Resumed, the address gets the next email; the one still paused does not.
     const ok = await desk.mailSend(editor, {
       template: "notice",
       to: "all",

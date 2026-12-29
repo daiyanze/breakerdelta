@@ -1,15 +1,3 @@
-/**
- * Takes the Product Hunt gallery (#100): three pictures at the gallery's
- * 1270x760, from local mode on the fixture read models
- * (`READ_SOURCE=fixtures`), so they show a full site and need no network
- * or model.
- *
- *   bun run ui:browser                       # once, if Chromium is missing
- *   bun apps/web/scripts/launch-screens.ts
- *
- * Writes `docs/launch/1-front-page.png` (light), `2-topic-page.png` and
- * `4-front-page-dark.png`.
- */
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

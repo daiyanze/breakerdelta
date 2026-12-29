@@ -2,9 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { createSite } from "../core/site.ts";
 
-// #647: search engines index the site at its canonical origin only, and
-// every address of the site names the page there.
-
 const CANONICAL = "https://news.example";
 const OTHER = "https://bd-web.example.workers.dev";
 const SLUG = "chipmaker-board-founder-ceo";
@@ -24,7 +21,6 @@ function site(canonicalOrigin: string) {
   };
 }
 
-/** Public pages a search engine should list, in more than one language. */
 const PUBLIC = [
   "/",
   "/zh-hans/",

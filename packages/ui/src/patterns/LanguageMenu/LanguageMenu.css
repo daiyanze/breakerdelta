@@ -1,11 +1,3 @@
-/*
- * The language menu (boards 01 and 02, #107): a thin-ruled button that
- * opens a list of links, the current language marked with a red bar. On
- * phones the button is the globe alone, a square control; from the
- * two-column breakpoint (`TWO_COLUMNS_FROM`) it also names the language.
- * The list opens below the button, aligned to its end, so it never reaches
- * past the page's edge. The markup is `LanguageMenu.tsx`.
- */
 @layer patterns {
   .LanguageMenu {
     display: flex;
@@ -76,7 +68,6 @@
     z-index: 1;
     display: flex;
     flex-direction: column;
-    /* Board 01's 170px: half the rail. */
     min-width: calc(var(--rail) / 2);
     background: var(--paper);
     border: var(--rule-thin) solid var(--ink);

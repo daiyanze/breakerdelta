@@ -1,10 +1,3 @@
-/**
- * The Blobs port on a directory (ADR 0018). A key is a path under `root`;
- * a key the port does not allow is refused, so no key can name a file
- * outside `root`. Writes go to `root/.tmp` first and are renamed into
- * place, so a reader never sees half a file. The content type is not kept:
- * nothing local serves these files over HTTP.
- */
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { Blobs } from "@bd/ports";
@@ -21,7 +14,6 @@ function isMissing(err: unknown): boolean {
   return (err as { code?: string } | null)?.code === "ENOENT";
 }
 
-/** Every key under `dir`, which is the key prefix `base`. Dot entries are skipped. */
 async function walk(dir: string, base: string, out: string[]): Promise<void> {
   let entries: import("node:fs").Dirent[];
   try {
@@ -62,7 +54,6 @@ export function directoryBlobs(root: string): Blobs {
       await rm(join(root, ...checkKey(key)), { force: true });
     },
     async list(prefix) {
-      // Walk only the deepest folder the prefix names, then match the rest.
       const cut = prefix.lastIndexOf("/") + 1;
       const base = prefix.slice(0, cut);
       if (base !== "") checkKey(base.slice(0, -1));

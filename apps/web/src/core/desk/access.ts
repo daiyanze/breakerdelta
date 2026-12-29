@@ -1,10 +1,3 @@
-/**
- * Cloudflare Access (#74, ADR 0011), one of the desk's four methods: the
- * request's `Cf-Access-Jwt-Assertion` is verified against the team's
- * signing keys, its audience and issuer checked, and its email read. A
- * header alone is never trusted. Web Crypto and `fetch` only.
- */
-
 export const ACCESS_HEADER = "cf-access-jwt-assertion";
 
 interface Jwk {
@@ -27,7 +20,6 @@ function bytes(part: string): Uint8Array<ArrayBuffer> {
 
 const json = (part: string): unknown => JSON.parse(decoder.decode(bytes(part)));
 
-/** Signing keys per team, kept for ten minutes in this isolate or process. */
 const KEYS_MS = 10 * 60 * 1000;
 const cache = new Map<string, { at: number; keys: Jwk[] }>();
 
@@ -49,7 +41,6 @@ export interface AccessCheck {
   fetch: typeof fetch;
 }
 
-/** The token's email when it is a valid Access token for this application, else null. */
 export async function accessEmail(
   token: string | null,
   check: AccessCheck,
@@ -99,7 +90,6 @@ export async function accessEmail(
   }
 }
 
-/** For tests: forget the cached keys. */
 export function clearAccessKeys(): void {
   cache.clear();
 }

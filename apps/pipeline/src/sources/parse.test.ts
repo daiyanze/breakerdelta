@@ -177,7 +177,6 @@ describe("parseFeed with feed fields", () => {
       "Title",
       "Blank title",
     ]);
-    // Without the field, items with no title are skipped as before.
     expect(parseFeed(body).map((i) => i.title)).toEqual(["Title"]);
   });
 
@@ -193,7 +192,6 @@ describe("parseFeed with feed fields", () => {
       47,
       3,
       null,
-      // Another element of the same local name is not the rank.
       null,
       null,
     ]);

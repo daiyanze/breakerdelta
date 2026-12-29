@@ -6,7 +6,6 @@ const committed = await Bun.file(TARGET).text();
 
 describe("tokens.gen.ts (L19)", () => {
   test("is what the generator writes from tokens.json today", () => {
-    // On failure: `bun run --filter @bd/ui tokens`, and commit the result.
     expect(generateTokens(source)).toBe(committed);
   });
 

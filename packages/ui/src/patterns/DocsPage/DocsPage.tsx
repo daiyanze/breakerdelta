@@ -1,21 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * A page of the docs site (ADR 0028, amendment of 2026-12-13): the layout of
- * open-source docs sites, in three columns. On the left the list of every
- * page, in groups, the current one marked; in the middle the page (the group
- * it is in, its title, its summary, the date it changed, then its sections,
- * each a heading over its text, and links to the previous and next page);
- * on the right the page's own contents, a link per section. The first page
- * may show cards under its header, one per page to start from; a page of
- * numbered steps shows them as a row of links there. The side
- * columns stay in view while the text scrolls.
- *
- * Below `THREE_COLUMNS_FROM` the contents fold into a disclosure above the
- * text; below `TWO_COLUMNS_FROM` the list of pages does too. Both open
- * without JavaScript. Each list is drawn twice, a column and a disclosure,
- * and the stylesheet shows one, so the page needs no script to move it. Not
- * an island. The masthead is the page's, above this. Styles: `DocsPage.css`.
- */
 import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { MAIN_ID } from "../../runtime/index.ts";
@@ -24,74 +7,34 @@ import DocsToc from "./DocsToc.island.tsx";
 
 export interface DocsLink {
   href: string;
-  /** The page's name in the list, in the page's language. */
   label: string;
-  /** The page this is: marked, with `aria-current`. */
   current?: boolean;
 }
 
 export interface DocsGroup {
-  /** The group's name: "Self-hosting". */
   label: string;
   links: readonly DocsLink[];
 }
 
 export interface DocsPageProps {
-  /** The page's one `h1`: "Deploying to Cloudflare." */
   title: string;
-  /** One sentence under the title. */
   summary: string;
-  /** The name of the group the page is in, above the title. */
   group?: string;
-  /**
-   * When the text last changed: the words before the date ("Last updated"),
-   * the day as `YYYY-MM-DD` for `<time datetime>`, and the date as written.
-   */
   updated?: { label: string; date: string; text: string };
   sections: readonly TextSection[];
-  /**
-   * The text's language when it is not the page's: an untranslated page
-   * shows the English text, marked `lang="en"`, under `notice`.
-   */
   textLang?: string;
-  /** One line above the text, in the page's language: "This page is not translated yet." */
   notice?: string;
-  /** Every page, in groups, in order. */
   nav: {
-    /** The list's accessible name: "Pages". */
     label: string;
-    /** The phone disclosure's button text: "All pages". */
     menu: string;
     groups: readonly DocsGroup[];
   };
-  /**
-   * The first page's ways in, under its header: a heading ("Where to
-   * start") and a card per page, its name and its summary.
-   */
   cards?: { label: string; items: readonly { href: string; title: string; text: string }[] };
-  /** The words on each code block's copy button; without them a block has none. */
   copy?: CopyWords;
-  /**
-   * The accessible name of the row of steps ("Steps"). A page whose
-   * sections are numbered ("1. Get the code") shows them as a row of links
-   * under its header, from two numbered sections on.
-   */
   steps?: string;
-  /**
-   * The search form at the top of the list of pages: where it goes (the
-   * search page in the page's language), the box's name ("Search the
-   * docs"), the button's text and the query a search page shows.
-   */
   search?: { action: string; label: string; button: string; query?: string };
-  /**
-   * A search page's results, under its header: a heading, then a link per
-   * matching section, the page's name and the section's over a line of
-   * its text with the matched words marked; `empty` when none matched.
-   */
   results?: { label: string; empty: string; items: readonly DocsResult[] };
-  /** The contents' heading and accessible name: "On this page". */
   contents: string;
-  /** The pages before and after this one in the list, with their words ("Previous", "Next"). */
   pager?: {
     label: string;
     prev?: { href: string; label: string; kicker: string };
@@ -99,12 +42,10 @@ export interface DocsPageProps {
   };
 }
 
-/** One search result: a page, the section that matched in it, and a line of its text. */
 export interface DocsResult {
   href: string;
   page: string;
   section?: string;
-  /** The line, its matched words as `{ mark }`. */
   text: readonly (string | { mark: string })[];
 }
 
@@ -184,7 +125,6 @@ function pageList(groups: readonly DocsGroup[]): JSX.Element[] {
   ));
 }
 
-/** A numbered section's number and its name: "1. Get the code" is ["1", "Get the code"]. */
 const STEP = /^(\d+)[.．、]\s*(.+)$/u;
 
 function contents(sections: readonly TextSection[]): JSX.Element {

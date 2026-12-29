@@ -1,10 +1,3 @@
-/**
- * Write the docs' static assets into a folder, replacing what was
- * there: `bun scripts/write-assets.ts <dir>` (wrangler's build command).
- * `<dir>/client` gets the client files (`@bd/ui/build`); `<dir>/fonts` and
- * `<dir>/icons` get copies of the site's, from `apps/web/public`, as the
- * landing page's (ADR 0028).
- */
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { buildClient } from "@bd/ui/build";

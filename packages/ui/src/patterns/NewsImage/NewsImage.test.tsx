@@ -31,7 +31,6 @@ describe("news image (ADR 0031)", () => {
     );
   });
 
-  // An empty alt (the image is the story's, its subject unknown) is written as a bare `alt`.
   test("on the first screen it loads at once; a size it does not know is left out", () => {
     const out = html({
       image: { src: "https://img.example.com/a.jpg", width: null, height: null },

@@ -1,8 +1,3 @@
-/**
- * The MCP server (AgentReady AR-ACT-10): stateless Streamable HTTP at
- * `/mcp`, answering modern (2026-07-28, per-request `_meta`) and legacy
- * (`initialize`) clients, with read-only tools built from the read models.
- */
 import { describe, expect, test } from "bun:test";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { createRateLimiter } from "../src/core/api.ts";
@@ -31,7 +26,6 @@ function post(body: unknown, headers: Record<string, string> = {}) {
   );
 }
 
-/** A modern request, with the headers the transport asks for. */
 function modern(method: string, params: Record<string, unknown> = {}, id: number | string = 1) {
   const headers: Record<string, string> = { "mcp-protocol-version": MODERN, "mcp-method": method };
   if (typeof params.name === "string") headers["mcp-name"] = params.name;

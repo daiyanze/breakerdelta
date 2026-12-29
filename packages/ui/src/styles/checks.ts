@@ -1,9 +1,3 @@
-/**
- * Rules of the design system that the stylesheet must keep, read from its
- * rules rather than its text. Each returns what is wrong, or nothing. The
- * tests run them on `uiCss()` (and the site's page head) and plant one
- * violation each to show they report it.
- */
 import {
   FONT_FILES,
   preloadedFonts,
@@ -14,11 +8,6 @@ import { type CssRule, cssRules, cssValue, normalize, parseCss } from "./css.ts"
 
 const rulesOf = (css: string) => cssRules(parseCss(css));
 
-/**
- * Numbers use tabular figures on every page (design system README): the
- * root sets them and every element inherits them, so no rule sets other
- * figures and no `font` shorthand resets them.
- */
 export function tabularFigures(css: string): string[] {
   const rules = rulesOf(css);
   const problems: string[] = [];
@@ -39,7 +28,6 @@ export function tabularFigures(css: string): string[] {
   return problems;
 }
 
-/** No type under 13px (design system README): every font size and type-size variable in px. */
 export function smallType(css: string): string[] {
   const problems: string[] = [];
   for (const r of rulesOf(css)) {
@@ -54,12 +42,6 @@ export function smallType(css: string): string[] {
   return problems;
 }
 
-/**
- * Fonts are self-hosted, preloaded and never swapped in late: one
- * `@font-face` per file with `font-display: optional`, and the head of a
- * page in `lang` preloads exactly its `preloadedFonts`. `preloads` are the
- * `href`s of the head's `<link rel="preload" as="font">` elements.
- */
 export function fontLoading(
   css: string,
   preloads: readonly string[],
@@ -90,14 +72,9 @@ export function fontLoading(
 }
 
 const WIDE = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
-/** The front band's three columns (front page redesign, 2026-12) the docs page's (ADR 0028, amendment of 2026-12-13) and a report's waves beside their paragraph (owner, 2026-12-22): the only other width, in their rules only. */
 const WIDER = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
 const THREE_COLUMN_RULE = /^\.Band-start$|:has\(> \.Band-start\)|^\.DocsPage|^\.ReportIssue/;
 
-/**
- * The band: one column on phones with a static rail; two columns, the
- * `rail` width and the content, with a sticky rail from `TWO_COLUMNS_FROM`.
- */
 export function bandColumns(css: string): string[] {
   const rules = rulesOf(css).filter((r) => r.layer === "patterns");
   const at = (selector: string, wide: boolean) =>
@@ -134,16 +111,9 @@ export function bandColumns(css: string): string[] {
   return problems;
 }
 
-/** The two heights a control may have (`--control-*`, from the Button README). */
 const CONTROL_HEIGHTS = new Set(["var(--control-min-height)", "var(--control-height)"]);
 const HEIGHT_PROPERTIES = ["min-height", "min-block-size", "block-size", "height"];
 
-/**
- * No control is shorter than the smallest control height (#112, Button
- * README "高度不小于 44px"): each class in `controls` (the classes of the
- * links, buttons and menu buttons the components render) gets a control
- * height in a rule of its own, and no rule that ends at it sets another.
- */
 export function controlHeights(css: string, controls: readonly string[]): string[] {
   const rules = rulesOf(css);
   const problems: string[] = [];

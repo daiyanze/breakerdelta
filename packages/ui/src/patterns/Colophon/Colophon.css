@@ -1,9 +1,3 @@
-/*
- * The colophon (owner's prototype, 2026-12-28): three parts under a double
- * rule, thin lines between them; the index in two columns with dotted
- * leaders to the page numbers. On phones the parts stack. The markup is
- * `Colophon.tsx`.
- */
 @layer patterns {
   .Colophon {
     display: grid;

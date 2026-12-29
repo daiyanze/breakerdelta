@@ -1,31 +1,14 @@
 /** @jsxImportSource dicranum */
-/**
- * The step before a desk action that changes public content is sent (#140:
- * "shows how it will look in public before it is submitted"): a heading,
- * a sentence on what will happen, then the public look itself, drawn by the
- * component the public page draws it with (a correction `Notice`), in a
- * frame; then a form that sends the action as previewed
- * (its fields carried hidden, so nothing typed is lost) with one solid
- * button, and a link back to change it.
- *
- * Styles: `DeskPreview.css`.
- */
 import { Button } from "dicranum";
 import type { Child, JSX } from "dicranum/jsx-runtime";
 
 export interface DeskPreviewProps {
-  /** "How it will look in public". */
   title: string;
-  /** What sending does, one sentence. */
   note?: string;
-  /** The public look: the public page's own component with what was typed. */
   children: Child;
-  /** Where the form posts, and what it carries. */
   action: string;
   fields: readonly { name: string; value: string }[];
-  /** The button that sends it: "Publish the correction". */
   button: string;
-  /** Back to the form, to change it. */
   back: { href: string; label: string };
 }
 

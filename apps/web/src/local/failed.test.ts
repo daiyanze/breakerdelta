@@ -5,13 +5,6 @@ import { createFixtureReadQueries } from "@bd/fixtures";
 import { retryHref } from "../core/pages/failed.tsx";
 import { createSite } from "../core/site.ts";
 
-// #138: what a reader sees when something fails. A page's own read that
-// fails gives the page that did not load (masthead, one paragraph, a retry);
-// a section's own read that fails replaces that section only; an address the
-// site does not have is the not-found page with status 404. The site core
-// cannot import fixtures (check-deps), so it is checked here.
-
-/** The busy set with the named reads rejecting, as a broken database would. */
 function failing(...names: (keyof ReadQueries)[]): ReadQueries {
   return failingIn("busy", ...names);
 }
@@ -123,8 +116,6 @@ describe("a page whose own read fails (issue 138)", () => {
 
   test("the retry stays on this site when the path starts with two slashes", async () => {
     expect(retryHref(new URL("http://x//evil.example/x?y=1"))).toBe("/evil.example/x?y=1");
-    // Such a path names no language, route or file, so since #327 it is the
-    // not-found page before any read (no database is opened for it).
     const res = await quiet(() => get(failing("siteMeta"), "//evil.example/x?y=1"));
     expect(res.status).toBe(404);
     expect(main(await res.text())).not.toContain('href="//');
@@ -163,7 +154,6 @@ describe("the not-found page's search link (issue 138)", () => {
     const q = createFixtureReadQueries("busy");
     const meta = await q.siteMeta();
     const renamed = { ...q, siteMeta: async () => ({ ...meta, siteName: "Harbour Watch" }) };
-    // A route's bare 404: an unknown root path is answered before settings are read (#327).
     const m = main(await (await get(renamed, "/topic/no-such-topic")).text());
     expect(m).toContain("Search Harbour Watch");
   });

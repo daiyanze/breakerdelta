@@ -1,20 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * One settings row of the desk's Settings tab (#140, board 24,
- * `design/system/components/DeskTabs`): the setting's name on the left, its
- * unit and controls on the right, on one line whose content is 44px
- * (`control-min-height`), so the rows of a group share that height. What
- * the setting does (`help`) follows under the line, never inside it.
- *
- * The controls: a number, a select of named options, a switch (a checkbox:
- * checked is on), or checks each with its own name. A
- * row with one number or select names it with a `<label>`; a row with more,
- * or with a switch, names each control by the row's name and its unit
- * (`aria-labelledby`), so every control has a name. A row may also show a
- * value that cannot change (`fixed`: "English, the reference").
- *
- * It saves nothing: a page puts rows in its form. Styles: `DeskRow.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 
 export type DeskRowControl =
@@ -25,7 +9,6 @@ export type DeskRowControl =
       min?: number;
       max?: number;
       step?: number | "any";
-      /** Marks the field as refused (the page says why in the row's `help`). */
       invalid?: boolean;
     }
   | {
@@ -39,15 +22,12 @@ export type DeskRowControl =
       name: string;
       checked: boolean;
       value?: string;
-      /** Words beside the box ("On"), finished text; the row's name still names it. */
       text?: string;
     }
   | {
-      /** A short text value (an ID), with its own label before the field (#155). */
       kind: "text";
       name: string;
       value: string;
-      /** The field's label, finished text: "Website ID". */
       label: string;
       invalid?: boolean;
     }
@@ -58,15 +38,10 @@ export type DeskRowControl =
     };
 
 export interface DeskRowProps {
-  /** The row's key: its controls' ids start with it. */
   id: string;
-  /** The setting's name, finished text: "Scan every". */
   label: string;
-  /** What the number counts, after the name: "minutes". */
   unit?: string;
-  /** A value shown that cannot change, before the controls. */
   fixed?: string;
-  /** What the setting does, or why the value was refused; under the line. */
   help?: string;
   controls: readonly DeskRowControl[];
 }
@@ -168,7 +143,6 @@ export function DeskRow(props: DeskRowProps): JSX.Element {
   const unitId = `${id}-unit`;
   const helpId = props.help === undefined ? null : `${id}-help`;
   const only = controls.length === 1 ? controls[0] : undefined;
-  // One number or select: a label names it. Otherwise the row's name does.
   const labelled = only !== undefined && (only.kind === "number" || only.kind === "select");
   const by = [nameId, ...(props.unit === undefined ? [] : [unitId])].join(" ");
   return (

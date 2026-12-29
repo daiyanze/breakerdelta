@@ -1,9 +1,3 @@
-/*
- * The theme switch (#105): the secondary button of
- * `design/system/components/Button` ("次要": a 1px outline), square at the
- * control's smallest height, as on boards 01 and 02; inverted on hover like
- * every button. The markup is `ThemeSwitch.island.tsx`.
- */
 @layer primitives {
   .ThemeSwitch {
     position: relative;
@@ -39,10 +33,6 @@
     fill: currentcolor;
   }
 
-  /*
-   * The button's name: read out, not shown. It covers the button and is
-   * clipped to nothing, so it never widens the page.
-   */
   .ThemeSwitch-name {
     position: absolute;
     inset: 0;
@@ -51,11 +41,6 @@
     white-space: nowrap;
   }
 
-  /*
-   * One name applies: "to light" while the dark theme shows, by the same
-   * rules as the tokens layer's theme blocks (the system's choice unless
-   * `data-theme` picks one).
-   */
   .ThemeSwitch-to-light {
     display: none;
   }

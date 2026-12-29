@@ -19,11 +19,6 @@ import { runEval } from "./eval.ts";
 import { loadCases } from "./eval-cases.ts";
 import { gitTracks, main } from "./freeze-cases.ts";
 
-/**
- * Fixtures only (invariant 6): three local runs over the scrubbed fixture
- * sources with the fake model (`seedRun`, as the preview seed does), stored
- * in a file in WAL mode, as local mode keeps `content.db` (L23).
- */
 let dir: string;
 let slots: string[];
 let db: SQLite;
@@ -33,9 +28,6 @@ beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "bd-freeze-"));
   const run = await seedRun();
   slots = run.ticks.map((t) => t.slot);
-  // The fixture sources give the same items every run, so every echo is new
-  // in the first slot, when no topic exists yet. One synthetic echo in the
-  // second slot, titled after a topic, has a shortlist to freeze.
   const topic = run.sqlite.query("SELECT id, name FROM topics ORDER BY id LIMIT 1").get() as {
     id: string;
     name: string;
@@ -95,8 +87,6 @@ describe("freeze-cases", () => {
     const stored = slots.flatMap((s) => (firstSlot.all(s) as { id: string }[]).map((r) => r.id));
     expect(frozen).toEqual(stored);
     expect(cases.assign.every((c) => c.frozenFrom && slots.includes(c.frozenFrom))).toBe(true);
-    // Slot 1 had no topics before it; slot 2's echo gets the topics of slot 1,
-    // the one it was titled after first.
     expect(
       cases.assign
         .filter((c) => c.frozenFrom === slots[0])
@@ -187,9 +177,6 @@ describe("freeze-cases", () => {
       wal.exec("PRAGMA journal_mode = WAL");
       wal.exec("PRAGMA wal_checkpoint(TRUNCATE)");
       wal.close();
-      // A stopped app's file: the WAL checkpointed, its -wal and -shm files
-      // gone. On macOS a read-only bun:sqlite handle cannot read that file
-      // (on Linux it can), which is why freeze opens it query-only instead.
       rmSync(join(copy, "content.db-wal"), { force: true });
       rmSync(join(copy, "content.db-shm"), { force: true });
       const before = readFileSync(join(copy, "content.db"));
@@ -220,17 +207,11 @@ describe("freeze-cases", () => {
     expect(readdirSync(join(dir, "eval-cases", "assign")).length).toBeGreaterThan(0);
   });
 
-  /**
-   * A throwaway git repository with its own .gitignore, so the guard is
-   * exercised without the real tree: a broken guard writes there, never into
-   * the repository's evals/cases/, and committed cases there cannot break it.
-   */
   function tempRepo(): string {
     const repo = mkdtempSync(join(tmpdir(), "bd-freeze-repo-"));
     const init = spawnSync("git", ["init", "-q", repo]);
     expect(init.status).toBe(0);
     writeFileSync(join(repo, ".gitignore"), ".bd-data/\n");
-    // A committed case, like those #43 and #44 added.
     mkdirSync(join(repo, "evals", "cases", "assign"), { recursive: true });
     writeFileSync(join(repo, "evals", "cases", "assign", "synthetic.json"), "{}\n");
     return repo;
@@ -310,7 +291,6 @@ describe("freeze-cases", () => {
         one.topicId,
       );
       c.close();
-      // A blob is there, but its only page is of an echo the step did not offer.
       const blob = join(copy, "blobs", ...enrichKey(one.slot, one.topicId).split("/"));
       mkdirSync(join(blob, ".."), { recursive: true });
       writeFileSync(
@@ -341,9 +321,6 @@ describe("freeze-cases", () => {
     try {
       writeFileSync(join(copy, "content.db"), db.serialize());
       const c = new SQLite(join(copy, "content.db"));
-      // Two topics this slot summarised. The fixture run read no page, so
-      // mark both as written with page text, and store a page for the first
-      // only, as the enrich step does (synthetic text, never a real page).
       const summarized = c
         .query(
           `SELECT slot, topic_id AS topicId FROM summaries WHERE slot = (
@@ -379,7 +356,6 @@ describe("freeze-cases", () => {
           topicId: read.topicId,
           pages: [
             { echoId: pageFor, text: "Synthetic page text for the freeze test." },
-            // A page of an echo not offered is not in the case (enrich never stores one).
             { echoId: "not-offered", text: "Never frozen." },
           ],
         }),
@@ -406,12 +382,10 @@ describe("freeze-cases", () => {
       );
       expect(JSON.stringify(cases)).not.toContain("Never frozen.");
       expect(cases.some((x) => x.id.endsWith(gone.topicId))).toBe(false);
-      // Every other case was written without page text, and has none.
       for (const x of cases.filter((x) => x !== withPage)) {
         expect(x.input.echoes.every((e) => e.page === undefined)).toBe(true);
       }
 
-      // The eval hands the page to the prompt, apart from the excerpt.
       const seen: unknown[] = [];
       const fetchImpl = (async (_url: string | URL | Request, init?: RequestInit) => {
         const input = JSON.parse(JSON.parse(String(init?.body)).messages[0].content);
@@ -451,7 +425,6 @@ describe("freeze-cases", () => {
     const out = join(dir, "cases-4");
     await freezeAll(out);
     const cases = loadCases(out);
-    // Stand-in prompt: the input as JSON; stand-in model: the deterministic fake.
     const prompt = <I>(version: string) => ({
       version,
       messages: (input: I): ChatMessage[] => [{ role: "user", content: JSON.stringify(input) }],
@@ -484,7 +457,6 @@ describe("freeze-cases", () => {
         contract: { n: cases.summarize.length, of: cases.summarize.length },
         publishable: { n: cases.summarize.length, of: cases.summarize.length },
       }),
-      // No attend prompt here (#675), no guide prompt (ADR 0039), no categorize, launch or belong prompt.
       false,
       false,
       false,

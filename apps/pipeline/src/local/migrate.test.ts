@@ -13,9 +13,6 @@ for (const [label, dir, embedded] of [
   ["private", PRIVATE_DIR, PRIVATE_MIGRATIONS],
 ] as const) {
   describe(`${label} migrations`, () => {
-    // L36: a migration is never edited once it is on develop; a database that
-    // applied it would never see the edit (wrangler and `migrate` skip it by
-    // name). A new one goes in a new file and a new line of SHA256SUMS.
     test("each migration's text matches its line in SHA256SUMS, and every file has one", () => {
       const sums = readFileSync(join(dir, "SHA256SUMS"), "utf8")
         .trim()

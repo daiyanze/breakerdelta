@@ -1,11 +1,3 @@
-/**
- * What a story's page tells besides its text (`StorySheet`; owner's
- * prototype, 2026-12-28): each source's reports by day, who reported
- * first, where the echoes came from, the wave's height over its life, the
- * section's other stories and the stories beside it in the edition. Every
- * figure is the read model's; nothing here is computed but counts of the
- * echoes the page lists and how they are set.
- */
 import type { Edition, Language, RankRow, SiteMeta, TopicPage } from "@bd/contracts";
 import type { StorySheetDay, StorySheetProps } from "@bd/ui/patterns";
 import { STRINGS, type Translate } from "../strings/index.ts";
@@ -18,24 +10,19 @@ import { localTime } from "./strip.tsx";
 import { at } from "./summary.tsx";
 
 type Echo = TopicPage["clippings"][number];
-/** What a row of the reports reads of an echo. */
 type Seen = Pick<Echo, "id" | "firstSeenAt" | "groupName" | "title" | "url">;
 type Topic = Pick<TopicPage, "clippings" | "history" | "slug" | "summary">;
 
-/** Reports before "all of them" opens; a bound on the page's length. */
 export const STORY_REPORTS = 14;
-/** Sources under "who reported first", bars under "where from", and stories of the section. */
 export const STORY_FIRST = 6;
 export const STORY_SOURCES = 6;
 export const STORY_SAME = 5;
 
 const when = (e: { firstSeenAt: string }) => Date.parse(e.firstSeenAt);
-// Two echoes of one scan are told apart by their ids, so the order is the same however they come.
 const inOrder = (topic: Topic) =>
   [...topic.clippings].sort((a, b) => when(a) - when(b) || a.id.localeCompare(b.id));
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Echoes in time order as days of rows; `first` is the wave's earliest echo, which carries the tag. */
 function byDay(
   echoes: readonly Seen[],
   first: Seen | undefined,
@@ -80,10 +67,6 @@ function byDay(
   return [...days].map(([key, rows]) => ({ day: names.get(key) ?? key, rows }));
 }
 
-/**
- * An imported topic's pages (ADR 0029): what its old text linked to and
- * still answered, by day. None is marked the earliest: nothing was measured.
- */
 export function linkedPages(
   clippings: readonly Seen[],
   name: string,
@@ -95,7 +78,6 @@ export function linkedPages(
   return { name, days: byDay(echoes, undefined, timeZone, t) };
 }
 
-/** Every report by day: the first `STORY_REPORTS`, and the rest under "all of them". */
 export function storyReports(
   topic: Topic,
   timeZone: string,
@@ -118,7 +100,6 @@ export function storyReports(
   };
 }
 
-/** The earliest sources in order: the first with its time, the others with how much later. */
 export function storyFirst(topic: Topic, timeZone: string, t: Translate): StorySheetProps["first"] {
   const seen = new Set<string>();
   const firsts = inOrder(topic)
@@ -143,7 +124,6 @@ export function storyFirst(topic: Topic, timeZone: string, t: Translate): StoryS
   };
 }
 
-/** Echoes a source, the most first; past `STORY_SOURCES` the others are one row. */
 export function storySources(topic: Topic, t: Translate): StorySheetProps["sources"] {
   const counts = new Map<string, { name: string; count: number }>();
   for (const e of topic.clippings) {
@@ -168,7 +148,6 @@ export function storySources(topic: Topic, t: Translate): StorySheetProps["sourc
   };
 }
 
-/** The wave's heights over its life, and where in that span each echo was first seen. */
 export function storyChart(
   topic: Topic,
   meta: Pick<SiteMeta, "timeZone">,
@@ -198,15 +177,9 @@ export function storyChart(
 
 type Href = (row: RankRow) => string;
 
-/**
- * Another wave's name beside this story. With no summary published here
- * the page shows no model-written word (`named` in `summary.tsx`), so the
- * other is named by its first source's own headline.
- */
 const nameOf = (topic: Topic, row: RankRow, lang: Language) =>
   topic.summary.status === "published" ? shortTitle(row, lang) : row.sourceHeadline;
 
-/** The section's other stories in the latest edition, the tallest first. */
 export function storySame(
   topic: Topic,
   edition: Edition | null,
@@ -231,7 +204,6 @@ export function storySame(
   };
 }
 
-/** The stories before and after this one in the latest edition's ranking. */
 export function storyPager(
   topic: Topic,
   edition: Edition | null,

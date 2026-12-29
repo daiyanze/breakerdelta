@@ -24,7 +24,6 @@ describe("the subscription preferences page's content", () => {
     expect(html).toStartWith(
       '<div class="SubscriptionPrefs"><h1 class="SubscriptionPrefs-title">Your editions.</h1><section class="SubscriptionPrefs-band" aria-labelledby="subscription-prefs-weekly"><div class="SubscriptionPrefs-art"><svg class="Mascot"',
     );
-    // The heading names Breaker, so the drawing is not read out twice.
     expect(html).toContain('data-mascot="breaker" data-pose="standing" aria-hidden="true">');
     expect(html).toContain(
       '<h2 class="SubscriptionPrefs-heading" id="subscription-prefs-weekly">How often Breaker the gull visits</h2>',
@@ -73,7 +72,6 @@ describe("the subscription preferences page's content", () => {
       const html = body(props);
       expect(html).toStartWith('<div class="SubscriptionPrefs">');
       const { chosen } = props.editions;
-      // Ticked: the chosen editions, and with alerts (ADR 0041) the chosen categories and every followed wave.
       const alerts = props.alerts ? props.alerts.chosen.length + props.alerts.topics.length : 0;
       expect(html.match(/ checked[ >]/g)).toHaveLength(
         (typeof chosen === "string" ? 1 : chosen.length) + alerts,
@@ -105,7 +103,6 @@ describe("the subscription preferences page's content", () => {
     expect(html).toContain(
       "<dt>Weekly</dt><dd>Every Monday at 08:00: the seven tallest waves.</dd>",
     );
-    // One checkbox per report: the rows of boxes are not drawn as well.
     expect(html.match(/name="reports"/g)).toHaveLength(3);
     expect(html).not.toContain('class="SubscriptionPrefs-option"');
     expect(html).toContain('<input type="hidden" name="reports-form" value="1">');

@@ -5,7 +5,6 @@ import { createDeskActions } from "../src/core/desk.ts";
 import { changeSettings } from "../src/core/settings.ts";
 import { migratedDatabase, NOW } from "./helpers.ts";
 
-/** The defaults in `SettingsSchema`: 5 tries, 15 minutes, a 12-hour session. */
 const SIGN_IN_PAUSE_MS = 15 * 60 * 1000;
 const SESSION_MS = 12 * 60 * 60 * 1000;
 
@@ -109,7 +108,6 @@ describe("desk actions (#74)", () => {
     expect(failed()).toBe(5);
     expect(rows().filter((r) => r.action === "sign_in_refused")).toHaveLength(45);
 
-    // The next window evaluates five more, no more.
     advance(SIGN_IN_PAUSE_MS + 1);
     const second = await burst();
     expect(count(second, "ok")).toBe(0);

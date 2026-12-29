@@ -1,9 +1,4 @@
 /// <reference path="./assets.d.ts" />
-/**
- * The icon files (issue #108), embedded in the local executable like the
- * fonts (`fonts.ts`). On Cloudflare the same folder is served as static
- * assets. `icons.test.ts` checks this list against `ICON_FILES`.
- */
 import appleTouchIcon from "../../public/icons/apple-touch-icon.png" with { type: "file" };
 import faviconSvg from "../../public/icons/favicon.svg" with { type: "file" };
 import favicon16 from "../../public/icons/favicon-16.png" with { type: "file" };
@@ -14,7 +9,6 @@ import icon512 from "../../public/icons/icon-512.png" with { type: "file" };
 import manifest from "../../public/icons/manifest.webmanifest" with { type: "file" };
 import markSvg from "../../public/icons/mark.svg" with { type: "file" };
 
-/** File name under `/icons/` to its embedded path and content type. */
 export const ICON_PATHS: Readonly<Record<string, { path: string; type: string }>> = {
   "favicon.svg": { path: faviconSvg, type: "image/svg+xml" },
   "favicon-16.png": { path: favicon16, type: "image/png" },
@@ -27,7 +21,6 @@ export const ICON_PATHS: Readonly<Record<string, { path: string; type: string }>
   "manifest.webmanifest": { path: manifest, type: "application/manifest+json" },
 };
 
-/** Serves `/icons/<file>`, or null for any other path. */
 export function serveIcon(request: Request): Response | null {
   const { pathname } = new URL(request.url);
   if (!pathname.startsWith("/icons/")) return null;

@@ -1,7 +1,3 @@
-/**
- * The public data export (#85): which tables go out, what is blanked, and
- * that a restore gives back the rows it exported.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { migrate } from "../apps/pipeline/src/local/migrate.ts";
@@ -26,13 +22,7 @@ function tablesOf(db: SQLite): string[] {
   ).map((r) => r.name);
 }
 
-/**
- * Every column of every exported table, as reviewed for #85. A migration that
- * adds a column fails this test until the column is added here (it goes out)
- * or blanked in `REDACT`: a new column is never published unseen.
- */
 const REVIEWED_COLUMNS: Record<string, string[]> = {
-  // ADR 0047: the belonging check's answers and holds; the editor goes out as "desk".
   echo_checks: [
     "topic_id",
     "echo_id",
@@ -105,11 +95,9 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "first_seen_at",
     "first_slot",
     "topic_id",
-    // ADR 0031: the publisher's preview image address, which the site shows.
     "image_url",
     "image_width",
     "image_height",
-    // #655: the model's scope verdict, a label, no text.
     "scope",
   ],
   echo_metrics: ["echo_id", "slot", "heat", "seen_at"],
@@ -125,14 +113,11 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "merged_at",
     "imported_from",
     "legacy_slug",
-    // #655: one of the settings' category keys.
     "category",
-    // ADR 0038: radar's latest state.
     "event_state",
   ],
   topic_aliases: ["topic_id", "alias", "created_at"],
   topic_edits: ["id", "kind", "topic_id", "other_topic_id", "echo_id", "detail", "editor", "at"],
-  // ADR 0031: a topic's image hidden or shown again; the editor goes out as "desk".
   image_hides: ["id", "topic_id", "hidden", "editor", "at"],
   wave_points: [
     "slot",
@@ -144,7 +129,6 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "echo_count",
     "new_participants",
   ],
-  // ADR 0038: radar's result per topic and slot, numbers only.
   event_points: [
     "slot",
     "topic_id",
@@ -176,7 +160,6 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "created_at",
     "model",
     "prompt_version",
-    // #659: a yes/no, no model text; exported as is.
     "facts_not_found",
   ],
   summary_texts: ["summary_id", "lang", "title", "body"],
@@ -336,8 +319,6 @@ describe("data export", () => {
   });
 
   test("a database on an older schema exports the tables it has, and restores to that schema", () => {
-    // Production D1 before its pending migrations are applied: the first two
-    // only, recorded in d1_migrations as a `wrangler d1 export` keeps them.
     const db = new SQLite(":memory:");
     migrate(db, MIGRATIONS.slice(0, 2));
     db.run("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT, applied_at TEXT)");

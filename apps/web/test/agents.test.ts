@@ -1,9 +1,3 @@
-/**
- * What an agent finds on the site (AgentReady, agentready.org): the files
- * for agents named on every page and in a `Link` header, an OpenAPI
- * document whose schemas the API's answers pass, an AI Catalog, and an
- * `llms.txt` that names the API.
- */
 import { describe, expect, test } from "bun:test";
 import { EditionSchema, TopicLookupSchema } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
@@ -54,7 +48,6 @@ describe("what an agent finds (AgentReady)", () => {
       (({ $schema: _, ...rest }) => rest)(EditionSchema.toJSONSchema()),
     );
     expect(doc.components.responses.TooManyRequests.headers["Retry-After"]).toBeDefined();
-    // Every $ref names a component the document has.
     for (const ref of JSON.stringify(doc).match(/"#\/components\/[^"]+"/g) ?? []) {
       const [, kind, name] = JSON.parse(ref).split("/").slice(1);
       expect(doc.components[kind][name]).toBeDefined();

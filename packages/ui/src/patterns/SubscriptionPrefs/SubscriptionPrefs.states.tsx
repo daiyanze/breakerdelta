@@ -2,10 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { SubscriptionPrefs, type SubscriptionPrefsProps } from "./SubscriptionPrefs.tsx";
 
-// Boards 39 and 40: the "Switch to weekly" link in the morning email lands
-// here with every Monday chosen; the "Switch to daily" link in the weekly
-// email lands with every morning chosen. The forms post to the
-// subscription backend (#81); the actions and the token are sample values.
 const TOKEN = { token: "sample-token" };
 
 const LANGUAGES = [
@@ -122,9 +118,6 @@ const JA: SubscriptionPrefsProps = {
     "このページはメールのリンクから開くので、パスワードは要りません。リンクを持つ人は誰でも設定を変えられるので、転送しないでください。",
 };
 
-// Each email's link lands on its own state, in each language; Chinese and
-// Japanese set the heading upright, not in italic. `long` wraps a long
-// address, notice and option so the wrapping is in the shot.
 export default states(SubscriptionPrefs, {
   default: WEEKLY,
   daily: DAILY,
@@ -137,7 +130,6 @@ export default states(SubscriptionPrefs, {
     },
     note: "For someone.with.a.rather.long.address@mail.example-university.ac.jp. Changes apply from the next edition.",
   },
-  // ADR 0040: any reports, ticked as checkboxes; none ticked unsubscribes.
   several: {
     ...WEEKLY,
     id: "several",
@@ -149,7 +141,6 @@ export default states(SubscriptionPrefs, {
       hint: "Tick none to stop every email.",
     },
   },
-  // The reports as three drawn newspapers, the first two ticked (owner's prototype, 2026-12-28).
   papers: {
     ...WEEKLY,
     id: "papers",
@@ -181,7 +172,6 @@ export default states(SubscriptionPrefs, {
       stamp: "✓",
     },
   },
-  // ADR 0041: the wave alerts under the reports: two categories ticked, two waves followed.
   alerts: {
     ...WEEKLY,
     id: "alerts",

@@ -1,39 +1,3 @@
-/**
- * The news image backfill (ADR 0031): read the pages of the waves on the
- * board that have no image yet, by hand, outside a run.
- *
- * A run only collects images as it goes: a new echo keeps its feed's image
- * (`ingest.ts`), and enrich reads the pages of the waves select chose
- * (`enrich.ts`). So right after `newsImages` is turned on, or after any
- * stretch in which images were not collected, the waves already on the
- * board have none. This fills them in, under the same rules as enrich
- * (`keepImage`): robots rules refusing previews clear the echo's image, a
- * valid `og:image` that passes the `HEAD` check is kept, and only the
- * address is stored.
- *
- * 1. **Waves.** The topics ranked in the latest slot with a wave point, in
- *    rank order, from position `from`.
- * 2. **Skipped.** A wave that already has an image the site could show (an
- *    echo with an address, in a group not in `newsImagesOffGroups`), and a
- *    wave whose image the desk has hidden (`image_hides`).
- * 3. **Pages.** For the others, the echoes in the order the site picks an
- *    image from (`waveImages`: the group of the earliest echo first, oldest
- *    first), at most `enrichPagesPerTopic` pages, one after another, until
- *    one gives an image.
- * 4. **Budget.** At most `limit` pages in one call, itself at most
- *    `enrichPagesPerRun`; every address gets its `HEAD` check. When the
- *    budget is spent before the board's end, `next` is the position to
- *    call again from. `scripts/backfill-images.ts` (`bun run images`)
- *    calls until it is null.
- *
- * It does nothing while `newsImages` is off. It writes the image columns of
- * `echoes` only, as enrich does, and it is part of the pipeline (invariant
- * 7). `bun run images --d1` also runs it outside the pipeline's runtime, on
- * the operator's machine against D1, through a handle that refuses any
- * other write (ADR 0042). Fetched content is data (invariant 6): a page's text is read and
- * dropped, and the answer holds the slot, positions and counts, never a
- * URL, a title or a fetch error.
- */
 import { echoes, imageHides, wavePoints } from "@bd/db";
 import { and, asc, desc, eq, isNotNull, lte } from "drizzle-orm";
 import { userAgent } from "../sources/http.ts";
@@ -48,34 +12,22 @@ type Db = Parameters<Step["run"]>[0]["db"];
 export interface ImageBackfillOptions {
   fetch: typeof fetch;
   now: number;
-  /** The position on the board to start from; 0 is the tallest wave. */
   from?: number | undefined;
-  /** Pages to fetch at most in this call; never more than `enrichPagesPerRun`. */
   limit?: number | undefined;
 }
 
-/** What one call did. The slot, positions and counts only. */
 export interface ImageBackfillOutput {
-  /** True while `newsImages` is off: nothing was read. */
   off?: true;
-  /** The slot whose board was read; null when there is none yet. */
   slot: string | null;
-  /** Waves on that board. */
   waves: number;
-  /** Where this call started, and where the next one should; null: the board's end was reached. */
   from: number;
   next: number | null;
-  /** Waves passed that already had an image. */
   had: number;
-  /** Waves passed with no image whose image the desk has hidden. */
   hidden: number;
-  /** Waves whose pages were read, and of those the ones that now have an image. */
   tried: number;
   filled: number;
-  /** Pages fetched, and of those the ones that could not be read. */
   pages: number;
   failed: number;
-  /** As enrich counts them: addresses kept, pages refusing previews, addresses the check turned down. */
   images: { kept: number; refused: number; failedCheck: number };
 }
 
@@ -157,7 +109,6 @@ export async function backfillImages(
       ...list.filter((e) => e.groupId !== origin),
     ].slice(0, settings.enrichPagesPerTopic);
     if (ordered.length === 0) continue;
-    // The topic's latest row decides, as in the query layer (`hiddenImages`).
     const [hide] = await db
       .select({ hidden: imageHides.hidden })
       .from(imageHides)

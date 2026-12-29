@@ -8,14 +8,11 @@ const hourly = (from: number) => Array.from({ length: from + 1 }, (_, i) => at(f
 describe("riseScores (owner, 2026-12-21)", () => {
   test("the largest gain over the window, each run against the run 24 hours before", () => {
     const points = [
-      // a: 40 a day ago, 60 now: gained 20. Earlier it gained 30 (10 -> 40).
       { at: at(48), topicId: "a", heat: 10 },
       { at: at(24), topicId: "a", heat: 40 },
       { at: at(0), topicId: "a", heat: 60 },
-      // b: tall and flat: 100 then and now.
       { at: at(24), topicId: "b", heat: 100 },
       { at: at(0), topicId: "b", heat: 100 },
-      // c: new this hour, scores its whole heat.
       { at: at(0), topicId: "c", heat: 25 },
     ];
     const scores = riseScores(points, hourly(48), T, 24);
@@ -30,7 +27,6 @@ describe("riseScores (owner, 2026-12-21)", () => {
       { at: at(6), topicId: "a", heat: 80 },
       { at: at(0), topicId: "a", heat: 50 },
     ];
-    // At 6 hours ago: 80 - 10 (the run 24 hours before it, 30 hours ago) = 70.
     expect(riseScores(points, hourly(48), T, 24).get("a")).toBe(70);
   });
 

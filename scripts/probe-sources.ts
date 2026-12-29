@@ -1,9 +1,3 @@
-/**
- * Spike 2, home-network half: probe every target from this machine.
- * Usage: bun run probe            (table)
- *        bun run probe -- --json  (JSON, to diff against the Worker's /__probe)
- */
-
 import { probeAll } from "../apps/pipeline/src/sources/probe.ts";
 import { PROBE_TARGETS } from "../apps/pipeline/src/sources/probe-targets.ts";
 

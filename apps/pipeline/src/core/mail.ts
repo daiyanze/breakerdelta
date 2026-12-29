@@ -1,14 +1,3 @@
-/**
- * The emails the pipeline renders (#273, #143; ADR 0020, section 7): it reads
- * what an email shows through the read queries, picks the subscriber's entry
- * of `MAIL_STRINGS`, writes every line in that language and passes it to the
- * `@bd/mail` template. A summary published as "unverified" goes in no email
- * (the fact gate, #83): its text is left out, and so is the headline written
- * from it; the wave is named by its first source's own headline.
- *
- * Sending is not here: the subscribe flow (#81) and the digest (#83) send
- * what this renders, and give it the links (unsubscribe, switch edition).
- */
 import {
   type Edition,
   LANGUAGE_TAGS,
@@ -38,29 +27,14 @@ import { fill, MAIL_STRINGS } from "./mail-strings.ts";
 import { firstSentence } from "./sentence.ts";
 
 interface Base {
-  /** The subscriber's language. */
   lang: Language;
-  /** The `siteName` setting. */
   siteName: string;
-  /** The site's origin, `https://breakerdelta.com`. */
   origin: string;
-  /** The subscriber's unsubscribe link. */
   unsubscribeHref: string;
-  /**
-   * The subscriber's preferences page (`/subscription`, ADR 0040): which
-   * reports and categories they get, changing nothing by itself. Absent in an
-   * email with no reader (a desk preview or test).
-   */
   manageHref?: string;
-  /**
-   * The subscriber's own "follow this wave" link for a topic slug (ADR 0041);
-   * absent in an email with no reader (a desk preview or test).
-   */
   followHref?: (slug: string) => string;
 }
 
-/** The follow link for a wave, when the email has a reader to follow it. */
-/** The footer's link to the preferences page, before unsubscribe; none without a reader. */
 function manageOf(input: Base): Link[] {
   return input.manageHref
     ? [{ label: MAIL_STRINGS[input.lang].manage, href: input.manageHref }]
@@ -74,15 +48,11 @@ function followOf(input: Base, slug: string): { follow?: Link } {
 }
 
 export interface ConfirmInput extends Base {
-  /** The confirmation link. */
   href: string;
-  /** The `pendingDeleteHours` setting: the hours the link works, as the note says. */
   hours: number;
-  /** For an address an editor added by hand (#156): who added it, at the top. */
   addedBy?: AddedBy;
 }
 
-/** Who added a reader by hand, and when (#156): the top line of their first email. */
 export interface AddedBy {
   operator: string;
   at: number;
@@ -104,64 +74,38 @@ function topLine(lang: Language, input: Base & { addedBy?: AddedBy }): Frame["to
 
 export interface MorningInput extends Base {
   queries: ReadQueries;
-  /** A hand-added reader's first email says who added them (#156). */
   addedBy?: AddedBy;
-  /** The send time, epoch milliseconds. */
   now: number;
-  /** The link that switches this subscriber to the weekly edition. */
   weeklyHref: string;
-  /**
-   * The `risingPercent24h` setting: "Also up" calls a wave rising or
-   * falling only past this 24-hour change. Left out, the setting's default.
-   */
   risingPercent24h?: number;
-  /**
-   * With radar (ADR 0038): the events radar's digest chose for this edition
-   * (`morningDigest`). Only they are listed; null or left out, every wave of the board.
-   */
   carried?: { ids: ReadonlySet<string>; slugs: ReadonlySet<string> } | null;
 }
 
 const DAY_MS = 86_400_000;
 
-/** The `risingPercent24h` default, from the settings schema. */
 const RISING_DEFAULT = SettingsSchema.parse({}).risingPercent24h;
 
-/** The `weeklyMailWaves` default, from the settings schema. */
 const WEEKLY_WAVES_DEFAULT = SettingsSchema.parse({}).weeklyMailWaves;
 
 export interface WeeklyInput extends Base {
   queries: ReadQueries;
-  /** A hand-added reader's first email says who added them (#156). */
   addedBy?: AddedBy;
-  /** The send time, epoch milliseconds: a Monday morning. */
   now: number;
-  /** The link that switches this subscriber to the daily edition. */
   dailyHref: string;
-  /** The `weeklyMailWaves` setting: the tallest waves listed. Left out, the setting's default. */
   waves?: number;
 }
 
 export interface MonthlyInput extends Base {
   queries: ReadQueries;
-  /** A hand-added reader's first email says who added them (#156). */
   addedBy?: AddedBy;
-  /** The month the email is about, "2026-11": the one that just ended. */
   period: string;
-  /** The tallest waves listed: the `weeklyMailWaves` setting. Left out, its default. */
   waves?: number;
 }
 
 const DAY = 86_400_000;
 
-/** An edition email: what it renders, and the subject line its template shows. */
 export interface Mail extends Rendered {
   subject: string;
-  /**
-   * The edition has nothing to tell (#83): no wave up or gone flat. The
-   * mail step sends no such edition. The same for every language: it reads the
-   * edition, not the words.
-   */
   empty: boolean;
 }
 
@@ -169,7 +113,6 @@ function siteLink(origin: string): Link {
   return { label: new URL(origin).host, href: origin };
 }
 
-/** The "confirm subscription" email in the reader's language. */
 export function confirmEmail(input: ConfirmInput): Promise<Rendered> {
   const {
     morning: _morning,
@@ -194,16 +137,11 @@ export function confirmEmail(input: ConfirmInput): Promise<Rendered> {
   });
 }
 
-/**
- * A page of the site in the reader's language: the default language has no
- * prefix, another its tag in lower case (`/zh-hans/`, ADR 0032).
- */
 function pageHref(origin: string, meta: SiteMeta, lang: Language, path: string): string {
   const prefix = LANGUAGE_TAGS[lang].toLowerCase();
   return new URL(lang === meta.defaultLanguage ? path : `/${prefix}${path}`, origin).href;
 }
 
-/** Whether a topic's summary may be shown: published, and not labelled unverified. */
 function shownSummary(found: TopicLookup | null) {
   if (found?.kind !== "topic") return null;
   const summary = found.topic.summary;
@@ -211,7 +149,6 @@ function shownSummary(found: TopicLookup | null) {
   return summary;
 }
 
-/** The wave's name in the reader's language, through the fact gate. */
 async function waveName(
   queries: ReadQueries,
   row: Pick<RankRow, "slug" | "headlines" | "sourceHeadline">,
@@ -224,11 +161,6 @@ async function waveName(
   return { title: headline?.text ?? row.sourceHeadline.text, summary: own?.body ?? null };
 }
 
-/**
- * A ranked list's line (owner's prototype, 2026-12-28): its place, the
- * wave's name, one sentence of its summary when one may be shown, and its
- * height said before the line about it.
- */
 function rankedLine(
   place: number,
   name: { title: string; summary: string | null },
@@ -262,12 +194,10 @@ function weekday(ms: number, lang: Language, timeZone: string, form: "short" | "
   return new Intl.DateTimeFormat(lang, { weekday: form, timeZone }).format(ms);
 }
 
-/** The calendar day of an instant in the site's time zone, "2026-11-20". */
 function dayOf(ms: number, timeZone: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone }).format(ms);
 }
 
-/** The morning edition in the reader's language, from the latest edition. */
 export async function morningEmail(input: MorningInput): Promise<Mail> {
   const { lang, queries } = input;
   const s = MAIL_STRINGS[lang].morning;
@@ -280,7 +210,6 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
   );
   const early = (edition?.early ?? []).filter((e) => carried === null || carried.ids.has(e.id));
   const radar = early.some((e) => e.event !== null);
-  // New launches (新品) first seen in the day before the edition, so a launch is mailed once.
   const launchSince = edition ? Date.parse(edition.startsAt) - DAY_MS : 0;
   const launches = (edition?.launches ?? []).filter(
     (l) => Date.parse(l.firstSeenAt) >= launchSince,
@@ -365,7 +294,6 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
               sources: whole(l.launchSources, lang),
             }),
             href: l.url,
-            // The line on what it is (ADR 0045), in the reader's language.
             ...(() => {
               const note = l.notes.find((x) => x.lang === lang);
               return note === undefined ? {} : { summary: note.text };
@@ -373,8 +301,6 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
           })),
         }
       : null,
-    // #677: at the end, unconfirmed; each links to where it was first seen.
-    // With radar's facts (ADR 0038), the resonance band, each with its early score.
     early: early.length
       ? {
           title: radar ? s.resonanceTitle : s.earlyTitle,
@@ -404,11 +330,9 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
-  // With a digest a day of resonances only is an edition too; without one a wave is needed.
   return { ...rendered, subject, empty: n === 0 && (carried === null || early.length === 0) };
 }
 
-/** The last printed edition of a day, or null when there is none to read. */
 async function lastOfDay(queries: ReadQueries, day: string): Promise<Edition | null> {
   const list = await queries.editionList({ day });
   const printed = (list?.slots ?? []).filter((slot) => slot.status === "printed");
@@ -416,7 +340,6 @@ async function lastOfDay(queries: ReadQueries, day: string): Promise<Edition | n
   return last ? queries.edition({ slot: last.slot }) : null;
 }
 
-/** The weekly edition in the reader's language: the seven days before `now`'s day. */
 export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
   const { lang, queries } = input;
   const s = MAIL_STRINGS[lang].weekly;
@@ -424,13 +347,11 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
   const tz = meta.timeZone;
   const href = (path: string) => pageHref(input.origin, meta, lang, path);
 
-  // The same time on each of the seven days before today, oldest first.
   const days = Array.from({ length: 7 }, (_, i) => input.now - (7 - i) * DAY);
   const editions = await Promise.all(days.map((ms) => lastOfDay(queries, dayOf(ms, tz))));
   const counts = editions.map((e) => e?.formedToday ?? 0);
   const formed = counts.reduce((a, b) => a + b, 0);
 
-  // Each wave's peak over the week, the latest state it was seen in.
   const waves = new Map<string, { row: RankRow; peak: number; at: number; up: boolean }>();
   editions.forEach((e, i) => {
     const seen = new Set<string>();
@@ -505,12 +426,6 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
   return { ...rendered, subject, empty: waves.size === 0 };
 }
 
-// ------------------------------------------------------------- desk emails
-
-/**
- * A hand-written email's words (#156), as `sends.content` keeps them: the
- * template, the subject, and each language's fields by name.
- */
 export interface WrittenContent {
   template: string;
   subject: string;
@@ -524,15 +439,10 @@ export interface WrittenInput extends Base {
 
 const isTemplate = (name: string): name is TemplateName => Object.hasOwn(TEMPLATE_FIELDS, name);
 
-/** A language's version counts when any of the template's fields has words. */
 function hasWords(fields: Record<string, string> | undefined, template: TemplateName): boolean {
   return TEMPLATE_FIELDS[template].fields.some((f) => (fields?.[f] ?? "").trim() !== "");
 }
 
-/**
- * What a draft lacks before it can be sent: the subject, a known template,
- * and the template's required fields in English.
- */
 export function writtenMissing(content: WrittenContent): string[] {
   const missing: string[] = [];
   if (content.subject.trim() === "") missing.push("subject");
@@ -544,7 +454,6 @@ export function writtenMissing(content: WrittenContent): string[] {
   return missing;
 }
 
-/** A link the button may take: http or https only. */
 function buttonOf(fields: Record<string, string>): Link | null {
   const label = (fields.buttonLabel ?? "").trim();
   const href = (fields.buttonHref ?? "").trim();
@@ -552,12 +461,6 @@ function buttonOf(fields: Record<string, string>): Link | null {
   return { label, href };
 }
 
-/**
- * A hand-written email in the reader's language: their language's version
- * when it has words, else the English one, with that version's labels.
- * A field the reader's version leaves empty takes the English words, so a
- * version that lacks a required field never sends it blank (#156 review).
- */
 export async function writtenEmail(input: WrittenInput): Promise<Mail> {
   const { content } = input;
   const template: TemplateName = isTemplate(content.template) ? content.template : "notice";
@@ -624,14 +527,6 @@ export async function writtenEmail(input: WrittenInput): Promise<Mail> {
   return { ...(await renderWritten(email)), subject, empty: false };
 }
 
-/**
- * The monthly edition (ADR 0040), sent on the first day of a month: the
- * month's report, as the site's monthly report page shows it (`report`
- * in the read contracts). Its figures are code's (invariant 1); the only
- * model text is the guide, when one passed its checks (ADR 0039), and the
- * waves' headlines, under the same fact gate as the other editions.
- * Empty (#83) when no wave was up in the month.
- */
 export async function monthlyEmail(input: MonthlyInput): Promise<Mail> {
   const { lang, queries } = input;
   const s = MAIL_STRINGS[lang].monthly;
@@ -697,12 +592,9 @@ export async function monthlyEmail(input: MonthlyInput): Promise<Mail> {
   return { ...rendered, subject, empty: up === 0 };
 }
 
-/** One thing an alert email tells of (ADR 0041). */
 export interface AlertLine {
   trigger: "category" | "rising" | "corrected" | "withdrawn";
-  /** The topic's slug now. */
   slug: string;
-  /** The topic's category key, for a `category` line. */
   category: string | null;
 }
 
@@ -710,18 +602,10 @@ export interface AlertInput extends Base {
   queries: ReadQueries;
   addedBy?: AddedBy;
   lines: readonly AlertLine[];
-  /** The reader's preferences page, where they change what they follow. */
   manageHref: string;
-  /** The `alertMailsPerDay` setting, which the email states; left out, it says nothing of it. */
   perDay?: number;
 }
 
-/**
- * A wave alert (ADR 0041): one block per kind of news, each wave named as
- * in the editions (its headline when its summary may be shown, else its
- * first source's) with its height now. A wave the site no longer has is
- * left out. Empty when nothing is left.
- */
 export async function alertEmail(input: AlertInput): Promise<Mail> {
   const { lang, queries } = input;
   const s = MAIL_STRINGS[lang].alert;
@@ -740,7 +624,6 @@ export async function alertEmail(input: AlertInput): Promise<Mail> {
       shown === null
         ? topic.sourceHeadline.text
         : (topic.headlines.find((h) => h.lang === lang)?.text ?? topic.sourceHeadline.text);
-    // One sentence of the summary in the reader's language, where it may be shown.
     const body = shown?.texts.find((x) => x.lang === lang)?.body;
     const sentence = body === undefined ? "" : firstSentence(body, lang);
     const group =
@@ -762,7 +645,6 @@ export async function alertEmail(input: AlertInput): Promise<Mail> {
         sources: whole(topic.sourceCount, lang),
       }),
       href: href(`/topic/${topic.slug}`),
-      // A wave told of for its category is not followed yet; the others are.
       ...(line.trigger === "category" ? followOf(input, topic.slug) : {}),
     });
     groups.set(group, waves);

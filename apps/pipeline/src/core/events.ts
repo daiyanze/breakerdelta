@@ -1,37 +1,3 @@
-/**
- * radar's event model in the compute step (ADR 0038). Each live topic is
- * one radar event: this module reads its echoes, its previous result and
- * its attention round, hands them to `evaluate` from
- * `@breakerdelta/radar` (through `@bd/core`) and writes what radar
- * returned to `event_points` and `topics.event_state`. Every state, score
- * and revision is radar's; this module only reads and writes.
- *
- * 1. **Time.** radar reads no observation seen after its `now`, and a run
- *    scans after its slot starts, so `now` is the slot's latest sighting
- *    (the latest `first_seen_at` of an echo first seen in the slot), or the
- *    slot's start when it has none. Stored rows, not the clock: a retried
- *    slot computes the same rows.
- * 2. **Topics.** Not merged away, not imported, not closed by their latest
- *    point before the slot, and either in resonance, wave or ebb there, or
- *    with an echo first seen in this slot or the `closeDays` before it.
- * 3. **Previous result.** The topic's latest `event_points` row before the
- *    slot (never the slot's own row), so a retry reads what the first
- *    attempt read.
- * 4. **Echoes.** All of the topic's echoes from this slot or earlier,
- *    through `toObs`: an off-scope echo is left out; heat is the latest
- *    `echo_metrics` row from this slot or earlier. Heat references are
- *    radar's `sourceHeatReferences` over every echo first seen in the last
- *    `heatReferenceDays`.
- *    A topic the belong step holds in the slot (`heldTopics`, ADR 0047) is
- *    evaluated with the attention gate shut: it cannot become a resonance
- *    or a wave, and a resonance still ebbs.
- * 5. **Write.** A row for every topic in resonance, wave, ebb or closed;
- *    for an echo only when its revision or its peak heat moved, or the slot
- *    already has its row (#449). `topics.event_state` where it changed.
- *
- * The compute step writes `wave_points` and `topics.state` from the results
- * (`compute.ts`).
- */
 import type { GroupLabels, Settings } from "@bd/contracts";
 import {
   DAY,
@@ -50,10 +16,6 @@ import { eq, sql } from "drizzle-orm";
 import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
 import { heldTopics, latestAttention, windowEchoes } from "./compute.ts";
 
-/**
- * A group the source list does not name (fixture groups in tests, a group
- * since removed): one participant, itself, diffusion-tier community.
- */
 const UNLISTED: RadarGroup = {
   labels: { tier: "diffusion", kind: "community", role: "editorial" },
   participant: "community",
@@ -64,17 +26,12 @@ const GROUPS = new Map<string, RadarGroup>(
 
 export type EventState = "echo" | "resonance" | "wave" | "ebb" | "closed";
 
-/** What the step adds to its output: counts only. */
 export interface EventsOutput {
-  /** Topics radar evaluated in this slot. */
   topics: number;
-  /** Of those, how many ended in each state. */
   states: Record<EventState, number>;
-  /** Rows written to `event_points`. */
   written: number;
 }
 
-/** One topic's result in this slot, as written. */
 export interface EventRow {
   topicId: string;
   state: EventState;
@@ -106,7 +63,6 @@ interface Previous {
   participants: number;
 }
 
-/** Live topics (step 2) with their stored event state and previous row (step 3). */
 async function liveEvents(db: Db, slot: string, since: number) {
   const rows = await db.values<
     [
@@ -145,7 +101,6 @@ async function liveEvents(db: Db, slot: string, since: number) {
   }));
 }
 
-/** Each topic's observations at the slot (step 4). */
 async function observationsOf(
   db: Db,
   slot: string,
@@ -213,7 +168,6 @@ async function observationsOf(
   return byTopic;
 }
 
-/** radar's `now` for a slot (step 1). */
 export async function radarNow(db: Db, slot: string): Promise<number> {
   const [row] = await db.values<[number | null]>(
     sql`SELECT MAX(first_seen_at) FROM echoes WHERE first_slot = ${slot}`,
@@ -221,7 +175,6 @@ export async function radarNow(db: Db, slot: string): Promise<number> {
   return Math.max(slotStart(slot), row?.[0] ?? 0);
 }
 
-/** The topics that already have a row in this slot. */
 async function rowsInSlot(db: Db, slot: string): Promise<Set<string>> {
   const rows = await db.values<[string]>(
     sql`SELECT topic_id FROM event_points WHERE slot = ${slot}`,
@@ -229,11 +182,6 @@ async function rowsInSlot(db: Db, slot: string): Promise<Set<string>> {
   return new Set(rows.map(([id]) => id));
 }
 
-/**
- * radar's results for every live topic at `slot`, not written. Attend and
- * belong read them with `gateOpen`: what would leave echo were the
- * attention gate open.
- */
 export async function evaluateEvents(
   db: Db,
   slot: string,
@@ -259,7 +207,6 @@ export async function evaluateEvents(
           params,
         )
       : undefined;
-  // Shut whatever `attentionThreshold` is: with 0 there is no gate to fail.
   const shut: Params = { ...params, attentionThreshold: Math.max(1, params.attentionThreshold) };
   return live.map((topic) => {
     const prev = topic.previous;
@@ -272,7 +219,6 @@ export async function evaluateEvents(
             ? null
             : { state: prev.state, peakHeat: prev.peakHeat, waveAt: prev.waveAt },
         now,
-        // A topic never scored waits at echo; `gateOpen` lifts the gate.
         attention: hold
           ? null
           : opts.gateOpen
@@ -306,11 +252,6 @@ export async function evaluateEvents(
   });
 }
 
-/**
- * Evaluates every live topic at the slot and writes the results (step 5):
- * each topic's result and whether its row was written. The compute step
- * writes `wave_points` from them.
- */
 export async function writeEvents(
   db: Db,
   slot: string,
@@ -325,7 +266,6 @@ export async function writeEvents(
         r.row.state !== "echo" ||
         r.previous === null ||
         r.previous.revision !== r.row.revision ||
-        // radar keeps an event's peak heat from evaluation to evaluation.
         r.previous.peakHeat !== r.row.peakHeat ||
         here.has(r.row.topicId),
     )

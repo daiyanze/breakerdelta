@@ -1,15 +1,3 @@
-/**
- * Writes the Traditional Chinese string tables from the Simplified ones
- * (ADR 0032): each `zh` table, every value through `@bd/zh-hant` (OpenCC's
- * Taiwan wording, then the hand-proofread overrides). The output is checked
- * in; `generate-zh-hant.test.ts` fails when one is stale.
- *
- *   bun scripts/generate-zh-hant.ts           write them
- *   bun scripts/generate-zh-hant.ts --check   exit 1 if one is stale
- *
- * A wrong word is fixed in `packages/zh-hant/src/overrides.ts`, never in an
- * output file.
- */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { zh as docsZh } from "../apps/docs/src/core/strings.ts";
@@ -21,12 +9,9 @@ const ROOT = join(import.meta.dir, "..");
 const BIOME = join(ROOT, "node_modules/.bin/biome");
 
 interface Target {
-  /** The Simplified table. */
   from: Readonly<Record<string, string>>;
-  /** Where it is, for the header. */
   source: string;
   out: string;
-  /** The import of the table's type, and the type. */
   typeImport: string;
   type: string;
 }
@@ -55,7 +40,6 @@ export const TARGETS: readonly Target[] = [
   },
 ];
 
-/** The file `target` should hold, formatted as `bun run format` would leave it. */
 export function render(target: Target): string {
   const table = Object.fromEntries(
     Object.entries(target.from).map(([key, value]) => [key, toTraditional(value)]),

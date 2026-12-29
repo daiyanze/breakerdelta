@@ -1,11 +1,3 @@
-/*
- * A list on the desk (#140, board 24): items one under another, a `hair`
- * line under each; on the left a short lead in `ink-2` small type (the
- * scan's time, a provider's place); the title in bold with a badge after
- * it, a thin `ink` frame round small type (the board's scan "Done"); lines
- * in `type-small`, `ink-2`; the actions as secondary buttons that wrap.
- * Long text wraps and never widens the page. The markup is `DeskList.tsx`.
- */
 @layer patterns {
   .DeskList {
     margin: 0;

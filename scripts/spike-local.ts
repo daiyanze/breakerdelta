@@ -1,22 +1,7 @@
-/**
- * Spike 1 (docs/spikes/m0.md): runs `bun run local` the way a user would and
- * checks the pass criteria that a script can check. CI runs it on Linux
- * (with no network), macOS and Windows.
- *
- * Usage: bun scripts/spike-local.ts
- * With BD_EXECUTABLE=<path>, it runs the built executable instead of
- * `apps/local/start.ts`: from a fresh folder outside the repository, with
- * no `bun` on PATH, as a user who downloaded one file would.
- * Last, it checks one full run (#40): the same launcher on a fresh data
- * folder with fixture sources and the fake model, which must fill echoes,
- * topics, wave points and events (`local-full-run.ts`).
- * Prints one line per criterion and exits non-zero if any fails.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { mkdtempSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
-// By path: the `downloaded` job of `spike-local.yml` has nothing installed.
 import { type ReadOnlyContent, readOnlyContent } from "../packages/db/src/bun/index.ts";
 import { fullRun, fullRunProblem } from "./local-full-run.ts";
 
@@ -42,7 +27,6 @@ function record(name: string, ok: boolean, note: string) {
 
 const executable = process.env.BD_EXECUTABLE ? resolve(process.env.BD_EXECUTABLE) : null;
 const workDir = mkdtempSync(join(tmpdir(), "bd-user-"));
-/** PATH without any folder that holds Bun, so the executable cannot lean on it. */
 const pathWithoutBun = (process.env.PATH ?? "")
   .split(delimiter)
   .filter((p) => !/bun/i.test(p))
@@ -60,9 +44,7 @@ function startLauncher() {
       BD_PORT: String(port),
       BD_WEB_PORT: String(webPort),
       BD_DATA_DIR: dataDir,
-      // One tick at start-up only; the spike calls the handler itself.
       BD_TICK_SECONDS: "3600",
-      // Run at start, without waiting for the desk's first-run setup (#153).
       BD_SETUP: "skip",
       PROBE_TOKEN: token,
     },
@@ -73,13 +55,11 @@ function startLauncher() {
 
 async function stopLauncher(proc: ReturnType<typeof startLauncher>) {
   if (process.platform === "win32") {
-    // Kill the whole process tree.
     await Bun.spawn(["taskkill", "/pid", String(proc.pid), "/T", "/F"]).exited;
   } else {
     proc.kill("SIGINT");
   }
   await Promise.race([proc.exited, Bun.sleep(15_000)]);
-  // Wait until the port is free so the restart binds cleanly.
   for (let i = 0; i < 30; i++) {
     try {
       await fetch(`${base}/health`);
@@ -113,7 +93,6 @@ async function manualTick(): Promise<{ slot: string; started: boolean; reason?: 
   return (await res.json()) as { slot: string; started: boolean; reason?: string };
 }
 
-/** Read the runs table straight from the SQLite file the launcher wrote. */
 type StoredRun = { slot: string; started_at: number };
 
 async function runsInDatabase(): Promise<StoredRun[]> {
@@ -125,10 +104,6 @@ async function runsInDatabase(): Promise<StoredRun[]> {
   }
 }
 
-/**
- * Reads the finished run of `slot` through the handle, then deletes it: ok
- * when the read gives it and SQLite refuses the write with SQLITE_READONLY.
- */
 async function readAndTryToWrite(
   content: ReadOnlyContent,
   slot: string | null,
@@ -153,7 +128,6 @@ async function readAndTryToWrite(
   }
 }
 
-/** Moves the data folder; the reason when it cannot be moved, else null. */
 function moveDataDir(): string | null {
   try {
     renameSync(dataDir, `${dataDir}-moved`);
@@ -178,7 +152,6 @@ try {
   record("the site answers", site?.ok === true, site ? `status ${site.status}` : "no answer");
   if (up === null) throw new Error("not up");
 
-  // The launcher's first tick calls the scheduled handler (/__scheduled).
   const done = await waitFor(90, async () => {
     const h = await health();
     return h?.lastRun?.status === "done" ? h.lastRun : null;
@@ -189,8 +162,6 @@ try {
     done ? `slot ${done.slot} done` : "no completed run within 90s",
   );
 
-  // Two more ticks: if a slot boundary passed, the first may start the new
-  // slot; the second must not start anything.
   await manualTick();
   const second = await manualTick();
   record(
@@ -203,7 +174,6 @@ try {
   await stopLauncher(launcher);
   launcher = startLauncher();
   const again = await waitFor(180, health);
-  // Opened here, beside the running launcher, as the site's process has it.
   const content = readOnlyContent(dataDir);
   const read = await readAndTryToWrite(content, before?.slot ?? null);
   record(
@@ -213,11 +183,8 @@ try {
   );
   content.close();
   await stopLauncher(launcher);
-  // At once, with no garbage collection: Windows cannot move a folder that
-  // has an open file. Linux and macOS can, so there this cannot fail.
   const held = moveDataDir();
   record("a closed read-only handle does not hold the data folder", held === null, held ?? "moved");
-  // Read the database file directly: the run from before the restart must be there.
   const rows = await runsInDatabase();
   const kept = rows.some((r) => r.slot === before?.slot && r.started_at === before?.started_at);
   record(
@@ -231,13 +198,9 @@ try {
   await stopLauncher(launcher);
   try {
     rmSync(dataDir, { recursive: true, force: true });
-  } catch {
-    // A file may still be held on Windows; the temp dir is cleaned by the OS.
-  }
+  } catch {}
 }
 
-// One full run on fixtures with the fake model, after the launcher above has
-// stopped. It uses its own data folder and free ports.
 try {
   const command = executable
     ? [executable]

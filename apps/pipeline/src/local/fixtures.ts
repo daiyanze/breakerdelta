@@ -1,15 +1,4 @@
 /// <reference path="./xml.d.ts" />
-/**
- * The recorded source fixtures, embedded in the build (#40). `bun build
- * --compile` bundles text imports, so the local executable scans the same
- * fixtures as `bun run local` with `BD_SOURCES=fixtures`; reading them from
- * `src/sources/fixtures` finds nothing in the executable's virtual
- * filesystem. Add a line here with every new fixture; a test fails if one is
- * missing.
- *
- * A JSON file imported as text is typed as its parsed value, so each import
- * is `unknown` here and `text()` checks that Bun gave a string.
- */
 
 import aiMediaXml from "../sources/fixtures/ai_media.xml" with { type: "text" };
 import appStoreJson from "../sources/fixtures/app_store.json" with { type: "text" };
@@ -70,7 +59,6 @@ const EMBEDDED: [string, unknown][] = [
   ["wikipedia_pageviews.json", wikipediaPageviewsJson],
 ];
 
-/** File name (`<group>.<format>`) to its text. */
 export const FIXTURE_FILES: Readonly<Record<string, string>> = Object.fromEntries(
   EMBEDDED.map(([file, value]) => [file, text(file, value)]),
 );

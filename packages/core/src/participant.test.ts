@@ -99,7 +99,6 @@ describe("participants (invariant 3, #658)", () => {
       ),
     ).toBe("group:google_news");
     expect(participantOf({ groupId: "g", url: "not a url", title: "x" })).toBe("group:g");
-    // Hosts reserved for examples and tests name no publisher.
     expect(participantOf({ groupId: "g", url: "https://example.com/1", title: "x" })).toBe(
       "group:g",
     );

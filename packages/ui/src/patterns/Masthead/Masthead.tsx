@@ -1,163 +1,55 @@
 /** @jsxImportSource dicranum */
-/**
- * The masthead every public page opens with (`design/system/components/
- * Masthead`, boards 01 to 23, #110): a row of tools (the language menu, the
- * theme switch), then the One ink round mark and the wordmark as one link to
- * the front page, the navigation, and under them a wave line with a small
- * sailboat riding it. On phones the navigation folds into a "Sections"
- * disclosure, which opens without JavaScript; it is a drop-down menu
- * (`MENU_ATTRIBUTE`, #112), so Esc or a click outside closes it once the
- * loader runs. Not an island: the wave and the boat move by CSS alone, and
- * only when motion is allowed. Styles: `Masthead.css`.
- *
- * The site's pages use the `bar` masthead (front page redesign, 2026-12):
- * one row with the wordmark, the edition (a yellow tag with the edition's
- * time, then the date and the wave count; owner, 2026-12-19, in place of
- * the date strip that stood above), the navigation, the tools and one
- * action (the subscribe link), and no wave band or rule under it (owner,
- * 2026-12-13). On phones its
- * navigation is a row that scrolls sideways, not a disclosure. The landing
- * page's `compact` masthead has no wave band either (owner, 2026-12-14).
- */
 import type { Child, JSX } from "dicranum/jsx-runtime";
 import { MENU_ATTRIBUTE } from "../../runtime/menu.ts";
 
 export interface MastheadLink {
   href: string;
-  /** The item's name, in the page's language. */
   label: string;
-  /** The page this masthead is on: bold, with the red line under it. */
   current?: boolean;
 }
 
-/** One beat in the beat menu (ADR 0026, section 11; #491). */
 export interface MastheadBeat {
-  /** The beat's front page. */
   href: string;
-  /** Its name, in the page's language where it has one. */
   name: string;
-  /** One line on what it watches; for the beat this site is, "You are here". */
   line: string;
-  /** This site's own beat: marked, and the button shows its name. */
   current?: boolean;
 }
 
-/**
- * The beat menu beside the wordmark (`design/landing/BeatSite.dc.html`,
- * #491): a `<details>` drop-down of the project's beats, like the language
- * menu, and an "All beats" link under them.
- */
 export interface MastheadBeats {
-  /** The list's heading, and the button's text when no beat is `current`: "Beats". */
   heading: string;
-  /** The button's accessible name: "Beat: AI and tech". */
   label: string;
-  /** The beats, this site's own among them where it is listed. */
   links: readonly MastheadBeat[];
-  /** The page that lists every beat ("All beats at breakerdelta.com"). */
   all?: { href: string; label: string };
-  /** Starts open. Only the catalog sets it; pages leave it out. */
   open?: boolean;
 }
 
-/**
- * The edition the page shows, after the wordmark in a `bar` masthead: what
- * the date strip said, in one line.
- */
 export interface MastheadEdition {
-  /** The yellow tag: the edition's time ("14:00 edition"). Left out when the site has no edition. */
   tag?: string;
-  /** The edition's day, short ("Saturday, Dec 19"). */
   date: string;
-  /** That day as `YYYY-MM-DD`, for `<time datetime>`. */
   dateTime: string;
-  /** What follows the date in the same sentence (", 16 waves up, 5 new today"). */
   line: string;
 }
 
 export interface MastheadProps {
-  /** The front page in the page's language: where the mark and the wordmark link to. */
   home: string;
-  /**
-   * The wordmark: the `siteName` setting's value, "Breaker Delta" by default
-   * (design system "文字"), at most 60 characters. Not translated.
-   */
   name: string;
-  /**
-   * The site's name in the page's language, beside the wordmark: 浪尖 on
-   * Chinese pages, 波頭 with its reading なみがしら above it on Japanese ones
-   * (design system README, "中文和日文页面", board 35, #147). English pages
-   * leave it out.
-   */
   localName?: { text: string; reading?: string };
-  /** The sections, in order. At most one is `current`. */
   links: readonly MastheadLink[];
-  /** The navigation's accessible name, in the page's language ("Main"). */
   navLabel: string;
-  /** The phone disclosure's button text, in the page's language ("Sections"). */
   sectionsLabel: string;
-  /**
-   * The wordmark is the page's `<h1>`: on the front page, whose title is the
-   * site's name. Other pages have a heading of their own and leave it out.
-   */
   heading?: boolean;
-  /**
-   * One line under the wordmark that says what the site is, in the page's
-   * language (#66): the front page's, so a first-time visitor can tell from
-   * the first screen. Other pages leave it out.
-   */
   tagline?: string;
-  /**
-   * The row above the wordmark, at its end: the language menu, the theme
-   * switch. In a `compact` masthead they sit in the wordmark's row instead.
-   */
   tools?: Child;
-  /**
-   * The landing page's masthead (`design/landing/`, ADR 0026, #483): one
-   * row, the wordmark at `--masthead-compact-max` at most, then the
-   * navigation, a thin rule and the tools. On phones the navigation folds
-   * into the disclosure and the tools stay beside the wordmark. No wave band
-   * under it (owner, 2026-12-14).
-   */
   compact?: boolean;
-  /**
-   * The beat menu beside the wordmark (#491), on a beat's site whose
-   * `sisterBeats` setting names other beats. Left out, nothing is drawn.
-   */
   beats?: MastheadBeats;
-  /**
-   * The site's one-row masthead: the `compact` row at the phone wordmark's
-   * size on every width, with no wave band and no rule under it,
-   * and on phones the navigation as a row that scrolls sideways under the
-   * wordmark, with no "Sections" disclosure (`sectionsLabel` and `open` are
-   * then unused).
-   */
   bar?: boolean;
-  /**
-   * The edition, after the wordmark. Drawn in a `bar` masthead, whose tools
-   * then show their icons alone, to leave the row to it.
-   */
   edition?: MastheadEdition;
-  /**
-   * The one thing the masthead asks for, at the row's end after the tools:
-   * the subscribe link. Drawn in a `compact` or `bar` masthead.
-   */
   action?: { href: string; label: string };
-  /**
-   * Starts the phone disclosure open. It opens by a click, so the catalog
-   * gives its open state as this prop (ADR 0020, section 12); pages leave it out.
-   */
   open?: boolean;
 }
 
-/** The round mark's clip. One masthead per page, so one id. */
 const CLIP = "Masthead-clip";
 
-// The One ink mark of `apps/web/src/core/icon.ts` (`oneInkMark`, design
-// system `Icon`), at its medium detail on the 512 grid: no railing, thicker
-// lines. The two parts marked `Masthead-detail` are the ones the small
-// drawing leaves out; phones hide them ("圆章 34px（最简画法）").
-// `apps/web/src/core/icon.test.ts` checks every shape against `icon.ts`.
 const TOWER = "190,380 214,168 298,168 322,380";
 const FAR_WAVE =
   "M-20,372 C10,356 40,338 70,336 C110,334 150,356 190,384 C215,400 240,408 270,408 " +
@@ -226,19 +118,12 @@ export function MastheadMark(): JSX.Element {
   );
 }
 
-/**
- * The wave line of boards 01 and 02: a sine of 60-unit periods, 8 units
- * high, on the 44-unit band, from x = -240 to far enough right for the
- * widest page plus the 240 it drifts. Its units are CSS pixels
- * (`Masthead.css`), so it never stretches.
- */
 const WAVE = (() => {
   let d = "M-240,34";
   for (let k = 0; k < 36; k++) d += " q15,-8 30,0 t30,0";
   return d;
 })();
 
-/** The sailboat of boards 01 and 02, at the boards' scale, its hull on the wave. */
 function Boat(): JSX.Element {
   return (
     <svg class="Masthead-boat" viewBox="-20 0 40 44" aria-hidden="true">
@@ -269,7 +154,6 @@ function links(list: readonly MastheadLink[], className: string): JSX.Element[] 
   ));
 }
 
-/** The beat menu alone, for the nameplate's row of tools (`LandingNameplate`). */
 export function BeatMenu(props: MastheadBeats): JSX.Element {
   const current = props.links.find((b) => b.current === true);
   return (
@@ -353,7 +237,6 @@ export function Masthead(props: MastheadProps): JSX.Element {
           </p>
         )}
         {compact ? (
-          // One box, as on the boards, so the three wrap together.
           <div class="Masthead-end">
             {props.links.length === 0 ? null : (
               <nav class="Masthead-nav" aria-label={props.navLabel}>

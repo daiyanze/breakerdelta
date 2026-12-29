@@ -8,11 +8,6 @@ import { STRINGS } from "./strings/index.ts";
 const landing = createLanding({ beats: BEATS, boards: async () => null });
 const get = (path: string) => landing.fetch(new Request(`https://example.org${path}`));
 
-// Dark mode (ADR 0026, section 7; #489): the site's, from `@bd/ui`. The page
-// follows the system until the reader picks a theme; the pick is kept and
-// applied by the early script before the first paint, so the other theme
-// never shows first. The browser side (no flash with a stored choice either
-// way, the system's dark with none) is in the PR's evidence; here, what makes it so.
 describe("the landing page's dark mode (issue 489)", () => {
   for (const path of ["/", "/zh-hans/", "/ja/", "/nowhere"]) {
     test(`${path}: the early theme script runs in the head, before the stylesheet and the body, and the policy allows it`, async () => {

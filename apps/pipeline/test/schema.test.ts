@@ -1,9 +1,3 @@
-/**
- * The drizzle schema in `@bd/db` and the SQL migrations describe the same
- * database. Queries are typed from the schema and run against tables the
- * migrations made, so a column, a NOT NULL, a default, an index or a CHECK
- * that is in one and not the other is a bug in waiting.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
@@ -21,7 +15,6 @@ const tablesOf = (module: Record<string, unknown>) =>
   Object.values(module).filter((v): v is SQLiteTable => v instanceof SQLiteTable);
 const tables = tablesOf(schema);
 
-/** The private database's migrations, read from its own directory (#18). */
 const PRIVATE_DIR = join(import.meta.dir, "../../../packages/private-db/migrations");
 const PRIVATE_MIGRATIONS: Migration[] = readdirSync(PRIVATE_DIR)
   .filter((n) => n.endsWith(".sql"))
@@ -39,7 +32,6 @@ function migratedPrivate(): SQLite {
   return sqlite;
 }
 
-/** Each database: its drizzle tables and a fresh copy with its migrations applied. */
 const DATABASES = [
   { name: "content", tables, migrated },
   { name: "private", tables: tablesOf(privateSchema), migrated: migratedPrivate },
@@ -59,7 +51,6 @@ interface IndexRow {
   partial: number;
 }
 
-/** A drizzle default as SQLite prints it in `table_info`. */
 function sqlDefault(value: unknown): string | null {
   if (value === undefined || value === null) return null;
   if (typeof value === "boolean") return value ? "1" : "0";
@@ -73,7 +64,6 @@ function indexColumns(sqlite: SQLite, index: string): string[] {
   return rows.map((r) => r.name);
 }
 
-/** The SQL text of a partial index's WHERE, as SQLite stored it; null when not partial. */
 function indexWhere(sqlite: SQLite, index: string): string | null {
   const row = sqlite.query("SELECT sql FROM sqlite_master WHERE name = ?1").get(index) as {
     sql: string;
@@ -81,7 +71,6 @@ function indexWhere(sqlite: SQLite, index: string): string | null {
   return / WHERE (.*)$/s.exec(row.sql)?.[1] ?? null;
 }
 
-/** Named CHECKs in a table's CREATE statement, one per line as the migrations write them. */
 function tableChecks(sqlite: SQLite, table: string) {
   const row = sqlite.query("SELECT sql FROM sqlite_master WHERE name = ?1").get(table) as {
     sql: string;
@@ -90,7 +79,6 @@ function tableChecks(sqlite: SQLite, table: string) {
     name: m[1] as string,
     value: m[2] as string,
   }));
-  // An unnamed or column-level CHECK would escape the comparison: refuse it.
   const all = row.sql.match(/\bCHECK\b/gi)?.length ?? 0;
   if (all !== named.length) {
     throw new Error(`${table}: write each CHECK as its own line, CONSTRAINT <name> CHECK (...)`);
@@ -104,7 +92,6 @@ const render = (value: SQL) => dialect.sqlToQuery(value).sql;
 type TableConfig = ReturnType<typeof getTableConfig>;
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 
-/** One table as the database has it and as the schema declares it, in the same shape. */
 function sides(sqlite: SQLite, config: TableConfig) {
   const cols = sqlite.query(`PRAGMA table_info("${config.name}")`).all() as Column[];
   const list = sqlite.query(`PRAGMA index_list("${config.name}")`).all() as IndexRow[];
@@ -125,7 +112,6 @@ function sides(sqlite: SQLite, config: TableConfig) {
         columns: indexColumns(sqlite, i.name),
       }))
       .sort(byName),
-    // UNIQUE written on a column: SQLite names the index itself.
     uniqueColumns: list
       .filter((i) => i.origin === "u")
       .map((i) => indexColumns(sqlite, i.name).join(","))
@@ -216,7 +202,6 @@ describe("schema and migrations", () => {
     const indexes = `CREATE INDEX echoes_topic ON echoes (topic_id);
       CREATE INDEX echoes_group ON echoes (group_id, first_seen_at);
       CREATE INDEX echoes_seen ON echoes (first_seen_at);`;
-    // The planted copy matches, so each change below is what makes it differ.
     expect(drifted(`CREATE TABLE echoes (${columns}); ${indexes}`)).toEqual(good);
     const cases = [
       columns.replace("lang TEXT NOT NULL DEFAULT 'und'", "lang TEXT NOT NULL"),
@@ -243,7 +228,6 @@ describe("schema and migrations", () => {
     const config = getTableConfig(schema.events);
     const good = sides(migrated(), config).declared;
     const sqlite = new SQLite(":memory:");
-    // The real table, but one partial index and the type CHECK changed.
     const real = migrated()
       .query("SELECT sql FROM sqlite_master WHERE tbl_name = 'events' AND sql IS NOT NULL")
       .all() as { sql: string }[];
@@ -382,7 +366,6 @@ describe("source tables (ADR 0021)", () => {
       sqlite.run(sql);
       expect(() => sqlite.run(sql)).toThrow(/UNIQUE/);
     };
-    // Two groups, so that a key without `group_id` refuses the second.
     for (const g of ["g", "h"]) {
       twice(`INSERT INTO source_facts (group_id, category) VALUES ('${g}', 'forum')`);
       twice(`INSERT INTO source_texts (group_id, lang, description) VALUES ('${g}', 'en', 'd')`);
@@ -397,8 +380,6 @@ describe("source tables (ADR 0021)", () => {
     ]);
   });
 
-  // The generated comparison reads no column's type, and takes a key column of
-  // the migration as NOT NULL whether or not the migration says so.
   test("source_facts, source_texts and source_members: every column's type and NOT NULL, both sides", () => {
     const want: Record<string, unknown[]> = {
       source_facts: [
@@ -488,7 +469,6 @@ describe("source tables (ADR 0021)", () => {
       expect(same.db).toEqual(same.declared);
       for (const [from, to] of changes) {
         const changed = sql.replace(from, to);
-        // A change that did not apply would prove nothing.
         expect({ from, applied: changed !== sql }).toEqual({ from, applied: true });
         const drifted = compare(changed);
         expect(drifted.db).not.toEqual(drifted.declared);
@@ -500,7 +480,6 @@ describe("source tables (ADR 0021)", () => {
     const at = MIGRATIONS.findIndex((m) => m.name === "0005_source_facts.sql");
     expect(at).toBe(5);
     const dir = mkdtempSync(join(tmpdir(), "bd-source-facts-"));
-    // The file in the journal mode `startPipeline` gives it (L23).
     const sqlite = new SQLite(join(dir, "content.db"), { create: true });
     try {
       sqlite.exec("PRAGMA journal_mode = WAL");
@@ -553,7 +532,6 @@ describe("source tables (ADR 0021)", () => {
           rows: sqlite.query(`SELECT * FROM "${name}" ORDER BY rowid`).all(),
         }));
       const before = contents();
-      // A table with no row would prove nothing about its rows.
       expect(before.filter((t) => t.rows.length === 0).map((t) => t.name)).toEqual([]);
       for (const name of NAMES) expect(tables).not.toContain(name);
 
@@ -575,12 +553,10 @@ describe("source tables (ADR 0021)", () => {
 });
 
 describe("WITHOUT ROWID tables (#449)", () => {
-  /** The tables whose key is the table: D1 bills no autoindex row for them. */
   const WITHOUT_ROWID = ["echo_metrics", "wave_points"];
 
   test("echo_metrics, wave_points, event_points and event_deliveries are WITHOUT ROWID, and no other content table is", () => {
     const sqlite = migrated();
-    // ADR 0038 (migration 0024): radar's points and delivery record too.
     const expected = [...WITHOUT_ROWID, "event_deliveries", "event_points"].sort();
     const wr = (
       sqlite
@@ -588,7 +564,6 @@ describe("WITHOUT ROWID tables (#449)", () => {
         .all() as { name: string }[]
     ).map((t) => t.name);
     expect(wr).toEqual(expected);
-    // No autoindex left to write: the key is the table.
     const auto = (
       sqlite
         .query(
@@ -604,7 +579,6 @@ describe("WITHOUT ROWID tables (#449)", () => {
     const at = MIGRATIONS.findIndex((m) => m.name === "0014_without_rowid.sql");
     expect(at).toBeGreaterThan(0);
     const dir = mkdtempSync(join(tmpdir(), "bd-without-rowid-"));
-    // The file in the journal mode `startPipeline` gives it (L23).
     const sqlite = new SQLite(join(dir, "content.db"), { create: true });
     try {
       sqlite.exec("PRAGMA journal_mode = WAL");
@@ -624,7 +598,6 @@ describe("WITHOUT ROWID tables (#449)", () => {
       const before = rows();
       expect(migrate(sqlite, MIGRATIONS.slice(0, at + 1))).toEqual(["0014_without_rowid.sql"]);
       expect(rows()).toEqual(before);
-      // The copy is gone and the index is back on the renamed table.
       const objects = sqlite
         .query(
           "SELECT type, name, tbl_name FROM sqlite_master WHERE name LIKE '%_wr' OR name = 'wave_points_topic'",

@@ -1,7 +1,3 @@
-/**
- * The whole run wired together (#36): every step in order on one database,
- * with test sources and a model that can be made to fail.
- */
 import { describe, expect, test } from "bun:test";
 import { drizzleOver } from "@bd/db";
 import { fakeDriver, type ModelDriver } from "@bd/judge";
@@ -18,7 +14,6 @@ import { d1Limited, memoryBlobs, migratedDatabase, NOW, SLOT } from "./helpers.t
 const HOUR = 3_600_000;
 const NEXT = "20261119T0600";
 
-/** Test groups: one JSON URL each, `{ items: [{ url, title }] }`. */
 const GROUP_IDS = ["alpha", "beta", "gamma", "delta"];
 const GROUPS: ListedGroup[] = GROUP_IDS.map((id) => ({
   id,
@@ -50,7 +45,6 @@ const ADAPTERS: Record<string, Adapter> = Object.fromEntries(
 
 const TITLE = "Acme ships Rocket model for robots";
 
-/** A model whose calls can be switched off: `down` fails both, `summarizeDown` only summarize. */
 function switchableModel() {
   const fake = fakeDriver();
   const none = noModelDriver();
@@ -71,12 +65,10 @@ function switchableModel() {
 
 function setup() {
   const { db: plain, sqlite } = migratedDatabase();
-  // Every step's statements within D1's bound-value limit, as on Cloudflare.
   const db = d1Limited(plain);
   const orm = drizzleOver(db);
   const { blobs } = memoryBlobs();
   const model = switchableModel();
-  /** Which groups list the story; each lists it under its own URL. */
   const listing = new Set(["alpha", "beta", "gamma"]);
   let fetches = 0;
   const fetchStub = (async (input: string | URL | Request) => {
@@ -193,8 +185,6 @@ describe("the wired run", () => {
     expect(t.output<{ published: string[] }>(SLOT, "commit").published).toEqual([
       point?.topic_id ?? "",
     ]);
-    // After compute (the wave formed) and after commit (its summary, #70),
-    // then every page once the run is done (ADR 0027).
     expect(t.purges).toEqual([
       { slot: SLOT, topicIds: [point?.topic_id ?? ""] },
       { slot: SLOT, topicIds: [point?.topic_id ?? ""] },
@@ -209,12 +199,10 @@ describe("a model failure (acceptance 1)", () => {
     t.model.summarizeDown = true;
     expect(await t.tick()).toMatchObject({ slot: SLOT, status: "done" });
 
-    // Every step finished, publish and retention included.
     const steps = t.q<StepRow>("SELECT step, status FROM run_steps WHERE slot = ?", SLOT);
     expect(steps).toHaveLength(STEP_NAMES.length);
     expect(steps.every((s) => s.status === "done")).toBe(true);
 
-    // The board: compute wrote the wave's point and state.
     const points = t.q<{ topic_id: string; state: string; rank: number }>(
       "SELECT topic_id, state, rank FROM wave_points WHERE slot = ?",
       SLOT,
@@ -224,7 +212,6 @@ describe("a model failure (acceptance 1)", () => {
     expect(points[0]).toMatchObject({ state: "up", rank: 1 });
     expect(t.q("SELECT state FROM topics WHERE id = ?", topicId)).toEqual([{ state: "up" }]);
 
-    // Selected, its model call failed, nothing committed.
     expect(t.output<{ selected: unknown[] }>(SLOT, "select").selected).toEqual([
       { topicId, reason: "formed" },
     ]);
@@ -232,14 +219,12 @@ describe("a model failure (acceptance 1)", () => {
     expect(t.output(SLOT, "commit")).toEqual({ published: [], formed: [], discarded: [] });
     expect(t.q("SELECT COUNT(*) AS n FROM summaries")).toEqual([{ n: 0 }]);
     expect(t.q("SELECT COUNT(*) AS n FROM predictions")).toEqual([{ n: 0 }]);
-    // The board was purged after compute (#70); commit changed no topic.
     expect(t.purges).toEqual([
       { slot: SLOT, topicIds: [topicId] },
       { slot: SLOT, topicIds: [] },
       { slot: `${SLOT} done`, topicIds: [] },
     ]);
 
-    // Next run, model back: the wave is still due and gets its first summary.
     t.model.summarizeDown = false;
     t.setNow(NOW + HOUR);
     expect(await t.tick()).toMatchObject({ slot: NEXT, status: "done" });
@@ -265,7 +250,6 @@ describe("a model failure (acceptance 1)", () => {
     );
     const topicId = first?.topic_id ?? "";
 
-    // Next run: a fourth source lists the story, and the model is down.
     t.model.down = true;
     t.listing.add("delta");
     t.setNow(NOW + HOUR);
@@ -273,13 +257,11 @@ describe("a model failure (acceptance 1)", () => {
     const steps = t.q<StepRow>("SELECT step, status FROM run_steps WHERE slot = ?", NEXT);
     expect(steps.every((s) => s.status === "done")).toBe(true);
     expect(t.output(NEXT, "assign")).toMatchObject({ echoes: 1, assigned: 0, unassigned: 1 });
-    // The board has this run's point for the wave, from the echoes it had.
     expect(t.q("SELECT topic_id, state FROM wave_points WHERE slot = ?", NEXT)).toEqual([
       { topic_id: topicId, state: "up" },
     ]);
     expect(t.q("SELECT COUNT(*) AS n FROM echoes WHERE topic_id IS NULL")).toEqual([{ n: 1 }]);
 
-    // The run after, model back: the waiting echo joins the wave.
     t.model.down = false;
     t.setNow(NOW + 2 * HOUR);
     expect(await t.tick()).toMatchObject({ slot: "20261119T0700", status: "done" });
@@ -311,7 +293,6 @@ describe("a slot never runs twice (acceptance 2)", () => {
       status: "failed",
       reason: "step publish failed: Error: site unreachable",
     });
-    // Retention, after the publish steps, did not run.
     expect(t.q("SELECT step FROM run_steps WHERE slot = ? AND step = 'retention'", SLOT)).toEqual(
       [],
     );
@@ -319,15 +300,12 @@ describe("a slot never runs twice (acceptance 2)", () => {
     const fetched = t.fetches();
     expect(await t.tick()).toEqual({ slot: SLOT, started: false, reason: "slot already ran" });
     expect(t.fetches()).toBe(fetched);
-    // publish-board's purge failed and the run went on; publish's failed the run.
     expect(t.purges).toHaveLength(2);
   });
 
   test("a run that stopped halfway resumes after its last finished step", async () => {
     const t = setup();
     await t.tick();
-    // As if the process died after commit: the run still running, its lease
-    // expired, publish and retention never recorded.
     t.q("UPDATE runs SET status = 'running', finished_at = NULL, lease_until = 0");
     t.q("DELETE FROM run_steps WHERE step IN ('publish', 'retention')");
     const fetched = t.fetches();
@@ -336,7 +314,6 @@ describe("a slot never runs twice (acceptance 2)", () => {
     expect(await t.tick()).toMatchObject({ slot: SLOT, status: "done", resumed: true });
     expect(t.fetches()).toBe(fetched);
     expect(t.model.summarizeCalls).toBe(summarized);
-    // publish's, then the one after the run is done (ADR 0027).
     expect(t.purges).toEqual([
       { slot: SLOT, topicIds: expect.any(Array) },
       { slot: `${SLOT} done`, topicIds: [] },

@@ -1,9 +1,3 @@
-/**
- * Product Hunt, Bluesky and Stack Exchange (M1-07). Each reads its recorded
- * fixture (`bun run record-fixture <group>`, scrubbed), and each rule it
- * adds on top of `parseFeed` is tested with a hand-written body in the
- * source's own form.
- */
 import { describe, expect, test } from "bun:test";
 import { type Adapter, ParseError, type SourceItem } from "../adapter.ts";
 import { LAUNCH_GROUPS } from "../launch-groups.ts";
@@ -20,14 +14,12 @@ const groupOf = (a: Adapter) => {
   return g;
 };
 
-/** The first item each recorded fixture yields. Five are recorded per group. */
 const FIRST: [Adapter, SourceItem][] = [
   [
     productHunt,
     {
       url: "https://example.com/item/6",
       title: "text 7",
-      // `published`; the entry's `updated` is the next day, when the feed was regenerated.
       publishedAt: Date.UTC(2026, 10, 22, 22, 44, 38),
       heat: null,
     },
@@ -36,9 +28,7 @@ const FIRST: [Adapter, SourceItem][] = [
     bluesky,
     {
       url: "https://example.com/item/4",
-      // The post's description: the feed has no titles.
       title: "text 5",
-      // "22 Nov 2026 06:20 +0000": no weekday, no seconds.
       publishedAt: Date.UTC(2026, 10, 22, 6, 20),
       heat: null,
     },
@@ -48,7 +38,6 @@ const FIRST: [Adapter, SourceItem][] = [
     {
       url: "https://example.com/item/15",
       title: "text 9",
-      // `published`, when it was asked; `updated` is its last activity.
       publishedAt: Date.UTC(2026, 10, 22, 20, 41, 18),
       heat: 47,
     },
@@ -156,7 +145,6 @@ More: https://example.com/a</description>
     const members = (group.members ?? []).map((m) => m.url);
     expect(members.length).toBeGreaterThan(1);
     expect(bluesky.urls(group, 0)).toEqual(members);
-    // One member answering with an error page throws for that URL only.
     const good = await fixture(bluesky);
     expect(() => bluesky.parse("<html>503</html>", members[0] ?? "")).toThrow(ParseError);
     expect(bluesky.parse(good, members[1] ?? "")).toHaveLength(5);

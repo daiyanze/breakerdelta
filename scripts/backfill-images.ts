@@ -1,42 +1,3 @@
-/**
- * `bun run images`: fill in the news images of the waves on the board
- * (ADR 0031), with the pipeline's own backfill
- * (`apps/pipeline/src/core/image-backfill.ts`).
- *
- * A run collects images only as it goes, so the waves already on the board
- * have none right after `newsImages` is turned on, or after any stretch in
- * which images were not collected. This command is the remedy. It runs the
- * backfill until the whole board has been passed, in one of two ways:
- *
- * - **Through the pipeline** (the default): it calls the pipeline's
- *   `/__images`, and the pipeline fetches and writes (invariant 7), with
- *   the token that guards `/__tick` (`PROBE_TOKEN`, the same value the
- *   pipeline was given). `--url` falls back to `BD_PIPELINE_URL`.
- * - **On this machine, into D1** (`--d1`, ADR 0042): the same backfill
- *   code runs here. Pages are fetched from this machine, under the same
- *   rules and User-Agent as the pipeline's (`fetchPage`, `keepImage`,
- *   `checkImage`), and the database is the deployed one, read and written
- *   through the wrangler signed in here (`scripts/wrangler-d1.ts`). That
- *   handle writes an echo's `image_url`, `image_width` and `image_height`
- *   and nothing else. No token is needed. The one exception to the single
- *   writer (invariant 7), for the owner's machine.
- *
- * Usage:
- *   PROBE_TOKEN=<token> bun run images --url <the pipeline's address>
- *   PROBE_TOKEN=<token> bun run images            # local mode, 127.0.0.1:8787
- *   bun run images --d1                           # this machine into D1 (bd-content)
- *
- *   --limit <n>        pages per call (default: the pipeline's, `enrichPagesPerRun`)
- *   --from <n>         start at this position on the board (default 0, the tallest wave)
- *   --database <name>  with --d1: the database (default: `DB` in apps/pipeline/wrangler.jsonc)
- *   --local            with --d1: wrangler's local copy instead of the deployed database
- *   --dry-run          with --d1: fetch and check, but write nothing
- *
- * It prints positions and counts only, never a URL or fetched text
- * (invariant 6). Safe to run again: a wave that has an image is passed
- * over. Exit code 0 when the board's end was reached, 1 when a call failed,
- * 2 for a wrong invocation.
- */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -52,7 +13,6 @@ export interface Io {
   out(line: string): void;
   env: Record<string, string | undefined>;
   fetch: typeof fetch;
-  /** Runs wrangler, for `--d1`. */
   wrangler: Wrangler;
   now(): number;
 }
@@ -67,7 +27,6 @@ const defaultIo: Io = {
   now: () => Date.now(),
 };
 
-/** One call of the backfill from a position: its answer, or what went wrong. */
 type Call = (from: number) => Promise<ImageBackfillOutput | { error: string }>;
 
 const LOCAL = "http://127.0.0.1:8787";
@@ -78,7 +37,6 @@ const USAGE =
 const count = (value: string | undefined) =>
   value !== undefined && /^\d{1,6}$/.test(value) ? Number(value) : null;
 
-/** Runs the command; resolves to the exit code. */
 export async function main(argv: readonly string[], io: Io = defaultIo): Promise<number> {
   const { values } = parseArgs({
     args: [...argv],
@@ -149,7 +107,6 @@ export async function main(argv: readonly string[], io: Io = defaultIo): Promise
       `${step.slot} waves ${step.from + 1}-${upTo} of ${step.waves}: ` +
         `${step.filled} filled, ${step.pages} pages read (${step.failed} failed)`,
     );
-    // A call that fetched nothing and still asks for another would never end.
     if (step.next !== null && (step.pages === 0 || step.next <= from)) {
       io.out("the page budget is 0 (enrichPagesPerRun): nothing can be read.");
       return 1;
@@ -164,7 +121,6 @@ export async function main(argv: readonly string[], io: Io = defaultIo): Promise
   return 0;
 }
 
-/** The default: the pipeline's `/__images`, with `PROBE_TOKEN`. A string is a wrong invocation. */
 function pipelineCall(
   io: Io,
   address: string | undefined,
@@ -204,10 +160,6 @@ function pipelineCall(
   };
 }
 
-/**
- * `--d1` (ADR 0042): the backfill runs here, over the deployed database
- * through wrangler. Pages are fetched from this machine.
- */
 function d1Call(
   io: Io,
   opts: {
@@ -247,9 +199,6 @@ function d1Call(
         limit: opts.limit,
       });
     } catch (error) {
-      // Drizzle wraps the handle's error in one that lists the query's
-      // parameters, an image address among them (invariant 6): only the
-      // innermost message, the handle's own, is shown.
       let inner: unknown = error;
       while (inner instanceof Error && inner.cause instanceof Error) inner = inner.cause;
       return { error: inner instanceof Error ? inner.message : "the backfill failed" };

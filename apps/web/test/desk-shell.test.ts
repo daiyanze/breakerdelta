@@ -8,17 +8,10 @@ import { STRINGS } from "../src/core/strings/index.ts";
 const LANGS = ["en", "zh", "ja"] as const;
 type Tables = Record<(typeof LANGS)[number], Readonly<Record<string, string>>>;
 
-/** `design/strings/desk-shell.json`: the desk's approved strings, 61 in each language (the
- * strings no page shows any more are out). */
 const approved: Tables = await Bun.file(
   `${import.meta.dir}/../../../design/strings/desk-shell.json`,
 ).json();
 
-/**
- * Where the tables leave the approved strings: each is `desk.<its key>`,
- * the approved text as given, except that a sample value on the board (a
- * count, a date, `[ACCOUNT]`) may be a `{name}`.
- */
 function drift(tables: Tables): string[] {
   const slot = "(\\[[A-Z]+\\]|[^\\n]{0,8}\\d[^\\n]{0,8})";
   const out: string[] = [];
@@ -62,10 +55,8 @@ describe("the desk's approved strings (#139)", () => {
   });
 });
 
-/** Where `bun run local` serves the site: a loopback host, as the `local` method needs. */
 const LOCAL = "http://127.0.0.1:8788";
 
-/** A site with the desk set up by `vars`; `address` is the socket's, loopback by default. */
 function site(vars: DeskVars = {}) {
   const s = createSite(() => null, { desk: { vars, actions: null } });
   return (path: string, init: RequestInit = {}, address: string | null = "127.0.0.1") =>
@@ -78,13 +69,11 @@ const choose = (lang: string, origin = LOCAL): RequestInit => ({
   body: new URLSearchParams({ lang }).toString(),
 });
 
-/** Each tab's name and whether it is selected, in order. */
 const tabs = (html: string) =>
   [...html.matchAll(/<a role="tab"[^>]*aria-selected="(\w+)"[^>]*>([^<]*)</g)].map(
     ([, selected, name]) => `${name}${selected === "true" ? " (selected)" : ""}`,
   );
 
-/** The sign-in select's options, the picked one marked. */
 const methods = (html: string) =>
   [...html.matchAll(/<option value="(\w+)"( selected)?>/g)].map(
     ([, value, picked]) => `${value}${picked === undefined ? "" : " (picked)"}`,
@@ -104,7 +93,6 @@ describe("the desk shell (#139)", () => {
     );
     expect(methods(html)).toEqual(["local (picked)", "password", "access", "proxy"]);
     expect(html).toContain("Nobody signs in: the desk opens only in a browser");
-    // This machine has no sign-out.
     expect(html).not.toContain("/admin/sign-out");
   });
 
@@ -140,7 +128,6 @@ describe("the desk shell (#139)", () => {
       `bd_desk_lang=ja; Path=/admin; HttpOnly; SameSite=Strict; Max-Age=${365 * 24 * 60 * 60}`,
     );
     const cookie = set.split(";")[0] ?? "";
-    // The browser still asks for English.
     const html = await (
       await get("/admin", { headers: { cookie, "accept-language": "en" } })
     ).text();
@@ -181,7 +168,6 @@ describe("the desk shell (#139)", () => {
   });
 });
 
-/** The theme switch's island and its two names, as the bar draws it. */
 const themeSwitch = (toDark: string, toLight: string) =>
   `<span class="DeskBar-theme"><bd-island name="ThemeSwitch" props="{&quot;toDark&quot;:&quot;${toDark}&quot;,&quot;toLight&quot;:&quot;${toLight}&quot;}"><button type="button" class="ThemeSwitch">`;
 
@@ -213,10 +199,8 @@ describe("the desk's theme switch (#454)", () => {
     ] as const) {
       const res = await site(vars)(path);
       const html = await res.text();
-      // The same constant script as the site's, so one stored key holds on both.
       expect(html).toContain(`<script>${THEME_SCRIPT}</script>`);
       expect(html).toContain('<script type="module" src="/client/loader.js">');
-      // No inline handler: the island binds its click in the browser.
       expect(html).not.toMatch(/\son[a-z]+=/);
       const policy = res.headers.get("content-security-policy") ?? "";
       const scripts = policy.split(";").find((p) => p.trim().startsWith("script-src "));

@@ -1,7 +1,3 @@
-/**
- * The fixture sets, one JSON file per read model. Data is validated by the
- * query layer on every read and by `contract.test.ts`.
- */
 import busyDeskCorrTopics from "../sets/busy/desk-correction-topics.json" with { type: "json" };
 import busyDeskCorrections from "../sets/busy/desk-corrections.json" with { type: "json" };
 import busyDeskMail from "../sets/busy/desk-mail.json" with { type: "json" };
@@ -46,7 +42,6 @@ import quietSources from "../sets/quiet/sources.json" with { type: "json" };
 import quietTopics from "../sets/quiet/topics.json" with { type: "json" };
 import quietWavesFormed from "../sets/quiet/waves-formed.json" with { type: "json" };
 
-/** Raw JSON per set. Keys of map files are slot, day, slug, group id, query or card key. */
 export const RAW_SETS = {
   busy: {
     deskCorrectionTopics: busyDeskCorrTopics,

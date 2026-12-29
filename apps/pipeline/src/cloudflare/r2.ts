@@ -1,4 +1,3 @@
-/** The Blobs port on Cloudflare R2. */
 import type { Blobs } from "@bd/ports";
 
 export function r2Blobs(bucket: R2Bucket): Blobs {

@@ -1,41 +1,3 @@
-/**
- * The desk's topic corrections (#77): merge, split, rename and reassign.
- * Each is one batch that makes the change, writes its `topic_edits` rows
- * (`docs/schema.md`) and its `desk_audit` row, so no correction goes
- * unaudited. A batch is one transaction: a refused write leaves every table
- * as it was.
- *
- * - **Merge** `from` into `into`: every echo of `from` moves to `into`, one
- *   `topic_edits` row per echo (`topic_id` the survivor, `other_topic_id`
- *   `from`); `from` keeps its row with `merged_into` and `merged_at`, so its
- *   slug redirects (the site's `topic()` query follows it). The survivor's
- *   state and dates are `mergedTopicStatus` of `@bd/core` (invariant 1):
- *   the earlier formation date of the two (owner's rule, 2026-11-20).
- *   `from`'s name and aliases become the survivor's aliases.
- * - **Split** `echoIds` out of `topicId`: a new topic (an echo topic, named
- *   `name` or else after the first echo moved) takes them; one row per echo
- *   (`topic_id` the topic left in place, `other_topic_id` the new one).
- * - **Rename**: `topics.name`, the shortlist's name, never shown; the old
- *   name becomes an alias. The slug stays: it is stable once given.
- * - **Reassign** one echo to `topicId`: one row (`other_topic_id` the
- *   echo's topic before, null when it had none).
- * - **Restore** echoes the belonging check found not to be in `topicId`'s
- *   story (ADR 0047): `echo_checks.restored_at`, and for each one no longer
- *   in the topic the same move and row as a reassign.
- *
- * **Recount.** After a merge, split or reassign, the compute step runs again
- * for the latest slot whose compute finished, with the settings that slot
- * was computed with (a change saved since takes effect from the next run,
- * #75), so that run's points (height, rank, counts, state) and the topics'
- * states and dates are what a run gives for the echoes as they are now,
- * every number and state from radar through `@bd/core` (invariant 1). The recount is a second write after the correction's
- * batch: if it fails, the correction stays saved, the action throws, and
- * the next run computes the slot after it anyway. Before that,
- * a merge drops `from`'s point of that slot: it has no echoes left and no
- * page, and its stale rank would stand beside the survivor's. Without a
- * finished run there is nothing to recount; the next run computes as usual.
- */
-
 import type { Settings } from "@bd/contracts";
 import { mergedTopicStatus } from "@bd/core";
 import {
@@ -80,14 +42,9 @@ interface LiveTopic {
   state: "echo" | "up" | "flat";
   formedAt: number | null;
   wentFlatAt: number | null;
-  /**
-   * Set on a topic imported from before 1.0 (ADR 0029). Merge, split and
-   * reassign refuse it: its echoes and state come from the import.
-   */
   imported: boolean;
 }
 
-/** The topic, when it exists and was not merged away. */
 async function liveTopic(db: Db, id: string): Promise<LiveTopic | null> {
   const row = await db
     .select({
@@ -129,13 +86,6 @@ async function send(db: Db, writes: Write[]): Promise<void> {
   if (first) await db.batch([first, ...rest]);
 }
 
-/**
- * The latest slot whose compute step finished, with the settings it was
- * computed with: the `settings_history` row in effect when the step
- * finished (the step reads the settings once, at its start; a change saved
- * while it ran would be taken for its own, a window of one step). Null
- * before any run.
- */
 async function latestComputed(db: Db): Promise<{ slot: string; settings: Settings } | null> {
   const row = await db
     .select({ slot: runSteps.slot, finishedAt: runSteps.finishedAt })
@@ -152,15 +102,10 @@ async function latestComputed(db: Db): Promise<{ slot: string; settings: Setting
     .orderBy(desc(settingsHistory.changedAt), desc(settingsHistory.id))
     .limit(1)
     .get();
-  // A compute step seeds the settings before it finishes, so a row is there;
-  // without one (no settings were ever stored), the defaults are in effect.
   const settings = history ? parseStored(history.json) : await peekSettings(db);
   return { slot: row.slot, settings };
 }
 
-/**
- * Runs the compute step again for the slot, with the settings it ran with.
- */
 async function recount(
   db: Db,
   run: { slot: string; settings: Settings },
@@ -193,8 +138,6 @@ export function createTopicCorrections(db: Db, clock: Clock) {
         .from(echoes)
         .where(eq(echoes.topicId, from.id));
       const writes: Write[] = [
-        // One row per echo moved; one with no echo when it held none, so the
-        // merge itself is in the trail.
         db.run(sql`INSERT INTO topic_edits (kind, topic_id, other_topic_id, echo_id, detail, editor, at)
           SELECT 'merge', ${into.id}, ${from.id}, id, NULL, ${editor.id}, ${at}
           FROM echoes WHERE topic_id = ${from.id}
@@ -202,7 +145,6 @@ export function createTopicCorrections(db: Db, clock: Clock) {
           SELECT 'merge', ${into.id}, ${from.id}, NULL, NULL, ${editor.id}, ${at}
           WHERE NOT EXISTS (SELECT 1 FROM echoes WHERE topic_id = ${from.id})`),
         db.update(echoes).set({ topicId: into.id }).where(eq(echoes.topicId, from.id)),
-        // What the belonging check took out of `from` stays out of `into` (ADR 0047).
         db.run(sql`INSERT INTO echo_checks (topic_id, echo_id, slot, belongs, provider, model,
             prompt_version, at, removed_at)
           SELECT ${into.id}, c.echo_id, c.slot, 0, c.provider, c.model, c.prompt_version, c.at,
@@ -251,7 +193,6 @@ export function createTopicCorrections(db: Db, clock: Clock) {
         .where(eq(echoes.topicId, topic.id))
         .orderBy(echoes.firstSeenAt, echoes.id);
       const out = held.filter((e) => ids.includes(e.id));
-      // Every echo named must be the topic's, and one must stay.
       if (out.length !== ids.length || out.length === held.length) return INVALID;
       const name = change.name?.trim() || out[0]?.title.trim() || topic.name;
       const at = clock.now();
@@ -388,7 +329,6 @@ export function createTopicCorrections(db: Db, clock: Clock) {
       const back = JSON.stringify(
         found.filter(([, now]) => now !== topic.id).map(([id, from]) => ({ id, from })),
       );
-      // The topics that change: this one, and those an echo comes back from.
       await send(db, [
         db.run(sql`UPDATE echo_checks SET restored_at = ${at}, restored_by = ${editor.id}
           WHERE topic_id = ${topic.id} AND echo_id IN (SELECT value FROM json_each(${all}))`),

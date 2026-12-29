@@ -10,10 +10,7 @@ import type {
 } from "@bd/contracts";
 import { alertEmail, monthlyEmail, morningEmail, weeklyEmail } from "./mail.ts";
 
-// #143: what the morning and weekly editions read, and the fact gate.
-
 const TZ = "UTC";
-/** Monday 23 November 2026, 08:00 UTC: a weekly send. */
 const MONDAY = Date.parse("2026-11-23T08:00:00Z");
 
 const row = (slug: string, height: number, extra: Partial<RankRow> = {}): RankRow => ({
@@ -58,7 +55,6 @@ function edition(
   };
 }
 
-/** Summaries: slug -> labels; a slug not listed has no summary. */
 function fake(
   byDay: Record<string, Edition>,
   summaries: Record<string, string[]> = {},
@@ -200,7 +196,6 @@ describe("the morning edition and the fact gate (issue 143)", () => {
       now,
       weeklyHref: "https://bd.test/w",
     });
-    // The second wave has a summary that may be shown; the third has none.
     expect(text).toContain("Summary body u");
     expect(text).not.toContain("Summary body v");
     expect(text).toContain("Height 120.");
@@ -419,12 +414,10 @@ describe("new launches in the morning edition (新品)", () => {
         { lang: "en", text: "A tool that does one thing; free to try." },
       ]),
       launch("l2", "2026-11-19T08:00:00Z"),
-      // More than a day before the edition: mailed the day before.
       launch("l3", "2026-11-19T06:00:00Z"),
     ]);
     expect(text).toContain("New launches");
     expect(text).toContain("Product Hunt. On 2 launch sites.");
-    // The line on what it is (ADR 0045), in the reader's language.
     expect(text).toContain("A tool that does one thing; free to try.");
     expect(text).toContain("Launch l2: a tool to try");
     expect(text).not.toContain("Launch l3");
@@ -554,7 +547,6 @@ describe("the monthly edition (ADR 0040)", () => {
     expect(mail.text).toContain("Guide paragraph one.");
     expect(mail.text).toContain("Model headline of a");
     expect(mail.text).toContain("Formed this month. Peaked November 12.");
-    // b has no published summary: named by its first source's headline (#83 gate).
     expect(mail.text).toContain("Source headline of b");
     expect(mail.html).toContain("https://bd.test/reports/monthly/2026-11");
   });
@@ -635,7 +627,6 @@ describe("the wave alert (ADR 0041)", () => {
     expect(mail.text).toContain("New waves in Models");
     expect(mail.text).toContain("Waves you follow are rising");
     expect(mail.text).not.toContain("Corrected");
-    // b has no published summary: named by its first source's headline.
     expect(mail.text).toContain("Source headline of b");
     expect(mail.html).toContain("https://bd.test/subscription?token=t");
   });

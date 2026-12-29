@@ -1,11 +1,3 @@
-/**
- * The site's interface strings in English, the reference language (design
- * system "文字"). Its keys are every key: `zh.ts` and `ja.ts` are typed
- * `Table`, so a key missing there, or one this file does not have, fails
- * the type check, and `strings.test.ts` fails on it as well (#107).
- *
- * `{name}` is a value the page fills in; each language uses the same names.
- */
 export const en = {
   "front.name": "Front page",
   "empty.title": "No waves yet.",
@@ -244,9 +236,6 @@ export const en = {
   "sources.started.note":
     "First-hand sources. A story that begins here is an echo until someone else picks it up.",
   "sources.spread.name": "Where they spread",
-  // Board 16 says "it becomes a wave"; one relaying source alone does not
-  // make a wave (it takes the threshold's count of independent sources), so
-  // the text says it counts toward one (#136).
   "sources.spread.note":
     "Relaying sources. When one of these carries a story from a first-hand source, it counts toward a wave.",
   "sources.status.reporting": "Healthy",
@@ -571,7 +560,6 @@ export const en = {
   "about.open.mail.text": "One message with the new waves.",
   "footer.copyright": "© {year} Breaker Delta",
   "footer.open": "Breaker Delta is open source.",
-  // The beat menu and "Sister beats" (#491, ADR 0026 section 11).
   "beats.heading": "Beats",
   "beats.label": "Beat: {beat}",
   "beats.here": "You are here",
@@ -1154,7 +1142,6 @@ export const en = {
   "desktab.useDefaultsN":
     "Sets the grouping and summary chains to the ones this version ships. No key is tested.",
   "desk.settings.chains": "The default model chains are set. The next run uses them.",
-  // The desk's Mail tab (#156): design/strings/desk-mail.json and the reviewed table.
   "mail.nx": "The next edition",
   "mail.nxd":
     "Editions are written from the edition’s data at the moment they are sent. Nobody composes them.",
@@ -1352,5 +1339,4 @@ export const en = {
 
 export type StringKey = keyof typeof en;
 
-/** One language's table: every key, each a string. */
 export type Table = { readonly [K in StringKey]: string };

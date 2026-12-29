@@ -1,5 +1,4 @@
 /** @jsxImportSource dicranum */
-/** Visit counters (issue 155): the desk's Settings rows and what a public page loads. */
 import { describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
 import type { DeskActions } from "@bd/ports";
@@ -37,7 +36,6 @@ function desk() {
   } as unknown as DeskActions;
   const site = createSite(() => null, { desk: { vars: {}, actions } });
   const post = (fields: Record<string, string>) => {
-    // The languages as they are, so only the counters change.
     const body = new URLSearchParams({ version: "v1", groups: "", ...fields });
     for (const l of DEFAULTS.languages) if (l !== "en") body.append("languages", l);
     return site.fetch(

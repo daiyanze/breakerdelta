@@ -1,7 +1,3 @@
-/**
- * App Store charts (`app_store`): Apple's top free iPhone apps in the US,
- * from the marketing tools RSS API (JSON). A chart has no count, so heat is null.
- */
 import { type Adapter, ParseError, type SourceItem } from "../adapter.ts";
 import { cleanText, isWebUrl, parseDate, parseJson, records } from "../parse.ts";
 
@@ -9,7 +5,6 @@ function app(a: Record<string, unknown>): SourceItem | null {
   const url = cleanText(a.url);
   const title = cleanText(a.name);
   if (!isWebUrl(url) || title === "") return null;
-  // The app's first release, not the day it entered the chart.
   return { url, title, publishedAt: parseDate(a.releaseDate), heat: null };
 }
 

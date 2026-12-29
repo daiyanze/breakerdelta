@@ -1,7 +1,3 @@
-/**
- * Editions: one finished run's time slot read back from `runs` and
- * `wave_points` (ADR 0015). Nothing here assumes a 60-minute interval.
- */
 import {
   EDITION_SUMMARIES,
   type Edition,
@@ -23,38 +19,24 @@ import { launchesAt } from "./launches.ts";
 import { addDays, clockOf, dayOf, dayRange, instant } from "./time.ts";
 import { hasEchoes, namesOf, summaryBodies, type Wave, wavesAt } from "./waves.ts";
 
-/**
- * The sea state of a run: the design's rule (`design/system/README.md`,
- * #109). `@bd/fixtures/contract` holds the same one (`seaStateFor`), and its
- * edition check fails when the two differ.
- */
 export function seaState(formedToday: number): Edition["seaState"] {
   if (formedToday >= 4) return "choppy";
   return formedToday >= 2 ? "moderate" : "calm";
 }
 
-/** The start of the slot after the one `now` is in. */
 export const nextSlotStart = (now: number, intervalMinutes: number) =>
   slotStart(slotId(now, intervalMinutes)) + intervalMinutes * 60_000;
 
 const HOUR_MS = 3_600_000;
 
-/** Bars on a small paper: the number the read contract fixes (`EditionSlot.top`). */
 const BARS = 3;
 
-/**
- * The days whose editions are offered by the site's calendar, newest first:
- * the `editionDays` setting's number of them, today included (ADR 0015). A
- * limit on what the site offers (#144); retention keeps runs at least this
- * long, plus the days `trendHours` reaches back (#459).
- */
 async function offeredDays(ctx: QueryContext): Promise<string[]> {
   const { timeZone, editionDays } = await ctx.settings();
   const today = dayOf(ctx.now, timeZone);
   return Array.from({ length: editionDays }, (_, i) => addDays(today, -i));
 }
 
-/** The runs of the slots in [from, to), in order, finished or not. */
 async function runsIn(ctx: QueryContext, from: number, to: number) {
   return ctx.db
     .select({ slot: runs.slot, status: runs.status })
@@ -63,7 +45,6 @@ async function runsIn(ctx: QueryContext, from: number, to: number) {
     .orderBy(asc(runs.slot));
 }
 
-/** Each wave's heights at the finished runs of the `trendHours` up to `slot`, both ends included, oldest first. */
 async function trends(ctx: QueryContext, slot: string, ids: readonly string[]) {
   const { trendHours } = await ctx.settings();
   const from = slotId(slotStart(slot) - trendHours * HOUR_MS, 1);
@@ -82,21 +63,12 @@ async function trends(ctx: QueryContext, slot: string, ids: readonly string[]) {
   return out;
 }
 
-/**
- * One run's edition. A slot id is its date and its time (`editionList` gives
- * a day's). Only a finished run of the offered days is one: null, "not
- * found", for any other slot. With no slot it is the latest finished run,
- * null before the first and when that is older than the offered days.
- */
 export async function edition(
   ctx: QueryContext,
   opts: { slot?: string } = {},
 ): Promise<Edition | null> {
   const slot = opts.slot ?? (await ctx.board());
   if (slot === null) return null;
-  // Statements that do not need each other's rows go out together (#514): on
-  // Cloudflare each one is a round trip to D1, so a page's time is the
-  // length of its longest chain of statements, not their number.
   const [run, { timeZone }, offered] = await Promise.all([
     ctx.db
       .select({ slot: runs.slot })
@@ -110,7 +82,6 @@ export async function edition(
 
   const at = slotStart(slot);
   const today = dayOf(at, timeZone);
-  // A run dated ahead of the site's today is on no offered day, but not older.
   const older = offered.every((day) => today < day);
   if (older || (opts.slot !== undefined && !offered.includes(today))) return null;
   const time = (ms: number) => instant(ms, timeZone);
@@ -122,7 +93,6 @@ export async function edition(
     earlySignals(ctx, slot),
     launchesAt(ctx, slot, new Map(waves.map((w) => [w.id, w.slug]))),
     eventFactsAt(ctx, slot, ids),
-    // The waves a front page shows as tiles; the rest carry none.
     summaryBodies(ctx, slot, ids.slice(0, EDITION_SUMMARIES)),
   ]);
   const named = (w: Wave) => ({
@@ -173,10 +143,6 @@ export async function edition(
   };
 }
 
-/**
- * The waves up at each of `slots`: how many, and the three tallest. The same
- * waves as `edition`'s ranking: up, ever formed, with an echo and a name.
- */
 async function barsOf(ctx: QueryContext, slots: readonly string[], day: string) {
   const { timeZone } = await ctx.settings();
   type Row = [string, string, number, number];
@@ -192,7 +158,6 @@ async function barsOf(ctx: QueryContext, slots: readonly string[], day: string) 
   >();
   const last = [...slots].sort().at(-1);
   if (last === undefined) return out;
-  // A topic is named by the rows that named it at any of the day's runs.
   const names = await namesOf(ctx, last, [...new Set(rows.map(([, id]) => id))]);
   for (const [slot, id, height, formedAt] of rows) {
     if (!names.has(id)) continue;
@@ -206,13 +171,6 @@ async function barsOf(ctx: QueryContext, slots: readonly string[], day: string) 
   return out;
 }
 
-/**
- * The slots the site had in [from, to): those of each interval while it was
- * the setting. Every settings change is in `settings_history` (#19), and a
- * tick takes its slot from the settings as they are then, so a shorter or
- * longer interval does not rewrite the slots before it. Before the first
- * stored change, and with none, the earliest known interval holds.
- */
 async function slotsIn(ctx: QueryContext, from: number, to: number): Promise<string[]> {
   const current = (await ctx.settings()).runIntervalMinutes;
   const rows = await ctx.db
@@ -223,8 +181,6 @@ async function slotsIn(ctx: QueryContext, from: number, to: number): Promise<str
     .from(settingsHistory)
     .where(lt(settingsHistory.changedAt, to))
     .orderBy(asc(settingsHistory.changedAt), asc(settingsHistory.id));
-  // A row written before the key existed had its default; one whose value
-  // the schema no longer takes says nothing, so the interval before it holds.
   const stored = rows.flatMap(({ at, interval }) => {
     const read = SettingsSchema.shape.runIntervalMinutes.safeParse(interval ?? undefined);
     return read.success ? [{ at, interval: read.data }] : [];
@@ -235,7 +191,6 @@ async function slotsIn(ctx: QueryContext, from: number, to: number): Promise<str
     const step = interval * 60_000;
     const begin = i === 0 ? from : Math.max(from, at);
     const end = Math.min(to, periods[i + 1]?.at ?? to);
-    // The slot `begin` falls in counts: a tick then would have run it.
     for (let ms = Math.floor(begin / step) * step; ms < end; ms += step) {
       if (ms >= from) out.add(slotId(ms, interval));
     }
@@ -243,7 +198,6 @@ async function slotsIn(ctx: QueryContext, from: number, to: number): Promise<str
   return [...out];
 }
 
-/** Today when `day` is omitted. Null for a day that is not offered. */
 export async function editionList(
   ctx: QueryContext,
   opts: { day?: string } = {},
@@ -257,7 +211,6 @@ export async function editionList(
   const { from } = dayRange(days.at(-1) ?? today, timeZone);
   const nowSlot = slotId(ctx.now, runIntervalMinutes);
   const range = dayRange(day, timeZone);
-  // None of these needs another's rows, so they are read together (#514).
   const [stored, first, failed, daySlots] = await Promise.all([
     runsIn(ctx, from, dayRange(today, timeZone).to),
     ctx.db
@@ -275,8 +228,6 @@ export async function editionList(
   const exists = new Set(done.map((s) => dayOf(slotStart(s), timeZone)));
   const oldest = first?.slot ?? nowSlot;
 
-  // Every slot of the day, and every run in it on none of them, from the
-  // site's first run on.
   const slots = new Set(
     stored.map((r) => r.slot).filter((s) => dayOf(slotStart(s), timeZone) === day),
   );
@@ -291,7 +242,6 @@ export async function editionList(
   );
   const status = (slot: string) => {
     if (printed.has(slot)) return "printed" as const;
-    // By the clock: a slot of an earlier interval can start after `nowSlot`.
     if (slotStart(slot) > ctx.now || (slot === nowSlot && failed === undefined))
       return "upcoming" as const;
     return "missed" as const;
@@ -309,10 +259,8 @@ export async function editionList(
   };
 }
 
-/** A visit counter's ID when it is switched on with one (#155), else null. */
 const counting = (on: boolean, id: string): string | null => (on && id !== "" ? id : null);
 
-/** The settings the privacy page states (#467); `newsImages` adds its line on images (ADR 0031). */
 const PRIVACY_KEYS = [
   "unsubscribedDeleteDays",
   "pendingDeleteHours",
@@ -320,12 +268,6 @@ const PRIVACY_KEYS = [
   "newsImages",
 ] as const;
 
-/**
- * When a value the privacy page states last changed: the latest history row
- * whose values differ from the row before it. A row written before a key
- * existed had its default, and so does a value the schema no longer takes.
- * The first row, the seed of the defaults, changed nothing.
- */
 async function privacyChangedAt(ctx: QueryContext, timeZone: string): Promise<string | null> {
   const rows = await ctx.db
     .select({
@@ -358,7 +300,6 @@ async function privacyChangedAt(ctx: QueryContext, timeZone: string): Promise<st
 }
 
 export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
-  // Together, as in `edition` (#514).
   const [s, slot, summariesEnabled] = await Promise.all([
     ctx.settings(),
     ctx.board(),
@@ -393,9 +334,6 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     siteSharedCacheSeconds: s.siteSharedCacheSeconds,
     apiRateLimit: s.apiRateLimit,
     summariesEnabled,
-    // On once the editor chooses a delivery method and a sender (#157). The
-    // site cannot see the method's credentials; without them the pipeline
-    // sends nothing and stores no new address while the method is off.
     mail: { enabled: s.mailDelivery !== "off" && s.mailFromAddress !== "" },
     sisterBeats: s.sisterBeats,
     beatsDirectory: s.beatsDirectory,

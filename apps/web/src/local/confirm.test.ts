@@ -4,10 +4,6 @@ import { createFixtureReadQueries } from "@bd/fixtures";
 import { confirmedPage, expiredPage, sentPage } from "../core/pages/confirm.tsx";
 import { type RouteContext, respond } from "../core/routes.ts";
 
-// The confirm email's landing pages (issue 148, boards 36 to 38), rendered
-// as the routes of `subscribe.ts` (#81, `subscribe.test.ts`) render them.
-// The site core cannot import fixtures (check-deps), so they are checked here.
-
 const queries = createFixtureReadQueries("busy");
 
 function ctx(lang: Language = "en", path = "/confirm?token=t"): RouteContext {
@@ -49,7 +45,6 @@ describe("the confirm landing pages, issue 148", () => {
       '<form class="MailAnswer-action" method="post" action="/subscription/weekly"><input type="hidden" name="token" value="tok-1"><button type="submit" class="btn">Switch to weekly</button></form>',
     );
     expect(body).toContain('<a class="MailAnswer-home" href="/">Go to the front page</a>');
-    // The site's masthead and footer are around it.
     expect(text.indexOf('class="LandingNameplate')).toBeLessThan(text.indexOf("<main"));
     expect(text.indexOf('class="Footer')).toBeGreaterThan(text.indexOf("</main>"));
   });

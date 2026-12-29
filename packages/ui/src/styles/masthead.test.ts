@@ -2,13 +2,11 @@ import { describe, expect, test } from "bun:test";
 import { cssRules, normalize, parseCss } from "./css.ts";
 import { CSS_FILES } from "./index.ts";
 
-// The masthead's rules (#110), read from its file as `uiCss()` holds it.
 const file = CSS_FILES.find((f) => f.path === "patterns/Masthead/Masthead.css");
 const rules = cssRules(parseCss(file?.text ?? ""));
 const WIDE = "(min-width: 960px)";
 const MOVING = "(prefers-reduced-motion: no-preference)";
 
-/** The declarations of `selector`, outside any media query or inside `media`, normalized. */
 function decls(selector: string, media?: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const r of rules) {
@@ -32,8 +30,6 @@ describe("the masthead's stylesheet", () => {
     );
   });
 
-  // The sheet-wide rule (every animation waits for motion) is `styles.test.ts`;
-  // here, which parts move and where the boat rests when nothing does.
   test("the wave and the boat move only when motion is allowed; at rest the boat is in view", () => {
     const moving = rules
       .filter((r) => r.declarations.some(([p]) => p.startsWith("animation")))
@@ -57,8 +53,6 @@ describe("the masthead's stylesheet", () => {
 
   test("a site name too long for a line wraps, so nothing scrolls sideways", () => {
     const wraps = (p: string) => rules.flatMap((r) => r.declarations.filter(([q]) => q === p));
-    // Only the edition's line (cut with an ellipsis) and the search entry's
-    // hidden label keep to one line; the name and the navigation wrap.
     expect(
       rules.filter((r) => r.declarations.some(([q]) => q === "white-space")).map((r) => r.selector),
     ).toEqual([".Masthead-edition-text"]);
@@ -76,7 +70,6 @@ describe("the masthead's stylesheet", () => {
       "overflow-x": "auto",
     });
     expect(decls(nav, WIDE)).toMatchObject({ order: "0", "overflow-x": "visible" });
-    // The action follows the navigation on its line, a touch target there.
     expect(decls(".Masthead[data-bar] .Masthead-action")).toEqual({
       order: "4",
       "min-height": "var(--control-min-height)",
@@ -84,12 +77,10 @@ describe("the masthead's stylesheet", () => {
     expect(decls(".Masthead[data-bar] .Masthead-action", WIDE).order).toBe("0");
     expect(decls(".Masthead[data-bar] .Masthead-end").display).toBe("contents");
     expect(decls(".Masthead[data-bar] .Masthead-end", WIDE).display).toBe("flex");
-    // A link keeps its width in the row, and a phone's is a touch target.
     expect(decls(".Masthead[data-bar] .Masthead-link")).toEqual({
       flex: "none",
       "min-height": "var(--control-min-height)",
     });
-    // No rule under the row (owner, 2026-12-13: no rule between the site's sections).
     expect(decls(".Masthead[data-bar]")["border-bottom"]).toBeUndefined();
   });
 

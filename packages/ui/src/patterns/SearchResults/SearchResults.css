@@ -1,19 +1,9 @@
-/*
- * The search page's results (#142, boards 26 and 27). Each row is one link
- * that wraps: the text beside the wave's number, the source's name beside
- * an echo's or a source's text, and on phones the name above the text. A
- * hovered row underlines its title in `red`. Long words break inside the
- * row, so the page never scrolls sideways. The markup is
- * `SearchResults.tsx`.
- */
 @layer patterns {
-  /* A column in the middle of the page, as wide as a story's text reads well (owner's prototype, 2026-12-28). */
   .SearchResults {
     max-width: var(--search-column);
     margin-inline: auto;
   }
 
-  /* A part of the results: its name in the section colour and its note on one line, under a double rule. */
   .SearchResults-part {
     margin-block-start: var(--space-5);
     padding-block-start: var(--space-3);
@@ -74,7 +64,6 @@
     min-width: 0;
   }
 
-  /* A wave's row never wraps: the numeral's gutter, then the text. */
   .SearchResults-row[data-kind="wave"] {
     flex-wrap: nowrap;
   }
@@ -83,7 +72,6 @@
     flex-basis: 0;
   }
 
-  /* An echo's or a source's name: above the text on phones, a column beside it from the breakpoint. */
   .SearchResults-source {
     flex: 0 0 100%;
     min-width: 0;
@@ -116,7 +104,6 @@
     }
   }
 
-  /* A wave that went flat: `ink-2` at the third tier's lighter weight (`headline-3`'s usage). */
   .SearchResults-flat {
     color: var(--ink-2);
 
@@ -138,7 +125,6 @@
     line-height: var(--type-small-line);
   }
 
-  /* The height stands before the headline, in a gutter at the left. */
   .SearchResults-number,
   .SearchResults-tag {
     order: -1;

@@ -1,4 +1,3 @@
-/** The news image backfill (ADR 0031): `backfillImages` and the `/__images` route. */
 import { describe, expect, test } from "bun:test";
 import { slotStart } from "@bd/core";
 import { drizzleOver } from "@bd/db";
@@ -7,11 +6,6 @@ import { backfillImages } from "../src/core/image-backfill.ts";
 import { changeSettings } from "../src/core/settings.ts";
 import { memoryBlobs, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
-/**
- * Hand-written pages on a reserved host, no fetched text (invariant 6):
- * `/og/...` offers an image, `/refuse/...` refuses previews, `/gone/...`
- * is a 404, anything else has no image.
- */
 function pages() {
   const log: { url: string; method: string }[] = [];
   const f = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -40,7 +34,6 @@ function setup() {
   const { db, sqlite } = migratedDatabase();
   const orm = drizzleOver(db);
   let n = 0;
-  /** A wave at `rank` in `slot`, one echo per path, in groups g0, g1, ... (or `groups`). */
   const wave = (id: string, rank: number, paths: string[], groups?: string[], slot = SLOT) => {
     sqlite.run(
       `INSERT OR IGNORE INTO topics (id, slug, name, state, created_at, formed_at)
@@ -104,7 +97,6 @@ describe("backfillImages", () => {
     t.sqlite.run(
       "INSERT INTO image_hides (topic_id, hidden, editor, at) VALUES ('hidden', 1, 'desk', 1)",
     );
-    // Not on the board: no rank in the latest slot.
     t.wave("flat", 7, ["/og/10"]);
     t.sqlite.run("UPDATE wave_points SET rank = NULL WHERE topic_id = 'flat'");
 
@@ -122,17 +114,14 @@ describe("backfillImages", () => {
       failed: 1,
       images: { kept: 2, refused: 1, failedCheck: 0 },
     });
-    // The first image found ends a wave: /og/3 is never read.
     expect(web.got()).toEqual(["/og/4", "/plain/1", "/og/2", "/plain/6", "/gone/7", "/refuse/8"]);
     expect(t.images()).toEqual([
       { id: "e2", image_url: "https://x.test/img/og/2.jpg", image_width: 1200, image_height: 630 },
       { id: "e4", image_url: "https://x.test/img/og/4.jpg", image_width: 1200, image_height: 630 },
       { id: "e5", image_url: "https://x.test/feed.jpg", image_width: null, image_height: null },
     ]);
-    // Counts and positions only: no address in the answer.
     expect(JSON.stringify(out)).not.toContain("x.test");
 
-    // A second call reads only the waves that still have none.
     const again = await backfillImages(t.orm, { fetch: pages().fetch, now: NOW });
     expect(again).toMatchObject({ had: 3, tried: 2, filled: 0, pages: 3 });
   });

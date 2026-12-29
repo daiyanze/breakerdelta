@@ -1,13 +1,7 @@
-/**
- * L49: ingest keeps an item's strings as copies, so a feed body can be
- * collected once parsed. A parser's strings are slices of the body; kept as
- * they are, 150 feeds of about half a megabyte held some 80 MB.
- */
 import { describe, expect, test } from "bun:test";
 import { own, ownItem } from "../src/core/ingest.ts";
 import { parseFeed } from "../src/sources/parse.ts";
 
-/** A feed of 60 items with CDATA text and long descriptions, about half a megabyte. */
 function feed(n: number): string {
   let items = "";
   for (let i = 0; i < 60; i++) {

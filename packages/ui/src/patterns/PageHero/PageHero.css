@@ -1,14 +1,3 @@
-/*
- * A page's header as a newspaper sets it (owner, 2026-12-27/28;
- * `design/newspaper/README.md`; before that #133,
- * `design/system/components/PageHero`): the title centred in the front
- * sheet's banner size, the explanation centred under it, and a double rule
- * that closes the head. One layout at every width;
- * only the type's size switches at the two-column breakpoint
- * (`TWO_COLUMNS_FROM`). A word wider than the header breaks, so it never
- * scrolls sideways. The values are the front sheet's (`--front-sheet-*`),
- * the story sheet's title measure and `PAGE_HERO`'s text sizes. The markup is `PageHero.tsx`.
- */
 @layer patterns {
   .PageHero {
     display: flex;

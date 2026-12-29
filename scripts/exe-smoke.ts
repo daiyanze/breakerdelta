@@ -1,21 +1,3 @@
-/**
- * Smoke test for the compiled executable (#270): build it with
- * `bun run build:local`, start it from an empty temporary folder, and fetch
- * pages from its site.
- *
- *   bun scripts/exe-smoke.ts <path>[=<text>] ...
- *
- * Each argument is a path, or `<path>=<text>` split at the first `=`: the
- * path must answer 200, and the body must hold the text. What to look for is
- * always in the arguments, so later issues reuse the script unchanged.
- *
- * The executable gets the environment `scripts/verify-local.ts` gives an
- * instance: fixture sources, the fake model and the `busy` fixture set, so
- * it fetches nothing real and calls no provider (invariant 6), and port 0
- * for each server, so it runs beside a `bun run local` on the default ports.
- * Its data folder (`BD_DATA_DIR`) is inside the temporary folder, which is
- * deleted after; without it the executable would use the user's data folder.
- */
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -26,7 +8,6 @@ export interface Expectation {
   text: string | null;
 }
 
-/** `<path>=<text>` split at the first `=`; a bare path expects only a 200. */
 export function parseExpectation(arg: string): Expectation {
   const at = arg.indexOf("=");
   return at === -1
@@ -34,7 +15,6 @@ export function parseExpectation(arg: string): Expectation {
     : { path: arg.slice(0, at), text: arg.slice(at + 1) };
 }
 
-/** What is wrong with one answer, or null. */
 export function judge(want: Expectation, status: number, body: string): string | null {
   if (status !== 200) return `answered ${status}, not 200`;
   if (want.text !== null && !body.includes(want.text)) return `does not hold "${want.text}"`;

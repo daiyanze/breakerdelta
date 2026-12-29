@@ -1,9 +1,3 @@
-/**
- * `@bd/ui/runtime` (ADR 0020, section 3): the document every page is, the
- * one function that turns it into HTML, `island` and `states` for the
- * catalog. The loader (`loader.ts`) is not exported: `@bd/ui/build` bundles
- * it for the browser.
- */
 export {
   CLIENT,
   cjkFontsHref,

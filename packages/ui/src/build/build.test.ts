@@ -11,7 +11,6 @@ const text = (path: string) => {
   if (file === undefined) throw new Error(`no client file ${path}`);
   return new TextDecoder().decode(file.body);
 };
-/** A static import statement (with or without names); a call to import() is dynamic. */
 const STATIC_IMPORT = /\bimport\s*(?:[{*"'`]|[\w$]+\s*(?:,|from))/;
 
 describe("buildClient (ADR 0020, section 11)", () => {
@@ -65,10 +64,7 @@ describe("buildClient (ADR 0020, section 11)", () => {
   test("the loader imports nothing up front: a page without an island loads it alone", () => {
     const loader = text("loader.js");
     expect(loader).not.toMatch(STATIC_IMPORT);
-    // dicranum and the island come by dynamic import, only for a <bd-island>.
     expect(loader).toMatch(/\bimport\(/);
-    // The minifier keeps the tag in a variable once the loader holds more
-    // than the element (issue 112), so the name and the call are read apart.
     expect(loader).toContain(`"${ISLAND_TAG}"`);
     expect(loader).toContain("customElements.define(");
   });
@@ -84,7 +80,6 @@ describe("buildClient (ADR 0020, section 11)", () => {
     const island = text("ThemeSwitch.island.js");
     expect(island).toMatch(/from"\.\/chunk-[a-z0-9]+\.js"/);
     for (const f of files.filter((f) => f.path.endsWith(".js"))) {
-      // The theme script is Document's alone; the switch only writes the choice.
       expect(text(f.path)).not.toContain("localStorage.getItem");
     }
   });

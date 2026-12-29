@@ -3,8 +3,6 @@ import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// scripts/cf.sh must never run wrangler without a well-formed token and account
-// ID (ADR 0019, L12, L13). A stub `bun` stands in for wrangler and reports what it received.
 const dir = mkdtempSync(join(tmpdir(), "cf-sh-"));
 const bin = join(dir, "bin");
 mkdirSync(bin);
@@ -61,7 +59,6 @@ describe("scripts/cf.sh", () => {
       `CLOUDFLARE_API_TOKEN=a\nCLOUDFLARE_API_TOKEN=b\nCLOUDFLARE_ACCOUNT_ID=${ACC}\n`,
     ],
     ["export prefixes", `export CLOUDFLARE_API_TOKEN=tok\nexport CLOUDFLARE_ACCOUNT_ID=${ACC}\n`],
-    // L13: a token in the account slot reached wrangler and was printed in a URL.
     [
       "a token stored as the account ID",
       "CLOUDFLARE_API_TOKEN=tok\nCLOUDFLARE_ACCOUNT_ID=cfat_abc123-x\n",
@@ -81,8 +78,6 @@ describe("scripts/cf.sh", () => {
       expect(r.code).toBe(1);
       expect(r.out).toBe("");
       expect(r.err).toContain("not running wrangler");
-      // The refusal never echoes a stored value. Short ones ("tok") are
-      // skipped: they occur in the message's own words.
       for (const v of file?.match(/=[^\r\n]{6,}/g) ?? []) {
         expect(r.err).not.toContain(v.slice(1));
       }

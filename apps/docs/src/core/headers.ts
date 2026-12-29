@@ -1,8 +1,3 @@
-/**
- * The headers every answer of the docs carries, as the site's
- * (`apps/web/src/core/site.ts`, #411), without the visit counters' hosts:
- * the docs load nothing from another origin (ADR 0028).
- */
 import { THEME_SCRIPT_HASH } from "@bd/ui/runtime";
 
 const CONTENT_SECURITY_POLICY = [
@@ -26,10 +21,8 @@ export const BASELINE_HEADERS: Readonly<Record<string, string>> = {
   "content-security-policy": CONTENT_SECURITY_POLICY,
 };
 
-/** `llms.txt` named on every page, for an agent that reads headers (AgentReady AR-READ-06). */
 export const AGENT_LINK_HEADER = '</llms.txt>; rel="alternate"; type="text/markdown"';
 
-/** `res` with every baseline header it does not set itself, and on a page the agents' link. */
 export function withBaseline(res: Response): Response {
   const headers = new Headers(res.headers);
   for (const [name, value] of Object.entries(BASELINE_HEADERS)) {

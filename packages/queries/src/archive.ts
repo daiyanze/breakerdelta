@@ -1,16 +1,8 @@
-/**
- * The archive before 1.0 (ADR 0029, item 9): the old editions the import
- * brought in, by day in the site's time zone. An old edition is a slot of
- * the import's published summaries (`writer = 'pre-1.0'`); its entries are
- * the imported topics with a summary at that slot, titled by that summary's
- * own texts. Nothing measured is read.
- */
 import { ARCHIVE_DAY_LEADS, type Archive, type LocalizedText } from "@bd/contracts";
 import { sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { dayOf, instant } from "./time.ts";
 
-/** The writer of the import's summaries (ADR 0029). */
 const LEGACY_WRITER = "pre-1.0";
 const LANGS = new Set(["en", "zh", "ja"]);
 
@@ -38,7 +30,6 @@ export async function archive(
   const day = opts.day ?? [...counts.keys()].sort().at(-1);
   if (day === undefined || !counts.has(day)) return null;
 
-  // Each day's first few rows, for the list of days; the shown day's rows whole.
   const leading = new Map<string, string[]>();
   for (const [id, , , at] of rows) {
     const list = leading.get(dayOf(at, timeZone)) ?? [];

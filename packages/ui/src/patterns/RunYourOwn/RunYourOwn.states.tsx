@@ -2,11 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { RunYourOwn } from "./RunYourOwn.tsx";
 
-// Board 09's text, with the command the repository's README gives in place
-// of the board's "[INSTALL COMMAND]", and the site's Chinese and Japanese.
-// The text's length sets where the links fall, so long text and each
-// language are states (ADR 0020, section 12); so is a way without a
-// command. The hrefs are samples.
 const REPOSITORY = "https://github.com/daiyanze/breakerdelta";
 
 export default states(RunYourOwn, {

@@ -1,8 +1,3 @@
-/**
- * The landing page's strings in English (ADR 0026, section 6; #482). Keys without
- * `landing.` are the site's own (`apps/web/src/core/strings/en.ts`), word for word;
- * `test/strings.test.ts` keeps them so.
- */
 export const en = {
   "skip.main": "Skip to content",
   "notFound.page": "Not found",

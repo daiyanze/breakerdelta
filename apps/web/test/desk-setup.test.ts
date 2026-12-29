@@ -1,4 +1,3 @@
-/** First-run setup on the site (#153): what /admin shows until it is finished, and its forms. */
 import { describe, expect, test } from "bun:test";
 import type {
   DeskActions,
@@ -204,7 +203,6 @@ describe("first-run setup (#153)", () => {
     expect(html).toContain("Step 2 of 5");
     expect(html).toContain('action="/admin/setup/name"');
     expect(html).toContain('name="name"');
-    // The steps after it are not open yet.
     expect(html).not.toContain('action="/admin/setup/summaries"');
   });
 

@@ -1,4 +1,3 @@
-/** Every adapter, by fetch group id. A group without an entry is not fetched yet. */
 import type { Adapter } from "../adapter.ts";
 import { appStore } from "./app-store.ts";
 import { arxiv } from "./arxiv.ts";

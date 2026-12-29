@@ -1,4 +1,3 @@
-/** The site's interface strings in Japanese. Keys and `{names}`: `en.ts`. */
 import type { Table } from "./en.ts";
 
 export const ja: Table = {
@@ -1140,7 +1139,6 @@ export const ja: Table = {
   "desktab.useDefaultsN":
     "分類と要約のチェーンを、このバージョンの既定に戻します。キーのテストはしません。",
   "desk.settings.chains": "既定のモデルチェーンにしました。次の実行から使います。",
-  // The desk's Mail tab (#156): design/strings/desk-mail.json and the reviewed table.
   "mail.nx": "次の号",
   "mail.nxd": "各号のメールは、送信時点のデータから自動で作られます。手で書く必要はありません。",
   "mail.pv": "プレビュー",

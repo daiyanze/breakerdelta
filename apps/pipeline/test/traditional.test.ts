@@ -1,4 +1,3 @@
-/** Traditional Chinese rows beside the Simplified ones (ADR 0032). */
 import { describe, expect, test } from "bun:test";
 import { drizzleOver } from "@bd/db";
 import type { StepContext } from "../src/core/runner.ts";
@@ -74,7 +73,6 @@ describe("the traditional step", () => {
       ),
     ).toEqual([
       { summary_id: "s1", lang: "zh-Hant", title: "晶片", body: "晶片。" },
-      // A Traditional row already there is never written over (invariant 4).
       { summary_id: "s2", lang: "zh-Hant", title: "軟體（已有）", body: "軟體（已有）。" },
     ]);
     expect(t.all("SELECT * FROM correction_texts WHERE lang = 'zh-Hant'")).toEqual([

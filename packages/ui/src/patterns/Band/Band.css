@@ -1,22 +1,3 @@
-/*
- * The band (issue #106, design system "版式"): a narrow left rail with the
- * italic section name, and a right column with the content. Phones get one
- * column, the rail as a heading above the content; from the two-column
- * breakpoint (`TWO_COLUMNS_FROM`) two columns and a sticky rail. The markup
- * is `Band.tsx`.
- *
- * A band with a link (`data-link`, #123) ends with it: after the content on
- * phones (board 02), under the note on desktop (board 01), where the content
- * spans both rows. Its rail is not sticky there, so it never slides over
- * the link. A highlighted name sits on `sun`, the design system's
- * "栏目名高亮".
- *
- * A rail with a drawing (`data-art`, #130): at the heading's right on phones
- * ("小插画缩小后放在标题右侧"), under it on desktop. The drawing's own styles
- * are its component's. With a link as well (#124), on desktop the rail's two
- * parts are laid out with the band's others: heading, link, drawing, as on
- * board 01.
- */
 @layer patterns {
   :root {
     --band-space: var(--space-7);
@@ -39,13 +20,6 @@
       column-gap: var(--space-8);
     }
   }
-
-  /*
-   * No rule between a page's sections (owner, 2026-12-13, the whole site),
-   * and no strip of another colour or wave for an edge either (owner,
-   * 2026-12-19): every band lies on `paper`, and the space above and below
-   * it (`--band-space`) is what tells one section from the next.
-   */
 
   .Band-rail {
     display: flex;
@@ -120,19 +94,11 @@
   .Band-body {
     min-width: 0;
 
-    /* The content's first line lines up with the section name. */
     & > :first-child {
       margin-top: 0;
     }
   }
 
-  /*
-   * The front page's band (#120, "头版区例外：内容在左，索引在右"): the
-   * content on the left, the aside (the index) in a right rail at most
-   * `rail` wide and as tall as the content, not sticky. On phones the aside
-   * comes under the content. The name is read out, not shown: it covers the
-   * band and is clipped to nothing, as boards 01 and 02 show no name.
-   */
   .Band[data-variant="front"] {
     position: relative;
     row-gap: var(--space-6);
@@ -151,12 +117,6 @@
     }
   }
 
-  /*
-   * A wide band (front page redesign, 2026-12): one column at every width.
-   * The rail is a heading above the content, the name, the note and what
-   * the page adds after it (`rail`: the tide table's ranges) on one line
-   * from 960px, and it does not stick.
-   */
   .Band[data-variant="wide"] {
     @media (min-width: 960px) {
       grid-template-columns: minmax(0, 1fr);
@@ -172,7 +132,6 @@
       }
     }
 
-    /* On that line only the note gives way: the name and what follows the note keep their width. */
     & > .Band-rail > :not(.Band-note) {
       @media (min-width: 960px) {
         flex: none;
@@ -186,13 +145,6 @@
     min-width: 0;
   }
 
-  /*
-   * The front band's third part (front page redesign, 2026-12): the index.
-   * On phones it comes last. From 960px it is under the aside in the right
-   * rail, the content beside both. From 1200px the band is three columns:
-   * this one on the left at 4/5 of `rail`, the content in the middle, the
-   * aside on the right, with `space-7` between them.
-   */
   .Band-start {
     display: flex;
     flex-direction: column;
@@ -300,11 +252,6 @@
     }
   }
 
-  /*
-   * On the newspaper (owner's prototype, 2026-12-28; `data-sheet` is the
-   * reader's pages): a band is a row of a page of text, a column in the
-   * middle under a thin rule, its name a small bold side heading.
-   */
   :root[data-sheet] {
     --band-space: var(--space-5);
     --band-name-size: var(--front-sheet-sub);

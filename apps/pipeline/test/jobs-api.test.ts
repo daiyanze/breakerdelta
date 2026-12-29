@@ -1,11 +1,3 @@
-/**
- * The jobs API (ADR 0025, decision 4; #457) and the queue alerts (decision
- * 7): `/__jobs` exists only with `BD_JOBS_TOKEN`, hands out pending jobs of
- * the current prompt version, records valid polls, and accepts one answer
- * or failure per job, under its own blob key. The requests are made-up
- * headlines, not fetched text (invariant 6); the token is an obviously
- * fake value.
- */
 import { describe, expect, test } from "bun:test";
 import { QUEUE_URL } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
@@ -319,7 +311,6 @@ describe("queue alerts", () => {
       { kind: "queue-silent", lastPollAt: NOW, promptVersion: t.version, since: NOW + 30 * MINUTE },
     ]);
     expect(alertKey(late[0] as never)).toBe(`queue-silent:${t.version}:${NOW}`);
-    // A new prompt version the runner has not caught up with is a new alert.
     const newer = await alerts(t.orm, NOW + 31 * MINUTE, on, {
       ...input,
       promptVersion: "summarize-v9",
@@ -344,7 +335,6 @@ describe("queue alerts", () => {
     expect(found).toEqual([
       { kind: "queue-misses", day: "20261119", missed: 3, ended: 4, since: NOW + MINUTE },
     ]);
-    // Half or fewer: none.
     const id = await t.job("t9");
     t.sqlite.run("UPDATE model_jobs SET status = 'used' WHERE id = ?1", [id]);
     const again = await t.job("t10");

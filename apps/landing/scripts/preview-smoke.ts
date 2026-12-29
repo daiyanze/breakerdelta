@@ -1,26 +1,7 @@
-/**
- * Smoke test for a deployed landing page (#492): the `preview` workflow runs
- * it on every PR's `bd-landing` preview, after the preview is up.
- *
- *   bun apps/landing/scripts/preview-smoke.ts <landing URL>
- *
- * Plain HTTP, no browser. It passes when:
- * - `/`, `/zh-hans/` and `/ja/` answer 200 in their language, and every file of
- *   the landing page's own they link to (`/client`, `/fonts`, `/icons`: the
- *   Worker's assets) answers 200;
- * - an unknown path answers 404;
- * - one of the site's old paths answers 301, and a POST to one 308, to the
- *   same path and query on the live beat (ADR 0026, section 10).
- *
- * A preview binds nothing (`previews` in wrangler.jsonc), so it shows no
- * live figures and its form cannot save; neither is checked here.
- */
 import { BEATS, liveBeats } from "../src/core/beats.ts";
 
-/** The landing page's own files: the ones the Worker serves as assets. */
 const OWN_FILE = /(?:href|src)="(\/(?:client|fonts|icons)\/[^"]+)"/g;
 
-/** What failed on the landing page at `base`, one line each; empty when it passes. */
 export async function smoke(base: string): Promise<string[]> {
   const origin = new URL(base).origin;
   const failures: string[] = [];

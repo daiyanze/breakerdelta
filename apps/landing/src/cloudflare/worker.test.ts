@@ -1,6 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
 
-// The Worker's edge cache, stood in for: Bun has no `caches`.
 const kept = new Map<string, Response>();
 const original = (globalThis as { caches?: unknown }).caches;
 (globalThis as { caches?: unknown }).caches = {
@@ -21,7 +20,6 @@ describe("the Worker (issue 485)", () => {
       waitUntil: (p: Promise<unknown>) => void waited.push(p),
       passThroughOnException() {},
     };
-    // No site binding: the board is a kept failure, still written to the cache.
     const res = await worker.fetch(new Request("https://example.org/"), {} as never, ctx as never);
     expect(res.status).toBe(200);
     expect(waited.length).toBe(1);

@@ -1,20 +1,3 @@
-/**
- * The run report (M2-12, #53): aggregate metrics over the last
- * `reportWindowDays` days of runs, for the owner. `/__report` serves it,
- * behind `REPORT_TOKEN` (`app.ts`).
- *
- * The window is whole UTC days of the run's slot, as `usageByDay` counts
- * them: the day `nowMs` falls in and the `days - 1` days before it.
- *
- * Only counts, durations, token sums, step names, provider and model names,
- * fetch group ids, slots and days are read. No column that
- * can hold fetched text, a URL, a model's answer, an error message or a
- * subscriber is selected (`run_steps.output`, `run_steps.error`,
- * `scan_results.error` included), so none can reach the report (invariant 6, ADR 0010).
- *
- * `sources` (M4-13, #86) is what the weekly self-check workflow reports as
- * source health.
- */
 import type { Settings } from "@bd/contracts";
 import { type Db, runSteps, runs, scanResults } from "@bd/db";
 import { asc, sql } from "drizzle-orm";
@@ -26,7 +9,6 @@ const DAY_MS = 86_400_000;
 export interface RunReport {
   window: {
     days: number;
-    /** First and last day covered, `YYYYMMDD` in UTC, inclusive. */
     fromDay: string;
     toDay: string;
   };
@@ -35,21 +17,10 @@ export interface RunReport {
     done: number;
     failed: number;
     running: number;
-    /** Over the runs that finished (`done` or `failed`). Null when none did. */
     averageDurationMs: number | null;
     maxDurationMs: number | null;
   };
-  /**
-   * Runs per day that had any, oldest first. `rowsWritten`: the rows the
-   * day's runs wrote, steps and the runner's own records included, as D1
-   * bills them (#449; `runs.rows_written`, which for a resumed run counts
-   * only the invocation that finished it); null when no run that day
-   * recorded it (local SQLite, or before it was recorded). It leaves out
-   * what the runner cannot count (see `runner.ts`), the desk's writes and
-   * the private database, so D1's own dashboard is the bill.
-   */
   days: { day: string; runs: number; done: number; failed: number; rowsWritten: number | null }[];
-  /** Per step name: recorded results, attempts and the rows its attempts wrote (`run_steps.rows_written`). */
   steps: {
     step: string;
     done: number;
@@ -57,13 +28,7 @@ export interface RunReport {
     attempts: number;
     rowsWritten: number | null;
   }[];
-  /** Model calls per day, task, provider and model (`usageByDay`). */
   models: DailyUsage[];
-  /**
-   * Source health: per fetch group the scan step tried in the window, its
-   * scans, how many were good and missed, items read, and its last good
-   * slot ever (null when it never had one).
-   */
   sources: {
     group: string;
     scans: number;
@@ -72,11 +37,9 @@ export interface RunReport {
     items: number;
     lastOkSlot: string | null;
   }[];
-  /** The conditions the owner must hear about now (`alerts.ts`, #84). */
   alerts: Alert[];
 }
 
-/** `YYYYMMDD` of the UTC day `ms` falls in. */
 function utcDay(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
 }
@@ -135,8 +98,6 @@ export async function runReport(
     .groupBy(runSteps.step)
     .orderBy(asc(runSteps.step));
 
-  // The two correlated subqueries name the outer table in raw SQL: drizzle
-  // writes a column of the selected table without its table name.
   const scanDay = sql<string>`substr(${scanResults.slot}, 1, 8)`;
   const lastOk = sql<string | null>`(SELECT max(s.slot) FROM scan_results s
     WHERE s.group_id = scan_results.group_id AND s.ok = 1)`;

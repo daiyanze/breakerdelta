@@ -1,11 +1,3 @@
-/*
- * The search page's header as a newspaper page's (owner's prototype,
- * 2026-12-28): the page number, the name and the count on one line over a
- * thin rule, then the box in the middle of the page: a small label, a line
- * of text over an ink rule with its button beside it; then the filters. The
- * values are `SEARCH` in `src/tokens/supplement.ts`. The markup is
- * `SearchBox.tsx`.
- */
 @layer patterns {
   .SearchBox {
     display: flex;
@@ -81,7 +73,6 @@
     }
   }
 
-  /* What matched, a small line under the box; the filters under it, all in the middle. */
   .SearchBox-summary {
     max-width: var(--search-column);
     margin: 0 auto;

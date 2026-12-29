@@ -1,54 +1,16 @@
-/**
- * The sources step (ADR 0021, section 3): the first of a run. It writes the
- * source list (`launch-groups.ts`) into `source_groups`, `source_facts`,
- * `source_texts` and `source_members`, and is the only writer of those
- * tables, of `source_groups.name` and `.layer`, and of which `source_groups`
- * rows exist, with one exception: the pre-1.0 import adds the disabled
- * `pre-1.0` group its fetched links belong to (`legacy-import.ts`, ADR
- * 0029). The list never names it, and nothing here deletes a group.
- *
- * `syncSources` reads the rows, compares them with the list and writes the
- * difference in one batch; with no difference it sends no write at all. Each
- * table's rows go in as one JSON parameter (`json_each`), so no statement
- * binds more than a few values (D1 allows 100). Every insert is an upsert
- * whose update fires only when a value differs, so two calls at once (a first
- * run's step beside first-run setup, #153) both succeed and leave each row
- * once, and a value already right is never rewritten.
- *
- * - A new group's row gets `enabled` true and the list's interval. Those two
- *   columns are the desk's afterwards (#76, #153): never written again here.
- * - `layer` is 1 for `first_hand`, 2 for `relaying`. A row of layer 3 is
- *   written by no one here and touched by nothing here, even if the list
- *   names its id.
- * - A group with `source_facts` that the list does not hold gets
- *   `delisted_at`, once; its rows stay. Back in the list, it is null again.
- *   Nothing is deleted but the text and member rows of a listed group that
- *   the list no longer has.
- * - A group with no `members` in the list has no member rows: its one
- *   member is itself, whose name is `source_groups.name`, so the name has one
- *   owner and a rename writes one row.
- *
- * A write the database refuses fails the step, so the run fails before scan
- * (the owner's answer to ADR 0021's question 2, 2026-12-01). The batch is one
- * transaction: a refused write leaves every table as it was.
- */
 import { type Db, sourceFacts, sourceGroups, sourceMembers, sourceTexts } from "@bd/db";
 import { sql } from "drizzle-orm";
 import type { ListedGroup } from "../sources/launch-groups.ts";
 import type { Step } from "./runner.ts";
 
 export interface SourcesOutput {
-  /** Groups in the list. */
   listed: number;
-  /** Ids of listed groups with at least one row written, in list order. */
   written: string[];
-  /** Ids of groups this call found gone from the list. */
   delisted: string[];
 }
 
 const layerOf = (g: ListedGroup) => (g.tier === "first_hand" ? 1 : 2);
 
-/** The one writer of the source tables. Needs no run: #153 may call it before the first. */
 export async function syncSources(
   db: Db,
   groups: readonly ListedGroup[],
@@ -190,7 +152,6 @@ export async function syncSources(
   };
 }
 
-/** Named "sources"; `syncSources` with the run's clock, and nothing else. */
 export function sourcesStep(deps: { groups: readonly ListedGroup[] }): Step {
   return {
     name: "sources",

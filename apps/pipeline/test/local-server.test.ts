@@ -1,4 +1,3 @@
-/** The local pipeline adapter end to end: SQLite file, timer, HTTP server. */
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
@@ -11,7 +10,6 @@ const quiet = () => {};
 describe("startPipeline", () => {
   test("serves /health, ticks on start, and keeps data across a restart", async () => {
     const dataDir = mkdtempSync(join(tmpdir(), "bd-local-"));
-    // Fixture sources: the start-up tick runs every step and fetches nothing.
     const options = {
       dataDir,
       port: 0,
@@ -23,7 +21,6 @@ describe("startPipeline", () => {
 
     const first = startPipeline(options);
     expect(first.url).toStartWith("http://127.0.0.1:");
-    // The start-up tick runs the current slot; a second tick finds it done.
     await first.idle();
     const again = await first.pipeline.tick();
     expect(again).toMatchObject({ started: false, reason: "slot already ran" });
@@ -57,11 +54,9 @@ describe("startPipeline", () => {
     await local.idle();
     const [before] = await local.desk.scans();
     if (!before) throw new Error("the start-up tick ran no slot");
-    // Every fixture group answered and the run is done: the desk marks nothing.
     expect(before).toMatchObject({ status: "done", failed: [], retryable: true });
     const editor = { id: "this-machine", method: "local" } as const;
     expect(await local.desk.retrySlot(editor, before.slot)).toEqual({ kind: "nothing" });
-    // One group did not answer, as a fetch failure would leave it.
     const file = new SQLite(join(dataDir, "content.db"));
     const { group } = file
       .query(
@@ -73,7 +68,6 @@ describe("startPipeline", () => {
       [before.slot, group],
     );
     expect(await local.desk.retrySlot(editor, before.slot)).toEqual({ kind: "started", groups: 1 });
-    // The desk asked for a tick: it runs the retry at once.
     await local.idle();
     expect(
       file
@@ -93,14 +87,12 @@ describe("startPipeline", () => {
       retrying: false,
       retryFailed: null,
       failed: [],
-      // The later steps ran again on the same data and added no echo.
       newEchoes: before.newEchoes,
     });
     await local.stop();
   });
 
   test("a request longer than Bun's 10-second idle timeout gets its answer", async () => {
-    // /__tick waits for the whole run; a run with real sources can pass 10 s.
     const server = Bun.serve({
       ...LOCAL_SERVE_OPTIONS,
       port: 0,
