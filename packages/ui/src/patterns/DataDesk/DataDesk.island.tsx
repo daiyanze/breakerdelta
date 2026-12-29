@@ -13,6 +13,7 @@
  * renderer never reaches its browser bundle.
  */
 import {
+  AreaChart,
   BarChart,
   type Column,
   computed,
@@ -33,7 +34,9 @@ import {
   type DeskDimension,
   type DeskRow,
   filterRows,
+  fronts,
   pivot,
+  surges,
 } from "./desk.ts";
 import { type DataDeskWords, fill, filterWordsOf, tableWordsOf } from "./words.ts";
 
@@ -50,8 +53,13 @@ export interface DataDeskProps {
   uncategorized: string;
   /** The fields above the table. */
   fields: { name: string; day: string; category: string; query: string; placeholder: string };
-  /** "{count} waves": how many the fields leave. */
+  /** The page's head: its page number, its name as the first heading, and the span of days. */
+  heading?: { page: string; title: string; note: string };
+  /** "{count} waves, {echoes} echoes match": what the fields leave. */
   count: string;
+  /** Who held the page each day, and the days a category had far more: names, and "{times} times". */
+  fronts?: { name: string; note: string };
+  surges?: { name: string; note: string; times: string; none: string };
   table: {
     name: string;
     title: string;
@@ -113,6 +121,16 @@ export function DataDesk(props: DataDeskProps) {
       ...(text === undefined ? {} : { query: text }),
     });
   });
+
+  const echoes = computed(() => shown.value.reduce((n, r) => n + r.echoes, 0));
+  const held = computed(() => fronts(shown.value));
+  const surged = computed(() => surges(shown.value));
+  const percent = (share: number) => Math.round(share * 100);
+  const bar = (share: number) => (
+    <svg class="DataDesk-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+      <rect width={Math.max(1, Math.round(share * 100))} height={4} />
+    </svg>
+  );
 
   const filterWords = filterWordsOf(words);
   const tableWords = tableWordsOf(words);
@@ -198,6 +216,13 @@ export function DataDesk(props: DataDeskProps) {
 
   return (
     <div class="DataDesk">
+      {props.heading === undefined ? null : (
+        <header class="DataDesk-head">
+          <span class="DataDesk-head-note">{props.heading.page}</span>
+          <h1 class="DataDesk-head-title">{props.heading.title}</h1>
+          <span class="DataDesk-head-note">{props.heading.note}</span>
+        </header>
+      )}
       {/* biome-ignore lint/a11y/useSemanticElements: a fieldset cannot be a flex row in every browser. */}
       <div class="DataDesk-fields" role="group" aria-label={props.fields.name}>
         <DateRange
@@ -223,23 +248,31 @@ export function DataDesk(props: DataDeskProps) {
           value={query}
           words={filterWords}
         />
-        <p class="DataDesk-count" role="status">
-          {() => fill(props.count, { count: shown.value.length })}
-        </p>
       </div>
+      <p class="DataDesk-count" role="status">
+        {() => fill(props.count, { count: shown.value.length, echoes: echoes.value })}
+      </p>
 
       <div class="DataDesk-charts">
         <figure class="DataDesk-chart">
           <figcaption class="DataDesk-caption">{charts.byDay}</figcaption>
-          <BarChart
-            label={charts.byDay}
-            hideLabel
-            data={() => bars(shown.value, "day", "waves")}
-            x={(b) => b.key ?? ""}
-            xName={charts.day}
-            series={[{ label: props.measures.waves, key: "value" }]}
-            words={chartWords}
-          />
+          {/* The prototype's pale, smooth area; a day or two has no line to draw, so it stays bars. */}
+          {() => {
+            const days = bars(shown.value, "day", "waves");
+            const Chart = days.length < 3 ? BarChart : AreaChart;
+            return (
+              <Chart
+                label={charts.byDay}
+                hideLabel
+                {...(days.length < 3 ? {} : { smooth: true })}
+                data={() => days}
+                x={(b) => b.key ?? ""}
+                xName={charts.day}
+                series={[{ label: props.measures.waves, key: "value" }]}
+                words={chartWords}
+              />
+            );
+          }}
         </figure>
         <figure class="DataDesk-chart">
           <figcaption class="DataDesk-caption">{charts.byCategory}</figcaption>
@@ -260,6 +293,63 @@ export function DataDesk(props: DataDeskProps) {
           />
         </figure>
       </div>
+
+      {props.fronts === undefined && props.surges === undefined ? null : (
+        <div class="DataDesk-charts">
+          {props.surges === undefined ? null : (
+            <section class="DataDesk-chart" aria-labelledby={`${props.id}-surges`}>
+              <h2 class="DataDesk-name" id={`${props.id}-surges`}>
+                {props.surges.name}
+              </h2>
+              {() =>
+                surged.value.length === 0 ? (
+                  <p class="DataDesk-note">{props.surges?.none}</p>
+                ) : (
+                  <ol class="DataDesk-list">
+                    {surged.value.map((s) => (
+                      <li class="DataDesk-row">
+                        <span class="DataDesk-row-day">{s.day.slice(5)}</span>
+                        <span class="DataDesk-row-name">{nameOf(s.category)}</span>
+                        {bar(s.times / (surged.value[0]?.times ?? 1))}
+                        <span class="DataDesk-row-figure">
+                          {fill(props.surges?.times ?? "", { times: s.times.toFixed(1) })}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )
+              }
+              <p class="DataDesk-note">{props.surges.note}</p>
+            </section>
+          )}
+          {props.fronts === undefined ? null : (
+            <section class="DataDesk-chart" aria-labelledby={`${props.id}-fronts`}>
+              <h2 class="DataDesk-name" id={`${props.id}-fronts`}>
+                {props.fronts.name}
+              </h2>
+              {() => (
+                <ol class="DataDesk-list">
+                  {held.value.map((f) => (
+                    <li class="DataDesk-row" data-front>
+                      <span class="DataDesk-row-day">{f.day.slice(5)}</span>
+                      {bar(f.share)}
+                      <span class="DataDesk-row-figure">{percent(f.share)}%</span>
+                      <a
+                        class="DataDesk-link DataDesk-row-title"
+                        href={f.row.href}
+                        lang={f.row.lang}
+                      >
+                        {f.row.title}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <p class="DataDesk-note">{props.fronts.note}</p>
+            </section>
+          )}
+        </div>
+      )}
 
       <section class="DataDesk-part" aria-labelledby={`${props.id}-table`}>
         <h2 class="DataDesk-name" id={`${props.id}-table`}>

@@ -154,17 +154,22 @@ export const en = {
   "meta.data":
     "The waves {site} measured in the last two months as a table to filter and sort, with charts, a cross table and every source it listens to.",
   "data.title": "The data desk.",
-  "data.text.one":
-    "{count} wave from {from} to {to}. Narrow them by day, category or title; the charts and both tables follow.",
-  "data.text.other":
-    "{count} waves from {from} to {to}. Narrow them by day, category or title; the charts and both tables follow.",
+  "data.text.one": "{from} to {to}, 1 wave",
+  "data.text.other": "{from} to {to}, {count} waves",
   "data.text.none": "No wave has been measured yet.",
   "data.fields": "Narrow the waves",
   "data.field.day": "Peak day",
   "data.field.category": "Category",
   "data.field.query": "Title",
   "data.field.query.hint": "Words in the title",
-  "data.count": "{count} shown",
+  "data.count": "{count} waves and {echoes} echoes match",
+  "data.fronts": "Who held the page each day",
+  "data.fronts.note":
+    "A day's tallest wave, and its part of the heights of every wave that peaked that day.",
+  "data.surges": "The days a section surged",
+  "data.surges.note": "A section's waves on a day against its average on the other days.",
+  "data.surges.times": "{times}×",
+  "data.surges.none": "No day stands out in this span.",
   "data.table": "Every wave",
   "data.column.title": "Wave",
   "data.column.category": "Category",

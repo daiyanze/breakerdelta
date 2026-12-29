@@ -37,6 +37,13 @@ export function deskWords(lang: Language, t: Translate): Omit<DataDeskProps, "id
       placeholder: t("data.field.query.hint"),
     },
     count: raw["data.count"],
+    fronts: { name: t("data.fronts"), note: t("data.fronts.note") },
+    surges: {
+      name: t("data.surges"),
+      note: t("data.surges.note"),
+      times: raw["data.surges.times"],
+      none: t("data.surges.none"),
+    },
     table: {
       name: t("data.table"),
       title: t("data.column.title"),
@@ -112,8 +119,16 @@ export async function dataPage(ctx: RouteContext): Promise<{ document: JSX.Eleme
       t("nav.data"),
       t("meta.data", { site: meta.siteName }),
       <>
-        <PageHero title={t("data.title")} text={text} />
-        <DataDesk id="desk" rows={rows} {...deskWords(ctx.lang, t)} />
+        <DataDesk
+          id="desk"
+          rows={rows}
+          {...deskWords(ctx.lang, t)}
+          heading={{
+            page: t("colophon.page", { n: Object.keys(NAMES).length + 2 }),
+            title: t("nav.data"),
+            note: text,
+          }}
+        />
         <div id={SOURCES_ID}>
           <PageHero level={2} title={t("sources.title")} text={sourcesText(list, meta, t)} />
         </div>

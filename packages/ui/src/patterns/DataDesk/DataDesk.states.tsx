@@ -44,7 +44,18 @@ const base: DataDeskProps = {
     query: "Title",
     placeholder: "Words in the title",
   },
-  count: "{count} waves",
+  heading: { page: "Page 10", title: "Data", note: "Nov 3 to Nov 23, 18 waves" },
+  count: "{count} waves and {echoes} echoes match",
+  fronts: {
+    name: "Who held the page each day",
+    note: "A day's tallest wave, and its part of the heights of every wave that peaked that day.",
+  },
+  surges: {
+    name: "The days a section surged",
+    note: "A section's waves on a day against its average on the other days.",
+    times: "{times}×",
+    none: "No day stands out in this span.",
+  },
   table: {
     name: "Every wave",
     title: "Wave",

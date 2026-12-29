@@ -1811,6 +1811,13 @@ export const ISSUE_CALENDAR = {
   sheets: "8px",
 } as const;
 
+/** The data page's lists of days (owner's prototype, 2026-12-27): a day, a bar, a figure. */
+export const DATA_DESK = {
+  day: "44px",
+  bar: "72px",
+  figure: "64px",
+} as const;
+
 /**
  * The newspaper pages' own ink (owner's prototype, 2026-12-28; confirmed
  * 2026-12-29: "the latest prototype" is the design, and the built pages

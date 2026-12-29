@@ -145,19 +145,32 @@ head. The 404 page is the approved picture with the two mascots
 last four carries Breaker calling; the two ways out are the front page and
 search.
 
-## The data page (2026-12-27, 2026-12-28)
+## The data page (2026-12-27, 2026-12-28; nearer the prototype 2026-12-29)
 
 The owner's decisions: one page holds the data (tables, charts, fields
 that filter), and the sources are listed on it instead of on a page of
-their own. `/data`, "Data" in the navigation where "Sources" was. Under
-the page's head: three fields in a row over a thin line (peak day,
-category, words in the title) with the number of waves they leave at the
-row's end; two bar charts side by side with a thin line between them
-(waves by peak day, waves by category); the table of every wave, sorted
-by a click on a column's head, as cards on a phone; a cross table of
-category by week or day, counting waves, echoes, sources or the tallest
-peak. Everything follows the three fields. Then the sources under their
-own head, as their page had them; `/sources` goes to `/data#sources`.
+their own. `/data`, "Data" in the navigation where "Sources" was. Its
+head is a section page's: the page number, "Data" and the span of days
+on one line over a thin line. Then three fields in a row (peak day,
+category, words in the title) and one sentence of what they leave
+("16 waves and 162 echoes match"); two charts side by side with a thin
+line between them (waves by peak day, a pale smooth area from three days
+on, and waves by category); two lists side by side (the days a section
+had at least twice its usual waves, and who held the page each day: the
+day's tallest wave and its part of the day's heights); the table of every
+wave, sorted by a click on a column's head, as cards on a phone; a cross
+table of category by week or day, counting waves, echoes, sources or the
+tallest peak. Everything follows the three fields. Then the sources under
+their own head, as their page had them; `/sources` goes to
+`/data#sources`.
+
+Left out against the prototype, because the read contracts have a wave's
+counts and not its echoes one by one: the company and source-group
+fields, the most-named companies and who was named more, the publishers
+with the most reports and who reported early, how long a story stays
+warm, how a story spread, and the small chart in each row of the table.
+They need a read of echoes by day (and a rule that names companies),
+which is the owner's to approve.
 
 The fields, the table and the charts are dicra's, in its newspaper theme
 (ADR 0046); the component is `DataDesk`. The rows are the waves of the

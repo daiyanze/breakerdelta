@@ -37,6 +37,13 @@ Finished strings in the page's language; JSON only, as for every island.
   `uncategorized` names the waves with none.
 - `fields`, `table`, `charts`, `cross`, `measures`: the names of the
   parts and their columns. `count`: "{count} shown".
+- `heading`: the page's head (`page`, `title` as the first heading,
+  `note`); left out where the page has a head of its own.
+- `count`: "{count} waves and {echoes} echoes match", filled here.
+- `fronts` and `surges`: the names and notes of the two lists worked out
+  in `desk.ts` (a day's tallest wave and its part of the day's heights; a
+  day a category had at least twice its mean of the other days); either
+  left out is not shown.
 - `words`: what dicra's parts say (paging, the date picker, the menus).
   A text with a `{name}` is filled in the browser, since a function
   cannot be a prop of an island.

@@ -27,9 +27,27 @@ describe("DataDesk", () => {
     );
   });
 
-  test("the count says how many waves are shown", () => {
-    expect(html("default")).toContain("18 waves");
-    expect(html("empty")).toContain("0 waves");
+  test("the count says how many waves and echoes are shown", () => {
+    expect(html("default")).toMatch(/18 waves and \d+ echoes match/);
+    expect(html("empty")).toContain("0 waves and 0 echoes match");
+  });
+
+  test("the page's head: its page, its name as the first heading, the span", () => {
+    expect(html("default")).toContain(
+      '<header class="DataDesk-head"><span class="DataDesk-head-note">Page 10</span>' +
+        '<h1 class="DataDesk-head-title">Data</h1>' +
+        '<span class="DataDesk-head-note">Nov 3 to Nov 23, 18 waves</span></header>',
+    );
+  });
+
+  test("who held the page each day: a day, a bar, its part and the wave as a link", () => {
+    const out = html("default");
+    expect(out).toContain(">Who held the page each day</h2>");
+    expect(out).toMatch(
+      /<li class="DataDesk-row" data-front><span class="DataDesk-row-day">\d\d-\d\d<\/span><svg class="DataDesk-bar"[^>]*><rect width="\d+" height="4"><\/rect><\/svg><span class="DataDesk-row-figure">\d+%<\/span><a class="DataDesk-link DataDesk-row-title" href="#sample-\d+" lang="en">/,
+    );
+    expect(out).toContain(">The days a section surged</h2>");
+    expect(html("empty")).toContain("No day stands out in this span.");
   });
 
   test("with no wave the table says so", () => {
