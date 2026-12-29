@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * One section of a page (issue #106, design system "版式"): a narrow left
  * rail with the italic section name, and a right column with the content.
@@ -23,7 +23,7 @@
  * (`Band.css`), or under the band that asks for it where the page lays its
  * bands out itself (`tone`, the landing page). Styles: `Band.css`.
  */
-import type { Child, JSX } from "dicra/jsx-runtime";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 
 export interface BandProps {
   /** Unique on the page; the section name's element id is `band-<id>`. */

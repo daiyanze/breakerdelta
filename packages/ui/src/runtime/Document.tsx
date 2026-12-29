@@ -1,12 +1,12 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The whole HTML document every page is (ADR 0020, sections 1 and 3): the
  * head with the design system, then the page's content. HTML text is
  * produced in one place, `renderDocument`, so escaping is the renderer's,
  * not the caller's: a page passes plain strings and never builds markup.
  */
-import type { Child, JSX } from "dicra/jsx-runtime";
-import { jsxAnywhere, renderToString } from "dicra/server";
+import type { Child, JSX } from "dicranum/jsx-runtime";
+import { jsxAnywhere, renderToString } from "dicranum/server";
 import { type CjkLanguage, HTML_LANG, isCjk, preloadedFonts, type Theme } from "../tokens/index.ts";
 import { THEME_SCRIPT } from "./theme.ts";
 
@@ -16,8 +16,8 @@ jsxAnywhere();
 /** Where both adapters serve the client files and the fonts (ADR 0020, section 11). */
 export const CLIENT = {
   css: "/client/ui.css",
-  /** dicra's shapes and its newspaper theme (ADR 0046), for the pages that ask for it. */
-  dicra: "/client/dicra.css",
+  /** dicranum's shapes and its newspaper theme (ADR 0046), for the pages that ask for it. */
+  dicranum: "/client/dicranum.css",
   loader: "/client/loader.js",
   fonts: "/fonts",
 } as const;
@@ -37,10 +37,10 @@ export interface DocumentProps {
   /** Sets `<html data-theme>`; without it the page follows the system. */
   theme?: Theme;
   /**
-   * The page draws dicra's components (ADR 0046): links `dicra.css` and names
+   * The page draws dicranum's components (ADR 0046): links `dicranum.css` and names
    * its newspaper theme on `<html>`, where its menus find it too.
    */
-  dicra?: true;
+  dicranum?: true;
   /**
    * A newspaper page (owner's prototype, 2026-12-28): black ink on newsprint
    * and the serif for its text (`newsprintCss`). The reader's pages of
@@ -103,7 +103,7 @@ export function Document(props: DocumentProps): JSX.Element {
     <html
       lang={HTML_LANG[props.lang] ?? props.lang}
       {...(props.theme === undefined ? {} : { "data-theme": props.theme })}
-      {...(props.dicra === true ? { "data-ui": "newspaper" } : {})}
+      {...(props.dicranum === true ? { "data-ui": "newspaper" } : {})}
       {...(props.sheet === true ? { "data-sheet": "" } : {})}
     >
       <head>
@@ -121,7 +121,7 @@ export function Document(props: DocumentProps): JSX.Element {
           />
         ))}
         <link rel="stylesheet" href={CLIENT.css} />
-        {props.dicra === true ? <link rel="stylesheet" href={CLIENT.dicra} /> : null}
+        {props.dicranum === true ? <link rel="stylesheet" href={CLIENT.dicranum} /> : null}
         {isCjk(props.lang) ? <link rel="stylesheet" href={cjkFontsHref(props.lang)} /> : null}
         <script type="module" src={CLIENT.loader} />
         {props.head}

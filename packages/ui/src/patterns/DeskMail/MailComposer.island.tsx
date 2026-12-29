@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * "Write an email" (#156, boards 49 and 52), an island: the template cards,
  * To and Subject, a tab per language with the template's fields, the
@@ -21,8 +21,8 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import { computed, effect, onCleanup, onMount, signal } from "dicra";
-import type { JSX } from "dicra/jsx-runtime";
+import { computed, effect, onCleanup, onMount, signal } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import { island } from "../../runtime/island.ts";
 
 /**

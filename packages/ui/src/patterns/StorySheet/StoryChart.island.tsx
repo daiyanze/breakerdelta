@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The story page's chart (owner's prototype, 2026-12-28): the wave's
  * height over its life as a pale area, its echoes as small bars under the
@@ -8,7 +8,7 @@
  * drawing alone. It imports `island.ts` and pure files only, so the
  * renderer never reaches its bundle. Styles: `StorySheet.css`.
  */
-import { signal } from "dicra";
+import { signal } from "dicranum";
 import { island } from "../../runtime/island.ts";
 import { BOX, chartPaths, pointAt, xOf } from "./chart.ts";
 

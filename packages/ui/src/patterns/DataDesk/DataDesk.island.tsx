@@ -1,10 +1,10 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The data page's desk (owner, 2026-12-27; ADR 0046): the period's waves
  * as a table the reader can narrow and sort, two charts of the same rows,
  * and a cross table of them. The fields, the table and the charts are
- * dicra's; the cross table is worked out here (`desk.ts`)
- * and handed to dicra's table, which has no pivot of its own. Everything
+ * dicranum's; the cross table is worked out here (`desk.ts`)
+ * and handed to dicranum's table, which has no pivot of its own. Everything
  * follows the three fields above the table. An island, because the fields
  * narrow the rows in the browser; the server writes the whole of it, so
  * the page reads without script. Styles: `DataDesk.css`.
@@ -26,7 +26,7 @@ import {
   MultiSelect,
   signal,
   TextFilter,
-} from "dicra";
+} from "dicranum";
 import { island } from "../../runtime/island.ts";
 import {
   bars,
@@ -127,7 +127,7 @@ export interface DataDeskProps {
   words: DataDeskWords;
 }
 
-/** One row of the cross table as dicra's table reads it: a name, a number per column, a total. */
+/** One row of the cross table as dicranum's table reads it: a name, a number per column, a total. */
 type CrossRow = { key: string; name: string; total: number } & Record<string, string | number>;
 
 const ACROSS = ["week", "day"] as const satisfies readonly DeskDimension[];

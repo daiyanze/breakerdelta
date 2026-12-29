@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * One row of the Changes page (#134, `design/system/components/ChangeRow`,
  * boards 11 and 12): the kind's tag, the topic's title as the link to its
@@ -8,7 +8,7 @@
  * colour. Styles: `ChangeRow.css`.
  */
 import type { ChangeType } from "@bd/contracts";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 
 /**
  * Every kind, in the order the ChangeRow README lists them;

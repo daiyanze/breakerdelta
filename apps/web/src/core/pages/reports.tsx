@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The daily, weekly and monthly reports (owner, 2026-12-20): what code
  * compiles from the runs' records. The read contracts' `report` gives
@@ -87,11 +87,6 @@ export const KIND_NAME = {
   daily: "reports.name.daily",
   weekly: "reports.name.weekly",
   monthly: "reports.name.monthly",
-} as const;
-const _ACTION = {
-  daily: "reports.action.daily",
-  weekly: "reports.action.weekly",
-  monthly: "reports.action.monthly",
 } as const;
 
 /** A wave's title in the page's language: its short title, its headline, else its source's own. */

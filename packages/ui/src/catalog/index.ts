@@ -10,7 +10,7 @@
  * props; hover and focus are not states, the screenshot run moves the
  * pointer and the focus (section 12).
  */
-import { type JSX, jsx } from "dicra/jsx-runtime";
+import { type JSX, jsx } from "dicranum/jsx-runtime";
 import aboutComicStates from "../patterns/AboutComic/AboutComic.states.tsx";
 import bandStates from "../patterns/Band/Band.states.tsx";
 import changeRowStates from "../patterns/ChangeRow/ChangeRow.states.tsx";

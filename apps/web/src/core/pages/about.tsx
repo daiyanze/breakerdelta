@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The about page, `/about` (#132, boards 09 and 10): what an echo and a
  * wave are, how wave height is made, what counts as an
@@ -33,7 +33,7 @@ import {
   WhoDoesWhat,
 } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { FEED_PATH } from "../files.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";

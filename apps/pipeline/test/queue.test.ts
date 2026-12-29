@@ -6,12 +6,7 @@
  * headlines, never fetched text (invariant 6).
  */
 import { describe, expect, test } from "bun:test";
-import {
-  QUEUE_URL,
-  SettingsSchema,
-  type SettingsSchema as SettingsSchemaType,
-  type SummarizeResult,
-} from "@bd/contracts";
+import { QUEUE_URL, SettingsSchema, type SummarizeResult } from "@bd/contracts";
 import { slotStart } from "@bd/core";
 import { drizzleOver } from "@bd/db";
 import {

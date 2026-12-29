@@ -1,6 +1,6 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import filtersStates from "./Filters.states.tsx";
 import { Filters } from "./Filters.tsx";

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A newspaper page of an edition's waves (owner, 2026-12-27 and 28;
  * `FrontSheet` in `@bd/ui`): the front page's, and a section's. The waves
@@ -19,7 +19,7 @@ import {
   type FrontSheetProps,
   type FrontSheetStory,
 } from "@bd/ui/patterns";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { API_PREFIX } from "../api.ts";
 import type { Translate } from "../strings/index.ts";
 import { categoryName } from "./categories.ts";
@@ -29,19 +29,6 @@ import { answered, type FooterAnswer, subscribeForm } from "./footer.tsx";
 import { dayIn, headline, shortTitle } from "./front.tsx";
 import { firstSentence } from "./sentence.ts";
 import { composeSheet, measure, textColumns } from "./sheet.ts";
-
-/** The 24-hour change as it is shown, rounded; null for a wave that was not up 24 hours ago. */
-const percentOf = (row: RankRow) => (row.change24h === null ? null : Math.round(row.change24h));
-
-/** "6 sources, up 119%"; the sources alone for a level or a new wave. */
-export function metaLine(row: RankRow, t: Translate): string {
-  const sources = row.sourceCount;
-  const percent = percentOf(row);
-  if (percent === null || percent === 0) return t("mosaic.sources", { sources });
-  return percent > 0
-    ? t("mosaic.sources.up", { sources, percent })
-    : t("mosaic.sources.down", { sources, percent: -percent });
-}
 
 /** Waves set as modules at most; the rest are briefs. */
 export const SHEET_MODULES = 20;

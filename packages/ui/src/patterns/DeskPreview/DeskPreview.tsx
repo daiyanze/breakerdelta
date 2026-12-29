@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The step before a desk action that changes public content is sent (#140:
  * "shows how it will look in public before it is submitted"): a heading,
@@ -10,7 +10,7 @@
  *
  * Styles: `DeskPreview.css`.
  */
-import type { Child, JSX } from "dicra/jsx-runtime";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 import { Button } from "../../primitives/index.ts";
 
 export interface DeskPreviewProps {

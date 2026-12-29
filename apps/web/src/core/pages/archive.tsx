@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The archive before 1.0 (ADR 0029, item 9) as newspaper pages (owner's
  * prototype, 2026-12-29): the old editions the import brought in.
@@ -14,7 +14,7 @@
 import { type Archive, DaySchema, type Language, type SiteMeta } from "@bd/contracts";
 import { type OldDay, OldIssues, type OldIssuesProps, PageHero } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";

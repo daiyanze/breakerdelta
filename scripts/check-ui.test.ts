@@ -19,7 +19,7 @@ function tree(files: Record<string, string>): string {
   return root;
 }
 
-const PRAGMA = "/** @jsxImportSource dicra */\n";
+const PRAGMA = "/** @jsxImportSource dicranum */\n";
 const spec = (name: string, design = "`design/system/README.md`") =>
   [
     `# ${name}`,
@@ -114,9 +114,9 @@ describe("check-ui (issue 259)", () => {
         "export const e = <script defer src={x} />;",
         "export const f = sql.raw(x);",
         "export const g = <script src={x}>{y}</script>;",
-        'import { type Child, raw as r } from "dicra";',
-        'import * as d from "dicra";',
-        'import { signal, For } from "dicra";',
+        'import { type Child, raw as r } from "dicranum";',
+        'import * as d from "dicranum";',
+        'import { signal, For } from "dicranum";',
       ].join("\n")}\n`,
     });
     const at = (line: number, what: string) =>
@@ -127,8 +127,8 @@ describe("check-ui (issue 259)", () => {
       at(4, "html`"),
       at(5, "<script"),
       at(8, "<script"),
-      `apps/web/src/core/pages/p.tsx:9: inner-html: imports "raw as r" of dicra, which writes unescaped`,
-      `apps/web/src/core/pages/p.tsx:10: inner-html: imports "* as d" of dicra, which writes unescaped`,
+      `apps/web/src/core/pages/p.tsx:9: inner-html: imports "raw as r" of dicranum, which writes unescaped`,
+      `apps/web/src/core/pages/p.tsx:10: inner-html: imports "* as d" of dicranum, which writes unescaped`,
     ]);
   });
 
@@ -343,7 +343,7 @@ describe("check-ui (issue 259)", () => {
   test("a .tsx without its pragma fails", () => {
     const r = tree({ "apps/web/src/core/pages/n.tsx": "export const n = 1;\n" });
     expect(uiProblems(r, undefined, none)).toEqual([
-      "apps/web/src/core/pages/n.tsx: pragma: the first line is not /** @jsxImportSource dicra */ (ADR 0020)",
+      "apps/web/src/core/pages/n.tsx: pragma: the first line is not /** @jsxImportSource dicranum */ (ADR 0020)",
     ]);
   });
 });

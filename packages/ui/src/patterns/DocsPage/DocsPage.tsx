@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A page of the docs site (ADR 0028, amendment of 2026-12-13): the layout of
  * open-source docs sites, in three columns. On the left the list of every
@@ -16,7 +16,7 @@
  * and the stylesheet shows one, so the page needs no script to move it. Not
  * an island. The masthead is the page's, above this. Styles: `DocsPage.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { MAIN_ID } from "../../runtime/index.ts";
 import { type CopyWords, type TextSection, textBlock } from "../TextPage/TextPage.tsx";

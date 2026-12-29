@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 // Its styles and their tests: `packages/ui/src/styles/styles.test.ts`.
 import { renderDocument } from "../../runtime/index.ts";

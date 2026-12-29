@@ -31,7 +31,7 @@ in `../README.md`.
 | Change the settings in the desk (`/admin/settings`) | `settings.md` | not driven in CI; the routes: `apps/web/test/desk-settings.test.ts`, the pipeline side: `apps/pipeline/test/desk-settings.test.ts` (`bun run check`) |
 | Answer model calls through the local bridge | `model-bridge.md` | not driven in CI; the bridge's behaviour: `apps/local/test/bridge.test.ts`, a run through it: `scripts/local-bridge.test.ts` (`bun run check`) |
 | Visit counters and the cookie choice | `analytics.md` | not driven in CI; `apps/web/test/analytics.test.tsx` and `packages/ui/src/patterns/ConsentBar/consent.test.ts` (`bun run check`) |
-| See the landing page (`bun run landing`) in three languages and both themes, and with the beat site down | `landing.md` | not driven in CI; `acceptance/landing-page/` by hand (evidence: `evidence/landing-page.md`); the routes: `apps/landing/src/core/*.test.ts` (`bun run check`) |
+| See the landing page (`bun run landing`) in three languages and both themes, and with the beat site down | `landing.md` | by hand in a browser; the routes: `apps/landing/src/core/*.test.ts` (`bun run check`) |
 
 Not driven by this procedure, and where each is checked instead:
 

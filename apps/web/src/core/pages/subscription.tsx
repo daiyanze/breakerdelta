@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The subscription preferences page (#149, boards 39 and 40): where the
  * "Switch to weekly" and "Switch to daily" links in the emails, and the
@@ -26,7 +26,7 @@
 import type { Language } from "@bd/contracts";
 import { SubscriptionPrefs } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { LANGUAGE_NAMES, translator } from "../strings/index.ts";

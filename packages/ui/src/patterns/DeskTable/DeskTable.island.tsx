@@ -1,7 +1,7 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A table on the desk (ADR 0046, step 3): the scans, the mail's recent
- * sends. dicra's `DataTable` in the newspaper theme, sorted by a click on a
+ * sends. dicranum's `DataTable` in the newspaper theme, sorted by a click on a
  * heading, with a search field over every cell and, where the page names a
  * column for it, a list to pick that column's values from. The server writes
  * the first page of rows, so it reads without script.
@@ -20,8 +20,8 @@ import {
   MultiSelect,
   signal,
   TextFilter,
-} from "dicra";
-import type { JSX } from "dicra/jsx-runtime";
+} from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import { island } from "../../runtime/island.ts";
 import { type DataDeskWords, filterWordsOf, tableWordsOf } from "../DataDesk/words.ts";
 import { type DeskTableRow, findRows, shows } from "./rows.ts";
@@ -120,7 +120,7 @@ function DeskTable(props: DeskTableProps): JSX.Element {
         table={table}
         filters="none"
         narrow="cards"
-        // The rows are filtered here, before dicra sees them, so only this
+        // The rows are filtered here, before dicranum sees them, so only this
         // knows a table with no match from one with no rows at all.
         empty={props.rows.length === 0 ? props.words.empty : props.words.none}
       />

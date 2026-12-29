@@ -1,9 +1,9 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /** What every page of the site adds to the `<head>` after the stylesheet, and its language menu. */
 import { LANGUAGE_TAGS, type SiteMeta } from "@bd/contracts";
 import { LanguageMenu } from "@bd/ui/patterns";
 import type { JsonLd, JsonValue } from "@bd/ui/runtime";
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { CARD_SIZE, cardOrigin, type SiteCardName, siteCardPath } from "../card-path.ts";
 import { AGENT_LINKS, FEED_PATH } from "../files.ts";
 import { ICON_LINKS } from "../icon.ts";

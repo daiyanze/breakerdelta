@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * A news image in its frame (ADR 0031; `design/system/components/NewsImage`):
  * a 16:9 frame with the wave's own picture (`WaveArt`) at the bottom and,
@@ -9,7 +9,7 @@
  * image that fails to load leaves the picture showing, with no script. Not
  * an island. Styles: `NewsImage.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import { WaveArt, type WaveArtProps } from "../WaveArt/WaveArt.tsx";
 
 /** The publisher's preview image: an `https:` address checked by the pipeline. */

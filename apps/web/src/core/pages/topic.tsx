@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The topic page, `/topic/<slug>` (owner, 2026-12-22, the redesign): the
  * headline with the summary and the news image (`topicHeader`,
@@ -221,7 +221,6 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
     return new Response(null, { status: 301, headers: { location } });
   }
   if (lookup.kind === "imported") {
-    const t = translator(ctx.lang);
     return importedTopicPage(ctx, lookup.topic, meta, edition);
   }
   const { topic } = lookup;

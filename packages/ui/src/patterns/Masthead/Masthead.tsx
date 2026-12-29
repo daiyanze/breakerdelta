@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The masthead every public page opens with (`design/system/components/
  * Masthead`, boards 01 to 23, #110): a row of tools (the language menu, the
@@ -19,7 +19,7 @@
  * navigation is a row that scrolls sideways, not a disclosure. The landing
  * page's `compact` masthead has no wave band either (owner, 2026-12-14).
  */
-import type { Child, JSX } from "dicra/jsx-runtime";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 import { MENU_ATTRIBUTE } from "../../runtime/menu.ts";
 
 export interface MastheadLink {

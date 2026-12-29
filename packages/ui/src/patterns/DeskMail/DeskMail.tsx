@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The desk's Mail tab (#156, board 49; `design/system/components/DeskTabs`,
  * the email templates of board 50 and their fields on board 52): six
@@ -21,7 +21,7 @@
  * Every form posts to the page's paths; the page passes finished text.
  * Styles: `DeskMail.css`.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 import DeskTable, { type DeskTableProps } from "../DeskTable/DeskTable.island.tsx";
 import MailAdd, { type MailAddProps } from "./MailAdd.island.tsx";
 import MailComposer, { type MailComposerProps } from "./MailComposer.island.tsx";

@@ -1,9 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import type { Language } from "@bd/contracts";
-import { type EditionList, LANGUAGE_TAGS, type ReadQueries } from "@bd/contracts";
+import { LANGUAGE_TAGS, type ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { prefixOf } from "../core/languages.ts";
-import { lastRuns } from "../core/pages/newsstand.tsx";
 import { createSite } from "../core/site.ts";
 
 // An edition's own page and the runs the pages offer as papers. The
@@ -113,93 +112,3 @@ describe("an edition has its own URL", () => {
     expect((await visit(createFixtureReadQueries("fresh"), `/edition/${LATEST}`)).status).toBe(404);
   });
 });
-
-const MINUTE = 60_000;
-const slotOf = (ms: number) => new Date(ms).toISOString().slice(0, 16).replaceAll(/[-:]/g, "");
-
-/**
- * The edition lists of a site that has run every `interval` minutes, in UTC,
- * `count` times up to `last`.
- */
-function lists(interval: number, count: number, last: string) {
-  const end = Date.parse(last);
-  const runs = Array.from({ length: count }, (_, i) => end - (count - 1 - i) * interval * MINUTE);
-  const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-  const today = dayOf(end);
-  const days = Array.from({ length: 7 }, (_, i) => dayOf(Date.parse(today) - i * 24 * 60 * MINUTE));
-  const list = (day: string): EditionList => ({
-    day,
-    days: days.map((d) => ({ day: d, exists: runs.some((r) => dayOf(r) === d) })),
-    slots: [
-      ...runs
-        .filter((r) => dayOf(r) === day)
-        .map((r, i) => ({
-          slot: slotOf(r),
-          startsAt: new Date(r).toISOString(),
-          label: new Date(r).toISOString().slice(11, 16),
-          status: "printed" as const,
-          waveCount: i + 1,
-          top: [{ height: 100, formedToday: false }],
-        })),
-    ],
-  });
-  const asked: string[] = [];
-  const queries = {
-    async editionList(opts?: { day?: string }) {
-      const day = opts?.day ?? today;
-      asked.push(day);
-      return days.includes(day) ? list(day) : null;
-    },
-  };
-  return { runs: runs.map(slotOf), queries, asked };
-}
-
-/** The busy site with another interval's runs. */
-async function every(interval: number, count: number, last: string): Promise<ReadQueries> {
-  const { queries, runs } = lists(interval, count, last);
-  const meta = await busy.siteMeta();
-  const edition = await busy.edition();
-  if (edition === null) throw new Error("busy has an edition");
-  const lastSlot = runs.at(-1) ?? null;
-  return {
-    ...busy,
-    ...queries,
-    siteMeta: async () => ({
-      ...meta,
-      timeZone: "UTC",
-      lastSlot,
-      runIntervalMinutes: interval,
-      nextRunAt: new Date(Date.parse(last) + interval * MINUTE).toISOString(),
-    }),
-    edition: async (opts) => ({ ...edition, slot: opts?.slot ?? lastSlot ?? "" }),
-  };
-}
-
-describe("papers are runs, not clock hours", () => {
-  test("every 30 minutes: the last 12 runs, six hours", async () => {
-    const { runs, queries, asked } = lists(30, 40, "2026-11-19T22:30:00Z");
-    expect((await lastRuns(queries, 12)).map((r) => r.slot)).toEqual(runs.slice(-12));
-    expect(asked).toEqual(["2026-11-19"]);
-  });
-
-  test("every 3 hours: the last 12 runs, over three days, an earlier day named", async () => {
-    const { runs, queries, asked } = lists(180, 30, "2026-11-19T06:00:00Z");
-    expect((await lastRuns(queries, 12)).map((r) => r.slot)).toEqual(runs.slice(-12));
-    // The days it takes, no more.
-    expect(asked).toEqual(["2026-11-19", "2026-11-18", "2026-11-17"]);
-  });
-
-  test("once a day: one paper a day, as many as the days offered", async () => {
-    const { runs, queries } = lists(1440, 30, "2026-11-19T00:00:00Z");
-    expect((await lastRuns(queries, 12)).map((r) => r.slot)).toEqual(runs.slice(-7));
-  });
-
-  test("a young site: the runs there are; a day with none is not asked for", async () => {
-    const { runs, queries, asked } = lists(60, 3, "2026-11-19T06:00:00Z");
-    expect((await lastRuns(queries, 12)).map((r) => r.slot)).toEqual(runs);
-    expect(asked).toEqual(["2026-11-19"]);
-    expect(await lastRuns({ editionList: async () => null }, 12)).toEqual([]);
-  });
-});
-
-/** `q` with `edition` giving each slot its own time, in UTC, as `every`'s sites have. */

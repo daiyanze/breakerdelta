@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The one button shape of the site (`design/system/components/Button`,
  * #112): square, outlined, inverted on hover. Three variants: `default`
@@ -13,7 +13,7 @@
  * (`CopyLink`, #125). `disabled` shows an action that cannot be taken now,
  * in `ink-2` (#152, board 45). Styles: `Button.css`.
  */
-import type { Child, JSX } from "dicra/jsx-runtime";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 
 export type ButtonVariant = "default" | "solid" | "secondary";
 

@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The echo stack (#114, `design/system/components/EchoStack`): a stack of
  * thin rounded sheets beside a wave-height number, one sheet per 200 ÷ 12
@@ -10,7 +10,7 @@
  * `viewBox="0 0 120 220"`: each sheet 11 high with a gap of 3, narrower and
  * a little further right the higher it sits, on a baseline rule.
  */
-import type { JSX } from "dicra/jsx-runtime";
+import type { JSX } from "dicranum/jsx-runtime";
 
 /** The fewest sheets a stack has: component README, "最少 3 层". */
 export const MIN_LAYERS = 3;

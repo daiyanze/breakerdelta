@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The desk's row of tabs (#139, board 24), an island for switching tabs in
  * place. `DeskTabs.tsx` renders it above the panels it controls.
@@ -13,8 +13,8 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import { signal } from "dicra";
-import type { JSX } from "dicra/jsx-runtime";
+import { signal } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import { island } from "../../runtime/island.ts";
 
 export interface DeskTabLink {

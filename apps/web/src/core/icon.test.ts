@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { Masthead } from "@bd/ui/patterns";
 import { Document, renderDocument } from "@bd/ui/runtime";
 import { colorOf, tokensCss } from "@bd/ui/tokens";
-import { jsx } from "dicra/jsx-runtime";
+import { jsx } from "dicranum/jsx-runtime";
 import {
   ICON_FILES,
   ICON_LINKS,

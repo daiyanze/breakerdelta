@@ -211,49 +211,6 @@ Every setting, its default and its range is in `docs/settings.md`. A value
 outside a setting's range makes the settings unreadable and every run fail
 with `stored settings are invalid`; put the old value back to recover.
 
-## Fourteen simulated days
-
-`bun scripts/simulate.ts` (#391) runs the pipeline through
-14 days of hourly slots in a few seconds: a fake clock, the
-recorded fixture sources and the fake model, so nothing is fetched and no
-model is called. It stands in for the 14-day gate on M1 (#96); the official
-instance's own 14 days are #392.
-
-```sh
-bun scripts/simulate.ts                       # a temporary folder, removed after
-bun scripts/simulate.ts --data-dir /tmp/sim   # keep the folder
-BD_DATA_DIR=/tmp/sim BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local   # read it on the local site
-```
-
-What it does so that every change type happens with fixtures that never
-change:
-
-- From hour 72, four RSS groups also list follow-up items about the first
-  wave, written by the script under `example.org`, so the wave rises and
-  its summary gets a second version. After that no echo is new, so waves
-  decay and go flat.
-- At hour 48 the desk's own actions correct one summary and withdraw
-  another.
-
-The simulated days end before the real time it starts, so the site, which
-reads on the real clock, shows them. `--stop-after <step> --stop-slot <n>`
-stops the process right after that step of the n-th slot, as a killed
-process would; the same command again on the same folder resumes the run
-from `run_steps`.
-
-## Traffic drill
-
-`bun run drill` sends launch-day traffic at local mode (#98). It runs local
-mode once on the fixture sources with the fake model, then serves the site
-over that database and sends 400 page requests, 25 at a time: mostly the
-front page, then topic pages, Changes, the track record, About and the other
-languages. It prints the status codes, latency, how many pages came from the
-page cache and how many database reads each page cost, and exits 1 when
-fewer than 90% came from the cache or a page cost more than 8 reads on
-average (`apps/web/scripts/drill.ts`). `DRILL_REQUESTS` and
-`DRILL_CONCURRENCY` change the volume. It needs no network and leaves
-nothing behind.
-
 ## Environment variables
 
 Read once, at start. All are optional.

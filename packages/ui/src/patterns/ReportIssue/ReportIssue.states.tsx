@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { states } from "../../runtime/index.ts";
 import { ReportIssue, type ReportIssueProps, type ReportWaveRow } from "./ReportIssue.tsx";
 

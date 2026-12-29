@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * "Add people by hand" (#156, board 49), an island only so its button counts
  * the addresses as they are typed ("Add 3 people"). The form posts as it is
@@ -10,8 +10,8 @@
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
  */
-import { signal } from "dicra";
-import type { JSX } from "dicra/jsx-runtime";
+import { signal } from "dicranum";
+import type { JSX } from "dicranum/jsx-runtime";
 import { island } from "../../runtime/island.ts";
 
 export interface MailAddProps {

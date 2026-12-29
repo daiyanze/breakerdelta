@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { states } from "../../runtime/index.ts";
 import type { SourceKind } from "../SourceTile/SourceTile.tsx";
 import { Clippings, type ClippingsItem, type ClippingsProps } from "./Clippings.tsx";

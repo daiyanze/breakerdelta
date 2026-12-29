@@ -1,4 +1,4 @@
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 /**
  * The desk's top bar (#139, board 24): a dark band across the page with the
  * name, "the desk", who is signed in, the language switch, sign-out where
@@ -14,7 +14,7 @@
  * (#454), passed as `theme`, the same `ThemeSwitch` island and stored key
  * as the public site's, so one choice holds on both. Styles: `DeskBar.css`.
  */
-import type { Child, JSX } from "dicra/jsx-runtime";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 import { MENU_ATTRIBUTE } from "../../runtime/menu.ts";
 
 export interface DeskLanguage {
