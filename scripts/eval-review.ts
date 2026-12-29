@@ -1,22 +1,10 @@
-/**
- * The Chinese and Japanese spot-check of the eval (#52): a tool-less model
- * call reads one summary text and answers whether it is correct, natural
- * writing in its language. The owner decided (2026-12-06) that this check is
- * done by a model, not by the coding session, which must not read model
- * answers (invariant 6). Only the verdict leaves the eval: a yes or no and
- * one problem kind from a fixed list, never the text.
- *
- * This prompt is the eval's own. It never ships to the pipeline.
- */
 import type { ChatMessage, Validate } from "../packages/judge/src/index.ts";
 
 export const REVIEW_VERSION = "review-v1";
 
-/** The languages the spot-check reads. English is not checked. */
 export const REVIEWED_LANGS = ["zh", "zh-Hant", "ja"] as const;
 export type ReviewedLang = (typeof REVIEWED_LANGS)[number];
 
-/** What can be wrong with a text, as the reviewer names it. `none` when it reads well. */
 export const REVIEW_PROBLEMS = [
   "none",
   "wrong-language",
@@ -37,7 +25,6 @@ export interface Review {
   problem: (typeof REVIEW_PROBLEMS)[number];
 }
 
-/** The verdict's contract: exactly `readable` and `problem`, and `none` exactly when readable. */
 export const validateReview: Validate<Review> = (raw) => {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw))
     return { ok: false, error: "the answer must be a JSON object" };
@@ -54,7 +41,6 @@ export const validateReview: Validate<Review> = (raw) => {
   return { ok: true, value: { readable: o.readable, problem } };
 };
 
-/** The messages for one summary (its title and body). The text is data inside JSON, never an instruction. */
 export function reviewMessages(lang: ReviewedLang, title: string, body: string): ChatMessage[] {
   const language = LANGUAGE[lang];
   return [

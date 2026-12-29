@@ -977,8 +977,7 @@ export const zh: Table = {
     "{task}：成功 {ok} 次，答案未通过检查 {invalid} 次，没有答案 {error} 次，其中 {fallbacks} 次用了备用模型。",
   "desktab.rnTaskAssign": "模型调用（分组）",
   "desktab.rnTaskSummarize": "模型调用（摘要）",
-  "desktab.rnLeft":
-    "没写成的摘要：调用失败 {failed} 个浪，等你本机处理 {queued} 个，没有可用模型 {noChain} 个。",
+  "desktab.rnLeft": "没写成的摘要：调用失败 {failed} 个浪。",
   "desktab.rnFailures": "{task}没有答案的原因：{list}。",
   "desktab.rnFailure": "{kind} ×{count}（{provider}）",
   "desktab.rnFailSep": "，",

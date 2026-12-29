@@ -2,7 +2,6 @@ import {
   DEFAULT_ASSIGN_PROVIDERS,
   DEFAULT_SUMMARIZE_PROVIDERS,
   type Provider,
-  QUEUE_URL,
   type Settings,
   SettingsSchema,
   WORKERS_AI_BINDING_URL,
@@ -74,14 +73,9 @@ const keyRefsOf = (providers: readonly Provider[]): string[] => [
   ...new Set(providers.flatMap((p) => (p.apiKeyRef === undefined ? [] : [p.apiKeyRef]))),
 ];
 
-function defaultChainsPatch(current: Pick<Settings, "summarizeProviders" | "assignProviders">) {
+function defaultChainsPatch() {
   const { assign, summarize } = defaultChains();
-  const queue = current.summarizeProviders[0];
-  const assignQueue = current.assignProviders[0];
-  return {
-    assignProviders: assignQueue?.baseUrl === QUEUE_URL ? [assignQueue, ...assign] : assign,
-    summarizeProviders: queue?.baseUrl === QUEUE_URL ? [queue, ...summarize] : summarize,
-  };
+  return { assignProviders: assign, summarizeProviders: summarize };
 }
 
 function presets(local: SetupPorts["localModel"]): Preset[] {
@@ -218,8 +212,7 @@ export function createSetup(
     resolveProviders(chain, ports.secret, ports.providerKeyHosts ?? {}, ports.workersAi ?? false);
 
   function chainStatus(task: DeskChainStatus["task"], chain: readonly Provider[]): DeskChainStatus {
-    const queue = chain[0]?.baseUrl === QUEUE_URL ? 1 : 0;
-    return { task, providers: chain.length, usable: resolve(chain).length + queue };
+    return { task, providers: chain.length, usable: resolve(chain).length };
   }
 
   async function firstScan(): Promise<DeskSetup["firstScan"]> {
@@ -243,7 +236,7 @@ export function createSetup(
 
   async function useDefaults(editor: DeskEditor, version: string) {
     const { current } = await readDeskSettings(db);
-    return changeDeskSettings(db, clock.now(), editor, defaultChainsPatch(current), version);
+    return changeDeskSettings(db, clock.now(), editor, defaultChainsPatch(), version);
   }
 
   async function useProvider(editor: DeskEditor, provider: Provider | null) {

@@ -11,7 +11,6 @@ import {
   summarizeMessages,
 } from "./summarize-prompt.ts";
 
-/** Synthetic input: no fetched text. */
 const input: SummarizeInput = {
   name: "Example model release",
   echoes: [
@@ -22,7 +21,6 @@ const input: SummarizeInput = {
   languages: ["en", "zh", "ja"],
 };
 
-/** The JSON between `<data>` and `</data>` in the user message. */
 function data(messages: { content: string }[]) {
   const user = messages[1]?.content ?? "";
   const m = user.match(/^<data>\n([\s\S]*)\n<\/data>\n/);
@@ -96,7 +94,6 @@ describe("summarize-v4", () => {
   test("names every risk flag the contract has, and every key of the result it asks for", () => {
     const system = summarizeMessages(input)[0]?.content ?? "";
     for (const flag of RiskFlagSchema.options) expect(system).toContain(`"${flag}"`);
-    // `criterion` is only still accepted, for runners on an older prompt (ADR 0033).
     for (const key of Object.keys(SummarizeResultSchema.shape).filter((k) => k !== "criterion"))
       expect(system).toContain(`"${key}"`);
     expect(system).not.toContain("criterion");

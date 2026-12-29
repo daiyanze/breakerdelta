@@ -88,7 +88,6 @@ export interface Env {
   PROBE_TOKEN?: string;
   BD_PROVIDER_KEYS?: string;
   REPORT_TOKEN?: string;
-  BD_JOBS_TOKEN?: string;
   MODEL_DRIVER?: string;
   PRIVATE_DB?: D1Database;
   EMAIL?: EmailSendingBinding;

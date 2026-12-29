@@ -1038,8 +1038,7 @@ export const ja: Table = {
     "{task}：成功 {ok} 回、検査で不合格 {invalid} 回、応答なし {error} 回、うち予備のプロバイダ {fallbacks} 回。",
   "desktab.rnTaskAssign": "モデル呼び出し（グループ分け）",
   "desktab.rnTaskSummarize": "モデル呼び出し（要約）",
-  "desktab.rnLeft":
-    "書けなかった要約：失敗 {failed} 件、あなたのマシン待ち {queued} 件、モデルなし {noChain} 件。",
+  "desktab.rnLeft": "書けなかった要約：失敗 {failed} 件。",
   "desktab.rnFailures": "{task}で応答がなかった理由：{list}。",
   "desktab.rnFailure": "{kind} ×{count}（{provider}）",
   "desktab.rnFailSep": "、",

@@ -4,12 +4,6 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { CaseError, COMMITTED_CASES, loadCases, parseCase } from "./eval-cases.ts";
 
-/**
- * Committed cases are synthetic only (owner, #253 review round 1): cases
- * frozen from a real run hold fetched text, which must never reach a
- * session that can write code (invariant 6), and a review reads the diff.
- */
-
 const input = { echoes: [{ id: "e1", title: "Rust 2.0 compiler" }], topics: [] };
 
 function dir(files: Record<string, unknown>): string {
@@ -23,8 +17,6 @@ function dir(files: Record<string, unknown>): string {
 
 describe("the committed cases", () => {
   test("are all synthetic, and pass the value check", () => {
-    // Throws on any case in evals/cases/ that is frozen from a run, unmarked,
-    // or holds a URL, an email or a key-shaped string.
     expect(() => loadCases(COMMITTED_CASES, { committed: true })).not.toThrow();
   });
 });
@@ -107,7 +99,6 @@ describe("the committed folder holds only cases", () => {
       const d = dir({ "assign/ok.json": valid, [path]: valid });
       expect(() => loadCases(d, { committed: true })).toThrow(CaseError);
       expect(() => loadCases(d, { committed: true })).toThrow(`${path}: (root): is not a case`);
-      // A local folder is read as before: only <task>/<id>.json.
       expect(loadCases(d).assign.map((c) => c.id)).toEqual(["ok"]);
     });
   }

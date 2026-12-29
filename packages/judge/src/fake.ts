@@ -1,12 +1,3 @@
-/**
- * The fake model driver: deterministic assign and summarize for tests and
- * previews (#31). No network, no clock, no randomness: the same input always
- * gives the same output, and the output passes the model contracts.
- *
- * Assign matches an echo's title to topic names by shared words. Summarize
- * writes a fixed sentence per language and cites every echo it was given.
- * Every text it writes is marked as fake.
- */
 import {
   type AssignResult,
   AssignResultSchema,
@@ -37,11 +28,9 @@ import type {
 } from "./driver.ts";
 import type { ChainResult } from "./index.ts";
 
-/** What a fake result names as its provider and model. */
 export const FAKE_PROVIDER = "fake";
 export const FAKE_MODEL = "fake";
 
-/** Words an echo title and a topic name must share for a match. */
 const MIN_SHARED_WORDS = 2;
 
 const STOPWORDS = new Set([
@@ -65,11 +54,6 @@ const STOPWORDS = new Set([
 
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
-/**
- * The words of a text: lowercase letter-and-digit runs, without stopwords and
- * one-character runs. A run with CJK characters, which has no spaces, gives
- * its character pairs instead.
- */
 export function words(text: string): Set<string> {
   const out = new Set<string>();
   for (const run of text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) {
@@ -90,7 +74,6 @@ function shared(a: Set<string>, b: Set<string>): number {
   return n;
 }
 
-/** Cut to at most `max` UTF-16 units (what the schemas count), never inside a character. */
 function clip(text: string, max: number): string {
   let out = "";
   for (const ch of text) {
@@ -100,13 +83,6 @@ function clip(text: string, max: number): string {
   return out;
 }
 
-/**
- * Each echo goes to the shortlisted topic whose name or alias shares the most
- * words with its title, if that is at least `MIN_SHARED_WORDS`; ties go to the
- * earlier topic. Otherwise to a new topic proposed earlier in the same batch
- * that matches the same way, so similar new echoes propose one name; else to
- * a new topic named after its title.
- */
 export function fakeAssign(input: AssignInput): AssignResult {
   const topics = input.topics.map((t) => ({
     id: t.id,
@@ -146,10 +122,6 @@ const BODY: Record<ModelLanguage, (name: string, count: number) => string> = {
   ja: (name, count) => `[模擬]「${name}」に関するエコー ${count} 件の要約。`,
 };
 
-/**
- * One text per requested language, titled with the topic name; cites every
- * echo once, in input order; no risk flags.
- */
 export function fakeSummarize(input: SummarizeInput): SummarizeResult {
   const ids = [...new Set(input.echoes.map((e) => e.id))];
   if (ids.length === 0) throw new Error("fake summarize: no echoes to cite");
@@ -166,10 +138,6 @@ export function fakeSummarize(input: SummarizeInput): SummarizeResult {
   });
 }
 
-/**
- * A fake answer, recorded as one call to the fake provider with no token
- * counts, so a local run's usage records show what the fake did (#48).
- */
 function result<T>(value: T): ChainResult<T> {
   return {
     value,
@@ -190,13 +158,6 @@ function result<T>(value: T): ChainResult<T> {
   };
 }
 
-/** The fake as a `ModelDriver`. */
-/**
- * The fake attention scorer (#675): every topic is a product launch scored 7
- * on every axis, 70 with the default weights. That is above the default
- * threshold (55) and outside its band (12), so a fake run forms its waves
- * with one vote, as before the gate.
- */
 export function fakeAttend(_input: AttendInput): AttentionResult {
   return AttentionResultSchema.parse({
     type: "product_launch",
@@ -204,7 +165,6 @@ export function fakeAttend(_input: AttendInput): AttentionResult {
   });
 }
 
-/** The fake belonging check (ADR 0047): every echo is part of the story. */
 export function fakeBelong(_input: BelongInput): BelongResult {
   return BelongResultSchema.parse({ notThisStory: [] });
 }
@@ -216,10 +176,6 @@ const GUIDE: Record<ModelLanguage, { title: string; text: (count: number) => str
   ja: { title: "[模擬] ガイド", text: (n) => `[模擬] この期間の ${n} 件のガイド。` },
 };
 
-/**
- * The fake guide (ADR 0039): one paragraph per language that cites every
- * wave it was given, marked as fake.
- */
 export function fakeGuide(input: GuideInput): GuideResult {
   const refs = [...new Set(input.waves.map((w) => w.ref))].slice(0, 12);
   if (refs.length === 0) throw new Error("fake guide: no waves to cite");
@@ -232,7 +188,6 @@ export function fakeGuide(input: GuideInput): GuideResult {
   });
 }
 
-/** The fake categorizer: every topic gets the first category offered. */
 export function fakeCategorize(input: CategorizeInput): CategorizeResult {
   const first = input.categories[0];
   return CategorizeResultSchema.parse({
@@ -241,7 +196,6 @@ export function fakeCategorize(input: CategorizeInput): CategorizeResult {
   });
 }
 
-/** The fake launch writer: each launch's line names its site, in every language asked. */
 export function fakeLaunch(input: LaunchNoteInput): LaunchNoteResult {
   return LaunchNoteResultSchema.parse({
     notes: input.launches.map((l) => ({

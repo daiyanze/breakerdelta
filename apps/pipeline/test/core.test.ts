@@ -32,7 +32,6 @@ describe("pipeline config", () => {
     const none = {
       probeToken: null,
       reportToken: null,
-      jobsToken: null,
       model: null,
       providerKeyHosts: {},
     };
@@ -40,8 +39,6 @@ describe("pipeline config", () => {
     expect(without({ PROBE_TOKEN: "t" })).toEqual({ ...none, probeToken: "t" });
     expect(without({ REPORT_TOKEN: "r" })).toEqual({ ...none, reportToken: "r" });
     expect(without({ REPORT_TOKEN: "" })).toEqual(none);
-    expect(without({ BD_JOBS_TOKEN: "j" })).toEqual({ ...none, jobsToken: "j" });
-    expect(without({ BD_JOBS_TOKEN: "" })).toEqual(none);
     expect(without({ MODEL_DRIVER: "" })).toEqual(none);
     expect(without({ MODEL_DRIVER: "fake" })).toEqual({ ...none, model: "fake" });
     expect(without({ BD_PROVIDER_KEYS: "LLM_KEY=llm.example.org" })).toEqual({

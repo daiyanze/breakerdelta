@@ -1,33 +1,3 @@
-/**
- * The assign prompt (#43, M2-02): one tool-less call that gives every echo
- * of a batch one topic, an offered one by id or a new one by name. Its
- * answer is checked against `AssignResultSchema`, then by the assign step's
- * own validation (`validateAssignments`).
- *
- * - **Instructions** are the system message. They hold no input text.
- * - **Data** is the user message: the shortlist and the echoes as JSON,
- *   each inside its own marker pair. Fetched titles and excerpts are data,
- *   never instructions (invariant 6), and the message says so. In the JSON,
- *   every `<`, `>` and `&` is written as a JSON unicode escape (a backslash,
- *   `u`, then `003c`, `003e` or `0026`; see `inertJson`). It parses to the
- *   same value, and no title can close a marker or open a new one.
- * - **Output** cites echoes and topics by id only (invariant 2). It has no
- *   wave, height or rank (invariant 1): the contract has no field for them.
- * - **Scope and category** (#655, `assign-v2`): every echo gets a scope
- *   (`pass`, `block`, `unknown`; wide in, so `block` only for the plainly
- *   unrelated), and a new topic one key of the settings' `topicCategories`,
- *   listed in the user message (keys are code-made, not fetched text). Code
- *   keeps a category only when it is in that list.
- *
- * - **Titles of a topic** (`assign-v3`): a shortlisted topic goes with the
- *   titles of its earliest echoes. A name alone ("Transformer") does not say
- *   which story it is, and unrelated echoes were put under it (2026-12-29).
- *
- * How many echoes go in one call and how many topics are offered are
- * settings (`assignBatchSize`, `assignShortlistSize`), read by the step.
- *
- * Change the text and you change `version`.
- */
 import type { AssignInput } from "./driver.ts";
 import type { ChatMessage } from "./index.ts";
 import type { Prompt } from "./prompts.ts";
@@ -59,7 +29,6 @@ Category: when the data has a list of categories, give each new topic the one ke
 Answer with only this JSON, no other text:
 {"assignments":[{"echoId":"<echo id>","topicId":"<existing topic id>","scope":"pass"},{"echoId":"<echo id>","newTopic":{"name":"<new topic name>","category":"<category key>"},"scope":"unknown"}]}`;
 
-/** JSON whose text holds no `<`, `>` or `&`; it parses to the same value. */
 function inertJson(value: unknown): string {
   return JSON.stringify(value)
     .replaceAll("<", "\\u003c")

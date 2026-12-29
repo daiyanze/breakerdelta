@@ -105,32 +105,3 @@ chains, in the desk's Settings tab:
 A bridge call running longer than 120 seconds is stopped
 (`BD_BRIDGE_TIMEOUT_SECONDS`). The agent sees only the variables the
 program passes it; `BD_BRIDGE_ENV` names more, comma-separated.
-
-## Your agent for a hosted instance
-
-A Cloudflare instance can hand its summaries to your machine: the job
-queue. Put `{ "name": "local-agent", "baseUrl": "queue://local", "model":
-"local" }` first in `summarizeProviders`, set the secret `BD_JOBS_TOKEN`
-on the pipeline Worker, and run `bun run jobs` from a clone on your
-machine, with the same token, the pipeline's address
-(`BD_JOBS_URL`) and the bridge command in its environment, and a Cloudflare
-Access service token (`BD_JOBS_ACCESS_ID`, `BD_JOBS_ACCESS_SECRET`) if the
-pipeline is behind Access. Your machine asks for jobs; the hosted
-pipeline never calls it. A job nobody answers within 30 minutes by
-default (setting `queueFallbackMinutes`) goes to the rest of the chain.
-Check your agent provider's terms before using a personal subscription
-this way.
-
-The same queue can also place new echoes in topics. Put the same entry
-first in `assignProviders` too, and `bun run jobs` answers both kinds of
-job. With the queue first in both chains, the hosted instance calls no
-model API while your machine keeps up. The cost is time: an echo is placed
-one run later than by a hosted model, so a wave forms one run later.
-
-On a Mac, `sh apps/local/launchd/install.sh` installs `bun run jobs` as a
-LaunchAgent. It starts at login and restarts if it stops. Put the
-variables in `~/.config/bd/jobs.env` (`chmod 600`, outside the clone)
-first; the script checks the file, runs one poll, then starts the agent.
-Its log is `~/Library/Logs/bd-jobs.log`, and
-`sh apps/local/launchd/install.sh uninstall` removes it. While the Mac
-sleeps, jobs go to the rest of the chains after `queueFallbackMinutes`.

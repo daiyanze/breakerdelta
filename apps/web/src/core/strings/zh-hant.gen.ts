@@ -980,8 +980,7 @@ export const zhHant: Table = {
     "{task}：成功 {ok} 次，答案未通過檢查 {invalid} 次，沒有答案 {error} 次，其中 {fallbacks} 次用了備用模型。",
   "desktab.rnTaskAssign": "模型呼叫（分組）",
   "desktab.rnTaskSummarize": "模型呼叫（摘要）",
-  "desktab.rnLeft":
-    "沒寫成的摘要：呼叫失敗 {failed} 個浪，等你本機處理 {queued} 個，沒有可用模型 {noChain} 個。",
+  "desktab.rnLeft": "沒寫成的摘要：呼叫失敗 {failed} 個浪。",
   "desktab.rnFailures": "{task}沒有答案的原因：{list}。",
   "desktab.rnFailure": "{kind} ×{count}（{provider}）",
   "desktab.rnFailSep": "，",

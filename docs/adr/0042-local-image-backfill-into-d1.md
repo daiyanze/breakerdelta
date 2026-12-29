@@ -77,3 +77,10 @@ New `scripts/wrangler-d1.ts` and its tests; `scripts/backfill-images.ts`
 gains `--d1`, `--database`, `--local` and `--dry-run`. AGENTS.md's
 invariant 7 names this exception. Each statement is one wrangler call
 (about a second), so a board of 50 waves takes a few minutes.
+
+## Amendment, 2026-12-30: removed
+
+The owner chose to delete the internal tools the site does not need. `bun run
+images`, `/__images`, `scripts/backfill-images.ts` and
+`scripts/wrangler-d1.ts` are gone, and invariant 7 has no exception again. New
+waves get their images from the enrich step, as before.

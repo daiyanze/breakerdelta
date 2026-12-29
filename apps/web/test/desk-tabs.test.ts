@@ -209,7 +209,7 @@ function fakeActions() {
             ],
           },
         ],
-        summarize: { failed: 4, queued: 5, noChain: 0 },
+        summarize: { failed: 4 },
       },
     ],
   };
@@ -256,9 +256,7 @@ describe("desk tabs (#140)", () => {
     expect(html).toContain(
       "Model calls, summaries: 2 answered, 1 failed the checks, 3 got no answer, 1 on a fallback provider.",
     );
-    expect(html).toContain(
-      "Summaries not written: 4 failed, 5 waiting for your machine, 0 with no model.",
-    );
+    expect(html).toContain("Summaries not written: 4 failed.");
     expect(html).toContain(
       "Model calls, summaries, why calls got no answer: http-429 ×2 (groq), timeout ×1 (gemini).",
     );

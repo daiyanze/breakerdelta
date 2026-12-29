@@ -301,7 +301,7 @@ function summarizeLeft(output: string | null): DeskScan["summarize"] {
   if (parsed === null || typeof parsed !== "object") return null;
   const o = parsed as Record<string, unknown>;
   const count = (key: string) => (Array.isArray(o[key]) ? o[key].length : 0);
-  return { failed: count("failed"), queued: count("queued"), noChain: count("noChain") };
+  return { failed: count("failed") };
 }
 
 export async function readEchoChecks(database: Database, now: number): Promise<DeskEchoChecks> {

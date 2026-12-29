@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DEFAULT_ASSIGN_PROVIDERS, DEFAULT_SUMMARIZE_PROVIDERS, QUEUE_URL } from "@bd/contracts";
+import { DEFAULT_ASSIGN_PROVIDERS, DEFAULT_SUMMARIZE_PROVIDERS } from "@bd/contracts";
 import type { DeskEditor } from "@bd/ports";
 import { createDeskActions } from "../src/core/desk.ts";
 import { isProjectName, type SetupPorts, STARTER_GROUPS } from "../src/core/setup.ts";
@@ -427,17 +427,7 @@ describe("the default model chains from the desk (#451)", () => {
     expect(await desk.useDefaultChains(ED, version)).toEqual({ kind: "conflict" });
   });
 
-  test("the summarize job queue stays first when the defaults are set", async () => {
-    const { desk } = setup();
-    const queue = { name: "queue", baseUrl: QUEUE_URL, model: "agent" };
-    const { version } = await desk.settings();
-    await desk.changeSettings(ED, { summarizeProviders: [queue] }, version);
-    await desk.useDefaultChains(ED, (await desk.settings()).version);
-    const { current } = await desk.settings();
-    expect(current.summarizeProviders).toEqual([queue, ...DEFAULT_SUMMARIZE_PROVIDERS]);
-  });
-
-  test("an empty or keyless chain shows as calling no model; a set key or the queue counts", async () => {
+  test("an empty or keyless chain shows as calling no model; a set key counts, an old queue entry does not", async () => {
     const secrets: Record<string, string> = {};
     const { desk } = setup({ secret: (n) => secrets[n] });
     const chains = async () => (await desk.setup()).chains;
@@ -452,9 +442,9 @@ describe("the default model chains from the desk (#451)", () => {
       { task: "assign", providers: 0, usable: 0 },
       { task: "summarize", providers: 0, usable: 0 },
     ]);
-    const queue = { name: "queue", baseUrl: QUEUE_URL, model: "agent" };
+    const queue = { name: "queue", baseUrl: "queue://local", model: "agent" };
     await desk.changeSettings(ED, { summarizeProviders: [queue] }, (await desk.settings()).version);
-    expect((await chains())[1]).toEqual({ task: "summarize", providers: 1, usable: 1 });
+    expect((await chains())[1]).toEqual({ task: "summarize", providers: 1, usable: 0 });
   });
 
   test("Workers AI counts where the adapter has the binding", async () => {
