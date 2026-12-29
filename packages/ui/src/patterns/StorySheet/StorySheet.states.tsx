@@ -117,6 +117,18 @@ export default states(StorySheet, {
   // The first story of an edition: nothing before it.
   bare: { ...base, rail: <p>Read next</p>, children: text },
   plain: { ...plain, facts: plain.facts.slice(0, 2), children: text },
+  imported: {
+    ...plain,
+    kicker: { text: "Before 1.0", href: "#archive" },
+    byline: "",
+    note: "Imported from Breaker Delta before 1.0. It was in 2 editions between Nov 12 and Nov 13. Today's rules did not count it as a wave, so it has no height, rank or chart.",
+    factsName: "In these editions",
+    facts: [
+      { label: "Nov 12", value: "First seen", href: "#day-12" },
+      { label: "Nov 13", value: "Again", href: "#day-13" },
+    ],
+    children: text,
+  },
   zh: {
     ...base,
     kicker: { text: "算力与芯片", href: "#section" },

@@ -228,3 +228,25 @@ pages, by CSS alone under `:root[data-sheet]`: the mascot over the title
 on the first, a head over a double rule and the form's groups between thin
 rules on the second. The report choice on the preferences page is the three small
 newspapers of the subscribe form, with what each brings listed under them.
+
+## The archive before 1.0, and two emails (2026-12-29)
+
+The owner agreed to the prototype's pages `#old`, `#old-day` and
+`#old-topic` and its alert and confirm emails (2026-12-29).
+
+- `/archive` is the list of days (`OldIssues`): a month's name beside its
+  days, each day a large numeral with its weekday, its first title, the
+  next two on a quiet line and its count. A day opens `/archive/<day>`.
+- `/archive/<day>` is that day's old edition: a page's head, one sentence,
+  the entries numbered, each with one sentence of its old text and whether
+  it was the topic's first appearance; the days before and after under it.
+- An imported topic's page is set as a story (`StorySheet`): the note in a
+  box under the headline, the old text, the old editions it was in as the
+  rail's facts, and the pages its text linked to by day.
+- The read contract's `Archive` carries what these need: each day's first
+  titles (`leads`) and each entry's old text (`summaries`).
+- The alert email opens with one sentence, names each kind of news over a
+  thin rule, and sets each wave as a red dot, its title, one sentence and
+  its figures; it says how many alert emails a day there are at most. The
+  confirm email is one centred column. Neither carries the gull: an email
+  has no picture of the site's to load.

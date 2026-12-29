@@ -712,6 +712,8 @@ export interface AlertInput extends Base {
   lines: readonly AlertLine[];
   /** The reader's preferences page, where they change what they follow. */
   manageHref: string;
+  /** The `alertMailsPerDay` setting, which the email states; left out, it says nothing of it. */
+  perDay?: number;
 }
 
 /**
@@ -733,10 +735,14 @@ export async function alertEmail(input: AlertInput): Promise<Mail> {
     if (found?.kind === "redirect") found = await queries.topic(found.to);
     if (found?.kind !== "topic") continue;
     const topic = found.topic;
+    const shown = shownSummary(found);
     const title =
-      shownSummary(found) === null
+      shown === null
         ? topic.sourceHeadline.text
         : (topic.headlines.find((h) => h.lang === lang)?.text ?? topic.sourceHeadline.text);
+    // One sentence of the summary in the reader's language, where it may be shown.
+    const body = shown?.texts.find((x) => x.lang === lang)?.body;
+    const sentence = body === undefined ? "" : firstSentence(body, lang);
     const group =
       line.trigger === "category"
         ? fill(s.formedIn, { category: s.categories[line.category ?? ""] ?? line.category ?? "" })
@@ -748,8 +754,13 @@ export async function alertEmail(input: AlertInput): Promise<Mail> {
     const waves = groups.get(group) ?? [];
     waves.push({
       height: whole(topic.height, lang),
+      dot: true,
       title,
-      meta: fill(s.meta, { height: whole(topic.height, lang) }),
+      ...(sentence === "" ? {} : { summary: sentence }),
+      meta: fill(s.line, {
+        height: whole(topic.height, lang),
+        sources: whole(topic.sourceCount, lang),
+      }),
       href: href(`/topic/${topic.slug}`),
       // A wave told of for its category is not followed yet; the others are.
       ...(line.trigger === "category" ? followOf(input, topic.slug) : {}),
@@ -769,7 +780,9 @@ export async function alertEmail(input: AlertInput): Promise<Mail> {
     preview: fill(s.preview, { title: first ?? "" }),
     siteName: input.siteName,
     tag: fill(s.tag, { n: whole(n, lang) }),
+    intro: fill(s.intro, { n: whole(n, lang) }),
     groups: [...groups].map(([title, waves]) => ({ title, waves })),
+    ...(input.perDay === undefined ? {} : { note: fill(s.note, { n: whole(input.perDay, lang) }) }),
     manage: { label: s.manage, href: input.manageHref },
     footer: fill(s.footer, { site: new URL(input.origin).host }),
     links: [

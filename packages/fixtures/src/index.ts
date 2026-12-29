@@ -4,6 +4,7 @@
  * code exists. Every value is validated against its read contract on read.
  */
 import {
+  ARCHIVE_DAY_LEADS,
   type Archive,
   ArchiveSchema,
   COVERAGE_DAYS,
@@ -154,7 +155,12 @@ function fixtureArchive(
           at: a.at,
           day: new Date(a.at).toLocaleDateString("sv-SE", { timeZone }),
           slot: new Date(a.at).toISOString().slice(0, 16).replace(/[-:]/g, ""),
-          entry: { slug: l.topic.slug, version: a.version, headlines: l.topic.headlines },
+          entry: {
+            slug: l.topic.slug,
+            version: a.version,
+            headlines: l.topic.headlines,
+            summaries: l.topic.summary.texts.map((x) => ({ lang: x.lang, text: x.body })),
+          },
         })),
   );
   if (all.length === 0) return null;
@@ -162,7 +168,15 @@ function fixtureArchive(
   for (const a of all) counts.set(a.day, (counts.get(a.day) ?? 0) + 1);
   const days = [...counts]
     .sort(([a], [b]) => (a < b ? 1 : -1))
-    .map(([d, appearances]) => ({ day: d, appearances }));
+    .map(([d, appearances]) => ({
+      day: d,
+      appearances,
+      leads: all
+        .filter((x) => x.day === d)
+        .sort((x, y) => (x.at < y.at ? -1 : 1))
+        .slice(0, ARCHIVE_DAY_LEADS)
+        .map((x) => x.entry.headlines),
+    }));
   const shown = day ?? days[0]?.day;
   const editions: Archive["editions"][number][] = [];
   for (const a of all.filter((x) => x.day === shown).sort((x, y) => (x.at < y.at ? -1 : 1))) {

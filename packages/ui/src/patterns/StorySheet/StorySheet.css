@@ -86,6 +86,25 @@
     line-height: var(--type-small-line);
   }
 
+  /* What the page is, when it is not a wave's: a box of tone under the head. */
+  .StorySheet-note {
+    max-inline-size: var(--search-box);
+    margin: var(--space-2) auto 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--tint);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .StorySheet-fact-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-min-height);
+    color: var(--ink);
+    text-underline-offset: var(--space-1);
+  }
+
   /* ------------------------------------------------- the story, the rail */
 
   .StorySheet-body {
