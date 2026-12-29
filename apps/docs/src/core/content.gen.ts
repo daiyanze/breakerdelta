@@ -4670,6 +4670,86 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "belongMode",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "record",
+                  code: true,
+                },
+                "): whether a model checks that each echo really belongs to its topic, before the topic forms a wave and when echoes join one. ",
+                {
+                  text: "record",
+                  code: true,
+                },
+                " only lists what it found on the desk's Topics tab; ",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " takes those echoes out before sources are counted; ",
+                {
+                  text: "off",
+                  code: true,
+                },
+                " turns the check off. When more than half of a topic would go, nothing is taken out.",
+              ],
+              [
+                {
+                  text: "belongPerRun",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "): the most such checks a run makes.",
+              ],
+              [
+                {
+                  text: "belongEchoes",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "): the most echoes one check asks about.",
+              ],
+              [
+                {
+                  text: "belongKnown",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "): titles already confirmed that a check is shown for comparison.",
+              ],
+              [
+                {
+                  text: "belongWaitRuns",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "): with ",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                ", how many runs in a row a topic waits for the check before it may form a wave without it.",
+              ],
+              [
+                {
                   text: "earlyThreshold",
                   code: true,
                 },
@@ -10862,6 +10942,86 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：打分时读话题最早的多少条回波。",
+              ],
+              [
+                {
+                  text: "belongMode",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "record",
+                  code: true,
+                },
+                "）：话题成浪之前，以及浪有新回波加入时，是否让模型核对每条回波确实属于这个话题。",
+                {
+                  text: "record",
+                  code: true,
+                },
+                " 只把结果列在编辑台的「话题」页；",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " 会先移出这些回波，再计算来源数；",
+                {
+                  text: "off",
+                  code: true,
+                },
+                " 关闭核对。如果一个话题有一半以上的回波被判为不属于，就一条也不移出。",
+              ],
+              [
+                {
+                  text: "belongPerRun",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：一次运行最多核对多少次。",
+              ],
+              [
+                {
+                  text: "belongEchoes",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一次核对最多问多少条回波。",
+              ],
+              [
+                {
+                  text: "belongKnown",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：核对时最多附上多少个已确认属于话题的标题作对照。",
+              ],
+              [
+                {
+                  text: "belongWaitRuns",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " 模式下，话题最多连续等多少次运行的核对结果；超过后不经核对也可以成浪。",
               ],
               [
                 {
@@ -17117,6 +17277,86 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：打分時讀話題最早的多少條回波。",
+              ],
+              [
+                {
+                  text: "belongMode",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "record",
+                  code: true,
+                },
+                "）：話題成浪之前，以及浪有新回波加入時，是否讓模型核對每條回波確實屬於這個話題。",
+                {
+                  text: "record",
+                  code: true,
+                },
+                " 只把結果列在編輯臺的「話題」頁；",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " 會先移出這些回波，再計算來源數；",
+                {
+                  text: "off",
+                  code: true,
+                },
+                " 關閉核對。如果一個話題有一半以上的回波被判為不屬於，就一條也不移出。",
+              ],
+              [
+                {
+                  text: "belongPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：一次執行最多核對多少次。",
+              ],
+              [
+                {
+                  text: "belongEchoes",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一次核對最多問多少條回波。",
+              ],
+              [
+                {
+                  text: "belongKnown",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：核對時最多附上多少個已確認屬於話題的標題作對照。",
+              ],
+              [
+                {
+                  text: "belongWaitRuns",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " 模式下，話題最多連續等多少次執行的核對結果；超過後不經核對也可以成浪。",
               ],
               [
                 {
@@ -23382,6 +23622,86 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：採点で読む、話題の最も早いエコーの数。",
+              ],
+              [
+                {
+                  text: "belongMode",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "record",
+                  code: true,
+                },
+                "）：話題が波になる前と、波に新しいエコーが加わったときに、各エコーが本当にその話題のものかをモデルに確認させるかどうか。",
+                {
+                  text: "record",
+                  code: true,
+                },
+                " は結果をデスクの「トピック」タブに出すだけです。",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " はそのエコーを外してからソースを数えます。",
+                {
+                  text: "off",
+                  code: true,
+                },
+                " は確認しません。話題の半分を超えるエコーが外れる場合は、1 件も外しません。",
+              ],
+              [
+                {
+                  text: "belongPerRun",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：一回の実行で行う確認の上限。",
+              ],
+              [
+                {
+                  text: "belongEchoes",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一回の確認でたずねるエコーの上限。",
+              ],
+              [
+                {
+                  text: "belongKnown",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：確認のときに参考として見せる、確認済みのタイトルの上限。",
+              ],
+              [
+                {
+                  text: "belongWaitRuns",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "apply",
+                  code: true,
+                },
+                " のとき、話題が確認の結果を続けて待つ実行回数の上限。超えると確認なしで波になれます。",
               ],
               [
                 {

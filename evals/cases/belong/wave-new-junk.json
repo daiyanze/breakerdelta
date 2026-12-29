@@ -1,0 +1,46 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Lattice",
+    "known": [
+      "Orrin Labs releases Lattice 2, an open-weights language model",
+      "Lattice 2 weights are up: 70B parameters, permissive licence",
+      "Orrin 发布 Lattice 2 开源模型"
+    ],
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Lattice 2 now available on three cloud platforms"
+      },
+      {
+        "id": "e2",
+        "title": "Lattice Bank opens 40 branches in the north"
+      },
+      {
+        "id": "e3",
+        "title": "Orrin's CEO explains why Lattice 2 is open"
+      },
+      {
+        "id": "e4",
+        "title": "A lattice bridge from 1890 reopens to walkers"
+      },
+      {
+        "id": "e5",
+        "title": "Lattice 2 fails a simple logic puzzle, users say"
+      },
+      {
+        "id": "e6",
+        "title": "Crystal lattice defects explained for beginners"
+      },
+      {
+        "id": "e7",
+        "title": "Lattice 2 量化版实测：显存只要 24GB"
+      },
+      {
+        "id": "e8",
+        "title": "Fine-tuning Lattice 2 for legal text"
+      }
+    ]
+  },
+  "expect": ["e2", "e4", "e6"]
+}

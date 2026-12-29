@@ -284,6 +284,76 @@ describe("rename (#77)", () => {
   });
 });
 
+describe("restore after the belonging check (ADR 0047)", () => {
+  const checked = (w: ReturnType<typeof setup>, topic: string, echo: string, removed: boolean) =>
+    w.sqlite.run(
+      `INSERT INTO echo_checks (topic_id, echo_id, slot, belongs, provider, model, at, removed_at)
+       VALUES (?1, ?2, ?3, 0, 'p', 'm', ?4, ?5)`,
+      [topic, echo, SLOT, NOW, removed ? NOW : null],
+    );
+
+  test("lists what was found, puts a removed echo back and marks a recorded one", async () => {
+    const w = setup();
+    w.topic("a");
+    w.echo("e1", "a", "g1");
+    w.echo("e2", "a", "g2");
+    w.echo("e3", null, "g3");
+    checked(w, "a", "e2", false);
+    checked(w, "a", "e3", true);
+    w.computed();
+    const before = await w.desk.echoChecks();
+    expect(before).toMatchObject({ checked: 2, off: 2, restored: 0 });
+    expect(before.topics).toHaveLength(1);
+    expect(before.topics[0]).toMatchObject({ id: "a", slug: "a", doubtful: false });
+    expect(before.topics[0]?.echoes.map((e) => [e.id, e.state])).toEqual([
+      ["e2", "recorded"],
+      ["e3", "removed"],
+    ]);
+    expect(await w.desk.restoreEchoes(who, { topicId: "a", echoIds: ["e2", "e3"] })).toEqual({
+      kind: "ok",
+      topicId: "a",
+      slug: "a",
+    });
+    expect(w.all("SELECT id FROM echoes WHERE topic_id = 'a' ORDER BY id")).toHaveLength(3);
+    // Only the move is an edit; the audit names both.
+    expect(w.all("SELECT kind, topic_id, other_topic_id, echo_id FROM topic_edits")).toEqual([
+      { kind: "reassign", topic_id: "a", other_topic_id: null, echo_id: "e3" },
+    ]);
+    expect(w.all("SELECT action, detail FROM desk_audit")).toEqual([
+      {
+        action: "topic_echo_restore",
+        detail: JSON.stringify({ topicId: "a", echoes: ["e2", "e3"] }),
+      },
+    ]);
+    // Recounted.
+    expect(w.get("SELECT echo_count AS n FROM wave_points WHERE topic_id = 'a'")).toEqual({ n: 3 });
+    const after = await w.desk.echoChecks();
+    expect(after).toMatchObject({ off: 2, restored: 2 });
+    expect(after.topics[0]?.echoes.map((e) => e.state)).toEqual(["restored", "restored"]);
+  });
+
+  test("a topic with more than half found not to belong is doubtful", async () => {
+    const w = setup();
+    w.topic("a");
+    for (const id of ["e1", "e2", "e3"]) w.echo(id, "a", id);
+    checked(w, "a", "e1", false);
+    checked(w, "a", "e2", false);
+    expect((await w.desk.echoChecks()).topics[0]?.doubtful).toBe(true);
+  });
+
+  test("refusals write nothing", async () => {
+    const w = setup();
+    w.topic("a");
+    w.echo("e1", "a", "g1");
+    const restore = (topicId: string, echoIds: string[]) =>
+      w.desk.restoreEchoes(who, { topicId, echoIds });
+    expect(await restore("a", [])).toEqual({ kind: "invalid" });
+    expect(await restore("a", ["e1"])).toEqual({ kind: "invalid" });
+    expect(await restore("zz", ["e1"])).toEqual({ kind: "unknown" });
+    expect(w.counts()).toEqual({ edits: 0, audit: 0 });
+  });
+});
+
 describe("reassign (#77)", () => {
   test("moves the echo, names the topic it left, audits", async () => {
     const w = setup();

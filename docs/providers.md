@@ -45,7 +45,8 @@ run (compute, the board, publish) goes on. The prompts are `PROMPTS` in
 `@bd/judge`: assign ships `assign-v3` (#43, scope and category #655) and summarize `summarize-v4`
 (#44). The attend step (#675, the attention gate) sends `attend-v1` over
 the assign chain; with no assign chain it is skipped and no topic forms a
-wave until it has a score, unless `attentionThreshold` is 0. Both chains are also empty by default, so no provider is called until
+wave until it has a score, unless `attentionThreshold` is 0. The belong step (ADR 0047) sends
+`belong-v1` over the same chain, at most `belongPerRun` calls a run. Both chains are also empty by default, so no provider is called until
 the owner sets one. `fake` is the
 deterministic fake driver (#31) for both tasks, whatever the chains say; its
 texts are marked `[fake]`. verify-local instances run with `fake`. This is

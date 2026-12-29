@@ -14,7 +14,8 @@
  *    its last one stands, so an echo topic whose echoes are all older never
  *    forms, even if a merge brings it to the threshold. The last clause
  *    keeps a retry's topics the same as the first attempt's, after that
- *    attempt moved a wave to flat.
+ *    attempt moved a wave to flat. A topic the belong step holds in this
+ *    slot (`topic_holds`, ADR 0047) is left out.
  * 3. **Echoes.** All of each topic's echoes from this slot or earlier, each
  *    with the heat of its latest `echo_metrics` row from this slot or
  *    earlier, 0 when it has none.
@@ -131,17 +132,21 @@ interface TopicRow {
   forced: number;
 }
 
+/** The topics the belong step keeps from forming in `slot` (ADR 0047). */
+export const heldIn = (slot: string) =>
+  sql`SELECT h.topic_id FROM topic_holds h WHERE h.slot = ${slot}`;
+
 export async function liveTopics(
   db: Db,
   slot: string,
   since: number,
   include: readonly string[],
 ): Promise<TopicRow[]> {
-  const live = sql`(${topics.state} = 'up'
+  const live = sql`(${topics.id} NOT IN (${heldIn(slot)}) AND (${topics.state} = 'up'
     OR EXISTS (SELECT 1 FROM echoes e WHERE e.topic_id = ${topics.id}
       AND e.first_slot <= ${slot} AND e.first_seen_at >= ${since})
     OR EXISTS (SELECT 1 FROM wave_points w WHERE w.slot = ${slot}
-      AND w.topic_id = ${topics.id} AND w.state <> 'echo'))`;
+      AND w.topic_id = ${topics.id} AND w.state <> 'echo')))`;
   return db
     .select({
       id: topics.id,

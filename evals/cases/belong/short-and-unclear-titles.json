@@ -1,0 +1,40 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Quill editor",
+    "known": ["Quill, a text editor written in Rust, reaches 1.0"],
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Quill 1.0"
+      },
+      {
+        "id": "e2",
+        "title": "Quill is out"
+      },
+      {
+        "id": "e3",
+        "title": "A fast editor",
+        "summary": "The Quill project tagged its first stable release after four years."
+      },
+      {
+        "id": "e4",
+        "title": "How to cut a quill pen from a goose feather"
+      },
+      {
+        "id": "e5",
+        "title": "1.0!",
+        "summary": "Thank you to everyone who tested the Quill betas."
+      },
+      {
+        "id": "e6",
+        "title": "quill-editor/quill"
+      },
+      {
+        "id": "e7",
+        "title": "I switched to Quill for a week"
+      }
+    ]
+  },
+  "expect": ["e4"]
+}

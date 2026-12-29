@@ -64,15 +64,16 @@ export async function readDesk(
   query: string,
   filter: DeskDeleteFilter | null = null,
 ): Promise<DeskData> {
-  const [settings, groups, topics, summaries, scans, setup] = await Promise.all([
+  const [settings, groups, topics, summaries, scans, setup, checks] = await Promise.all([
     actions.settings(),
     actions.sourceGroups(),
     actions.findTopics(query),
     actions.summaries(),
     actions.scans(),
     actions.setup(),
+    actions.echoChecks(),
   ]);
-  const data: DeskData = { settings, groups, query, topics, summaries, scans, setup };
+  const data: DeskData = { settings, groups, query, topics, summaries, scans, setup, checks };
   if (filter !== null) data.deleting = { filter, found: await actions.findDeletable({ filter }) };
   return data;
 }
@@ -84,6 +85,7 @@ const DONE: Record<string, { tab: string; key: StringKey }> = {
   unchanged: { tab: "settings", key: "desk.settings.unchanged" },
   chains: { tab: "settings", key: "desk.settings.chains" },
   topic: { tab: "topics", key: "desktab.tpDone" },
+  restored: { tab: "topics", key: "desktab.ckDone" },
   fix: { tab: "corrections", key: "desktab.fxDone" },
 };
 
@@ -374,6 +376,35 @@ export async function postTopic(request: TabRequest, form: FormData): Promise<Re
     : refuse("desktab.tpInvalid", 422);
 }
 
+/**
+ * Overruling the belonging check (ADR 0047): the ticked echoes belong to
+ * the topic after all. Sent at once: it puts back what the check took out.
+ */
+export async function postRestore(request: TabRequest, form: FormData): Promise<Response> {
+  const { actions, editor } = request;
+  const result = await actions.restoreEchoes(editor, {
+    topicId: text(form, "topic"),
+    echoIds: form.getAll("echo").filter((v): v is string => typeof v === "string" && v !== ""),
+  });
+  if (result.kind === "ok") return request.seeOther("/admin?tab=topics&done=restored");
+  return request.draw(
+    {
+      tab: "topics",
+      data: await readDesk(actions, ""),
+      state: {
+        notice: {
+          text: say(
+            request.lang,
+            result.kind === "unknown" ? "desktab.tpUnknown" : "desktab.ckInvalid",
+          ),
+          alert: true,
+        },
+      },
+    },
+    result.kind === "unknown" ? 404 : 422,
+  );
+}
+
 // ---------------------------------------------------------------- Corrections
 
 const FIX_REFUSED: Record<string, { key: StringKey; status: number }> = {
@@ -543,6 +574,7 @@ export const TAB_HANDLERS: Record<string, (r: TabRequest, f: FormData) => Promis
   "/admin/tab/settings": postSettings,
   "/admin/tab/chains": postChains,
   "/admin/tab/topic": postTopic,
+  "/admin/tab/restore": postRestore,
   "/admin/tab/correction": postCorrection,
   "/admin/tab/delete": postDelete,
   "/admin/tab/retry": postRetry,

@@ -1034,6 +1034,29 @@ export const en = {
     "The site's cached pages could not be cleared; they update when the cache runs out.",
   "desktab.tpUnknown": "Nothing was saved: that topic or echo is not there.",
   "desktab.tpInvalid": "Nothing was saved: pick at least one echo, and two different topics.",
+  "desktab.ckT": "Echoes that may not belong",
+  "desktab.ckRecord":
+    "The model checks each topic about to form a wave and each new echo of a wave. It only records for now: nothing below was taken out. Tick an echo that does belong, so the check leaves it alone.",
+  "desktab.ckApply":
+    "The model checks each topic about to form a wave and each new echo of a wave. The echoes below are taken out before sources are counted. Tick one that does belong to put it back.",
+  "desktab.ckOff": "The check is off in Settings.",
+  "desktab.ckCount":
+    "Last {days} days: {checked} echoes checked, {off} found not to belong, {restored} restored.",
+  "desktab.ckDoubt":
+    "More than half of this topic’s echoes are listed, so none is taken out. Please look at it yourself.",
+  "desktab.ckL": "Found not to belong",
+  "desktab.ckRecorded": "still in the topic",
+  "desktab.ckRemoved": "taken out",
+  "desktab.ckRestored": "Restored",
+  "desktab.ckB": "These belong",
+  "desktab.ckDone": "Saved. Those echoes belong to the topic.",
+  "desktab.ckInvalid": "Nothing was saved: tick at least one echo.",
+  "desk.bmL": "Check that echoes belong",
+  "desk.bmH":
+    "Before a topic forms a wave, and when echoes join one. The Topics tab lists what it found.",
+  "desk.bmRecord": "Record only",
+  "desk.bmApply": "Take unrelated echoes out",
+  "desk.bmOff": "Off",
   "desktab.edit.merge": "{date}: merged, by {editor}",
   "desktab.edit.split": "{date}: echoes split out, by {editor}",
   "desktab.edit.rename": "{date}: renamed, by {editor}",

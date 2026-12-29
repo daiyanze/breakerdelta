@@ -76,6 +76,11 @@ export interface RunModel {
    * with the attend prompt. Null or left out: no attend model this run.
    */
   attend?: ModelDriver | null;
+  /**
+   * The belonging check (ADR 0047): the assign chain without its queue
+   * entry, with the belong prompt. Null or left out: no belong model this run.
+   */
+  belong?: ModelDriver | null;
   /** The summarize chain without its queue entry; null: no chain this run. */
   summarize: ModelDriver | null;
   /**
@@ -129,6 +134,7 @@ export function noModelDriver(): ModelDriver {
   return {
     assign: fail,
     attend: fail,
+    belong: fail,
     summarize: fail,
     guide: fail,
     categorize: fail,
@@ -279,6 +285,7 @@ export function runModel(
     return {
       assign: fake,
       attend: fake,
+      belong: fake,
       summarize: fake,
       guide: fake,
       categorize: fake,
@@ -329,6 +336,7 @@ export function runModel(
     assignQueue,
     assign: chain(settings.assignProviders, prompts?.assign !== undefined),
     attend: chain(settings.assignProviders, prompts?.attend !== undefined),
+    belong: chain(settings.assignProviders, prompts?.belong !== undefined),
     summarize: chain(settings.summarizeProviders, prompts?.summarize !== undefined),
     guide: chain(settings.summarizeProviders, prompts?.guide !== undefined),
     categorize: chain(settings.summarizeProviders, prompts?.categorize !== undefined),

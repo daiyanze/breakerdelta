@@ -158,6 +158,7 @@ describe("the wired run", () => {
       "scan",
       "ingest",
       "assign",
+      "belong",
       "attend",
       "compute",
       "publish-board",

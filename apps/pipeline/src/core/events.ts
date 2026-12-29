@@ -13,7 +13,8 @@
  *    slot computes the same rows.
  * 2. **Topics.** Not merged away, not imported, not closed by their latest
  *    point before the slot, and either in resonance, wave or ebb there, or
- *    with an echo first seen in this slot or the `closeDays` before it.
+ *    with an echo first seen in this slot or the `closeDays` before it. A
+ *    topic the belong step holds in the slot (ADR 0047) is left out.
  * 3. **Previous result.** The topic's latest `event_points` row before the
  *    slot (never the slot's own row), so a retry reads what the first
  *    attempt read.
@@ -47,7 +48,7 @@ import {
 import { type Db, topics } from "@bd/db";
 import { eq, sql } from "drizzle-orm";
 import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
-import { latestAttention, windowEchoes } from "./compute.ts";
+import { heldIn, latestAttention, windowEchoes } from "./compute.ts";
 
 /**
  * A group the source list does not name (fixture groups in tests, a group
@@ -124,6 +125,7 @@ async function liveEvents(db: Db, slot: string, since: number) {
       AND p.slot = (SELECT MAX(x.slot) FROM event_points x WHERE x.topic_id = t.id AND x.slot < ${slot})
     WHERE t.merged_into IS NULL AND t.imported_from IS NULL
       AND (p.state IS NULL OR p.state <> 'closed')
+      AND t.id NOT IN (${heldIn(slot)})
       AND (p.state IN ('resonance', 'wave', 'ebb')
         OR EXISTS (SELECT 1 FROM echoes e WHERE e.topic_id = t.id
           AND e.first_slot <= ${slot} AND e.first_seen_at >= ${since}))

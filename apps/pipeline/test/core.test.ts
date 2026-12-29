@@ -57,6 +57,7 @@ describe("pipeline config", () => {
     expect(prompts?.versions).toEqual({
       assign: "assign-v3",
       attend: "attend-v1",
+      belong: "belong-v1",
       categorize: "categorize-v1",
       launch: "launch-v1",
       guide: "guide-v2",

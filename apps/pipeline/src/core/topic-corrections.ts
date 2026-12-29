@@ -19,6 +19,9 @@
  *   name becomes an alias. The slug stays: it is stable once given.
  * - **Reassign** one echo to `topicId`: one row (`other_topic_id` the
  *   echo's topic before, null when it had none).
+ * - **Restore** echoes the belonging check found not to be in `topicId`'s
+ *   story (ADR 0047): `echo_checks.restored_at`, and for each one no longer
+ *   in the topic the same move and row as a reassign.
  *
  * **Recount.** After a merge, split or reassign, the compute step runs again
  * for the latest slot whose compute finished, with the settings that slot
@@ -52,6 +55,7 @@ import type {
   Clock,
   DeskEditor,
   EchoReassign,
+  EchoRestore,
   TopicEditResult,
   TopicImage,
   TopicMerge,
@@ -364,6 +368,48 @@ export function createTopicCorrections(db: Db, clock: Clock) {
           echo.topicId === null ? [topic.id] : [echo.topicId, topic.id],
         );
       }
+      return { kind: "ok", topicId: topic.id, slug: topic.slug };
+    },
+
+    async restoreEchoes(editor: DeskEditor, change: EchoRestore): Promise<TopicEditResult> {
+      if (!isId(change?.topicId) || !Array.isArray(change.echoIds)) return INVALID;
+      const ids = [...new Set(change.echoIds)];
+      if (ids.length === 0 || !ids.every(isId)) return INVALID;
+      const topic = await liveTopic(db, change.topicId);
+      if (!topic) return UNKNOWN;
+      if (topic.imported) return INVALID;
+      const list = JSON.stringify(ids);
+      const found = await db.values<[string, string | null]>(sql`
+        SELECT e.id, e.topic_id FROM echo_checks c JOIN echoes e ON e.id = c.echo_id
+        WHERE c.topic_id = ${topic.id} AND c.belongs = 0 AND c.restored_at IS NULL
+          AND c.echo_id IN (SELECT value FROM json_each(${list}))
+        ORDER BY e.id`);
+      if (found.length === 0) return INVALID;
+      const at = clock.now();
+      const run = await latestComputed(db);
+      const all = JSON.stringify(found.map(([id]) => id));
+      const back = JSON.stringify(
+        found.filter(([, now]) => now !== topic.id).map(([id, from]) => ({ id, from })),
+      );
+      // The topics that change: this one, and those an echo comes back from.
+      const touched = new Set(found.map(([, from]) => from ?? topic.id));
+      touched.add(topic.id);
+      await send(db, [
+        db.run(sql`UPDATE echo_checks SET restored_at = ${at}, restored_by = ${editor.id}
+          WHERE topic_id = ${topic.id} AND echo_id IN (SELECT value FROM json_each(${all}))`),
+        db.run(sql`INSERT INTO topic_edits
+            (kind, topic_id, other_topic_id, echo_id, detail, editor, at)
+          SELECT 'reassign', ${topic.id}, json_extract(value, '$.from'),
+            json_extract(value, '$.id'), NULL, ${editor.id}, ${at}
+          FROM json_each(${back})`),
+        db.run(sql`UPDATE echoes SET topic_id = ${topic.id} WHERE id IN (
+          SELECT json_extract(value, '$.id') FROM json_each(${back}))`),
+        auditRow(db, editor, "topic_echo_restore", at, {
+          topicId: topic.id,
+          echoes: found.map(([id]) => id),
+        }),
+      ]);
+      if (run !== null && back !== "[]") await recount(db, run, clock, [...touched]);
       return { kind: "ok", topicId: topic.id, slug: topic.slug };
     },
   };

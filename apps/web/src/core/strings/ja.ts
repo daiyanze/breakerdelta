@@ -1020,6 +1020,29 @@ export const ja: Table = {
   "desktab.tpUnknown": "保存していません：そのトピックまたはエコーが見つかりません。",
   "desktab.tpInvalid":
     "保存していません：エコーを 1 件以上選び、異なる 2 つのトピックを指定してください。",
+  "desktab.ckT": "トピックに属さない可能性のあるエコー",
+  "desktab.ckRecord":
+    "トピックが波になる前と、波に新しいエコーが加わったときに、モデルが確認します。今は記録だけで、下のエコーは外していません。実際には属しているエコーにチェックを入れると、以後は確認しません。",
+  "desktab.ckApply":
+    "トピックが波になる前と、波に新しいエコーが加わったときに、モデルが確認します。下のエコーはソースを数える前に外します。実際には属しているエコーにチェックを入れると、元に戻します。",
+  "desktab.ckOff": "この確認は設定でオフになっています。",
+  "desktab.ckCount":
+    "直近 {days} 日：{checked} 件を確認、{off} 件を属さないと判定、{restored} 件を復元。",
+  "desktab.ckDoubt":
+    "このトピックのエコーの半分以上が属さないと判定されたため、1 件も外していません。ご自身で確認してください。",
+  "desktab.ckL": "属さないと判定されたエコー",
+  "desktab.ckRecorded": "トピックに残っています",
+  "desktab.ckRemoved": "外しました",
+  "desktab.ckRestored": "復元済み",
+  "desktab.ckB": "チェックしたものは属しています",
+  "desktab.ckDone": "保存しました。これらのエコーはトピックに属します。",
+  "desktab.ckInvalid": "保存していません。エコーを 1 件以上選んでください。",
+  "desk.bmL": "エコーがトピックに属するかの確認",
+  "desk.bmH":
+    "トピックが波になる前と、波に新しいエコーが加わったときに行います。結果は「トピック」タブに出ます。",
+  "desk.bmRecord": "記録のみ",
+  "desk.bmApply": "無関係なエコーを外す",
+  "desk.bmOff": "オフ",
   "desktab.edit.merge": "{date}：統合（{editor}）",
   "desktab.edit.split": "{date}：エコーを切り出し（{editor}）",
   "desktab.edit.rename": "{date}：名前を変更（{editor}）",

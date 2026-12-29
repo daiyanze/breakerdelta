@@ -16,10 +16,12 @@
  */
 import { ASSIGN_PROMPT } from "./assign-prompt.ts";
 import { ATTEND_PROMPT } from "./attend-prompt.ts";
+import { BELONG_PROMPT } from "./belong-prompt.ts";
 import { CATEGORIZE_PROMPT } from "./categorize-prompt.ts";
 import type {
   AssignInput,
   AttendInput,
+  BelongInput,
   CategorizeInput,
   GuideInput,
   LaunchNoteInput,
@@ -41,6 +43,8 @@ export interface Prompts {
   summarize?: Prompt<SummarizeInput>;
   /** The attention scorer (#675). */
   attend?: Prompt<AttendInput>;
+  /** Which echoes are not part of a topic's story (ADR 0047). */
+  belong?: Prompt<BelongInput>;
   /** The writer of a report's guide (ADR 0039). */
   guide?: Prompt<GuideInput>;
   /** A category for topics with none (owner, 2026-12-21). */
@@ -54,6 +58,7 @@ export const PROMPTS: Prompts = {
   assign: ASSIGN_PROMPT,
   summarize: SUMMARIZE_PROMPT,
   attend: ATTEND_PROMPT,
+  belong: BELONG_PROMPT,
   guide: GUIDE_PROMPT,
   categorize: CATEGORIZE_PROMPT,
   launch: LAUNCH_PROMPT,
