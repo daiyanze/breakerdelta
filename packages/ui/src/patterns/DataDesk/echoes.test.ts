@@ -1,11 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import {
+  companyBars,
   type DeskEcho,
   daySpan,
   decode,
   filterEchoes,
   groupBars,
   lags,
+  shifts,
   sparks,
   spreads,
   steps,
@@ -13,8 +15,14 @@ import {
 } from "./echoes.ts";
 
 /** An echo `hours` after the start of the 19th (or of `day`). */
-function echo(slug: string, group: string, hours: number, day = "2026-11-19"): DeskEcho {
-  return { slug, group, at: 1000 + hours * 60, day };
+function echo(
+  slug: string,
+  group: string,
+  hours: number,
+  day = "2026-11-19",
+  companies: readonly string[] = [],
+): DeskEcho {
+  return { slug, group, at: 1000 + hours * 60, day, companies };
 }
 
 describe("the data page's echoes", () => {
@@ -24,8 +32,12 @@ describe("the data page's echoes", () => {
         slugs: ["a", "b"],
         groups: [{ id: "g", name: "G" }],
         days: ["2026-11-19"],
+        companies: [
+          { id: "one", name: "One" },
+          { id: "two", name: "Two" },
+        ],
         rows: [
-          [1, 0, 60, 0],
+          [1, 0, 60, 0, [1, 0, 5]],
           [0, 0, 30, 0],
           [2, 0, 30, 0],
           [0, 1, 30, 0],
@@ -33,8 +45,8 @@ describe("the data page's echoes", () => {
         ],
       }),
     ).toEqual([
-      { slug: "b", group: "g", at: 60, day: "2026-11-19" },
-      { slug: "a", group: "g", at: 30, day: "2026-11-19" },
+      { slug: "b", group: "g", at: 60, day: "2026-11-19", companies: ["two", "one"] },
+      { slug: "a", group: "g", at: 30, day: "2026-11-19", companies: [] },
     ]);
   });
 
@@ -138,5 +150,48 @@ describe("the data page's echoes", () => {
     );
     expect(counted.get("a")).toEqual([1, 0, 2]);
     expect(counted.has("b")).toBe(false);
+  });
+
+  test("filterEchoes: by company; an echo that names one of the chosen stays", () => {
+    const all = [
+      echo("a", "g", 0, "2026-11-19", ["one"]),
+      echo("a", "g", 1, "2026-11-19", ["one", "two"]),
+      echo("b", "g", 2),
+    ];
+    expect(filterEchoes(all, { companies: ["two"] })).toEqual([all[1] as DeskEcho]);
+    expect(filterEchoes(all, { companies: [] })).toEqual(all);
+  });
+
+  test("companyBars: an echo counts for each company it names; the list's order breaks a tie", () => {
+    const all = [
+      echo("a", "g", 0, "2026-11-19", ["one"]),
+      echo("a", "g", 1, "2026-11-19", ["one", "two"]),
+      echo("b", "g", 2, "2026-11-19", ["two", "three"]),
+      echo("b", "g", 3),
+    ];
+    expect(companyBars(all, ["two", "one"])).toEqual([
+      { company: "two", echoes: 2, stories: 2 },
+      { company: "one", echoes: 2, stories: 1 },
+      { company: "three", echoes: 1, stories: 1 },
+    ]);
+    expect(companyBars([])).toEqual([]);
+  });
+
+  test("shifts: the last 7 days against the 7 before; older echoes and later ones are not counted", () => {
+    const all = [
+      echo("a", "g", 0, "2026-11-19", ["one"]),
+      echo("a", "g", 0, "2026-11-13", ["one", "two"]),
+      echo("a", "g", 0, "2026-11-12", ["two"]),
+      echo("a", "g", 0, "2026-11-06", ["two", "three"]),
+      echo("a", "g", 0, "2026-11-05", ["four"]),
+      echo("a", "g", 0, "2026-11-20", ["four"]),
+    ];
+    expect(shifts(all, "2026-11-19")).toEqual([
+      { company: "one", was: 0, now: 2 },
+      { company: "two", was: 2, now: 1 },
+      { company: "three", was: 1, now: 0 },
+    ]);
+    expect(shifts(all, "2026-11-19", ["two"])[0]?.company).toBe("two");
+    expect(shifts([], "2026-11-19")).toEqual([]);
   });
 });

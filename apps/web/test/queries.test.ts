@@ -1006,6 +1006,35 @@ describe("a period's report (owner, 2026-12-20)", () => {
     );
   });
 
+  test("coverage: an echo names the companies of the setting that its title holds, by code", async () => {
+    const { sqlite, queries } = await world();
+    const before = await queries().coverage();
+    const first = before?.echoes[0];
+    if (before === null || first === undefined) throw new Error("the world has echoes");
+    // No title of the world names one of the owner's companies.
+    expect(before.companies).toEqual([]);
+    expect(before.echoes.every((e) => e.companies.length === 0)).toBe(true);
+    const companies = [
+      { id: "northfab", name: "Northfab", zh: "北方厂", aliases: ["Northfab"] },
+      { id: "lumen", name: "Lumen Labs", aliases: ["Lumen"] },
+      { id: "unnamed", name: "Unnamed", aliases: ["Nobody Writes This"] },
+    ];
+    sqlite.run("UPDATE settings SET json = json_set(json, '$.companies', json(?1)) WHERE id = 1", [
+      JSON.stringify(companies),
+    ]);
+    sqlite.run(
+      `UPDATE echoes SET title = 'Lumen and NORTHFAB sign a deal' WHERE id = (
+         SELECT id FROM echoes WHERE topic_id IS NOT NULL ORDER BY first_seen_at DESC, id DESC LIMIT 1)`,
+    );
+    const after = await queries().coverage();
+    expect(after?.echoes[0]).toEqual({ ...first, companies: ["northfab", "lumen"] });
+    expect(after?.echoes.slice(1).every((e) => e.companies.length === 0)).toBe(true);
+    expect(after?.companies).toEqual([
+      { id: "northfab", name: "Northfab", zh: "北方厂" },
+      { id: "lumen", name: "Lumen Labs" },
+    ]);
+  });
+
   test("a week is from its Monday, a month from its 1st; the limit cuts the list, not the counts", async () => {
     const { queries } = await world();
     const [weekly, monthly, one] = await Promise.all([

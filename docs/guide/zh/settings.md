@@ -51,6 +51,7 @@ order: 22
 - `categorizePerRun`（默认 `30`）：每次运行用一次调用，让模型给多少个最近没有分类的浪补上分类，好让它们进得了首页的各板块。已有的分类不会被改。`0` 关掉。
 - `launchNotesPerRun`（默认 `12`）：每次运行用一次调用，让模型给新品栏里多少个还没有说明的新品各写一句话：它是什么、怎么试。`0` 关掉。
 - `mediaGroups`（默认 `tech_media`、`google_news`）：计算领先时间时代表“媒体已报道”的分组。
+- `companies`（默认：站长定下的 34 家公司）：数据页统计的公司。回波标题里出现某家公司的任何一个 `aliases`（不分大小写；英文别名只认整词；`#` 代表数字，例如 `GPT-#`），或者一字不差地出现它的 `exact` 词，就算提到这家公司。中文页面显示 `zh` 和 `zhHant`，其他语言显示 `name`。改了名单后，过去的回波也按新名单重新统计。
 - `earlyShown`（默认 `5`）：全部的浪页面和早报最多显示几条早期信号，分数高的在前。`0` 不显示。
 - `launchGroups`（默认 `producthunt`、`hackernews`、`github`、`hf_spaces`、`huggingface`、`openrouter`、`gh_releases`、`makers`）：哪些发布类分组的回波可以进入「新品」栏。一个来源就够，不必成浪。
 - `launchHours`（默认 `48`）：回波首次出现后，多少小时内仍是新品候选。

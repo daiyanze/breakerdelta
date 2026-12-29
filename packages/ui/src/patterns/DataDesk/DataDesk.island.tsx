@@ -39,6 +39,7 @@ import {
   surges,
 } from "./desk.ts";
 import {
+  companyBars,
   DESK_ECHOES,
   type DeskEchoes,
   daySpan,
@@ -46,6 +47,7 @@ import {
   filterEchoes,
   groupBars,
   lags,
+  shifts,
   sparks,
   spreads,
   steps,
@@ -90,6 +92,17 @@ export interface DataDeskProps {
     spread: { name: string; note: string; figure: string; none: string };
     spark: string;
   };
+  /**
+   * The words of what is counted by company, shown when the echoes name
+   * any: the field that narrows by company, the companies named most
+   * ("{count} echoes"), and who is named more in the last days than in
+   * the days before ("{was} to {now}").
+   */
+  named?: {
+    field: string;
+    most: { name: string; note: string; figure: string };
+    shift: { name: string; note: string; figure: string; none: string };
+  };
   table: {
     name: string;
     title: string;
@@ -125,6 +138,7 @@ export function DataDesk(props: DataDeskProps) {
   const category = signal<Filter>({});
   const query = signal<Filter>({});
   const group = signal<Filter>({});
+  const company = signal<Filter>({});
   const across = signal<Filter>({ in: ["week"] });
   const measure = signal<Filter>({ in: ["waves"] });
   // The cross table always counts something by something: a cleared field goes back to its first choice.
@@ -145,11 +159,20 @@ export function DataDesk(props: DataDeskProps) {
   const every = props.echoes === undefined ? [] : decode(props.echoes);
   const groupName = (id: string) => props.echoes?.groups.find((g) => g.id === id)?.name ?? id;
   const titleOf = (slug: string) => props.rows.find((r) => r.slug === slug);
-  // A wave is of a group when one of its echoes is.
+  const companies = props.echoes?.companies ?? [];
+  const named = reach === undefined || companies.length === 0 ? undefined : props.named;
+  const companyName = (id: string) => companies.find((c) => c.id === id)?.name ?? id;
+  const companyOrder = companies.map((c) => c.id);
+  /** The fields that narrow echoes: the chosen groups and companies. */
+  const narrowed = () => ({
+    ...(group.value.in?.length ? { groups: group.value.in } : {}),
+    ...(named !== undefined && company.value.in?.length ? { companies: company.value.in } : {}),
+  });
+  // A wave is of a group when one of its echoes is, and of a company when the title of one names it.
   const ofGroups = computed(() => {
-    const { in: chosen } = group.value;
-    if (!chosen?.length) return null;
-    return new Set(filterEchoes(every, { groups: chosen }).map((e) => e.slug));
+    const by = narrowed();
+    if (by.groups === undefined && by.companies === undefined) return null;
+    return new Set(filterEchoes(every, by).map((e) => e.slug));
   });
 
   const shown = computed(() => {
@@ -171,9 +194,32 @@ export function DataDesk(props: DataDeskProps) {
   const heard = computed(() =>
     filterEchoes(every, {
       slugs: new Set(shown.value.map((r) => r.slug)),
-      ...(group.value.in?.length ? { groups: group.value.in } : {}),
+      ...narrowed(),
     }),
   );
+  const mentioned = computed(() =>
+    companyBars(heard.value, companyOrder).slice(0, DESK_ECHOES.companies),
+  );
+  const lastDay = (props.echoes?.days ?? []).reduce((a, b) => (a > b ? a : b), "");
+  const shifted = computed(() =>
+    shifts(heard.value, lastDay, companyOrder).slice(0, DESK_ECHOES.companies),
+  );
+  /** Two dots on one line: a hollow one for the days before, a full one for the last days. */
+  const dumbbell = (was: number, now: number, top: number) => {
+    const at = (n: number) => ((n / Math.max(1, top)) * 100).toFixed(1);
+    const dot = (cls: string, n: number) => (
+      <line class={cls} x1={at(n)} x2={at(n)} y1={4} y2={4} />
+    );
+    return (
+      <svg class="DataDesk-shift" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+        <line class="DataDesk-shift-track" x1={0} x2={100} y1={4} y2={4} />
+        <line class="DataDesk-shift-span" x1={at(was)} x2={at(now)} y1={4} y2={4} />
+        {dot("DataDesk-shift-was", was)}
+        {dot("DataDesk-shift-hole", was)}
+        {dot("DataDesk-shift-now", now)}
+      </svg>
+    );
+  };
   const most = computed(() => groupBars(heard.value).slice(0, DESK_ECHOES.groups));
   const early = computed(() => lags(heard.value).slice(0, DESK_ECHOES.groups));
   const warm = computed(() => warmth(heard.value));
@@ -355,6 +401,15 @@ export function DataDesk(props: DataDeskProps) {
             words={filterWords}
           />
         )}
+        {named === undefined ? null : (
+          <MultiSelect
+            id={`${props.id}-company`}
+            label={named.field}
+            items={companies.map((c) => ({ value: c.id, label: c.name }))}
+            value={company}
+            words={filterWords}
+          />
+        )}
         <TextFilter
           id={`${props.id}-query`}
           label={props.fields.query}
@@ -508,6 +563,55 @@ export function DataDesk(props: DataDeskProps) {
               )
             }
             <p class="DataDesk-note">{reach.early.note}</p>
+          </section>
+        </div>
+      )}
+
+      {named === undefined ? null : (
+        <div class="DataDesk-charts">
+          <section class="DataDesk-chart" aria-labelledby={`${props.id}-named`}>
+            <h2 class="DataDesk-name" id={`${props.id}-named`}>
+              {named.most.name}
+            </h2>
+            {() => (
+              <ol class="DataDesk-list">
+                {mentioned.value.map((c) => (
+                  <li class="DataDesk-row" data-named>
+                    <span class="DataDesk-row-name">{companyName(c.company)}</span>
+                    {bar(c.echoes / (mentioned.value[0]?.echoes ?? 1))}
+                    <span class="DataDesk-row-figure">
+                      {fill(named.most.figure, { count: c.echoes })}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <p class="DataDesk-note">{named.most.note}</p>
+          </section>
+          <section class="DataDesk-chart" aria-labelledby={`${props.id}-shift`}>
+            <h2 class="DataDesk-name" id={`${props.id}-shift`}>
+              {named.shift.name}
+            </h2>
+            {() => {
+              const top = Math.max(1, ...shifted.value.map((c) => Math.max(c.was, c.now)));
+              return shifted.value.length === 0 ? (
+                <p class="DataDesk-note">{named.shift.none}</p>
+              ) : (
+                <ol class="DataDesk-list">
+                  {shifted.value.map((c) => (
+                    <li class="DataDesk-row" data-named>
+                      <span class="DataDesk-row-name">{companyName(c.company)}</span>
+                      {dumbbell(c.was, c.now, top)}
+                      <span class="DataDesk-row-figure">
+                        {fill(named.shift.figure, { was: c.was, now: c.now })}
+                        {c.now > c.was ? " ▲" : c.now < c.was ? " ▼" : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              );
+            }}
+            <p class="DataDesk-note">{named.shift.note}</p>
           </section>
         </div>
       )}
