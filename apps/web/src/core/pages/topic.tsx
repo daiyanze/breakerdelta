@@ -221,7 +221,6 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
     return new Response(null, { status: 301, headers: { location } });
   }
   if (lookup.kind === "imported") {
-    const t = translator(ctx.lang);
     return importedTopicPage(ctx, lookup.topic, meta, edition);
   }
   const { topic } = lookup;

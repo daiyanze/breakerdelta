@@ -576,9 +576,8 @@ Each rule applies only within its scope.
   the whole command with a stand-in for those writes, not only the query.
 - **Scope:** scripts and steps that write and then read by time
   (`scripts/`, `apps/pipeline/src/core`).
-- **Check:** the test "with --collect and no --now, echoes just collected
-  are scored" in `scripts/height-trial.test.ts` (fails with the clock read
-  before collect). Fixed in #234.
+- **Check:** review only; the height trial and its test were removed when
+  its question was settled. Fixed in #234.
 
 ## L20 Check what a field means in a recorded response, not only that it is there
 

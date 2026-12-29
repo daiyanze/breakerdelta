@@ -23,9 +23,6 @@ export interface SmtpConfig {
   password: string;
 }
 
-/** The secret names SMTP reads; none of them is ever a setting. */
-export const SMTP_SECRETS = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD"] as const;
-
 /**
  * SMTP's configuration from the secret reader. Null without a host: SMTP is
  * not configured, and mail stays off. The port defaults to 587.

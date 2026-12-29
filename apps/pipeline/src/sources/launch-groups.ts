@@ -8,7 +8,9 @@
  * from at least `waveThreshold` participants.
  *
  * Only sources that are free and uncontested to read are listed. Left out on
- * purpose, see `SKIPPED_GROUPS`. Spike 2 (docs/spikes/m0.md) probed every
+ * purpose: X (needs a paid API), Reddit (reading without an approved key is
+ * contested), Google Trends (no free official API), Civitai and sitemaps (too
+ * far from news, owner's decision). Spike 2 (docs/spikes/m0.md) probed every
  * `probeUrl` from a home network and from Workers egress; all groups are kept
  * for launch, `google_news` despite intermittent 503s from Workers.
  */
@@ -1236,14 +1238,4 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     minIntervalMinutes: 0,
     probeUrl: "https://news.google.com/rss/search?q=AI&hl=en-US&gl=US&ceid=US:en",
   },
-];
-
-/** Groups the previous version read that are not carried over, and why. */
-export const SKIPPED_GROUPS: readonly { id: string; reason: string }[] = [
-  { id: "x", reason: "Needs a paid API." },
-  { id: "reddit", reason: "Reading without an approved API key is contested." },
-  { id: "google_trends", reason: "No free official API. Verification uses Wikipedia pageviews." },
-  { id: "civitai", reason: "Owner decision: too far from news." },
-  { id: "sitemaps", reason: "Owner decision: too far from news." },
-  { id: "show_hn", reason: "Merged into hackernews so one post cannot count as two sources." },
 ];
