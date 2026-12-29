@@ -2,12 +2,16 @@
 
 ## Purpose
 
-A story's page as a newspaper sets it: the topic page of `apps/web`. It
-sets the section's name, the headline and one line under it, centred over
-a double rule, then two columns: the story, and a rail with what is known
-of the wave. What stands in the columns is the page's own components
-(`TopicHeader` with no headline, `NextWaves` stacked). Server-rendered,
-not an island.
+A story's page as a newspaper sets it (owner's prototype, 2026-12-28): the
+topic page of `apps/web`. A line with the section and its page and the way
+back, then the headline, the summary's first sentence and one line of
+counts, centred over a double rule. Below, two columns: the story with
+what each source wrote, day by day, and a rail with the wave's chart, its
+facts, who reported first, where the echoes came from and the section's
+other stories. Under both, the stories before and after this one. The
+story itself is the page's own component (`TopicHeader` with no headline),
+whose text this pattern sets in two columns with a drop capital.
+Server-rendered, not an island: the chart is a still drawing.
 
 ## Design
 
@@ -24,24 +28,38 @@ not an island.
 
 Finished strings in the page's language.
 
-- `id`: the headline's id; it names the article.
+- `id`: the headline's id; it names the article, and `<id>-reports` names
+  the reports.
 - `kicker`: the section's name and its page; left out for a wave with no
-  category.
-- `title`: the headline with its language.
+  category. `back`: the way to the front page, at the line's end.
+- `title`: the headline with its language. `deck`: one sentence under it.
 - `byline`: one line, "6 independent sources, 31 echoes".
-- `factsName` and `facts`: the rail's name and its rows, a `label` and a
+- `chart`: `heights` oldest first, `echoes` as places in the span (0 to
+  1), `from` and `to` in words. Fewer than two heights draw nothing.
+- `factsName` and `facts`: the facts' name and rows, a `label` and a
   `value` each, in the order given.
-- `rail`: what stands under the facts.
+- `first`: the earliest sources, a `source` and `when` each.
+- `sources`: a `source`, its `count` in words and its `share` of the
+  largest (0 to 1), which is the bar's length.
+- `same`: other stories, an `href`, a `title` and a `note` each.
+- `rail`: anything else, at the rail's end.
+- `reports`: `days` of rows (`time`, `source`, `tag`, `title`, `href`);
+  `rest` holds the days behind the button named `all`. A row with no
+  `href` is its words alone.
+- `pager`: `previous` and `next`, a `label`, an `href` and a `title` each.
 - `children`: the story.
 
 ## States
 
-- `default`: a section, four facts and something under them.
-- `plain`: no section, two facts, nothing under them.
-- `zh`: Chinese, whose headline sets differently.
+- `default`: the whole page of the prototype.
+- `bare`: the facts and something of the page's own, nothing else.
+- `plain`: no section, two facts.
+- `zh`: Chinese, whose headline and text set differently.
 
 ## Do not
 
-- Compute a fact here: the page passes finished text.
+- Compute a fact here: the page passes finished text and numbers.
+- Make an address a link here unless the page passed `href`; the page
+  decides which addresses are web addresses.
 - Put a second headline of the first level inside it.
 - Add a ground or a frame to the rail; the thin line is its only edge.

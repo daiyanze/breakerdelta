@@ -63,16 +63,14 @@ const published = async (slug: string) => {
   if (summary.status !== "published") throw new Error(slug);
   return summary;
 };
-/** The list of who had it first, which holds every echo of the topic. */
+/** What each source wrote, which holds every echo of the topic. */
 const reports = (html: string) => {
-  const from = html.indexOf('<section class="FirstSeen"');
+  const from = html.indexOf('<section class="StorySheet-wire"');
   expect(from).toBeGreaterThan(html.indexOf('<section class="TopicHeader"'));
-  return html.slice(from, html.indexOf("</section>", from));
+  return html.slice(from, html.indexOf("</aside>", from));
 };
 const echoLinks = (html: string) =>
-  [...reports(html).matchAll(/<a class="FirstSeen-title FirstSeen-link" href="([^"]+)"/g)].map(
-    (m) => m[1],
-  );
+  [...reports(html).matchAll(/<a class="StorySheet-report-link" href="([^"]+)"/g)].map((m) => m[1]);
 
 describe("a model-written summary", () => {
   test("always has the line that says a model wrote it, in every language of every set", async () => {
@@ -95,15 +93,22 @@ describe("a model-written summary", () => {
   });
 
   test("the board's: the summary, then who wrote it, which version and when, in the page's language", async () => {
-    const s = section(await page(busy, BOARD));
+    const html = await page(busy, BOARD);
+    const s = section(html);
     const en = (await published(BOARD)).texts[0];
-    expect(s).toContain(`<p class="TopicHeader-body" lang="en">${en?.body}</p>`);
+    // The first sentence is the line under the headline; the text goes on after it.
+    const deck = /<p class="StorySheet-deck" lang="en">([^<]+)<\/p>/.exec(html)?.[1] ?? "";
+    const text = /<p class="TopicHeader-body" lang="en">([^<]+)<\/p>/.exec(s)?.[1] ?? "";
+    expect(deck).not.toBe("");
+    expect(`${deck} ${text}`).toBe(en?.body ?? "");
     expect(s).toContain(">Written by AI, version 3, Nov 19 at 14:08</a>");
-    const zh = section(await page(busy, BOARD, "zh"));
-    expect(zh).toContain('lang="zh">据两家媒体');
+    const zhPage = await page(busy, BOARD, "zh");
+    const zh = section(zhPage);
+    expect(zhPage).toContain('<p class="StorySheet-deck" lang="zh">据两家媒体');
     expect(zh).toContain(">AI 撰写，第 3 版，11月19日 14:08</a>");
-    const ja = section(await page(busy, BOARD, "ja"));
-    expect(ja).toContain('lang="ja">大手半導体');
+    const jaPage = await page(busy, BOARD, "ja");
+    const ja = section(jaPage);
+    expect(jaPage).toContain('<p class="StorySheet-deck" lang="ja">大手半導体');
     expect(ja).toContain(">AI が作成、第 3 版、11月19日 14:08</a>");
   });
 
@@ -248,6 +253,8 @@ describe("what to know before reading", () => {
 
 /** Words only the model wrote, planted wherever the read contracts could hold them. */
 const MARK = "Zebrafish";
+/** A source's words as the page writes them. */
+const text = (words: string) => words.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 const planted = (lang: Language = "en") => [{ lang, text: `${MARK} headline` }];
 
 describe("a withdrawn summary", () => {
@@ -262,7 +269,9 @@ describe("a withdrawn summary", () => {
       }
       expect([...echoLinks(html)].sort()).toEqual(t.clippings.map((c) => c.url).sort());
       for (const c of t.clippings)
-        expect(reports(html)).toContain(`lang="${c.title.lang}">${c.title.text}<`);
+        expect(reports(html)).toContain(
+          `lang="${c.title.lang}"><a class="StorySheet-report-link" href="${c.url}">${c.title.text}<`,
+        );
     }
     expect(section(await page(busy, WITHDRAWN))).toContain(
       '<strong>We withdrew this summary on Nov 19 at 12:20.</strong> <span lang="en">It named the wrong company.',
@@ -296,49 +305,7 @@ describe("a withdrawn summary", () => {
   });
 });
 
-describe("the life of the wave", () => {
-  test("names each moment in the site's own words, with no summary text, withdrawn or none", async () => {
-    const t = await topic(BOARD);
-    const kinds = ["formed", "summary", "correction", "withdrawn", "merged", "went_flat", "peak"];
-    const annotations = kinds.map((kind, i) => ({
-      at: `2026-11-1${i + 2}T09:00:00+09:00`,
-      kind: kind as TopicPage["history"]["annotations"][number]["kind"],
-    }));
-    const life = (html: string) => {
-      const from = html.indexOf('<section class="WaveLife"');
-      expect(from).toBeGreaterThan(-1);
-      return html.slice(from, html.indexOf("</section>", from));
-    };
-    for (const slug of [WITHDRAWN, NONE]) {
-      const { summary } = await topic(slug);
-      const history = { ...t.history, annotations };
-      const bare = { summary, history, headlines: [], shortTitles: [], corrections: [] };
-      for (const lang of LANGS) {
-        const full = await changed(
-          BOARD,
-          {
-            ...bare,
-            headlines: planted(lang),
-            shortTitles: planted(lang),
-            corrections: t.corrections.map((c) => ({ ...c, texts: planted(lang) })),
-            earlierVersions: t.earlierVersions.map((v) => ({ ...v, reason: planted(lang) })),
-            mergedFrom: t.mergedFrom.map((m) => ({ ...m, shortTitles: planted(lang) })),
-          },
-          { lang },
-        );
-        expect(full).not.toContain(MARK);
-        // The chart is the same whatever the model wrote.
-        expect(life(full)).toBe(life(await changed(BOARD, bare, { lang })));
-      }
-      const en = life(await changed(BOARD, bare));
-      for (const what of ["new summary", "summary corrected", "summary withdrawn"]) {
-        expect(en).toContain(what);
-      }
-    }
-  });
-});
-
-describe("the reports and the waves to read next", () => {
+describe("the reports and the stories beside this one", () => {
   const OTHER = "Pangolin headline";
   /** A topic whose every field the model writes is planted, in a state of its summary. */
   async function plant(state: string, lang: Language) {
@@ -366,28 +333,30 @@ describe("the reports and the waves to read next", () => {
     for (const lang of LANGS) {
       const { t, html } = await plant(WITHDRAWN, lang);
       expect(html).not.toContain(MARK);
-      // Another topic's headline is its own: the contract says nothing of its summary.
-      expect(html.split(OTHER)).toHaveLength(t.related.length + 1);
       expect([...echoLinks(html)].sort()).toEqual(t.clippings.map((c) => c.url).sort());
     }
   });
 
-  test("no summary yet: no model-written word at all; related waves by their source's headline", async () => {
+  test("no summary yet: no model-written word at all; the stories beside it by their source's headline", async () => {
+    const ranking = (await busy.edition())?.ranking ?? [];
+    const mine = ranking.find((row) => row.slug === BOARD);
+    const beside = ranking.filter((row) => row.category === mine?.category && row !== mine);
+    expect(beside.length).toBeGreaterThan(0);
     for (const lang of LANGS) {
       const { t, html } = await plant(NONE, lang);
       for (const word of [MARK, OTHER]) expect(html).not.toContain(word);
-      for (const r of t.related) {
-        expect(html).toContain(`lang="${r.sourceHeadline.lang}">${r.sourceHeadline.text}</a>`);
-      }
+      const names = [...html.matchAll(/<a class="StorySheet-same-link"[^>]*>([^<]*)<\/a>/g)];
+      expect(names.map((m) => m[1])).toEqual(
+        beside.slice(0, 5).map((row) => text(row.sourceHeadline.text)),
+      );
       expect([...echoLinks(html)].sort()).toEqual(t.clippings.map((c) => c.url).sort());
     }
   });
 
   test("published: the summary's plants show, so the two tests above read them", async () => {
     for (const lang of LANGS) {
-      const { t, html } = await plant(BOARD, lang);
+      const { html } = await plant(BOARD, lang);
       expect(html).toContain(`${MARK} headline`);
-      expect(html.split(OTHER)).toHaveLength(t.related.length + 1);
     }
   });
 });
@@ -404,7 +373,9 @@ describe("a wave with no summary", () => {
       }
       expect([...echoLinks(html)].sort()).toEqual(t.clippings.map((c) => c.url).sort());
       for (const c of t.clippings)
-        expect(reports(html)).toContain(`lang="${c.title.lang}">${c.title.text}<`);
+        expect(reports(html)).toContain(
+          `lang="${c.title.lang}"><a class="StorySheet-report-link" href="${c.url}">${c.title.text}<`,
+        );
     }
   });
 

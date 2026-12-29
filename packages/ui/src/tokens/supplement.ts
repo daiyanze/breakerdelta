@@ -1789,6 +1789,12 @@ export const CONSENT_BAR = {
  */
 export const STORY_SHEET = {
   titleMeasure: "1100px",
+  // The rail's chart, a report's time and source columns, and the text's dropped first letter (2026-12-29).
+  chart: "150px",
+  time: "44px",
+  source: "140px",
+  cap: "54px",
+  capLine: "0.95",
 } as const;
 
 /**

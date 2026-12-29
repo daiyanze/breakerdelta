@@ -87,17 +87,31 @@ another. Text is `body` at 16px, justified, in two columns of its own from
 three columns on; a picture takes one of the two, or floats at the end of
 a two-column module.
 
-## The story page (2026-12-28)
+## The story page (2026-12-28, set to the prototype 2026-12-29)
 
-A wave's own page keeps the sheet's look: the section's name in blue, the
-headline centred in the banner's size over a double rule, and one line of
-sources and echoes under it. Below, two columns with a thin line between:
-the story in two thirds (the news image whole, then the summary, its
-corrections and who wrote it) and a rail in one third with the wave's
-facts as a dotted list (high water, when it became a wave, how long from
-the first report, how far ahead of the mainstream press) and "Read next"
-stacked. The wave's chart and "Who had it first" keep the full width under
-the columns. On a phone everything is one column, the rail after the story.
+A wave's own page is the prototype's story page. A small line first: the
+section with its page number, and the way back to the front page. Then the
+headline centred in the banner's size, the summary's first sentence under
+it as the deck, one line of sources and echoes, and a double rule.
+
+Below, two columns with a thin line between. Two thirds: the news image
+whole, the rest of the summary in two columns with a drop capital (one
+column on a phone), its corrections and who wrote it, then "From the
+sources": every echo by day in the order it came, a row its time, its
+source and the source's own headline as a link, the earliest tagged; the
+first fourteen show and one button opens the rest. One third, the rail:
+the wave's height over its life as a pale area with the echoes as small
+bars under the same span, the facts as a dotted list, who reported first
+(the first source with its time, the others with how much later), where
+the echoes came from as bars, and five other stories of the section.
+Under both, the stories before and after this one in the latest edition.
+
+Left out against the prototype: a source here is a source group (the read
+contract has no publisher), and the rail's chart is a still drawing with
+no pointer. The chart that could be dragged, "Who had it first" and "Read
+next" are gone from this page; their facts are in the rail and the list.
+A wave with no published summary shows no model-written word: its
+neighbours are named by their first source's headline.
 
 ## The back issues (2026-12-28)
 

@@ -50,6 +50,9 @@ const TEXT_LINKS: Readonly<Record<string, string>> = {
   "Notice-link": "the topic's title in an ebb notice (Notice, issue 122)",
   "ReportIssue-became": "the wave a launch became, in its line of facts (ReportIssue, 2026-12-21)",
   "ReportIssue-link": "a new launch's title; the title is the link (ReportIssue, 2026-12-21)",
+  "StorySheet-report-link":
+    "a report's headline in the list of what each source wrote (StorySheet, 2026-12-29)",
+  "StorySheet-same-link": "another story's title in the rail (StorySheet, 2026-12-29)",
   "SubscribeForm-privacy": "the privacy link under the subscribe form's field (issue 81)",
   "WhatHappened-link": "a link inside a sentence under the summary or its name (issue 127)",
 };
@@ -132,7 +135,9 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "SourceEchoes-row",
       "SourceHeader-home",
       "SourceRow-link",
+      "StorySheet-all",
       "StorySheet-section",
+      "StorySheet-step",
       "SubscribeForm-choice",
       "SubscribeForm-field",
       "SubscribeForm-submit",
