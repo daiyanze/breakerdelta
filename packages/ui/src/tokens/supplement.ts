@@ -258,25 +258,10 @@ export const STAMP = {
 } as const;
 
 /**
-<<<<<<< HEAD
  * A headline's size by its wave's height: `base + height ÷ 200 × span`, for
  * the first, second and third tier. On desktop, base + span is the size of
  * the tier's type style in `tokens.json` (`headline-lead` 96, `headline-2`
  * 46, `headline-3` 30). `fadingWeight` is the weight of a wave going out.
-=======
- * The front page's three tiers of headlines (#119,
- * `design/system/components/Headline/README.md`). A headline's size is
- * `base + height ÷ 200 × span`: the README's table, desktop and phone. On
- * desktop, base + span is the size of the tier's type style in
- * `tokens.json` (`headline-lead` 96, `headline-2` 46, `headline-3` 30).
- * A wave going out is set at the README's weight 500 ("字重 500").
- * The kicker's and wave numbers' phone sizes, the numbers' desktop sizes
- * below the lead and the phone number column are the boards' (01
- * `Front2.dc.html`, 02 `FrontMobile.dc.html`): the type scale has only the
- * lead's number (`wave-number`) and kicker. The trend line draws itself in
- * the design system README's "1.8 秒，一次" (1.8 s, once). `tokens.test.ts`
- * checks that the README and the boards still say so.
->>>>>>> origin/develop
  */
 export const HEADLINE = {
   leadBase: "44px",
