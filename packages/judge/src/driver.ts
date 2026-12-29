@@ -14,6 +14,7 @@ import type {
   BelongResult,
   CategorizeResult,
   GuideResult,
+  Language,
   LaunchNoteResult,
   ModelLanguage,
   SummarizeResult,
