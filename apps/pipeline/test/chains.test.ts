@@ -327,7 +327,7 @@ function modelEndpoint() {
 }
 
 function setup() {
-  const { db, sqlite } = migratedDatabase({ waveAlgorithm: "v2" });
+  const { db, sqlite } = migratedDatabase();
   const { blobs, store } = memoryBlobs();
   let now = NOW;
   const read = (file: string) => {
@@ -445,7 +445,7 @@ describe("a run with chains from settings", () => {
     expect(steps).toBe(STEP_NAMES.length);
     // Every topic is computed again; the waves get a point, and echo topics
     // with the same counts keep their last one (#449).
-    expect(t.output<ComputeOutput>(SLOT_2, "compute").topics).toBe(points1);
+    expect(t.output<ComputeOutput>(SLOT_2, "compute").events.topics).toBe(points1);
     const up = (slot: string) =>
       t.count("SELECT count(*) AS n FROM wave_points WHERE slot = ? AND state = 'up'", slot);
     expect(up(SLOT)).toBeGreaterThan(0);

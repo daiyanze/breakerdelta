@@ -55,12 +55,12 @@ function heat(sqlite: SQLite, id: string, at: number, value: number) {
 /**
  * Seven runs over four days. Topic `a` forms at run 2 and `b` at run 3 only
  * because the threshold dropped to 2 in between (with 2 from the start, `a`
- * would form at run 1); both go flat at run 5 after `calmAfterDays` drops to
- * 1, and `a` comes back up at run 6. Run 4 is a slot whose run failed before
- * compute; run 7 changes height settings to group normalisation.
+ * would form at run 1); both go flat at run 5 after `ebbHours` drops to 24,
+ * and `a` comes back up at run 6. Run 4 is a slot whose run failed before
+ * compute; run 7 takes raw heat.
  */
 async function history() {
-  const { sqlite, db } = migratedDatabase({ waveAlgorithm: "v2" });
+  const { sqlite, db } = migratedDatabase();
   const orm = drizzleOver(db);
   const steps = [computeStep(), changesStep()];
   const run = async (at: number) => {
@@ -95,7 +95,7 @@ async function history() {
   echo(sqlite, "b2", "b", "lobsters", t3 + 60_000);
   heat(sqlite, "b2", t3, 25);
   await run(t3);
-  await changeSettings(orm, during(t3) + 60_000, { calmAfterDays: 1 });
+  await changeSettings(orm, during(t3) + 60_000, { radarParams: { ebbHours: 24 } });
 
   // Run 4 fails before compute: the slot has no compute row and no points.
   const t4 = T0 + 3 * HOUR;
@@ -120,15 +120,14 @@ async function history() {
   const t5 = T0 + 2 * DAY;
   await run(t5);
 
-  // Run 6: `a` gets a new echo and comes back up.
+  // Run 6: `a` gets a new participant and comes back up.
   const t6 = t5 + HOUR;
-  echo(sqlite, "a4", "a", "hn", t6 + 60_000);
+  echo(sqlite, "a4", "a", "devto", t6 + 60_000);
   heat(sqlite, "a4", t6, 300);
   await run(t6);
   await changeSettings(orm, during(t6) + 60_000, {
-    heatNormalisation: "group",
+    heatNormalisation: "none",
     heatReferencePercentile: 50,
-    maxEchoesPerGroup: 1,
   });
 
   // Run 7: same echoes, new height settings.
@@ -171,7 +170,10 @@ describe("rebuild", () => {
       ["a", "flat"],
       ["b", "flat"],
     ]);
-    expect(by(slot(T0 + 2 * DAY + HOUR))).toEqual([["a", "up"]]);
+    expect(by(slot(T0 + 2 * DAY + HOUR))).toEqual([
+      ["a", "up"],
+      ["b", "flat"],
+    ]);
   });
 
   test("recomputes exactly what the compute step stored", async () => {
@@ -179,7 +181,7 @@ describe("rebuild", () => {
     const result = await rebuild(h.orm, h.scratch());
     expect(result.differences).toEqual([]);
     expect(result.slots).toEqual(h.slots);
-    expect(result.points).toBe(9);
+    expect(result.points).toBe(11);
     expect(result.topics).toBe(2);
   });
 
@@ -247,8 +249,8 @@ describe("rebuild", () => {
       table: "topic",
       topicId: "a",
       field: "formed_at",
-      stored: T0 + HOUR,
-      rebuilt: T0,
+      stored: T0 + HOUR + 60_000,
+      rebuilt: T0 + 240_000,
     });
   });
 
@@ -283,6 +285,7 @@ describe("rebuild", () => {
 
   test("on tampered rows, lists every difference", async () => {
     const h = await history();
+    const s2 = slot(T0 + HOUR);
     const s3 = slot(T0 + 2 * HOUR);
     const s7 = slot(T0 + 2 * DAY + 2 * HOUR);
     h.sqlite.run(
@@ -297,7 +300,7 @@ describe("rebuild", () => {
     h.sqlite.run(
       `INSERT INTO wave_points (slot, topic_id, state, height, rank, source_count, echo_count)
        VALUES (?1, 'b', 'up', 1, 1, 2, 2)`,
-      [s7],
+      [s2],
     );
     h.sqlite.run("UPDATE topics SET formed_at = 0, state = 'flat' WHERE id = 'a'");
     const height = h.sqlite
@@ -306,6 +309,7 @@ describe("rebuild", () => {
 
     const { differences } = await rebuild(h.orm, h.scratch());
     expect(differences).toEqual<Difference[]>([
+      { table: "point", slot: s2, topicId: "b", field: "row", stored: "present", rebuilt: null },
       {
         table: "point",
         slot: s3,
@@ -315,10 +319,9 @@ describe("rebuild", () => {
         rebuilt: height.height - 0.5,
       },
       { table: "point", slot: s3, topicId: "b", field: "rank", stored: 9, rebuilt: rankB.rank },
-      { table: "point", slot: s7, topicId: "b", field: "row", stored: "present", rebuilt: null },
       { table: "point", slot: s7, topicId: "a", field: "row", stored: null, rebuilt: "present" },
       { table: "topic", topicId: "a", field: "state", stored: "flat", rebuilt: "up" },
-      { table: "topic", topicId: "a", field: "formed_at", stored: 0, rebuilt: T0 + HOUR },
+      { table: "topic", topicId: "a", field: "formed_at", stored: 0, rebuilt: T0 + HOUR + 60_000 },
     ]);
   });
 });
@@ -369,7 +372,7 @@ describe("the command", () => {
     const { dir, file, lines, io } = await onFile();
     const before = state(file);
     expect(await main(["--data-dir", dir], io)).toBe(0);
-    expect(lines).toEqual(["rebuild matches: 6 slots, 9 points, 2 topics"]);
+    expect(lines).toEqual(["rebuild matches: 6 slots, 11 points, 2 topics"]);
     expect(state(file)).toEqual(before);
     expect((await rebuildFile(join(dir, "content.db"))).differences).toEqual([]);
   });
@@ -379,7 +382,7 @@ describe("the command", () => {
     file.run("UPDATE topics SET went_flat_at = 1 WHERE id = 'b'");
     expect(await main(["--data-dir", dir], io)).toBe(1);
     expect(lines).toEqual([
-      "rebuild differs: 1 differences (6 slots, 9 points, 2 topics)",
+      "rebuild differs: 1 differences (6 slots, 11 points, 2 topics)",
       formatDifference({
         table: "topic",
         topicId: "b",
@@ -398,7 +401,7 @@ describe("the command", () => {
     expect(file.query("PRAGMA journal_mode = WAL").get()).toEqual({ journal_mode: "wal" });
     const before = state(file);
     expect(await main(["--data-dir", dir], io)).toBe(0);
-    expect(lines).toEqual(["rebuild matches: 6 slots, 9 points, 2 topics"]);
+    expect(lines).toEqual(["rebuild matches: 6 slots, 11 points, 2 topics"]);
     expect(state(file)).toEqual(before);
     file.close();
   });

@@ -3,8 +3,7 @@
  * digest decides which events the day's morning edition carries, and each
  * one it carries is recorded in `event_deliveries`, so an event comes back
  * in a later edition only when its revision moved (`digest` in
- * `@breakerdelta/radar`, "推送去重"). With `waveAlgorithm` `v2` there is no
- * digest and the edition is v2's.
+ * `@breakerdelta/radar`, "推送去重").
  *
  * Decided once per edition: the first call writes the rows with the
  * edition's key as their `reason`, and every later call (a retry, a later
@@ -34,7 +33,7 @@ async function carriedBy(db: Db, reason: string): Promise<Carried | null> {
 }
 
 /**
- * The events the morning edition `editionKey` carries; null with v2. The
+ * The events the morning edition `editionKey` carries. The
  * board is the latest finished run; an event is each topic's latest point
  * by then, merged topics left out.
  */
@@ -43,8 +42,7 @@ export async function morningDigest(
   settings: Settings,
   editionKey: string,
   now: number,
-): Promise<Carried | null> {
-  if (settings.waveAlgorithm !== "radar") return null;
+): Promise<Carried> {
   const db = drizzleOver(contentDb);
   const reason = reasonOf(editionKey);
   const decided = await carriedBy(db, reason);

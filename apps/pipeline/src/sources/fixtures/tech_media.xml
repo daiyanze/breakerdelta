@@ -53,31 +53,18 @@
       <guid isPermaLink="false">https://example.com/item/36</guid>
       <description>text 37</description>
     </item>
+    <!-- Invented, not recorded: with these two the fixtures form waves (#705). -->
     <item>
-      <title>text 38</title>
-      <link>https://example.com/item/39</link>
-      <dc:creator>text 40</dc:creator>
-      <pubDate>Sat, 21 Nov 2026 21:37:10 +0000</pubDate>
-      <category>text 41</category>
-      <category>text 42</category>
-      <category>text 43</category>
-      <category>text 44</category>
-      <category>text 45</category>
-      <guid isPermaLink="false">https://example.com/item/46</guid>
-      <description>text 47</description>
+      <title>text 23</title>
+      <link>https://media.example.net/1</link>
+      <guid>https://media.example.net/1</guid>
+      <pubDate>Mon, 23 Nov 2026 01:25:53 +0000</pubDate>
     </item>
     <item>
-      <title>text 48</title>
-      <link>https://example.com/item/49</link>
-      <dc:creator>text 50</dc:creator>
-      <pubDate>Sat, 21 Nov 2026 21:07:42 +0000</pubDate>
-      <category>text 51</category>
-      <category>text 52</category>
-      <category>text 53</category>
-      <category>text 54</category>
-      <category>text 55</category>
-      <guid isPermaLink="false">https://example.com/item/56</guid>
-      <description>text 57</description>
+      <title>text 12</title>
+      <link>https://media.example.net/2</link>
+      <guid>https://media.example.net/2</guid>
+      <pubDate>Mon, 23 Nov 2026 01:25:53 +0000</pubDate>
     </item>
   </channel>
 </rss>

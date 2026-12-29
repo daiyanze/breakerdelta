@@ -35,9 +35,8 @@ as a radar event, computed by code. `state` is one of `echo`, `resonance`,
 `wave`, `ebb` and `closed`; `early` is the early score (0 to 100), `heat`
 how loud it is now, `leadHours` the hours from the first sighting to the
 first mainstream outlet, `toWaveHours` the hours to becoming a wave, and
-`rising` whether a wave is gaining participants fast. It is `null` until
-the site's `waveAlgorithm` setting is `radar`. With `radar`, the early
-signals are the topics in resonance, highest early score first.
+`rising` whether a wave is gaining participants fast. It is `null` for a
+topic radar has not evaluated. The early signals are the topics in resonance, highest early score first.
 
 ## Errors and limits
 

@@ -28,9 +28,7 @@
  * was computed with (a change saved since takes effect from the next run,
  * #75), so that run's points (height, rank, counts, state) and the topics'
  * states and dates are what a run gives for the echoes as they are now,
- * every number and state from `@bd/core` (invariant 1): `nextTopicStatus`
- * from the status the correction left, which keeps the earlier `formed_at`
- * a merge wrote. The recount is a second write after the correction's
+ * every number and state from radar through `@bd/core` (invariant 1). The recount is a second write after the correction's
  * batch: if it fails, the correction stays saved, the action throws, and
  * the next run computes the slot after it anyway. Before that,
  * a merge drops `from`'s point of that slot: it has no echoes left and no
@@ -162,18 +160,13 @@ async function latestComputed(db: Db): Promise<{ slot: string; settings: Setting
 
 /**
  * Runs the compute step again for the slot, with the settings it ran with.
- * `touched`: the topics the correction changed. An echo topic among them is
- * recounted even when nothing else makes it live in the slot (its last
- * recent echo moved away), so its latest point gets its new counts; it
- * stays an echo (#449, `computeStep`'s `topics`).
  */
 async function recount(
   db: Db,
   run: { slot: string; settings: Settings },
   clock: Clock,
-  touched: readonly string[],
 ): Promise<void> {
-  await computeStep({ settings: run.settings, topics: touched }).run({
+  await computeStep({ settings: run.settings }).run({
     slot: run.slot,
     db,
     now: () => clock.now(),
@@ -240,7 +233,7 @@ export function createTopicCorrections(db: Db, clock: Clock) {
         );
       }
       await send(db, writes);
-      if (run !== null) await recount(db, run, clock, [into.id]);
+      if (run !== null) await recount(db, run, clock);
       return { kind: "ok", topicId: into.id, slug: into.slug };
     },
 
@@ -275,7 +268,7 @@ export function createTopicCorrections(db: Db, clock: Clock) {
           WHERE topic_id = ${topic.id} AND id IN (SELECT value FROM json_each(${list}))`),
         auditRow(db, editor, "topic_split", at, { topicId: topic.id, into: id, echoes: ids }),
       ]);
-      if (run !== null) await recount(db, run, clock, [topic.id, id]);
+      if (run !== null) await recount(db, run, clock);
       return { kind: "ok", topicId: id, slug };
     },
 
@@ -370,12 +363,7 @@ export function createTopicCorrections(db: Db, clock: Clock) {
         }),
       ]);
       if (run !== null) {
-        await recount(
-          db,
-          run,
-          clock,
-          echo.topicId === null ? [topic.id] : [echo.topicId, topic.id],
-        );
+        await recount(db, run, clock);
       }
       return { kind: "ok", topicId: topic.id, slug: topic.slug };
     },
@@ -401,8 +389,6 @@ export function createTopicCorrections(db: Db, clock: Clock) {
         found.filter(([, now]) => now !== topic.id).map(([id, from]) => ({ id, from })),
       );
       // The topics that change: this one, and those an echo comes back from.
-      const touched = new Set(found.map(([, from]) => from ?? topic.id));
-      touched.add(topic.id);
       await send(db, [
         db.run(sql`UPDATE echo_checks SET restored_at = ${at}, restored_by = ${editor.id}
           WHERE topic_id = ${topic.id} AND echo_id IN (SELECT value FROM json_each(${all}))`),
@@ -418,7 +404,7 @@ export function createTopicCorrections(db: Db, clock: Clock) {
           echoes: found.map(([id]) => id),
         }),
       ]);
-      if (run !== null && back !== "[]") await recount(db, run, clock, [...touched]);
+      if (run !== null && back !== "[]") await recount(db, run, clock);
       return { kind: "ok", topicId: topic.id, slug: topic.slug };
     },
   };
