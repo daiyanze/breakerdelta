@@ -2,7 +2,6 @@ import {
   DEFAULT_ASSIGN_PROVIDERS,
   DEFAULT_SUMMARIZE_PROVIDERS,
   type Provider,
-  type Settings,
   SettingsSchema,
   WORKERS_AI_BINDING_URL,
 } from "@bd/contracts";
@@ -235,7 +234,6 @@ export function createSetup(
   }
 
   async function useDefaults(editor: DeskEditor, version: string) {
-    const { current } = await readDeskSettings(db);
     return changeDeskSettings(db, clock.now(), editor, defaultChainsPatch(), version);
   }
 
