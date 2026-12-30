@@ -286,6 +286,46 @@ describe("belong step", () => {
     ]);
   });
 
+  test("a topic in ebb takes no call from a wave, until new echoes bring it back", async () => {
+    const t = await setup({ belongPerRun: 1 });
+    t.topic("quiet", THREE.slice(0, 2));
+    t.sqlite.run("UPDATE echoes SET first_seen_at = ?1 WHERE topic_id = 'quiet'", [
+      NOW - 3 * 86_400_000,
+    ]);
+    t.sqlite.run(
+      `INSERT INTO event_points (slot, topic_id, state, early, heat, peak_heat, wave_at,
+         first_seen_at, lead_hours, to_wave_hours, momentum, rising, participants, revision)
+       VALUES ('20261117T0400', 'quiet', 'resonance', 80, 1, 1, NULL, ?1, NULL, NULL, 0, 0, 2, 1)`,
+      [NOW - 3 * 86_400_000],
+    );
+    t.topic("w", THREE, true);
+    const asked: string[] = [];
+    const m = scripted((i) => {
+      asked.push(i.name);
+      return [];
+    });
+    expect(await t.run(m.driver)).toMatchObject({ candidates: 1, checked: 3, deferred: 0 });
+    expect(asked).toEqual(["w"]);
+    for (const [i, g] of THREE.entries()) t.echo("quiet", `back-${i}`, g);
+    expect(await t.run(m.driver)).toMatchObject({ candidates: 1, checked: 5 });
+    expect(asked).toEqual(["w", "quiet"]);
+  });
+
+  test("waves on the board are asked about before flat ones, however many echoes those have", async () => {
+    const t = await setup({ belongPerRun: 1 });
+    t.topic("flat", [...THREE, "devto", "reddit"], true);
+    t.sqlite.run("UPDATE topics SET state = 'flat', went_flat_at = ?1 WHERE id = 'flat'", [NOW]);
+    t.topic("w", THREE, true);
+    const asked: string[] = [];
+    const m = scripted((i) => {
+      asked.push(i.name);
+      return [];
+    });
+    await t.run(m.driver);
+    await t.run(m.driver);
+    expect(asked).toEqual(["w", "flat"]);
+  });
+
   for (const threshold of [0, 55]) {
     test(`a held resonance is still computed and ebbs, never a wave (threshold ${threshold})`, async () => {
       const t = await setup({ attentionThreshold: threshold });
