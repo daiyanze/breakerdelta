@@ -159,6 +159,7 @@
     "modelSpacingSeconds": 5,
     "modelWaitSeconds": 65,
     "modelWaitBudgetSeconds": 300,
+    "modelBudgetPerMonth": 10,
     "rawRetentionDays": 30,
     "reportWindowDays": 7,
     "alertMissedRuns": 2,

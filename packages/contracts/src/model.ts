@@ -86,6 +86,9 @@ export const ProviderSchema = z.object({
   apiKeyRef: z.string().min(1).optional(),
   model: z.string().min(1),
   thinking: z.literal("off").optional(),
+  price: z
+    .object({ input: z.number().min(0).max(1000), output: z.number().min(0).max(1000) })
+    .optional(),
 });
 export type Provider = z.infer<typeof ProviderSchema>;
 
@@ -93,6 +96,7 @@ const WORKERS_AI_GPT_OSS: Provider = {
   name: "workers-ai",
   baseUrl: WORKERS_AI_BINDING_URL,
   model: "@cf/openai/gpt-oss-120b",
+  price: { input: 0.35, output: 0.75 },
 };
 const DEEPSEEK_FLASH: Provider = {
   name: "deepseek",
@@ -100,6 +104,7 @@ const DEEPSEEK_FLASH: Provider = {
   apiKeyRef: "DEEPSEEK_API_KEY",
   model: "deepseek-flash",
   thinking: "off",
+  price: { input: 0.3, output: 1.2 },
 };
 
 const GROQ_GPT_OSS: Provider = {
@@ -336,6 +341,7 @@ export const SettingsSchema = z.object({
   modelSpacingSeconds: z.number().int().min(0).max(120).default(5),
   modelWaitSeconds: z.number().int().min(0).max(600).default(65),
   modelWaitBudgetSeconds: z.number().int().min(0).max(1200).default(300),
+  modelBudgetPerMonth: z.number().min(0).max(10000).default(10),
   feedLimit: z.number().int().positive().default(100),
   timeZone: TimeZoneSchema.default("Asia/Tokyo"),
   mailSendTime: ClockTimeSchema.default("08:00"),

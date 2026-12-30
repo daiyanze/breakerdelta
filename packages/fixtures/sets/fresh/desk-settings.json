@@ -103,7 +103,7 @@
       {
         "name": "workers-ai",
         "baseUrl": "workers-ai://binding",
-        "model": "@cf/openai/gpt-oss-120b"
+        "model": "@cf/openai/gpt-oss-120b", "price": { "input": 0.35, "output": 0.75 }
       },
       {
         "name": "groq",
@@ -115,7 +115,7 @@
         "name": "deepseek",
         "baseUrl": "https://api.deepseek.com",
         "apiKeyRef": "DEEPSEEK_API_KEY",
-        "model": "deepseek-flash",
+        "model": "deepseek-flash", "price": { "input": 0.3, "output": 1.2 },
         "thinking": "off"
       }
     ],
@@ -130,7 +130,7 @@
         "name": "deepseek",
         "baseUrl": "https://api.deepseek.com",
         "apiKeyRef": "DEEPSEEK_API_KEY",
-        "model": "deepseek-flash",
+        "model": "deepseek-flash", "price": { "input": 0.3, "output": 1.2 },
         "thinking": "off"
       },
       {
@@ -188,6 +188,7 @@
     "modelSpacingSeconds": 5,
     "modelWaitSeconds": 65,
     "modelWaitBudgetSeconds": 300,
+    "modelBudgetPerMonth": 10,
     "rawRetentionDays": 30,
     "reportWindowDays": 7,
     "alertMissedRuns": 2,

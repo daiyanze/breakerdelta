@@ -7,6 +7,15 @@ export interface WorkersAi {
 export interface WorkersAiInputs {
   messages: { role: string; content: string }[];
   temperature?: number;
+  chat_template_kwargs?: { enable_thinking: false; thinking: false };
+}
+
+function asksNoThinking(kwargs: unknown): boolean {
+  return (
+    typeof kwargs === "object" &&
+    kwargs !== null &&
+    (kwargs as Record<string, unknown>).enable_thinking === false
+  );
 }
 
 export function isWorkersAiBinding(url: string): boolean {
@@ -47,7 +56,12 @@ export function withWorkersAi(inner: typeof fetch, binding: WorkersAi): typeof f
   const wrapped = async (input: Request | string | URL, init?: RequestInit): Promise<Response> => {
     const url = input instanceof Request ? input.url : String(input);
     if (!isWorkersAiBinding(url)) return inner(input, init);
-    let body: { model?: unknown; messages?: unknown; temperature?: unknown };
+    let body: {
+      model?: unknown;
+      messages?: unknown;
+      temperature?: unknown;
+      chat_template_kwargs?: unknown;
+    };
     try {
       body = JSON.parse(String(init?.body ?? ""));
     } catch {
@@ -61,6 +75,9 @@ export function withWorkersAi(inner: typeof fetch, binding: WorkersAi): typeof f
         content: String(m?.content ?? ""),
       })),
       ...(typeof body.temperature === "number" ? { temperature: body.temperature } : {}),
+      ...(asksNoThinking(body.chat_template_kwargs)
+        ? { chat_template_kwargs: { enable_thinking: false, thinking: false } }
+        : {}),
     };
     const signal = init?.signal ?? null;
     let answer: unknown;

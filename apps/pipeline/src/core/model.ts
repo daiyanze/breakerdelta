@@ -7,6 +7,7 @@ import {
   type ModelDriver,
   providerGate,
   type ResolvedProvider,
+  spendGuard,
 } from "@bd/judge";
 import {
   isWorkersAiBinding,
@@ -116,6 +117,7 @@ export function resolveProviders(
       baseUrl: p.baseUrl,
       model: p.model,
       ...(p.thinking ? { thinking: p.thinking } : {}),
+      ...(p.price ? { price: p.price } : {}),
     };
     if (/^queue:/i.test(p.baseUrl)) continue;
     if (usesWorkersAiScheme(p.baseUrl)) {
@@ -150,6 +152,7 @@ export function runModel(
   prompts: DriverPrompts | null = null,
   providerKeyHosts: ProviderKeyHosts = {},
   workersAi: WorkersAi | null = null,
+  allowance: number | null = null,
 ): RunModel {
   if (name === "fake") {
     const fake = fakeDriver();
@@ -181,6 +184,7 @@ export function runModel(
     fetch: modelFetch,
     ...(timeoutMs === undefined ? {} : { timeoutMs }),
     ...(gate === undefined ? {} : { gate }),
+    ...(allowance === null ? {} : { spend: spendGuard(allowance) }),
   };
   const chain = (providers: readonly Provider[], prompted: boolean) => {
     if (prompts === null || !usable(providers, prompted)) return null;

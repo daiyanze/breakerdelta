@@ -153,6 +153,12 @@ set where the instance runs, so that no desk editor can change them. See
   skips the provider for the run.
 - `modelWaitBudgetSeconds` (default `300`): seconds a run may wait in all
   after 429s.
+- `modelBudgetPerMonth` (default `10`): US dollars a calendar month the
+  chains may spend on providers whose entry has a `price` (US dollars per
+  million tokens, `{"input": 0.3, "output": 1.2}`). It is released day by
+  day. Once it is spent, those providers are skipped and the chain goes on
+  to the others. It is an estimate from token counts, not your bill. `0`
+  means no limit.
 - `assignBatchSize` (default `20`): new echoes per grouping call.
 - `assignShortlistSize` (default `30`): existing topics offered per
   grouping call.

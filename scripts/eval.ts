@@ -77,6 +77,7 @@ export interface Metrics {
   languages?: Ratio;
   publishable?: Ratio;
   repaired: Ratio;
+  tokens?: { calls: number; prompt: number; completion: number };
   fallback: Ratio;
   agreement?: Ratio;
   blocked?: Ratio;
@@ -208,7 +209,21 @@ function chainCounts(
   const got = answers.filter((a): a is ChainResult<unknown> => a !== null);
   const first = chain[0]?.name ?? "";
   const names = [...new Set(chain.map((p) => p.name))];
+  const metered = got
+    .flatMap((a) => a.calls)
+    .filter((c) => c.usage.promptTokens !== undefined && c.usage.completionTokens !== undefined);
+  const sum = (of: (c: (typeof metered)[number]) => number) =>
+    metered.reduce((n, c) => n + of(c), 0);
   return {
+    ...(metered.length === 0
+      ? {}
+      : {
+          tokens: {
+            calls: metered.length,
+            prompt: sum((c) => c.usage.promptTokens ?? 0),
+            completion: sum((c) => c.usage.completionTokens ?? 0),
+          },
+        }),
     contract: ratio(got.length, answers.length),
     repaired: ratio(got.filter((a) => a.repaired).length, got.length),
     fallback: ratio(got.filter((a) => a.provider !== first).length, got.length),
@@ -974,6 +989,10 @@ function candidateLines(candidates: readonly CandidateResult[]): string[] {
         if (kinds.length > 0)
           notes.push(
             `- ${c.name} \`${c.model}\` ${t.task} unanswered: ${kinds.map(([k, l]) => `\`${k}\` ${l.length}`).join("; ")}`,
+          );
+        if (m.tokens)
+          notes.push(
+            `- ${c.name} \`${c.model}\` ${t.task} tokens a call: ${Math.round(m.tokens.prompt / m.tokens.calls)} in, ${Math.round(m.tokens.completion / m.tokens.calls)} out (${m.tokens.calls} calls)`,
           );
         if (m.review) notes.push(`- ${c.name} \`${c.model}\` ${t.task} ${spotCheckLine(m.review)}`);
       } else if (t.status === "no-provider") {

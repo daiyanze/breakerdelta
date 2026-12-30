@@ -3,7 +3,11 @@
     {
       "name": "workers-ai",
       "baseUrl": "workers-ai://binding",
-      "model": "@cf/openai/gpt-oss-120b"
+      "model": "@cf/openai/gpt-oss-120b",
+      "price": {
+        "input": 0.35,
+        "output": 0.75
+      }
     },
     {
       "name": "groq",
@@ -16,7 +20,11 @@
       "baseUrl": "https://api.deepseek.com",
       "model": "deepseek-flash",
       "apiKeyRef": "DEEPSEEK_API_KEY",
-      "thinking": "off"
+      "thinking": "off",
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
     }
   ],
   "summarize": [
@@ -31,7 +39,11 @@
       "baseUrl": "https://api.deepseek.com",
       "model": "deepseek-flash",
       "apiKeyRef": "DEEPSEEK_API_KEY",
-      "thinking": "off"
+      "thinking": "off",
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
     },
     {
       "name": "groq",
@@ -48,34 +60,50 @@
       "apiKeyRef": "GROQ_API_KEY"
     },
     {
-      "name": "groq",
-      "baseUrl": "https://api.groq.com/openai/v1",
-      "model": "llama-3.3-70b-versatile",
-      "apiKeyRef": "GROQ_API_KEY"
-    },
-    {
       "name": "gemini",
       "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
       "model": "gemini-flash-lite-latest",
       "apiKeyRef": "GEMINI_API_KEY"
     },
     {
-      "name": "gemini",
-      "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
-      "model": "gemini-flash-latest",
-      "apiKeyRef": "GEMINI_API_KEY"
-    },
-    {
       "name": "workers-ai",
       "baseUrl": "workers-ai://binding",
-      "model": "@cf/openai/gpt-oss-120b"
+      "model": "@cf/openai/gpt-oss-120b",
+      "price": {
+        "input": 0.35,
+        "output": 0.75
+      }
     },
     {
       "name": "deepseek",
       "baseUrl": "https://api.deepseek.com",
       "model": "deepseek-flash",
       "apiKeyRef": "DEEPSEEK_API_KEY",
-      "thinking": "off"
+      "thinking": "off",
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
+    },
+    {
+      "name": "workers-ai",
+      "baseUrl": "workers-ai://binding",
+      "model": "@cf/zai-org/glm-4.7-flash",
+      "thinking": "off",
+      "price": {
+        "input": 0.06,
+        "output": 0.4
+      }
+    },
+    {
+      "name": "workers-ai",
+      "baseUrl": "workers-ai://binding",
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "thinking": "off",
+      "price": {
+        "input": 0.1,
+        "output": 0.3
+      }
     }
   ],
   "review": [
