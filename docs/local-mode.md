@@ -186,8 +186,8 @@ launcher refuses a `claude` command without those flags, and warns for any
 other CLI, which it cannot check. Why each flag is there:
 `docs/providers.md`, "Local bridge".
 
-**Changing the settings.** The desk's Settings tab
-(http://127.0.0.1:8788/admin?tab=settings) is the way. Without the desk,
+**Changing the settings.** The desk's All settings page
+(http://127.0.0.1:8788/admin/settings) is the way. Without the desk,
 for a script or a test, change the settings row in the database with
 `sqlite3`, after the first run has created it, and add the same value to
 the history as the app does. To put the bridge first in both chains, from

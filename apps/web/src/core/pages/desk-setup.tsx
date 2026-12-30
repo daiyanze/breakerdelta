@@ -11,18 +11,19 @@ import { DESK_PATH, deskBar } from "./desk.tsx";
 import { siteHead } from "./head.tsx";
 import {
   chainWarnings,
+  MODELS_PATH,
   presetName,
-  SETTINGS_TAB,
   SETUP_NAME_PATH,
   SETUP_SCAN_PATH,
   SETUP_SOURCES_PATH,
+  SOURCES_PATH,
   type SummariesOutcome,
   seconds,
   summariesForm,
 } from "./setup-summaries.tsx";
 
 export {
-  SETTINGS_TAB,
+  MODELS_PATH,
   SETUP_NAME_PATH,
   SETUP_SCAN_PATH,
   SETUP_SOURCES_PATH,
@@ -46,7 +47,7 @@ export interface SetupView {
   name?: { reason: DeskNameRefusal; typed: string };
 }
 
-const change = (t: Translate) => <a href={SETTINGS_TAB}>{t("setup.chg")}</a>;
+const change = (t: Translate, href: string) => <a href={href}>{t("setup.chg")}</a>;
 
 export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
   const t = translator(lang);
@@ -83,7 +84,7 @@ export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
               : choice === "none"
                 ? presetName(t, setup, choice)
                 : t("setup.chosen", { provider: presetName(t, setup, choice) })}{" "}
-          {change(t)}
+          {change(t, MODELS_PATH)}
         </p>
         {view.summaries?.ok === true ? (
           <Alert tone="good">{t("setup.ok", { seconds: seconds(view.summaries.ms) })}</Alert>
@@ -122,7 +123,7 @@ export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
       0,
       t("setup.s1"),
       <p>
-        {t(METHOD_NAMES[view.method])} {change(t)}
+        {t(METHOD_NAMES[view.method])} {change(t, "/admin/access")}
       </p>,
     ),
     step(
@@ -130,7 +131,7 @@ export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
       t("setup.name"),
       setup.name !== null ? (
         <p>
-          {t("setup.named", { name: setup.name })} {change(t)}
+          {t("setup.named", { name: setup.name })} {change(t, "/admin/settings")}
         </p>
       ) : state(1) === "now" ? (
         <>
@@ -179,7 +180,8 @@ export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
       t("setup.s3"),
       setup.sources ? (
         <p>
-          {t("setup.groupsOn", { on: groupsOn, total: setup.groups.length })} {change(t)}
+          {t("setup.groupsOn", { on: groupsOn, total: setup.groups.length })}{" "}
+          {change(t, SOURCES_PATH)}
         </p>
       ) : state(3) === "now" ? (
         <>

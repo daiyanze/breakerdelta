@@ -40,7 +40,7 @@ OpenAI chat API:
   the key. The key itself is never stored in the settings.
 
 A chain whose providers all lack their key is skipped, and the desk's
-Settings tab says so.
+Models page says so.
 
 ## The default chains
 
@@ -58,7 +58,7 @@ them and that provider joins its chains. With no key at all, a local
 instance calls no model: you get echoes, but no topics or waves.
 
 Free tiers change often; check each provider's console before relying on
-one. "Use the default model chains" in the desk's Settings tab puts these
+one. "Use the default model chains" in the desk's Models page puts these
 chains back.
 
 ## Keys
@@ -90,7 +90,7 @@ BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--set
 The program refuses a `claude` command without those flags, and warns for
 any other command, which it cannot check. The log then says
 `model bridge http://127.0.0.1:8789/v1`. Put the bridge first in both
-chains, in the desk's Settings tab:
+chains, in the desk's All settings page:
 
 ```json
 [

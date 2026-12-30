@@ -10,7 +10,8 @@ export const SETUP_NAME_PATH = "/admin/setup/name";
 export const SETUP_SUMMARIES_PATH = "/admin/setup/summaries";
 export const SETUP_SOURCES_PATH = "/admin/setup/sources";
 export const SETUP_SCAN_PATH = "/admin/setup/scan";
-export const SETTINGS_TAB = "/admin?tab=settings";
+export const MODELS_PATH = "/admin/models";
+export const SOURCES_PATH = "/admin/sources";
 
 export type SummariesOutcome =
   | { ok: true; ms: number }

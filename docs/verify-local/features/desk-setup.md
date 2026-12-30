@@ -8,8 +8,8 @@ of 8 ticked, the rest of the list to add), and the first scan. Local mode
 runs nothing until step 4 asks for it (`BD_SETUP=wait`, the default; `skip`
 runs at once and counts setup as finished, so `/admin` opens on the tabs; which `verify-local up` and the CI smoke tests use). Until a
 run is done the front page is the empty state. A desk closed midway opens
-at the step left. Every choice can be changed in the Settings tab
-(`/admin?tab=settings`), which stays reachable while setup is open.
+at the step left. Every choice can be changed on the pages under
+Settings (`/admin/models` and on), which stay reachable while setup is open.
 
 **How to reach it.** By hand, without `BD_SETUP=skip`:
 `BD_DATA_DIR=$(mktemp -d) BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local`,

@@ -1,0 +1,86 @@
+@layer patterns {
+  .DeskShell {
+    --shell-w: var(--desk-side);
+    --shell-bg: var(--paper);
+    --shell-pad: var(--space-6);
+    --shell-on: var(--ink);
+    --shell-on-fg: var(--paper);
+
+    & .shell-skip {
+      display: none;
+    }
+
+    & .shell-side nav {
+      --ui-density: 0.8;
+    }
+
+    & .shell-title {
+      padding-top: var(--space-3);
+      font-weight: bold;
+    }
+
+    & .shell-bar > .DeskBar-language {
+      margin-inline-start: auto;
+    }
+  }
+
+  .DeskShell-name,
+  .DeskShell-sub {
+    font-family: var(--font-display);
+  }
+
+  .DeskShell-name {
+    font-weight: var(--desk-wordmark-weight);
+    letter-spacing: var(--desk-wordmark-tracking);
+  }
+
+  .DeskShell-sub {
+    font-size: var(--type-small-size);
+    font-weight: normal;
+  }
+
+  .DeskShell-page {
+    --stack-gap: var(--space-6);
+    --head-gap: 0;
+
+    max-width: var(--desk-wide);
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .DeskShell-foot {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+    font-size: var(--type-small-size);
+    overflow-wrap: anywhere;
+  }
+
+  .DeskShell-save {
+    position: sticky;
+    bottom: calc(-1 * var(--shell-pad));
+    z-index: 1;
+    padding-block: var(--space-3);
+    background: var(--paper);
+  }
+
+  @media (scripting: none) {
+    .DeskShell .shell {
+      height: auto;
+    }
+
+    .DeskShell .shell-menu {
+      display: none;
+    }
+
+    .DeskShell .shell-side:not([popover]) {
+      display: flex;
+      position: static;
+      width: auto;
+      height: auto;
+      box-shadow: none;
+    }
+  }
+}

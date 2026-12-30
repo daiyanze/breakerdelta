@@ -14,7 +14,7 @@ the names and times; until then they are the agent's proposal.
   the owner also watches the two places below.
 - **What to watch:** the Cloudflare dashboard's Workers logs for
   `bd-web` and `bd-pipeline` (observability is on in each
-  `wrangler.jsonc`), and the desk's Scans tab, `/admin?tab=scans`, which
+  `wrangler.jsonc`), and the desk's Scans page, `/admin/scans`, which
   shows each hourly run and any source that failed.
 - **Who raises one:** anyone who sees a wrong summary, a failed run or a
   page error opens an issue, or tells the owner directly.
@@ -24,8 +24,8 @@ the names and times; until then they are the agent's proposal.
 A summary that is wrong is corrected or retracted from the desk, never
 edited in place (invariant 4). Retracting stops showing it at once.
 
-1. Sign in to the desk at `/admin` and open the Corrections tab,
-   `/admin?tab=corrections`.
+1. Sign in to the desk at `/admin` and open the Corrections page,
+   `/admin/corrections`.
 2. Find the topic and pick the summary version to withdraw.
 3. Under Action, choose Retract (stop showing the summary). For a smaller
    mistake, choose Correct instead and write the note readers will see.

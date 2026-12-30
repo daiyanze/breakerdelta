@@ -62,7 +62,7 @@ const render = (node: JSX.Element | null) =>
 
 describe("visit counters in the desk's Settings (issue 155)", () => {
   test("each counter is a row with its ID field and switch, off by default", async () => {
-    const html = await (await desk().get("/admin?tab=settings")).text();
+    const html = await (await desk().get("/admin/counters")).text();
     for (const name of ["umamiWebsiteId", "plausibleDomain", "googleAnalyticsId"]) {
       expect(html).toContain(`name="${name}"`);
     }
@@ -75,14 +75,18 @@ describe("visit counters in the desk's Settings (issue 155)", () => {
 
   test("a switch and an ID are sent as settings, only what changed", async () => {
     const d = desk();
-    const res = await d.post({ googleAnalyticsEnabled: "on", googleAnalyticsId: " G-ABC123 " });
+    const res = await d.post({
+      page: "counters",
+      googleAnalyticsEnabled: "on",
+      googleAnalyticsId: " G-ABC123 ",
+    });
     expect(res.status).toBe(303);
     expect(d.calls).toEqual([{ googleAnalyticsEnabled: true, googleAnalyticsId: "G-ABC123" }]);
   });
 
   test("a switch turned on with no ID is refused before anything is sent", async () => {
     const d = desk();
-    const res = await d.post({ umamiEnabled: "on", umamiWebsiteId: "" });
+    const res = await d.post({ page: "counters", umamiEnabled: "on", umamiWebsiteId: "" });
     expect(res.status).toBe(422);
     expect(await res.text()).toContain("Fill in the ID before switching this on.");
     expect(d.calls).toEqual([]);

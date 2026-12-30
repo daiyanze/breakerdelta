@@ -1,6 +1,6 @@
 # Change the settings in the desk
 
-**What it is.** The desk's Settings tab (#75) at `/admin/settings`, linked
+**What it is.** The desk's All settings page (#75) at `/admin/settings`, linked
 from `/admin`: one form with a field for every key of `SettingsSchema`
 (`packages/contracts/src/model.ts`), named by the key, then the change
 history. Numbers are number fields, text is a text field, and lists and
@@ -10,7 +10,7 @@ pipeline for the view (`DeskActions.settings`) and sends a change
 it, with its `settings_history` row and a `settings_changed` row in
 `desk_audit` (the keys only), in one batch. Every step reads the settings
 when it runs, so a saved change takes effect from the next run. The drawn
-rows of the tab come with #140; the source-group switches with #76.
+rows are on the pages under Settings (`/admin/scanning` and on), each saving its own; the source-group switches with #76.
 
 **How to reach it.** `bun scripts/verify-local.ts get /admin/settings`
 asks from this machine, which the default desk method lets in. `get` cannot
@@ -60,7 +60,7 @@ the routes by `apps/web/test/desk-settings.test.ts` and the pipeline side by
 
 ## The model chains (#451)
 
-**What it is.** The Settings tab's "Who writes the summaries" says when the
+**What it is.** The Models page (`/admin/models`), "Who writes the summaries", says when the
 assign (grouping) or summarize chain calls no model: empty, or no provider
 in it has its key (Workers AI counts only where the adapter has its
 binding; the job queue counts first in summarize). "Use the default model
@@ -76,7 +76,7 @@ title. First-run setup shows the same warnings on its second step.
   chains are empty; after the action both hold the defaults (`workers-ai`
   first in assign, `gemini` first in summarize), `settings_history` has one
   more row and `desk_audit` a `settings_changed` row naming the two keys.
-- The answer is 303 to `/admin?tab=settings&done=chains`, whose notice is
+- The answer is 303 to `/admin/models?done=chains`, whose notice is
   "The default model chains are set."; from an older `version`, 409 and
   nothing stored.
 
@@ -84,7 +84,7 @@ title. First-run setup shows the same warnings on its second step.
 
 ```sh
 bun scripts/verify-local.ts up
-bun scripts/verify-local.ts get "/admin?tab=settings"
+bun scripts/verify-local.ts get "/admin/models"
 SITE=http://127.0.0.1:<site port>
 VERSION=<the page's name="version" value>
 curl -si -X POST "$SITE/admin/tab/chains" -H "Origin: $SITE" --data "version=$VERSION"

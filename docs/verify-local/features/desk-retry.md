@@ -1,6 +1,6 @@
 # Retry the latest slot from the desk
 
-**What it is.** The Scans tab's "Retry this slot" (#453, ADR 0018
+**What it is.** The Scans page's "Retry this slot" (#453, ADR 0018
 amendment) repairs the latest run at once instead of waiting for the next
 tick: the pipeline fetches again only the groups that slot did not answer
 (`scan_results.ok = 0`, the tab's "Did not answer" list), adds what they
@@ -11,15 +11,15 @@ holds it, and not while a retry of it is pending. The desk only marks the
 retry; the pipeline's next tick runs it (locally the desk starts one at
 once). The run stays done while it runs, so the site keeps the slot.
 
-**How to reach it.** `/admin?tab=scans` on the site `up` started. The form
+**How to reach it.** `/admin/scans` on the site `up` started. The form
 posts `slot` to `/admin/tab/retry`.
 
 **Correct looks like:**
 
 - A done run whose groups all answered: 303 to
-  `/admin?tab=scans&done=retry-nothing`, "nothing to retry. Nothing was
+  `/admin/scans?done=retry-nothing`, "nothing to retry. Nothing was
   fetched.", no `retry_slot` row, nothing run.
-- A run that missed groups: 303 to `/admin?tab=scans&done=retry&g=<n>`,
+- A run that missed groups: 303 to `/admin/scans?done=retry&g=<n>`,
   "Retry asked for: <n> groups to fetch again.", one `retry_slot` row in
   `desk_audit` with the editor and `{"slot", "groups", "request"}`. Then `instance.log`
   has `[pipeline] tick {...,"retried":true,"status":"done"}`,
@@ -38,7 +38,7 @@ hand in the instance's own database, standing in for a fetch failure:
 
 ```sh
 bun scripts/verify-local.ts up
-bun scripts/verify-local.ts get "/admin?tab=scans"
+bun scripts/verify-local.ts get "/admin/scans"
 SITE=http://127.0.0.1:<site port>; SLOT=<the latest slot>
 curl -si -X POST "$SITE/admin/tab/retry" -H "Origin: $SITE" --data-urlencode slot=$SLOT
 # make one group "not answer", in .verify/<run>/data/content.db:

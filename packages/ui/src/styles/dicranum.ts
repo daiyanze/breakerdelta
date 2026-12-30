@@ -12,6 +12,7 @@ import form from "dicranum/shapes/form.css" with { type: "text" };
 import item from "dicranum/shapes/item.css" with { type: "text" };
 import notice from "dicranum/shapes/notice.css" with { type: "text" };
 import page from "dicranum/shapes/page.css" with { type: "text" };
+import shell from "dicranum/shapes/shell.css" with { type: "text" };
 import table from "dicranum/shapes/table.css" with { type: "text" };
 import tabs from "dicranum/shapes/tabs.css" with { type: "text" };
 import newspaper from "dicranum/themes/newspaper.css" with { type: "text" };
@@ -32,6 +33,7 @@ export const DICRANUM_SHAPES = {
   notice,
   form,
   choice,
+  shell,
 } as const;
 
 const ours = `

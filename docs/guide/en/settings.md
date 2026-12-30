@@ -8,7 +8,7 @@ order: 22
 
 ## How settings work
 
-Settings are changed in the desk's Settings tab and apply from the next
+Settings are changed on the desk's pages under Settings and apply from the next
 run; every change is kept in the history. Each has a range, and the desk
 refuses a value outside it. A new installation starts with the defaults
 below. Upgrading never changes a value already stored, even when a new
@@ -76,8 +76,8 @@ set where the instance runs, so that no desk editor can change them. See
   scorer reads.
 - `belongMode` (default `record`): whether a model checks that each echo
   really belongs to its topic, before the topic forms a wave and when
-  echoes join one. `record` only lists what it found on the desk's Topics
-  tab; `apply` takes those echoes out before sources are counted; `off`
+  echoes join one. `record` only lists what it found on the desk's
+  Belonging checks page; `apply` takes those echoes out before sources are counted; `off`
   turns the check off. When more than half of a topic would go, nothing is
   taken out.
 - `belongPerRun` (default `6`): the most such checks a run makes.

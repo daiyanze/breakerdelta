@@ -103,6 +103,6 @@ bun run local
 
 - **头版是空的。** 还没有运行结束，或者设置没完成，或者上一次运行没找到浪。流水线的 `/health` 给出上一次运行。
 - **`Failed to start server. Is port 8788 in use?`** 另一份副本还在运行。停掉它，或者换端口启动：`BD_PORT=9787 BD_WEB_PORT=9788 ./breakerdelta`。
-- **一次运行以 `failed` 结束。** 某一步连续失败了 3 次（设置 `stepMaxAttempts`）。这个时段不会再跑，下一个时段会。desk 的“扫描”标签页会写出是哪一步。
-- **没有话题也没有浪。** 没有模型能把回波归入话题，desk 的“设置”标签页会提示。见[模型](models.md)。
-- **`stored settings are invalid`。** 某个设置超出了范围。在 desk 的“设置”标签页里改回原来的值。
+- **一次运行以 `failed` 结束。** 某一步连续失败了 3 次（设置 `stepMaxAttempts`）。这个时段不会再跑，下一个时段会。desk 的“扫描”页会写出是哪一步。
+- **没有话题也没有浪。** 没有模型能把回波归入话题，desk 的“模型”页会提示。见[模型](models.md)。
+- **`stored settings are invalid`。** 某个设置超出了范围。在 desk 的“全部设置”页里改回原来的值。

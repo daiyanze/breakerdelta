@@ -193,7 +193,7 @@ describe("first-run setup (#153)", () => {
   test("a chain set elsewhere settles the step: no preset is offered over it, and setup points to Settings", async () => {
     const html = await (await fake({ summaries: { choice: "settings" } }).go("/admin")).text();
     expect(html).toContain("Set in Settings: the summary chain can call a model.");
-    expect(html).toContain('href="/admin?tab=settings"');
+    expect(html).toContain('href="/admin/models"');
     expect(html).not.toContain('name="preset"');
     expect(html).toContain("Step 4 of 5");
   });

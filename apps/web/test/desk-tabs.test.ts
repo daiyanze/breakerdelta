@@ -234,20 +234,23 @@ const post = (fields: Record<string, string | string[]>, origin = LOCAL): Reques
 };
 
 describe("desk tabs (#140)", () => {
-  test("each tab shows its content: rows, the provider's key by reference, groups, scans", async () => {
+  test("each page shows its content: rows, the provider's key by reference, groups, scans", async () => {
     const { actions } = fakeActions();
-    const html = await (await site(actions)("/admin")).text();
-    expect(html).toContain('name="runIntervalMinutes"');
-    expect(html).toContain('name="waveThreshold"');
-    expect(html).toContain("Provider one");
-    expect(html).toContain(`Key: ${KEY_REF}`);
-    expect(html).toContain('name="interval:hn"');
-    expect(html).toContain('name="q"');
-    expect(html).toContain("Correct: add a note under the summary");
-    expect(html).toContain("Six banks go offline, version 1");
+    const page = async (id: string) => (await site(actions)(`/admin/${id}`)).text();
+    const scanning = await page("scanning");
+    expect(scanning).toContain('name="runIntervalMinutes"');
+    expect(scanning).toContain('name="waveThreshold"');
+    const models = await page("models");
+    expect(models).toContain("Provider one");
+    expect(models).toContain(`Key: ${KEY_REF}`);
+    expect(await page("sources")).toContain('name="interval:hn"');
+    expect(await page("topics")).toContain('name="q"');
+    const corrections = await page("corrections");
+    expect(corrections).toContain("Correct: add a note under the summary");
+    expect(corrections).toContain("Six banks go offline, version 1");
+    const html = await page("scans");
     expect(html).toContain("14:00");
-    const scans = html.slice(html.indexOf('id="DeskTabs-panel-scans"'));
-    const cells = [...scans.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((m) =>
+    const cells = [...html.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((m) =>
       (m[1] ?? "").replace(/<[^>]*>/g, ""),
     );
     expect(cells.slice(0, 4)).toEqual(["Done", "24", "64", "2"]);
@@ -276,7 +279,7 @@ describe("desk tabs (#140)", () => {
       }),
     );
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe("/admin?tab=settings&done=saved");
+    expect(res.headers.get("location")).toBe("/admin/scanning?done=saved");
     expect(calls.map((c) => c.method)).toEqual(["changeSettings", "setSourceGroup"]);
     expect(calls[0]?.arg).toEqual({ patch: { runIntervalMinutes: 30 }, version: "v1" });
     expect(calls[1]?.arg as SourceGroupChange).toEqual({
@@ -286,9 +289,42 @@ describe("desk tabs (#140)", () => {
     });
   });
 
+  test("a settings page saves its own rows and leaves the other pages' alone", async () => {
+    const { actions, calls } = fakeActions();
+    const settings = await actions.settings();
+    actions.settings = async () => ({
+      ...settings,
+      current: { ...settings.current, umamiEnabled: true, umamiWebsiteId: "u-1" },
+    });
+    const go = site(actions);
+    const res = await go(
+      "/admin/tab/settings",
+      post({ version: "v1", page: "retention", echoRetentionDays: "14", waveThreshold: "9" }),
+    );
+    expect(res.headers.get("location")).toBe("/admin/retention?done=saved");
+    expect(calls.map((c) => c.arg)).toEqual([{ patch: { echoRetentionDays: 14 }, version: "v1" }]);
+    expect(await (await go("/admin/retention?done=saved")).text()).toContain("Saved. The next run");
+    for (const page of ["scanning", "sources", "counters", "queue", "retention"]) {
+      expect(await (await go(`/admin/${page}`)).text()).toContain(`name="page" value="${page}"`);
+    }
+  });
+
+  test("an address from before the pages leads to its page, with what it asked for", async () => {
+    const go = site(fakeActions().actions);
+    const to = async (path: string) => (await go(path)).headers.get("location");
+    expect(await to("/admin?tab=settings")).toBe("/admin/scanning");
+    expect(await to("/admin?tab=topics&q=banks")).toBe("/admin/topics?q=banks");
+    expect(await to("/admin?tab=nowhere")).toBe("/admin/scans");
+  });
+
+  test("the list at the side counts what waits on a page", async () => {
+    const html = await (await site(fakeActions().actions)("/admin")).text();
+    expect(html).toMatch(/href="\/admin\/checks"[^>]*>.*?<small>1<\/small>/);
+  });
+
   test("Traditional Chinese can be turned on in the languages row (ADR 0032)", async () => {
     const { actions, calls } = fakeActions();
-    const html = await (await site(actions)("/admin")).text();
+    const html = await (await site(actions)("/admin/scanning")).text();
     expect(html).toContain(
       'value="zh-Hant" type="checkbox" id="set-languages-0-1" name="languages"',
     );
@@ -305,7 +341,7 @@ describe("desk tabs (#140)", () => {
 
   test("the data-kept rows (#459) show the retention settings and save them", async () => {
     const { actions, calls } = fakeActions();
-    const html = await (await site(actions)("/admin")).text();
+    const html = await (await site(actions)("/admin/retention")).text();
     expect(html).toContain("Data kept");
     for (const key of [
       "echoRetentionDays",
@@ -335,7 +371,7 @@ describe("desk tabs (#140)", () => {
 
   test("warns beside summaries per scan when pages per scan are fewer than twice it (#663)", async () => {
     const { actions } = fakeActions();
-    expect(await (await site(actions)("/admin?tab=settings")).text()).not.toContain(
+    expect(await (await site(actions)("/admin/scanning")).text()).not.toContain(
       "enrichPagesPerRun",
     );
     const settings = await actions.settings();
@@ -346,13 +382,13 @@ describe("desk tabs (#140)", () => {
         current: { ...settings.current, summariesPerRun: 15, enrichPagesPerRun: 9 },
       }),
     };
-    const html = await (await site(few)("/admin?tab=settings")).text();
+    const html = await (await site(few)("/admin/scanning")).text();
     expect(html).toContain("Only 9 source pages are read per scan, fewer than the 30 this needs");
   });
 
   test("the subscription and mail-queue rows (#467) show the settings and save them", async () => {
     const { actions, calls } = fakeActions();
-    const html = await (await site(actions)("/admin")).text();
+    const html = await (await site(actions)("/admin/queue")).text();
     expect(html).toContain("Subscriptions and mail queue");
     const keys = [
       "subscribeLimitPerHour",
@@ -390,7 +426,7 @@ describe("desk tabs (#140)", () => {
     });
     const res = await site(actions)(
       "/admin/tab/settings",
-      post({ version: "v1", mailBatchSize: "9999", languages: ["zh", "ja"] }),
+      post({ version: "v1", page: "queue", mailBatchSize: "9999" }),
     );
     expect(res.status).toBe(422);
     const html = await res.text();
@@ -413,7 +449,7 @@ describe("desk tabs (#140)", () => {
     expect(html).toContain("The count was 500.");
     expect(calls).toEqual([]);
     const sent = await go("/admin/tab/correction", post({ ...fields, step: "send" }));
-    expect(sent.headers.get("location")).toBe("/admin?tab=corrections&done=fix");
+    expect(sent.headers.get("location")).toBe("/admin/corrections?done=fix");
     expect(calls[0]).toMatchObject({ method: "correctSummary" });
     expect(calls[0]?.arg as SummaryFix).toEqual({
       summaryId: "sum1",
@@ -434,10 +470,10 @@ describe("desk tabs (#140)", () => {
   test("a topic is found, renamed at once, and merged after a preview", async () => {
     const { actions, calls } = fakeActions();
     const go = site(actions);
-    const found = await (await go("/admin?tab=topics&q=banks-offline")).text();
+    const found = await (await go("/admin/topics?q=banks-offline")).text();
     expect(found).toContain("2 echoes, 2 independent sources, slug banks-offline");
     expect(found).toContain("do=rename");
-    const step = await (await go("/admin?tab=topics&q=banks-offline&topic=t1&do=rename")).text();
+    const step = await (await go("/admin/topics?q=banks-offline&topic=t1&do=rename")).text();
     expect(step).toContain('name="name"');
     const renamed = await go(
       "/admin/tab/topic",
@@ -459,7 +495,7 @@ describe("desk tabs (#140)", () => {
 
   test("news images on: a topic's image is hidden or shown again at once (ADR 0031)", async () => {
     const { actions, calls } = fakeActions();
-    expect(await (await site(actions)("/admin?tab=topics&q=banks-offline")).text()).not.toContain(
+    expect(await (await site(actions)("/admin/topics?q=banks-offline")).text()).not.toContain(
       "do=image",
     );
     const settings = await actions.settings();
@@ -468,8 +504,8 @@ describe("desk tabs (#140)", () => {
       settings: async () => ({ ...settings, current: { ...settings.current, newsImages: true } }),
     };
     const go = site(on);
-    expect(await (await go("/admin?tab=topics&q=banks-offline")).text()).toContain("do=image");
-    const step = await (await go("/admin?tab=topics&q=banks-offline&topic=t1&do=image")).text();
+    expect(await (await go("/admin/topics?q=banks-offline")).text()).toContain("do=image");
+    const step = await (await go("/admin/topics?q=banks-offline&topic=t1&do=image")).text();
     expect(step).toContain('name="hidden" value="1"');
     const hidden = await go(
       "/admin/tab/topic",
@@ -489,7 +525,7 @@ describe("desk tabs (#140)", () => {
   test("the belonging check's findings are listed by topic and restored at once (ADR 0047)", async () => {
     const { actions, calls } = fakeActions();
     const go = site(actions);
-    const html = await (await go("/admin?tab=topics")).text();
+    const html = await (await go("/admin/checks")).text();
     expect(html).toContain("Last 7 days: 40 echoes checked, 2 found not to belong, 1 restored.");
     expect(html).toContain("It only records for now");
     expect(html).toContain("More than half of this topic");
@@ -498,7 +534,7 @@ describe("desk tabs (#140)", () => {
     expect(html).not.toMatch(/value="x2"[^>]* name="echo"/);
     const res = await go("/admin/tab/restore", post({ topic: "t1", echo: ["x1"] }));
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe("/admin?tab=topics&done=restored");
+    expect(res.headers.get("location")).toBe("/admin/checks?done=restored");
     expect(calls.map((c) => [c.method, c.arg])).toEqual([
       ["restoreEchoes", { topicId: "t1", echoIds: ["x1"] }],
     ]);
@@ -510,7 +546,7 @@ describe("desk tabs (#140)", () => {
 
   test("the Settings tab turns the belonging check from recording to applying (ADR 0047)", async () => {
     const { actions, calls } = fakeActions();
-    expect(await (await site(actions)("/admin")).text()).toContain('name="belongMode"');
+    expect(await (await site(actions)("/admin/scanning")).text()).toContain('name="belongMode"');
     await site(actions)("/admin/tab/settings", post({ version: "v1", belongMode: "apply" }));
     expect(calls[0]?.arg).toMatchObject({ patch: { belongMode: "apply" } });
   });
@@ -562,7 +598,7 @@ describe("the Mail tab's Resume sending (issue 156)", () => {
       s.fetch(new Request(`${LOCAL}${path}`, init), { address: "127.0.0.1" });
     const res = await go("/admin/tab/mail/resume", post({ id: "sub-1" }));
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe("/admin?tab=mail&done=resumed");
+    expect(res.headers.get("location")).toBe("/admin/subscribers?done=resumed");
     expect((await go("/admin/tab/mail/resume")).status).toBe(405);
     const foreign = post({ id: "sub-1" });
     const refused = await go("/admin/tab/mail/resume", {
@@ -583,13 +619,13 @@ describe("deleting topics never summarized (#460)", () => {
   test("a found topic offers Delete only when it can be deleted", async () => {
     reset();
     const { actions } = fakeActions();
-    const up = await (await site(actions)("/admin?tab=topics&q=banks-offline")).text();
+    const up = await (await site(actions)("/admin/topics?q=banks-offline")).text();
     expect(up).not.toContain("do=delete");
     expect(up).toContain("Cannot be deleted: a summary, prediction or edit depends on it.");
-    const later = await (await site(actions)("/admin?tab=topics&q=banks-later")).text();
+    const later = await (await site(actions)("/admin/topics?q=banks-later")).text();
     expect(later).toContain("do=delete");
     const step = await (
-      await site(actions)("/admin?tab=topics&q=banks-later&topic=t2&do=delete")
+      await site(actions)("/admin/topics?q=banks-later&topic=t2&do=delete")
     ).text();
     expect(step).toContain('action="/admin/tab/delete"');
     expect(step).toContain("“later” and its 2 echoes will be deleted.");
@@ -598,7 +634,7 @@ describe("deleting topics never summarized (#460)", () => {
   test("the filter lists what it found, all ticked, longest quiet first", async () => {
     reset();
     const { actions, calls } = fakeActions();
-    const html = await (await site(actions)("/admin?tab=topics&dq=45&dk=wave&dg=hn")).text();
+    const html = await (await site(actions)("/admin/delete?dq=45&dk=wave&dg=hn")).text();
     expect(calls).toContainEqual({
       method: "findDeletable",
       editor: { id: "", method: "local" },
@@ -615,7 +651,7 @@ describe("deleting topics never summarized (#460)", () => {
   test("without a filter the section shows only its form", async () => {
     reset();
     const { actions, calls } = fakeActions();
-    const html = await (await site(actions)("/admin?tab=topics")).text();
+    const html = await (await site(actions)("/admin/delete")).text();
     expect(html).toContain("Delete topics never summarized");
     expect(calls.some((c) => c.method === "findDeletable")).toBe(false);
   });
@@ -635,7 +671,7 @@ describe("deleting topics never summarized (#460)", () => {
     const sent = await go("/admin/tab/delete", post({ ...fields, step: "send" }));
     expect(sent.status).toBe(303);
     expect(sent.headers.get("location")).toBe(
-      "/admin?tab=topics&q=&dq=45&dk=both&done=deleted&n=1&e=3&more=0",
+      "/admin/delete?dq=45&dk=both&done=deleted&n=1&e=3&more=0",
     );
     const call = calls.find((c) => c.method === "deleteTopics");
     expect(call?.arg).toEqual({ topicIds: ["t9"] });
@@ -727,13 +763,13 @@ describe("the model chains on the Settings tab (#451)", () => {
     const done = await actions.setup();
     actions.setup = async () => ({ ...done, ...keyless });
     const go = site(actions);
-    const en = await (await go("/admin?tab=settings")).text();
+    const en = await (await go("/admin/models")).text();
     expect(en).toContain("No provider in the grouping chain has its key set");
     expect(en).toContain("The summary chain is empty: no summary is written.");
-    const zh = await (await go("/admin?tab=settings", LANG_COOKIE("zh"))).text();
+    const zh = await (await go("/admin/models", LANG_COOKIE("zh"))).text();
     expect(zh).toContain("归类链里没有一个提供方设了密钥");
     expect(zh).toContain("摘要链是空的");
-    const ja = await (await go("/admin?tab=settings", LANG_COOKIE("ja"))).text();
+    const ja = await (await go("/admin/models", LANG_COOKIE("ja"))).text();
     expect(ja).toContain("分類チェーンのどのプロバイダーにもキーが設定されていません");
     expect(ja).toContain("要約チェーンが空です");
   });
@@ -748,13 +784,13 @@ describe("the model chains on the Settings tab (#451)", () => {
         { task: "summarize", providers: 3, usable: 2 },
       ],
     });
-    const html = await (await site(actions)("/admin?tab=settings")).text();
+    const html = await (await site(actions)("/admin/models")).text();
     expect(html).not.toContain("grouping chain");
     expect(html).not.toContain("summary chain is");
   });
 
   test("the one-provider form has its own heading, not setup's step title", async () => {
-    const html = await (await site(fakeActions().actions)("/admin?tab=settings")).text();
+    const html = await (await site(fakeActions().actions)("/admin/models")).text();
     expect(html).toContain(">Use one provider for every task</h2>");
     expect(html).not.toContain(">Who writes the summaries</h2><form");
   });
@@ -767,12 +803,12 @@ describe("the model chains on the Settings tab (#451)", () => {
       return { kind: "saved", changes: [] };
     };
     const go = site(actions);
-    expect(await (await go("/admin?tab=settings")).text()).toContain('action="/admin/tab/chains"');
+    expect(await (await go("/admin/models")).text()).toContain('action="/admin/tab/chains"');
     const res = await go("/admin/tab/chains", post({ version: "v1" }));
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe("/admin?tab=settings&done=chains");
+    expect(res.headers.get("location")).toBe("/admin/models?done=chains");
     expect(asked.map((a) => a.version)).toEqual(["v1"]);
-    const after = await (await go("/admin?tab=settings&done=chains")).text();
+    const after = await (await go("/admin/models?done=chains")).text();
     expect(after).toContain("The default model chains are set.");
   });
 
@@ -810,10 +846,10 @@ describe("retrying a slot from the Scans tab (#453)", () => {
 
   test("the latest scan offers Retry this slot only when it may be retried", async () => {
     reset();
-    const off = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    const off = await (await site(fakeActions().actions)("/admin/scans")).text();
     expect(off).not.toContain('action="/admin/tab/retry"');
     retryAnswer.retryable = true;
-    const on = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    const on = await (await site(fakeActions().actions)("/admin/scans")).text();
     expect(on).toContain('action="/admin/tab/retry"');
     expect(on).toContain('name="slot" value="2026-12-05T14"');
     expect(on).toContain("Retry this slot");
@@ -825,7 +861,7 @@ describe("retrying a slot from the Scans tab (#453)", () => {
     const go = site(actions);
     const res = await go("/admin/tab/retry", post({ slot: "2026-12-05T14" }));
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe("/admin?tab=scans&done=retry&g=2");
+    expect(res.headers.get("location")).toBe("/admin/scans?done=retry&g=2");
     expect(calls).toContainEqual({
       method: "retrySlot",
       editor: { id: "this-machine", method: "local" },
@@ -838,15 +874,15 @@ describe("retrying a slot from the Scans tab (#453)", () => {
   test("a scan says when a retry waits to run, and where the last one failed", async () => {
     reset();
     retryAnswer.retrying = true;
-    const waiting = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    const waiting = await (await site(fakeActions().actions)("/admin/scans")).text();
     expect(waiting).toContain("A retry is waiting for the pipeline's next check, or running.");
     reset();
     retryAnswer.retryFailed = "summarize";
-    const failed = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    const failed = await (await site(fakeActions().actions)("/admin/scans")).text();
     expect(failed).toContain("The last retry failed at step summarize.");
     reset();
     retryAnswer.failedStep = { step: "assign", error: "ChainError" };
-    const stopped = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    const stopped = await (await site(fakeActions().actions)("/admin/scans")).text();
     expect(stopped).toContain("The run failed at step assign (ChainError).");
     reset();
   });
@@ -856,7 +892,7 @@ describe("retrying a slot from the Scans tab (#453)", () => {
     retryAnswer.result = { kind: "nothing" };
     const go = site(fakeActions().actions);
     const res = await go("/admin/tab/retry", post({ slot: "2026-12-05T14" }));
-    expect(res.headers.get("location")).toBe("/admin?tab=scans&done=retry-nothing");
+    expect(res.headers.get("location")).toBe("/admin/scans?done=retry-nothing");
     const after = await (await go(res.headers.get("location") ?? "")).text();
     expect(after).toContain("nothing to retry. Nothing was fetched.");
   });
