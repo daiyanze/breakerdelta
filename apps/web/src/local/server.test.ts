@@ -51,9 +51,6 @@ describe("the local site's purge (#35)", () => {
   });
 });
 
-// The content database the pipeline leaves (ADR 0021, section 7). The
-// migrations are read as files, not imported: the site never imports the
-// pipeline (check-deps).
 const MIGRATIONS = join(import.meta.dir, "..", "..", "..", "..", "packages", "db", "migrations");
 const NOTES = ["Fixture data.", "示例数据。", "サンプルデータです。"];
 
@@ -117,7 +114,6 @@ describe("before the pipeline", () => {
     const site = startSite({ port: 0, vars: {}, dataDir: dir });
     expect((await page(site.url, "/")).status).toBe(200);
     await site.stop();
-    // Windows refuses to move an open file; elsewhere `lsof` shows none (ADR 0021, P27).
     renameSync(dir, `${dir}-moved`);
     dirs.push(`${dir}-moved`);
     if (process.platform !== "win32") {
@@ -128,7 +124,6 @@ describe("before the pipeline", () => {
         String(process.pid),
         "-Fn",
       ]).stdout.toString();
-      // Its own file only: another test file's leftover handle is not this one's (#750).
       expect(open).not.toContain(dir);
     }
   });
@@ -154,7 +149,6 @@ interface Broken {
   name: string;
   make(path: string): void;
   logged: string;
-  /** Replaced by a database while the site runs, it is read with no restart. */
   heals: boolean;
 }
 
@@ -187,8 +181,6 @@ const BROKEN: Broken[] = [
   {
     name: "a directory named content.db",
     make: (path) => mkdirSync(path),
-    // macOS refuses to open a directory (ADR 0021, P28); Linux opens it and
-    // the first read fails. The line names what SQLite said.
     logged:
       process.platform === "linux"
         ? "SQLiteError SQLITE_IOERR_READ"
@@ -259,7 +251,6 @@ describe("a database that cannot be read", () => {
       await handle(new Request(`http://bd.test${path}`), {}, data);
     }
     expect(opened).toBe(0);
-    // #67's files are pages of the site, so they read it (owner, 2026-12-05).
     expect((await handle(new Request("http://bd.test/robots.txt"), {}, data)).status).toBe(500);
     expect(opened).toBe(1);
   });
@@ -269,7 +260,6 @@ describe("a database that cannot be read", () => {
     migrated(join(dir, "content.db"));
     const sqlite = new SQLite(join(dir, "content.db"), { readonly: true });
     const real = sqliteDatabase(sqlite);
-    // The settings read fine; only the topic page's own read of `topics` fails.
     const ioerr = (sql: string) => {
       if (!/from "topics"/i.test(sql)) return;
       throw Object.assign(new Error("disk I/O error"), {
@@ -312,13 +302,10 @@ describe("a database that cannot be read", () => {
     }
   });
 
-  // #138 (merged after this criterion was locked, owner's option 1 on #380):
-  // a page's own error is the page that did not load, not a rejection.
   test("cannot be read is only what reading throws: a route's own TypeError is the page that did not load", async () => {
     const dir = dataDir();
     migrated(join(dir, "content.db"));
     const sqlite = new SQLite(join(dir, "content.db"), { readonly: true });
-    // Loaded after select.ts, as the app loads it: routes.ts alone is an import cycle.
     const { ROUTES } = await import("../core/routes.ts");
     const route = ROUTES[0] as { handle: unknown };
     const original = route.handle;

@@ -4,10 +4,6 @@ import { createFixtureReadQueries } from "@bd/fixtures";
 import { prefixOf } from "../core/languages.ts";
 import { createSite } from "../core/site.ts";
 
-// #137: what a fresh install shows before and just after the first scan, a
-// quiet day, and a site stopped for longer than it keeps editions (#330).
-// The site core cannot import fixtures (check-deps), so it is checked here.
-
 async function page(q: ReadQueries, path = "/"): Promise<string> {
   return (await createSite(() => q).fetch(new Request(`http://x${path}`))).text();
 }
@@ -15,33 +11,27 @@ async function page(q: ReadQueries, path = "/"): Promise<string> {
 const LANGS: readonly Language[] = ["en", "zh", "ja"];
 const home = (lang: Language) => (lang === "en" ? "/" : `/${prefixOf(lang)}/`);
 
-/** The page's `<main>`. */
 const main = (html: string) =>
   html.slice(
     html.indexOf('<main class="page" id="main" tabindex="-1">'),
     html.indexOf("</main>") + 7,
   );
 
-/** The nameplate's dateline (the date strip's place until 2026-12-19). */
 const strip = (html: string) => {
-  // A paragraph, or a division when it holds the day's editions.
   const at = html.search(/<(p|div) class="LandingNameplate-dateline">/);
   return at === -1 ? "" : html.slice(at, html.indexOf("<nav", at));
 };
 
-/** What a reader sees between the strip and the footer, tags removed. */
 const visible = (html: string) =>
   `${strip(html)} ${main(html)}`
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 
-/** A number 0 standing alone (not part of 10, 2.0 or the 00 of 15:00). */
 const ZERO = /(?<![\d.:])0(?![\d.:])/;
 
 const fresh = () => createFixtureReadQueries("fresh");
 
-/** The quiet set with its edition replaced. */
 function quietWith(change: (e: Edition) => Edition): ReadQueries {
   const base = createFixtureReadQueries("quiet");
   return {
@@ -53,7 +43,6 @@ function quietWith(change: (e: Edition) => Edition): ReadQueries {
   };
 }
 
-/** A site whose last finished run is older than it keeps editions: no edition, a last run. */
 function stopped(lastRunAt = "2026-11-12T14:02:00+09:00"): ReadQueries {
   const base = createFixtureReadQueries("fresh");
   return {
@@ -74,10 +63,6 @@ describe("before the first scan (boards 17 and 18)", () => {
         '<a class="btn" href="/data#sources">Check the sources</a></div>' +
         '<svg class="EmptyState-sunrise" viewBox="0 0 1216 230" role="img" aria-label="A calm sea at sunrise with a small sailboat">',
     );
-    // The sunrise (boards 17 and 18) is the page's one drawing, and the last
-    // thing in the empty state. The fresh set writes no summaries, so the
-    // band that says so follows it (#90), as board 17's "A model to write
-    // summaries" does.
     expect(html.match(/<svg/g)?.length).toBe(1);
     expect(html).toContain(
       '</svg></section><section class="Band" aria-labelledby="band-no-writer">',
@@ -99,7 +84,6 @@ describe("before the first scan (boards 17 and 18)", () => {
       },
     };
     const html = await page(later);
-    // 07:45 UTC is 16:45 in Tokyo.
     expect(main(html)).toContain("The first scan runs at 16:45.");
   });
 
@@ -120,7 +104,6 @@ describe("before the first scan (boards 17 and 18)", () => {
 });
 
 describe("a scan that found no wave", () => {
-  /** The first scan, which found no wave: the edition and every paper on the stand. */
   const none = (): ReadQueries => {
     const q = quietWith((e) => ({
       ...e,
@@ -165,9 +148,6 @@ describe("a scan that found no wave", () => {
 });
 
 describe("a quiet day (board 19)", () => {
-  // Quiet seas, the band that stood in for the tide table on the front page,
-  // went with the table (2026-12), and the table with its page (owner,
-  // 2026-12-28).
   test("two waves: the sheet as usual and nothing about the tide", async () => {
     const html = main(await page(createFixtureReadQueries("quiet")));
     expect(html).toContain('<section class="FrontSheet" aria-label="Front page">');
@@ -184,8 +164,6 @@ describe("a site stopped longer than it keeps editions (issue 330)", () => {
       for (const path of ["", "waves", "topic/no-such-topic"]) {
         const html = await page(stopped(), `${home(lang)}${path}`);
         const text = visible(html);
-        // The strip's and the front page's fresh-install words in each
-        // language.
         for (const words of [
           "first scan",
           "has been scanned",

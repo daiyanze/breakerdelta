@@ -1,39 +1,9 @@
 /** @jsxImportSource dicranum */
-/**
- * The desk's Mail tab (#156, board 49; `design/system/components/DeskTabs`,
- * the email templates of board 50 and their fields on board 52): six
- * blocks under the tab's title, in the board's order.
- *
- * - The next edition, in a frame (yellow while it is held): when it goes
- *   out and to how many, Preview (a new window), Send me a test (asks for
- *   the address on the page drawn again), Hold or Release. Nothing in it
- *   is written by hand.
- * - Write an email: the composer island (`MailComposer.island.tsx`).
- * - Delivery: one form, the method, sender, time, weekday and zone, the
- *   SMTP values the configuration sets (read only, shown with SMTP picked),
- *   and the domain check with its button.
- * - Recent sends: a table to search and sort (`DeskTable`).
- * - Subscribers: the four counts in a row, Find, the person found with
- *   their two actions (or the question before a delete), the export of the
- *   list, then "Add people by hand" (`MailAdd.island.tsx`) and what the
- *   last add did.
- *
- * Every form posts to the page's paths; the page passes finished text.
- * Styles: `DeskMail.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import DeskTable, { type DeskTableProps } from "../DeskTable/DeskTable.island.tsx";
 import MailAdd, { type MailAddProps } from "./MailAdd.island.tsx";
-import MailComposer, { type MailComposerProps } from "./MailComposer.island.tsx";
 
 export type { MailAddProps } from "./MailAdd.island.tsx";
-export type {
-  MailComposerAudience,
-  MailComposerProps,
-  MailComposerTemplate,
-  MailDraftValue,
-} from "./MailComposer.island.tsx";
-
 export interface DeskMailNotice {
   text: string;
   alert: boolean;
@@ -45,26 +15,20 @@ export interface DeskMailChoice {
 }
 
 export interface DeskMailProps {
-  /** A sentence instead of the blocks' actions: mail is not available here. */
   unavailable?: string;
   next: {
     title: string;
     note: string;
-    /** "The morning edition, tomorrow at 08:00". */
     when: string;
-    /** "To 1,284 people. Asia/Tokyo time." */
     to: string;
     held: boolean;
     preview: { action: string; lang: string; label: string };
-    /** Where "Send me a test" goes: the tab drawn again with the address field. */
     test: { action: string; fields: Readonly<Record<string, string>>; label: string };
     hold: { action: string; label: string };
-    /** The address field the test asks for, once asked. */
     asking?: { action: string; label: string; go: string; cancel: { href: string; label: string } };
     small: string;
     notice?: DeskMailNotice;
   };
-  write: { title: string; note: string; composer: MailComposerProps };
   delivery: {
     title: string;
     note: string;
@@ -81,7 +45,6 @@ export interface DeskMailProps {
     domain: {
       label: string;
       lines: readonly { text: string; ok: boolean | null }[];
-      /** "Checked today at 07:55". */
       checked?: string;
       button: { label: string; action: string };
     };
@@ -92,7 +55,6 @@ export interface DeskMailProps {
   sends: {
     title: string;
     note: string;
-    /** One line per edition, newest first. */
     table: DeskTableProps;
   };
   subscribers: {
@@ -106,7 +68,6 @@ export interface DeskMailProps {
       id: string;
       export: { action: string; label: string };
       delete: { action: string; label: string };
-      /** "Resume sending", for a paused confirmed address only. */
       resume?: { action: string; label: string };
       note: string;
     };
@@ -124,7 +85,6 @@ export interface DeskMailProps {
       note: string;
       form: MailAddProps;
       notice?: DeskMailNotice;
-      /** What the last add did: lines, and the addresses it skipped. */
       lists?: readonly { label: string; items: readonly string[] }[];
     };
   };
@@ -426,10 +386,6 @@ export function DeskMail(props: DeskMailProps): JSX.Element {
         </p>
       ) : null}
       <Next {...props.next} off={off} />
-      <section class="DeskMail-block">
-        <Head title={props.write.title} note={props.write.note} />
-        {off ? null : <MailComposer {...props.write.composer} />}
-      </section>
       <Delivery {...props.delivery} />
       <Sends {...props.sends} />
       <Subscribers {...props.subscribers} off={off} />

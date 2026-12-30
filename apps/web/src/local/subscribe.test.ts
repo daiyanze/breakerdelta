@@ -8,11 +8,6 @@ import type {
 } from "@bd/ports";
 import { handle } from "../select.ts";
 
-// The subscription routes (issue 81), over the busy fixture set (whose site
-// sends mail, so the footer has the form) and a fake `Subscriptions` port
-// that records what the site passed it. The pipeline's side is tested in
-// apps/pipeline/test/subscriptions.test.ts. Every address is under example.org.
-
 const SITE = "http://site";
 const VARS = { READ_SOURCE: "fixtures", FIXTURE_SET: "busy" };
 
@@ -176,13 +171,11 @@ describe("the subscribe form's post (issue 81)", () => {
     );
     expect(calls).toEqual([]);
     expect(asked).toEqual([["weekly"]]);
-    // The tile's form, which shows the answer, keeps the one tick; the footer's rests with all three.
     const tile = text.slice(text.indexOf('class="FrontSheet-subscribe"'), text.indexOf("<footer"));
     expect(tile.match(/name="reports" value="[a-z]+" checked/g)).toEqual([
       'name="reports" value="weekly" checked',
     ]);
     expect(text.match(/name="reports" value="[a-z]+" checked/g)?.length).toBe(4);
-    // A page nobody posted to has every report ticked.
     const front = await handle(new Request(`${SITE}/`), VARS, undefined, {
       cards: null,
       desk: null,
@@ -242,7 +235,7 @@ describe("the links in the emails (issue 81)", () => {
     const { res, text } = await get("/subscription/weekly?token=manage-1", port);
     expect(res.status).toBe(200);
     expect(main(text)).toContain('<h1 class="MailAnswer-title">You are unsubscribed.</h1>');
-    expect(calls).toEqual([]); // the override does not record
+    expect(calls).toEqual([]);
     const recorded = fake();
     await get("/subscription/weekly?token=manage-1", recorded.port);
     expect(recorded.calls).toEqual([{ method: "weekly", args: ["manage-1", "link"] }]);
@@ -279,14 +272,11 @@ describe("the links in the emails (issue 81)", () => {
       expect({ path, status: res.status }).toEqual({ path, status: 404 });
       expect(text).not.toContain("reader@example.org");
     }
-    // No token at all asks the pipeline nothing.
     const { port: idle, calls } = fake();
     const bare = await get("/unsubscribe", idle);
     expect(bare.res.status).toBe(404);
-    // A desk test email's link has no token: the page says so (#520).
     expect(main(bare.text)).toContain('MailAnswer-title">This link is incomplete.');
     expect(bare.res.headers.get("x-robots-tag")).toBe("noindex");
-    // A link checker's HEAD changes nothing either.
     const head = await handle(
       new Request(`${SITE}/unsubscribe?token=manage-1`, { method: "HEAD" }),
       VARS,
@@ -353,10 +343,8 @@ describe("the links in the emails (issue 81)", () => {
     expect(body).toContain('<h1 class="MailAnswer-title">You are unsubscribed.</h1>');
     expect(body).toContain("reader@example.org will get no more editions");
     expect(body).not.toMatch(/action="[^"]*unsubscribe/);
-    // A weekly reader is offered undo only, which keeps the weekly edition.
     expect(body).toContain("Undo, keep the weekly edition");
     expect(body).not.toContain("Get the weekly edition instead");
-    // RFC 8058: the mail provider posts to the link itself, from its own servers.
     const oneClick = await post(
       "/unsubscribe?token=manage-1",
       { "List-Unsubscribe": "One-Click" },
@@ -407,12 +395,10 @@ describe("the links in the emails (issue 81)", () => {
       method: "follow",
       args: ["manage-1", "chipmaker-board-founder-ceo"],
     });
-    // An unknown wave or no topic: the not-found page.
     expect((await get("/subscription/follow?token=manage-1&topic=nope", port)).res.status).toBe(
       404,
     );
     expect((await get("/subscription/follow?token=manage-1", port)).res.status).toBe(404);
-    // A token the pipeline did not issue: not found, no wave asked for.
     const bad = fake({ view: async () => ({ kind: "invalid" }) });
     const refused = await get(
       "/subscription/follow?token=x&topic=chipmaker-board-founder-ceo",

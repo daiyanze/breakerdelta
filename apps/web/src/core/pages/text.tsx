@@ -1,38 +1,16 @@
 /** @jsxImportSource dicranum */
-/**
- * The text pages (#150, boards 41 to 43): `/privacy` and `/terms`, each in
- * every enabled language, on the `TextPage` template. Their text is the
- * string tables' (`privacy.*`, `terms.*`), written for this site: email
- * subscriptions, no accounts, no cookies. The retention periods and the
- * two addresses are the owner's (issue #150). The wording has had no legal
- * review; that is a step for the owner before launch.
- *
- * `UPDATED` is the day the text last changed. "Last updated" shows the
- * later of it and, on `/privacy`, the day one of the values the page states
- * last changed (`SiteMeta.privacyChangedAt`, #467). Change `UPDATED` with
- * the text.
- */
 import { type Language, SettingsSchema, type SiteMeta } from "@bd/contracts";
 import { type TextBlock, type TextLine, TextPage, type TextSection } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
-import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
-import { pageMasthead } from "./masthead.tsx";
-import { pageStrip } from "./strip.tsx";
+import { SitePage } from "./page.tsx";
 
 export { PRIVACY_PATH, TERMS_PATH } from "./footer.tsx";
 
-/** The day both texts were last changed (agent's choice for #150: the day they were written). */
 export const UPDATED = "2026-12-06";
 
-/**
- * The retention periods and the bounce limit the page states when it is drawn without the
- * settings (tests): `SettingsSchema`'s defaults. The page itself states the
- * settings' values (#467), so it says what the forget step does.
- */
 const KEEP_DEFAULTS = {
   unsubscribedDeleteDays: SettingsSchema.shape.unsubscribedDeleteDays.parse(undefined),
   pendingDeleteHours: SettingsSchema.shape.pendingDeleteHours.parse(undefined),
@@ -40,14 +18,12 @@ const KEEP_DEFAULTS = {
   privacyEmail: "",
 };
 
-/** A day (`YYYY-MM-DD`) as the page's language writes a date in full: "December 5, 2026". */
 export function longDate(day: string, lang: Language): string {
   return new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }).format(
     Date.parse(`${day}T00:00:00Z`),
   );
 }
 
-/** A line with `email` in it as a mail link. */
 function mailLine(text: string, email: string): TextLine {
   const at = text.indexOf(email);
   if (at < 0) return text;
@@ -58,21 +34,12 @@ function mailLine(text: string, email: string): TextLine {
   ];
 }
 
-/** A list item with a bold lead: "**Your email address**, if you subscribe, …". */
 const lead = (bold: string, rest: string): TextLine => [{ text: bold, strong: true }, rest];
 
 function section(id: string, heading: string, body: readonly TextBlock[]): TextSection {
   return { id, heading, body };
 }
 
-/**
- * The privacy page's sections. With visit counters switched on (#155) it
- * says so, as the page promised it would: what Umami and Plausible count,
- * and that Google Analytics sets cookies only after Allow. Board 41 draws
- * this wording; off by default, the page is as before. The "copies" section
- * names `host`, the address the page is served from (#478, ADR 0026), so a
- * copy run by someone else names its own and a beat names its subdomain.
- */
 export function privacySections(
   t: Translate,
   host: string,
@@ -81,7 +48,6 @@ export function privacySections(
     SiteMeta,
     "unsubscribedDeleteDays" | "pendingDeleteHours" | "mailBouncesToStop" | "privacyEmail"
   > = KEEP_DEFAULTS,
-  /** News images are on (ADR 0031, section 8): hotlinked images tell their publishers the reader's address. */
   newsImages = false,
 ): TextSection[] {
   const ga = analytics.googleAnalytics !== null;
@@ -141,14 +107,9 @@ export function privacySections(
   ];
 }
 
-/**
- * The terms page's sections. `correctionsEmail` is the setting: empty, the
- * corrections section names no address.
- */
 export function termsSections(
   t: Translate,
   correctionsEmail = "",
-  /** News images are on (ADR 0031, section 6): what they are and how a publisher has one taken down. */
   newsImages = false,
 ): TextSection[] {
   return [
@@ -174,7 +135,6 @@ export function termsSections(
   ];
 }
 
-/** The day "Last updated" shows: the text's, or a later day a stated setting changed. */
 export function updatedDay(changedAt: string | null): string {
   const day = changedAt?.slice(0, 10) ?? "";
   return day > UPDATED ? day : UPDATED;
@@ -198,36 +158,18 @@ async function textPage(
   const languages = pageLanguages(ctx, meta, { title, description: page.summary });
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
-        title={title}
-        head={languages.head}
-        data={languages.data}
-      >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: null,
-          name: meta.siteName,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          <TextPage
-            title={page.title}
-            summary={page.summary}
-            updated={{
-              label: t("text.updated"),
-              date: updated,
-              text: longDate(updated, ctx.lang),
-            }}
-            sections={page.sections}
-          />
-        </main>
-        {siteFooter(ctx, meta, edition)}
-      </Document>
+      <SitePage ctx={ctx} meta={meta} edition={edition} title={title} languages={languages}>
+        <TextPage
+          title={page.title}
+          summary={page.summary}
+          updated={{
+            label: t("text.updated"),
+            date: updated,
+            text: longDate(updated, ctx.lang),
+          }}
+          sections={page.sections}
+        />
+      </SitePage>
     ),
   };
 }

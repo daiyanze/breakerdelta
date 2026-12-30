@@ -1,27 +1,3 @@
-/**
- * Copies the Chinese and Japanese pages' fonts (#147) into
- * `apps/web/public/fonts/noto` and writes the two lists that name them:
- *
- *   bun scripts/build-site-cjk-fonts.ts
- *
- * Design system README, "中文和日文页面", and board 35: the display family
- * pairs Fraunces with Noto Serif SC, TC (ADR 0032) or JP, and each language
- * page loads only its own Noto family, split by character range. Body text takes the
- * system's own Chinese or Japanese sans (#376), so no Noto Sans file is
- * served: running text touched most of its slices, about a third of a first
- * visit's weight. The files are the pinned
- * Fontsource packages below, which are Google Fonts' variable Noto fonts in
- * Google's own character-range slices; a page downloads only the slices
- * holding characters it shows. Only the numbered slices are kept, the ones
- * for Han, kana, CJK punctuation and symbols: Latin, Latin-extended,
- * Cyrillic and Vietnamese come first from Fraunces and Instrument Sans,
- * which the stacks name first.
- *
- * It downloads the packages from npm into a temporary folder: only this
- * script needs them, so they are not dependencies. Run it when a pinned
- * version changes, and commit the result. `apps/web/src/local/fonts.test.ts`
- * fails while the folder and the lists differ.
- */
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -32,10 +8,8 @@ const PINNED = [
   "@fontsource-variable/noto-serif-jp@5.3.1",
 ];
 
-/** Each package, the family name the stacks use, and the page language it is for. */
 const FAMILIES = [
   { pkg: "noto-serif-sc", family: "Noto Serif SC", lang: "zh" },
-  // Traditional Chinese, in its Taiwan shapes (ADR 0032).
   { pkg: "noto-serif-tc", family: "Noto Serif TC", lang: "zh-Hant" },
   { pkg: "noto-serif-jp", family: "Noto Serif JP", lang: "ja" },
 ] as const;
@@ -53,7 +27,6 @@ interface Slice {
   unicodeRange: string;
 }
 
-/** The numbered slices of one package's `wght.css`, in the order the package lists them. */
 function slices(dir: string, f: (typeof FAMILIES)[number]): Slice[] {
   const css = readFileSync(
     join(dir, "node_modules/@fontsource-variable", f.pkg, "wght.css"),

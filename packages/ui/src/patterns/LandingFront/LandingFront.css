@@ -1,12 +1,3 @@
-/*
- * The landing page's front page (owner, 2026-12-28): a newspaper front page
- * in one column of the page's width. The banner headline and its deck are
- * centred; under them three rows on a grid of six columns from 960px, each
- * part two or four columns wide, and one column on phones. No rule between
- * the parts: a part is told apart by its `tint` ground (the picture, the
- * news), its dashed border (the coupon) or its label, a word with a row of
- * ticks after it. The markup is `LandingFront.tsx`.
- */
 @layer patterns {
   .LandingFront {
     display: flex;
@@ -97,7 +88,6 @@
     }
   }
 
-  /* A part's label: the word, then a row of ticks to the part's edge. */
   .LandingFront-label {
     display: flex;
     align-items: center;
@@ -127,7 +117,6 @@
     opacity: 0.55;
   }
 
-  /* The article. */
   .LandingFront-article-title {
     margin: 0;
     font-family: var(--font-display);
@@ -163,7 +152,6 @@
     line-height: 1;
   }
 
-  /* A kana set large reads as a mark, not a letter: Japanese starts plain. */
   .LandingFront-article:lang(ja) p:first-of-type::first-letter {
     float: none;
     padding: 0;
@@ -183,7 +171,6 @@
     margin-block-start: var(--space-5);
   }
 
-  /* The picture of one wave. */
   .LandingFront-wave {
     position: relative;
     display: flex;
@@ -306,7 +293,6 @@
     font-size: var(--type-label-size);
   }
 
-  /* Today's news. */
   .LandingFront-news {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -396,7 +382,6 @@
     margin-block-start: var(--space-1);
   }
 
-  /* The coupon. */
   .LandingFront-coupon {
     position: relative;
     display: flex;
@@ -462,7 +447,6 @@
     text-wrap: balance;
   }
 
-  /* The form's own label is the coupon's line: at the text's size, centred. */
   .LandingFront-coupon .SubscribeForm-label {
     font-family: var(--font-body);
     font-size: var(--type-small-size);
@@ -485,7 +469,6 @@
     text-wrap: balance;
   }
 
-  /* The sea report. */
   .LandingFront-figures {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -522,7 +505,6 @@
     font-size: var(--type-small-size);
   }
 
-  /* The classified notices. */
   .LandingFront-ads {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -598,7 +580,6 @@
     align-self: center;
   }
 
-  /* The index. */
   .LandingFront-rows {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -612,7 +593,6 @@
     }
   }
 
-  /* On phones a row is the name, then its note under it; the dots come with the columns. */
   .LandingFront-rows li {
     display: flex;
     flex-wrap: wrap;

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DEFAULT_ASSIGN_PROVIDERS, DEFAULT_SUMMARIZE_PROVIDERS, QUEUE_URL } from "@bd/contracts";
+import { DEFAULT_ASSIGN_PROVIDERS, DEFAULT_SUMMARIZE_PROVIDERS } from "@bd/contracts";
 import type { DeskEditor } from "@bd/ports";
 import { createDeskActions } from "../src/core/desk.ts";
 import { isProjectName, type SetupPorts, STARTER_GROUPS } from "../src/core/setup.ts";
@@ -53,7 +53,6 @@ describe("first-run setup (#153)", () => {
       firstScan: "none",
       keys: "file",
     });
-    // #451 put the default chains' preset first; the others are unchanged.
     expect(s.presets.map((p) => p.id)).toEqual(["recommended", "anthropic", "openai"]);
     expect(s.groups.length).toBe(23);
     expect(s.groups.filter((g) => g.enabled).map((g) => g.id)).toEqual([...STARTER_GROUPS]);
@@ -294,7 +293,6 @@ describe("a new install waits for setup (#153)", () => {
     expect((await pipeline.tick()).started).toBe(true);
     expect(ran).toEqual(["sources"]);
     sqlite.exec("DELETE FROM setup_steps");
-    // A run exists now: never held again.
     const { setupGate } = await import("../src/core/setup.ts");
     expect(await setupGate(db)).toEqual({ hold: false, titlesOnly: false });
   });
@@ -335,7 +333,6 @@ describe("review fixes (#153)", () => {
 });
 
 describe("the default model chains from the desk (#451)", () => {
-  /** Answers every call, except a 401 from any host in `refuse`. */
   function byHost(refuse: string[] = []) {
     const hosts: string[] = [];
     const f = (async (input: string | URL | Request) => {
@@ -374,7 +371,6 @@ describe("the default model chains from the desk (#451)", () => {
     await empty(desk);
     const result = await desk.setupSummaries(ED, { preset: "recommended", key: "ignored" });
     expect(result.kind).toBe("ok");
-    // Groq and Gemini once each; DeepSeek has no key, Workers AI no binding.
     expect([...model.hosts].sort()).toEqual(["api.groq.com", "generativelanguage.googleapis.com"]);
     const { current } = await desk.settings();
     expect(current.assignProviders).toEqual([...DEFAULT_ASSIGN_PROVIDERS]);
@@ -428,21 +424,10 @@ describe("the default model chains from the desk (#451)", () => {
     expect(last?.action).toBe("settings_changed");
     expect(last?.detail).toContain("assignProviders");
     expect(last?.detail).toContain("summarizeProviders");
-    // From a version that moved on, nothing is stored.
     expect(await desk.useDefaultChains(ED, version)).toEqual({ kind: "conflict" });
   });
 
-  test("the summarize job queue stays first when the defaults are set", async () => {
-    const { desk } = setup();
-    const queue = { name: "queue", baseUrl: QUEUE_URL, model: "agent" };
-    const { version } = await desk.settings();
-    await desk.changeSettings(ED, { summarizeProviders: [queue] }, version);
-    await desk.useDefaultChains(ED, (await desk.settings()).version);
-    const { current } = await desk.settings();
-    expect(current.summarizeProviders).toEqual([queue, ...DEFAULT_SUMMARIZE_PROVIDERS]);
-  });
-
-  test("an empty or keyless chain shows as calling no model; a set key or the queue counts", async () => {
+  test("an empty or keyless chain shows as calling no model; a set key counts, an old queue entry does not", async () => {
     const secrets: Record<string, string> = {};
     const { desk } = setup({ secret: (n) => secrets[n] });
     const chains = async () => (await desk.setup()).chains;
@@ -457,9 +442,9 @@ describe("the default model chains from the desk (#451)", () => {
       { task: "assign", providers: 0, usable: 0 },
       { task: "summarize", providers: 0, usable: 0 },
     ]);
-    const queue = { name: "queue", baseUrl: QUEUE_URL, model: "agent" };
+    const queue = { name: "queue", baseUrl: "queue://local", model: "agent" };
     await desk.changeSettings(ED, { summarizeProviders: [queue] }, (await desk.settings()).version);
-    expect((await chains())[1]).toEqual({ task: "summarize", providers: 1, usable: 1 });
+    expect((await chains())[1]).toEqual({ task: "summarize", providers: 1, usable: 0 });
   });
 
   test("Workers AI counts where the adapter has the binding", async () => {
@@ -474,7 +459,6 @@ describe("the default model chains from the desk (#451)", () => {
     secrets.GROQ_API_KEY = KEY;
     expect((await desk.setup()).summaries).toEqual({ choice: "settings" });
     expect(q("SELECT * FROM setup_steps")).toEqual([]);
-    // A choice made in setup still wins.
     await desk.setupSummaries(ED, { preset: "none" });
     expect((await desk.setup()).summaries).toEqual({ choice: "none" });
   });

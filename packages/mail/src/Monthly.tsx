@@ -1,21 +1,12 @@
 /** @jsxImportSource react */
-/**
- * The monthly edition (ADR 0040), on the first day of a month: the month's
- * report (the same one as the site's monthly report page). How many waves
- * were up and how many formed, the report's guide when one passed its
- * checks (ADR 0039), the tallest waves of the month, and a link to the
- * report page. Every piece of text comes in `data` already written.
- */
 import type { ReactElement } from "react";
 import { Kicker, type WaveLine, WaveRows } from "./Morning.tsx";
 import { Block, type Frame, type Link, Shell, TextLink } from "./Shell.tsx";
 import { font, SPACE } from "./style.ts";
 
 export interface MonthlyData extends Frame {
-  /** The guide to the month: its title and paragraphs; null when there is none. */
   guide: { title: string; paragraphs: string[] } | null;
   tallest: { title: string; waves: WaveLine[] } | null;
-  /** The month's report page. */
   report: Link;
 }
 

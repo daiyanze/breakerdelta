@@ -2,9 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { BEATS } from "./beats.ts";
 import { createLanding } from "./landing.ts";
 
-// AgentReady (agentready.org): the landing page's own llms.txt and AI
-// Catalog point an agent to each live beat's files and to the docs.
-
 const landing = createLanding({ beats: BEATS });
 const get = (path: string) =>
   landing.fetch(new Request(`https://example.org${path}`, { redirect: "manual" }));

@@ -1,10 +1,6 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { Document, renderDocument } from "../../runtime/index.ts";
-// What the island does in a browser (the check on submit, the button that
-// cannot be pressed twice, the message read out) is driven in Chromium by
-// `docs/verify-local/features/subscribe-form.md`; here are its rule and the
-// markup of each state, which is what the island starts from.
 import { unmarked } from "../../testing/html.ts";
 import { isEmailAddress, onSubmit } from "./form.ts";
 import subscribeStates from "./SubscribeForm.states.tsx";
@@ -26,7 +22,6 @@ function body(props: SubscribeFormProps): string {
   );
   const start = html.indexOf("<body>") + 6;
   const markup = html.slice(start, html.indexOf("</body>"));
-  // The island's props, JSON in an attribute, repeat the texts; the checks read the markup.
   return markup.replace(/ props="[^"]*"/, "");
 }
 
@@ -81,7 +76,6 @@ describe("the six states", () => {
       'id="subscribe-resting" name="email" type="email" autocomplete="email" required placeholder="you@example.com"',
     );
     expect(html).toContain('<button class="SubscribeForm-submit" type="submit">Subscribe</button>');
-    // The region is there before any message, so a message put in it is read out.
     expect(html).toContain(
       '<p class="SubscribeForm-message" id="subscribe-resting-message" role="status"></p>',
     );
@@ -126,7 +120,6 @@ describe("the six states", () => {
     expect(html).toContain(
       '<form class="SubscribeForm-resend" method="post" action="/subscribe/resend"><input type="hidden" name="email" value="reader@example.com"><button type="submit" class="btn" data-size="small">Not arriving? Send the last edition again</button></form>',
     );
-    // A page that offers no resend leaves it out.
     const plain = body({ ...state("already"), answer: { kind: "already", text: "x" } });
     expect(plain).not.toContain("SubscribeForm-resend");
   });
@@ -160,18 +153,15 @@ describe("the six states", () => {
   });
 
   test("a server's answer takes focus on its new page, so its message is read out; no other state does", () => {
-    // A live region reads out changes, not text already there when the page loads.
     for (const [name, props] of Object.entries(subscribeStates.states)) {
       const html = body(props);
       const focused = (html.match(/ autofocus[ />]/g) ?? []).length;
       const answered = props.answer !== undefined && props.start !== "sending";
       expect({ name, focused }).toEqual({ name, focused: answered ? 1 : 0 });
       if (answered && props.answer?.kind !== "sent") {
-        // The field takes it, and its description is the message.
         expect(html).toMatch(/aria-describedby="[^"]+-message" autofocus>/);
       }
     }
-    // The server's own invalid answer, for a browser without scripts.
     const invalid = body({ ...state("resting"), value: "reader", answer: { kind: "invalid" } });
     expect(invalid).toContain(
       'aria-invalid="true" aria-describedby="subscribe-resting-message" autofocus>',
@@ -179,9 +169,6 @@ describe("the six states", () => {
   });
 
   test("the resend form posts the address the server answered for", () => {
-    // The island starts its field from `value` too; that a later edit of the
-    // field does not change what resend posts is driven in Chromium by
-    // `docs/verify-local/features/subscribe-form.md`.
     const html = body({ ...state("already"), value: "a@example.com" });
     expect(html).toContain('<input type="hidden" name="email" value="a@example.com">');
   });
@@ -196,7 +183,6 @@ describe("the six states", () => {
     expect(form).toContain(
       '<a class="SubscribeForm-privacy" href="/privacy">How we use your address</a>',
     );
-    // Left out, none of them.
     const resting = body(state("resting"));
     for (const part of ['name="since"', 'name="website"', "SubscribeForm-privacy"]) {
       expect(resting).not.toContain(part);
@@ -237,11 +223,9 @@ describe("the six states", () => {
       );
     }
     expect(html).toContain('<input type="hidden" name="reports-form" value="1">');
-    // Only the chosen ones are ticked.
     const zh = body(state("reports-zh"));
     expect(zh.match(/name="reports" value="[a-z]+" checked/g)?.length).toBe(2);
     expect(zh).toContain('<input type="checkbox" name="reports" value="monthly">');
-    // Left out, no group and no mark.
     expect(body(state("resting"))).not.toContain("reports");
   });
 

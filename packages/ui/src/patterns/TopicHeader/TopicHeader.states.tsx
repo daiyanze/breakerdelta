@@ -2,7 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { TopicHeader, type TopicHeaderProps, type TopicSummary } from "./TopicHeader.tsx";
 
-// A drawn stand-in for a publisher's photo, 4:3, so its frame shows around it.
 const PHOTO = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><path fill="gray" d="M0 0h4v3H0z"/><path fill="silver" d="M0 3l1.4-1.6L2.4 2.4 3 1.8 4 3z"/></svg>',
 )}`;
@@ -20,7 +19,6 @@ const SUMMARY: TopicSummary = {
 
 const EN: TopicHeaderProps = {
   id: "topic-title",
-  title: { lang: "en", text: "Chipmaker board rules out bringing back its founder CEO" },
   summary: SUMMARY,
   image: {
     src: PHOTO,
@@ -71,8 +69,6 @@ const CORRECTED: TopicSummary = {
   },
 };
 
-const LONG = "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft";
-
 export default states(TopicHeader, {
   default: EN,
   plain: PLAIN,
@@ -94,7 +90,7 @@ export default states(TopicHeader, {
       ],
     },
   },
-  flat: { ...PLAIN, notes: [["This wave went flat on Nov 12."]] },
+
   merged: {
     ...PLAIN,
     notes: [
@@ -128,37 +124,5 @@ export default states(TopicHeader, {
       file: "chipmaker-board-founder-ceo-en.png",
       label: "Save image",
     },
-  },
-  long: {
-    ...EN,
-    title: { lang: "de", text: `${LONG} and eleven others announce a merger` },
-    notes: [["Includes “", { lang: "de", text: LONG }, "”, merged on Nov 14 with 1,204 reports."]],
-    summary: { ...SUMMARY, body: { lang: "de", text: `${LONG}. ${SUMMARY.body.text}` } },
-  },
-  zh: {
-    ...EN,
-    title: { lang: "zh", text: "芯片制造商董事会排除创始人回任 CEO 的可能" },
-    summary: {
-      ...SUMMARY,
-      body: {
-        lang: "zh",
-        text: "董事会在一封信里说，创始人不会回来当 CEO，公司由财务主管代管到明年春天。",
-      },
-      by: { text: "AI 撰写，第 1 版，11月12日 18:05", href: "/zh/how#who" },
-    },
-    copy: { ...EN.copy, label: "复制链接", copied: "已复制", failed: "未能复制" },
-  },
-  ja: {
-    ...EN,
-    title: { lang: "ja", text: "半導体メーカーの取締役会、創業者の CEO 復帰を否定" },
-    summary: {
-      ...SUMMARY,
-      body: {
-        lang: "ja",
-        text: "取締役会は書簡で、創業者は CEO に戻らないとし、春まで財務責任者が会社を率いるとした。",
-      },
-      by: { text: "AI が作成、第 1 版、11月12日 18:05", href: "/ja/how#who" },
-    },
-    copy: { ...EN.copy, label: "リンクをコピー", copied: "コピー済み", failed: "コピー失敗" },
   },
 });

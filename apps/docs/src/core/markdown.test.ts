@@ -1,12 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import { pathIn } from "@bd/static-site";
 import { PAGES } from "./content.gen.ts";
 import type { DocPage } from "./content.ts";
 import { createDocs } from "./docs.ts";
-import { pathIn } from "./languages.ts";
 import { markdownPath, pagePathOf } from "./markdown.ts";
-
-// AgentReady (agentready.org): the docs as Markdown for agents, llms.txt,
-// and code blocks that say their language.
 
 const page: DocPage = {
   lang: "en",

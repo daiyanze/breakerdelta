@@ -1,12 +1,3 @@
-/**
- * Syntax highlighting for the docs' code blocks, done when the content is
- * generated, so the page carries finished parts and runs no script. A
- * block's language is its fence's info string: `sh`, `json`, `ini` or
- * `text` (plain; also a fence with none). The tokenizers are small and
- * line-based on purpose: they colour what a reader scans for (the command,
- * its flags, strings, comments, keys) and leave the rest plain, and joining
- * the parts gives back the code exactly.
- */
 import type { CodeKind, CodePart } from "@bd/ui/patterns";
 
 export const LANGUAGES = ["sh", "json", "ini", "text"] as const;
@@ -14,7 +5,6 @@ export type CodeLanguage = (typeof LANGUAGES)[number];
 export const isCodeLanguage = (v: string): v is CodeLanguage =>
   (LANGUAGES as readonly string[]).includes(v);
 
-/** Parts in order; neighbours of one kind (or both plain) are merged. */
 class Parts {
   readonly list: CodePart[] = [];
   add(text: string, kind?: CodeKind): void {
@@ -28,13 +18,6 @@ class Parts {
   }
 }
 
-/**
- * A shell session: the command word of each command (at the start of a
- * line, after `|`, `&&`, `||`, `;` or `(`) is a keyword; `-f` and `--flag`,
- * `$NAME`, `${...}` and the name in `NAME=value` are names; quoted strings
- * are strings; `#` to the end of the line is a comment. A line ending in
- * `\` goes on, so the next line starts no command.
- */
 function sh(code: string, out: Parts): void {
   let goesOn = false;
   for (const [n, line] of code.split("\n").entries()) {
@@ -98,7 +81,6 @@ function sh(code: string, out: Parts): void {
   }
 }
 
-/** One shell word, up to a space or an operator: its strings and `$` names coloured. */
 function word(text: string, out: Parts): number {
   let i = 0;
   while (i < text.length && !/[\s|;&()]/.test(text[i] ?? "")) {
@@ -121,7 +103,6 @@ function word(text: string, out: Parts): number {
   return i;
 }
 
-/** JSON: a string before `:` is a key (a name), others strings; numbers, `true`, `false` and `null` are literals. */
 function json(code: string, out: Parts): void {
   const re = /("(?:\\.|[^"\\\n])*"?)(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null)\b/g;
   let at = 0;
@@ -136,7 +117,6 @@ function json(code: string, out: Parts): void {
   out.add(code.slice(at));
 }
 
-/** An INI or systemd file: `[Section]` is a keyword, the key before `=` a name, `#` and `;` lines comments. */
 function ini(code: string, out: Parts): void {
   for (const [n, line] of code.split("\n").entries()) {
     if (n > 0) out.add("\n");
@@ -156,7 +136,6 @@ function ini(code: string, out: Parts): void {
   }
 }
 
-/** The code's parts in `lang`, or none when there is nothing to colour. */
 export function highlight(code: string, lang: CodeLanguage): readonly CodePart[] | undefined {
   if (lang === "text") return undefined;
   const out = new Parts();

@@ -3,14 +3,10 @@ import { LANGUAGE_TAGS } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { siteCardPath } from "../core/card-path.ts";
 import { prefixOf } from "../core/languages.ts";
-// head.tsx before routes.ts: importing routes.ts first meets a cycle through files.ts.
 import { siteCardOf } from "../core/pages/head.tsx";
 import { REMOVED_PATHS, ROUTES } from "../core/routes.ts";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
-
-// #71: what every page type tells search engines and link previews: its
-// title, description, share tags and schema.org structured data.
 
 const ORIGIN = "https://news.example";
 const SLUG = "chipmaker-board-founder-ceo";
@@ -18,11 +14,8 @@ const VALUES: Record<string, string> = {
   slug: SLUG,
   slot: "20261119T0500",
   group: "google_news",
-  // A day of the busy set's imported topic (ADR 0029, item 9).
   day: "2026-11-12",
-  // A report of the busy set's day.
   kind: "daily",
-  // A category of the busy set.
   key: "agents",
   period: "2026-11-19",
 };
@@ -48,7 +41,6 @@ const decode = (s: string) =>
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
 
-/** The content of the `<meta>` named `key` (by `name` or `property`), each one. */
 const metas = (head: string, key: string) =>
   [...head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)"\/?>/g)]
     .filter((m) => m[1] === key)
@@ -58,7 +50,6 @@ const title = (head: string) => decode(/<title>([^<]*)<\/title>/.exec(head)?.[1]
 
 type Node = { "@type": string; [key: string]: unknown };
 
-/** The page's JSON-LD graph. */
 function graph(head: string): Node[] {
   const scripts = [...head.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)];
   expect(scripts).toHaveLength(1);
@@ -67,11 +58,9 @@ function graph(head: string): Node[] {
   return data["@graph"];
 }
 
-/** The routes of pages, not of the redirects that stand where pages were taken off (2026-12). */
-const removed: ReadonlySet<string> = new Set([...REMOVED_PATHS, "/sources", "/sources/:group"]); // and the sources' old addresses, which go to the data page
+const removed: ReadonlySet<string> = new Set([...REMOVED_PATHS, "/sources", "/sources/:group"]);
 const PAGES = ROUTES.filter((route) => !removed.has(route.pattern.pathname));
 
-/** One path per page route, in `lang`. */
 function paths(lang: (typeof LANGS)[number]): [string, string][] {
   return PAGES.map((route) => {
     const path = route.pattern.pathname.replace(/:(\w+)/g, (_, name: string) => {
@@ -125,7 +114,6 @@ describe("every page type, in every language", () => {
           expect([route, image]).toEqual([route, ORIGIN + siteCardPath(siteCardOf(at), lang)]);
         }
       }
-      // Each page type is its own page to a search engine.
       expect(titles.size).toBe(PAGES.length);
       expect(descriptions.size).toBe(PAGES.length);
     });
@@ -150,7 +138,6 @@ describe("each page type's structured data", () => {
       potentialAction: { "@type": "SearchAction", target: `${ORIGIN}/zh-hans/search?q={query}` },
     });
     expect(node?.["@type"]).toBe("WebPage");
-    // Other pages name the site but not its search.
     const [other] = graph((await page("/reports")).head);
     expect(other?.potentialAction).toBeUndefined();
   });
@@ -170,11 +157,9 @@ describe("each page type's structured data", () => {
         image: `${ORIGIN}/og/topic/${SLUG}/${lang}-landscape.png`,
       });
       expect(Number.isNaN(Date.parse(String(node?.datePublished)))).toBe(false);
-      // Changed in substance no earlier than it formed (issue 647).
       expect(Date.parse(String(node?.dateModified))).toBeGreaterThanOrEqual(
         Date.parse(String(node?.datePublished)),
       );
-      // The reports it rests on, by URL (issue 647).
       const based = node?.isBasedOn as unknown as string[];
       expect(based.length).toBeGreaterThan(0);
       for (const url of based) expect(url).toStartWith("http");

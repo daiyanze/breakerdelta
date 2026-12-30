@@ -1,8 +1,3 @@
-/**
- * Baseline security headers (security review, #97): every answer of the
- * site, page, API, file, desk or 404, says nosniff, a referrer policy and
- * that no other site may frame it. The desk keeps its own `DENY`.
- */
 import { describe, expect, test } from "bun:test";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { THEME_SCRIPT_HASH } from "@bd/ui/runtime";

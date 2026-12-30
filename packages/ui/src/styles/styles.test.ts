@@ -59,7 +59,6 @@ describe("themes (tokens layer)", () => {
     rules.filter(
       (r) => r.layer === "tokens" && r.selector === selector && r.media.join() === media.join(),
     );
-  // In the tokens layer: a newspaper page names its own ink over them, in the base layer (`newsprintCss`).
   const declared = (name: string) =>
     rules
       .filter((r) => r.layer === "tokens")
@@ -106,8 +105,6 @@ describe("themes (tokens layer)", () => {
   });
 });
 
-// The design system's four rules, each read from the rules and each shown
-// to report a planted violation.
 describe("tabular figures", () => {
   test("the stylesheet keeps them", () => {
     expect(tabularFigures(css)).toEqual([]);
@@ -128,7 +125,6 @@ describe("tabular figures", () => {
   });
 });
 
-// #147: the Chinese and Japanese pages' rules sit on <html lang>, after the tokens.
 describe("Chinese and Japanese pages", () => {
   const page = rules.filter((r) => r.selector === ":root:lang(zh), :root:lang(ja)");
   const value = (p: string) => cssValue(page.at(-1) ?? { declarations: [] }, p);
@@ -141,12 +137,6 @@ describe("Chinese and Japanese pages", () => {
   test("body 16px at 1.75, the CJK headline sizes from the breakpoint, weight 900 and no tracking", () => {
     expect(value("--type-body-size")).toBe("var(--cjk-body-size)");
     expect(value("--type-body-line")).toBe("var(--cjk-body-line)");
-    for (const tier of ["lead", "second", "third"]) {
-      expect(value(`--headline-${tier}-base`)).toBe(`var(--cjk-${tier}-base)`);
-      expect(value(`--headline-${tier}-span`)).toBe(`var(--cjk-${tier}-span)`);
-      // Phones keep the Headline README's sizes: the phone variables are not set here.
-      expect(value(`--headline-${tier}-phone-base`)).toBeUndefined();
-    }
     for (const style of ["headline-lead", "headline-2", "headline-3"]) {
       expect(value(`--type-${style}-weight`)).toBe("var(--cjk-headline-weight)");
     }
@@ -160,7 +150,6 @@ describe("Chinese and Japanese pages", () => {
     ]) {
       expect(value(`--type-${style}-tracking`)).toBe("var(--cjk-title-tracking)");
     }
-    // The wordmark and the wave numbers are Latin and keep theirs.
     expect(value("--type-masthead-tracking")).toBeUndefined();
     expect(value("--type-wave-number-tracking")).toBeUndefined();
   });
@@ -172,8 +161,6 @@ describe("Chinese and Japanese pages", () => {
       expect(value(`--type-${name}-style`)).toBe("normal");
       expect(value(`--type-${name}-weight`)).toBe("var(--cjk-emphasis-weight)");
     }
-    // No component sets italic outright on text in the page's language but the ones that
-    // switch it back on these pages themselves (`:lang(zh)`).
     const outright = rules.filter(
       (r) => r.layer === "patterns" && cssValue(r, "font-style") === "italic",
     );
@@ -195,7 +182,6 @@ describe("no type under 13px", () => {
     expect(smallType(css)).toEqual([]);
     const sizes = rules.flatMap((r) =>
       r.declarations
-        // A Chinese or Japanese page's body size is a variable (`--cjk-body-size`, read by `smallType`).
         .filter(([p, v]) => /^--type-.*-size$/.test(p) && !v.startsWith("var("))
         .map(([, v]) => Number.parseFloat(v)),
     );
@@ -225,7 +211,6 @@ describe("fonts", () => {
     const swap = css.replace("font-display:optional", "font-display:swap");
     expect(fontLoading(swap, []).filter((p) => p.includes("swap in late"))).toHaveLength(1);
   });
-  // The page head's preloads, and a missing one: `apps/web/src/local/head.test.ts`.
 });
 
 describe("the band: one column on phones, two from the breakpoint", () => {
@@ -252,17 +237,12 @@ describe("the band: one column on phones, two from the breakpoint", () => {
   });
 });
 
-// Review of #278: the media queries hold the breakpoint as a literal (a
-// query cannot use a variable), so each one is tied to the supplement here.
 describe("every width query in every file is TWO_COLUMNS_FROM; the band, the docs page and the report alone also name THREE_COLUMNS_FROM", () => {
   const widthQueries = (text: string) =>
     cssRules(parseCss(text)).flatMap((r) => r.media.filter((m) => m.includes("width")));
 
   test("each .css file switches at the same width", () => {
     const want = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
-    // The front band's three columns (front page redesign, 2026-12) and the
-    // docs page's (ADR 0028, amendment of 2026-12-13), and the waves beside a report's
-    // paragraph (owner, 2026-12-22): those files only.
     const three = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
     const wider = [
       "patterns/Band/Band.css",
@@ -363,50 +343,9 @@ describe("page width and band spacing (moved from apps/web layout.test.ts)", () 
       "grid-row": "1 / span 2",
     });
     expect(decl(".Band[data-link] > .Band-rail", true)).toEqual({ position: "static" });
-    // On phones nothing moves: the link follows the content in the one column.
     for (const sel of [".Band[data-link]", ".Band[data-link] > .Band-body"]) {
       expect(decl(sel, false)).toEqual({});
     }
-  });
-
-  // The `art` alone: `record.test.ts`, "a band's drawing".
-  test("a band's illustration with a link (issue 124): heading, link, illustration on desktop, nothing moved on phones", () => {
-    const decl = (selector: string, wide: boolean) =>
-      Object.fromEntries(
-        rules
-          .filter(
-            (r) =>
-              r.layer === "patterns" &&
-              r.selector === selector &&
-              r.media.length === (wide ? 1 : 0),
-          )
-          .flatMap((r) => r.declarations),
-      );
-    const rail = ".Band[data-link] > .Band-rail[data-art]";
-    const band = ".Band[data-link]:has(> .Band-rail[data-art])";
-    expect(decl(rail, true)).toEqual({ display: "contents" });
-    expect(decl(`${rail} > .Band-heading`, true)).toEqual({ "grid-column": "1", "grid-row": "1" });
-    expect(decl(`${rail} > :not(.Band-heading)`, true)).toEqual({
-      "grid-column": "1",
-      "grid-row": "3",
-      "align-self": "start",
-    });
-    expect(decl(band, true)).toEqual({ "grid-template-rows": "auto auto 1fr" });
-    expect(decl(`${band} > .Band-body`, true)).toEqual({ "grid-row": "1 / span 3" });
-    // The link keeps its row, between the two (issue 123).
-    expect(decl(".Band-link", true)["grid-row"]).toBe("2");
-    for (const sel of [rail, `${rail} > .Band-heading`, `${rail} > :not(.Band-heading)`, band]) {
-      expect(decl(sel, false)).toEqual({});
-    }
-  });
-
-  test("a highlighted band name sits on sun, in on-sun text, on every line", () => {
-    expect(Object.fromEntries(at(".Band-mark", false).declarations)).toEqual({
-      background: "var(--sun)",
-      color: "var(--on-sun)",
-      "box-shadow": "0 0 0 var(--space-1) var(--sun)",
-      "box-decoration-break": "clone",
-    });
   });
 
   test("no layout rule sets a fixed width that could overflow a phone", () => {
@@ -420,7 +359,6 @@ describe("page width and band spacing (moved from apps/web layout.test.ts)", () 
   });
 });
 
-// The theme switch (#105); its markup and clicks: `primitives/ThemeSwitch/ThemeSwitch.test.tsx`.
 describe("the theme switch", () => {
   const own = rules.filter((r) => r.layer === "primitives");
   const display = (selector: string, media: string[] = []) =>
@@ -429,10 +367,8 @@ describe("the theme switch", () => {
       .flatMap((r) => r.declarations.filter(([p]) => p === "display").map(([, v]) => v));
 
   test("one name applies: to dark in the light theme, to light in the dark one", () => {
-    // Light by default and by choice: the "to light" name is hidden.
     expect(display(".ThemeSwitch-to-light")).toEqual(["none"]);
     expect(display(".ThemeSwitch-to-dark")).toEqual([]);
-    // Dark by choice, and dark from the system unless light is chosen: swapped.
     for (const [root, media] of [
       [':root[data-theme="dark"]', []],
       [':root:not([data-theme="light"])', ["(prefers-color-scheme: dark)"]],
@@ -451,7 +387,6 @@ describe("the theme switch", () => {
   });
 });
 
-// The source tile (#113); its markup: `patterns/SourceTile/SourceTile.test.tsx`.
 describe("the source tile", () => {
   const own = (selector: string) =>
     Object.fromEntries(
@@ -497,15 +432,12 @@ describe("the source tile", () => {
   });
 
   test("a favicon is drawn only once marked loaded, and only then hides the generic icon", () => {
-    // Not loaded (failed, still loading, or JavaScript off): nothing drawn,
-    // so no broken-image mark, and the generic icon stays.
     expect(own(".SourceTile-favicon").display).toBe("none");
     expect(own(".SourceTile-glyph").display).toBeUndefined();
     expect(own(".SourceTile-favicon[data-loaded]")).toEqual({ display: "block" });
     expect(own(".SourceTile-favicon[data-loaded] + .SourceTile-glyph")).toEqual({
       display: "none",
     });
-    // No other rule hides the generic icon.
     const hides = rules.filter(
       (r) => r.selector.includes("SourceTile-glyph") && cssValue(r, "display") === "none",
     );
@@ -525,7 +457,6 @@ describe("motion", () => {
   test("nothing in the sheet moves unless motion is allowed", () => {
     const moving = rules.filter((r) => r.declarations.some(([p]) => p.startsWith("animation")));
     expect(moving.length).toBeGreaterThan(0);
-    // A rule may also wait for a width (the footer's wedge), but never moves without this.
     for (const r of moving) expect(r.media).toContain("(prefers-reduced-motion: no-preference)");
   });
 });

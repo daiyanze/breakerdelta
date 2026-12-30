@@ -1,27 +1,17 @@
-/**
- * The local adapter for the landing page (ADR 0026, ADR 0018): Bun's HTTP
- * server around the same core that runs on Cloudflare. No wrangler, no
- * database.
- */
+import { withBaseline } from "@bd/static-site";
+import { type Files, localFiles } from "@bd/static-site/local";
 import type { Beat } from "../core/beats.ts";
-import { withBaseline } from "../core/headers.ts";
 import { createLanding } from "../core/landing.ts";
 import { type BoardReader, createBoardReader, memoryBoardCache } from "../core/live.ts";
 import type { Subscribe } from "../core/subscribe.ts";
-import { type Files, localFiles } from "./files.ts";
 import { localSubscribe } from "./subscribe.ts";
 
 export interface LocalLandingOptions {
-  /** 0 picks a free port. */
   port: number;
-  /** Localhost only unless the owner says otherwise. */
   hostname?: string;
-  /** The beats, with origins this machine reaches (`withOrigins`): the local site for the live one. */
   beats: readonly Beat[];
   files?: Files;
-  /** Each beat's board; by default read over HTTP at its origin, kept in memory. */
   boards?: BoardReader;
-  /** How the footer's form reaches a beat; by default its site's `/subscribe` (`subscribe.ts`). */
   subscribe?: Subscribe;
 }
 
@@ -52,7 +42,6 @@ export function startLanding(options: LocalLandingOptions): LocalLanding {
   };
 }
 
-/** The live figures locally: each beat at its origin over HTTP (the local site for the live one). */
 export function localBoards(): BoardReader {
   return createBoardReader({
     reach: () => (request) => fetch(request),

@@ -1,17 +1,6 @@
 /** @jsxImportSource dicranum */
-/**
- * The archive before 1.0 as newspaper pages (owner's prototype,
- * 2026-12-29; `design/newspaper/README.md`). Two layouts from one set of
- * props: the list of days (`months`), a month's name beside its days, each
- * day a large numeral, its first title and the next ones on a line; and one
- * day's old edition (`head`, `entries`), the page's head, one sentence, the
- * entries numbered with one sentence each and whether it was the topic's
- * first appearance. Nothing measured is shown. Not an island. Styles:
- * `OldIssues.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 
-/** A text with its own language. */
 export interface OldText {
   text: string;
   lang: string;
@@ -19,39 +8,27 @@ export interface OldText {
 
 export interface OldDay {
   href: string;
-  /** The day of the month: "28". */
   day: string;
-  /** "Saturday". */
   weekday: string;
-  /** The day in full, the link's name: "Saturday, Nov 28". */
   label: string;
-  /** Its first title; then the others, on one line. */
   title?: OldText;
   more: readonly OldText[];
-  /** "5 topics". */
   count: string;
 }
 
 export interface OldEntry {
   href: string;
   title: OldText;
-  /** One sentence of its old text, where it has one. */
   summary?: OldText;
   tag: { text: string; first: boolean };
 }
 
 export interface OldIssuesProps {
-  /** The way back, on a line of its own (the list of days). */
   back?: { href: string; label: string };
-  /** The list of days: each month, newest first. */
   months?: readonly { name: string; days: readonly OldDay[] }[];
-  /** One day's page: the way back, the day as the page's first heading, a note. */
   head?: { back: { href: string; label: string }; title: string; note: string };
-  /** One sentence under the head. */
   lede?: string;
-  /** The day's old editions, each with its entries; `name` is shown when there are several. */
   editions?: readonly { name: string; entries: readonly OldEntry[] }[];
-  /** The days just before and after; left out with neither. */
   pager?: {
     label: string;
     earlier?: { href: string; kicker: string; label: string };

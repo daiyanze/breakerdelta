@@ -1,21 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The desk's first-run setup (#153, board 46): Delta the cat walking on the
- * left with a line under it and, beside it, the title, a sentence, and the
- * four steps as a list. Each step has three looks:
- *
- * - `done`: an `ink` square with a tick, the state word, the step's name and
- *   what was chosen (with a way to change it);
- * - `now`: a `sun` square with the step's number, the state word, the name,
- *   and the step's own controls, which the page passes;
- * - `todo`: an outlined square with the number, the name in `ink-2` and one
- *   sentence in small type.
- *
- * A key test's outcome is `DeskSetupStatus`: a blue square for a key that
- * works, the warning icon in `red` for one that does not, read out
- * (`role="status"`, or `alert` for a failure). Plain markup: every form is
- * the page's. Styles: `DeskSetup.css`.
- */
 import type { Child, JSX } from "dicranum/jsx-runtime";
 import { Mascot } from "../Mascot/Mascot.tsx";
 
@@ -23,25 +6,17 @@ export type DeskSetupState = "done" | "now" | "todo";
 
 export interface DeskSetupStep {
   state: DeskSetupState;
-  /** The state word: "Done", "Step 2 of 4", "Not yet". */
   status: string;
-  /** The step's name, "Who writes the summaries". */
   title: string;
-  /** Under the name: what was chosen, the controls, or one sentence. */
   children?: Child;
 }
 
 export interface DeskSetupProps {
-  /** The page's one `h1`, "Set up your own Breaker Delta". */
   title: string;
-  /** Under it, in `ink-2`. */
   intro: string;
-  /** Under the cat, in small `ink-2` type. */
   cat: string;
-  /** What the cat drawing shows, read out. */
   catLabel?: string;
   steps: readonly DeskSetupStep[];
-  /** Last, in small `ink-2` type. */
   note?: string;
 }
 
@@ -95,7 +70,6 @@ export function DeskSetup(props: DeskSetupProps): JSX.Element {
   );
 }
 
-/** A key test's outcome under the step's fields. */
 export function DeskSetupStatus(props: { ok: boolean; children: Child }): JSX.Element {
   return (
     <p

@@ -11,10 +11,10 @@
   "preview_urls": true,
   // The client files and the site's fonts and icons, written into
   // public/ (git-ignored) before every build and deploy; the local adapter
-  // serves the same files (src/local/files.ts).
+  // serves the same files (packages/static-site/src/local/files.ts).
   "assets": { "directory": "./public" },
   "build": {
-    "command": "bun scripts/write-assets.ts public",
+    "command": "bun ../../packages/static-site/src/local/write-assets.ts public",
     "watch_dir": "../../packages/ui/src"
   },
   "previews": {}

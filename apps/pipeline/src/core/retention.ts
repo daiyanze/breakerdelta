@@ -1,70 +1,3 @@
-/**
- * The retention step (M1-22, #38): remove echoes that never joined a wave,
- * and scans' raw responses, once they are older than their settings window
- * (`echoRetentionDays`, `rawRetentionDays`; invariant 9). Meant to run last
- * in a run, after everything that reads them.
- *
- * **Echoes.** An echo is removed, with its `echo_metrics` rows, when every
- * one of these holds:
- *
- * - No sighting of it has been recorded for longer than the window: its
- *   `first_seen_at` and its latest `echo_metrics.seen_at` are both older
- *   than the cutoff. Ingest records a sighting only when the group that
- *   owns the echo lists it and its title passes the keyword filters (#27),
- *   and an unchanged heat only every half day (#449), so the latest
- *   `seen_at` can be up to half a day before the last sighting.
- *   So an echo only another group still lists is removed, and the next
- *   ingest creates it again (same id, no topic) under whichever group
- *   lists it first; an echo whose title the desk now filters out is
- *   removed too.
- * - Its topic, if it has one, never became a wave. A topic was a wave when
- *   its state is `up` or `flat`, it has a `formed_at`, a `wave_points` row
- *   says `up` or `flat`, or it has a `wave_formed` event. Any one is enough.
- * - No summary cites it (`summary_evidence`), so published evidence keeps
- *   its echo (invariant 4).
- * - No topic edit names it. A merge or a split writes one row per echo it
- *   moves, so an echo that left a wave topic is kept, and the audit trail
- *   keeps pointing at a row.
- *
- * **Emptied topics** (#459). A topic is removed, with its `wave_points` and
- * `topic_aliases`, once it has no echo left, was created before the echo
- * cutoff, was never a wave, and is deletable (`purge.ts`: no summary, event,
- * prediction or topic edit names it, and no topic was merged into it).
- *
- * Nothing else of the content is deleted: wave topics, summaries, events,
- * predictions, verdicts, corrections and wave topics' points stay
- * (invariants 4 and 5). The schema has no foreign keys (`docs/schema.md`),
- * so nothing cascades either.
- *
- * **Run logs** (#459). Rows of `runs`, `run_steps`, `scan_results` and
- * `model_calls` whose slot started before the run-log cutoff are removed,
- * except what a reader still needs. The cutoff is
- * `max(runLogRetentionDays, reportWindowDays, editionDays + trend days)`
- * days back: the run report reads `reportWindowDays`, and the oldest edition
- * offered reads the runs of the `trendHours` before it (trend days: those
- * hours in whole days).
- *
- * - `runs`: the latest finished run and everything after it (the site's
- *   board is the latest finished run), and any run still `running`.
- * - `run_steps`: each step's latest `done` row and anything after it (the
- *   next run and the site read a step's last output), and the steps of a
- *   run still `running`.
- * - `scan_results`: per source group, its first row, its latest
- *   `recentScans` rows (a source's page lists them), and every row from the
- *   start of its current streak, the earlier of its latest good and latest
- *   missed scan (the page's "good since" and "missed since" count from
- *   there). A group with no good scan keeps every row: its page counts all
- *   its misses.
- * - `model_calls`: nothing kept past the cutoff.
- *
- * **Raw responses.** Every blob under `raw/<slot>/` (a group's index
- * `rawKey`, its parts under `raw/<slot>/scan/`, enrich and job blobs) is
- * removed once its slot started longer ago than `rawRetentionDays`. Keys under
- * `raw/` whose second part is not a slot id are left alone.
- *
- * The cutoffs come from the step's clock (`ctx.now()`). Both removals are
- * safe to repeat: a retried or resumed attempt removes what is still there.
- */
 import { slotId } from "@bd/core";
 import { type Db, echoes } from "@bd/db";
 import type { Blobs } from "@bd/ports";
@@ -78,12 +11,9 @@ export interface RetentionDeps {
   blobs: Blobs;
 }
 
-/** What the step returns; the runner stores it in `run_steps.output`. Counts only. */
 export interface RetentionOutput {
   echoesRemoved: number;
-  /** Emptied topics that never became a wave (#459). */
   topicsRemoved: number;
-  /** Run-log rows removed, per table (#459). */
   runLogsRemoved: { runs: number; runSteps: number; scanResults: number; modelCalls: number };
   rawRemoved: number;
 }
@@ -123,7 +53,6 @@ export function retentionStep(deps: RetentionDeps): Step {
         );
       }
       const [first, ...rest] = writes;
-      // One batch: an echo and its heat records go together.
       if (first) await ctx.db.batch([first, ...rest]);
 
       const emptied = await ctx.db.values<[string]>(sql`SELECT t.id FROM topics t
@@ -136,7 +65,6 @@ export function retentionStep(deps: RetentionDeps): Step {
       );
       if (firstPurge) await ctx.db.batch([firstPurge, ...restPurge]);
 
-      // The oldest edition offered reads the runs of the `trendHours` before it.
       const trendDays = Math.ceil(settings.trendHours / 24);
       const logDays = Math.max(
         settings.runLogRetentionDays,
@@ -168,7 +96,6 @@ export function retentionStep(deps: RetentionDeps): Step {
   };
 }
 
-/** Rowids per table that the run-log rules above remove, given the cutoff slot. */
 function runLogRows(cutoff: string, recentScans: number) {
   return {
     runs: sql`SELECT rowid AS id FROM runs WHERE slot < ${cutoff} AND status <> 'running'
@@ -204,8 +131,6 @@ async function trimRunLogs(
   recentScans: number,
 ): Promise<RetentionOutput["runLogsRemoved"]> {
   const rows = runLogRows(cutoff, recentScans);
-  // Picked first, removed after: the rules read the rows they remove
-  // (`runs` reads the latest run; `run_steps` reads `runs`).
   const picked = {} as Record<keyof typeof TABLES, number[]>;
   for (const key of Object.keys(TABLES) as (keyof typeof TABLES)[]) {
     picked[key] = (await db.values<[number]>(rows[key])).map(([id]) => Number(id));

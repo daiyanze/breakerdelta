@@ -1,11 +1,4 @@
 /// <reference path="./css.d.ts" />
-/**
- * `@bd/ui/styles` (ADR 0020, section 4): the whole stylesheet as text. Each
- * `.css` file is written inside its layer and imported here as text; no
- * build step for CSS. `styles.test.ts` fails when a `.css` file under `src`
- * is missing from `CSS_FILES`. Every page links the result at
- * `/client/ui.css` (`@bd/ui/build`).
- */
 
 import aboutComic from "../patterns/AboutComic/AboutComic.css" with { type: "text" };
 import band from "../patterns/Band/Band.css" with { type: "text" };
@@ -42,7 +35,6 @@ import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type
 import mailAnswer from "../patterns/MailAnswer/MailAnswer.css" with { type: "text" };
 import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
-import newsImage from "../patterns/NewsImage/NewsImage.css" with { type: "text" };
 import oldIssues from "../patterns/OldIssues/OldIssues.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import reportIssue from "../patterns/ReportIssue/ReportIssue.css" with { type: "text" };
@@ -60,10 +52,8 @@ import subscriptionPrefs from "../patterns/SubscriptionPrefs/SubscriptionPrefs.c
 };
 import textPage from "../patterns/TextPage/TextPage.css" with { type: "text" };
 import topicHeader from "../patterns/TopicHeader/TopicHeader.css" with { type: "text" };
-import waveArt from "../patterns/WaveArt/WaveArt.css" with { type: "text" };
 import waveHeight from "../patterns/WaveHeight/WaveHeight.css" with { type: "text" };
 import wavePeek from "../patterns/WavePeek/WavePeek.css" with { type: "text" };
-import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
 import whoDoesWhat from "../patterns/WhoDoesWhat/WhoDoesWhat.css" with { type: "text" };
 import copyLink from "../primitives/CopyLink/CopyLink.css" with { type: "text" };
 import notice from "../primitives/Notice/Notice.css" with { type: "text" };
@@ -88,14 +78,11 @@ export {
 export { type CssBlock, type CssRule, cssRules, cssValue, normalize, parseCss } from "./css.ts";
 export { dicranumCss } from "./dicranum.ts";
 
-/** The cascade layers, first to last: a later layer wins over an earlier one. `dicranum` is `dicranum.css`, a file of its own (ADR 0046). */
 export const LAYERS = ["tokens", "base", "dicranum", "primitives", "patterns"] as const;
 export type Layer = (typeof LAYERS)[number];
 
-/** Where both adapters serve the font files (`apps/web/public/fonts`). */
 export const FONTS = "/fonts";
 
-/** Every `.css` file of the package, with its path under `src` and its layer, in layer order. */
 export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] = [
   { path: "styles/base.css", layer: "base", text: base },
   { path: "primitives/CopyLink/CopyLink.css", layer: "primitives", text: copyLink },
@@ -120,25 +107,17 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/LanguageMenu/LanguageMenu.css", layer: "patterns", text: languageMenu },
   { path: "patterns/Mascot/Mascot.css", layer: "patterns", text: mascot },
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
-  // After the Mascot's: its sizes give way to the cat's on the roof.
-  // After the newsstand: the pile and the drawer stand in it.
   { path: "patterns/ConsentBar/ConsentBar.css", layer: "patterns", text: consentBar },
-  // After the Mascot's, the papers' and the next edition's: the box sets them in its rack.
   { path: "patterns/ReportIssue/ReportIssue.css", layer: "patterns", text: reportIssue },
-  // After the change row's: in the rail its rows are laid out as on phones.
-  { path: "patterns/NewsImage/NewsImage.css", layer: "patterns", text: newsImage },
-  { path: "patterns/WaveArt/WaveArt.css", layer: "patterns", text: waveArt },
   { path: "patterns/Colophon/Colophon.css", layer: "patterns", text: colophon },
   { path: "patterns/OldIssues/OldIssues.css", layer: "patterns", text: oldIssues },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
-  // After the page header and the band: the text page sets its first band's rule.
   { path: "patterns/TextPage/TextPage.css", layer: "patterns", text: textPage },
   { path: "patterns/DocsPage/DocsPage.css", layer: "patterns", text: docsPage },
   { path: "patterns/SearchBox/SearchBox.css", layer: "patterns", text: searchBox },
   { path: "patterns/SearchNone/SearchNone.css", layer: "patterns", text: searchNone },
   { path: "patterns/SearchResults/SearchResults.css", layer: "patterns", text: searchResults },
   { path: "patterns/SourceTile/SourceTile.css", layer: "patterns", text: sourceTile },
-  // After the source tile: a row and a group page's header set it in their own type.
   { path: "patterns/SourceRow/SourceRow.css", layer: "patterns", text: sourceRow },
   { path: "patterns/SourceList/SourceList.css", layer: "patterns", text: sourceList },
   { path: "patterns/AboutComic/AboutComic.css", layer: "patterns", text: aboutComic },
@@ -162,7 +141,6 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   },
   { path: "patterns/TopicHeader/TopicHeader.css", layer: "patterns", text: topicHeader },
   { path: "patterns/WavePeek/WavePeek.css", layer: "patterns", text: wavePeek },
-  { path: "patterns/WhatHappened/WhatHappened.css", layer: "patterns", text: whatHappened },
   { path: "patterns/DeskBar/DeskBar.css", layer: "patterns", text: deskBar },
   { path: "patterns/DeskTabs/DeskTabs.css", layer: "patterns", text: deskTabs },
   { path: "patterns/DeskSetting/DeskSetting.css", layer: "patterns", text: deskSetting },
@@ -177,12 +155,6 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/DeskPreview/DeskPreview.css", layer: "patterns", text: deskPreview },
 ];
 
-/**
- * The stylesheet: the layer order, the font faces (not in a layer: a
- * `@font-face` is not cascaded), the tokens, then every file in layer order.
- * The `.type-<name>` classes go in `base` after its rules, so on an element
- * they win over its default font as they did before the layers.
- */
 export function uiCss(): string {
   const rank = (layer: Layer) => LAYERS.indexOf(layer);
   const files = [...CSS_FILES].sort((a, b) => rank(a.layer) - rank(b.layer));
@@ -199,11 +171,6 @@ export function uiCss(): string {
   ].join("\n");
 }
 
-/**
- * A Chinese or Japanese page's own stylesheet (#147): the faces of its
- * language's two Noto families, and nothing else. Only those pages link it
- * (`Document`), so no other page names a Noto file.
- */
 export function cjkFontsCss(lang: CjkLanguage): string {
   return `${cjkFontFaceCss(FONTS, lang)}\n`;
 }

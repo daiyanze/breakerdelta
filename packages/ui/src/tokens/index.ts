@@ -1,59 +1,5 @@
-/**
- * `@bd/ui/tokens` (ADR 0020, section 5): the Tide Paper tokens as values and
- * as CSS. The values are `tokens.gen.ts`, generated from
- * `design/system/tokens.json`, plus the few the design states only in prose
- * (`supplement.ts`). No JSX, no DOM and no runtime API, so emails and share
- * cards can import it.
- *
- * Themes: the system's choice by default, and `<html data-theme="light|dark">`
- * overrides it either way.
- */
 import { CJK_LANGUAGES, cjkFamilies } from "./fonts.ts";
-import {
-  ABOUT,
-  BEAT_CARD,
-  CJK,
-  CONSENT_BAR,
-  CONTROL,
-  DATA_DESK,
-  DESK,
-  DESK_MAIL,
-  DESK_SETUP,
-  DESK_SIGN_IN,
-  DOCS_PAGE,
-  EMPTY_STATE,
-  FOCUS,
-  FOOTER,
-  FOOTER_SCENE,
-  FRONT_BLOCKS,
-  FRONT_SHEET,
-  HEADLINE,
-  ICON,
-  ILLUSTRATION,
-  ISSUE_CALENDAR,
-  LANDING_FRONT,
-  LANDING_NAMEPLATE,
-  LANDING_NOT_FOUND,
-  MAIL_ANSWER,
-  MASCOT_COLORS,
-  MASCOT_WIDTH,
-  MASTHEAD,
-  MOSAIC,
-  NEWSPRINT,
-  PAGE_HERO,
-  PHONE,
-  REPORT_ISSUE,
-  SEARCH,
-  SOURCE_TILE,
-  SOURCES,
-  STAMP,
-  STORY_SHEET,
-  SUBSCRIBE,
-  SUBSCRIPTION_PREFS,
-  SUMMARY,
-  TEXT_PAGE,
-  TOPIC,
-} from "./supplement.ts";
+import { NEWSPRINT, VARS } from "./supplement.ts";
 import {
   COLORS,
   type ColorToken,
@@ -84,54 +30,15 @@ export {
   preloadedFonts,
 } from "./fonts.ts";
 export {
-  ABOUT,
-  BEAT_CARD,
   CJK,
-  CONSENT_BAR,
-  CONTROL,
-  DATA_DESK,
-  DESK,
-  DESK_MAIL,
-  DESK_SETUP,
-  DESK_SIGN_IN,
-  DOCS_PAGE,
-  EMPTY_STATE,
-  FOCUS,
-  FOOTER,
   FOOTER_SCENE,
-  FRONT_BLOCKS,
-  FRONT_SHEET,
-  HEADLINE,
-  ICON,
-  ILLUSTRATION,
-  ISSUE_CALENDAR,
-  LANDING_FRONT,
-  LANDING_NAMEPLATE,
-  LANDING_NOT_FOUND,
-  MAIL_ANSWER,
-  MASCOT_COLORS,
-  MASCOT_WIDTH,
-  MASTHEAD,
-  MOSAIC,
   NEWSPRINT,
-  PAGE_HERO,
-  PHONE,
-  REPORT_ISSUE,
-  SEARCH,
   SEARCH_ECHOES_FIRST,
   SHARE_CARD,
   SITE_CARD,
-  SOURCE_TILE,
-  SOURCES,
-  STAMP,
-  STORY_SHEET,
-  SUBSCRIBE,
-  SUBSCRIPTION_PREFS,
-  SUMMARY,
-  TEXT_PAGE,
   THREE_COLUMNS_FROM,
-  TOPIC,
   TWO_COLUMNS_FROM,
+  VARS,
 } from "./supplement.ts";
 export type {
   ColorToken,
@@ -145,18 +52,15 @@ export type {
 
 export type Theme = "light" | "dark";
 
-/** A colour token's value in one theme. Not `color(`: `scripts/check-colors.ts` reads that as a CSS colour function. */
 export function colorOf(name: ColorToken, theme: Theme): string {
   return COLORS[name][theme];
 }
 
-/** A spacing, radius or line-width token's value. */
 export function size(name: SpaceToken | RadiusToken | RuleToken): string {
   const all: Readonly<Record<string, string>> = { ...SPACING, ...RADII, ...RULES };
   return all[name] as string;
 }
 
-/** One type style with its family resolved to the font stack. */
 export interface TypeValues {
   family: string;
   size: string;
@@ -180,10 +84,6 @@ export function typeStyle(name: TypeStyle): TypeValues {
 
 const decl = (name: string, value: string | number) => `--${name}:${value};`;
 
-/**
- * Each themed colour once, as `light-dark()`, which picks by the element's
- * `color-scheme`. A colour that is the same in both themes is written plain.
- */
 function colorVars(): string {
   return Object.entries(COLORS)
     .map(([name, v]) =>
@@ -192,7 +92,6 @@ function colorVars(): string {
     .join("");
 }
 
-/** `light-dark()` takes colours only, so each shadow keeps one value per theme block. */
 function shadowVars(theme: Theme): string {
   return Object.entries(SHADOWS)
     .map(([name, v]) => decl(name, v[theme]))
@@ -216,97 +115,12 @@ function staticVars(): string {
   for (const group of [SPACING, RADII, RULES]) {
     for (const [name, value] of Object.entries(group)) out.push(decl(name, value));
   }
-  // The values of `supplement.ts`, for the components' CSS files.
-  for (const [name, v] of Object.entries(PHONE)) out.push(decl(`phone-${kebab(name)}`, v.value));
-  for (const [name, v] of Object.entries(CONTROL)) out.push(decl(`control-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(ICON)) out.push(decl(`icon-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries({ ...MASCOT_COLORS, ...MASCOT_WIDTH })) {
-    out.push(decl(`mascot-${kebab(name)}`, v));
+  for (const [prefix, group] of Object.entries(VARS)) {
+    for (const [name, v] of Object.entries(group)) out.push(decl(`${prefix}-${kebab(name)}`, v));
   }
-  for (const [name, v] of Object.entries(MASTHEAD)) out.push(decl(`masthead-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(ILLUSTRATION)) {
-    out.push(decl(`illustration-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(CJK)) out.push(decl(`cjk-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(SUBSCRIBE)) out.push(decl(`subscribe-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(MAIL_ANSWER)) {
-    out.push(decl(`mail-answer-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(CONSENT_BAR)) {
-    out.push(decl(`consent-bar-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(SUBSCRIPTION_PREFS)) {
-    out.push(decl(`subscription-prefs-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(TEXT_PAGE)) out.push(decl(`text-page-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(DOCS_PAGE)) out.push(decl(`docs-page-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(SOURCE_TILE)) {
-    out.push(decl(`source-tile-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(SOURCES)) out.push(decl(`sources-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(STAMP)) out.push(decl(`stamp-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(HEADLINE)) out.push(decl(`headline-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(MOSAIC)) out.push(decl(`mosaic-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(FRONT_BLOCKS)) {
-    out.push(decl(`front-blocks-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(FOOTER)) out.push(decl(`footer-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(FOOTER_SCENE)) {
-    out.push(decl(`footer-scene-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(FOCUS)) out.push(decl(`focus-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(PAGE_HERO)) out.push(decl(`page-hero-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(REPORT_ISSUE)) {
-    out.push(decl(`report-issue-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(BEAT_CARD)) out.push(decl(`beat-card-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(LANDING_NAMEPLATE)) {
-    out.push(decl(`landing-nameplate-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(LANDING_FRONT)) {
-    out.push(decl(`landing-front-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(FRONT_SHEET)) {
-    out.push(decl(`front-sheet-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(STORY_SHEET)) {
-    out.push(decl(`story-sheet-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(ISSUE_CALENDAR)) {
-    out.push(decl(`issue-calendar-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(DATA_DESK)) {
-    out.push(decl(`data-desk-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(LANDING_NOT_FOUND)) {
-    out.push(decl(`landing-not-found-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(TOPIC)) out.push(decl(`topic-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(SUMMARY)) out.push(decl(`summary-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(SEARCH)) out.push(decl(`search-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(EMPTY_STATE)) {
-    out.push(decl(`empty-state-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(DESK)) out.push(decl(`desk-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(DESK_MAIL)) out.push(decl(`desk-mail-${kebab(name)}`, v));
-  for (const [name, v] of Object.entries(DESK_SIGN_IN)) {
-    out.push(decl(`desk-sign-in-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(DESK_SETUP)) {
-    out.push(decl(`desk-setup-${kebab(name)}`, v));
-  }
-  for (const [name, v] of Object.entries(ABOUT)) out.push(decl(`about-${kebab(name)}`, v));
   return out.join("");
 }
 
-/**
- * CSS variables for every token, one block per line. The page takes the
- * system's theme (`color-scheme: light dark`) unless `<html data-theme>`
- * picks one. The shadows have three blocks: the root (light), dark from
- * the system, dark by choice. A Chinese or Japanese page (`<html lang>`, not
- * an element's own `lang`, so an echo title in Chinese on the English page
- * names no Noto font) takes its language's two families (#147).
- */
 export function tokensCss(): string {
   return [
     `:root{${staticVars()}color-scheme:light dark;${colorVars()}${shadowVars("light")}}`,
@@ -320,17 +134,10 @@ export function tokensCss(): string {
   ].join("\n");
 }
 
-/**
- * A newspaper page (`<html data-sheet>`): `NEWSPRINT`'s colours in place of
- * the tokens of the same names, and the serif for whatever names no family
- * of its own, so a story's text is set as a newspaper's. `uiCss()` puts it
- * in the base layer, after the tokens.
- */
 export function newsprintCss(): string {
   const colors = Object.entries(NEWSPRINT)
     .map(([name, v]) => decl(name, `light-dark(${v.light},${v.dark})`))
     .join("");
-  // The sans stays for the small lines a newspaper sets apart (`--font-ui`).
   return [
     `:root[data-sheet]{${colors}${decl("font-ui", FAMILIES.body)}--font-body:var(--font-display);font-family:var(--font-display);}`,
     ...CJK_LANGUAGES.map(
@@ -339,7 +146,6 @@ export function newsprintCss(): string {
   ].join("\n");
 }
 
-/** `.type-<name>` sets one type style from the scale: family, size, line, weight, style, tracking. */
 export function typeClassesCss(): string {
   return Object.entries(TYPE_STYLES)
     .map(

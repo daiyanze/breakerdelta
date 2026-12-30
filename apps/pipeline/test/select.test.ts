@@ -1,4 +1,3 @@
-/** The select step (M1-17, #33) on an in-memory database. */
 import { describe, expect, test } from "bun:test";
 import { slotStart } from "@bd/core";
 import { drizzleOver } from "@bd/db";
@@ -21,7 +20,6 @@ function setup() {
     outputs: new Map(),
   });
   const run = async (slot = SLOT) => (await selectStep().run(ctx(slot))) as SelectOutput;
-  /** A topic with an up point of `height` in each of `slots`, formed at the first. */
   const wave = (id: string, height: number, slots = [SLOT], state = "up") => {
     sqlite.run(
       `INSERT INTO topics (id, slug, name, state, created_at, formed_at)
@@ -45,7 +43,6 @@ function setup() {
       [`s${n}`, topicId, status === "published" ? n : null, status, slot],
     );
   };
-  /** Echoes with a headline each, or all with `title`. */
   const echoes = (topicId: string, slot: string, count: number, title?: string) => {
     for (let i = 0; i < count; i++) {
       n++;
@@ -56,7 +53,6 @@ function setup() {
       );
     }
   };
-  /** Runs the step for `slot` through the runner, so its output is kept in `run_steps`. */
   const runRecorded = async (slot: string) => {
     const outcome = await runSlot(orm, () => NOW, slot, [selectStep()], {
       maxAttempts: 1,
@@ -91,11 +87,11 @@ describe("which waves are due", () => {
     const t = setup();
     t.wave("t1", 10, [EARLIER, SLOT]);
     t.summary("t1", EARLIER);
-    t.echoes("t1", EARLIER, 9); // as old as the summary: not new
+    t.echoes("t1", EARLIER, 9);
     t.echoes("t1", PREV, 2);
     t.echoes("t1", SLOT, 2);
-    t.echoes("t1", NEXT, 5); // after this slot: not read
-    expect(await t.run()).toEqual({ selected: [], waiting: [] }); // 4 of the default 5
+    t.echoes("t1", NEXT, 5);
+    expect(await t.run()).toEqual({ selected: [], waiting: [] });
     t.echoes("t1", SLOT, 1);
     expect(await t.run()).toEqual({
       selected: [{ topicId: "t1", reason: "new_echoes" }],
@@ -153,7 +149,7 @@ describe("which waves are due", () => {
     t.summary("old", EARLIER);
     t.summary("recent", PREV);
     t.echoes("old", PREV, 2);
-    t.echoes("recent", PREV, 2); // as old as its summary: not new
+    t.echoes("recent", PREV, 2);
     expect(t.ids(await t.run())).toEqual(["old"]);
   });
 
@@ -209,7 +205,6 @@ describe("budget", () => {
     }
     const first = await t.runRecorded(PREV);
     expect(first.waiting).toEqual(["d"]);
-    // The next run: the three selected got a summary; a new, higher wave formed.
     for (const id of t.ids(first)) t.summary(id, PREV);
     t.wave("e", 99);
     expect(await t.run()).toEqual({
@@ -243,7 +238,6 @@ describe("budget", () => {
       selected: [{ topicId: "b", reason: "formed" }],
       waiting: ["c", "z"],
     });
-    // A select output from a later slot is not read.
     t.sqlite.run(
       `INSERT INTO run_steps (slot, step, status, attempts, output, finished_at)
        VALUES (?1, 'select', 'done', 1, '{"selected":[],"waiting":["z","c"]}', 0)`,
@@ -297,7 +291,7 @@ describe("budget", () => {
       selected: [{ topicId: "high", reason: "formed" }],
       waiting: ["low"],
     });
-    t.summary("high", PREV, "discarded"); // attempted in the slot it formed
+    t.summary("high", PREV, "discarded");
     expect(await t.run()).toEqual({
       selected: [{ topicId: "low", reason: "formed" }],
       waiting: ["high"],
@@ -309,7 +303,6 @@ describe("budget", () => {
     await changeSettings(t.orm, NOW, { summariesPerRun: 1, rewriteAfterNewEchoes: 1 });
     t.wave("target", 1, ["20261119T0100", PREV, SLOT]);
     t.summary("target", "20261119T0100");
-    // First seen at 02:00, before the other waves formed; no topic yet.
     t.sqlite.run(
       `INSERT INTO echoes (id, url, group_id, title, first_seen_at, first_slot, topic_id)
        VALUES ('late', 'https://x.test/late', 'g', 't', ?1, '20261119T0200', NULL)`,
@@ -322,7 +315,6 @@ describe("budget", () => {
       waiting: ["waiting"],
     });
     t.summary("first", PREV);
-    // The assign step places the echo in this run, as it does for a retried echo.
     t.sqlite.run("UPDATE echoes SET topic_id = 'target' WHERE id = 'late'");
     expect(await t.run()).toEqual({
       selected: [{ topicId: "waiting", reason: "formed" }],

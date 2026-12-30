@@ -1,9 +1,4 @@
 /// <reference path="./cards.d.ts" />
-/**
- * The share cards' files on Cloudflare (#129): the wasm as compiled modules,
- * the fonts as Data modules and the icon as text, all part of the Worker
- * (`rules` in wrangler.jsonc).
- */
 import resvg from "@resvg/resvg-wasm/index_bg.wasm";
 import yoga from "satori/yoga.wasm";
 import icon from "../../../web/public/icons/icon.svg";
@@ -57,5 +52,4 @@ const ASSETS: CardAssets = {
   },
 };
 
-/** One engine per isolate: parsing the fonts is most of a cold draw. */
 export const engine = cardEngineFrom(() => ASSETS);

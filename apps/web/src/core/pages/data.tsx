@@ -1,14 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * `/data`: the data page (owner, 2026-12-27 and 12-28). The waves of this
- * month and the one before as a table to narrow and sort, two charts and a
- * cross table of the same rows, and what the last month's echoes of those
- * waves say of the source groups (`coverage`, `deskEchoes`) (`DataDesk`, drawn with dicranum, ADR 0046),
- * then the sources, which had a page of their own until the owner merged
- * them in here. The rows are the two monthly reports' waves
- * (`data-rows.ts`): the read contracts as they are, so at most
- * `REPORT_WAVES_MAX` waves a month, the tallest.
- */
 import { type Coverage, type Language, REPORT_WAVES_MAX, type SourceGroup } from "@bd/contracts";
 import {
   DataDesk,
@@ -30,12 +20,10 @@ import { dayIn, headline } from "./front.tsx";
 import { SOURCES_ID, sourceRow, sourcesShell, sourcesText } from "./sources.tsx";
 import { topicPath } from "./topic.tsx";
 
-/** Everything the desk says, in the page's language. */
 export function deskWords(
   lang: Language,
   t: Translate,
 ): Omit<DataDeskProps, "id" | "rows" | "echoes"> {
-  // Unfilled: the desk fills a `{name}` in the browser, as the reader narrows the rows.
   const raw = STRINGS[lang];
   return {
     categories: Object.keys(NAMES).map((key) => ({ key, label: categoryName(key, t) })),
@@ -129,12 +117,6 @@ export function deskWords(
   };
 }
 
-/**
- * The echoes of the page's waves as the desk reads them: names once, then
- * a row of indexes per echo, so a month of them stays a small part of the
- * page. An echo of a wave the table does not list is left out, as is one of
- * a group the source list no longer names. Pure.
- */
 export function deskEchoes(
   coverage: Coverage | null,
   rows: readonly DataDeskRow[],
@@ -158,7 +140,6 @@ export function deskEchoes(
     }
     return at;
   };
-  // A company by the name its readers use (owner, 2026-12-29): the Chinese one in Chinese, the English one elsewhere.
   const companyName = new Map(
     coverage.companies.map((c) => [
       c.id,

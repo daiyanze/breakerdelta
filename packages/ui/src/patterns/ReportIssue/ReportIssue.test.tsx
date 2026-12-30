@@ -16,7 +16,7 @@ function state(name: string): ReportIssueProps {
 const count = (text: string, part: string) => text.split(part).length - 1;
 
 describe("a report's page (owner, 2026-12-22)", () => {
-  test("the kinds, the current one marked; the article named by its headline, under its period", () => {
+  test("the kinds, the current one marked; the article named by its headline", () => {
     const out = html(state("default"));
     expect(out).toContain(
       '<nav class="ReportIssue-kinds" aria-label="Report">' +
@@ -24,24 +24,21 @@ describe("a report's page (owner, 2026-12-22)", () => {
         '<a class="ReportIssue-kind" href="/reports/weekly">Weekly</a>',
     );
     expect(out).toContain(
-      '<article class="ReportIssue-body" aria-labelledby="report"><p class="ReportIssue-period">Thu, Nov 19</p>' +
-        '<h1 class="ReportIssue-title" id="report" lang="en">A founder stays out',
+      '<article class="ReportIssue-body" aria-labelledby="report"><h2 class="ReportIssue-title" id="report" lang="en">A founder stays out',
     );
   });
 
-  test("the past issues: a column and a list to open, each its period and its lead's title, this one marked", () => {
+  test("the past issues: a list to open, each its period and its lead's title, this one marked", () => {
     const out = html(state("default"));
-    expect(out).toContain('<nav class="ReportIssue-shelf" aria-label="Past issues">');
     expect(out).toContain(
       '<details class="ReportIssue-drawer"><summary class="ReportIssue-toggle">Past issues</summary>',
     );
-    expect(count(out, '<a class="ReportIssue-issue"')).toBe(8);
+    expect(count(out, '<a class="ReportIssue-issue"')).toBe(4);
     expect(
       count(out, 'href="/reports/daily/2026-11-19" aria-current="page"><strong>Nov 19</strong>'),
-    ).toBe(2);
-    // An issue whose lead is gone is its period alone.
+    ).toBe(1);
     expect(out).toContain('href="/reports/daily/2026-11-16"><strong>Nov 16</strong></a>');
-    expect(html(state("one"))).not.toContain("ReportIssue-shelf");
+    expect(html(state("one"))).not.toContain("ReportIssue-drawer");
   });
 
   test("each paragraph has the waves it is about: the number, the title, its last day as an area", () => {
@@ -54,7 +51,6 @@ describe("a report's page (owner, 2026-12-22)", () => {
       '<a class="ReportIssue-wave" href="/topic/chipmaker-ceo"><span class="ReportIssue-number">196</span>' +
         '<span class="ReportIssue-wave-title" lang="en">Founder CEO is out</span><span class="ReportIssue-area"><svg class="WavePeek-area"',
     );
-    // The other waves have no chart.
     expect(count(out, '<svg class="WavePeek-area"')).toBe(6);
     expect(out).toContain('<p class="ReportIssue-note">Written by AI');
   });

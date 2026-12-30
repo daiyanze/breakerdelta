@@ -34,8 +34,8 @@ what to do when something is wrong.
    bun run format    # apply formatting
    ```
 
-5. If you changed what the site looks like, run `bun run ui:screens` (after
-   `bun run ui:browser` once) and say in the pull request which pages change.
+5. If you changed what the site looks like, look at the pages in both themes and
+   at phone width, and say in the pull request which pages change.
 
 CI runs the same `check` on every pull request, and the owner reviews and
 merges.

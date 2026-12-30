@@ -143,9 +143,6 @@ set where the instance runs, so that no desk editor can change them. See
   groups echoes into topics. See [Models](models.md).
 - `summarizeProviders` (default: the default chains): the model chain that
   writes summaries.
-- `queueFallbackMinutes` (default `30`): with the job queue first in the
-  summary or assign chain, a job not answered in this time goes to the
-  rest of that chain.
 - `modelTimeoutSeconds` (default `60`): seconds one model call may take
   before the chain moves on to its next provider. Raise it for a slow
   local model. 10 to 300.
@@ -214,11 +211,7 @@ set where the instance runs, so that no desk editor can change them. See
   image, loaded from the publisher, on the front page's stories
   and the topic page; a wave with none has no picture there. Turning it on is the operator's call: read ADR 0031 first. Images
   are collected run by run from then on, so the waves already on the board
-  have none at first; `PROBE_TOKEN=<token> bun run images --url <the
-  pipeline's address>` reads their pages now and fills them in. On
-  Cloudflare, `bun run images --d1` does the same from your own machine:
-  it reads the pages there and writes the addresses into D1 through your
-  signed-in wrangler (ADR 0042; `--dry-run` writes nothing).
+  have none at first.
 - `newsImagesOffGroups` (default empty): fetch groups whose images are
   never used.
 - `newsImageChecksPerRun` (default `50`): image addresses checked per run
@@ -313,9 +306,6 @@ set where the instance runs, so that no desk editor can change them. See
 - `reportWindowDays` (default `7`): days the run report covers.
 - `alertMissedRuns` (default `2`): run intervals with no run after which
   there is an alert.
-- `alertQueueMissMin` (default `4`): with the job queue first in the
-  summary or assign chain, the fewest jobs ended in a day before more than half of
-  them missing raises an alert.
 
 ## Visit counters
 

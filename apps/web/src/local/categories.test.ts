@@ -5,10 +5,6 @@ import { byCategory, categoryName } from "../core/pages/categories.ts";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
 
-// The edition's waves by category, and each category's page, as the site
-// serves them. The site core cannot import fixtures (check-deps), so it
-// is checked here.
-
 const busy = createFixtureReadQueries("busy");
 
 async function page(q: ReadQueries, path = "/"): Promise<string> {
@@ -17,7 +13,6 @@ async function page(q: ReadQueries, path = "/"): Promise<string> {
   return res.text();
 }
 
-/** The busy set with its ranking changed. */
 async function ranked(change: (row: RankRow, i: number) => RankRow): Promise<ReadQueries> {
   const plain = await busy.edition();
   if (plain === null) throw new Error("busy has an edition");
@@ -36,14 +31,11 @@ describe("the edition's waves by category", () => {
       expect(rows.every((r) => r.category === key)).toBe(true);
       expect(rows.map((r) => r.rank)).toEqual(rows.map((r) => r.rank).sort((a, b) => a - b));
     }
-    // Categories by their tallest wave.
     const firsts = [...groups.values()].map((rows) => rows[0]?.rank ?? 0);
     expect(firsts).toEqual([...firsts].sort((a, b) => a - b));
   });
 });
 
-// A page for each category (owner, 2026-12-27): the latest edition's waves of
-// one category, set as the front page is.
 describe("a section's page", () => {
   const slugs = (html: string) =>
     [...html.matchAll(/<a class="FrontSheet-(?:link|row-link)" href="\/topic\/([^"]+)"/g)].map(
@@ -105,7 +97,6 @@ describe("a section's page", () => {
     expect(empty).toContain('href="/">Back to the front page</a>');
     const own = await ranked((row, i) => (i === 0 ? { ...row, category: "robots" } : row));
     expect(await page(own, "/section/robots")).toContain(
-      // An owner's own section has no page number.
       '<span class="FrontSheet-head-note"></span><h1 class="FrontSheet-head-title">robots</h1>',
     );
     const res = await createSite(() => busy).fetch(new Request("http://x/section/robots"));

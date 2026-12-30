@@ -2,11 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import DeskSetting, { type DeskSettingProps } from "./DeskSetting.island.tsx";
 
-// Board 24's first setting, who can open the desk, with a help line per
-// method. The option picked is chosen by the reader, so it is a starting
-// prop; the names' and lines' lengths set where the row wraps, so each
-// language is a state (ADR 0020, section 12).
-
 const en: DeskSettingProps = {
   id: "sign-in",
   label: "Who can open the desk",

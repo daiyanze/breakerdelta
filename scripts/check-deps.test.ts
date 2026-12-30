@@ -101,17 +101,14 @@ describe("check-deps", () => {
   test("a module and its package entry may not import each other (lesson L1)", () => {
     file("packages/x/src/a.ts", 'import { b } from "./index.ts";');
     file("packages/x/src/deep/c.ts", 'import { b } from "../index.ts";');
-    // Extensionless forms resolve the same under bundler resolution.
     const entry = ["./a.ts", "./deep/c.ts", "./d", "./e.ts", "./inline.ts"].map(
       (m) => `export * from "${m}";`,
     );
     file("packages/x/src/index.ts", entry.join("\n"));
     file("packages/x/src/d.ts", 'import { b } from "./index";');
     file("packages/x/src/e.ts", 'import { b } from ".";');
-    // Not cycles: a test the entry never imports, and a type-only import.
     file("packages/x/src/a.test.ts", 'import { b } from "./index.ts";');
     file("packages/x/src/types.ts", 'import type { B } from "./index.ts";');
-    // Kept as `import {} from` under verbatimModuleSyntax: still a cycle.
     file("packages/x/src/inline.ts", 'import { type B } from "./index.ts";');
     const found = selfImports(root).join("\n");
     expect(found).toContain("x/src/a.ts and its package entry import each other");
@@ -203,7 +200,6 @@ describe("check-deps", () => {
   test("local mode may not reach for wrangler or Cloudflare (ADR 0018)", () => {
     file("apps/local/start.ts", 'import { unstable_dev } from "wrangler";');
     file("apps/web/src/local/s.ts", 'import { env } from "cloudflare:workers";');
-    // A rule can name a single file: select.ts is shared by both adapters.
     file("apps/web/src/select.ts", 'import { connect } from "cloudflare:sockets";');
     const found = violations(root, RULES).join("\n");
     expect(found).toContain('apps/local/start.ts imports "wrangler"');
@@ -339,7 +335,6 @@ describe("check-deps", () => {
         "apps/web/src/core/t.ts",
         'import type { X } from "../local/x.ts";\nexport type { Y } from "../local/x.ts";',
       );
-      // A data file in its own package, and one the rule lists from another (#269).
       file(
         "apps/pipeline/src/local/data.ts",
         'import f from "../sources/fixtures/x.json" with { type: "text" };',
@@ -441,13 +436,11 @@ describe("check-deps", () => {
     test("inline type imports, import.meta.require and .ts generics (#211 round 3)", () => {
       file("packages/judge/src/zj.ts", "export type J = 1;");
       file("apps/pipeline/src/local/zt.ts", "export type X = 1;");
-      // verbatimModuleSyntax keeps these as `import {} from`, so the target is bundled.
       file("apps/pipeline/src/core/inline.ts", 'import { type X } from "../local/zt.ts";');
       const judge = "../../../../packages/judge/src/zj.ts";
       file("apps/web/src/core/reexp.ts", `export { type J } from "${judge}";`);
       file("apps/web/src/local/meta.ts", `const j = import.meta.require("${judge}");`);
       file("apps/web/src/local/metapkg.ts", 'const w = import.meta.require("wrangler");');
-      // Valid TypeScript that a tsx parser rejects.
       file("apps/web/src/core/generic.ts", "export const first = <T>(xs: T[]): T => xs[0];");
       const found = rel();
       expect(found).toContain('apps/pipeline/src/core/inline.ts imports "../local/zt.ts"');
@@ -468,12 +461,10 @@ describe("check-deps", () => {
       file("apps/web/src/local/hashbang.ts", '#!/usr/bin/env bun\nimport { s } from "../select";');
       file("apps/pipeline/src/core/tplmeta.ts", "const l = import.meta.require(`../local/zt.ts`);");
       file("apps/web/src/local/tplpkg.ts", "const w = import.meta.require(`wrangler`);");
-      // Imports after the #! line are still read (#218 review).
       file(
         "apps/pipeline/src/core/hashbang.ts",
         '#!/usr/bin/env bun\nimport { n } from "../local/zt.ts";',
       );
-      // A $ without { is part of the path (#218 review).
       file("apps/pipeline/src/core/dollar.ts", "const d = import.meta.require(`../local/z$t.ts`);");
       const found = rel();
       expect(found).not.toContain("web/src/local/hashbang.ts");
@@ -495,7 +486,6 @@ describe("check-deps", () => {
     });
   });
 
-  // #269, ADR 0020 section 3: one planted violation per rule.
   describe("@bd/ui layers", () => {
     const all = () => [...violations(root, RULES), ...relativeViolations(root, RULES)].join("\n");
 
@@ -572,7 +562,6 @@ describe("check-deps", () => {
         "packages/ui/src/primitives/css.ts",
         'import c from "../patterns/Band/Band.css" with { type: "text" };',
       );
-      // Its own area's data, and the components' .css in styles, pass.
       file(
         "packages/ui/src/patterns/own.ts",
         'import c from "./Band/Band.css" with { type: "text" };',
@@ -595,12 +584,10 @@ describe("check-deps", () => {
       expect(found).not.toContain("styles/ui.ts");
     });
 
-    test("styles, catalog and build keep to their rules (L7)", () => {
+    test("styles and build keep to their rules (L7)", () => {
       file("packages/ui/src/patterns/band2.ts", "export const b = 1;");
       file("packages/ui/src/styles/code.ts", 'import { b } from "../patterns/band2.ts";');
       file("packages/ui/src/styles/bun.ts", 'import { file } from "bun";');
-      file("packages/ui/src/catalog/pkg.ts", 'import { z } from "zod";');
-      file("packages/ui/src/catalog/build.ts", 'import { x } from "../build/x.ts";');
       file("packages/ui/src/build/x.ts", "export const x = 1;");
       file("packages/ui/src/build/app.ts", 'import { s } from "@bd/web/local";');
       file(
@@ -612,10 +599,6 @@ describe("check-deps", () => {
         'packages/ui/src/styles/code.ts imports "../patterns/band2.ts", which is in packages/ui/src/patterns',
       );
       expect(found).toContain('ui/src/styles/bun.ts imports "bun"');
-      expect(found).toContain('ui/src/catalog/pkg.ts imports "zod"');
-      expect(found).toContain(
-        'packages/ui/src/catalog/build.ts imports "../build/x.ts", which is in packages/ui/src/build',
-      );
       expect(found).toContain('ui/src/build/app.ts imports "@bd/web/local"');
       expect(found).not.toContain("build/ok.ts");
     });
@@ -669,23 +652,13 @@ describe("check-deps", () => {
       expect(found).toContain('web/src/local/render.ts imports "dicranum/server"');
     });
 
-    test("only the local site adapter imports the catalog; the Worker never does (#258, L7)", () => {
-      const catalog = 'import { CATALOG } from "@bd/ui/catalog";';
-      file("apps/web/src/local/catalog-ok.tsx", catalog);
-      file("apps/web/src/cloudflare/catalog.ts", catalog);
+    test("the Worker imports neither the client build nor the local adapter (L7)", () => {
       file("apps/web/src/cloudflare/build.ts", 'import { buildClient } from "@bd/ui/build";');
-      file("apps/web/src/core/catalog.ts", catalog);
-      file(
-        "apps/web/src/cloudflare/local.ts",
-        'import { serveCatalog } from "../local/catalog.tsx";',
-      );
+      file("apps/web/src/cloudflare/local.ts", 'import { serve } from "../local/server.ts";');
       const found = all();
-      expect(found).not.toContain("apps/web/src/local/catalog-ok.tsx");
-      expect(found).toContain('web/src/cloudflare/catalog.ts imports "@bd/ui/catalog"');
       expect(found).toContain('web/src/cloudflare/build.ts imports "@bd/ui/build"');
-      expect(found).toContain('web/src/core/catalog.ts imports "@bd/ui/catalog"');
       expect(found).toContain(
-        'apps/web/src/cloudflare/local.ts imports "../local/catalog.tsx", which is in apps/web/src/local',
+        'apps/web/src/cloudflare/local.ts imports "../local/server.ts", which is in apps/web/src/local',
       );
     });
 
@@ -717,7 +690,6 @@ describe("check-deps", () => {
     });
   });
 
-  // #321, ADR 0021 section 6: each runtime's adapter is for that runtime only.
   describe("database adapters", () => {
     const bun = 'import { sqliteDatabase } from "@bd/db/bun";';
     const d1 = 'import { d1Database } from "@bd/db/d1";';
@@ -739,7 +711,6 @@ describe("check-deps", () => {
       plant("packages/db/src/d1/sqlite.ts", "bun:sqlite");
       plant("packages/db/src/d1/fs.ts", "node:fs");
       plant("packages/db/src/bun/drizzle.ts", "drizzle-orm");
-      // select.ts is shared by both site adapters, so it takes neither.
       file("apps/web/src/select.ts", `${bun}\n${d1}`);
       planted.push('apps/web/src/select.ts imports "@bd/db/bun"');
       planted.push('apps/web/src/select.ts imports "@bd/db/d1"');
@@ -793,7 +764,6 @@ describe("check-deps", () => {
       file("apps/web/src/local/y.mts", 'export { judge } from "@bd/judge";');
       file("apps/web/src/core/z.cts", 'export * from "../local/x.ts";');
       file("apps/pipeline/src/util2.cts", "export const u = 2;");
-      // A ruled .ts importing through a .mts (#214 review).
       file("apps/web/src/core/via-mts.ts", 'export * from "./w.mts";');
       file("apps/web/src/core/w.mts", 'export * from "../local/x.ts";');
       const missing = uncovered(root, RULES).join("\n");

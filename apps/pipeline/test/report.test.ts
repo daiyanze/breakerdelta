@@ -1,11 +1,3 @@
-/**
- * The run report (#53): `/__report` answers only with the configured
- * `REPORT_TOKEN`, covers `reportWindowDays` UTC days of slots, and holds
- * counts, durations, tokens, step, provider and model names and days only.
- *
- * Rows are seeded with raw SQL; the "fetched" text in them is made up here,
- * not fetched (invariant 6). The token is an obviously fake value.
- */
 import { describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
@@ -147,10 +139,8 @@ describe("/__report token", () => {
 describe("runReport", () => {
   test("covers the current UTC day and the six before it, by slot", async () => {
     const { sqlite, db } = setup();
-    // Inside: the first slot of the first day, and the current slot.
     seedRun(sqlite, "20261113T0000", "done", Date.UTC(2026, 10, 13, 0, 0), 90_000);
     seedRun(sqlite, "20261119T0500", "running", NOW - 7 * 60_000, null);
-    // Outside: the last slot of the day before, and a slot after today.
     seedRun(sqlite, "20261112T2300", "failed", Date.UTC(2026, 10, 12, 23, 0), 1000);
     seedRun(sqlite, "20261120T0000", "done", NOW + 24 * HOUR, 1000);
     seedStep(sqlite, "20261113T0000", "scan", "done", 1);
@@ -202,7 +192,6 @@ describe("runReport", () => {
     seedStep(sqlite, "20261118T0100", "ingest", "done", 1, { rowsWritten: 300 });
     seedStep(sqlite, "20261118T0200", "scan", "done", 1, { rowsWritten: 41 });
     seedStep(sqlite, "20261118T0200", "ingest", "done", 1);
-    // A run's count includes the runner's own records, so it exceeds its steps'.
     sqlite.run("UPDATE runs SET rows_written = 400 WHERE slot = '20261118T0100'");
     sqlite.run("UPDATE runs SET rows_written = 60 WHERE slot = '20261118T0200'");
     const r = await runReport(drizzleOver(db), NOW, {
@@ -282,12 +271,12 @@ describe("source health (#86)", () => {
           "INSERT INTO scan_results (slot, group_id, ok, http_status, item_count, error) VALUES (?, ?, ?, NULL, ?, NULL)",
         )
         .run(slot, group, ok, items);
-    scan("20261110T0000", "lobsters", 1, 4); // before the window: last good slot only
+    scan("20261110T0000", "lobsters", 1, 4);
     scan("20261118T0100", "lobsters", 0, 0);
     scan("20261119T0100", "lobsters", 0, 0);
     scan("20261118T0100", "hackernews", 1, 30);
     scan("20261119T0100", "hackernews", 1, 25);
-    scan("20261119T0100", "arxiv", 0, 0); // never good
+    scan("20261119T0100", "arxiv", 0, 0);
     const r = await runReport(drizzleOver(db), NOW, {
       ...SettingsSchema.parse({}),
       reportWindowDays: 7,
@@ -342,7 +331,6 @@ describe("the report holds no text", () => {
     const res = await pipeline.fetch(report(bearer(TOKEN)));
     expect(res.status).toBe(200);
     const text = await res.text();
-    // The seeded rows are in the report, so it read them.
     expect(text).toContain('"summarize"');
     expect(text).toContain('"failed":1');
     for (const mark of Object.values(marks)) expect(text).not.toContain(mark);
@@ -350,7 +338,6 @@ describe("the report holds no text", () => {
     expect(text).not.toContain("http");
     expect(text).not.toContain("@");
     expect(text).not.toMatch(/[^\s"@]+@[^\s"@]+\.[a-z]{2,}/i);
-    // The scan row is read (source health), its error is not.
     expect(text).toContain('"group":"hackernews"');
   });
 });

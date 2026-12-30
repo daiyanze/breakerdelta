@@ -1,4 +1,3 @@
-/** Share cards' data (ADR 0009): read from the other queries, so a card and its page agree. */
 import type { Edition, Language, ShareCardData, ShareCardKey } from "@bd/contracts";
 import { slotStart } from "@bd/core";
 import { topics } from "@bd/db";
@@ -11,7 +10,6 @@ import { type Names, wavesAt } from "./waves.ts";
 const headline = (name: Names, lang: Language) =>
   name.headlines.find((h) => h.lang === lang) ?? name.sourceHeadline;
 
-/** Null for a topic that has no page, and for a language the site does not have. */
 export async function shareCard(
   ctx: QueryContext,
   key: ShareCardKey,

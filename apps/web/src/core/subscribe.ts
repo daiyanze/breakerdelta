@@ -1,41 +1,3 @@
-/**
- * The subscription routes (#81): the footer's form, the confirm link, the
- * preferences page's forms and the unsubscribe link. The site only reads:
- * each route passes what it was sent to the pipeline (the `Subscriptions`
- * port, ADR 0010; in process locally) and renders the page the answer
- * names. It never opens the private database, never sees an address but
- * the one the pipeline returns for the reader's own token, and has no way
- * to list or look one up (issue #81's first criterion).
- *
- * - `POST /subscribe`: the form's `email`, its trap field `website` and
- *   `since`, and the client's address for the rate limit. The answer is the
- *   front page with the form's answer in the footer: `sent` for every
- *   valid address (200, the same for a new, pending or confirmed one),
- *   `invalid` (400), or `failed` when over the rate limit (429) or when
- *   there is no pipeline to ask (503).
- * - `GET /confirm?token=`: confirmed, expired or not found.
- *   `POST /confirm/again`: the expired page's button.
- * - `GET /subscription?token=`: the preferences page, no change (an
- *   email's "manage" link, ADR 0041).
- * - `GET /subscription/follow?token=&topic=`: an email's "follow this wave"
- *   link: the wave and a button, nothing changed; `POST` (the button)
- *   follows it (ADR 0041).
- * - `GET /subscription/daily?token=`: the weekly email's link, as weekly's.
- * - `GET /subscription/weekly?token=` (an email's link, which only
- *   switches a subscription that is on now: a link scanner's GET must not
- *   subscribe an unsubscribed reader again) and `POST` (the confirmed or the
- *   unsubscribed page's button, which may); `POST /subscription` (edition, language);
- *   `POST /subscription/undo`: the preferences page, or the unsubscribed
- *   page after "not at all".
- * - `GET /unsubscribe?token=`: unsubscribes at once, with no second step;
- *   `POST` too (RFC 8058's one-click `List-Unsubscribe-Post`), with the
- *   token in the body or the query.
- *
- * A token the pipeline did not issue changes nothing and is the not-found
- * page, with no address. Every answer is `noindex` and never cached. A POST
- * whose `Origin` names another site is refused (403), except the one-click
- * unsubscribe, which a mail provider sends from its own servers.
- */
 import { LanguageSchema } from "@bd/contracts";
 import type { SubscriptionResult, Subscriptions } from "@bd/ports";
 import type { Connection } from "./desk/serve.ts";
@@ -63,9 +25,7 @@ import {
 import { type RouteContext, type RouteResult, respond } from "./routes.ts";
 import { translator } from "./strings/index.ts";
 
-/** Where the footer's form posts. */
 export const SUBSCRIBE_PATH = "/subscribe";
-/** Where an email's unsubscribe link goes (and its one-click POST). */
 export const UNSUBSCRIBE_PATH = "/unsubscribe";
 
 const PATHS: ReadonlySet<string> = new Set([
@@ -80,10 +40,8 @@ const PATHS: ReadonlySet<string> = new Set([
   UNSUBSCRIBE_PATH,
 ]);
 
-/** Whether a page path (no language prefix) is one of the subscription routes. */
 export const isSubscriptionPath = (path: string): boolean => PATHS.has(path);
 
-/** What every answer carries: one reader's page, so never indexed and never cached. */
 const HEADERS = { "x-robots-tag": "noindex", "cache-control": "private, no-store" } as const;
 
 function withHeaders(res: Response): Response {
@@ -97,26 +55,18 @@ const field = (form: FormData | null, name: string): string => {
   return typeof value === "string" ? value : "";
 };
 
-/** Every text value of a field a form may repeat (the ticked `reports`, ADR 0040). */
 const values = (form: FormData | null, name: string): string[] =>
   (form?.getAll(name) ?? []).filter((v): v is string => typeof v === "string");
 
-/**
- * The client a post counts against for the rate limit: the socket's address
- * locally, `CF-Connecting-IP` on Cloudflare (a client cannot set it there).
- */
 function clientOf(request: Request, connection: Connection): string {
   return connection.address ?? request.headers.get("cf-connecting-ip") ?? "unknown";
 }
 
 export interface SubscriptionRequest {
-  /** The page's context; `ctx.url.pathname` may carry a language prefix. */
   ctx: RouteContext;
-  /** The path without its language prefix. */
   path: string;
   subscriptions: Subscriptions | null;
   connection: Connection;
-  /** The site's not-found page, for a token the pipeline did not issue. */
   missing: () => Promise<Response>;
 }
 
@@ -134,7 +84,6 @@ async function route({
   const { request, url } = ctx;
   const method = request.method;
   const posting = method === "POST";
-  // Not HEAD: a link checker's HEAD must not confirm or unsubscribe anyone.
   if (!posting && method !== "GET") return missing();
   const origin = request.headers.get("origin");
   if (posting && path !== UNSUBSCRIBE_PATH && origin !== null && origin !== url.origin) {
@@ -150,13 +99,9 @@ async function route({
     return answerForm(ctx, form, subscriptions, clientOf(request, connection));
   }
 
-  // Every other route takes a token: from the query on a GET (an email's
-  // link), from the form on a POST; the one-click POST may keep it in the query.
   const token =
     (posting ? field(form, "token") : "") ||
     (!posting || path === UNSUBSCRIBE_PATH ? (url.searchParams.get("token") ?? "") : "");
-  // An unsubscribe link with no token (a desk test or preview email, or a
-  // link cut short) says so, rather than the bare not-found page.
   if (token === "" && !posting && path === UNSUBSCRIBE_PATH) {
     return respond({ ...(await noTokenPage(ctx)), status: 404 });
   }
@@ -199,7 +144,6 @@ async function route({
         );
       }
       if (result.kind === "already") {
-        // An old link of a confirmed address: the page, with no token.
         return respond(await confirmedPage(ctx, { address: result.address, first: result.first }));
       }
       if (result.kind === "expired") {
@@ -210,7 +154,6 @@ async function route({
     case CONFIRM_AGAIN_PATH: {
       if (!posting) return missing();
       const result = await subscriptions.confirmAgain(token);
-      // The new link is not mailed yet: sending is #82's.
       if (result.kind === "sent") return respond(await sentPage(ctx, { address: result.address }));
       return missing();
     }
@@ -222,7 +165,6 @@ async function route({
       const slug = posting ? field(form, "topic") : (url.searchParams.get("topic") ?? "");
       if (slug === "") return missing();
       if (posting) return page(await subscriptions.follow(token, slug));
-      // The link: the wave and its button, for a token the pipeline issued.
       const reader = await subscriptions.view(token);
       if (reader.kind !== "prefs") return page(reader);
       let found = await ctx.queries.topic(slug);
@@ -241,9 +183,7 @@ async function route({
         await subscriptions.save(token, {
           edition: field(form, "edition"),
           language: field(form, "language"),
-          // The checkboxes' page (ADR 0040): none ticked posts no `reports`.
           ...(form?.has("reports-form") ? { reports: values(form, "reports") } : {}),
-          // The alerts part (ADR 0041): ticked categories, followed waves still ticked.
           ...(form?.has("follows-form")
             ? {
                 follows: {
@@ -264,7 +204,6 @@ async function route({
   }
 }
 
-/** The front page, with the form's answer in its footer. */
 async function answerForm(
   ctx: RouteContext,
   form: FormData | null,
@@ -283,12 +222,10 @@ async function answerForm(
           client,
           trap: field(form, "website"),
           since: Number.isFinite(since) ? since : null,
-          // A form that offers the reports (ADR 0040) posts `reports-form`; none ticked = every report.
           ...(form?.has("reports-form") ? { reports: values(form, "reports") } : {}),
         });
   const meta = await ctx.queries.siteMeta();
   const front = pathIn("/", ctx.lang, meta);
-  // The ticks stay as the reader left them, like the address.
   const kept = form?.has("reports-form") ? { reports: values(form, "reports") } : {};
   let answer: FooterAnswer;
   let status: number;
@@ -317,7 +254,6 @@ async function answerForm(
     };
     status = result === null ? 503 : 429;
   }
-  // The front page in the form's language, as if it were asked for.
   const url = new URL(front, ctx.url);
   const page: RouteResult = await frontPage({
     ...ctx,

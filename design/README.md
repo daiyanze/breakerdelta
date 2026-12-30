@@ -1,6 +1,6 @@
 # Design
 
-The UI design for Breaker Delta: the Tide Paper design system, the newspaper pages, and the approved desk strings. The UI issues (label `ui`) point here.
+The UI design for Breaker Delta: the Tide Paper design system and the newspaper pages. The UI issues (label `ui`) point here.
 
 ## What is in this folder
 
@@ -11,8 +11,6 @@ The UI design for Breaker Delta: the Tide Paper design system, the newspaper pag
 | `system/components/<Name>/README.md` | What each component is and its rules. Written in Chinese. |
 | `system/components/<Name>/preview.html` | A small standalone HTML preview of the component. Opens in a browser. |
 | `newspaper/README.md` | The newspaper pages' design (2026-12-28), which most public pages now follow. |
-| `strings/*.json` | Desk strings in English, Chinese and Japanese, keyed. Approved on 2026-11-21. |
-| `strings/reviewed-tables.zh.md` | The same strings as review tables, with runtime values marked `[ ]`. |
 
 ## Rules for building from these files
 
@@ -21,7 +19,7 @@ The UI design for Breaker Delta: the Tide Paper design system, the newspaper pag
 
 ## The old boards
 
-The Tide Paper boards of 2026-11 (`boards/<Name>.dc.html`, numbered 01 to 52) were removed on 2026-12-29: most pages they draw were rebuilt as newspaper pages since, and the code is what the rest look like. A comment or a `SPEC.md` that names a board, such as `Front2.dc.html` (board 01), names a file in the git history: `git show 8bda7a65:design/boards/Front2.dc.html`.
+The Tide Paper boards of 2026-11 (`boards/<Name>.dc.html`, numbered 01 to 52) were removed on 2026-12-29: most pages they draw were rebuilt as newspaper pages since, and the code is what the rest look like. A comment that names a board, such as `Front2.dc.html` (board 01), names a file in the git history: `git show 8bda7a65:design/boards/Front2.dc.html`.
 
 ## Landing page boards
 

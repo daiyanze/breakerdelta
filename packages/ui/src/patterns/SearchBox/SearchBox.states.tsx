@@ -13,7 +13,6 @@ const filters = (q: string, counts: readonly [number, number, number]) => ({
   ],
 });
 
-// Board 26's header.
 const EN: SearchBoxProps = {
   action: "/search",
   label: "Search headlines, summaries and source names",
@@ -26,11 +25,8 @@ const EN: SearchBoxProps = {
 
 const STATES: Readonly<Record<string, SearchBoxProps>> = {
   default: EN,
-  // The newspaper's page: its number and its name over the box.
   sheet: { ...EN, id: "search-q-sheet", heading: { page: "Page 12", title: "Search" } },
-  // The page before a search: the box alone.
   blank: { action: "/search", label: EN.label, query: "", button: EN.button },
-  // Board 28: nothing found, so no sentence and no filters here.
   none: { action: "/search", label: EN.label, query: "quantum toaster", button: EN.button },
   long: {
     ...EN,
@@ -76,7 +72,6 @@ const STATES: Readonly<Record<string, SearchBoxProps>> = {
   },
 };
 
-// The catalog shows them all on one page, so each has ids of its own.
 export default states(
   SearchBox,
   Object.fromEntries(

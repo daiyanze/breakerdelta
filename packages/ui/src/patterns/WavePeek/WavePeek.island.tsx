@@ -1,18 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * A wave's small area chart that tells what is under it (owner,
- * 2026-12-22): with a mouse over it, or after a tap or Enter, a mark stands
- * at the hour under the pointer, and below the chart are the height then,
- * the time, and the latest echoes collected by then, each a link to its
- * source. The echoes come from the site's public API the first time the
- * chart is opened, so a page of charts carries none of them. The arrow keys
- * move the mark by one run; Escape, a click elsewhere and a mouse that
- * leaves close it.
- *
- * Until it runs, and with scripting off, it is the drawing alone. When the
- * echoes cannot be read, the height is still told. It imports `island.ts`
- * and pure files only, so the renderer never reaches its bundle.
- */
 import { computed, effect, listen, onCleanup, signal } from "dicranum";
 import { island } from "../../runtime/island.ts";
 import { AreaChart } from "./AreaChart.tsx";
@@ -20,23 +6,16 @@ import type { Area } from "./area.ts";
 import { PEEK_ECHOES, type PeekHour, peekHours, topicOf } from "./peek.ts";
 
 export interface WavePeekProps {
-  /** The chart, from `area.ts`. */
   drawn: Area;
-  /** The heights, oldest first: the last points of the chart, one each. */
   heights: readonly number[];
-  /** The instant of the last height's run, ISO 8601. */
   until: string;
-  /** The wave's address in the site's API. */
   api: string;
-  /** The button's name, with the wave's: "Echoes in this wave: …". */
   label: string;
-  /** The line for the echoes not named; `{count}` is how many. */
   more: string;
   lang: string;
   timeZone: string;
 }
 
-/** A mouse that only passes over opens nothing and asks for nothing. */
 const REST_MS = 120;
 
 function WavePeek(props: WavePeekProps) {
@@ -62,7 +41,6 @@ function WavePeek(props: WavePeekProps) {
         if (topic !== null) hours.value = peekHours(topic, heights.length, Date.parse(props.until));
       })
       .catch(() => {
-        // Asked again the next time it opens.
         asked = false;
       });
   };
@@ -82,7 +60,6 @@ function WavePeek(props: WavePeekProps) {
     listen(document, "focusin", outside);
   });
 
-  // A young wave's chart begins at 0, before its first height.
   const before = drawn.points.length - heights.length;
   const pick = (clientX: number) => {
     const r = plot?.getBoundingClientRect();
@@ -100,7 +77,6 @@ function WavePeek(props: WavePeekProps) {
     at.value = Math.min(Math.max(at.peek() + step, 0), last);
   };
 
-  // The API may know fewer runs than the page does: both end at the same one.
   const hour = computed(() => {
     const known = hours.value;
     return known?.[at.value - (heights.length - known.length)];
@@ -125,7 +101,6 @@ function WavePeek(props: WavePeekProps) {
         aria-label={props.label}
         onPointerMove={(e) => pick(e.clientX)}
         onClick={(e) => {
-          // A key's click has no place: the mark stays.
           if (e.detail > 0) pick(e.clientX);
           show();
         }}

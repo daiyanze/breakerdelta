@@ -2,8 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { BREAKER_POSES, DELTA_POSES, Mascot, type MascotProps } from "./Mascot.tsx";
 
-// One state per pose: the pose is the only thing that changes the drawing.
-// The label is read out, not shown, so no language changes the layout.
 const delta = DELTA_POSES.map((pose): [string, MascotProps] => [
   `delta-${pose}`,
   { mascot: "delta", pose, label: `Delta the cat, ${pose}` },

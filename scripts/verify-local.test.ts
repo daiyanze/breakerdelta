@@ -39,36 +39,29 @@ test("a page is printed from <body>, however long its <head> is", () => {
   expect(preview(page, 10)).toBe("<body><p>e");
 });
 
-// The same failure as L15, from the other side: #110's masthead filled the
-// first 2000 characters of `<body>` and pushed the edition line out.
 test("a page is printed with its masthead shortened, however long the masthead is", () => {
   const masthead = `<header class="page"><div class="Masthead"><svg>${"x".repeat(5000)}</svg></div></header>`;
   const page = `<html><head></head><body>${masthead}<main class="page"><p>edition</p></main></body></html>`;
   expect(preview(page)).toBe(
     `<body>${MASTHEAD_SHOWN}<main class="page"><p>edition</p></main></body></html>`,
   );
-  // What stands before the masthead in the same header is printed.
   const strip = '<div class="Notice">Scans are behind.</div>';
   const withStrip = page.replace('<header class="page">', `<header class="page">${strip}`);
   expect(preview(withStrip)).toBe(
     `<body><header class="page">${strip}<!-- masthead --></header><main class="page"><p>edition</p></main></body></html>`,
   );
-  // The site's one-row masthead carries attributes, and is shortened too.
   const bar = page.replace(
     '<div class="Masthead">',
     '<div class="Masthead" data-compact data-bar>',
   );
   expect(preview(bar)).toBe(preview(page));
-  // The nameplate (the site's masthead since 2026-12-28) is shortened the same way.
   expect(preview(page.replace('<div class="Masthead">', '<div class="LandingNameplate">'))).toBe(
     preview(page),
   );
-  // A header that is not the masthead, the catalog's, is printed as it is.
   const catalog = `<body><header class="page"><h1>Catalog</h1></header><main></main></body>`;
   expect(preview(catalog)).toBe(catalog);
 });
 
-// Again L15: a chart's props (#781) pushed the lead's own line out.
 test("the preview leaves out an island's props, and keeps its HTML", () => {
   const island = `<bd-island name="WavePeek" props="{&quot;d&quot;:&quot;${"x".repeat(5000)}&quot;}"><p>chart</p></bd-island>`;
   expect(preview(`<html><body>${island}<p>Up 63%</p></body></html>`)).toBe(

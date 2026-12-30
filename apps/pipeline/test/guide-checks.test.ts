@@ -1,4 +1,3 @@
-/** The guide's checks (ADR 0039): what code refuses before a guide is published. */
 import { describe, expect, test } from "bun:test";
 import type { Report } from "@bd/contracts";
 import { fakeGuide } from "@bd/judge";
@@ -51,7 +50,6 @@ describe("validateGuide", () => {
     expect(check(guide("Fine."), ["en", "zh", "ja"])).toBe("languages");
     const twice = guide("Fine.");
     expect(check({ texts: [twice.texts[0], twice.texts[0]] })).toBe("languages");
-    // A language repeated in settings is asked for once.
     expect(check(guide("Fine."), ["en", "zh", "en"])).toBe("ok");
   });
 

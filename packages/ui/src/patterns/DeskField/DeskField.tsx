@@ -1,27 +1,10 @@
 /** @jsxImportSource dicranum */
-/**
- * A field of a desk form (#140, board 24): its name above it, then the
- * control across the column, then a line of help. The Topics tab's search
- * and new name, the Corrections tab's summary, action and note.
- *
- * - `text`, `search`: one line;
- * - `textarea`: a note, `rows` lines high;
- * - `select`: one of named options;
- * - `choice`: one of named options as radio buttons in a fieldset, each
- *   with its own name;
- * - `checks`: several named options, any number picked.
- *
- * It saves nothing: a page puts fields in its form. One line, a note and a
- * select look as dicranum's fields do (its `fld` class): the server draws
- * them with their values, for a form that works without script. Styles: `DeskField.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 
 type Options = readonly { value: string; label: string }[];
 
 export type DeskFieldControl =
   | { kind: "text" | "search"; name: string; value?: string; required?: boolean }
-  /** A key or password: never drawn back, not autocompleted. */
   | { kind: "secret"; name: string }
   | { kind: "textarea"; name: string; value?: string; rows?: number; required?: boolean }
   | { kind: "select"; name: string; value?: string; options: Options }
@@ -33,13 +16,9 @@ export type DeskFieldControl =
     };
 
 export interface DeskFieldProps {
-  /** The control's element id; a choice's options are `<id>-<n>`. */
   id: string;
-  /** The field's name, finished text. */
   label: string;
-  /** A line under the control, finished text. */
   help?: string;
-  /** Marks the field as refused; `help` then says why. */
   invalid?: boolean;
   control: DeskFieldControl;
 }

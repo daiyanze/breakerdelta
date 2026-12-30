@@ -1,11 +1,3 @@
-/**
- * The companies the data page counts (owner, 2026-12-29): a company is
- * named by an echo's title when the title holds one of its aliases. Code
- * matches them (`companiesIn` in `@bd/core`); no model reads a title for
- * this. The list is the `companies` setting, and this is its default: the
- * 34 companies the owner agreed to, with a product or a subsidiary counted
- * for its parent and three people for their company.
- */
 import { z } from "zod";
 
 export const COMPANIES_MAX = 200;
@@ -16,18 +8,10 @@ const AliasSchema = z.string().trim().min(2).max(60);
 export const CompanySchema = z
   .object({
     id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
-    /** The name in English, or the company's own where it has no other. */
     name: z.string().trim().min(1).max(60),
-    /** The name Chinese readers use, in Simplified and in Traditional; without one, `name`. */
     zh: z.string().trim().min(1).max(60).optional(),
     zhHant: z.string().trim().min(1).max(60).optional(),
-    /**
-     * Matched in any case. One in Latin letters matches as whole words;
-     * `#` stands for a number and what is written onto it (`GPT-#`:
-     * GPT-5, GPT-4o).
-     */
     aliases: z.array(AliasSchema).max(COMPANY_ALIASES_MAX).default([]),
-    /** As `aliases`, but only written exactly so: `Meta`, not `meta`. */
     exact: z.array(AliasSchema).max(COMPANY_ALIASES_MAX).default([]),
   })
   .strict();
@@ -109,7 +93,6 @@ const ROWS: Row[] = [
   ["coreweave", "CoreWeave", null, ["CoreWeave"]],
 ];
 
-/** The owner's list of 2026-12-29, in the order the page breaks a tie. */
 export const DEFAULT_COMPANIES: Company[] = ROWS.map(([id, name, zh, aliases, exact = []]) => ({
   id,
   name,

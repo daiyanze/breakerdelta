@@ -1,18 +1,3 @@
-/**
- * Provider chains from settings (#42): keys are read through the adapter's
- * secret reader and reach only the request's authorization header; assign
- * and summarize use their own chains; a task with an empty chain, or any
- * task while no prompts are given, is skipped and the board still updates.
- *
- * These tests inject `PROMPTS`: the input as JSON, which the stand-in
- * endpoint reads back. It is not a real prompt; `assign-v3` and
- * `summarize-v4` are tested in `packages/judge/src/`. One test runs assign
- * with the shipped prompts as `pipelineConfig` gives them.
- *
- * The runs use the recorded fixture sources and a stand-in model endpoint
- * that answers with the fake driver's output. Assertions compare ids,
- * counts and hosts only, never fetched text (invariant 6).
- */
 import { describe, expect, spyOn, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -51,7 +36,6 @@ const FIXTURES = join(import.meta.dir, "../src/sources/fixtures");
 const ASSIGN_KEY = "test-assign-key-0001";
 const SUMMARIZE_KEY = "test-summarize-key-0002";
 
-/** Test-only prompts: the input as JSON. */
 const PROMPTS: DriverPrompts = {
   assign: (input) => [{ role: "user", content: JSON.stringify(input) }],
   attend: (input) => [{ role: "user", content: JSON.stringify({ attend: input }) }],
@@ -65,7 +49,6 @@ const provider = (name: string, apiKeyRef?: string): Provider => ({
   ...(apiKeyRef ? { apiKeyRef } : {}),
 });
 
-/** Each test key may go to its provider's own `.test` host (`provider` above). */
 const HOSTS = Object.fromEntries(
   ["SET", "UNSET", "EMPTY", "TRAILING", "CRLF", "NUL", "TAB", "OK"].map((ref) => [
     ref,
@@ -109,7 +92,6 @@ describe("resolveProviders", () => {
 
   test("a key with CR/LF or NUL never reaches the chain's error", async () => {
     const key = "test-key-0003";
-    // c has a clean key, so the chain runs and fails, and its error is read.
     const read = stringVars({ CRLF: `${key}\r\nX: y`, NUL: `${key}\u0000z`, OK: "test-key-ok" });
     const m = runModel(
       null,
@@ -223,8 +205,6 @@ describe("runModel", () => {
       launch: null,
       guide: null,
       summarize: null,
-      summarizeQueue: null,
-      assignQueue: null,
     });
   });
 
@@ -238,8 +218,6 @@ describe("runModel", () => {
       launch: null,
       guide: null,
       summarize: null,
-      summarizeQueue: null,
-      assignQueue: null,
     });
   });
 
@@ -275,7 +253,6 @@ describe("runModel", () => {
   });
 
   test("a chain whose every key is missing is skipped, as an empty one is (ADR 0023)", () => {
-    // The shipped default chains name keys an installation may not have set.
     const m = runModel(
       null,
       { assignProviders: [provider("a", "UNSET")], summarizeProviders: [provider("b", "UNSET")] },
@@ -294,7 +271,6 @@ describe("runModel", () => {
   });
 });
 
-/** A model endpoint per host that answers with the fake driver's output. */
 function modelEndpoint() {
   const calls: { host: string; auth: string | null }[] = [];
   const impl = async (input: string | URL | Request, init?: RequestInit) => {
@@ -302,10 +278,8 @@ function modelEndpoint() {
     calls.push({ host: url.host, auth: new Headers(init?.headers).get("authorization") });
     const body = JSON.parse(String(init?.body)) as { messages: { content: string }[] };
     const content = body.messages.at(-1)?.content ?? "null";
-    // The shipped assign prompt puts the input between markers; the test prompts send it bare.
     const block = (name: string) =>
       JSON.parse(content.match(new RegExp(`<${name}>\\n(.*)\\n</${name}>`, "s"))?.[1] ?? "null");
-    // The shipped attend prompt has echoes and no topics (#675).
     const data = content.includes("<topics>")
       ? { echoes: block("echoes"), topics: block("topics") }
       : content.includes("<group>")
@@ -346,7 +320,6 @@ function setup() {
     modelFetch: model.fetch,
     secret: stringVars({ ASSIGN_KEY, SUMMARIZE_KEY }),
   };
-  /** `prompts`: the test's own (default), none (null), or the shipped ones ("shipped"). */
   const pipeline = (driver?: string, prompts: DriverPrompts | null | "shipped" = PROMPTS) => {
     const config = pipelineConfig({
       ...(driver ? { MODEL_DRIVER: driver } : {}),
@@ -362,7 +335,6 @@ function setup() {
       .get(slot, step) as { output: string } | null;
     return JSON.parse(row?.output ?? "null") as T;
   };
-  /** Every row of every table, as text. */
   const dump = () => {
     const tables = sqlite.query("SELECT name FROM sqlite_master WHERE type = 'table'").all() as {
       name: string;
@@ -405,28 +377,22 @@ describe("a run with chains from settings", () => {
     expect(summarize.drafted.length).toBeGreaterThan(0);
     expect(t.count("SELECT count(*) AS n FROM summaries")).toBeGreaterThan(0);
 
-    // Each chain went to its own endpoint, with its own key.
     const byHost = new Map(t.model.calls.map((c) => [c.host, c.auth]));
     expect([...byHost.keys()].sort()).toEqual(["assign.test", "summarize.test"]);
     expect(byHost.get("assign.test")).toBe(`Bearer ${ASSIGN_KEY}`);
     expect(byHost.get("summarize.test")).toBe(`Bearer ${SUMMARIZE_KEY}`);
 
-    // Neither key is in the database, the blobs or what the tick reports.
     const stored = [t.dump(), ...t.store.values(), JSON.stringify(result)].join("\n");
-    // Booleans only, so a failure prints no stored text (invariant 6).
     expect([ASSIGN_KEY, SUMMARIZE_KEY].map((key) => stored.includes(key))).toEqual([false, false]);
-    // The settings name the secrets, not their values.
     expect(stored.includes("ASSIGN_KEY")).toBe(true);
   });
 
   test("with no usable chain the model steps are skipped and the board still updates", async () => {
     const t = setup();
-    // Run 1 with the fake model forms topics and writes the board.
     expect(await t.pipeline("fake").tick()).toMatchObject({ slot: SLOT, status: "done" });
     const points1 = t.count("SELECT count(*) AS n FROM wave_points WHERE slot = ?", SLOT);
     expect(points1).toBeGreaterThan(0);
 
-    // Run 2 with the default settings: their chains name keys this test does not set.
     t.setNow(NOW + HOUR);
     expect(await t.pipeline().tick()).toMatchObject({ slot: SLOT_2, status: "done" });
     expect(t.model.calls).toEqual([]);
@@ -436,15 +402,12 @@ describe("a run with chains from settings", () => {
       failed: [],
       skipped: true,
     });
-    // No summarize model, so enrich fetches no page either.
     expect(t.output<EnrichOutput>(SLOT_2, "enrich").skipped).toBe(true);
     const steps = t.count(
       "SELECT count(*) AS n FROM run_steps WHERE slot = ? AND status = 'done'",
       SLOT_2,
     );
     expect(steps).toBe(STEP_NAMES.length);
-    // Every topic is computed again; the waves get a point, and echo topics
-    // with the same counts keep their last one (#449).
     expect(t.output<ComputeOutput>(SLOT_2, "compute").events.topics).toBe(points1);
     const up = (slot: string) =>
       t.count("SELECT count(*) AS n FROM wave_points WHERE slot = ? AND state = 'up'", slot);
@@ -454,8 +417,6 @@ describe("a run with chains from settings", () => {
 
   test("with the shipped prompts assign calls its chain at assign-v3", async () => {
     const t = setup();
-    // Summarize's chain is empty, so its step is skipped: this test is about
-    // the shipped assign prompt (summarize-v4 is tested in packages/judge).
     await changeSettings(t.orm, NOW - 1, {
       assignProviders: [provider("assign", "ASSIGN_KEY")],
       summarizeProviders: [],
@@ -470,11 +431,9 @@ describe("a run with chains from settings", () => {
     expect(assign.failedBatches).toBe(0);
     expect(assign.assigned).toBeGreaterThan(0);
     expect(t.output<SummarizeOutput>(SLOT, "summarize").skipped).toBe(true);
-    // Its chain also scores attention, at attend-v1 (#675).
     const at = (version: string) =>
       t.count("SELECT count(*) AS n FROM model_calls WHERE prompt_version = ?", version);
     expect(at("attend-v1")).toBeGreaterThan(0);
-    // And checks that echoes belong, at belong-v1 (ADR 0047).
     expect(at("belong-v1")).toBeGreaterThan(0);
     expect(at("assign-v3") + at("attend-v1") + at("belong-v1")).toBe(t.model.calls.length);
   });

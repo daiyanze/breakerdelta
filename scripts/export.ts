@@ -1,21 +1,3 @@
-/**
- * `bun run export`: export the local-mode content database by the table
- * allow-list (`data-export.ts`) and push it to the public data repository
- * (#85).
- *
- * Usage:
- *   bun run export --repo <git remote> [--data-dir <dir>] [--branch main]
- *
- * `--repo` falls back to `BD_EXPORT_REPO`; with neither, nothing is pushed
- * and the command fails. The push uses git's own credentials (an SSH key or
- * a credential helper the owner set up); this command reads no secret.
- * The repository is cloned into a temporary folder, the export's files
- * replace the previous export's, and one commit is pushed. An export equal
- * to the last one pushes nothing.
- *
- * Only `<dir>/content.db` is opened, read-only. The private database
- * (`private.sqlite`) is never opened.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -86,7 +68,6 @@ export function main(argv: readonly string[], env = process.env): number {
   const work = mkdtempSync(join(tmpdir(), "bd-export-"));
   try {
     git(work, ["clone", "--quiet", repo, "."]);
-    // Continue the branch the remote already has; a new branch starts empty.
     const remoteHas = git(work, ["ls-remote", "--heads", "origin", branch]).trim() !== "";
     if (remoteHas) {
       git(work, ["fetch", "--quiet", "origin", branch]);

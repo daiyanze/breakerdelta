@@ -1,4 +1,3 @@
-/** The changes step (M1-14, #30) on an in-memory database. */
 import { describe, expect, test } from "bun:test";
 import { slotStart } from "@bd/core";
 import { drizzleOver } from "@bd/db";
@@ -8,9 +7,7 @@ import type { StepContext } from "../src/core/runner.ts";
 import { attended, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const DAY = 86_400_000;
-/** Events are dated at the slot's start. */
 const T = slotStart(SLOT);
-/** The run before SLOT, and the slots 24 hours before each. */
 const PREV = "20261119T0400";
 const DAY_BEFORE = "20261118T0500";
 const DAY_BEFORE_PREV = "20261118T0400";
@@ -25,7 +22,6 @@ function setup() {
     outputs: new Map(),
   });
   const run = async (slot = SLOT) => (await changesStep().run(ctx(slot))) as ChangesOutput;
-  /** A point; `momentum` its new participants (#676), null for none. */
   const point = (
     slot: string,
     topicId: string,
@@ -39,7 +35,6 @@ function setup() {
        VALUES (?1, ?2, ?3, ?4, NULL, 3, 3, ?5)`,
       [slot, topicId, state, height, momentum],
     );
-  /** radar's row: a wave, rising or not. */
   const wave = (slot: string, topicId: string, rising: boolean) =>
     sqlite.run(
       `INSERT INTO event_points (slot, topic_id, state, early, heat, peak_heat, wave_at,
@@ -58,7 +53,6 @@ function setup() {
   return { sqlite, ctx, run, point, wave, events };
 }
 
-/** A wave up 24 hours ago at height 100 that starts rising in SLOT. */
 function risingWave(t: ReturnType<typeof setup>, id: string) {
   t.point(DAY_BEFORE, id, "up", 100, 0);
   t.point(PREV, id, "up", 120, 1);

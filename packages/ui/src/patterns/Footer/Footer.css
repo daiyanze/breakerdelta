@@ -1,45 +1,4 @@
-/*
- * The footer (#111). Its words first, on the page's own ground, and its
- * picture last (owner, 2026-12-28). No rule and no band above it: the room
- * above the name sets it off (owner, 2026-12-13: no rules between
- * sections).
- *
- * The words: the site's name with its line and the subscribe form, and
- * beside them from the two-column breakpoint (`TWO_COLUMNS_FROM`) the
- * links' columns; then the notes. All in the page's own colours.
- *
- * The picture, as wide as the window, the last thing on the page: open sky
- * on the page's ground, a level horizon, the sea, and in front of it the
- * reef with the lighthouse and the two mascots seen from behind. The sea's
- * swells are deeper in colour the nearer they are: by day from a pale `sky`
- * at the horizon to `blue` at the shore, at night from the dark `sky` to a
- * moonlit one. The reef is `solid` with lighter faces. The reef's box is a
- * fixed size, in the middle of the window from the two-column breakpoint
- * and past its right edge on phones; `Footer-scene`'s two grounds carry the
- * reef on to the window's edges.
- *
- * Day and night: `light-dark()` shows the cloud in the light theme and the
- * moon, the stars, the moon's light on the water and the lamp's beams in
- * the dark one (owner, 2026-12-21: a lighthouse's light is not seen by
- * day).
- *
- * Motion (design system "图和动效清单", 页尾), each under
- * `prefers-reduced-motion: no-preference`: every swell drifts one tile and
- * starts again, the far ones slowly and the near ones quicker; the boat
- * bobs; the two beams turn about the lamp together, by the same small
- * angle, there and back (owner, 2026-12-18). Every timing and angle is
- * `--footer-*` (`FOOTER`) or `--footer-scene-*`, every size
- * `--footer-scene-*` (`FOOTER_SCENE` in `src/tokens/supplement.ts`). The
- * markup and the drawings are `Footer.tsx`.
- */
 @layer patterns {
-  /*
-   * "Sister beats" (`design/landing/BeatSite.dc.html`, #491): inside the
-   * page width, above the form; the heading in the section style, then the
-   * beats in columns (one on phones, three from the two-column breakpoint),
-   * each under a `rule-heavy` rule, its name in the display face over its
-   * line.
-   */
   .Footer-beats {
     box-sizing: content-box;
     max-width: var(--content);
@@ -106,7 +65,6 @@
     margin-block-start: var(--space-8);
   }
 
-  /* The page's column, for the words. */
   .Footer-text {
     box-sizing: content-box;
     max-width: var(--content);
@@ -115,11 +73,6 @@
     padding-block-end: var(--space-6);
   }
 
-  /*
-   * The name with the form, then the links' columns (owner, 2026-12-19),
-   * two to a row on phones; from the two-column breakpoint one row, the
-   * name's block beside the columns.
-   */
   .Footer-columns {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -133,7 +86,6 @@
     }
   }
 
-  /* With no name and no form before them, the columns take the whole row. */
   .Footer-columns[data-bare] {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -160,7 +112,6 @@
     color: var(--ink-2);
   }
 
-  /* The form's heading line is one step under the name, so the name leads. */
   .Footer-top .SubscribeForm-label {
     font-size: var(--type-clip-headline-size);
     line-height: var(--type-clip-headline-line);
@@ -181,7 +132,6 @@
     }
   }
 
-  /* A column's title is the quieter `ink-2` in the label type, so it reads as a title and not as one more link. */
   .Footer-group-title {
     margin: 0 0 var(--space-2);
     font-family: inherit;
@@ -197,7 +147,6 @@
     list-style: none;
   }
 
-  /* As tall as a control, so a finger can hit one link and not its neighbour. */
   .Footer-link {
     display: flex;
     align-items: center;
@@ -224,12 +173,6 @@
     color: var(--ink-2);
   }
 
-  /*
-   * The first note at the start, the rest at the end (board 01). On a phone
-   * each note takes a line of its own, and the links share the last line
-   * side by side, as board 48 draws them (#518); before, each link took a
-   * line of its own too.
-   */
   .Footer-note:not(.Footer-bar-link) {
     flex-basis: 100%;
 
@@ -247,11 +190,6 @@
     }
   }
 
-  /*
-   * A link after the notes (board 48: Privacy, Terms): the notes' quiet
-   * `ink-2`, underlined so it reads as a link among them, as tall as a
-   * control so a finger can hit it.
-   */
   .Footer-bar-link {
     position: relative;
     display: inline-flex;
@@ -261,35 +199,24 @@
     text-underline-offset: var(--space-1);
   }
 
-  /* The hit area, at least `control-min-height` each way (#141, `CONTROL.hitInset`). */
   .Footer-bar-link::after {
     content: "";
     position: absolute;
     inset: var(--control-hit-inset);
   }
 
-  /*
-   * The picture. Its two grounds are the reef carried on from its box's
-   * ends to the window's edges, so a window wider than the box shows no cut
-   * rock: the start's low reef on the left, the end's higher one on the
-   * right.
-   */
   .Footer-scene {
     --footer-sky: var(--footer-scene-sky-phone);
     --footer-sea: var(--footer-scene-sea-phone);
     --footer-shore-width: var(--footer-scene-shore-width-phone);
     --footer-shore-end: var(--footer-scene-shore-end-phone);
-    /* Day and night: what only one theme draws is transparent in the other. */
     --footer-day-ground: light-dark(var(--paper), transparent);
     --footer-day-line: light-dark(var(--ink), transparent);
     --footer-night-ground: light-dark(transparent, var(--sun));
     --footer-night-dim: light-dark(transparent, var(--ink-2));
     --footer-night-light: light-dark(transparent, var(--sun));
-    /* The lamp's glass: unlit `paper` by day, lit `sun` at night. */
     --footer-lamp: light-dark(var(--paper), var(--sun));
-    /* The beams: none by day, the bright `sun` at night (owner, 2026-12-21). */
     --footer-beam: light-dark(transparent, var(--sun));
-    /* The sea, from the horizon to the shore. */
     --footer-water-0: light-dark(
       color-mix(in srgb, var(--sky) 38%, var(--paper)),
       color-mix(in srgb, var(--sky) 70%, var(--paper))
@@ -313,7 +240,6 @@
       color-mix(in srgb, var(--blue) 50%, transparent)
     );
     --footer-foam: light-dark(var(--paper), var(--blue));
-    /* The reef's lighter faces and the lines between its rocks. */
     --footer-rock-face: light-dark(
       color-mix(in srgb, var(--solid) 72%, var(--sky)),
       color-mix(in srgb, var(--solid) 55%, var(--sky))
@@ -325,7 +251,6 @@
 
     position: relative;
     block-size: calc(var(--footer-sky) + var(--footer-sea));
-    /* The beams and the reef are drawn past the window's edges; what is past them is cut, not scrolled to. */
     overflow: clip;
 
     @media (min-width: 960px) {
@@ -343,7 +268,6 @@
       background: var(--solid);
     }
 
-    /* Over the sea, which comes after it. */
     &::before {
       z-index: 1;
       inset-inline: 0 calc(var(--footer-shore-end) + var(--footer-shore-width) - var(--rule-thin));
@@ -356,7 +280,6 @@
     }
   }
 
-  /* The cloud, or the moon and the stars, in the open sky. */
   .Footer-decor {
     position: absolute;
     inset-inline-start: var(--footer-scene-decor-start-phone);
@@ -385,7 +308,6 @@
     fill: var(--footer-night-dim);
   }
 
-  /* The sea: from the horizon down, cut at the page's bottom edge. */
   .Footer-sea {
     position: absolute;
     inset-inline: 0;
@@ -429,7 +351,6 @@
     stroke-linecap: round;
   }
 
-  /* Each swell drifts one tile toward the lighthouse; the far ones take longer. */
   .Footer-swell {
     @media (prefers-reduced-motion: no-preference) {
       animation: Footer-drift var(--footer-swell) linear infinite;
@@ -456,7 +377,6 @@
     --footer-swell: var(--footer-scene-swell5);
   }
 
-  /* The moon's light on the water, under the moon; from the two-column breakpoint. */
   .Footer-glint {
     display: none;
 
@@ -472,7 +392,6 @@
     }
   }
 
-  /* The far sailboat, its waterline just under the horizon. */
   .Footer-boat {
     position: absolute;
     inset-inline-start: var(--footer-scene-boat-start-phone);
@@ -496,7 +415,6 @@
     }
   }
 
-  /* The reef's box: a fixed size, its bottom edge the page's. */
   .Footer-shore {
     position: absolute;
     inset-inline-end: var(--footer-shore-end);
@@ -508,7 +426,6 @@
     fill: none;
   }
 
-  /* Both beams turn about the lamp, which is where both start. */
   .Footer-beams {
     fill: var(--footer-beam);
     transform-box: view-box;
@@ -538,10 +455,6 @@
     stroke-linecap: round;
   }
 
-  /*
-   * Delta from behind is a silhouette like the reef it sits on, by day and
-   * at night, so it stands out against the water behind it.
-   */
   .Footer-watcher .Mascot-fill-cat {
     fill: var(--solid);
   }
@@ -550,10 +463,6 @@
     stroke: var(--solid);
   }
 
-  /*
-   * Awake by day, asleep at night: each pair is under a mask that is
-   * filled in one theme and transparent in the other.
-   */
   .Footer-mask {
     mask-type: alpha;
   }
@@ -605,12 +514,10 @@
     stroke-linecap: round;
   }
 
-  /* The delta on the red band. */
   .Footer-delta {
     stroke: var(--paper);
   }
 
-  /* One tile of a swell, so it loops without a seam. */
   @keyframes Footer-drift {
     to {
       transform: translateX(var(--footer-scene-sea-drift));

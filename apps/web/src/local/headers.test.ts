@@ -1,9 +1,3 @@
-/**
- * The local server's static files carry the site's baseline security
- * headers (security review, #97) through `withBaseline`. On Cloudflare the
- * asset store serves them as they are: `wrangler preview` refuses a
- * `public/_headers` file (code 10021), so there is none.
- */
 import { afterAll, describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";

@@ -18,7 +18,6 @@ describe("the newspaper page's parts (owner, 2026-12-28)", () => {
 
   test("no rule, strip or wave between the parts: all of them in the page's one column (owner, 2026-12-19)", async () => {
     const html = await page("/");
-    // The track record's band was taken off in 2026-12.
     expect(html).not.toContain('id="record"');
     expect(html).toContain('<main class="page" id="main" tabindex="-1"><div class="LandingFront">');
     expect(html).not.toContain("Band-sea");

@@ -14,7 +14,6 @@ import {
   warmth,
 } from "./echoes.ts";
 
-/** An echo `hours` after the start of the 19th (or of `day`). */
 function echo(
   slug: string,
   group: string,
@@ -79,7 +78,6 @@ describe("the data page's echoes", () => {
 
   test("lags: the median hours behind a story's first echo, over stories two groups reported", () => {
     const echoes = [
-      // g is first three times and four hours late once; h follows by 2, 4, 6 hours and leads once.
       echo("a", "g", 0),
       echo("a", "h", 2),
       echo("b", "g", 0),
@@ -89,14 +87,12 @@ describe("the data page's echoes", () => {
       echo("c", "h", 6),
       echo("d", "h", 0),
       echo("d", "g", 4),
-      // A story one group reported says nothing of who was early.
       echo("e", "g", 9),
     ];
     expect(lags(echoes, 4)).toEqual([
       { group: "g", hours: 0, stories: 4 },
       { group: "h", hours: 3, stories: 4 },
     ]);
-    // A group with fewer stories than asked is left out.
     expect(lags(echoes, 5)).toEqual([]);
     expect(lags([], 1)).toEqual([]);
   });
@@ -109,7 +105,6 @@ describe("the data page's echoes", () => {
         echo("a", "h", 5),
         echo("a", "f", 7),
         echo("b", "g", 10),
-        // A day after the story's first: past the span, so not counted.
         echo("b", "h", 40),
       ],
       24,

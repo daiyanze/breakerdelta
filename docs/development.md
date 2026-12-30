@@ -364,8 +364,7 @@ of its own passes. `AGENTS.md` points at them by number.
     code outside every rule (tests, scripts) reach where the rules forbid,
     for something that ships?
 14. **UI.** Does a new component go into `packages/ui`, in its layer's
-    folder with a `SPEC.md` (`packages/ui/SPEC.md`) and its states in the
-    catalog, rather than into a page? Does a new entry in `EXCEPTIONS` in
+    folder, rather than into a page? Does a new entry in `EXCEPTIONS` in
     `scripts/check-ui.ts` say why, and is there no token or component that
     would do instead?
 

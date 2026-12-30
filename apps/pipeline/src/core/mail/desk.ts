@@ -1,26 +1,5 @@
-/**
- * The desk's Mail tab in the pipeline (#156, ADR 0010): the `DeskMail` port.
- * The site asks over the service binding (in process locally); only this
- * side opens the private database (ADR 0012).
- *
- * Every action names its editor and writes one `desk_audit` row in the
- * content database, with counts and ids and never an address: a test, a
- * hold and its release, a send, an add, a delivery save (even one that
- * changes nothing), a domain check, a find, each export and a delete. Reads
- * and previews change nothing and write no row.
- *
- * A send queues one delivery per reader in the queue the editions use
- * (`queue.ts`) and drains it at once, after the answer; what cannot be sent
- * now is retried by the next run's mail step, from the words the send keeps
- * (`sends.content`). Holding the next edition writes its `sends` row as
- * `held`, so the run's `queueEdition` skips that day; releasing removes the
- * row before the edition is queued. On the first of a month the monthly
- * edition (ADR 0040, `monthly_sends`) is held and released with it, and
- * Recent sends lists its sends beside the others.
- */
 import { type Language, LanguageSchema, type Settings } from "@bd/contracts";
 import { type Db, deskAudit, drizzleOver } from "@bd/db";
-import { TEMPLATE_FIELDS, TEMPLATE_NAMES } from "@bd/mail";
 import type {
   Clock,
   Database,
@@ -30,7 +9,6 @@ import type {
   DeskMail,
   DeskMailAdd,
   DeskMailAddResult,
-  DeskMailDraft,
   DeskMailPerson,
   DeskMailResult,
   DeskMailSendLine,
@@ -51,13 +29,7 @@ import { createDatabaseReadQueries } from "@bd/queries";
 import { and, desc, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { makeConfirmToken } from "../confirm-link.ts";
 import { changeDeskSettings } from "../desk-settings.ts";
-import {
-  confirmEmail,
-  morningEmail,
-  type WrittenContent,
-  writtenEmail,
-  writtenMissing,
-} from "../mail.ts";
+import { confirmEmail, morningEmail } from "../mail.ts";
 import { MAIL_STRINGS } from "../mail-strings.ts";
 import { peekSettings, settingsVersion } from "../settings.ts";
 import {
@@ -68,33 +40,18 @@ import {
   reportColumns,
 } from "../subscribe/subscriptions.ts";
 import { smtpConfig } from "./smtp.ts";
-import {
-  drainQueue,
-  localClock,
-  type MailDeps,
-  mailHeaders,
-  previousMonth,
-  readerLink,
-} from "./step.ts";
+import { localClock, type MailDeps, mailHeaders, previousMonth, readerLink } from "./step.ts";
 
-/** What the Mail tab needs besides the mail step's dependencies. */
 export interface DeskMailDeps {
-  /** The mail step's: the private database, transports, the links' secret and origin. Null: no private database here. */
   mail: MailDeps | null;
-  /** The content database: settings and the audit log. */
   contentDb: Database;
   clock: Clock;
-  /** The site's page cache: a delivery change shows or hides the subscribe form. */
   site?: SiteCache;
-  /** Environment values (SMTP's, shown without the password; `MAIL_DNS_URL`). */
   secret: (name: string) => string | undefined;
-  /** For the domain check's DNS over HTTPS. */
   fetch: typeof fetch;
-  /** Keeps work going after the answer (a Worker's `waitUntil`; locally, nothing to do). */
   background: (work: Promise<unknown>) => void;
 }
 
-/** The delivery settings the tab saves; any other key in a patch is dropped. */
 export const DELIVERY_KEYS = [
   "mailDelivery",
   "mailFromName",
@@ -105,14 +62,10 @@ export const DELIVERY_KEYS = [
   "mailReplyTo",
 ] as const;
 
-/** Where the domain check asks when `MAIL_DNS_URL` is not set. */
 export const DNS_URL = "https://cloudflare-dns.com/dns-query";
-/** Cloudflare Email Sending's bounce subdomain and DKIM selector (its docs, "Domains"). */
 const CF_BOUNCE = "cf-bounce";
-/** The SPF record Cloudflare Email Sending adds at cf-bounce.<domain>. */
 const CF_SPF = "v=spf1 include:_spf.mx.cloudflare.net ~all";
 
-/** Recent sends: the newest this many. */
 const RECENT = 20;
 
 const language = (lang: string): Language => LanguageSchema.catch("en").parse(lang);
@@ -135,19 +88,12 @@ async function audit(
   });
 }
 
-/** The calendar day after `day` (YYYY-MM-DD) and its weekday, counted by date so a change of clocks cannot skip one. */
 function dayAfter(day: string): { day: string; weekday: number } {
   const [y = 1970, m = 1, d = 1] = day.split("-").map(Number);
   const next = new Date(Date.UTC(y, m - 1, d + 1));
   return { day: next.toISOString().slice(0, 10), weekday: next.getUTCDay() };
 }
 
-/**
- * The morning edition the next run will send, seen from `now`: today's
- * while the run has not queued it (before the send time, or after it with
- * no send decided for today, or one only the desk holds), else tomorrow's.
- * Hold, release and the view all go by it (#156 review).
- */
 export function nextEditionDay(
   now: number,
   settings: Pick<Settings, "timeZone" | "mailSendTime">,
@@ -160,26 +106,6 @@ export function nextEditionDay(
   return { ...dayAfter(today.day), when: "tomorrow" };
 }
 
-/** A draft as a send keeps it: only the template's fields, each version trimmed of empties. */
-function contentOf(draft: DeskMailDraft): WrittenContent {
-  const template = draft.template;
-  const fields: readonly string[] = Object.hasOwn(TEMPLATE_FIELDS, template)
-    ? TEMPLATE_FIELDS[template as keyof typeof TEMPLATE_FIELDS].fields
-    : [];
-  const versions: Record<string, Record<string, string>> = {};
-  for (const [lang, values] of Object.entries(draft.versions)) {
-    if (!LanguageSchema.safeParse(lang).success) continue;
-    const kept: Record<string, string> = {};
-    for (const f of fields) {
-      const v = values[f];
-      if (typeof v === "string" && v.trim() !== "") kept[f] = v.slice(0, 20_000);
-    }
-    versions[lang] = kept;
-  }
-  return { template, subject: draft.subject.trim().slice(0, 200), versions };
-}
-
-/** The TXT strings of `name`, from a DNS-over-HTTPS JSON answer; null when it could not ask. */
 async function txt(fetcher: typeof fetch, base: string, name: string): Promise<string[] | null> {
   const url = new URL(base);
   url.searchParams.set("name", name);
@@ -208,10 +134,8 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
   const settingsNow = () => peekSettings(db);
   const priv = () => (deps.mail === null ? null : drizzleOver(deps.mail.privateDb));
 
-  /** A held send the desk wrote, as opposed to one the run held for an empty edition (#83). */
   const deskHeld = and(eq(sends.status, "held"), ne(sends.createdBy, "pipeline"));
 
-  /** The edition the next run will send (see `nextEditionDay`), from what the private database holds. */
   async function targetEdition(at: number, settings: Settings) {
     const p = priv();
     if (p === null) return nextEditionDay(at, settings, true);
@@ -225,7 +149,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
     return nextEditionDay(at, settings, queued);
   }
 
-  /** A refused action is audited too, with why and never the address (#156 review). */
   async function refuse<R extends { kind: string; missing?: string[] }>(
     editor: DeskEditor,
     action: string,
@@ -238,20 +161,11 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
     return result;
   }
 
-  /** Confirmed readers who get mail: not stopped; those who get one edition's report, or all. */
-  const audienceWhere = (to: "all" | "morning" | "weekly") =>
-    and(
-      eq(subscribers.status, "confirmed"),
-      isNull(subscribers.stoppedAt),
-      ...(to === "all" ? [] : [getsReport(to)]),
-    );
-
   const transportFor = (settings: Settings) =>
     deps.mail === null || settings.mailDelivery === "off" || settings.mailFromAddress === ""
       ? null
       : deps.mail.transport(settings);
 
-  /** Sends one message now, outside the queue: a test, a confirmation. */
   async function sendNow(
     settings: Settings,
     to: string,
@@ -275,7 +189,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
     }
   }
 
-  /** The links of a mail nobody on the list gets: a preview, a test. */
   const sampleBase = (settings: Settings, lang: Language) => {
     const origin = deps.mail?.origin ?? "http://localhost:8788";
     return {
@@ -303,13 +216,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
     });
   }
 
-  /** Drains the queue after the answer; what fails waits for the next run. */
-  function drainSoon(settings: Settings) {
-    const mail = deps.mail;
-    if (mail === null || transportFor(settings) === null) return;
-    deps.background(drainQueue(mail, settings, now).catch(() => undefined));
-  }
-
   async function sendLines(): Promise<DeskMailSendLine[]> {
     const p = priv();
     if (p === null) return [];
@@ -334,7 +240,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       .orderBy(desc(sends.createdAt))
       .limit(RECENT)
       .all();
-    // The monthly edition's sends are a table of their own (ADR 0040).
     const months = await p
       .select({
         id: monthlySends.id,
@@ -346,7 +251,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       .orderBy(desc(monthlySends.createdAt))
       .limit(RECENT)
       .all();
-    // And the wave alerts' (ADR 0041): one per run that queued any.
     const alerts = await p
       .select({ id: alertSends.id, status: alertSends.status, at: alertSends.createdAt })
       .from(alertSends)
@@ -366,7 +270,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         sendId: deliveries.sendId,
         to: sql<number>`count(*)`,
         delivered: sql<number>`sum(CASE WHEN ${deliveries.status} IN ('sent', 'delivered') THEN 1 ELSE 0 END)`,
-        // A claim in flight is stored as failed with error 'sending' (queue.ts): not a failure.
         failed: sql<number>`sum(CASE WHEN ${deliveries.status} = 'failed' AND coalesce(${deliveries.error}, '') <> 'sending' THEN 1 ELSE 0 END)`,
         bounced: sql<number>`sum(CASE WHEN ${deliveries.status} = 'bounced' THEN 1 ELSE 0 END)`,
         retrying: sql<number>`sum(CASE WHEN ${deliveries.status} IN ('failed', 'queued') AND ${deliveries.attempts} < ${max} THEN 1 ELSE 0 END)`,
@@ -444,13 +347,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           passwordSet: (smtp?.password ?? "") !== "",
         },
       };
-      const templates = TEMPLATE_NAMES.map((name) => ({
-        name,
-        fields: [...TEMPLATE_FIELDS[name].fields],
-        required: [...TEMPLATE_FIELDS[name].required],
-      }));
       const p = priv();
-      const empty = { morning: {}, weekly: {} };
       if (p === null) {
         return {
           available: false,
@@ -462,8 +359,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
             recipients: 0,
             held: false,
           },
-          templates,
-          audience: empty,
           delivery,
           sends: [],
           counts: { morning: 0, weekly: 0, pending: 0, paused: 0 },
@@ -471,22 +366,24 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           addLimit: settings.mailAddLimit,
         };
       }
-      // A reader may get both reports (ADR 0040), and then counts in both.
-      const audience: DeskMailView["audience"] = { morning: {}, weekly: {} };
-      for (const edition of ["morning", "weekly"] as const) {
-        const groups = await p
-          .select({
-            lang: subscribers.lang,
-            script: subscribers.script,
-            n: sql<number>`count(*)`,
-          })
-          .from(subscribers)
-          .where(audienceWhere(edition))
-          .groupBy(subscribers.lang, subscribers.script)
-          .all();
-        for (const g of groups) audience[edition][readerLanguage(g)] = Number(g.n);
-      }
-      const total = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
+      const readers = async (edition: "morning" | "weekly") =>
+        Number(
+          (
+            await p
+              .select({ n: sql<number>`count(*)` })
+              .from(subscribers)
+              .where(
+                and(
+                  eq(subscribers.status, "confirmed"),
+                  isNull(subscribers.stoppedAt),
+                  getsReport(edition),
+                ),
+              )
+              .get()
+          )?.n ?? 0,
+        );
+      const morning = await readers("morning");
+      const weekly = await readers("weekly");
       const pending = await p
         .select({ n: sql<number>`count(*)` })
         .from(subscribers)
@@ -509,16 +406,14 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           ...next,
           time: settings.mailSendTime,
           timeZone: settings.timeZone,
-          recipients: total(audience.morning),
+          recipients: morning,
           held: held !== undefined,
         },
-        templates,
-        audience,
         delivery,
         sends: await sendLines(),
         counts: {
-          morning: total(audience.morning),
-          weekly: total(audience.weekly),
+          morning,
+          weekly,
           pending: Number(pending?.n ?? 0),
           paused: Number(paused?.n ?? 0),
         },
@@ -532,15 +427,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       return mail?.html ?? null;
     },
 
-    async mailPreviewDraft(draft, lang) {
-      const settings = await settingsNow();
-      const mail = await writtenEmail({
-        ...sampleBase(settings, language(lang)),
-        content: contentOf(draft),
-      });
-      return mail.html;
-    },
-
     async mailTestEdition(editor, to, lang) {
       const address = normalise(to);
       if (!isAddress(address))
@@ -550,20 +436,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       if (mail === null) return refuse(editor, "mail_test_edition", { kind: "unavailable" });
       const sent = await sendNow(settings, address, mail, {});
       await audit(db, editor, "mail_test_edition", now(), { sent });
-      return sent ? { kind: "ok" } : { kind: "unavailable" };
-    },
-
-    async mailTestDraft(editor, draft, to) {
-      const address = normalise(to);
-      if (!isAddress(address))
-        return refuse(editor, "mail_test", { kind: "invalid", missing: ["to"] });
-      const content = contentOf(draft);
-      const missing = writtenMissing(content);
-      if (missing.length > 0) return refuse(editor, "mail_test", { kind: "invalid", missing });
-      const settings = await settingsNow();
-      const mail = await writtenEmail({ ...sampleBase(settings, "en"), content });
-      const sent = await sendNow(settings, address, mail, {});
-      await audit(db, editor, "mail_test", now(), { template: content.template, sent });
       return sent ? { kind: "ok" } : { kind: "unavailable" };
     },
 
@@ -587,7 +459,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
             createdAt: at,
           })
           .onConflictDoNothing();
-        // A row the run wrote before any reader was queued is held too.
         await deps.mail?.privateDb.run(
           `UPDATE sends SET status = 'held', created_by = ? WHERE kind = ? AND edition_key = ?
            AND status = 'sending' AND NOT EXISTS (SELECT 1 FROM deliveries WHERE send_id = sends.id)`,
@@ -596,7 +467,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           next.day,
         );
       }
-      // On the first of a month the monthly edition of the month before is held too (ADR 0040).
       const month = next.day.endsWith("-01") ? previousMonth(next.day) : null;
       if (month !== null) {
         await p
@@ -629,7 +499,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       const settings = await settingsNow();
       const at = now();
       const next = await targetEdition(at, settings);
-      // The held row goes, so the run queues the edition as usual; the audit log keeps both.
       await p
         .delete(sends)
         .where(
@@ -650,47 +519,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       return { kind: "ok" };
     },
 
-    async mailSend(editor, draft): Promise<DeskMailResult> {
-      const p = priv();
-      if (p === null || deps.mail === null)
-        return refuse(editor, "mail_send", { kind: "unavailable" });
-      const content = contentOf(draft);
-      const missing = writtenMissing(content);
-      if (missing.length > 0) return refuse(editor, "mail_send", { kind: "invalid", missing });
-      const settings = await settingsNow();
-      if (transportFor(settings) === null)
-        return refuse(editor, "mail_send", { kind: "unavailable" });
-      const to = draft.to === "morning" || draft.to === "weekly" ? draft.to : "all";
-      const id = crypto.randomUUID();
-      const at = now();
-      await p.insert(sends).values({
-        id,
-        kind: content.template as (typeof TEMPLATE_NAMES)[number],
-        subject: content.subject,
-        status: "sending",
-        createdBy: editor.id,
-        createdAt: at,
-        content: JSON.stringify(content),
-      });
-      const edition = to === "all" ? sql`` : sql` AND ${getsReport(to)}`;
-      await p.run(sql`INSERT INTO deliveries (send_id, subscriber_id, status, attempts, updated_at)
-        SELECT ${id}, id, 'queued', 0, ${at} FROM subscribers
-        WHERE status = 'confirmed' AND stopped_at IS NULL${edition}`);
-      const queued = await p
-        .select({ n: sql<number>`count(*)` })
-        .from(deliveries)
-        .where(eq(deliveries.sendId, id))
-        .get();
-      await audit(db, editor, "mail_send", at, {
-        send: id,
-        template: content.template,
-        to,
-        recipients: Number(queued?.n ?? 0),
-      });
-      drainSoon(settings);
-      return { kind: "ok" };
-    },
-
     async mailAdd(editor, add: DeskMailAdd): Promise<DeskMailAddResult> {
       const p = priv();
       if (p === null || deps.mail === null)
@@ -699,8 +527,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         return refuse(editor, "mail_add", { kind: "not_asked" });
       const settings = await settingsNow();
       const lines = add.emails.map((e) => e.trim()).filter((e) => e !== "");
-      // Every line is answered: not an address, given twice, already on the list,
-      // added, or over the limit. The limit counts the addresses that would be added.
       const invalid: string[] = [];
       const wanted: string[] = [];
       const repeated: string[] = [];
@@ -720,7 +546,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           .all();
         for (const f of found) onList.add(f.email);
       }
-      // A line given twice is skipped like one already on the list: its first copy answers for it.
       const skipped = [...wanted.filter((e) => onList.has(e)), ...repeated];
       const candidates = wanted.filter((e) => !onList.has(e));
       const fresh = candidates.slice(0, settings.mailAddLimit);
@@ -733,7 +558,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         id: crypto.randomUUID(),
         email,
         ...storedLanguage(lang),
-        // The edition the editor picked, alone (ADR 0040).
         ...reportColumns({
           daily: edition === "morning",
           weekly: edition === "weekly",
@@ -746,7 +570,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         confirmedAt: status === "confirmed" ? at : null,
         tokenKey: newTokenKey(),
       }));
-      // D1 binds at most 100 values a statement: six rows of fifteen values.
       for (let i = 0; i < rows.length; i += 6) {
         await p
           .insert(subscribers)
@@ -762,7 +585,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         edition,
         lang,
       });
-      // "Send each a confirmation email": after the answer, one by one.
       const mail = deps.mail;
       if (status === "pending" && rows.length > 0 && transportFor(settings) !== null) {
         deps.background(
@@ -801,7 +623,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         await audit(db, editor, "mail_delivery", at, { result: result.kind });
       }
       if (result.kind === "saved") {
-        // The subscribe form follows the method: drop the pages that show it.
         await site.purge({ slot: "mail", topicIds: [] }).catch(() => undefined);
       }
       return result;
@@ -816,9 +637,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         return { kind: "no_domain" };
       }
       const base = deps.secret("MAIL_DNS_URL")?.trim() || DNS_URL;
-      // Cloudflare Email Sending puts SPF and DKIM on its bounce subdomain, not
-      // on the domain itself: SPF on cf-bounce.<domain>, DKIM under the selector
-      // cf-bounce. DMARC's relaxed alignment accepts the subdomain.
       const onCloudflare = settings.mailDelivery === "cloudflare";
       const spfName = onCloudflare ? `${CF_BOUNCE}.${domain}` : domain;
       const [root, dmarc] = await Promise.all([
@@ -925,10 +743,8 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         .from(subscribers)
         .where(eq(subscribers.id, id))
         .get();
-      // The deliveries keep their counts for Recent sends; their id no longer leads to an address.
       if (row) {
         await p.delete(subscribers).where(eq(subscribers.id, id));
-        // What they followed goes with them (ADR 0041).
         await p.delete(follows).where(eq(follows.subscriberId, id));
       }
       await audit(db, editor, "mail_delete", at, { deleted: row !== undefined });
@@ -945,7 +761,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         .where(eq(subscribers.id, id))
         .get();
       if (row === undefined) return refuse(editor, "mail_resume", { kind: "missing" });
-      // Only a confirmed reader gets mail: resuming anyone else would promise an email that never comes.
       if (row.stoppedAt === null || row.status !== "confirmed") {
         return refuse(editor, "mail_resume", { kind: "not_paused" });
       }
@@ -964,7 +779,6 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       await audit(db, editor, "mail_export_list", now(), { rows: rows.length });
       const cell = (v: string | number | null) => {
         const raw = v === null ? "" : String(v);
-        // A spreadsheet runs a cell that starts like a formula: a leading quote keeps it text.
         const t = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
         return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
       };

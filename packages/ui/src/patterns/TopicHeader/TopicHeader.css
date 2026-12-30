@@ -1,35 +1,13 @@
-/*
- * The top of the topic page (owner, 2026-12-22;
- * `design/system/components/TopicHeader`). The values are `--topic-*`
- * (`TOPIC` in `src/tokens/supplement.ts`) and the front page's lead's
- * (`--mosaic-*`), so a headline is the same size on both. One column under
- * the two-column breakpoint; from it a news image has a column of its own,
- * with the actions under it. No rule, ground or frame. The markup is
- * `TopicHeader.tsx`.
- */
 @layer patterns {
   .TopicHeader {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4) var(--mosaic-lead-gap);
-    min-width: 0;
     margin-block-start: var(--space-4);
+    min-width: 0;
 
     @media (min-width: 960px) {
-      margin-block-start: var(--space-6);
-
-      &[data-sheet] {
-        margin-block-start: 0;
-      }
-
-      &[data-picture]:not([data-sheet]) {
-        grid-template-columns: minmax(0, 1fr) var(--mosaic-lead-picture);
-        grid-template-rows: auto 1fr;
-
-        & > .TopicHeader-words {
-          grid-row: 1 / span 2;
-        }
-      }
+      margin-block-start: 0;
     }
   }
 
@@ -44,21 +22,6 @@
       max-inline-size: var(--topic-measure);
       margin: 0;
       overflow-wrap: anywhere;
-    }
-  }
-
-  .TopicHeader-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--mosaic-front-title-phone);
-    font-weight: var(--type-headline-lead-weight);
-    line-height: var(--mosaic-front-title-line);
-    letter-spacing: var(--type-headline-2-tracking);
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-
-    @media (min-width: 960px) {
-      font-size: var(--mosaic-front-title);
     }
   }
 
@@ -92,8 +55,6 @@
       font-size: var(--topic-body);
     }
   }
-
-  /* --------------------------------------- who wrote it, and what before */
 
   .TopicHeader-by {
     display: flex;
@@ -130,7 +91,6 @@
     }
   }
 
-  /* Unfolded, the list has the whole line. */
   .TopicHeader-earlier[open] {
     flex-basis: 100%;
   }
@@ -145,8 +105,6 @@
     list-style: none;
     overflow-wrap: anywhere;
   }
-
-  /* ------------------------------------------------------ the news image */
 
   .TopicHeader-picture {
     min-width: 0;
@@ -164,7 +122,6 @@
     background: var(--tint);
   }
 
-  /* Whole in its frame, never cropped (owner, 2026-12-20). */
   .TopicHeader-image {
     position: absolute;
     inset: 0;
@@ -174,7 +131,6 @@
     color: transparent;
   }
 
-  /* An image that fails to load: a block takes the broken-image sign's place (as `NewsImage`). */
   .TopicHeader-image::before {
     content: "";
     display: block;
@@ -196,8 +152,6 @@
     }
   }
 
-  /* --------------------------------------------------------- the actions */
-
   .TopicHeader-actions {
     display: flex;
     flex-wrap: wrap;
@@ -207,7 +161,6 @@
     min-width: 0;
   }
 
-  /* Save image: on phones only. */
   .TopicHeader-save {
     display: inline-flex;
 

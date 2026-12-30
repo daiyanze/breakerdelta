@@ -1,28 +1,10 @@
-/**
- * `@bd/ui/build` (ADR 0020, section 11): the files the browser loads from
- * `/client/`: `ui.css`, `dicranum.css` (ADR 0046), the Chinese and Japanese pages' font faces
- * (`fonts-zh.css`, `fonts-ja.css`, #147), the loader, one module per `*.island.tsx` and their
- * shared chunks (dicranum). The only area of `@bd/ui` that may use a Bun API.
- *
- * - Local, from source: the site's local adapter calls `buildClient()` at
- *   start and serves the files from memory.
- * - The executable: `build:local` writes them with
- *   `packages/ui/scripts/write-client.ts` and embeds the folder.
- * - Cloudflare: wrangler's build command writes them to
- *   `apps/web/public/client/`.
- *
- * The build's root is the package folder (`packages/ui`), not the working directory, so the
- * chunk names do not change with where it is run from.
- */
 import { basename, join } from "node:path";
 import { cjkFontsCss, dicranumCss, uiCss } from "../styles/index.ts";
 import { CJK_LANGUAGES } from "../tokens/index.ts";
 
 export interface ClientFile {
-  /** Under `/client/`: "ui.css", "loader.js", "ThemeSwitch.island.js", "chunk-ab12.js". */
   path: string;
   type: "text/css; charset=utf-8" | "text/javascript; charset=utf-8";
-  /** ArrayBuffer-backed, so the DOM's `BodyInit` takes it. */
   body: Uint8Array<ArrayBuffer>;
 }
 
@@ -30,7 +12,6 @@ const SRC = join(import.meta.dir, "..");
 export const LOADER = join(SRC, "runtime", "loader.ts");
 const ISLAND_FILE = /^([A-Z][A-Za-z0-9]*)\.island\.tsx$/;
 
-/** Every `*.island.tsx` under `src`, sorted, as absolute paths. */
 export async function islandFiles(): Promise<string[]> {
   const found: string[] = [];
   for await (const path of new Bun.Glob("**/*.island.tsx").scan({ cwd: SRC, absolute: true })) {
@@ -42,7 +23,6 @@ export async function islandFiles(): Promise<string[]> {
   return found.sort();
 }
 
-/** The loader and the islands, bundled for the browser with their shared chunks. */
 async function scripts(): Promise<ClientFile[]> {
   const result = await Bun.build({
     entrypoints: [LOADER, ...(await islandFiles())],
@@ -50,11 +30,8 @@ async function scripts(): Promise<ClientFile[]> {
     target: "browser",
     format: "esm",
     splitting: true,
-    // No preload helper: with one, the loader would import a chunk up front,
-    // and a page without an island loads the loader alone.
     modulePreload: false,
     minify: true,
-    // dicranum's production build: its messages are numbers (ADR 0046)
     conditions: ["production"],
     naming: { entry: "[name].[ext]", chunk: "chunk-[hash].[ext]" },
   });
@@ -76,13 +53,6 @@ async function scripts(): Promise<ClientFile[]> {
 
 const CHUNK = /^chunk-([a-z0-9]+)\.js$/;
 
-/**
- * Bun's chunk hashes change with the working directory (Bun 1.4.2), though
- * their bytes do not. Each chunk is renamed after a hash of its own text,
- * once the ids of the chunks it imports are renamed in it, so the names
- * depend on the sources alone. Bun's id is replaced everywhere it appears:
- * the file names in imports and the ids in the loader's preload table.
- */
 function renameChunks(texts: Map<string, string>): Map<string, string> {
   const pending = new Set<string>();
   for (const path of texts.keys()) {

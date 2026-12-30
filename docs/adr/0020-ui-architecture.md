@@ -388,10 +388,10 @@ export function fontFaceCss(base: string): string;
 
 ### 6. Strings
 
-Components take their text as props. String tables live in `apps/web`, one
-per language; a missing key fails CI (#107). The desk's strings come from
-`design/strings`. An email template takes its text in its data, like any
-component; the tables for emails live with the caller, `apps/pipeline`.
+Components take their text as props. String tables live in `apps/web`, one per
+language; a missing key fails CI (#107). An email template takes its text in
+its data, like any component; the tables for emails live with the caller,
+`apps/pipeline`.
 
 ### 7. Emails
 
@@ -634,3 +634,11 @@ owner; do not patch around it.
   `typecheck` scripts, root `package.json` scripts, `.gitignore` and
   `scripts/check-deps.ts` change; all are part of how `bun run check` works
   (`docs/development.md`, "The gate here"). Each issue names its own.
+
+## Amendment, 2026-12-30: no catalog, no specs
+
+The owner chose to delete the internal UI tools. `@bd/ui/catalog`,
+`/_catalog`, the screenshot comparison (`bun run ui:screens`) and each
+component's `SPEC.md` are gone, with the checks that required them. A
+`<Name>.states.tsx` stays only where a component's test takes its props from
+it. The 44px control rule (section 12) now reads the components' source.

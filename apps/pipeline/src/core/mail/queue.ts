@@ -1,26 +1,3 @@
-/**
- * The send queue (#157, ADR 0012), on the private database's `sends` and
- * `deliveries` (#18). Whatever the delivery method, the list and its
- * records stay the same, so changing the method needs no migration.
- *
- * - `queueEdition` writes one `sends` row per edition and day, and one
- *   `deliveries` row per reader on that edition's list then, all in one
- *   statement. Later calls that day add nobody: a reader who joins the
- *   list later gets the next edition, not a late copy. `sends_edition`
- *   (kind, edition key) is unique and `deliveries` is keyed by (send, subscriber), so the same
- *   edition never reaches a person twice, however often a run repeats.
- * - `drain` sends what is due in batches of `mailBatchSize`, one transport
- *   (one SMTP connection) per batch. A message refused for now is left
- *   `failed` with its attempt count and tried again by the next drain, up
- *   to `mailMaxAttempts`; a bounce counts toward `bounces_in_a_row`, and at
- *   `mailBouncesToStop` the address is stopped (`stopped_at`) and gets no
- *   more mail. A delivery resets the count.
- * - A send whose deliveries are all settled is `sent`. Its rows are what
- *   the desk's Recent sends reads (#156): counts, no addresses.
- *
- * Errors are the transport's short codes; no address is stored in them.
- * Nothing here logs an address.
- */
 import type { Settings } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
 import type { Database, MailOutcome, MailTransport, OutgoingMail } from "@bd/ports";
@@ -43,16 +20,8 @@ export type QueueSettings = Pick<
 > &
   Partial<Pick<Settings, "mailSendingLeaseMinutes">>;
 
-/**
- * The mark of a message a drain has claimed and is sending (#156). The
- * table's statuses are fixed (`deliveries_status`), so a claim is a failed
- * try in progress: `failed`, its attempt counted, `error` = this mark, and
- * `updated_at` the moment of the claim. Another drain leaves it alone for
- * `mailSendingLeaseMinutes`, then retries it as a failed try.
- */
 export const SENDING = "sending";
 
-/** One reader as the renderer needs them: never logged. */
 export interface QueuedReader {
   id: string;
   email: string;
@@ -60,22 +29,16 @@ export interface QueuedReader {
   edition: string;
   tokenKey: string;
   addedVia: string;
-  /** The editor who added them by hand (#156); null when they used the form. */
   addedBy: string | null;
-  /** True when nothing has reached them yet: their first email (#156). */
   first: boolean;
 }
 
-/** The send a message belongs to. `content` is a hand-written email's words (#156). */
 export interface QueuedSend {
-  /** The send's id: an alert email reads its items by it (ADR 0041). */
   id: string;
   kind: string;
   editionKey: string | null;
-  content: string | null;
 }
 
-/** One message for one reader of one send, written by the edition's renderer. */
 export type RenderMail = (
   reader: QueuedReader,
   send: QueuedSend,
@@ -88,12 +51,6 @@ export interface DrainResult {
   stopped: number;
 }
 
-/**
- * Queues one edition for its readers: confirmed, not stopped, who get that
- * report (`getsReport`: the reader's own pick, or their old `edition` on a
- * row from before ADR 0040). A second call for the same edition and day adds nobody, unless
- * the first stopped before it wrote any reader.
- */
 export async function queueEdition(
   database: Database,
   kind: EditionKind,
@@ -118,8 +75,6 @@ export async function queueEdition(
     .where(eq(deliveries.sendId, send.id))
     .get();
   if ((written?.n ?? 0) > 0) return { sendId: send.id, queued: 0 };
-  // Every reader in one statement, so a call never writes half the list: the
-  // next one sees rows (and adds nobody) or none (and writes them all).
   await db.run(sql`INSERT INTO deliveries (send_id, subscriber_id, status, attempts, updated_at)
     SELECT ${send.id}, id, 'queued', 0, ${now} FROM subscribers
     WHERE status = 'confirmed' AND ${getsReport(kind)} AND stopped_at IS NULL
@@ -132,11 +87,6 @@ export async function queueEdition(
   return { sendId: send.id, queued: after?.n ?? 0 };
 }
 
-/**
- * Queues the monthly edition of `period` ("2026-11", ADR 0040) for the
- * readers who picked it: as `queueEdition`, on `monthly_sends`, its own
- * table. A second call for the same month adds nobody.
- */
 export async function queueMonthly(
   database: Database,
   period: string,
@@ -170,7 +120,6 @@ export async function queueMonthly(
   return { sendId: send.id, queued: await count() };
 }
 
-/** Whether the month's monthly edition is decided: queued, sent or held. */
 export async function monthlyDecided(database: Database, period: string): Promise<boolean> {
   const db = drizzleOver(database);
   const row = await db
@@ -181,7 +130,6 @@ export async function monthlyDecided(database: Database, period: string): Promis
   return row !== undefined;
 }
 
-/** Records a month with no wave in it as held (#83): it goes to nobody. */
 export async function holdEmptyMonth(
   database: Database,
   period: string,
@@ -200,7 +148,6 @@ export async function holdEmptyMonth(
     .onConflictDoNothing();
 }
 
-/** Whether the edition of that day already has its send row (queued, sent or held). */
 export async function editionDecided(
   database: Database,
   kind: EditionKind,
@@ -215,10 +162,6 @@ export async function editionDecided(
   return row !== undefined;
 }
 
-/**
- * Records an edition with nothing in it (#83) as held by the pipeline, with
- * no delivery: later runs that day find it decided and send nothing.
- */
 export async function holdEmptyEdition(
   database: Database,
   kind: EditionKind,
@@ -239,7 +182,6 @@ export async function holdEmptyEdition(
     .onConflictDoNothing();
 }
 
-/** Sends what is due: queued, or failed with tries left, of a send still sending. */
 export async function drain(
   database: Database,
   deps: {
@@ -254,8 +196,6 @@ export async function drain(
   const { settings } = deps;
   const result: DrainResult = { sent: 0, bounced: 0, failed: 0, stopped: 0 };
   const leaseEnds = deps.now() - (settings.mailSendingLeaseMinutes ?? 15) * 60_000;
-  // A message still to send: queued, or failed with tries left and not one
-  // another drain is sending now.
   const pending = () =>
     or(
       eq(deliveries.status, "queued"),
@@ -272,14 +212,12 @@ export async function drain(
       attempts: deliveries.attempts,
       kind: sends.kind,
       editionKey: sends.editionKey,
-      content: sends.content,
       createdAt: sends.createdAt,
     })
     .from(deliveries)
     .innerJoin(sends, eq(sends.id, deliveries.sendId))
     .where(and(eq(sends.status, "sending"), pending()))
     .all();
-  // The monthly edition's sends are a table of their own (ADR 0040).
   const months = await db
     .select({
       sendId: deliveries.sendId,
@@ -292,7 +230,6 @@ export async function drain(
     .innerJoin(monthlySends, eq(monthlySends.id, deliveries.sendId))
     .where(and(eq(monthlySends.status, "sending"), pending()))
     .all();
-  // So are the wave alerts' (ADR 0041).
   const alerts = await db
     .select({
       sendId: deliveries.sendId,
@@ -306,12 +243,11 @@ export async function drain(
     .all();
   const due = [
     ...editions,
-    ...months.map((m) => ({ ...m, kind: "monthly", content: null as string | null })),
+    ...months.map((m) => ({ ...m, kind: "monthly" })),
     ...alerts.map((a) => ({
       ...a,
       kind: "alert",
       editionKey: null as string | null,
-      content: null as string | null,
     })),
   ].sort(
     (a, b) =>
@@ -347,7 +283,6 @@ export async function drain(
           .all()
       ).map((r) => [r.id, r]),
     );
-    // Readers something already reached: the rest get their first email.
     const reached = new Set(
       (
         await db
@@ -370,16 +305,10 @@ export async function drain(
       for (const d of batch) {
         const reader = readers.get(d.subscriberId);
         if (!reader || reader.status !== "confirmed" || reader.stoppedAt !== null) {
-          // Unsubscribed or stopped since it was queued: never sent, never retried.
           await settle(d, "failed", settings.mailMaxAttempts, "no longer subscribed");
           result.failed += 1;
           continue;
         }
-        // Claimed before it is sent, so two drains at once (a run's and the
-        // desk's, #156) never send the same message twice: the claim is one
-        // compare-and-set on the row as this drain read it (its attempt
-        // count), and it marks the row as being sent, so a drain that reads
-        // it after the claim does not pick it up while the lease runs.
         const claim = await database.run(
           `UPDATE deliveries SET attempts = attempts + 1, status = 'failed', error = ?, updated_at = ?
            WHERE send_id = ? AND subscriber_id = ? AND attempts = ?
@@ -408,7 +337,7 @@ export async function drain(
               addedBy: reader.addedBy,
               first: !reached.has(reader.id),
             },
-            { id: d.sendId, kind: d.kind, editionKey: d.editionKey, content: d.content },
+            { id: d.sendId, kind: d.kind, editionKey: d.editionKey },
           );
           outcome = await transport.send({ ...message, from: deps.from, to: reader.email });
         } catch {
@@ -448,7 +377,6 @@ export async function drain(
     }
   }
 
-  // A send with nothing left to try is done.
   const left = async (sendId: string) =>
     (
       await db

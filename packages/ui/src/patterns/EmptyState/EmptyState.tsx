@@ -1,37 +1,14 @@
 /** @jsxImportSource dicranum */
-/**
- * The empty state (#137, `design/system/components/EmptyState`, boards 17
- * to 19): one paragraph in the content area where a page has nothing to
- * show yet: an italic title that says what is missing, a sentence that says
- * when it will arrive, and at most one button for what can be done now. The
- * props hold one action at most, so a second button cannot be passed. The
- * README allows one drawing per case: the first run's is the calm sea at
- * sunrise of boards 17 and 18, under the paragraph across the content
- * width. The page passes finished text and a ready href. Styles:
- * `EmptyState.css`.
- */
 import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 
 export interface EmptyStateProps {
-  /** What is missing, as a short sentence: "No waves yet." An `h2`. */
   title: string;
-  /** When it will arrive and why it is not here yet. */
   text: string;
-  /** The one thing a reader can do now, a link; left out when there is nothing to do. */
   action?: { href: string; label: string };
-  /**
-   * The accessible name of the sunrise drawing (boards 17 and 18), for the
-   * first run only; without it there is no drawing.
-   */
   sunrise?: string;
 }
 
-/**
- * A calm sea at sunrise with a small sailboat (boards 17 and 18): flat
- * colour with `ink` outlines, the board's shapes and line widths. It does
- * not move: the board gives it no motion.
- */
 function Sunrise(props: { label: string }): JSX.Element {
   return (
     <svg class="EmptyState-sunrise" viewBox="0 0 1216 230" role="img" aria-label={props.label}>

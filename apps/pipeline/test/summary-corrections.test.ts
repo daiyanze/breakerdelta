@@ -6,7 +6,6 @@ import { migratedDatabase, NOW } from "./helpers.ts";
 const editor: DeskEditor = { id: "a@example.org", method: "access" };
 const other: DeskEditor = { id: "b@example.org", method: "access" };
 
-/** One wave with two published versions, a discarded attempt and its prediction. */
 function setup(site?: SiteCache) {
   const { sqlite, db } = migratedDatabase();
   sqlite.run(
@@ -101,7 +100,6 @@ describe("withdraw and correct a summary (#78)", () => {
       ],
     ]);
     expect(purges.map((p) => p.topicIds)).toEqual([["t1"]]);
-    // Append-only: no summary and no prediction changed (invariants 4 and 5, ADR 0006).
     expect(s.summaries()).toEqual(summariesBefore);
     expect(s.predictions()).toEqual(predictionsBefore);
   });

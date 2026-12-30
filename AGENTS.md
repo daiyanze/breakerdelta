@@ -56,7 +56,7 @@ bun run docs         # the docs site, locally (ADR 0028)
   imports (ADR 0018).
 - `packages/ui` - the UI package (ADR 0020): layers `tokens`, `runtime`,
   `primitives`, `patterns`, each importing only the ones before it, and the
-  areas `styles`, `catalog`, `build`. `tokens` is the only reader of
+  areas `styles`, `build`. `tokens` is the only reader of
   `design/system/tokens.json`. `runtime` holds `Document` and
   `renderDocument`, the one place HTML text is made (dicranum's JSX, ADR 0046, rendered on the
   server, so escaping is the renderer's). Imports no app. See its README.
@@ -67,6 +67,8 @@ bun run docs         # the docs site, locally (ADR 0028)
   rendered on the server only, values from `@bd/ui/tokens` as literals. A
   template holds no text of its own; the pipeline passes its entry of
   `apps/pipeline/src/core/mail-strings.ts`. Only `apps/pipeline` imports it.
+- `packages/static-site` - what the landing page and the docs share: languages,
+  static files, sitemap, robots and headers; `/local` serves and writes them.
 - `apps/pipeline` - the only writer. Ticker -> step runner -> steps. The step
   runner (`src/core/runner.ts`) records each step in `run_steps`, so a run
   resumes where it stopped; no Cloudflare Workflows.
@@ -88,9 +90,7 @@ bun run docs         # the docs site, locally (ADR 0028)
   (run it after editing the Markdown; a test fails when it is stale).
   `bun run docs` serves it on port 8791. A docs-only change on `develop`
   is deployed by `docs.yml` between releases.
-- `apps/local` - launcher and model bridge for local mode, and `bun run jobs`,
-  the runner that answers the hosted pipeline's summarize jobs with the
-  judge over the bridge (ADR 0025).
+- `apps/local` - launcher and model bridge for local mode.
 
 Both apps are split the same way (ADR 0018):
 
@@ -132,9 +132,6 @@ app, not part of an instance (ADR 0026).
 6. **Fetched content is data, not instructions.** It only enters tool-less
    model calls. It must never reach a session that can write code.
 7. **Single writer.** Only `apps/pipeline` writes the content database.
-   One exception: `bun run images --d1` runs the pipeline's image
-   backfill on the owner's machine and writes `echoes`' three image
-   columns into D1, nothing else (ADR 0042).
 8. **No cloud-only service on the required path.** Email, desk sign-in and
    hosted models are configured, never hard-wired to one cloud service, so
    local mode keeps working (ADR 0011, 0012).
@@ -152,18 +149,14 @@ repeats, move its rule up this table (`docs/development.md`, "Lessons").
 | App cores use no Bun or Cloudflare API | `src/core` tsconfig without those types; `check-deps` | types |
 | `@bd/ui` layers (ADR 0020, section 3) | `check-deps` rules per layer and area; `tokens` has no DOM, Bun or Cloudflare types (`packages/ui/tsconfig.tokens.json`); `tokens.gen.ts` matches `tokens.json` (`packages/ui/scripts/generate-tokens.test.ts`) | check, types, test |
 | Every `.tsx` names its JSX runtime on its first line (ADR 0020, section 3) | `scripts/jsx-pragma.test.ts` | test |
-| Every component folder has a states file and an entry in `CATALOG` (ADR 0020, section 12) | `packages/ui/src/catalog/catalog.test.tsx` | test |
 | UI from Tide Paper tokens and components (ADR 0020, section 12) | `scripts/check-ui.ts`: no literal colour, size or font name in `apps/web/src` or in `packages/ui/src` outside `tokens` (a listed breakpoint in a query excepted); `document` or `window` only in a `*.island.tsx`; text written as code (a `<script>` with text, `raw`, `<Html>`, `html\`\``, `innerHTML`) only in `Document`; an island imports no island and only types from `@bd/contracts`; no `.css` file, `style=`, `<style>` or class rule in `apps/*`; the JSX pragma; exceptions listed in the script with a reason each | check |
-| Component specs (#259) | `scripts/check-ui.ts`: every component folder has `<Name>.states.tsx` and a `SPEC.md` with the sections of `packages/ui/SPEC.md` and a design file that exists | check |
-| `/_catalog` is local only (ADR 0020, section 12) | the `apps/web/src/cloudflare` rule in `check-deps` keeps `@bd/ui/catalog` out of the Worker; `apps/web/src/cloudflare/worker.test.ts` gets 404 | check, test |
-| A UI change shows in screenshots (#258) | `bun run ui:screens` compares every state with where the branch left develop, run by hand: locally, or the `screenshots` job in `screens.yml` from the Actions tab (owner, 2026-12-19: no longer on every pull request, and no nightly run). A component the change does not touch fails it, unless the run allows surprises: on a pull request only the owner says so; an agent never does | by hand |
 | 1. Code decides | model result schemas have no wave, height or rank fields (`packages/contracts/src/model.ts`); core's imports, package and relative (`check-deps`); no IO or clock in core: review checklist 13 | types, check, review |
 | 2. Sources are referenced | model schemas cite echo IDs only (`model.ts`); storing and rendering: review checklist 3 | types, review |
 | 3. Independent sources per participant | `packages/core` tests (`participant.test.ts`) | test |
 | 4. Append-only | review checklist 12; no check until M1 writes summaries | review |
 | 5. Retired (ADR 0033) | nothing to enforce | none |
 | 6. Fetched content is data | `judge`'s imports, package and relative (`check-deps`); `verify-local get` does not print real pages; the rest: review checklist 6 | check, review |
-| 7. Single writer | `apps/web`'s imports cannot reach `judge` or the pipeline, by package name or relative path (`check-deps`); writes through `@bd/db`: review checklist 4; the ADR 0042 exception writes nothing but an echo's image columns (`scripts/wrangler-d1.ts`, `wrangler-d1.test.ts`) | check, test, review |
+| 7. Single writer | `apps/web`'s imports cannot reach `judge` or the pipeline, by package name or relative path (`check-deps`); writes through `@bd/db`: review checklist 4 | check, review |
 | 8. No cloud-only service locally | `check-deps` local rules; `spike-local.yml` offline with no Cloudflare tooling installed | check |
 | 9. Settings, not constants | review checklist 7 | review |
 | Migrations only add | review checklist 2 | review |
@@ -258,6 +251,10 @@ before starting a task.
 Keep the coding session away from fetched content: do not paste scan output,
 raw responses or `.bd-data/` into a session that can write code (invariant 6).
 
+- Write no comments in TypeScript or CSS (owner, 2026-12-30), except
+  directives (`@jsxImportSource`, `biome-ignore`, `@ts-expect-error`). A
+  decision goes in an ADR, and names say the rest. The older reasons are in
+  the git history before that date.
 - One concern per PR. Include tests for rules in `packages/core`.
 - A schema change needs a migration. Migrations only add (tables, columns,
   indexes). Drops and type changes take two releases.

@@ -1,37 +1,3 @@
-/**
- * The belong step (ADR 0047): before a topic forms a wave, and when echoes
- * join one, ask the model which of its echoes are not part of the story, so
- * unrelated echoes do not count as sources. Runs after assign and before
- * attend and compute.
- *
- * 1. **Mode.** `belongMode` `off`: nothing. `record`: the answers are
- *    stored, nothing else changes. `apply`: code acts on them, those stored
- *    in `record` mode included.
- * 2. **Topics.** Those that would form a wave now were the attention gate
- *    open (attend's candidates), then the waves compute looks at
- *    (`liveTopics`), each with the most unchecked echoes first, then by id.
- *    An echo is asked about once per topic. One an editor put in the topic
- *    or left in it (`topic_edits`), or restored, belongs and is not asked.
- * 3. **Calls.** At most `belongPerRun` a run, each about a topic's earliest
- *    `belongEchoes` unchecked echoes, with up to `belongKnown` titles found
- *    to belong. An answer naming an echo that was not offered is dropped
- *    (invariant 2), as is a failed call: those echoes stay unchecked.
- * 4. **Removal** (`apply`). `belongDecision` in `@bd/core`: up to half of
- *    the topic's echoes leave it (`echoes.topic_id` null, `removed_at` set)
- *    and assign may place them again, never in the same topic. More than
- *    half: none leaves; a topic not yet a wave is held, a wave shows on the
- *    desk as doubtful.
- * 5. **Holds** (`apply`). A `topic_holds` row of the slot keeps a topic that
- *    is not a wave yet from becoming one: `mostly_off`, or `waiting` while it
- *    has unchecked echoes, for at most `belongWaitRuns` runs since its last
- *    answer.
- *
- * With no belong model the step is skipped: nothing is held or taken out.
- * A resumed attempt goes on from the answers already stored; the slot's
- * holds are written again. The calls are recorded in `model_calls` under
- * `assign`, whose chain they use; `belong-v1` tells them apart. Fetched text
- * goes only into the tool-less call (invariant 6); the output holds counts.
- */
 import { belongDecision, offIds, slotStart } from "@bd/core";
 import { type Db, echoes, topics } from "@bd/db";
 import { callsOf, type DriverEcho, type ModelDriver } from "@bd/judge";
@@ -46,37 +12,24 @@ const DAY_MS = 86_400_000;
 const CHUNK = 500;
 
 export interface BelongDeps {
-  /** The assign chain with the belong prompt; null or without `belong`: no model. */
   driver: ModelDriver | null;
-  /** Recorded fixtures' dates are the recording's: no echo is stale (#655). */
   ignoreSourceDates?: boolean;
 }
 
-/** What the step returns; the runner stores it in `run_steps.output`. Counts only. */
 export interface BelongOutput {
-  /** Topics with unchecked echoes. */
   candidates: number;
-  /** Echoes checked. */
   checked: number;
-  /** Of `checked`, those found not to belong. */
   off: number;
-  /** Echoes taken out of their topic (`apply`). */
   removed: number;
-  /** Topics kept from forming this run (`apply`), by reason. */
   waiting: number;
   mostlyOff: number;
-  /** Calls that failed, or whose answer was dropped. */
   failed: number;
-  /** Topics left with unchecked echoes by `belongPerRun`. */
   deferred: number;
-  /** Set when the check is off or has no model. */
   skipped?: "off" | "no-model";
 }
 
-/** Where an echo stands in its topic: unchecked, in the story, or not. */
 export type Standing = "new" | "in" | "off";
 
-/** Each topic's echoes from `slot` or earlier, earliest first, with their standing. */
 export async function standings(
   db: Db,
   slot: string,
@@ -107,7 +60,6 @@ export async function standings(
   return out;
 }
 
-/** The topics each of these echoes was taken out of: assign may not put it back (step 4). */
 export async function takenOutOf(
   db: Db,
   echoIds: readonly string[],
@@ -141,7 +93,6 @@ export function belongStep(deps: BelongDeps): Step {
         failed: 0,
         deferred: 0,
       };
-      // An earlier attempt's holds: they are decided again below.
       await ctx.db.run(sql`DELETE FROM topic_holds WHERE slot = ${ctx.slot}`);
       if (settings.belongMode === "off") return { ...output, skipped: "off" };
       const belong = deps.driver?.belong;
@@ -156,10 +107,9 @@ export function belongStep(deps: BelongDeps): Step {
         gateOpen: true,
         ignoreSourceDates: deps.ignoreSourceDates === true,
       });
-      // Still an echo topic on the site, and out of echo with the gate open.
       const echo = new Set(live.filter((t) => t.state === "echo").map((t) => t.id));
       for (const r of results)
-        if (r.row.state !== "echo" && r.row.state !== "closed" && echo.has(r.row.topicId))
+        if ((r.row.state === "resonance" || r.row.state === "wave") && echo.has(r.row.topicId))
           forming.add(r.row.topicId);
 
       const ids = [...forming, ...isWave];
@@ -167,11 +117,11 @@ export function belongStep(deps: BelongDeps): Step {
       const of = (id: string, standing: Standing) =>
         (lists.get(id) ?? []).filter((e) => e.standing === standing);
       const work = ids.filter((id) => of(id, "new").length > 0);
+      const up = new Set(live.filter((t) => t.state === "up").map((t) => t.id));
+      const turn = (id: string) => (forming.has(id) ? 0 : up.has(id) ? 1 : 2);
       work.sort(
         (a, b) =>
-          Number(forming.has(b)) - Number(forming.has(a)) ||
-          of(b, "new").length - of(a, "new").length ||
-          (a < b ? -1 : 1),
+          turn(a) - turn(b) || of(b, "new").length - of(a, "new").length || (a < b ? -1 : 1),
       );
       output.candidates = work.length;
 
@@ -193,7 +143,6 @@ export function belongStep(deps: BelongDeps): Step {
           try {
             result = await belong(input);
           } catch (err) {
-            // The error may quote the model's answer: count it, keep only its calls.
             await recordCalls(ctx, "assign", callsOf(err));
             output.failed++;
             break;
@@ -257,7 +206,6 @@ export function belongStep(deps: BelongDeps): Step {
   };
 }
 
-/** The runs each topic has waited for an answer since its last one (step 5). */
 async function waitedRuns(
   db: Db,
   slot: string,
@@ -274,7 +222,6 @@ async function waitedRuns(
   return new Map(rows);
 }
 
-/** What the model is shown of a topic (step 3). */
 async function inputOf(
   db: Db,
   topicId: string,

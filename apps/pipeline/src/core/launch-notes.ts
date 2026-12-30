@@ -1,33 +1,3 @@
-/**
- * The launch-notes step (ADR 0045; owner, 2026-12-21, "做"): one line on
- * what each new launch (新品) is and how to try it. The lane lists launches
- * by their source's own title, which often says little; the line says what
- * the thing is.
- *
- * 1. **Off.** With `launchNotesPerRun` 0, or no launch model (no
- *    summarize chain, or no launch prompt), the step is skipped. The job
- *    queue (ADR 0025) does not answer it.
- * 2. **Which.** The lane of the site's latest board (`Edition.launches`,
- *    as code ranked it; this run's own shows once the run is done, so a
- *    launch gets its line a run after it first shows), those with no line yet, in the lane's order, at most
- *    `launchNotesPerRun`. A launch the model leaves out is asked again at
- *    the next run while it is on the lane (`launchHours`).
- * 3. **Input.** Each by a ref (`l1`, `l2`, ...): its source's own title,
- *    its fetch group's name and its excerpt cut to `EXCERPT_CHARS`. No id,
- *    address, height, rank or count (invariants 1 and 2).
- * 4. **Checks** (`validateLaunchNotes`). A ref it was not given or named
- *    twice, a note without every language asked, or a text with an
- *    address its title and excerpt do not hold, or with markup, is
- *    dropped; the rest stand.
- * 5. **Write.** New rows in `launch_notes`, one per launch and language,
- *    under the slot of the board it was asked from, so the site shows it
- *    at once; the Traditional Chinese with the Simplified (ADR 0032). Rows are only
- *    added (invariant 4).
- *
- * The calls are recorded in `model_calls` under the task `summarize`, whose
- * chain they use; their prompt version (`LAUNCH_VERSION`) tells them apart.
- * The output holds counts only (invariant 6).
- */
 import type { Language, Launch, LaunchNoteResult } from "@bd/contracts";
 import { launchNotes } from "@bd/db";
 import { callsOf, type LaunchNoteInput, type ModelDriver } from "@bd/judge";
@@ -41,21 +11,16 @@ import { modelLanguages } from "./summarize.ts";
 import { withTraditional } from "./traditional.ts";
 import { recordCalls } from "./usage.ts";
 
-/** The most of a launch's excerpt the model is given. */
 export const EXCERPT_CHARS = 400;
 
-/** Rows a statement: 8 columns each, under D1's 100 bound parameters. */
 const INSERT_ROWS = 10;
 
 export interface LaunchNotesDeps {
-  /** The summarize chain with the launch prompt; null or without `launch`: no model. */
   driver: ModelDriver | null;
-  /** The content database, for the read queries; null: the step is skipped. */
   db: Database | null;
 }
 
 export interface LaunchNotesOutput {
-  /** Launches asked about, given a line, and left without one. */
   asked: number;
   written: number;
   dropped: number;
@@ -63,7 +28,6 @@ export interface LaunchNotesOutput {
   skipped?: "off" | "no-model" | "none";
 }
 
-/** A launch as offered, with the ref the answer names it by. */
 export interface OfferedLaunch {
   ref: string;
   id: string;
@@ -72,13 +36,6 @@ export interface OfferedLaunch {
   excerpt?: string;
 }
 
-/**
- * The lines code accepts from an answer, by echo id, each with one text
- * per language asked: an offered ref, named once, every language asked
- * and no other, each text naming no address its launch's title and
- * excerpt do not hold, and holding no markup. Pure; exported for tests
- * and the eval.
- */
 export function validateLaunchNotes(
   answer: LaunchNoteResult,
   offered: readonly Pick<OfferedLaunch, "ref" | "id" | "title" | "excerpt">[],
@@ -112,7 +69,6 @@ export function validateLaunchNotes(
   return out;
 }
 
-/** The call's input from the offered launches. Pure; exported for tests. */
 export function launchInput(
   offered: readonly OfferedLaunch[],
   languages: LaunchNoteInput["languages"],
@@ -128,7 +84,6 @@ export function launchInput(
   };
 }
 
-/** The launches of the lane still without a line, in its order, at most `limit`. Pure. */
 export function wanting(launches: readonly Launch[], limit: number): Launch[] {
   return launches.filter((l) => l.notes.length === 0).slice(0, limit);
 }
@@ -149,7 +104,6 @@ export function launchNotesStep(deps: LaunchNotesDeps): Step {
         clock: { now: () => nowMs },
         writerOutsideSettings: false,
       });
-      // The site's latest board: this run's own shows once the run is done.
       const edition = await queries.edition();
       const todo = wanting(edition?.launches ?? [], settings.launchNotesPerRun);
       if (edition === null || todo.length === 0) return { ...output, skipped: "none" };
@@ -178,7 +132,6 @@ export function launchNotesStep(deps: LaunchNotesDeps): Step {
       try {
         result = await launch(launchInput(offered, languages));
       } catch (err) {
-        // The error may quote the model's answer: count it, keep only its calls.
         await recordCalls(ctx, "summarize", callsOf(err));
         return { ...output, failed: 1 };
       }
@@ -188,7 +141,6 @@ export function launchNotesStep(deps: LaunchNotesDeps): Step {
         withTraditional(texts).map((t) => ({
           echoId,
           lang: t.lang as string,
-          // The board it was asked from: the site shows it with that board on.
           slot: board,
           text: t.text,
           writer: result.provider,
@@ -197,8 +149,6 @@ export function launchNotesStep(deps: LaunchNotesDeps): Step {
           createdAt: nowMs,
         })),
       );
-      // A few rows a statement, under D1's bound parameters; a retried
-      // attempt of this slot keeps the rows it wrote.
       for (let i = 0; i < rows.length; i += INSERT_ROWS)
         await ctx.db
           .insert(launchNotes)

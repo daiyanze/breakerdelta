@@ -50,25 +50,9 @@ in `features/`; start from `features/README.md`.
 ## A UI change
 
 A change to a component in `packages/ui`, or to a page, is verified by
-opening `/_catalog` and the pages that use the component, in a browser,
-on the site `up` started (`features/catalog.md`). `/_catalog` shows every
-component in every state it declares, in one theme and one language per
-page, with links to the others. Then run the screenshot check:
-
-```sh
-bun run ui:browser      # once: downloads headless Chromium
-bun run ui:screens      # this checkout against where the branch left develop
-```
-
-No picture is committed: the run takes both commits' pictures on the same
-machine, compares every state, and prints one line per component that
-differs. Before, after and a diff of each state are in `.ui-screens/`, and in
-the `ui-screens` artifact of the `screenshots` job, which runs only when
-started by hand from the Actions tab (`screens.yml`). A component the change
-touches may differ, and a new state has nothing to compare with; a component
-it does not touch fails the run. When that is meant, the owner says so (the
-job's `allow_surprises` input, or `--allow-surprises` locally). An agent
-does not.
+opening the pages that use the component, in a browser, on the site `up`
+started: both themes, 1440 and 390 wide, and every language when it holds
+text.
 
 ## Evidence
 

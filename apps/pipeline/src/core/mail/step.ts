@@ -1,23 +1,3 @@
-/**
- * The mail step (#157, #83; ADR 0012, 0018): a step of every run, after
- * publish. It does nothing while mail is off: `mailDelivery` "off" (the
- * default), a method whose credentials are not set, no sender address, or
- * an adapter with no private database (Cloudflare, until bd-private
- * exists).
- *
- * Otherwise, at the first run at or after `mailSendTime` in `timeZone`, it
- * queues the day's morning edition, on Mondays the weekly one too, and on
- * the first of a month the monthly one (ADR 0040), for
- * everyone at the same moment; then it drains the queue (`queue.ts`), which
- * also retries what an earlier run could not send. An edition is queued
- * once per day whatever the runs do (`sends_edition`).
- * An edition with nothing in it (no wave: `Mail.empty`) is
- * held instead and goes to nobody (#83).
- *
- * An edition's content is the read query layer's (`@bd/queries`, ADR 0024):
- * the edition the site shows when the run started. Each message is written
- * in its reader's language and carries their own links.
- */
 import type { Language, Settings } from "@bd/contracts";
 import { LanguageSchema } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
@@ -31,9 +11,7 @@ import {
   alertEmail,
   monthlyEmail,
   morningEmail,
-  type WrittenContent,
   weeklyEmail,
-  writtenEmail,
 } from "../mail.ts";
 import type { Step, StepContext } from "../runner.ts";
 import { readSettings } from "../settings.ts";
@@ -53,19 +31,12 @@ import {
   queueMonthly,
 } from "./queue.ts";
 
-/** What the mail step needs from the adapter. */
 export interface MailDeps {
-  /** The private database (bd-private), migrated. */
   privateDb: Database;
-  /** The content database, for the read queries. */
   contentDb: Database;
-  /** The transport for these settings; null when the method's credentials are not set. */
   transport: (settings: Settings) => MailTransport | null;
-  /** Signs the readers' links (`SUBSCRIBE_SECRET`). Never logged. */
   secret: string;
-  /** The site's origin, `https://breakerdelta.com`: where the emails' links go. */
   origin: string;
-  /** As the site's: summaries written by a model settings do not name. */
   writerOutsideSettings: boolean;
 }
 
@@ -73,7 +44,6 @@ export type MailStepResult =
   | { skipped: "off" | "not configured" }
   | ({ queued: Record<string, number>; held?: (EditionKind | "monthly")[] } & DrainResult);
 
-/** One edition in one language; `links` makes a reader's link from a path. */
 async function renderEdition(
   kind: EditionKind | "monthly",
   input: {
@@ -83,9 +53,7 @@ async function renderEdition(
     queries: ReturnType<typeof createDatabaseReadQueries>;
     now: number;
     links: (path: string) => Promise<string>;
-    /** A hand-added reader's first email says who added them (#156). */
     addedBy?: AddedBy;
-    /** The morning edition's key: with radar, its digest (`morningDigest`, ADR 0038). */
     editionKey?: string | null;
     contentDb?: Database;
   },
@@ -130,7 +98,6 @@ async function renderEdition(
       });
 }
 
-/** The local time (`HH:MM`), weekday (0 Sunday) and day (`YYYY-MM-DD`) of `ms` in `timeZone`. */
 export function localClock(
   ms: number,
   timeZone: string,
@@ -153,9 +120,6 @@ export function localClock(
   };
 }
 
-/**
- * The month before the one `day` ("2026-12-01") is in: "2026-11".
- */
 export function previousMonth(day: string): string {
   const year = Number(day.slice(0, 4));
   const month = Number(day.slice(5, 7));
@@ -164,12 +128,6 @@ export function previousMonth(day: string): string {
     : `${String(year).padStart(4, "0")}-${String(month - 1).padStart(2, "0")}`;
 }
 
-/**
- * The editions due at `now`, each with its day: none before the send time.
- * The weekly one on `mailWeeklyDay` (#156), Monday when it is not given.
- * The monthly one (ADR 0040) on the first day of a month, keyed by the
- * month that just ended.
- */
 export function dueEditions(
   now: number,
   settings: Pick<Settings, "timeZone" | "mailSendTime"> & Partial<Pick<Settings, "mailWeeklyDay">>,
@@ -184,7 +142,6 @@ export function dueEditions(
 
 const language = (lang: string): Language => LanguageSchema.catch("en").parse(lang);
 
-/** A reader's link that carries their own token. */
 export async function readerLink(
   deps: Pick<MailDeps, "origin" | "secret">,
   path: string,
@@ -195,15 +152,12 @@ export async function readerLink(
   )}`;
 }
 
-/** Where an email's "follow this wave" link goes (ADR 0041): a page with a button, not the change. */
 export const FOLLOW_PATH = "/subscription/follow";
 
-/** A reader's follow link for each slug, from their own `FOLLOW_PATH` link. */
 export function followLinks(readerFollow: string): (slug: string) => string {
   return (slug) => `${readerFollow}&topic=${encodeURIComponent(slug)}`;
 }
 
-/** What one alert email to one reader tells of, with each topic's slug and category now. */
 async function alertLines(
   deps: Pick<MailDeps, "privateDb" | "contentDb">,
   sendId: string,
@@ -225,7 +179,6 @@ async function alertLines(
   });
 }
 
-/** The headers every message carries: one-click unsubscribe, and Reply-To when set (#156). */
 export function mailHeaders(unsubscribeHref: string, settings: Settings): Record<string, string> {
   const headers: Record<string, string> = { "List-Unsubscribe": `<${unsubscribeHref}>` };
   if (unsubscribeHref.startsWith("https:")) {
@@ -235,12 +188,6 @@ export function mailHeaders(unsubscribeHref: string, settings: Settings): Record
   return headers;
 }
 
-/**
- * Sends what the queue holds now (`queue.ts`): the editions, written from
- * the edition the site shows, and the desk's hand-written emails (#156),
- * written from the words their send keeps. A hand-added reader's first
- * email says who added them. The run's mail step and the desk both call it.
- */
 export async function drainQueue(
   deps: MailDeps,
   settings: Settings,
@@ -293,15 +240,7 @@ export async function drainQueue(
           contentDb: deps.contentDb,
         });
       } else {
-        if (send.content === null) throw new Error("a hand-written send without its words");
-        mail = await writtenEmail({
-          lang,
-          siteName: settings.siteName,
-          origin: deps.origin,
-          unsubscribeHref,
-          ...(addedBy ? { addedBy } : {}),
-          content: JSON.parse(send.content) as WrittenContent,
-        });
+        throw new Error("a hand-written send left from before");
       }
       return {
         subject: mail.subject,
@@ -346,10 +285,6 @@ export function mailStep(deps: MailDeps | null): Step {
           contentDb: deps.contentDb,
         });
 
-      // Each edition is decided once, at the first run at or after the send
-      // time: one with nothing in it is held and never sent (#83), even if a
-      // wave forms later that day, so every reader gets the day's edition at
-      // the same moment or not at all.
       const queued: Record<string, number> = {};
       const held: (EditionKind | "monthly")[] = [];
       for (const { kind, key } of dueEditions(now, settings)) {
@@ -375,7 +310,6 @@ export function mailStep(deps: MailDeps | null): Step {
         }
         queued[kind] = (await queueEdition(deps.privateDb, kind, key, now)).queued;
       }
-      // Wave alerts (ADR 0041): the events since the last run, then one send for them.
       await collectAlerts(deps.privateDb, deps.contentDb, now);
       const alerts = await queueAlerts(deps.privateDb, settings, now);
       if (alerts.queued > 0) queued.alert = alerts.queued;

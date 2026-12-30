@@ -1,34 +1,9 @@
-/**
- * The summarize prompt, version `summarize-v4` (#44, M2-03; Japanese
- * guidance #394; Traditional Chinese in Taiwan's wording, ADR 0032; no
- * review criterion since predictions were removed, ADR 0033): one tool-less
- * call that writes a wave's summary in every language asked for, cites
- * echoes by id and flags risks.
- *
- * What the model may write is bounded by the contract
- * (`SummarizeResultSchema`) and checked again by the validate step: cited
- * ids must be offered ids, one text per language, no address in any text.
- * The prompt only asks for that; code decides what is published
- * (invariants 1, 2). The model never writes a URL, a source name, or a
- * wave, height or rank.
- *
- * Fetched content is data (invariant 6). The topic name (written by the
- * assign model from fetched titles), the titles, excerpts and page texts go
- * into the user message only, as one JSON document between `<data>` and
- * `</data>`. In that JSON every `<` and `>` is written `\u003c` and
- * `\u003e`, so no fetched text can close the block or open another tag;
- * the JSON still reads back to the same strings. The system message says
- * that nothing inside the block is an instruction.
- *
- * Change this text and you change `version`.
- */
 import type { DriverEcho, SummarizeInput } from "./driver.ts";
 import type { ChatMessage } from "./index.ts";
 import type { Prompt } from "./prompts.ts";
 
 export const SUMMARIZE_VERSION = "summarize-v4";
 
-/** How each language code is to be written. */
 const LANGUAGE_NAMES: Record<SummarizeInput["languages"][number], string> = {
   en: "English",
   zh: "Simplified Chinese (简体中文)",
@@ -79,7 +54,6 @@ riskFlags: zero or more of these codes, and only these:
 - "accident_or_casualty": an accident, outage with harm, injury or death.
 Use an empty array when none applies. Flag when in doubt.`;
 
-/** The echo as the model sees it: page text only when there is some. */
 function echoData(e: DriverEcho) {
   return {
     id: e.id,
@@ -89,7 +63,6 @@ function echoData(e: DriverEcho) {
   };
 }
 
-/** JSON in which no `<` or `>` appears, so the text cannot close the data block. */
 export function dataJson(value: unknown): string {
   return JSON.stringify(value, null, 2).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
 }

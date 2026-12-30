@@ -1,18 +1,3 @@
-/**
- * Generic SMTP delivery (#157, ADR 0012): a `MailTransport` over a
- * `TcpConnect` port, so the same code runs on Bun (node:net) and on a
- * Worker (`cloudflare:sockets`). One connection per batch: EHLO, STARTTLS
- * when the server offers it and the socket can, AUTH (PLAIN, else LOGIN)
- * when a user is set (over TLS, or to this machine only), then per message MAIL FROM, RCPT TO, DATA, and RSET
- * after a refusal. QUIT on close.
- *
- * A permanent refusal of the recipient (5xx at RCPT TO) is a bounce. Any
- * other trouble (4xx, a refused sender or message, the connection lost) is
- * `retry`: the queue tries that message again. Errors keep the reply codes
- * only, never the server's text, which may quote the address.
- *
- * The credentials come from the secret reader, never from settings.
- */
 import type { MailOutcome, MailTransport, OutgoingMail, TcpConnect, TcpSocket } from "@bd/ports";
 import { buildMessage } from "./mime.ts";
 
@@ -23,10 +8,6 @@ export interface SmtpConfig {
   password: string;
 }
 
-/**
- * SMTP's configuration from the secret reader. Null without a host: SMTP is
- * not configured, and mail stays off. The port defaults to 587.
- */
 export function smtpConfig(secret: (name: string) => string | undefined): SmtpConfig | null {
   const host = secret("SMTP_HOST")?.trim() ?? "";
   if (host === "") return null;
@@ -61,7 +42,6 @@ const b64 = (text: string) => {
   return btoa(bin);
 };
 
-/** Reads SMTP replies line by line from a socket's stream. */
 class Conversation {
   private reader: {
     read(): Promise<{ done: boolean; value?: Uint8Array | undefined }>;
@@ -76,7 +56,6 @@ class Conversation {
     this.writer = socket.writable.getWriter();
   }
 
-  /** Hands the streams back, for STARTTLS. */
   release(): void {
     this.reader.releaseLock();
     this.writer.releaseLock();
@@ -112,7 +91,6 @@ class Conversation {
     await this.writer.write(encoder.encode(text));
   }
 
-  /** Sends one command and reads its reply; throws `SmtpError` unless it is `ok`. */
   async command(text: string, ok: (code: number) => boolean): Promise<Reply> {
     await this.write(`${text}\r\n`);
     const reply = await this.reply();
@@ -121,7 +99,6 @@ class Conversation {
   }
 }
 
-/** The enhanced status code (`5.1.1`) of a reply, if it has one. */
 function enhancedOf(reply: Reply): string {
   return /^([245]\.\d{1,3}\.\d{1,3})\b/.exec(reply.lines[0] ?? "")?.[1] ?? "";
 }
@@ -130,7 +107,6 @@ const is2 = (c: number) => c >= 200 && c < 300;
 
 const LOOPBACK = new Set(["127.0.0.1", "::1", "localhost"]);
 
-/** The message body as DATA sends it: CRLF lines, a leading dot doubled. */
 function dotStuff(message: string): string {
   return message
     .split(/\r?\n/)
@@ -141,7 +117,6 @@ function dotStuff(message: string): string {
 export function smtpTransport(
   config: SmtpConfig,
   connect: TcpConnect,
-  /** The name this host says in EHLO. */
   helo = "localhost",
 ): MailTransport {
   let open: Promise<Conversation> | null = null;
@@ -160,8 +135,6 @@ export function smtpTransport(
       ehlo = await talk.command(`EHLO ${helo}`, is2);
     }
     if (config.user !== "") {
-      // The password never crosses the network in clear: plain AUTH only to
-      // this machine (a local relay); elsewhere TLS or nothing.
       if (!secure && !LOOPBACK.has(config.host)) throw new SmtpError(530, "5.7.0");
       const auth = ehlo.lines.find((l) => l.toUpperCase().startsWith("AUTH")) ?? "";
       if (/\bPLAIN\b/i.test(auth) || !/\bLOGIN\b/i.test(auth)) {
@@ -202,7 +175,6 @@ export function smtpTransport(
         return { kind: "sent" };
       } catch (err) {
         if (!(err instanceof SmtpError)) {
-          // The connection is gone: the next message opens a new one.
           open = null;
           await talk.socket.close().catch(() => {});
           return { kind: "retry", error: describe(err) };
@@ -224,9 +196,7 @@ export function smtpTransport(
         const talk = await was;
         await talk.command("QUIT", () => true).catch(() => {});
         await talk.socket.close().catch(() => {});
-      } catch {
-        // It never opened; nothing to close.
-      }
+      } catch {}
     },
   };
 }

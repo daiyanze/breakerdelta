@@ -112,7 +112,6 @@ describe("a story's page as a newspaper sets it", () => {
         '<span class="StorySheet-source">Source 1<span class="StorySheet-tag">First</span></span>' +
         '<span class="StorySheet-words" lang="en"><a class="StorySheet-report-link" href="https://a.example/1">Headline 1</a></span></li>',
     );
-    // An echo with no address is its words alone.
     expect(html).toContain('<span class="StorySheet-words" lang="en">Headline 2</span>');
     expect(html).toContain(
       '<details class="StorySheet-rest"><summary class="StorySheet-all">See all 3 reports</summary>',
@@ -156,7 +155,6 @@ describe("a story's page as a newspaper sets it", () => {
     ]);
     expect(html.match(/<rect class="StorySheet-chart-echo"/g)).toHaveLength(3);
     expect(html).toContain('<a class="StorySheet-same-link" href="/topic/a" lang="en">Another</a>');
-    // One height is no line; no echoes, no bars.
     const one = body(
       <StorySheet
         {...base}
@@ -189,7 +187,6 @@ describe("a story's page as a newspaper sets it", () => {
     expect(html).toContain(
       '<div class="StorySheet-plot" role="group" aria-label="Wave height" tabindex="0">',
     );
-    // Nothing is told until a run is pointed at.
     expect(html).toContain('<p class="StorySheet-told" aria-live="polite">');
     expect(html).not.toContain("Height 9");
     expect(html).not.toContain("StorySheet-chart-mark");

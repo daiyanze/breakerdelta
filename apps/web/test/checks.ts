@@ -1,11 +1,3 @@
-/**
- * What the database query layer must do (#57), on any Database adapter:
- * the #162 contract checks over a written world (`world.ts`) and over an
- * empty database, and the rules the contracts' schemas cannot hold.
- * Framework-free: each check throws on failure. `queries.test.ts` runs them
- * on bun:sqlite; `scripts/cloudflare-smoke.ts` runs the same list on D1,
- * since Cloudflare tooling stays out of `bun test` (ADR 0018).
- */
 import { deepStrictEqual as equal, ok } from "node:assert";
 import {
   EDITION_DAYS_MAX,
@@ -61,11 +53,9 @@ export interface QueryCheck {
   run(): Promise<void>;
 }
 
-/** `open` must return a fresh database with every migration applied. */
 export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
   const layer = (db: Database, now = NOW, writerOutsideSettings = false): ReadQueries =>
     createDatabaseReadQueries({ db, clock: { now: () => now }, writerOutsideSettings });
-  // The checks only read, so the ones that change nothing share one world.
   let shared: Promise<Database> | undefined;
   const world = () => {
     shared ??= open().then(async (db) => {
@@ -81,7 +71,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     return found.topic;
   };
 
-  /** A world of its own, changed by `edit`. */
   const changed = async (
     edit: (db: Db) => Promise<unknown>,
     settings?: Record<string, unknown>,
@@ -99,8 +88,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
 
   const checks: QueryCheck[] = [];
   const check = (name: string, run: () => Promise<void>) => checks.push({ name, run });
-
-  // ------------------------------------------------------------- contracts
 
   const langs = ["en", "zh", "ja"] as const;
   const shareCards: ShareCardKey[] = langs.flatMap((lang): ShareCardKey[] => [
@@ -121,14 +108,12 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     queries: ["chip", "école", "outlets", "title", "a"],
     shareCards,
   };
-  // The names come from a layer that is never run; each check opens its own.
   const unread = layer({} as Database);
   for (const [i, { name }] of readContractChecks(unread, probes).entries()) {
     check(`contract: ${name}`, async () => {
       const found = readContractChecks(await read(), probes)[i];
       if (found === undefined) throw new Error(`no check ${name}`);
       const value = await found.run();
-      // Equal after parsing: no field outside the contract.
       equal(found.schema.parse(value), value);
     });
   }
@@ -140,7 +125,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     queries: ["chip"],
     shareCards: [],
   };
-  // An empty database has no source: `source(id)` is null for every id.
   const fresh = { ...nothing, days: ["2026-11-19"], groupIds: [] };
   const site = shareCards.filter((k) => k.kind === "site");
   const empty = { ...fresh, shareCards: site };
@@ -152,8 +136,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       equal(found.schema.parse(value), value);
     });
   }
-
-  // ------------------------------------------------------------- site meta
 
   check("siteMeta: the last finished run, the next slot and the settings", async () => {
     equal(await (await read()).siteMeta(), {
@@ -194,7 +176,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     });
   });
 
-  // A sister beat (#491), as the desk stores one.
   const SISTER = {
     origin: "https://sea.example.org",
     name: [{ lang: "en" as const, text: "The sea" }],
@@ -203,7 +184,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
   check("siteMeta: stored settings decide, and an empty database has the defaults", async () => {
     const db = await open();
     const before = await layer(db).siteMeta();
-    // The defaults ship with summarize chains (ADR 0023).
     equal([before.lastSlot, before.lastRunAt, before.summariesEnabled], [null, null, true]);
     await writeWorld(db, {
       settings: {
@@ -231,7 +211,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       const db = await open();
       const chain = [{ name: "a", baseUrl: "https://a.test/v1", model: "m", apiKeyRef: "A_KEY" }];
       await writeWorld(db, { settings: { timeZone: "Asia/Tokyo", summarizeProviders: chain } });
-      // Before any summarize step: the settings name a chain.
       equal((await layer(db).siteMeta()).summariesEnabled, true);
       const step = (slot: string, output: object) =>
         drizzleOver(db)
@@ -244,22 +223,17 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
             output: JSON.stringify(output),
             finishedAt: NOW,
           });
-      // The last summarize step had no model (skipped): no writer, whatever settings name.
       await step("20261119T1300", { drafted: [], failed: [], skipped: true });
       equal((await layer(db).siteMeta()).summariesEnabled, false);
       const none = await topicOf(layer(db), "today-slug");
       equal(none.summary, { status: "none", reason: "no_writer", expectedAt: null });
-      // A model outside settings still writes.
       equal((await layer(db, NOW, true).siteMeta()).summariesEnabled, true);
-      // A later step that had a model, though every call failed: a writer, summary pending.
       await step("20261119T1400", { drafted: [], failed: ["t1"], skipped: false });
       equal((await layer(db).siteMeta()).summariesEnabled, true);
       equal((await topicOf(layer(db), "today-slug")).summary.status, "none");
       ok((await topicOf(layer(db), "today-slug")).summary.reason !== "no_writer");
     },
   );
-
-  // --------------------------------------------------------------- editions
 
   check("edition: every wave up at the latest finished run, by its stored rank", async () => {
     const e = await (await read()).edition();
@@ -284,11 +258,9 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         ["draft-slug", "2026-11-19T12:00:00+09:00", 30],
       ],
     );
-    // The finished runs of the last three hours.
     equal(e.ranking[0]?.trend, [94, 96, 98, 100]);
     equal(e.ranking[1]?.trend, [50, 60, 70, 80]);
     const then = await (await read()).edition({ slot: "20261119T0200" });
-    // Three hours again: the failed and the missing run give no height.
     equal(then?.ranking[0]?.trend, [88, 94]);
   });
 
@@ -297,7 +269,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     const change = Object.fromEntries(e?.ranking.map((r) => [r.slug, r.change24h]) ?? []);
     equal(change["rise-slug"], ((100 - 52) / 52) * 100);
     equal(change["fall-slug"], ((60 - 84) / 84) * 100);
-    // Formed today: an echo or nothing a day before.
     equal([change["today-slug"], change["draft-slug"]], [null, null]);
   });
 
@@ -351,7 +322,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       { height: 80, formedToday: true },
       { height: 60, formedToday: false },
     ]);
-    // An unfinished run is an empty slot, whatever it wrote.
     for (const [slot, status] of [
       [RUNNING, "upcoming"],
       [FAILED, "missed"],
@@ -382,7 +352,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     ok(grid.some((s) => s.slot === "20261119T0645" && s.label === "06:45"));
     const start = (slot: string) => slotStart(slot) / 60_000;
     equal(list?.slots.filter((s) => start(s.slot) % 45 === 0).length, (24 * 60) / 45);
-    // Runs that finished at another interval keep their slot.
     ok(list?.slots.some((s) => s.slot === BOARD && s.status === "printed"));
     const slots = list?.slots.map((s) => s.slot) ?? [];
     equal(slots, [...slots].sort());
@@ -395,7 +364,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
   });
 
   check("edition and editionList count the same waves: none without an echo", async () => {
-    // What the compute step writes for a wave whose echoes all moved away.
     const q = await changed((db) =>
       db
         .update(wavePoints)
@@ -423,7 +391,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         db
           .insert(settingsHistory)
           .values({ json: JSON.stringify({ ...zone, ...settings }), changedAt });
-      // The seed, then another setting, then the bounce limit, then another setting again.
       const meta = await (
         await changed(async (db) => {
           await db.delete(settingsHistory);
@@ -434,7 +401,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         })
       ).siteMeta();
       equal(meta.privacyChangedAt, "2026-11-18T18:30:00+09:00");
-      // Only the seed and changes to other settings: never.
       const none = await (
         await changed(async (db) => {
           await db.delete(settingsHistory);
@@ -443,7 +409,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         })
       ).siteMeta();
       equal(none.privacyChangedAt, null);
-      // Turning news images on adds a line to the page (ADR 0031, section 8).
       const images = await (
         await changed(async (db) => {
           await db.delete(settingsHistory);
@@ -470,7 +435,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       db
         .insert(settingsHistory)
         .values({ json: JSON.stringify({ ...zone, runIntervalMinutes: minutes }), changedAt });
-    // Hourly until 15:05, every 15 minutes since.
     const shorter = await (
       await changed(
         async (db) => {
@@ -498,7 +462,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       ],
     );
     equal(shorter?.slots.length, 15 + 9 * 4);
-    // Every 15 minutes until 14:20, hourly since: 14:15 did not run, and is not to come.
     const longer = await (
       await changed(
         async (db) => {
@@ -536,7 +499,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       const json = JSON.stringify({ ...zone, runIntervalMinutes });
       await write.insert(settingsHistory).values({ json, changedAt });
     }
-    // 15:40: the current hour's slot is 15:00, and 15:15 and 15:30 are over.
     const list = await layer(db, at(19, 6, 40)).editionList();
     equal(
       list?.slots
@@ -552,15 +514,11 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     );
   });
 
-  // ---------------------------------------------- editions by date (#144)
-
-  /** Every slot from `from` to `to`, both included, `minutes` apart. */
   const every = (from: number, to: number, minutes: number) => {
     const slots: string[] = [];
     for (let ms = from; ms <= to; ms += minutes * 60_000) slots.push(slotId(ms, minutes));
     return slots;
   };
-  /** Four waves; which is tallest changes by the run, and the last is never in the top three. */
   const waves = (formedAt: number) => ({
     a: { formedAt, height: (slot: string) => 50 + (Number(slot.slice(9, 11)) % 5) * 10 },
     b: { formedAt, height: () => 75 },
@@ -574,7 +532,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       (l) => l?.slots.filter((s) => s.status === "printed").map((s) => s.slot) ?? [],
     );
   };
-  /** The list's paper and the edition it opens say the same of every finished run. */
   const agree = async (q: ReadQueries): Promise<number> => {
     const days = (await q.editionList())?.days ?? [];
     let papers = 0;
@@ -609,7 +566,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
 
   check("editions: a day and a time name one run, and its paper is that edition", async () => {
     const papers = await agree(await read());
-    // Every finished run of the world: 27 hours, without the failed and the missing one.
     equal(papers, 25);
     const list = await (await read()).editionList({ day: "2026-11-18" });
     const slot = list?.slots.find((s) => s.label === "23:00")?.slot ?? "";
@@ -629,8 +585,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
 
   check("editions: what edits did since the run does not change who was up in it", async () => {
     const was = await (await read()).edition();
-    // How `docs/schema.md` writes a move out of `draft`: a split leaves it in
-    // place, a reassignment names it as the echo's previous topic.
     for (const [kind, topicId, otherTopicId] of [
       ["split", "draft", "pair"],
       ["reassign", "pair", "draft"],
@@ -655,13 +609,11 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
   });
 
   check("editions: a wave nothing names is in neither the edition nor its list", async () => {
-    // No edit is written for this move, so no echo leads back to `draft`.
     const q = await changed((db) =>
       db.update(echoes).set({ topicId: "pair" }).where(eq(echoes.topicId, "draft")),
     );
     equal((await q.edition())?.waveCount, 5);
     equal(await agree(q), 25);
-    // Nor one that the topics table does not call a wave.
     const unformed = await changed((db) =>
       db.update(topics).set({ formedAt: null }).where(eq(topics.id, "fall")),
     );
@@ -694,7 +646,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
 
   check("editions: the 7 days are the site's calendar days, across a clock change", async () => {
     const zone = "America/New_York";
-    // The clocks go back at 06:00 UTC on 1 November 2026: that day has 25 hours.
     const runs = every(Date.UTC(2026, 9, 30, 0), Date.UTC(2026, 10, 8, 4), 60);
     const db = await open();
     await writeRuns(db, {
@@ -702,7 +653,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       runs: runs.map((slot) => ({ slot, status: "done" })),
       waves: { a: waves(Date.UTC(2026, 9, 30)).a },
     });
-    // 23:30 on 7 November in New York, already the 8th in UTC.
     const q = layer(db, Date.UTC(2026, 10, 8, 4, 30));
     equal(
       (await q.editionList())?.days.map((d) => d.day),
@@ -713,7 +663,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     equal(await q.edition({ slot: "20261101T0300" }), null);
     equal(await q.editionList({ day: "2026-10-31" }), null);
     equal((await q.edition({ slot: "20261108T0400" }))?.label, "23:00");
-    // The hour that came twice is two editions with one label.
     const day = await q.editionList({ day: "2026-11-01" });
     equal(day?.slots.length, 25);
     equal(
@@ -724,13 +673,11 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       ],
     );
     equal(await agree(q), 7 * 24 + 1);
-    // Half an hour later it is the 8th, and the 1st is no longer offered.
     const next = layer(db, Date.UTC(2026, 10, 8, 5));
     equal(await next.edition({ slot: first }), null);
     equal(await next.edition({ slot: "20261102T0400" }), null);
     equal((await next.edition({ slot: "20261102T0500" }))?.label, "00:00");
     equal(await next.editionList({ day: "2026-11-01" }), null);
-    // And where an hour is skipped (8 March), the day has 23.
     const spring = await open();
     const march = every(Date.UTC(2026, 2, 7, 0), Date.UTC(2026, 2, 15, 3), 60);
     await writeRuns(spring, {
@@ -754,13 +701,11 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         await db.all("SELECT * FROM wave_points ORDER BY slot, topic_id"),
       ]);
     const before = await stored();
-    // The site stopped: ten days on, its last run is out of the 7 days.
     const q = layer(db, NOW + 10 * DAY);
     equal([await q.edition({ slot: BOARD }), await q.edition()], [null, null]);
     equal(await offered(q), []);
     const days = (await q.editionList())?.days ?? [];
     equal([days.length, days[0]?.day, days.some((d) => d.exists)], [7, "2026-11-29", false]);
-    // So does the front page's card; what is not an edition is still there.
     for (const lang of langs) {
       equal(await q.shareCard({ kind: "site", card: "front", lang }), {
         card: "front",
@@ -794,25 +739,16 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
   check("editions: a run dated ahead of the site's today is none of its days", async () => {
     const q = await read(at(18, 14));
     equal(await q.edition({ slot: BOARD }), null);
-    // It is not older than the days offered either: still the latest.
     equal((await q.edition())?.slot, BOARD);
-    // And the contract checks take it.
     const probe = { ...nothing, groupIds: [] };
     for (const c of readContractChecks(q, probe)) c.schema.parse(await c.run());
   });
-
-  // ------------------------------------------------- the editionDays setting
 
   const store = (db: Database, settings: Record<string, unknown>) =>
     drizzleOver(db)
       .update(settingsTable)
       .set({ json: JSON.stringify(settings) });
 
-  /**
-   * One finished run, and the first instant at which its day is no longer
-   * among the last `editionDays`: midnight in the zone, so not a whole number
-   * of 24 hours after it where the clocks change in between.
-   */
   const windows: readonly [string, string, string, readonly (readonly [number, number])[]][] = [
     [
       "America/New_York, the 25-hour day",
@@ -920,7 +856,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       runs: all.map((slot) => ({ slot, status: "done" })),
       waves: { a: waves(Date.UTC(2026, 9, 10)).a },
     });
-    // 08:00 on 18 November in New York: the 12:00 UTC run (07:00) is the latest.
     const now = Date.UTC(2026, 10, 18, 13);
     for (const [editionDays, oldest] of [
       [1, "2026-11-18"],
@@ -936,10 +871,8 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       equal([days.length, days[0]?.day, days.at(-1)?.day], [count, "2026-11-18", oldest]);
       ok(days.every((d) => d.exists));
       const papers = await offered(q);
-      // Two runs a day (07:00 and 19:00, an hour later before the clock change), one so far today.
       equal([papers.length, papers.includes(all.at(-1) ?? "")], [2 * count - 1, true]);
       equal(await agree(q), papers.length);
-      // Each run is an edition exactly when the list offers it.
       const open = [];
       for (const slot of all) if ((await q.edition({ slot })) !== null) open.push(slot);
       equal(open, [...papers].sort());
@@ -953,7 +886,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
 
   check("editions: at 45 minutes, a date and a time still name their own run", async () => {
     const db = await open();
-    // 45 minutes from the epoch: a local day does not start on a slot.
     const all = every(Date.UTC(2026, 10, 17, 18), Date.UTC(2026, 10, 19, 9), 45);
     const [failed = "", running = ""] = [all[40], all.at(-1)];
     await writeRuns(db, {
@@ -963,7 +895,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         slot,
         status: slot === failed ? "failed" : slot === running ? "running" : "done",
       })),
-      // Formed on the 18th in Kolkata, still the 17th in UTC.
       waves: waves(Date.UTC(2026, 10, 17, 20)),
     });
     const q = layer(db, slotStart(running) + 60_000);
@@ -974,7 +905,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     for (const [i, s] of (day?.slots ?? []).entries()) {
       equal(Date.parse(s.startsAt), Date.parse(day?.slots[0]?.startsAt ?? "") + i * 45 * 60_000);
     }
-    // The run that failed and the one still going are empty slots, not errors.
     const lists = await Promise.all(
       ["2026-11-18", "2026-11-19"].map((d) => q.editionList({ day: d })),
     );
@@ -1007,7 +937,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     "editions: a run of another interval that did not finish is an empty slot too",
     async () => {
       const db = await open();
-      // No settings history says when it was 20 minutes.
       await writeRuns(db, {
         settings: { timeZone: "UTC" },
         runs: [
@@ -1034,7 +963,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
 
   check("editions: the interval in force is the one a change found mid-slot", async () => {
     const db = await open();
-    // Changed at 03:05 from 120 to 30 minutes: a tick then is in the 03:00 slot.
     await writeRuns(db, {
       settings: { timeZone: "UTC", runIntervalMinutes: 30 },
       intervals: [
@@ -1058,23 +986,17 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     );
   });
 
-  // ----------------------------------------------------------- waves formed
-
   check("wavesFormed: newest first, a merged topic named by its survivor", async () => {
     const { waves } = await (await read()).wavesFormed();
     equal(
       waves.map((w) => [w.at, w.topic.slug, w.detail[0]?.text]),
       [
         [tokyo(at(18, 5)), "rise-slug", "Independent sources: 3."],
-        // Its topic was merged: the survivor stands for it. No point of its
-        // own at that run: code's plain line.
         [tokyo(at(18, 3)), "rise-slug", "It became a wave."],
       ],
     );
     equal((await (await read()).wavesFormed({ limit: 1 })).waves.length, 1);
   });
-
-  // ----------------------------------------------------------------- topics
 
   check(
     "topic: a source's headline is named without its link, by a title with none first",
@@ -1173,7 +1095,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         ["summary", tokyo(at(19, 2, 3))],
       ],
     );
-    // Before it formed it was an echo: that point is not the wave's.
     const today = await topicOf(await read(), "today-slug");
     equal(today.history.points[0]?.slot, "20261119T0200");
   });
@@ -1236,7 +1157,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
   });
 
   check("topic: a wave over the summary budget expects its summary on a later run", async () => {
-    // The board's select step left four waves waiting; two a run (#513).
     const waitingAt = (place: number) => {
       const waiting = ["w1", "w2", "w3"];
       waiting.splice(place, 0, "today");
@@ -1261,7 +1181,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       const page = await topicOf(await waitingAt(place), "today-slug");
       return page.summary.status === "none" ? page.summary.expectedAt : "summary";
     };
-    // Places 0 and 1 go on the next run, 2 and 3 on the one after.
     equal(await expected(1), "2026-11-19T16:00:00+09:00");
     equal(await expected(2), "2026-11-19T17:00:00+09:00");
     equal(await expected(3), "2026-11-19T17:00:00+09:00");
@@ -1294,7 +1213,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       await topicOf(q, "rise-slug"),
       await topicOf(q, "again-slug"),
     ]);
-    // "Wrong words" was withdrawn and replaced: the correction that quotes it goes too.
     for (const leak of ["Withdrawn words", "Wrong words"]) {
       ok(!all.includes(leak), `${leak} is shown`);
     }
@@ -1325,7 +1243,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     const t = await topicOf(layer(db), "flat-slug");
     equal(t.summary, { status: "none", reason: "failed_checks", expectedAt: null });
     equal(t.clippings, []);
-    // It is still named, by an echo its summary cited.
     equal(t.sourceHeadline.text, "Quiet now");
   });
 
@@ -1356,7 +1273,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         await q.source("labs_c"),
         await q.shareCard({ kind: "topic", slug: "flat-slug", lang: "en" }),
       ]);
-    // With its echoes in place all of it is shown: the check can see a leak.
     const before = await changed(withCorrection);
     equal((await before.search("quiet words")).counts.waves, 1);
     for (const words of ["Quiet words title", "Quiet words body", "Quiet words was wrong"]) {
@@ -1378,7 +1294,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     for (const query of ["quiet words body", "quiet words title", "本文", "題"]) {
       ok(!(await after.search(query)).waves.some((w) => w.slug === "flat-slug"));
     }
-    // One cited echo left is enough; the others are no longer cited.
     const half = await changed((db) =>
       db.update(echoes).set({ topicId: "pair" }).where(eq(echoes.id, "l1")),
     );
@@ -1399,7 +1314,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       (await topicOf(q, "today-slug")).related.map((r) => r.slug),
       ["fall-slug", "gone-slug", "again-slug"],
     );
-    // The edition is the run's own record: it still has both.
     equal((await q.edition())?.ranking[0]?.slug, "rise-slug");
   });
 
@@ -1422,16 +1336,12 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     equal(t.headlines, []);
   });
 
-  // ---------------------------------------------------------------- sources
-
   check("sources: each group's state is read from its stored scans", async () => {
     const list = await (await read()).sources();
     equal([list.lastSlot, list.reporting], [BOARD, 1]);
     equal(
       list.groups.map((g) => [g.id, g.status.state, g.status.since, g.status.lastScanAt]),
       [
-        // The failed scan of the running run does not count yet.
-        // By layer, then id.
         ["forum_a", "reporting", tokyo(at(19, 3)), tokyo(at(19, 5))],
         ["labs_c", "failing", tokyo(at(19, 4)), tokyo(at(19, 3))],
         ["papers_d", "off", tokyo(at(19, 5)), tokyo(at(19, 5))],
@@ -1462,7 +1372,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       json: JSON.stringify({ languages: ["en"] }),
       updatedAt: 1,
     });
-    // With the tables empty there is no source, and the answer is the contract's.
     const none = await layer(db).sources();
     equal(SourceListSchema.parse(none), none);
     equal(none, { lastSlot: null, reporting: 0, groups: [] });
@@ -1481,11 +1390,9 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     await write.insert(sourceTexts).values([
       { groupId: "check3", lang: "en", description: "Checks only" },
       { groupId: "three", lang: "en", description: "Three outlets" },
-      // In none of the settings' languages.
       { groupId: "itself", lang: "ja", description: "日本語だけ" },
       { groupId: "itself", lang: "zh", description: "只有中文" },
     ]);
-    // Out of order, as positions may be written.
     await write.insert(sourceMembers).values([
       { groupId: "three", position: 2, name: "Third" },
       { groupId: "three", position: 0, name: "First" },
@@ -1514,7 +1421,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       { lang: "zh", text: "只有中文" },
       { lang: "ja", text: "日本語だけ" },
     ]);
-    // No member rows: its one member is itself.
     equal([itself?.memberNames, itself?.group.members], [["Only itself"], 1]);
     equal([three?.memberNames, three?.group.members], [["First", "Second", "Third"], 3]);
     equal(
@@ -1547,7 +1453,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         ["fall-slug", 1, tokyo(at(14, 1))],
       ],
     );
-    // Its echo of rise is more than a week old; pair is not a wave.
     equal(
       (await q.source("forum_a"))?.waves.map((w) => [w.slug, w.position]),
       [["today-slug", 2]],
@@ -1555,9 +1460,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     equal(await q.source("unlisted_z"), null);
   });
 
-  // -------------------------------------------------------- display settings
-
-  /** Reads one thing of the written world with its settings, then with each of `stored`. */
   const display = (
     key: keyof typeof DISPLAY | "siteName",
     answer: (q: ReadQueries) => Promise<unknown>,
@@ -1567,7 +1469,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     check(`display setting: ${key}`, async () => {
       const db = await open();
       await writeWorld(db);
-      // Each layer is one request's: the next one reads the changed setting.
       equal(await answer(layer(db)), inWorld);
       for (const [stored, expected] of others) {
         await store(db, { ...DISPLAY, ...WORLD_SETTINGS, [key]: stored });
@@ -1612,8 +1513,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     [1, ["reporting", "failing", "failing"]],
   );
 
-  // ----------------------------------------------------------------- search
-
   check("search: waves by height, flat ones after, with every matched range", async () => {
     const r = await (await read()).search(" Chip ");
     equal(r.query, " Chip ");
@@ -1630,11 +1529,9 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     const body = "Second words body, about a chip";
     const start = body.indexOf("chip");
     equal(r.waves[0]?.matches, [{ field: "summary", lang: "en", start, end: start + 4 }]);
-    // No headline of its own: found by its source's title.
     equal(r.waves[1]?.matches, [{ field: "headline", lang: "en", start: 14, end: 18 }]);
     equal([r.waves[0]?.peakHeight, r.waves[4]?.peakHeight], [100, 20]);
     equal(r.waves[4]?.wentFlatAt, tokyo(at(19, 4)));
-    // The last 14 days, newest first; not the running run's, not three weeks ago.
     equal(
       r.echoes.map((e) => [e.id, e.matches]),
       [
@@ -1671,7 +1568,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       await merge(db, "fall", "rise");
       await merge(db, "today", "rise");
     });
-    // By its summary's words, and by its source's title.
     ok(!(await q.search("fading words")).waves.some((w) => w.slug === "fall-slug"));
     ok(!(await q.search("école")).waves.some((w) => w.slug === "today-slug"));
     equal(await q.shareCard({ kind: "topic", slug: "fall-slug", lang: "en" }), null);
@@ -1686,8 +1582,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     const r = await layer(db).search("chip");
     equal([r.echoes.length, r.counts.echoes], [2, 3]);
   });
-
-  // ------------------------------------------------------------ share cards
 
   check("shareCard: the topic's and the front's own numbers", async () => {
     const q = await read();
@@ -1704,7 +1598,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       sourceCount: 3,
       echoCount: 3,
     });
-    // No Chinese headline: the source's own.
     const zh = await q.shareCard({ kind: "topic", slug: "rise-slug", lang: "zh" });
     equal(zh?.card === "topic" && zh.headline, { lang: "en", text: "An older story" });
     const front = await q.shareCard({ kind: "site", card: "front", lang: "en" });

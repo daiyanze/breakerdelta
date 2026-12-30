@@ -4,11 +4,6 @@ import type { JSX } from "dicranum/jsx-runtime";
 import { Document, renderDocument, states } from "../../runtime/index.ts";
 import { Band } from "./Band.tsx";
 
-// The band's styles and their tests: `packages/ui/src/styles/styles.test.ts`.
-// Moved from `apps/web/src/core/layout.test.ts` (#271): the same landmark,
-// ids, heading and text; the markup is the renderer's, so no line breaks.
-
-/** What the band renders to, through the one renderer the site uses. */
 function renderToString(band: JSX.Element): string {
   const html = renderDocument(
     <Document lang="en" title="T">
@@ -57,13 +52,6 @@ describe("band markup", () => {
     expect(renderToString(<Band id="a" name="A" />)).not.toContain("Band-note");
   });
 
-  test("a highlighted name is marked inside its heading; a plain one is not", () => {
-    expect(renderToString(<Band id="a" name="A?" highlight />)).toContain(
-      '<h2 id="band-a" class="Band-name"><span class="Band-mark">A?</span></h2>',
-    );
-    expect(renderToString(<Band id="a" name="A" />)).not.toContain("Band-mark");
-  });
-
   test("a link comes after the content, and marks the band", () => {
     const html = renderToString(
       <Band id="a" name="A" link={{ href: "/record", text: "Open the track record" }}>
@@ -86,91 +74,6 @@ describe("band markup", () => {
     expect(html).toContain(
       '<div class="Band-rail"><h2 id="band-a" class="Band-name">A</h2><p class="Band-note">N</p><a href="/x">More</a></div><div class="Band-body">',
     );
-  });
-
-  test("a drawing follows the heading in the rail, which is marked, issue 130", () => {
-    const html = renderToString(
-      <Band id="a" name="A" note="N" art={<svg viewBox="0 0 1 1" />}>
-        <p>x</p>
-      </Band>,
-    );
-    expect(html).toContain(
-      '<div class="Band-rail" data-art><div class="Band-heading"><h2 id="band-a" class="Band-name">A</h2><p class="Band-note">N</p></div><svg viewBox="0 0 1 1"></svg></div><div class="Band-body">',
-    );
-    const plain = renderToString(<Band id="a" name="A" />);
-    expect(plain).not.toContain("data-art");
-    expect(plain).not.toContain("Band-heading");
-  });
-
-  test("with a link too, the same rail, and the link after the content, issue 124", () => {
-    const html = renderToString(
-      <Band id="a" name="A" link={{ href: "/x", text: "More" }} art={<svg viewBox="0 0 1 1" />}>
-        <p>x</p>
-      </Band>,
-    );
-    expect(html).toBe(
-      '<section class="Band" aria-labelledby="band-a" data-link>' +
-        '<div class="Band-rail" data-art><div class="Band-heading"><h2 id="band-a" class="Band-name">A</h2></div>' +
-        '<svg viewBox="0 0 1 1"></svg></div><div class="Band-body"><p>x</p></div>' +
-        '<a class="Band-link" href="/x">More</a></section>',
-    );
-  });
-
-  test("no aside, no right rail", () => {
-    const html = renderToString(<Band id="a" name="A" />);
-    expect(html).not.toContain("Band-aside");
-    expect(html).not.toContain("data-variant");
-  });
-
-  test("with an aside, the front band: still named by its heading, the aside after the content", () => {
-    const html = renderToString(
-      <Band id="front" name="Front page" aside={<aside>index</aside>}>
-        <p>x</p>
-      </Band>,
-    );
-    expect(html).toBe(
-      '<section class="Band" data-variant="front" aria-labelledby="band-front">' +
-        '<div class="Band-rail"><h2 id="band-front" class="Band-name">Front page</h2></div>' +
-        '<div class="Band-body"><p>x</p></div>' +
-        '<div class="Band-aside"><aside>index</aside></div></section>',
-    );
-  });
-
-  test("with an aside and a start, the start comes last in the markup, so last on phones", () => {
-    const html = renderToString(
-      <Band id="front" name="Front page" aside={<aside>box</aside>} start={<aside>index</aside>}>
-        <p>x</p>
-      </Band>,
-    );
-    expect(html).toEndWith(
-      '<div class="Band-body"><p>x</p></div>' +
-        '<div class="Band-aside"><aside>box</aside></div>' +
-        '<div class="Band-start"><aside>index</aside></div></section>',
-    );
-  });
-
-  test("a wide band says so; with an aside it is the front band all the same", () => {
-    const wide = renderToString(
-      <Band id="x" name="X" wide>
-        <p>x</p>
-      </Band>,
-    );
-    expect(wide).toStartWith('<section class="Band" data-variant="wide" aria-labelledby="band-x">');
-    const front = renderToString(
-      <Band id="x" name="X" wide aside={<aside>index</aside>}>
-        <p>x</p>
-      </Band>,
-    );
-    expect(front).toContain('data-variant="front"');
-  });
-
-  test("a start without an aside is not rendered: it belongs to the front band", () => {
-    const html = renderToString(
-      <Band id="x" name="X" start={<aside>index</aside>}>
-        <p>x</p>
-      </Band>,
-    );
-    expect(html).not.toContain("Band-start");
   });
 });
 

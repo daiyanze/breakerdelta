@@ -1,17 +1,3 @@
-/**
- * The desk's routes under `/admin` (#74, ADR 0020 section 9). Every request
- * passes the gate (`gate.ts`) before it sees a desk page; a refusal is a
- * 403, or for the password method a redirect to its sign-in form. The site
- * itself writes nothing: sign-in, sign-out and every later desk action go to
- * the pipeline through `DeskActions` (ADR 0010), which audits each one.
- *
- * A request that changes something must come from a desk page: its
- * `Origin` must equal the request's own origin. That origin comes from the
- * `Host` header, so on its own it does not stop a DNS-rebinding page (its
- * Origin and Host are both the attacker's name); the gate closes that for
- * the `local` method by accepting only a loopback `Host`, and the password
- * cookie is `SameSite=Strict` and bound to the real host.
- */
 import type { Language } from "@bd/contracts";
 import type { DeskActions, DeskEditor, DeskMail } from "@bd/ports";
 import { renderDocument } from "@bd/ui/runtime";
@@ -37,25 +23,20 @@ import { deskSetupPage } from "../pages/desk-setup.tsx";
 import { type DeskConfig, type DeskVars, deskConfig } from "./config.ts";
 import { type Admission, admit, PASSWORD_EDITOR } from "./gate.ts";
 import { deskLanguage, deskLanguageOf, languageCookie } from "./language.ts";
-import { MAIL_HANDLERS, MAIL_PREVIEW_PATH, MAIL_READS } from "./mail.ts";
+import { MAIL_HANDLERS, MAIL_READS } from "./mail.ts";
 import { issueSession, sessionCookie } from "./session.ts";
 import { SETUP_HANDLERS, type SetupRequest, showSetup } from "./setup.ts";
 import { showDesk, TAB_HANDLERS, type TabRequest } from "./tabs.ts";
 
 export interface DeskOptions {
   vars: DeskVars;
-  /** The pipeline's desk actions; null where there is no pipeline to ask (previews). */
   actions: DeskActions | null;
-  /** The Mail tab's actions (#156), over the same binding; null or absent where there are none. */
   mail?: DeskMail | null;
-  /** Outbound HTTP, for Cloudflare Access's signing keys. Default: the global `fetch`. */
   fetch?: typeof fetch;
   now?: () => number;
 }
 
-/** What the adapter knows about the connection that the request does not say. */
 export interface Connection {
-  /** The client address on the socket; null where the adapter has none (Cloudflare). */
   address: string | null;
 }
 
@@ -85,7 +66,6 @@ function refused(lang: Language, admission: Exclude<Admission, { kind: "in" }>):
   return page(deskRefusedPage(lang, admission), 403);
 }
 
-/** Constant-time comparison of the typed password with the configured one. */
 async function matches(typed: string, password: string): Promise<boolean> {
   const digest = async (s: string) =>
     new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
@@ -95,12 +75,6 @@ async function matches(typed: string, password: string): Promise<boolean> {
   return diff === 0;
 }
 
-/**
- * The password form, or, while sign-in is paused, the time to try again:
- * the pipeline's pause read over the same binding (it writes nothing), so a
- * fresh visit is told too. If the read fails the form is shown; the
- * pipeline still judges every try.
- */
 async function signInForm(
   lang: Language,
   options: DeskOptions,
@@ -145,13 +119,6 @@ async function signIn(
   });
 }
 
-/**
- * The Settings tab (#75): GET shows the form and the history; POST sends the
- * change to the pipeline, then goes back to the tab (303) when it was
- * stored, or shows the form again with the submitted values and the
- * reasons when it was refused (422), or with the values now when another
- * editor saved since the form was rendered (409).
- */
 async function serveSettings(
   request: Request,
   url: URL,
@@ -174,9 +141,6 @@ async function serveSettings(
   const view = await actions.settings();
   const form = await request.formData().catch(() => new FormData());
   const { patch, submitted, notJson } = readSettingsForm(form, view.current);
-  // The version the form was rendered from: a change saved by another editor
-  // since then is a conflict, never overwritten by this form's older values.
-  // A post without one is treated as made against nothing current.
   const version = form.get(SETTINGS_VERSION_FIELD);
   const result = await actions.changeSettings(
     editor,
@@ -196,10 +160,6 @@ async function serveSettings(
   return page(deskSettingsPage(lang, { view, notice: "invalid", submitted, issues }), 422);
 }
 
-/**
- * `timeZone` is the site's (`SiteMeta.timeZone`), asked only when the page
- * says the time sign-in opens again; UTC without one.
- */
 export async function serveDesk(
   request: Request,
   options: DeskOptions,
@@ -222,10 +182,6 @@ export async function serveDesk(
     fetch: options.fetch ?? fetch,
   });
 
-  // The top bar's language switch (#139): remembered, then the desk again,
-  // which the gate lets in or not. Also from the sign-in page and from
-  // someone signed in but not on the list (#152), who see the same bar;
-  // never from another machine or a desk that is not set up.
   const switching =
     admission.kind === "in" || admission.kind === "sign-in" || admission.kind === "unlisted";
   if (url.pathname === DESK_LANGUAGE_PATH && request.method === "POST" && switching) {
@@ -244,8 +200,6 @@ export async function serveDesk(
       return signIn(request, url, lang, config, options, now, timeZone);
     }
   }
-  // The methods without a password (#152, board 45): who they let in, and
-  // the button that goes to the desk. `/admin` itself opens the desk.
   if (url.pathname === DESK_SIGN_IN_PATH && admission.kind === "in" && reading) {
     const { editor } = admission;
     if (editor.method !== "password") {
@@ -298,7 +252,6 @@ export async function serveDesk(
           draw: (view, status) => page(deskSetupPage(lang, view), status),
           seeOther: (location) => seeOther(location),
         };
-  // The tabs' forms (#140) and setup's (#153): each writes through the pipeline.
   const setupHandler = SETUP_HANDLERS[url.pathname];
   if (setupHandler !== undefined) {
     if (request.method !== "POST") {
@@ -310,19 +263,16 @@ export async function serveDesk(
     if (setup === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
     return setupHandler(setup, await request.formData().catch(() => new FormData()));
   }
-  // The Mail tab's two pages of email HTML (#156): reads, GET only, and POST
-  // for the preview, which a long draft is posted to (the Origin check above holds).
   const read = MAIL_READS[url.pathname];
   if (read !== undefined) {
-    const posted = request.method === "POST" && url.pathname === MAIL_PREVIEW_PATH;
-    if (!reading && !posted) {
+    if (!reading) {
       return new Response("method not allowed", {
         status: 405,
-        headers: { allow: url.pathname === MAIL_PREVIEW_PATH ? "GET, POST" : "GET", ...PRIVATE },
+        headers: { allow: "GET", ...PRIVATE },
       });
     }
     if (tabs === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
-    return read(tabs, url, posted ? await request.formData().catch(() => new FormData()) : null);
+    return read(tabs, url);
   }
   const handler = TAB_HANDLERS[url.pathname] ?? MAIL_HANDLERS[url.pathname];
   if (handler !== undefined) {
@@ -341,7 +291,6 @@ export async function serveDesk(
         status: 405,
         headers: { allow: "GET", ...PRIVATE },
       });
-    // Until setup is finished, `/admin` is setup (#153); `?tab=` opens the tabs to change a choice.
     if (setup !== null && !url.searchParams.has("tab")) {
       const shown = await showSetup(setup, url);
       if (shown !== null) return shown;

@@ -1,4 +1,3 @@
-// The emails (#273): local mode's counterpart of the Worker's `MailEntrypoint`.
 export {
   type ConfirmInput,
   confirmEmail,

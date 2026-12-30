@@ -3,11 +3,8 @@ import { smoke } from "../scripts/preview-smoke.ts";
 import { BEATS } from "../src/core/beats.ts";
 import { startLanding } from "../src/local/server.ts";
 
-// The local adapter serves the same core and the same files as the Worker.
-// No beat is reached: the page renders without figures, as a preview does.
 const landing = startLanding({ port: 0, beats: BEATS, boards: async () => null });
 
-/** `landing` with one answer replaced, to break it on purpose. */
 function broken(path: string, answer: () => Response | Promise<Response>) {
   return Bun.serve({
     port: 0,
@@ -27,7 +24,6 @@ const noNotFound = broken("/nowhere-smoke", () => new Response("ok"));
 const lostRedirect = broken("/topic/smoke", () => Response.redirect("https://example.org/", 301));
 const englishOnly = broken("/zh-hans/", () => fetch(`${landing.url}/`));
 const noFrontPage = broken("/ja/", () => new Response("down", { status: 500 }));
-// A POST answered as a GET would be: a mail program's one-click unsubscribe is lost.
 const postAsGet = broken("/unsubscribe", async () => {
   const moved = await fetch(`${landing.url}/unsubscribe?token=smoke`, { redirect: "manual" });
   return new Response(null, { status: moved.status, headers: moved.headers });

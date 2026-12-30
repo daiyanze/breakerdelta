@@ -1,6 +1,3 @@
-/**
- * The forget step (#150): what the privacy page says is deleted, is.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { expect, test } from "bun:test";
 import { drizzleOver } from "@bd/db";

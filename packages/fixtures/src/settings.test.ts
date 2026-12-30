@@ -7,25 +7,19 @@ describe("settings defaults (#16)", () => {
     const d = SettingsSchema.parse({});
     expect(d.waveThreshold).toBe(3);
     expect(d.halfLifeHours).toBe(24);
-    // #676, owner 2026-12-15: group heat, calm after 4 days.
     expect(d.heatNormalisation).toBe("group");
     expect(d.roleWeights).toEqual({ editorial: 1, relay: 0.6, signal: 0.3 });
     expect(d.calmAfterDays).toBe(4);
     expect([d.momentumHours, d.risingNewParticipants]).toEqual([6, 2]);
     expect(d.heatReferencePercentile).toBe(90);
     expect(d.summariesPerRun).toBe(3);
-    // The owner, 2026-11-28 (#303).
     expect(d.tideMinWaves).toBe(2);
-    // The agent's proposal (#68), not reviewed.
     expect(d.apiRateLimit).toBe(60);
-    // The agent's proposal (#81), not reviewed.
     expect(d.subscribeLimitPerHour).toBe(10);
     expect(d.subscribeMinFillSeconds).toBe(2);
-    // ADR 0015's 7 days, a setting since the owner's decision of 2026-12-01.
     expect(d.editionDays).toBe(7);
     expect(d.timeZone).toBe("Asia/Tokyo");
     expect(d.mailSendTime).toBe("08:00");
-    // ADR 0023 (#52): chosen from the eval; keys by name only.
     expect(d.assignProviders.map((p) => [p.name, p.model, p.apiKeyRef])).toEqual([
       ["workers-ai", "@cf/openai/gpt-oss-120b", undefined],
       ["groq", "openai/gpt-oss-120b", "GROQ_API_KEY"],
@@ -39,7 +33,6 @@ describe("settings defaults (#16)", () => {
   });
 
   test("the fresh set, a new install, holds exactly the defaults", () => {
-    // contract.test.ts checks the file parses to itself, so this compares the file.
     expect(SettingsSchema.parse(fresh.current)).toEqual(SettingsSchema.parse({}));
   });
 
@@ -66,7 +59,6 @@ describe("settings defaults (#16)", () => {
     for (const ok of ["Asia/Tokyo", "Europe/Paris", "America/Argentina/Buenos_Aires", "UTC"]) {
       expect(SettingsSchema.safeParse({ timeZone: ok }).success).toBe(true);
     }
-    // Some runtimes accept these; refusing them everywhere keeps Bun and V8 alike.
     for (const bad of ["Mars/Olympus", "", "JST", "+09:00", "asia/tokyo", "Etc/GMT+9x"]) {
       expect(SettingsSchema.safeParse({ timeZone: bad }).success).toBe(false);
     }
@@ -126,7 +118,6 @@ describe("display settings (#322, ADR 0021 section 5)", () => {
   test("display settings: siteName is 1 to 60 characters, trimmed, and not blank", () => {
     for (const ok of ["B", "n".repeat(60)]) expect(parsed({ siteName: ok }).siteName).toBe(ok);
     expect(parsed({ siteName: "  The Tide  " }).siteName).toBe("The Tide");
-    // Below its minimum, above its maximum, blank.
     for (const bad of ["", "n".repeat(61), "   ", "\n\t", null, 7]) {
       expect([bad, refused({ siteName: bad })]).toEqual([bad, true]);
     }

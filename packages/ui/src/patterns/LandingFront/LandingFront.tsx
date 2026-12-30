@@ -1,13 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The landing page's front page (owner, 2026-12-28; SPEC.md): the page set
- * as one newspaper front page about the product. A banner headline and its
- * deck; the article on how a wave is measured beside the picture of one
- * wave; today's news from the first live beat beside the subscription
- * coupon; the sea report beside three classified notices; the index of
- * beats and pages. Server-rendered; the coupon's form and the notices'
- * copy buttons are the page's own islands.
- */
 import { Button } from "dicranum";
 import type { Child, JSX } from "dicranum/jsx-runtime";
 import CopyLink from "../../primitives/CopyLink/CopyLink.island.tsx";
@@ -19,53 +10,38 @@ export interface FrontLink {
   label: string;
 }
 
-/** A headline: the model's in the page's language, or the source's own with its language. */
 export interface FrontHeadline {
   text: string;
-  /** A BCP 47 tag when the text is not in the page's language. */
   lang?: string;
   href: string;
 }
 
 export interface FrontWave {
-  /** The figure's accessible name. */
   label: string;
-  /** The line over the headline: "Up right now". */
   kicker: string;
   headline: FrontHeadline;
-  /** The stamp's word: "Wave". */
   stamp: string;
-  /** Finished facts under the headline: sources, echoes, height. */
   facts: readonly string[];
-  /** The wave's heights at the runs of the last day, oldest first (the board's `trend`). */
   trend: readonly number[];
-  /** How many runs a full day of `trend` holds: a younger wave's chart is narrower. */
   points: number;
-  /** What the chart shows, under it. */
   caption: string;
 }
 
 export interface FrontStory {
   headline: FrontHeadline;
-  /** One line under the headline: sources and echoes. */
   meta: string;
-  /** The summary; the lead story's only. */
   summary?: string;
 }
 
 export interface LandingFrontProps {
-  /** The page's `h1`, in parts that each stay on one line. */
   banner: readonly string[];
   deck: string;
   article: {
     title: string;
     paragraphs: readonly string[];
-    /** The main action, then the second. */
     actions: readonly [FrontLink, FrontLink];
   };
-  /** The picture of one wave; absent when the beat's board did not answer or holds no wave. */
   wave?: FrontWave;
-  /** Today's news: the lead and the stories after it; absent as `wave` is. */
   news?: {
     title: string;
     lead: FrontStory;
@@ -74,16 +50,11 @@ export interface LandingFrontProps {
   };
   coupon: {
     title: string;
-    /** What to do instead, shown with `feed` when there is no form. */
     text?: string;
-    /** The form (`SubscribeForm`), whose label is the coupon's line; absent when no live beat sends mail. */
     form?: Child;
-    /** The line under the form. */
     fine: string;
-    /** The link shown in place of the form. */
     feed?: FrontLink;
   };
-  /** The sea report: the board's figures; absent as `wave` is. */
   sea?: {
     title: string;
     figures: readonly { value: string; label: string }[];
@@ -95,7 +66,6 @@ export interface LandingFrontProps {
       title: string;
       text: string;
       code: string;
-      /** The code block's accessible name. */
       codeLabel: string;
     }[];
     copy: { label: string; copied: string; failed: string };
@@ -122,7 +92,6 @@ function Label({ id, text }: { id: string; text: string }): JSX.Element {
   );
 }
 
-/** The chart's own units; the sheet sets its drawn size. */
 const CHART = { width: 640, height: 170 };
 
 function Wave({ wave }: { wave: FrontWave }): JSX.Element {

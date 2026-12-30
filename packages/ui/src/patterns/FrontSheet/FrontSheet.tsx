@@ -1,112 +1,62 @@
 /** @jsxImportSource dicranum */
-/**
- * A newspaper page of stories (owner, 2026-12-27 and 28; SPEC.md): bands
- * of modules on a six-column sheet, set by the page's layout plan
- * (`apps/web/src/core/pages/sheet.ts`). A module is two, three or four
- * columns wide and holds one story, and under it the shorter ones the plan
- * put there; one module of a page may be the subscribe form. After the
- * bands come the briefs: an index by section, a number, a title and one
- * sentence each. Thin lines stand between the modules (the owner's choice
- * for the newspaper pages). Server-rendered; only the form is an island.
- * Styles: `FrontSheet.css`.
- */
 import type { JSX } from "dicranum/jsx-runtime";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
 import { AreaChart } from "../WavePeek/AreaChart.tsx";
 import { type AreaBox, area } from "../WavePeek/area.ts";
 import WavePeek, { type WavePeekProps } from "../WavePeek/WavePeek.island.tsx";
 
-/** A wave's news image (ADR 0031): the publisher's, hotlinked, shown whole. */
 export interface FrontSheetImage {
   src: string;
   width: number | null;
   height: number | null;
-  /** Finished text, "Image: example.com", and the echo it came from. */
   credit: { text: string; href: string };
 }
 
 export interface FrontSheetStory {
   href: string;
-  /** The headline, in its own language. */
   title: { text: string; lang: string };
-  /**
-   * The summary's first sentence: the deck under the headline of a lead or
-   * a wide story that has more text, and the text's first words elsewhere.
-   * Left out for a wave with no summary.
-   */
   deck?: { text: string; lang: string };
-  /** The text after it, a paragraph each. */
   text?: { paragraphs: readonly string[]; lang: string };
-  /** Its heights over the last day, oldest first: the small area chart. */
   trend: readonly number[];
-  /** Where its echoes are read when its chart is opened, and the chart's name. */
   peek?: Pick<WavePeekProps, "api" | "label">;
-  /** One short line: "6 sources, 31 echoes". */
   meta: string;
-  /** "New", for a wave formed on the edition's day. */
   fresh?: string;
   image?: FrontSheetImage;
-  /**
-   * What the others wrote (owner's prototype, 2026-12-28): one headline a
-   * publisher, in its own words, under the story's text, and the link to
-   * all of them on the story's page.
-   */
   wire?: {
-    /** "From the sources". */
     title: string;
     items: readonly { source: string; title: { text: string; lang: string }; href?: string }[];
-    /** "All 38 reports". */
     all: string;
   };
 }
 
 export interface FrontSheetCell {
-  /** Columns of the six. */
   span: 2 | 3 | 4;
-  /** `columns: 2` sets a long text in two columns of its own (a module of three or four columns). */
   stories: readonly { story: FrontSheetStory; role: "lead" | "main" | "sub"; columns?: 1 | 2 }[];
-  /** The subscribe module is this cell. */
   subscribe?: boolean;
 }
 
 export interface FrontSheetBriefs {
-  /** "Briefs". */
   title: string;
-  /** "31 more, by section; the number is the wave height". */
   note: string;
   groups: readonly {
-    /** The section's name, and "7 stories". */
     name: string;
     count: string;
     rows: readonly {
       href: string;
       title: { text: string; lang: string };
       height: number;
-      /** One sentence, where the wave has a summary. */
       summary?: { text: string; lang: string };
     }[];
   }[];
 }
 
 export interface FrontSheetProps {
-  /** The page's name, "Front page"; read out, not shown. */
   name: string;
-  /**
-   * A section's page opens with its head (owner's prototype, 2026-12-28):
-   * its page number, its name as the page's heading, and its count.
-   */
   heading?: { page: string; title: string; note: string };
-  /**
-   * The first story's headline across the whole sheet (a wave far taller
-   * than the next). Its cell then sets the text without the headline.
-   */
   banner?: boolean;
   bands: readonly (readonly FrontSheetCell[])[];
-  /** Heights in a whole day's trend: a chart with fewer is a younger wave's, and shorter. */
   points: number;
-  /** What every chart that opens shares (owner, 2026-12-22); left out, the charts only show. */
   peek?: Pick<WavePeekProps, "until" | "more" | "lang" | "timeZone">;
-  /** The subscribe module's form; with `art`, Breaker carries a letter over it. Left out when the site sends no email. */
   subscribe?: SubscribeFormProps;
   briefs?: FrontSheetBriefs;
 }
@@ -118,7 +68,6 @@ type Charts = Pick<FrontSheetProps, "points" | "peek">;
 function byline(story: FrontSheetStory, max: number, { points, peek }: Charts): JSX.Element {
   const drawn = area(story.trend, { max, points, box: CHART });
   return (
-    // Not a <p>: the chart's island holds a <div>, which would end it.
     <div class="FrontSheet-by">
       {drawn === null ? null : peek === undefined || story.peek === undefined ? (
         <AreaChart drawn={drawn} />
@@ -149,7 +98,6 @@ function head(story: FrontSheetStory, max: number, charts: Charts, deck: boolean
   );
 }
 
-/** The image whole in its frame, nothing over it, and its credit under it (ADR 0031, section 4). */
 function figure(image: FrontSheetImage, eager: boolean): JSX.Element {
   return (
     <figure class="FrontSheet-figure">

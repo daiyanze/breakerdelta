@@ -1,4 +1,3 @@
-/** The content of the desk's five tabs on the site (#140): what they show, previews, writes. */
 import { describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
 import type {
@@ -7,7 +6,6 @@ import type {
   DeskDeleteResult,
   DeskEditor,
   DeskMail,
-  DeskMailDraft,
   DeskRetryResult,
   DeskTopic,
   SourceGroupChange,
@@ -52,13 +50,11 @@ const QUIET = {
   lastSeenAt: Date.UTC(2026, 9, 1, 8),
 };
 
-/** What the fake's deletion reads and writes answer (#460); tests change it. */
 const deleteAnswer: { found: DeskDeletableList; result: DeskDeleteResult } = {
   found: { topics: [QUIET], total: 1, echoes: 3 },
   result: { kind: "ok", topics: 1, echoes: 3, more: 0, purged: true },
 };
 
-/** What the fake's slot retry answers (#453), and whether its latest scan may be retried; tests change it. */
 const retryAnswer: {
   result: DeskRetryResult;
   retryable: boolean;
@@ -212,7 +208,7 @@ function fakeActions() {
             ],
           },
         ],
-        summarize: { failed: 4, queued: 5, noChain: 0 },
+        summarize: { failed: 4 },
       },
     ],
   };
@@ -250,7 +246,6 @@ describe("desk tabs (#140)", () => {
     expect(html).toContain("Correct: add a note under the summary");
     expect(html).toContain("Six banks go offline, version 1");
     expect(html).toContain("14:00");
-    // The scan's counts: groups, new echoes, summaries.
     const scans = html.slice(html.indexOf('id="DeskTabs-panel-scans"'));
     const cells = [...scans.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((m) =>
       (m[1] ?? "").replace(/<[^>]*>/g, ""),
@@ -260,9 +255,7 @@ describe("desk tabs (#140)", () => {
     expect(html).toContain(
       "Model calls, summaries: 2 answered, 1 failed the checks, 3 got no answer, 1 on a fallback provider.",
     );
-    expect(html).toContain(
-      "Summaries not written: 4 failed, 5 waiting for your machine, 0 with no model.",
-    );
+    expect(html).toContain("Summaries not written: 4 failed.");
     expect(html).toContain(
       "Model calls, summaries, why calls got no answer: http-429 ×2 (groq), timeout ×1 (gemini).",
     );
@@ -340,7 +333,6 @@ describe("desk tabs (#140)", () => {
 
   test("warns beside summaries per scan when pages per scan are fewer than twice it (#663)", async () => {
     const { actions } = fakeActions();
-    // Defaults: 3 summaries, 9 pages: no warning.
     expect(await (await site(actions)("/admin?tab=settings")).text()).not.toContain(
       "enrichPagesPerRun",
     );
@@ -542,42 +534,14 @@ describe("desk tabs (#140)", () => {
 });
 
 describe("the Mail tab's preview (issue 156, review)", () => {
-  test("a long draft is posted, not put in the URL; a post from another origin is refused", async () => {
+  test("the next edition's preview takes GET only", async () => {
     const { actions } = fakeActions();
-    const seen: { draft: DeskMailDraft; lang: string }[] = [];
-    const mail = {
-      async mailPreviewDraft(draft: DeskMailDraft, lang: string) {
-        seen.push({ draft, lang });
-        return "<p>preview</p>";
-      },
-    } as unknown as DeskMail;
+    const mail = { mailPreviewEdition: async () => "<p>edition</p>" } as unknown as DeskMail;
     const s = createSite(() => null, { desk: { vars: {}, actions, mail } });
-    const go = (path: string, init: RequestInit = {}) =>
-      s.fetch(new Request(`${LOCAL}${path}`, init), { address: "127.0.0.1" });
-    const message = "今晚维护，".repeat(4000);
-    const draft = JSON.stringify({
-      template: "notice",
-      to: "all",
-      subject: "维护",
-      versions: { zh: { headline: "维护", message } },
-    });
-    const res = await go("/admin/tab/mail/preview", post({ lang: "zh", draft }));
-    expect(res.status).toBe(200);
-    expect(await res.text()).toContain("preview");
-    expect(seen[0]?.lang).toBe("zh");
-    expect(seen[0]?.draft.versions.zh?.message?.length).toBeGreaterThan(1000);
-    expect((await go("/admin/tab/mail/preview?lang=en&draft=%7B%7D")).status).toBe(200);
-    expect(
-      (await go("/admin/tab/mail/preview", { method: "PUT", headers: { origin: LOCAL } })).status,
-    ).toBe(405);
-    expect((await go("/admin/mail/edition", post({ lang: "en" }))).status).toBe(405);
-    const foreign = post({ lang: "zh", draft });
-    const refused = await go("/admin/tab/mail/preview", {
-      ...foreign,
-      headers: { ...(foreign.headers as Record<string, string>), origin: "https://evil.example" },
-    });
-    expect(refused.status).toBe(403);
-    expect(seen).toHaveLength(2);
+    const go = (init: RequestInit = {}) =>
+      s.fetch(new Request(`${LOCAL}/admin/mail/edition`, init), { address: "127.0.0.1" });
+    expect(await (await go()).text()).toBe("<p>edition</p>");
+    expect((await go(post({ lang: "en" }))).status).toBe(405);
   });
 });
 

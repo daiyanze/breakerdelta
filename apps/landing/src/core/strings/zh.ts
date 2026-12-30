@@ -1,9 +1,3 @@
-/**
- * The landing page's strings in Chinese (ADR 0026, section 6; #482). Keys without
- * `landing.` are the site's own (`apps/web/src/core/strings/zh.ts`), word for word;
- * `test/strings.test.ts` keeps them so. The `landing.` texts are drafts until the owner
- * reviews them (#482).
- */
 import type { Table } from "./index.ts";
 
 export const zh = {

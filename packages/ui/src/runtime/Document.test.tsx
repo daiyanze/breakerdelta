@@ -55,7 +55,6 @@ describe("Document and renderDocument", () => {
     expect(head("ja")).not.toContain("fonts-zh");
     expect(head("en")).not.toContain("fonts-");
     expect(head("en")).not.toContain("noto");
-    // After the stylesheet, so the tokens' families come first.
     expect(head("zh").indexOf(CLIENT.css)).toBeLessThan(head("zh").indexOf(cjkFontsHref("zh")));
   });
 
@@ -105,7 +104,6 @@ describe("Document and renderDocument", () => {
     expect(html).toContain('<html lang="en&quot;" data-ui="newspaper">');
     expect(html).toContain("<title>&lt;script>&amp;</title>");
     expect(html).toContain('<a href="x&quot; onclick=&quot;y">&lt;script>alert(1)&lt;/script></a>');
-    // Only the document's own two scripts: the theme script and the loader.
     expect(html.match(/<script/g)).toHaveLength(2);
   });
 
@@ -181,7 +179,6 @@ describe("Document and renderDocument", () => {
         <p>body</p>
       </Document>,
     );
-    // The theme script, the loader and the JSON-LD: nothing the data added.
     expect(html.match(/<script/gi)).toHaveLength(3);
     expect(html.match(/<\/script/gi)).toHaveLength(3);
     expect(html).not.toContain("alert(1)</script>");

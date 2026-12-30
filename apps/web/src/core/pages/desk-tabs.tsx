@@ -1,29 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The content of the desk's tabs (#140, board 24): what an editor
- * does in the desk.
- *
- * - **Settings**: the run settings as rows (scan frequency, the wave
- *   threshold, ...), who writes the summaries (each provider's key shown by
- *   its reference only, #42), and each source group's switch and minimum
- *   interval (#76); one form, one "Save settings".
- * - **Topics**: find a topic, then merge, split, rename it or move one echo
- *   (#77).
- * - **Corrections**: correct or retract a summary version (#78).
- * - **Scans**: the scan log, with each run's model calls and the summaries it
- *   left unwritten, and "Retry this slot" for the latest run
- *   (#453): fetch again the groups it missed and run its later steps now.
- *
- * Every action goes to the pipeline (`DeskActions`), which audits it. An
- * action that changes public content (a correction, a merge, a
- * split, a moved echo) first shows how it will look (`DeskPreview`), drawn
- * by the component the public page uses, and is sent from there. A rename
- * changes no public text (the name is the shortlist's, never shown), so it
- * is sent at once.
- *
- * Text that comes from the content (topic titles, reasons, notes, echo
- * titles) is shown as stored, in its own language.
- */
 
 import { type Language, LanguageSchema } from "@bd/contracts";
 import type {
@@ -49,7 +24,7 @@ import {
   DeskSetupStatus,
   DeskTable,
   type DeskTableRow,
-  WhatHappened,
+  SummaryNotice,
 } from "@bd/ui/patterns";
 import { Notice } from "@bd/ui/primitives";
 import { Button } from "dicranum";
@@ -58,7 +33,6 @@ import { LANGUAGE_NAMES, STRINGS, type StringKey, type Translate } from "../stri
 import { dicranumWords } from "./dicranum-words.ts";
 import { chainWarnings, type SummariesOutcome, summariesForm } from "./setup-summaries.tsx";
 
-/** Where each tab's forms post. */
 export const TAB_PATHS = {
   settings: "/admin/tab/settings",
   topic: "/admin/tab/topic",
@@ -71,39 +45,30 @@ export const TAB_PATHS = {
 
 const DESK = "/admin";
 const LANGUAGES: readonly Language[] = ["en", "zh", "ja"];
-/** The languages a site can publish, Traditional Chinese included (ADR 0032). */
 const SITE_LANGUAGES: readonly Language[] = LanguageSchema.options;
 
-/** Everything the tabs show, read through `DeskActions`. */
 export interface DeskData {
   settings: DeskSettingsView;
   groups: DeskSourceGroup[];
-  /** The Topics tab's search and what it found. */
   query: string;
   topics: DeskTopic[];
   summaries: DeskSummary[];
   scans: DeskScan[];
-  /** Where first-run setup stands (#153): the Settings tab changes its summaries choice. */
   setup?: DeskSetup;
-  /** What the belonging check found lately (ADR 0047). */
   checks?: DeskEchoChecks;
-  /** The Topics tab's deletion filter, when one was asked for, and what it found (#460). */
   deleting?: { filter: DeskDeleteFilter; found: DeskDeletableList };
 }
 
-/** A line at the top of a tab: what the last action did, or why it was refused. */
 export interface TabNotice {
   text: string;
   alert: boolean;
 }
 
-/** A refused settings form: what was typed, and why. */
 export interface SettingsRefusal {
   submitted: Record<string, string>;
   issues: DeskSettingIssue[];
 }
 
-/** The Topics tab's step: which action on which topic, and what was typed. */
 export interface TopicStep {
   topic: string;
   do: "merge" | "split" | "rename" | "move" | "delete" | "image";
@@ -119,36 +84,27 @@ export interface CorrectionForm {
   note: string;
 }
 
-/** What one tab shows beyond its data: a notice, a refused form, a preview. */
 export interface TabState {
   notice?: TabNotice;
   settings?: SettingsRefusal;
   topic?: { step: TopicStep; preview: boolean };
   correction?: { form: CorrectionForm; preview: boolean };
-  /** The summaries choice's last test, failed, drawn back on its form (#153). */
   summaries?: SummariesOutcome;
-  /** A deletion about to be sent (#460): the form's fields and what it takes. */
   deletion?: DeletionPreview;
 }
 
-/** What a deletion will take, before it is sent (#460). */
 export interface DeletionPreview {
-  /** The fields that carry the choice to `step=send`. */
   fields: { name: string; value: string }[];
   found: DeskDeletableList;
-  /** The most one deletion takes (`deskDeleteTopicsMax`). */
   max: number;
-  /** Where "back" goes. */
   back: string;
 }
 
-/** `YYYY-MM-DD HH:MM UTC`. */
 export function when(at: number): string {
   const iso = new Date(at).toISOString();
   return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 }
 
-/** A text in the page's language when there is one, else the first. */
 function pick(texts: { lang: string; text: string }[], lang: Language) {
   return texts.find((x) => x.lang === lang) ?? texts[0];
 }
@@ -161,9 +117,6 @@ function NoticeLine(props: { notice: TabNotice | undefined }): JSX.Element | nul
 const hidden = (fields: Record<string, string>) =>
   Object.entries(fields).map(([name, value]) => <input type="hidden" name={name} value={value} />);
 
-// ---------------------------------------------------------------- Settings
-
-/** The run settings the tab shows, in board 24's order, each a row. */
 const ROWS = [
   { key: "waveThreshold", label: "desk.thL", unit: "desk.thU", min: 2 },
   { key: "halfLifeHours", label: "desk.hlL", unit: "desk.hlU", help: "desk.hlH", step: "any" },
@@ -181,7 +134,6 @@ const ROWS = [
   step?: "any";
 }[];
 
-/** How long data is kept (#459), each a row under its own heading. */
 const KEEP_ROWS = [
   { key: "echoRetentionDays", label: "desk.keL", unit: "desk.rvU", help: "desk.keH", min: 1 },
   { key: "rawRetentionDays", label: "desk.krL", unit: "desk.rvU", help: "desk.krH", min: 1 },
@@ -195,11 +147,6 @@ const KEEP_ROWS = [
   min: number;
 }[];
 
-/**
- * The subscribe form's guards and the mail queue (#467), each a row under
- * its own heading. The bounds are `SettingsSchema`'s: a value outside them
- * is refused by the pipeline and the row says so.
- */
 const MAIL_ROWS = [
   { key: "subscribeLimitPerHour", label: "desk.slL", unit: "desk.slU", help: "desk.slH", min: 1 },
   { key: "subscribeMinFillSeconds", label: "desk.sfL", unit: "desk.sfU", help: "desk.sfH", min: 0 },
@@ -216,14 +163,12 @@ const MAIL_ROWS = [
   min: number;
 }[];
 
-/** The belonging check's modes (ADR 0047), as `belongMode` takes them. */
 const BELONG_MODES = [
   { value: "record", label: "desk.bmRecord" },
   { value: "apply", label: "desk.bmApply" },
   { value: "off", label: "desk.bmOff" },
 ] as const satisfies readonly { value: string; label: StringKey }[];
 
-/** The keys the tab's form can change. */
 export const SETTINGS_KEYS = [
   "belongMode",
   "runIntervalMinutes",
@@ -233,10 +178,6 @@ export const SETTINGS_KEYS = [
   "languages",
 ];
 
-/**
- * The visit counters (#155, board 48), each a switch and an ID in the
- * settings. The product names are the same in every language.
- */
 export const COUNTERS = [
   {
     name: "Umami",
@@ -271,7 +212,6 @@ export const COUNTERS = [
   cookies: boolean;
 }[];
 
-/** The scan intervals board 24 offers, in minutes, with their names. */
 const INTERVALS = [
   { minutes: 30, label: "desk.iv1" },
   { minutes: 60, label: "desk.iv2" },
@@ -318,8 +258,6 @@ export function settingsTab(
       : own === undefined
         ? undefined
         : (t as unknown as (k: StringKey) => string)(own);
-  // Fewer pages a run than twice its summaries leaves new waves without a
-  // read page, so their first summary waits or is written from titles (#663).
   const summaries = Number(current.summariesPerRun);
   const pages = Number(current.enrichPagesPerRun);
   const fewPages =
@@ -429,7 +367,6 @@ export function settingsTab(
         <h2>{t("desk.mqT")}</h2>
         {MAIL_ROWS.map((row) => numberRow(row))}
         <h2>{t("desk.pvT")}</h2>
-        {/* A chain that calls no model is said here, not left silent (issue 451). */}
         {data.setup === undefined
           ? null
           : chainWarnings(t, data.setup).map((w) => (
@@ -535,8 +472,6 @@ function languageOptions() {
   return LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] }));
 }
 
-// ---------------------------------------------------------------- Topics
-
 const topicTitle = (topic: Pick<DeskTopic, "titles" | "name">, lang: Language) => {
   const title = pick(topic.titles, lang);
   return title === undefined ? { text: topic.name } : { text: title.text, lang: title.lang };
@@ -552,26 +487,22 @@ const STEPS = [
   { do: "move", label: "desk.tp4" },
 ] as const satisfies readonly { do: TopicStep["do"]; label: StringKey }[];
 
-/** The step every topic adds while news images are on (ADR 0031, section 6). */
 const IMAGE_STEP = { do: "image", label: "desk.tpImg" } as const satisfies {
   do: TopicStep["do"];
   label: StringKey;
 };
 
-/** The step a deletable topic adds (#460). */
 const DELETE_STEP = { do: "delete", label: "desk.tp5" } as const satisfies {
   do: TopicStep["do"];
   label: StringKey;
 };
 
-/** The deletion filter's kinds, in the order the form offers them (#460). */
 const DELETE_KINDS = [
   { value: "both", label: "desk.dlK.both" },
   { value: "echo", label: "desk.dlK.echo" },
   { value: "wave", label: "desk.dlK.wave" },
 ] as const satisfies readonly { value: DeskDeleteFilter["kind"]; label: StringKey }[];
 
-/** The filter's fields in a query or a form: `dq` quiet days, `dk` kind, `dg` group. */
 export function deleteFilterFields(filter: DeskDeleteFilter): Record<string, string> {
   return {
     dq: String(filter.quietDays),
@@ -580,7 +511,6 @@ export function deleteFilterFields(filter: DeskDeleteFilter): Record<string, str
   };
 }
 
-/** A filter read from `dq`, `dk` and `dg`; null when `dq` is absent or not a whole number. */
 export function readDeleteFilter(get: (name: string) => string | null): DeskDeleteFilter | null {
   const days = get("dq");
   if (days === null || !/^\d+$/.test(days.trim())) return null;
@@ -593,7 +523,6 @@ export function readDeleteFilter(get: (name: string) => string | null): DeskDele
   };
 }
 
-/** One deletable topic as a line: name, echoes, last seen, and whether it was a wave. */
 function deletableLine(t: Translate, topic: DeskDeletableList["topics"][number]): string {
   const line = t("desktab.dlItem", {
     name: topic.name,
@@ -603,7 +532,6 @@ function deletableLine(t: Translate, topic: DeskDeletableList["topics"][number])
   return topic.wave ? `${line} · ${t("desktab.dlWave")}` : line;
 }
 
-/** The Topics tab's deletion section (#460): the filter, then what it found to pick from. */
 function DeleteSection(props: { t: Translate; data: DeskData }): JSX.Element {
   const { t, data } = props;
   const current = data.deleting;
@@ -692,10 +620,6 @@ function DeleteSection(props: { t: Translate; data: DeskData }): JSX.Element {
   );
 }
 
-/**
- * The belonging check (ADR 0047): how many echoes it looked at, and those it
- * found not to belong, by topic, each with a box to put it back.
- */
 function ChecksSection(props: {
   t: Translate;
   lang: Language;
@@ -776,7 +700,6 @@ function ChecksSection(props: {
   );
 }
 
-/** A deletion about to be sent (#460): what it takes, then the button that sends it. */
 function DeletePreview(props: { t: Translate; preview: DeletionPreview }): JSX.Element {
   const { t, preview } = props;
   const { found, max } = preview;
@@ -803,7 +726,6 @@ function DeletePreview(props: { t: Translate; preview: DeletionPreview }): JSX.E
   );
 }
 
-/** What a topic change will do, in a sentence; null when the step names nothing to do. */
 export function topicChange(
   t: Translate,
   lang: Language,
@@ -1043,8 +965,6 @@ export function topicsTab(
   );
 }
 
-// ---------------------------------------------------------------- Corrections
-
 export function correctionsTab(
   t: Translate,
   lang: Language,
@@ -1075,14 +995,10 @@ export function correctionsTab(
             kept={t("summary.correction.kept")}
           />
         ) : (
-          <WhatHappened
-            id="preview-summary"
-            name={t("summary.name")}
-            summary={{
-              kind: "withdrawn",
-              lead: t("summary.withdrawn", { when: when(now) }),
-              text,
-            }}
+          <SummaryNotice
+            kind="withdrawn"
+            lead={t("summary.withdrawn", { when: when(now) })}
+            text={text}
           />
         )}
       </DeskPreview>
@@ -1159,23 +1075,13 @@ export function correctionsTab(
   );
 }
 
-// ---------------------------------------------------------------- Scans
-
-/**
- * How badly a scan went, for sorting: a step that failed comes before any
- * number of silent source groups, failed model calls and unwritten summaries.
- */
 function trouble(scan: DeskScan): number {
   const steps = [scan.failedStep, scan.retryFailed].filter((s) => s !== null).length;
   const calls = scan.models.reduce((sum, m) => sum + m.invalid + m.error, 0);
-  const left =
-    scan.summarize === null
-      ? 0
-      : scan.summarize.failed + scan.summarize.queued + scan.summarize.noChain;
+  const left = scan.summarize?.failed ?? 0;
   return steps * 1_000_000 + scan.failed.length + calls + left;
 }
 
-/** One scan as a row: its counts, and what went wrong or was left, a line each. */
 function scanRow(t: Translate, scan: DeskScan): DeskTableRow {
   const lines = [
     ...(scan.failed.length === 0
@@ -1200,8 +1106,7 @@ function scanRow(t: Translate, scan: DeskScan): DeskTableRow {
       const list = m.failures.map((f) => t("desktab.rnFailure", f)).join(t("desktab.rnFailSep"));
       return [counts, t("desktab.rnFailures", { task, list })];
     }),
-    ...(scan.summarize === null ||
-    scan.summarize.failed + scan.summarize.queued + scan.summarize.noChain === 0
+    ...(scan.summarize === null || scan.summarize.failed === 0
       ? []
       : [t("desktab.rnLeft", scan.summarize)]),
     ...(scan.retries === 0 || scan.retriedAt === null

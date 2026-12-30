@@ -34,12 +34,6 @@ const at = (id: string, props: Omit<SubscribeFormProps, "id">): SubscribeFormPro
   ...props,
 });
 
-// Board 32's six states, then the form as the footer renders it (#81).
-// `sending` is reached only by a press of the button, so it is a starting
-// prop; `sent`, `invalid`, `already` and `failed` are the
-// server's answers to a post (#81). The message wraps with its text, so a
-// long address and each language's own words are states too: Chinese and
-// Japanese show the error message, the state with the most text.
 export default states(SubscribeForm, {
   resting: at("resting", EN),
   sending: at("sending", { ...EN, value: "reader@example.com", start: "sending" }),
@@ -88,8 +82,6 @@ export default states(SubscribeForm, {
   }),
   zh: at("zh", { ...ZH, value: "reader@example", answer: { kind: "invalid" } }),
   ja: at("ja", { ...JA, value: "reader@example", answer: { kind: "invalid" } }),
-  // As the footer renders it (#81): the link to the privacy policy under the
-  // field, and the bot check's two fields, which nobody sees.
   page: at("page", {
     ...EN,
     since: "1795000000000",
@@ -102,8 +94,6 @@ export default states(SubscribeForm, {
     trap: "この欄は空のままにしてください",
     privacy: { href: "/ja/privacy", text: "アドレスの扱いについて" },
   }),
-  // With the reports to get (ADR 0040): a checkbox each, every one ticked,
-  // and in Chinese with the monthly one left out.
   reports: at("reports", {
     ...EN,
     since: "1795000000000",
@@ -131,10 +121,6 @@ export default states(SubscribeForm, {
       stamp: "订",
     },
   }),
-  // The landing page with two or more live beats (ADR 0026, section 5): what
-  // to subscribe to, before the field. One live beat today, so a sample.
-  // The landing page's form (ADR 0026, section 12): Breaker carrying a letter
-  // at the end of the heading line, with the page's bot check and privacy link.
   landing: at("landing", {
     ...EN,
     action: "/signup",

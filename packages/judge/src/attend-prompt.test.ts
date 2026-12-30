@@ -1,4 +1,3 @@
-/** The attend prompt (#675): its version, its messages, and the shapes it asks for. */
 import { describe, expect, test } from "bun:test";
 import { ATTENTION_AXES, ContentTypeSchema } from "@bd/contracts";
 import { ATTEND_PROMPT } from "./attend-prompt.ts";

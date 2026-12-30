@@ -1,15 +1,3 @@
-/**
- * Pure rules. No IO and no clock: time is always a parameter.
- * See AGENTS.md "Invariants" before changing anything here.
- *
- * The rules themselves live in `@breakerdelta/radar/topic` (ADR 0037): the
- * site and radar share one algorithm, changed in radar and taken here by a
- * version bump. Whether a topic is a wave is radar's event model
- * (`radar.ts`, ADR 0038); of the topic rules only those below are the
- * site's. radar tests them; the tests here cover what is
- * the site's own, and participants (invariant 3).
- */
-
 export {
   attentionScore,
   change24h,

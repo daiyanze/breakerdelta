@@ -1,15 +1,9 @@
-/**
- * The local adapter for the docs (ADR 0028, ADR 0018): Bun's HTTP server
- * around the same core that runs on Cloudflare. No wrangler.
- */
+import { withBaseline } from "@bd/static-site";
+import { type Files, localFiles } from "@bd/static-site/local";
 import { createDocs } from "../core/docs.ts";
-import { withBaseline } from "../core/headers.ts";
-import { type Files, localFiles } from "./files.ts";
 
 export interface LocalDocsOptions {
-  /** 0 picks a free port. */
   port: number;
-  /** Localhost only unless the owner says otherwise. */
   hostname?: string;
   files?: Files;
 }

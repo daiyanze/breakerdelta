@@ -1,36 +1,10 @@
-/**
- * Smoke test for a deployed site (#73): walks the key pages of bd-web in
- * headless Chromium and fails when one does not load. The `preview` workflow
- * runs it on every PR's preview, after the preview is up.
- *
- *   bun apps/web/scripts/preview-smoke.ts <web URL>
- *
- * A page passes when its document answers 200, it shows an `h1`, it throws
- * no uncaught error, and none of its own stylesheets, scripts or images
- * answers 400 or more. A page that fails is walked once more, 15 seconds
- * later and with an empty cache: for some seconds after a deploy the edge
- * answers from the old version and the new one, so an old island asks for a
- * chunk the new one no longer has. What is really missing fails twice. The pages are the masthead's sections and search,
- * plus the first topic linked from them, so a topic page is walked whatever
- * the preview database holds. A source group's page is not walked: the
- * fixture sets give it for two groups of eight, so on a local fixture site
- * a group taken from a link answers 404.
- *
- * Previews are public (no Cloudflare Access, ADR 0019 amendment of
- * 2026-12-06), so the requests carry no token.
- *
- * Needs headless Chromium: `bun run ui:browser` once.
- */
 import { type Browser, chromium } from "playwright-core";
-// The site first: the pages import each other in a cycle that only settles
-// when entered from the site, as the Worker does.
 import "../src/core/site.ts";
 import { REPORTS_PATH } from "../src/core/pages/reports-path.ts";
 import { SEARCH_PATH } from "../src/core/pages/search.tsx";
 import { SOURCES_PATH } from "../src/core/pages/sources.tsx";
 
 const FIXED = ["/", REPORTS_PATH, SEARCH_PATH, SOURCES_PATH];
-/** Pages found by following a link: the first link matching each, in walking order. */
 const LINKED: { name: string; match: RegExp }[] = [{ name: "topic", match: /^\/topic\/[^/]+$/ }];
 
 const base = process.argv[2];
@@ -54,7 +28,6 @@ async function launch(): Promise<Browser> {
 
 const failures: string[] = [];
 const browser = await launch();
-/** How long a deploy may take to reach the whole edge, in milliseconds. */
 const SETTLE = 15_000;
 const links = new Set<string>();
 

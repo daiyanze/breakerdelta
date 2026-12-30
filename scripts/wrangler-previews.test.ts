@@ -8,7 +8,6 @@ interface D1 {
   database_name: string;
   database_id: string;
 }
-/** The parts of a wrangler config these tests read. */
 interface Wrangler {
   main?: string;
   d1_databases: [D1];
@@ -109,8 +108,6 @@ describe("previews bind preview resources only (#11)", () => {
       database_name: pipeline.d1_databases[0].database_name,
       database_id: pipeline.d1_databases[0].database_id,
     });
-    // Previews read the preview content database the preview workflow seeds,
-    // the one bd-pipeline's previews bind, and nothing else (#248).
     expect(web.previews).toEqual({
       d1_databases: [
         {
@@ -122,7 +119,6 @@ describe("previews bind preview resources only (#11)", () => {
     } as Wrangler["previews"]);
   });
 
-  // L7: a violation in each place the rule covers is reported.
   const planted: [string, object][] = [
     ["production D1 by name", { d1_databases: [{ binding: "DB", database_name: "bd-content" }] }],
     [

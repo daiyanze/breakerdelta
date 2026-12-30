@@ -1,25 +1,15 @@
 /** @jsxImportSource react */
-/**
- * The weekly edition, Mondays (#143, board 29): how many waves formed and
- * how many are still up, a bar chart of the waves formed each day and the
- * seven tallest waves of the week. The chart is a
- * table of filled cells with each day's name and count as text, so it reads
- * with images off. Every piece of text comes in `data` already written.
- */
 import type { ReactElement } from "react";
 import { Kicker, type WaveLine, WaveRows } from "./Morning.tsx";
 import { Block, type Frame, type Link, Shell, TextLink } from "./Shell.tsx";
 import { font, HAIR, INK, INK_2, SPACE, THIN } from "./style.ts";
 
-/** The tallest bar, in pixels: the chart's height. */
 const CHART = 96;
 
 export interface WeeklyData extends Frame {
   sea: {
     title: string;
-    /** One line on the week: the roughest day. */
     text: string;
-    /** Seven days, oldest first. */
     days: { name: string; count: number; label: string }[];
   };
   tallest: { title: string; waves: WaveLine[] } | null;

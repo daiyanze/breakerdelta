@@ -1,48 +1,28 @@
 /** @jsxImportSource dicranum */
-/**
- * The landing page's footer (ADR 0026, section 9; #487): the site's footer
- * (`apps/web/src/core/pages/footer.tsx`), with its columns of links
- * written as absolute addresses on the first live beat (its front page,
- * ranking, sources and feed, the about page and its sections, Privacy and
- * Terms), and the docs and the repository. The
- * bar starts with "© {year} Breaker Delta", the year in UTC from the clock
- * at render time, then "Breaker Delta is open source.".
- *
- * The subscribe form shows when a live beat has mail on (`mailBeats`) and
- * posts to this page (`subscribe.ts`), with the site's bot check (a trap
- * field and the render time); with two or more such beats it carries a
- * beat choice. Its privacy link is the first such beat's privacy page.
- */
 import { type Language, SettingsSchema } from "@bd/contracts";
+import { pathIn } from "@bd/static-site";
 import { Footer, type FooterSubscribe } from "@bd/ui/patterns";
 import type { JSX } from "dicranum/jsx-runtime";
 import type { Beat } from "../beats.ts";
-import { pathIn } from "../languages.ts";
 import { beatPath, docsIn, REPOSITORY, X_ACCOUNT } from "../links.ts";
 import { translator } from "../strings/index.ts";
 import { mailBeats, SIGNUP_PATH, type SignupResult } from "../subscribe.ts";
 import { NAME } from "./masthead.tsx";
 
-/** The beat's text pages the bar links to (`apps/web/src/core/pages/footer.tsx`). */
 export const PRIVACY_PATH = "/privacy";
 export const TERMS_PATH = "/terms";
 export const ABOUT_PATH = "/about";
 
 export interface FooterContext {
   lang: Language;
-  /** The first live beat: where the links go. */
   beat: Beat;
-  /** Now, for the copyright year. */
   now: number;
 }
 
 export interface SignupFormContext {
   lang: Language;
-  /** Every beat in the list; the form offers those that are live with mail on. */
   beats: readonly Beat[];
-  /** The answer to the post this page answers. */
   result?: SignupResult;
-  /** Now, for the bot check's render time. */
   now: number;
 }
 
@@ -97,11 +77,6 @@ export function landingFooter(ctx: FooterContext): JSX.Element {
   );
 }
 
-/**
- * The subscribe form's props, for the front page's coupon (owner,
- * 2026-12-27: the landing page's footer carries no form): null when no
- * live beat has mail on.
- */
 export function signupForm(ctx: SignupFormContext): FooterSubscribe | null {
   const choices = mailBeats(ctx.beats);
   const first = choices[0];
@@ -115,7 +90,6 @@ export function signupForm(ctx: SignupFormContext): FooterSubscribe | null {
     button: t("footer.submit"),
     sending: t("footer.sending"),
     invalid: t("footer.invalid"),
-    // The bot check (#81): when the page was made, and a field a person leaves empty.
     since: String(ctx.now),
     trap: t("footer.trap"),
     privacy: {
@@ -136,11 +110,6 @@ export function signupForm(ctx: SignupFormContext): FooterSubscribe | null {
   };
 }
 
-/**
- * The hours a confirmation link works: a beat's `pendingDeleteHours`. The
- * landing page cannot read a beat's settings, so it states the default,
- * which the official beats keep.
- */
 const LINK_HOURS = String(SettingsSchema.shape.pendingDeleteHours.parse(undefined));
 
 function answerOf(result: SignupResult, lang: Language): NonNullable<FooterSubscribe["answer"]> {

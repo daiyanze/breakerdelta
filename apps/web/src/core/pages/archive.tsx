@@ -1,47 +1,26 @@
 /** @jsxImportSource dicranum */
-/**
- * The archive before 1.0 (ADR 0029, item 9) as newspaper pages (owner's
- * prototype, 2026-12-29): the old editions the import brought in.
- * `/archive` lists every day with one, by month, each with its first
- * titles; `/archive/<YYYY-MM-DD>` is that day's page, its entries numbered,
- * each an imported topic as it was titled in that edition, with one
- * sentence of its old text, linked to its page (`OldIssues`). Nothing
- * measured is shown: no height, rank or count of sources.
- *
- * A day with no old edition goes on to the nearest one inside the
- * archive's span; a value that is not a day is not found.
- */
 import { type Archive, DaySchema, type Language, type SiteMeta } from "@bd/contracts";
 import { type OldDay, OldIssues, type OldIssuesProps, PageHero } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { ARCHIVE_PATH, archiveDayPath } from "./archive-path.ts";
 import { localClock } from "./clock.ts";
-import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
-import { pageMasthead } from "./masthead.tsx";
+import { SitePage } from "./page.tsx";
 import { REPORTS_PATH } from "./reports-path.ts";
 import { firstSentence } from "./sentence.ts";
-import { pageStrip } from "./strip.tsx";
 import { topicPath } from "./topic.tsx";
 
 export { ARCHIVE_PATH, archiveDayPath };
 
-/** A calendar day as the page's language writes it: "Nov 20". */
 function dayLabel(day: string, lang: Language): string {
   return new Intl.DateTimeFormat(lang, { month: "short", day: "numeric", timeZone: "UTC" }).format(
     Date.parse(`${day}T12:00:00Z`),
   );
 }
 
-/**
- * The day to send a missing day to: the first later day with an old
- * edition, else the last earlier one, but only inside the archive's span.
- * `days` is newest first.
- */
 export function nearestDay(days: readonly { day: string }[], day: string): string | undefined {
   const oldest = days.at(-1)?.day;
   const newest = days[0]?.day;
@@ -51,12 +30,10 @@ export function nearestDay(days: readonly { day: string }[], day: string): strin
   return [...days].reverse().find((d) => d.day > day)?.day ?? days.find((d) => d.day < day)?.day;
 }
 
-/** A text in the page's language, else the first one there is. */
 function textIn<T extends { lang: string; text: string }>(texts: readonly T[], lang: Language): T {
   return texts.find((t) => t.lang === lang) ?? (texts[0] as T);
 }
 
-/** A day's parts, read as a calendar day (no time zone moves it). */
 function partsOf(day: string) {
   const at = new Date(`${day}T12:00:00Z`);
   return {
@@ -66,7 +43,6 @@ function partsOf(day: string) {
   };
 }
 
-/** A day in full: "November 28", "11月28日". */
 function longDay(day: string, lang: Language): string {
   return new Intl.DateTimeFormat(lang, { month: "long", day: "numeric", timeZone: "UTC" }).format(
     Date.parse(`${day}T12:00:00Z`),
@@ -76,7 +52,6 @@ function longDay(day: string, lang: Language): string {
 const topics = (count: number, t: Translate) =>
   t(count === 1 ? "archive.topics.one" : "archive.topics.other", { count });
 
-/** The list of days, by month, newest first. */
 export function archiveMonths(
   days: Archive["days"],
   lang: Language,
@@ -106,7 +81,6 @@ export function archiveMonths(
   return months.map(({ name, days: list }) => ({ name, days: list }));
 }
 
-/** One day's old editions: each entry titled as it was, with one sentence of its old text. */
 export function archiveEditions(
   archive: Archive,
   lang: Language,
@@ -144,9 +118,6 @@ export async function archivePage(ctx: RouteContext): Promise<RouteResult> {
     ctx.queries.archive(asked === undefined ? {} : { day: asked }),
   ]);
   if (archive === null) {
-    // A day inside the archive's span with no old edition: an old edition
-    // published after midnight is filed under the next day, so its old
-    // address (dated by its file) goes on to the nearest day that has one.
     const all = asked === undefined ? null : await ctx.queries.archive();
     const near = all === null ? undefined : nearestDay(all.days, asked as string);
     if (near === undefined) return new Response("not found", { status: 404 });
@@ -179,7 +150,6 @@ export async function archivePage(ctx: RouteContext): Promise<RouteResult> {
           kicker,
           label: longDay(d.day, ctx.lang),
         };
-  // `days` is newest first: the day before is the next in the list.
   const earlier = step(days[at + 1], t("archive.earlier"));
   const later = at > 0 ? step(days[at - 1], t("archive.later")) : undefined;
   const count = archive.editions.reduce((sum, e) => sum + e.entries.length, 0);
@@ -223,27 +193,9 @@ export async function archivePage(ctx: RouteContext): Promise<RouteResult> {
     );
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
-        title={title}
-        head={languages.head}
-        data={languages.data}
-      >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: null,
-          name: meta.siteName,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          {sheet}
-        </main>
-        {siteFooter(ctx, meta, edition)}
-      </Document>
+      <SitePage ctx={ctx} meta={meta} edition={edition} title={title} languages={languages}>
+        {sheet}
+      </SitePage>
     ),
   };
 }

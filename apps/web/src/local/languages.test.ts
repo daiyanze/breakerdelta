@@ -4,19 +4,14 @@ import { createFixtureReadQueries, FIXTURE_SET_NAMES } from "@bd/fixtures";
 import { prefixOf } from "../core/languages.ts";
 import { handle } from "../select.ts";
 
-// #107, per-language pages, through the site a visitor reaches: each
-// acceptance criterion as a check over every fixture set and language.
-
 const ORIGIN = "https://bd.test";
 const VARS = { READ_SOURCE: "fixtures" };
 
-/** A request as a browser sends it: from a link on this site, or arriving from elsewhere. */
 function visit(path: string, opts: { from?: "site" | "outside"; accept?: string } = {}) {
   const headers: Record<string, string> = {
     "sec-fetch-site": opts.from === "outside" ? "cross-site" : "same-origin",
   };
   if (opts.accept !== undefined) headers["accept-language"] = opts.accept;
-  // Joined as text, not `new URL(path, ORIGIN)`: that would read `//host` as another host.
   const url = path.startsWith(ORIGIN) ? path : ORIGIN + path;
   return handle(new Request(url, { headers }), VARS);
 }
@@ -28,7 +23,6 @@ interface Read {
   topics: string[];
 }
 
-/** What a page says about its languages, read with an HTML parser. */
 async function read(html: string): Promise<Read> {
   const found: Read = { lang: null, alternates: [], menu: [], topics: [] };
   await new HTMLRewriter()
@@ -37,7 +31,6 @@ async function read(html: string): Promise<Read> {
         found.lang = el.getAttribute("lang");
       },
     })
-    // The page in each language; the feed's alternate (#67) has no hreflang.
     .on('head link[rel="alternate"][hreflang]', {
       element(el) {
         found.alternates.push({
@@ -65,14 +58,12 @@ async function read(html: string): Promise<Read> {
   return found;
 }
 
-/** Every page of every set in every enabled language: its path and its set's languages. */
 async function everyPage() {
   const out: { path: string; lang: string; languages: string[]; defaultLanguage: string }[] = [];
   for (const set of FIXTURE_SET_NAMES) {
     const meta = await createFixtureReadQueries(set).siteMeta();
     for (const lang of meta.languages) {
       const prefix = lang === meta.defaultLanguage ? "/" : `/${prefixOf(lang)}/`;
-      // The front page, the back issues and the data page.
       for (const page of ["", "reports", "data"]) {
         out.push({
           path: `${prefix}${page}?set=${set}`,
@@ -134,24 +125,18 @@ describe("switching language lands on the same page in the other language", () =
         expect({ href: link.href, status: res.status }).toEqual({ href: link.href, status: 200 });
         const there = await read(await res.text());
         expect(there.lang).toBe(link.lang);
-        // The same page: the same set of alternates, and the same menu with
-        // the language clicked marked current.
         expect(there.alternates).toEqual(here.alternates);
         expect(there.menu.map((l) => l.href)).toEqual(here.menu.map((l) => l.href));
         expect(there.menu.find((l) => l.current)?.href).toBe(link.href);
         followed += 1;
       }
     }
-    // busy and fresh: three pages in three languages, three links each.
     expect(followed).toBe(54);
   });
 
   test("links on a page stay in its language", async () => {
-    // Every link in the page's content: the topics and the waves page.
     const { topics } = await read(await (await visit("/zh-hans/")).text());
     expect(topics.length).toBeGreaterThan(0);
-    // Topic pages, the waves page, and the box's editions and its way to the
-    // newsstand on the edition's own page (issue 116).
     const page =
       /^\/(?:edition\/\d{8}T\d{4}(?:#newsstand)?|\?day=\d{4}-\d{2}-\d{2}#back-issues|topic\/[a-z0-9-]+|reports\/(?:daily|weekly|monthly)|waves|privacy|about#own)$/;
     expect(topics).toContain("/zh-hans/topic/chipmaker-board-founder-ceo");
@@ -253,9 +238,6 @@ describe("a visit without a language in the URL goes by the browser's language",
   });
 });
 
-// Review of #278: a path after a language prefix went into `Location` as
-// is, so `/en//evil.example/x` redirected to `//evil.example/x`, another
-// host. Every redirect must be a path on this site.
 describe("no redirect leaves the site", () => {
   const HOSTILE = [
     "//evil.example/x",
@@ -267,7 +249,6 @@ describe("no redirect leaves the site", () => {
     "/%09/evil.example",
   ];
 
-  /** What the site answers, and if it redirects, where the browser would go. */
   async function check(path: string, opts: Parameters<typeof visit>[1] = {}) {
     const res = await visit(path, opts);
     const location = res.headers.get("location");
@@ -293,7 +274,6 @@ describe("no redirect leaves the site", () => {
         }
       }
     }
-    // `/en` (the default) and `/ja`, `/zh-hans` on quiet (not enabled) always redirect.
     expect(redirects).toBeGreaterThanOrEqual(HOSTILE.length * 2 * 3);
   });
 

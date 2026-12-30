@@ -1,4 +1,3 @@
-/** An instant's local clock time in `timeZone`: `HH:MM` and the hour of the day as a number. */
 export function localClock(instant: string, timeZone: string): { at: string; hour: number } {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone,

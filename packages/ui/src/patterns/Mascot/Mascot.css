@@ -1,15 +1,3 @@
-/*
- * The mascots (#146, `design/system/components/Mascot`, board 33). The
- * drawings (`delta.tsx`, `breaker.tsx`) name a paint per shape; this file
- * is the only place a paint gets its colour, so a theme is all here. No
- * animation and no transition, so there is nothing for reduced motion to
- * stop.
- *
- * Each pose has the width board 33 draws it at (`MASCOT_WIDTH` in
- * `src/tokens/supplement.ts`), never wider than its box, and the height
- * that follows from its view box. `:where()` keeps the rules weak, so the
- * component a mascot sits in can size it.
- */
 @layer patterns {
   .Mascot {
     display: block;
@@ -22,20 +10,8 @@
     inline-size: var(--mascot-delta-napping);
   }
 
-  .Mascot:where([data-mascot="delta"][data-pose="half-awake"]) {
-    inline-size: var(--mascot-delta-half-awake);
-  }
-
-  .Mascot:where([data-mascot="delta"][data-pose="standing"]) {
-    inline-size: var(--mascot-delta-standing);
-  }
-
   .Mascot:where([data-mascot="delta"][data-pose="walking"]) {
     inline-size: var(--mascot-delta-walking);
-  }
-
-  .Mascot:where([data-mascot="delta"][data-pose="stretching"]) {
-    inline-size: var(--mascot-delta-stretching);
   }
 
   .Mascot:where([data-mascot="delta"][data-pose="sitting"]) {
@@ -50,14 +26,6 @@
     inline-size: var(--mascot-delta-curled-up);
   }
 
-  .Mascot:where([data-mascot="delta"][data-pose="peeking"]) {
-    inline-size: var(--mascot-delta-peeking);
-  }
-
-  .Mascot:where([data-mascot="breaker"][data-pose="far"]) {
-    inline-size: var(--mascot-breaker-far);
-  }
-
   .Mascot:where([data-mascot="breaker"][data-pose="flying"]) {
     inline-size: var(--mascot-breaker-flying);
   }
@@ -68,10 +36,6 @@
 
   .Mascot:where([data-mascot="breaker"][data-pose="standing"]) {
     inline-size: var(--mascot-breaker-standing);
-  }
-
-  .Mascot:where([data-mascot="breaker"][data-pose="floating"]) {
-    inline-size: var(--mascot-breaker-floating);
   }
 
   .Mascot:where([data-mascot="breaker"][data-pose="front"]) {
@@ -126,7 +90,6 @@
     fill: var(--mascot-white);
   }
 
-  /* The light `paper` in both themes, as in the footer's bar: pale, not pure white. */
   .Mascot-fill-pale {
     color-scheme: light;
     fill: var(--paper);

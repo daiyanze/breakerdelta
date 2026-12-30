@@ -1,17 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The landing page's front page in one language (owner, 2026-12-28; ADR
- * 0026, #484): the nameplate in a `<header>` outside `<main>`, so the skip
- * link skips it, then the page set as one newspaper front page
- * (`LandingFront`): the banner headline, the article on how a wave is
- * measured beside the first live beat's tallest wave, today's news from
- * that beat's board beside the subscription coupon, the sea report beside
- * the three notices (the read API, the MCP address, running your own),
- * and the index of beats and pages. Everything from the board is left out
- * when the board did not answer (ADR 0026, section 4). The coupon holds
- * the subscribe form, with its answer when the page answers a post of it;
- * the footer has none (owner, 2026-12-27).
- */
 import { type Edition, LANGUAGE_TAGS, type Language, type RankRow } from "@bd/contracts";
 import {
   type FrontHeadline,
@@ -34,17 +21,11 @@ import { landingMasthead } from "./masthead.tsx";
 
 export interface HomeContext {
   lang: Language;
-  /** The request's origin: the page is indexed only at the official one (`LANDING`). */
   origin: string;
-  /** The beat the first screen opens: the first live one (`liveBeats`). */
   beat: Beat;
-  /** Every live beat with its board, in the list's order; the first is `beat`. */
   live: readonly LiveBeat[];
-  /** Every beat in the list, for the footer's form. */
   beats: readonly Beat[];
-  /** The answer to the footer form's post this page answers. */
   result?: SignupResult;
-  /** Now (epoch ms). */
   now: number;
 }
 
@@ -165,16 +146,12 @@ export function homePage(ctx: HomeContext): JSX.Element {
   );
 }
 
-/** The id of the coupon's address field. */
 export const FORM_ID = "subscribe-email";
 
-/** How many stories today's news shows after the lead. */
 const MORE_STORIES = 4;
 
-/** How many hourly runs a full day of a wave's `trend` holds (`trendHours`' default). */
 const TREND_POINTS = 24;
 
-/** The model headline in `lang` when there is one, else the source's own, in its language (the site's `headline`). */
 function headlineOf(row: RankRow, beat: Beat, lang: Language): FrontHeadline {
   const href = beatPath(beat.origin, `/topic/${row.slug}`, lang);
   const own = row.headlines.find((h) => h.lang === lang);
@@ -185,13 +162,6 @@ function headlineOf(row: RankRow, beat: Beat, lang: Language): FrontHeadline {
     : { text: source.text, lang: source.lang, href };
 }
 
-/**
- * What the board gives the page: the picture of its tallest wave (its
- * heights over the last day, `trend`), today's news (the lead with its
- * summary in the page's language when it has one, then the next four) and
- * the sea report's figures. Heights are whole and ungrouped, as on the
- * site's ranking. With no wave up, only the sea report.
- */
 function fromBoard(
   board: Edition,
   beat: Beat,

@@ -1,15 +1,3 @@
-/**
- * The desk's tabs over HTTP (#140). `GET /admin` reads what the five tabs
- * show through `DeskActions` (reads only); each tab's form posts to its own
- * path under `/admin/tab/`, and every write goes to the pipeline, which
- * audits it.
- *
- * A form that changes public content posts twice: first with
- * `step=preview`, which writes nothing and draws the desk with the change as
- * it will look in public; then, from the preview, with `step=send`, which
- * writes it and goes back to the tab (303) with a notice. A refusal draws
- * the tab again with what was typed and why (422, 404 or 409).
- */
 import type { Language } from "@bd/contracts";
 import type {
   DeskActions,
@@ -38,27 +26,19 @@ import {
 import { type StringKey, translator } from "../strings/index.ts";
 import { MAIL_DONE } from "./mail.ts";
 
-/** A string that takes no `{name}`, by a key held in a variable. */
 const say = (lang: Language, key: StringKey): string =>
   (translator(lang) as unknown as (k: StringKey) => string)(key);
 
-/** What a tab page needs besides its data. */
 export interface TabRequest {
   lang: Language;
   editor: DeskEditor;
   actions: DeskActions;
-  /** The Mail tab's actions (#156); null where there is no pipeline to ask. */
   mail: DeskMail | null;
   now: number;
-  /** The desk page for these, drawn by `serve.ts`. */
   draw: (view: Omit<DeskView, "account" | "method" | "canSignOut">, status: number) => Response;
   seeOther: (location: string) => Response;
 }
 
-/**
- * Reads what the tabs show; `query` is the Topics tab's search, `filter` its
- * deletion filter when one was asked for (#460).
- */
 export async function readDesk(
   actions: DeskActions,
   query: string,
@@ -78,7 +58,6 @@ export async function readDesk(
   return data;
 }
 
-/** The notices a tab says after `?done=`. */
 const DONE: Record<string, { tab: string; key: StringKey }> = {
   saved: { tab: "settings", key: "desk.settings.saved" },
   provider: { tab: "settings", key: "desk.settings.saved" },
@@ -89,7 +68,6 @@ const DONE: Record<string, { tab: string; key: StringKey }> = {
   fix: { tab: "corrections", key: "desktab.fxDone" },
 };
 
-/** The desk at `GET /admin`: the tab asked for, its notice, a topic step from the query. */
 export async function showDesk(request: TabRequest, url: URL): Promise<Response> {
   const t = translator(request.lang);
   const tab = url.searchParams.get("tab");
@@ -130,7 +108,6 @@ export async function showDesk(request: TabRequest, url: URL): Promise<Response>
   if (tab === "topics" && topic !== null && isStep(step)) {
     state.topic = { step: { topic, do: step }, preview: false };
   }
-  // The Mail tab (#156): its view, and what `?done=` or `?ask=` says.
   let mail: DeskView["mail"] = null;
   if (request.mail !== null) {
     const view = await request.mail.mailView().catch(() => null);
@@ -167,14 +144,6 @@ const text = (form: FormData, name: string): string => {
   return typeof value === "string" ? value : "";
 };
 
-// ---------------------------------------------------------------- Settings
-
-/**
- * The Settings tab's form: the run settings whose value changed, validated
- * as a whole by the pipeline (`changeSettings`), then each source group whose
- * switch or interval changed (`setSourceGroup`). A refused settings change
- * stores nothing, groups included.
- */
 export async function postSettings(request: TabRequest, form: FormData): Promise<Response> {
   const { actions, editor } = request;
   const t = translator(request.lang);
@@ -197,9 +166,6 @@ export async function postSettings(request: TabRequest, form: FormData): Promise
     const value = Number(raw);
     if (String(current[key]) !== raw) patch[key] = Number.isFinite(value) ? value : raw;
   }
-  // The visit counters (#155): a switch is on when its box is ticked; an ID
-  // is kept as typed, trimmed. A switch turned on with no ID is refused here,
-  // the rest of each value by the settings contract.
   const counterIssues: { key: string; code: string; message: string }[] = [];
   for (const c of COUNTERS) {
     const id = text(form, c.id).trim();
@@ -265,11 +231,6 @@ export async function postSettings(request: TabRequest, form: FormData): Promise
   return request.seeOther(`/admin?tab=settings&done=${saved ? "saved" : "unchanged"}`);
 }
 
-/**
- * "Use the default model chains" (#451): the pipeline sets the assign and
- * summarize chains to the defaults, audited as a settings change, from the
- * version the tab was drawn with.
- */
 export async function postChains(request: TabRequest, form: FormData): Promise<Response> {
   const { actions, editor } = request;
   const t = translator(request.lang);
@@ -296,9 +257,6 @@ export async function postChains(request: TabRequest, form: FormData): Promise<R
   );
 }
 
-// ---------------------------------------------------------------- Topics
-
-/** The topic `slug` names: the one whose slug it is, else the only one found. */
 async function topicBySlug(actions: DeskActions, slug: string): Promise<DeskTopic | null> {
   const found = await actions.findTopics(slug.trim());
   return (
@@ -376,10 +334,6 @@ export async function postTopic(request: TabRequest, form: FormData): Promise<Re
     : refuse("desktab.tpInvalid", 422);
 }
 
-/**
- * Overruling the belonging check (ADR 0047): the ticked echoes belong to
- * the topic after all. Sent at once: it puts back what the check took out.
- */
 export async function postRestore(request: TabRequest, form: FormData): Promise<Response> {
   const { actions, editor } = request;
   const result = await actions.restoreEchoes(editor, {
@@ -405,8 +359,6 @@ export async function postRestore(request: TabRequest, form: FormData): Promise<
   );
 }
 
-// ---------------------------------------------------------------- Corrections
-
 const FIX_REFUSED: Record<string, { key: StringKey; status: number }> = {
   unknown: { key: "desktab.fxUnknown", status: 404 },
   invalid: { key: "desktab.fxInvalid", status: 422 },
@@ -415,7 +367,6 @@ const FIX_REFUSED: Record<string, { key: StringKey; status: number }> = {
 
 export async function postCorrection(request: TabRequest, form: FormData): Promise<Response> {
   const { actions, editor } = request;
-  const t = translator(request.lang);
   const typed: CorrectionForm = {
     summary: text(form, "summary"),
     action: text(form, "action") === "withdraw" ? "withdraw" : "correct",
@@ -464,20 +415,12 @@ export async function postCorrection(request: TabRequest, form: FormData): Promi
   return refuse(result.kind);
 }
 
-// ---------------------------------------------------------------- Delete
-
 const DELETE_REFUSED: Record<string, { key: StringKey; status: number }> = {
   running: { key: "desktab.dlRunning", status: 409 },
   none: { key: "desktab.dlGone", status: 409 },
   invalid: { key: "desktab.dlInvalid", status: 422 },
 };
 
-/**
- * Deleting topics that were never summarized (#460). `pick=all` takes the
- * filter in `dq`, `dk`, `dg`; `pick=checked` the `topic` ids ticked. The
- * first post (`step=preview`) writes nothing and shows what the deletion
- * takes; the second (`step=send`) deletes and goes back to the tab.
- */
 export async function postDelete(request: TabRequest, form: FormData): Promise<Response> {
   const { actions, editor } = request;
   const query = text(form, "q");
@@ -536,15 +479,6 @@ export async function postDelete(request: TabRequest, form: FormData): Promise<R
   return request.seeOther(`/admin?${done.toString()}`);
 }
 
-// ---------------------------------------------------------------- Retry
-
-/**
- * "Retry this slot" on the Scans tab (#453). One post, no preview: it
- * changes no public text by itself, and the pipeline guards it (the latest
- * slot only, not while it runs, an hourly limit) and audits it. Started or
- * nothing to do goes back to the tab (303) with a notice; a refusal draws
- * the tab again with why (404, 409 or 429).
- */
 export async function postRetry(request: TabRequest, form: FormData): Promise<Response> {
   const { actions, editor } = request;
   const t = translator(request.lang);
@@ -569,7 +503,6 @@ export async function postRetry(request: TabRequest, form: FormData): Promise<Re
   );
 }
 
-/** The tab paths' handlers, by path. */
 export const TAB_HANDLERS: Record<string, (r: TabRequest, f: FormData) => Promise<Response>> = {
   "/admin/tab/settings": postSettings,
   "/admin/tab/chains": postChains,

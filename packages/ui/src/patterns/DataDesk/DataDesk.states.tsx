@@ -3,7 +3,6 @@ import { states } from "../../runtime/index.ts";
 import DataDesk, { type DataDeskProps } from "./DataDesk.island.tsx";
 import type { DeskRow } from "./desk.ts";
 
-// Invented waves over three weeks of a sample December.
 const TITLES = [
   "A sample harbour reopens",
   "Ferry line adds a night crossing",
@@ -111,7 +110,6 @@ const base: DataDeskProps = {
 };
 
 const GROUPS = ["Wire desks", "Forums", "Lab blogs", "Code hosts"];
-/** Three to six echoes a wave over its first days, a group joining every few hours. */
 const echoes: NonNullable<DataDeskProps["echoes"]> = {
   slugs: rows.map((r) => r.slug),
   groups: GROUPS.map((name, i) => ({ id: `g${i}`, name })),

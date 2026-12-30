@@ -1,17 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * A newspaper page of an edition's waves (owner, 2026-12-27 and 28;
- * `FrontSheet` in `@bd/ui`): the front page's, and a section's. The waves
- * come in the ranking's order and every figure is the edition's own
- * (`RankRow`); `composeSheet` (`sheet.ts`) sets them in bands, and the
- * ones it leaves are the briefs, grouped by section. Nothing is decided
- * here but how the page is set.
- *
- * A wave is set as a module when it has a summary in the page's language
- * (an edition carries one for its first `EDITION_SUMMARIES` ranks); the
- * page's first wave always is. The summary's first sentence is the deck
- * and the rest the text, two sentences to a paragraph.
- */
 import type { Edition, Language, RankRow, ReadQueries, SiteMeta } from "@bd/contracts";
 import {
   FrontSheet,
@@ -30,16 +17,12 @@ import { dayIn, headline, shortTitle } from "./front.tsx";
 import { firstSentence } from "./sentence.ts";
 import { composeSheet, measure, textColumns } from "./sheet.ts";
 
-/** Waves set as modules at most; the rest are briefs. */
 export const SHEET_MODULES = 20;
 
-/** The subscribe module's field. */
 export const SHEET_FIELD = "sheet-email";
 
-/** Sentences to a paragraph of a story's text. */
 const PARAGRAPH = 2;
 
-/** A summary as a deck and paragraphs: its first sentence, then the rest. */
 export function storyText(text: string, lang: Language): { deck: string; paragraphs: string[] } {
   const deck = firstSentence(text, lang);
   const rest = text.trim().slice(deck.length).trim();
@@ -47,7 +30,6 @@ export function storyText(text: string, lang: Language): { deck: string; paragra
     .map((s) => s.segment.trim())
     .filter((s) => s !== "");
   const paragraphs: string[] = [];
-  // Languages written without spaces join their sentences without one.
   const joint = lang === "en" ? " " : "";
   for (let i = 0; i < sentences.length; i += PARAGRAPH) {
     paragraphs.push(sentences.slice(i, i + PARAGRAPH).join(joint));
@@ -56,29 +38,22 @@ export function storyText(text: string, lang: Language): { deck: string; paragra
 }
 
 export interface SheetOptions {
-  /** The section's accessible name. */
   name: string;
   edition: Edition;
   meta: SiteMeta;
   lang: Language;
   t: Translate;
   href: (row: RankRow) => string;
-  /** A section's head; the front page has none. */
   heading?: NonNullable<FrontSheetProps["heading"]>;
-  /** Whether the page has the subscribe module (the front page's). */
   subscribe: boolean;
   answer?: FooterAnswer;
-  /** Where a story's echoes are read, for what the others wrote; left out, no story has the list. */
   queries?: Pick<ReadQueries, "topic">;
 }
 
-/** Stories that get the others' headlines: the first of the page, the ones set widest. */
 export const WIRE_STORIES = 8;
-/** Headlines under the page's first story, and under any other. */
 const WIRE_LEAD = 6;
 const WIRE_OTHER = 4;
 
-/** What the others wrote on `row`: each publisher's first echo, the earliest first. */
 async function wireOf(
   row: RankRow,
   count: number,
@@ -109,7 +84,6 @@ async function wireOf(
   };
 }
 
-/** The page of `rows`, the edition's waves or some of them, in the ranking's order; null when there is none. */
 export async function sheet(
   rows: readonly RankRow[],
   o: SheetOptions,
@@ -166,7 +140,6 @@ export async function sheet(
     ...composeSheet(told, { modules: SHEET_MODULES, subscribe: form !== undefined }),
     stories: told,
   };
-  // The page's first stories that head a module get the others' headlines; read together (#514).
   const heads = plan.bands
     .flatMap((band) => band.flatMap((cell) => cell.stories))
     .filter(({ role }) => role !== "sub")
@@ -219,7 +192,6 @@ export async function sheet(
   );
 }
 
-/** The waves after the modules, grouped by section in the order of each one's first wave; the ones with none last. */
 function briefs(rows: readonly RankRow[], o: SheetOptions): FrontSheetBriefs {
   const { lang, t } = o;
   const groups = new Map<string, RankRow[]>();

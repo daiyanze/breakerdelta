@@ -1,4 +1,3 @@
-/** The enrich step (M2-04, #45), with select before it and summarize to commit after it. */
 import { describe, expect, test } from "bun:test";
 import { slotStart } from "@bd/core";
 import { drizzleOver } from "@bd/db";
@@ -20,7 +19,6 @@ import { memoryBlobs, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const NEXT = "20261119T0600";
 
-/** A page per URL, hand-written: no fetched text (invariant 6). */
 const page = (url: string) => `<html><body><nav>menu</nav><p>Page text of ${url}</p></body></html>`;
 
 function pageFetch(fail: (url: string) => boolean = () => false) {
@@ -55,7 +53,6 @@ function setup(fetcher = pageFetch()) {
       };
     },
   };
-  /** A topic up in `slot` with `count` echoes in groups g0, g1, ... (or `groups`). */
   const wave = (id: string, count = 3, height = 10, groups?: string[]) => {
     sqlite.run(
       `INSERT INTO topics (id, slug, name, state, created_at, formed_at)
@@ -149,7 +146,7 @@ describe("enrich", () => {
         { echoId: "e3", text: "Page text of https://x.test/3" },
       ],
     });
-    expect(enrichKey(SLOT, "t1")).toStartWith(`raw/${SLOT}/`); // removed by retention
+    expect(enrichKey(SLOT, "t1")).toStartWith(`raw/${SLOT}/`);
   });
 
   test("the page text reaches the summarize call, and the summary is marked as written with it", async () => {
@@ -226,7 +223,6 @@ describe("enrich", () => {
 
   test("the run fetches at most enrichPagesPerRun pages; waves past the cap are written without source text", async () => {
     const t = setup();
-    // 0: a new wave past the cap does not wait for pages (#663), as tested in summarize.
     await changeSettings(t.orm, NOW, { enrichPagesPerRun: 4, firstSummaryWaitHours: 0 });
     t.wave("t1", 3, 30);
     t.wave("t2", 3, 20);
@@ -256,7 +252,6 @@ describe("enrich", () => {
     t.wave("t1", 3, 20);
     t.wave("t2", 3, 10);
     const { enrich } = await t.run();
-    // t2 got no fetch: the cap was spent on t1's failures (#663).
     expect(enrich).toEqual({
       read: [],
       unread: ["t1", "t2"],
@@ -335,7 +330,6 @@ describe("enrich", () => {
 });
 
 describe("news images from pages (ADR 0031)", () => {
-  /** Hand-written heads: one with og:image, one refusing previews, one with none. */
   function headFetch() {
     const log: { url: string; method: string }[] = [];
     const f = (async (input: string | URL | Request, init?: RequestInit) => {

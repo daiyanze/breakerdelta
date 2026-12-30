@@ -1,40 +1,8 @@
-/**
- * The release record (#557): the next version and the notes of the GitHub
- * Release for each release commit. `.github/workflows/release-record.yml`
- * runs it after the production deployment succeeds, then creates the tag
- * and the Release, with no step by hand (the owner's ask, 2026-12-11).
- *
- *   bun scripts/release-notes.ts pending <sha>
- *   bun scripts/release-notes.ts notes <sha> <notes file>
- *
- * `pending` prints the release commits up to `<sha>` that have no release
- * tag yet, oldest first: the commits on `main`'s first-parent line from the
- * first release (#549) on, after the newest one already tagged. So the
- * first run records #549 and #552 too (#559), and a release whose record
- * failed is recorded by the next run.
- *
- * `notes` prints the tag (`v1.2.0`) and writes the notes. The range is the
- * previous release tag reachable from `<sha>` up to `<sha>`; for the first
- * release, from the commit that joined the old `main` (FIRST_SINCE).
- *
- * Versions are SemVer from `v1.0.0` (the owner's choice, 2026-12-11, in the
- * project thread for #557). The old project's `v0.x` tags are ignored. A PR
- * is in the release when GitHub's merge commit for it is in the range, so
- * no number is taken on a commit message's word: a `#n` in a message only
- * names a candidate, and an issue or an unmerged PR is dropped.
- */
 import { writeFileSync } from "node:fs";
 
-/** #549's merge commit: the first release of the 2.0 code from `main` (v1.0.0). */
 export const FIRST_RELEASE = "bfeee66bfb8709c96428386dd394bd0056922f6d";
-/**
- * Where the first release's notes start: the commit that joined the old
- * `main`'s history into `develop` (#547), so the notes list the PRs merged
- * since then, not the whole rewrite or the old project.
- */
 export const FIRST_SINCE = "1215dac09f69f1b93f3541dbd6293a8f873fe9ec";
 
-/** The release commits after the newest tagged one, oldest first. */
 export function pendingReleases(commits: string[], tagged: Set<string>): string[] {
   let last = -1;
   commits.forEach((c, i) => {
@@ -55,7 +23,6 @@ export type Bump = "major" | "minor" | "patch";
 
 type Version = [number, number, number];
 
-/** A release tag of this project's 2.0 line (`v1.0.0` or later), or null. */
 export function parseVersion(tag: string): Version | null {
   const m = /^v(\d+)\.(\d+)\.(\d+)$/.exec(tag);
   if (!m) return null;
@@ -65,7 +32,6 @@ export function parseVersion(tag: string): Version | null {
 
 const compare = (a: Version, b: Version): number => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 
-/** The highest release tag among `tags`, or null when there is none. */
 export function latestTag(tags: string[]): string | null {
   let best: { tag: string; v: Version } | null = null;
   for (const tag of tags) {
@@ -77,12 +43,6 @@ export function latestTag(tags: string[]): string | null {
 
 const PATCH_LABELS = ["bug", "dependencies", "documentation"];
 
-/**
- * The bump a release's PRs ask for: major when any PR is labelled
- * `release:major`; patch when every PR is labelled `release:patch`, or is
- * only a fix, a dependency update or docs (and not `enhancement`); minor
- * otherwise, which is the default for an unlabelled PR.
- */
 export function bumpOf(prs: Pr[]): Bump {
   if (prs.some((p) => p.labels.includes("release:major"))) return "major";
   const patchOnly = (p: Pr) =>
@@ -91,7 +51,6 @@ export function bumpOf(prs: Pr[]): Bump {
   return prs.every(patchOnly) ? "patch" : "minor";
 }
 
-/** The tag after `previous` for `bump`; the first release is `v1.0.0`. */
 export function nextVersion(previous: string | null, bump: Bump): string {
   const v = previous ? parseVersion(previous) : null;
   if (!v) return "v1.0.0";
@@ -100,14 +59,12 @@ export function nextVersion(previous: string | null, bump: Bump): string {
   return `v${v[0]}.${v[1]}.${v[2] + 1}`;
 }
 
-/** Every `#n` the commit subjects name, once each, in ascending order. */
 export function candidateNumbers(subjects: string[]): number[] {
   const seen = new Set<number>();
   for (const s of subjects) for (const m of s.matchAll(/#(\d+)\b/g)) seen.add(Number(m[1]));
   return [...seen].sort((a, b) => a - b);
 }
 
-/** A release PR: `develop` into `main`. Listed as the release, not as a change. */
 export const isReleasePr = (p: Pr): boolean => p.base === "main" && p.head === "develop";
 
 const SECTIONS: { title: string; label: string | null }[] = [
@@ -120,7 +77,6 @@ const SECTIONS: { title: string; label: string | null }[] = [
   { title: "Other changes", label: null },
 ];
 
-/** A PR title as one line of Markdown, with no @mention GitHub would send. */
 function line(title: string): string {
   return title
     .replace(/\s+/g, " ")
@@ -138,7 +94,6 @@ export interface NotesInput {
   runUrl: string | null;
 }
 
-/** The Release's body: links, migrations, the PRs by section, the download note. */
 export function notes(n: NotesInput): string {
   const server = "https://github.com";
   const out: string[] = [];
@@ -200,7 +155,7 @@ async function readPr(
   const res = await fetch(`https://api.github.com/repos/${repo}/pulls/${n}`, {
     headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
   });
-  if (res.status === 404) return null; // an issue, not a PR
+  if (res.status === 404) return null;
   if (!res.ok) throw new Error(`pulls/${n}: HTTP ${res.status}`);
   const p = (await res.json()) as {
     number: number;

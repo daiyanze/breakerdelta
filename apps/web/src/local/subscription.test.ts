@@ -5,10 +5,6 @@ import { prefixOf } from "../core/languages.ts";
 import { type Preferences, subscriptionPage } from "../core/pages/subscription.tsx";
 import { type RouteContext, respond } from "../core/routes.ts";
 
-// The subscription preferences page (issue 149, boards 39 and 40), rendered
-// as the routes of `subscribe.ts` (#81, `subscribe.test.ts`) render it.
-// The site core cannot import fixtures (check-deps), so it is checked here.
-
 const queries = createFixtureReadQueries("busy");
 
 function ctx(lang: Language = "en"): RouteContext {
@@ -52,7 +48,6 @@ describe("the subscription preferences page, issue 149", () => {
     expect(text).toContain("<title>Your editions. · ");
     const body = main(text);
     expect(body).toContain('<h1 class="SubscriptionPrefs-title">Your editions.</h1>');
-    expect(body).toContain('data-mascot="breaker" data-pose="standing"');
     expect(body).toContain(
       '<div class="SubscriptionPrefs-notice" role="status"><p class="SubscriptionPrefs-change">You now get the weekly edition. The next one arrives on Monday at 08:00.</p><form class="SubscriptionPrefs-undo" method="post" action="/subscription/undo"><input type="hidden" name="token" value="tok-1"><button type="submit" class="SubscriptionPrefs-undo-button">Undo</button></form></div>',
     );
@@ -65,7 +60,6 @@ describe("the subscription preferences page, issue 149", () => {
     expect(body).toContain("For reader@example.com.");
     expect(body).toContain("Weekly at 08:00: the seven tallest waves");
     expect(body).toContain('<option value="en" lang="en" selected>English</option>');
-    // The site's masthead and footer are around it.
     expect(text.indexOf('class="LandingNameplate')).toBeLessThan(text.indexOf("<main"));
     expect(text.indexOf('class="Footer')).toBeGreaterThan(text.indexOf("</main>"));
   });
@@ -89,7 +83,6 @@ describe("the subscription preferences page, issue 149", () => {
     expect(body).toContain('action="/zh-hans/subscription/undo"');
     expect(body).toContain('action="/zh-hans/subscription"');
     expect(body).toContain('<option value="zh" lang="zh" selected>简体中文</option>');
-    // Traditional Chinese is offered once the site has it (ADR 0032).
     expect(body).not.toContain('value="zh-Hant"');
     const ja = main((await html(subscriptionPage(ctx("ja"), { ...WEEKLY, next: "today" }))).text);
     expect(ja).toContain("週刊に切り替えました。次の一通は今日 08:00 に届きます。");

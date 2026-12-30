@@ -1,15 +1,3 @@
-/**
- * `bun run restore`: rebuild a content database from a public data export
- * (#85, `data-export.ts`).
- *
- * Usage:
- *   bun run restore --from <export folder> --data-dir <dir>
- *
- * `<export folder>` is a checkout of the public data repository. Writes
- * `<dir>/content.db`, which must not exist yet. The schema comes from this
- * checkout's migrations (the ones the export names), the rows from the
- * export. Local mode then runs over `<dir>` as over any data folder.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";

@@ -1,11 +1,3 @@
-/**
- * The fixture sets, one JSON file per read model. Data is validated by the
- * query layer on every read and by `contract.test.ts`.
- */
-import busyDeskCorrTopics from "../sets/busy/desk-correction-topics.json" with { type: "json" };
-import busyDeskCorrections from "../sets/busy/desk-corrections.json" with { type: "json" };
-import busyDeskMail from "../sets/busy/desk-mail.json" with { type: "json" };
-import busyDeskScanLog from "../sets/busy/desk-scan-log.json" with { type: "json" };
 import busyDeskSettings from "../sets/busy/desk-settings.json" with { type: "json" };
 import busyEditionLists from "../sets/busy/edition-lists.json" with { type: "json" };
 import busyEditions from "../sets/busy/editions.json" with { type: "json" };
@@ -17,10 +9,6 @@ import busySourceDetails from "../sets/busy/source-details.json" with { type: "j
 import busySources from "../sets/busy/sources.json" with { type: "json" };
 import busyTopics from "../sets/busy/topics.json" with { type: "json" };
 import busyWavesFormed from "../sets/busy/waves-formed.json" with { type: "json" };
-import freshDeskCorrTopics from "../sets/fresh/desk-correction-topics.json" with { type: "json" };
-import freshDeskCorrections from "../sets/fresh/desk-corrections.json" with { type: "json" };
-import freshDeskMail from "../sets/fresh/desk-mail.json" with { type: "json" };
-import freshDeskScanLog from "../sets/fresh/desk-scan-log.json" with { type: "json" };
 import freshDeskSettings from "../sets/fresh/desk-settings.json" with { type: "json" };
 import freshEditionLists from "../sets/fresh/edition-lists.json" with { type: "json" };
 import freshEditions from "../sets/fresh/editions.json" with { type: "json" };
@@ -31,10 +19,6 @@ import freshSourceDetails from "../sets/fresh/source-details.json" with { type: 
 import freshSources from "../sets/fresh/sources.json" with { type: "json" };
 import freshTopics from "../sets/fresh/topics.json" with { type: "json" };
 import freshWavesFormed from "../sets/fresh/waves-formed.json" with { type: "json" };
-import quietDeskCorrTopics from "../sets/quiet/desk-correction-topics.json" with { type: "json" };
-import quietDeskCorrections from "../sets/quiet/desk-corrections.json" with { type: "json" };
-import quietDeskMail from "../sets/quiet/desk-mail.json" with { type: "json" };
-import quietDeskScanLog from "../sets/quiet/desk-scan-log.json" with { type: "json" };
 import quietDeskSettings from "../sets/quiet/desk-settings.json" with { type: "json" };
 import quietEditionLists from "../sets/quiet/edition-lists.json" with { type: "json" };
 import quietEditions from "../sets/quiet/editions.json" with { type: "json" };
@@ -46,13 +30,8 @@ import quietSources from "../sets/quiet/sources.json" with { type: "json" };
 import quietTopics from "../sets/quiet/topics.json" with { type: "json" };
 import quietWavesFormed from "../sets/quiet/waves-formed.json" with { type: "json" };
 
-/** Raw JSON per set. Keys of map files are slot, day, slug, group id, query or card key. */
 export const RAW_SETS = {
   busy: {
-    deskCorrectionTopics: busyDeskCorrTopics,
-    deskCorrections: busyDeskCorrections,
-    deskMail: busyDeskMail,
-    deskScanLog: busyDeskScanLog,
     deskSettings: busyDeskSettings,
     editionLists: busyEditionLists,
     editions: busyEditions,
@@ -66,10 +45,6 @@ export const RAW_SETS = {
     wavesFormed: busyWavesFormed,
   },
   fresh: {
-    deskCorrectionTopics: freshDeskCorrTopics,
-    deskCorrections: freshDeskCorrections,
-    deskMail: freshDeskMail,
-    deskScanLog: freshDeskScanLog,
     deskSettings: freshDeskSettings,
     editionLists: freshEditionLists,
     editions: freshEditions,
@@ -83,10 +58,6 @@ export const RAW_SETS = {
     wavesFormed: freshWavesFormed,
   },
   quiet: {
-    deskCorrectionTopics: quietDeskCorrTopics,
-    deskCorrections: quietDeskCorrections,
-    deskMail: quietDeskMail,
-    deskScanLog: quietDeskScanLog,
     deskSettings: quietDeskSettings,
     editionLists: quietEditionLists,
     editions: quietEditions,

@@ -603,44 +603,13 @@ tokens are summed over the calls that reported them. Retention (#459)
 removes rows older than the run-log cutoff (`runLogRetentionDays`,
 `docs/settings.md`).
 
-## model_jobs
+## model_jobs, assign_jobs
 
-One job the summarize step handed to the owner's machine (ADR 0025, #457):
-`id` (`j` and 24 random hex digits), `task` (`summarize`), `topic_id`, the
-summary `reason` it was made for, `created_slot` (the run that made it),
-`prompt_version`, `status`, `created_at`, `answered_at`, the `model` the
-runner reported (kept only when it looks like a model name, else
-`unknown`), `answer_id` (which posted answer was accepted: its blob is
-`answer-<answer_id>.json`, so a losing post cannot replace it), and
-`used_slot` (the run whose summarize step used the answer).
-`status` is `pending`, `answered`, `failed` (the runner reported it could
-not answer), `used`, `rejected` (the answer failed the step's check) or
-`expired` (too old, the reason or prompt version changed, or its blobs are gone). Every change
-is a conditional update guarded by the status it leaves
-(`apps/pipeline/src/core/queue.ts`). The partial unique index
-`model_jobs_open` keeps at most one pending or answered job per wave and
-task; `model_jobs_topic` serves the step's lookups, `model_jobs_pending`
-the runner's poll and `model_jobs_created` (0013) the `queue-misses` alert. The row holds no text: the request and the answer are blobs under
-`raw/<created_slot>/jobs/<id>/`, removed with the raw responses
-(`rawRetentionDays`). Nothing removes these rows yet. Left out of the data
-export.
-
-## assign_jobs
-
-One job the assign step handed to the owner's machine (ADR 0030, #603): a
-batch of echoes without a topic and its shortlist. `id` (`a` and 24 random
-hex digits), `created_slot`, `prompt_version`, `status`, `created_at`,
-`answered_at`, `model`, `answer_id` and `used_slot`, as in `model_jobs`,
-with the same statuses and the same conditional updates
-(`apps/pipeline/src/core/assign-queue.ts`). It has no echo or topic
-column: which echoes a job holds is in its request blob, which the step
-reads for the few open jobs. Its own table, migration 0018, because
-`model_jobs` checks `task` against `summarize` alone and a migration only
-adds. `assign_jobs_open` serves the step's and the poll's reads of open
-jobs, `assign_jobs_created` the `queue-misses` alert. The row holds no
-text: the request and the answer are blobs under
-`raw/<created_slot>/jobs/<id>/`, removed with the raw responses. Nothing
-removes these rows yet. Left out of the data export.
+The state of the job queue that handed model calls to the owner's machine
+(ADR 0025, 0030). The queue was removed on 2026-12-30: nothing writes these
+tables, and deleting a topic deletes its `model_jobs` rows. They hold ids and
+times only, are left out of the data export, and may be dropped by a later
+migration.
 
 ## Not in this schema
 
@@ -709,14 +678,12 @@ report (the column, or `edition` where it is null) with no `stopped_at`.
 
 One email sent to the list. `kind` is a `MailKind`. The two editions carry
 `edition_key`, the edition's day in the site's time zone, and a partial
-unique index sends each edition once; hand-written emails have none (a
-CHECK). `subject` is a hand-written email's; `status` is `sending`, `sent`
-or `held` (a held edition is skipped and kept as a row, #156; the
+unique index sends each edition once. The other kinds, `subject` and
+`content` (migration 0003) are the hand-written emails', which the desk no
+longer sends (owner, 2026-12-30): old rows keep them, nothing writes them.
+`status` is `sending`, `sent` or `held` (a held edition is skipped and kept as a row, #156; the
 pipeline holds an edition with nothing in it, `created_by` = `pipeline`,
-#83). `created_by` is the editor, when there is one. `content` (migration
-0003) is a hand-written email's words as JSON: its template, subject and
-each language's fields, so a retry in a later run sends the same words;
-null for the editions.
+#83). `created_by` is the editor, when there is one.
 
 ## monthly_sends
 

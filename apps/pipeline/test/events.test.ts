@@ -1,4 +1,3 @@
-/** radar's event model in the compute step (ADR 0038). */
 import { describe, expect, test } from "bun:test";
 import { slotStart } from "@bd/core";
 import { drizzleOver } from "@bd/db";
@@ -11,7 +10,6 @@ const HOUR = 3_600_000;
 const T = slotStart(SLOT);
 const NEXT = "20261119T0600";
 const LATER = "20261126T0500";
-/** Three quiet days after SLOT: ebbing, not yet closed. */
 const EBB = "20261121T0500";
 
 function setup() {
@@ -32,7 +30,6 @@ function setup() {
     );
     if (attention !== null) attended(sqlite, id, attention);
   };
-  /** An echo of a real fetch group, with its own host, so each is its own participant. */
   const echo = (
     id: string,
     topicId: string,
@@ -67,7 +64,6 @@ function setup() {
   return { sqlite, orm, run, topic, echo, rows, stored };
 }
 
-/** A lab's post, a forum thread and a press report: three participants, one of them diffusion. */
 function wave(t: ReturnType<typeof setup>, id: string) {
   t.topic(id);
   t.echo(`${id}a`, id, "official_blogs", "lab", T - 3 * HOUR);
@@ -148,7 +144,6 @@ describe("event_points", () => {
     t.echo("p2", "p", "tech_media", "press", T - 2 * HOUR, { text: "(Reuters) invented one" });
     t.echo("p3", "p", "google_news", "paper", T - HOUR, { text: "(Reuters) invented two" });
     await t.run();
-    // Two participants, the lab and Reuters: short of a wave.
     expect(t.rows()).toEqual([{ topic_id: "p", state: "echo", participants: 2, revision: 1 }]);
   });
 
@@ -180,7 +175,6 @@ describe("event_points", () => {
     wave(t, "w");
     await changeSettings(t.orm, NOW, { radarParams: { waveParticipants: 4 } });
     await t.run();
-    // Three participants are short of four: no wave.
     expect(t.rows()).toEqual([{ topic_id: "w", state: "echo", participants: 3, revision: 1 }]);
     await changeSettings(t.orm, NOW, { radarParams: { notARadarKey: 1 } });
     await expect(t.run(NEXT)).rejects.toThrow("notARadarKey");
@@ -214,7 +208,6 @@ describe("wave_points and topics (ADR 0038, section 6)", () => {
     const heat = t.sqlite
       .query("SELECT heat FROM event_points WHERE topic_id = 'w' AND slot = ?1")
       .get(SLOT) as { heat: number };
-    // A resonance is an echo on the board.
     expect(t.points()).toEqual([
       { topic_id: "r", state: "echo", height: expect.any(Number), rank: null, source_count: 3 },
       { topic_id: "w", state: "up", height: heat.heat, rank: 1, source_count: 3 },
@@ -266,7 +259,6 @@ describe("wave_points and topics (ADR 0038, section 6)", () => {
     expect(t.dates()).toEqual([
       { id: "old", state: "flat", formed_at: 1, went_flat_at: slotStart(SLOT) },
     ]);
-    // A retry gives it the same point.
     await t.run();
     expect(t.points()).toHaveLength(1);
   });

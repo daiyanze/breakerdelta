@@ -1,22 +1,10 @@
-/**
- * A small reader for the stylesheet `uiCss()` writes, so its tests check
- * rules and declarations instead of matching text. It reads blocks,
- * declarations, statements such as `@layer a, b;`, nesting and comments;
- * nothing a browser would read differently in the files of this package.
- * Text it cannot close (a brace or a string left open) throws.
- */
-
 export interface CssBlock {
-  /** The selector or at-rule before `{`; `""` for the sheet itself. */
   prelude: string;
   declarations: readonly (readonly [property: string, value: string])[];
-  /** Nested blocks, and statements (`@layer a, b;`) with no block. */
   children: readonly CssBlock[];
-  /** True for a statement such as `@layer a, b;`. */
   statement?: true;
 }
 
-/** Collapse whitespace and drop it next to `,`, `(` and `)`, so `minmax(0, 1fr)` reads as `minmax(0,1fr)`. */
 export function normalize(value: string): string {
   return value
     .replace(/\s+/g, " ")
@@ -25,7 +13,6 @@ export function normalize(value: string): string {
     .trim();
 }
 
-/** A selector or an at-rule's prelude: whitespace collapsed only. */
 const squash = (text: string) => text.replace(/\s+/g, " ").trim();
 
 export function parseCss(text: string): CssBlock {
@@ -76,7 +63,6 @@ export function parseCss(text: string): CssBlock {
   return block("", true);
 }
 
-/** One style rule with where it sits: its layer, the media queries around it, its full selector. */
 export interface CssRule {
   layer: string | null;
   media: readonly string[];
@@ -84,7 +70,6 @@ export interface CssRule {
   declarations: readonly (readonly [string, string])[];
 }
 
-/** Every style rule and `@font-face` of a sheet, nesting resolved (`&`, or a descendant). */
 export function cssRules(sheet: CssBlock): CssRule[] {
   const out: CssRule[] = [];
   const walk = (b: CssBlock, layer: string | null, media: string[], selector: string | null) => {
@@ -117,7 +102,6 @@ export function cssRules(sheet: CssBlock): CssRule[] {
   return out;
 }
 
-/** The value of `property` in a rule, or undefined. The last one wins, as in a browser. */
 export function cssValue(
   rule: Pick<CssRule, "declarations">,
   property: string,

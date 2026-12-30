@@ -1,25 +1,3 @@
-/**
- * Launches as of one run: the new launches lane (新品) (owner, 2026-12-21). New things to
- * try, from the first-hand launch groups (`launchGroups`: Product Hunt,
- * Show HN, GitHub's breakout repositories, Hugging Face, OpenRouter, ...).
- * Not waves: one source is enough, so a maker's launch shows on the day it
- * appears instead of waiting for the press.
- *
- * Code picks and ranks them (invariant 1), from stored rows only:
- *
- * 1. **Candidates.** Echoes of a launch group, first seen by this run and
- *    within `launchHours` before it, with a title, not scoped `block`.
- * 2. **Reach.** Its topic's launch groups by this run (`launchSources`):
- *    a launch on Product Hunt and Show HN beats one on either alone.
- * 3. **Heat.** The source's own count at this run (points, stars, likes),
- *    as a percentile among its group's candidates, so a group with big
- *    numbers does not drown one with small ones. No count: the middle, 0.5.
- * 4. **Order.** Reach, then percentile, then the newest, then id. One
- *    echo per topic (its best), at most `launchPerGroup` per group and
- *    `launchShown` in all.
- *
- * A launch shows its echo's own title and links to its URL (invariant 2).
- */
 import { type Language, LanguageSchema, type Launch } from "@bd/contracts";
 import { slotStart } from "@bd/core";
 import { sql } from "drizzle-orm";
@@ -30,7 +8,6 @@ import { instant } from "./time.ts";
 
 const HOUR_MS = 3_600_000;
 
-/** One candidate, as read. */
 export interface LaunchCandidate {
   id: string;
   topicId: string | null;
@@ -40,14 +17,9 @@ export interface LaunchCandidate {
   title: string;
   firstSeenAt: number;
   heat: number | null;
-  /** Launch groups that carry its topic; 1 with no topic. */
   reach: number;
 }
 
-/**
- * Each candidate's heat as a percentile among its group's candidates with a
- * count, ties counting half; 0.5 for one with no count.
- */
 export function heatPercentiles(cands: readonly LaunchCandidate[]): Map<string, number> {
   const byGroup = new Map<string, number[]>();
   for (const c of cands) {
@@ -71,7 +43,6 @@ export function heatPercentiles(cands: readonly LaunchCandidate[]): Map<string, 
   return out;
 }
 
-/** The lane's order and caps (steps 2 to 4 above). Pure. */
 export function pickLaunches(
   cands: readonly LaunchCandidate[],
   limits: { shown: number; perGroup: number },
@@ -101,10 +72,6 @@ export function pickLaunches(
   return out;
 }
 
-/**
- * The lane at `slot`. `waveSlugs` maps the topics that are waves at this
- * run to their slugs, so a launch that became a wave links to it.
- */
 export async function launchesAt(
   ctx: QueryContext,
   slot: string,
@@ -119,12 +86,6 @@ export async function launchesAt(
   });
 }
 
-/**
- * The launches of a period, for its report (owner, 2026-12-21, "做"):
- * candidates first seen in `[since, until)` and by `slot`, the board's
- * run, ranked as the lane ranks them, with their heat as of that run.
- * `until` null: no end.
- */
 export async function launchesIn(
   ctx: QueryContext,
   at: {
@@ -191,10 +152,6 @@ export async function launchesIn(
   }));
 }
 
-/**
- * Each launch's line (ADR 0045) per language, the latest written by `slot`,
- * in the site's language order: none for a launch with none.
- */
 async function notesOf(
   ctx: QueryContext,
   slot: string,
@@ -202,7 +159,6 @@ async function notesOf(
 ): Promise<Map<string, { lang: Language; text: string }[]>> {
   const out = new Map<string, { lang: Language; text: string }[]>();
   if (ids.length === 0) return out;
-  // SQLite gives the bare columns of the row that holds the MAX.
   const rows = await ctx.db.values<[string, string, string, string]>(sql`
     SELECT echo_id, lang, text, MAX(slot) FROM launch_notes
     WHERE echo_id IN ${among([...ids])} AND slot <= ${slot}

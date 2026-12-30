@@ -252,3 +252,13 @@ One concern per PR, into `develop`:
 6. Owner: stop the old program, release, run the export and put the file
    in `bd-blobs` at `legacy/pre-1.0.json`; the agent checks the old
    addresses after.
+
+## Amendment, 2026-12-30: the import step is removed
+
+The import finished: the live `/archive` lists all 31 days of the old
+editions, 11 November to 11 December. The `legacy-import` step
+(`apps/pipeline/src/core/legacy-import.ts`), its test and the title reader it
+alone used (`fetchPageTitle`) are deleted, as the export script was. The
+imported rows, their pages, `/archive` and the old addresses stay as they
+are. The file at `legacy/pre-1.0.json` is no longer read; the owner may delete
+it. To import again, take the step from the git history.

@@ -1,12 +1,3 @@
-/*
- * A settings row of the desk (#139, `design/system/components/DeskTabs`,
- * board 24): the name on the left and the select on the right, pushed to
- * the line's end, on one line whose content is `control-min-height` (the
- * README's 44px, #140); the two wrap when there is no room, the select then
- * on its own line and never wider than the row. The sentences follow under
- * the line, a `hair` line under the row. The select is dicranum's field (`fld`). The markup is
- * `DeskSetting.island.tsx`.
- */
 @layer patterns {
   .DeskSetting {
     display: flex;

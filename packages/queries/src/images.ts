@@ -1,22 +1,10 @@
-/**
- * News images (ADR 0031): which image the site shows, decided by code
- * (invariant 1). Never a model's choice and never a model-written address
- * (invariant 2): the address is the one the pipeline found and checked; the
- * host on the credit line is taken here from the echo's own URL.
- *
- * Nothing is shown while `newsImages` is off, for an echo of a group in
- * `newsImagesOffGroups`, or for a topic whose latest `image_hides` row hides
- * it (section 6), which covers its clippings too.
- */
 import type { Image, Settings } from "@bd/contracts";
 import { sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 
-/** An echo's image columns, with what the credit line needs. */
 export interface ImageRow {
   id: string;
   groupId: string;
-  /** The echo's own URL. */
   url: string;
   imageUrl: string | null;
   imageWidth: number | null;
@@ -25,7 +13,6 @@ export interface ImageRow {
 
 type ImageSettings = Pick<Settings, "newsImages" | "newsImagesOffGroups">;
 
-/** The host the credit line names: the echo URL's, without a leading `www.`. */
 export function creditHost(url: string): string | null {
   try {
     const host = new URL(url).hostname.replace(/^www\./, "");
@@ -37,7 +24,6 @@ export function creditHost(url: string): string | null {
 
 const positive = (n: number | null) => (n !== null && Number.isInteger(n) && n > 0 ? n : null);
 
-/** An echo's image as the read contracts carry it, or null. */
 export function echoImage(row: ImageRow, settings: ImageSettings): Image | null {
   if (!settings.newsImages || row.imageUrl === null) return null;
   if (settings.newsImagesOffGroups.includes(row.groupId)) return null;
@@ -54,7 +40,6 @@ export function echoImage(row: ImageRow, settings: ImageSettings): Image | null 
   };
 }
 
-/** The topics among `topicIds` whose image the desk has hidden: each one's latest row. */
 export async function hiddenImages(
   ctx: QueryContext,
   topicIds: readonly string[],
@@ -68,12 +53,6 @@ export async function hiddenImages(
   return new Set(rows.filter(([, hidden]) => hidden === 1).map(([id]) => id));
 }
 
-/**
- * Each wave's image (ADR 0031, section 4), as of `slot`: the earliest echo
- * with an image in the fetch group where the story started (the group of
- * its earliest echo), else the earliest echo with an image in any group.
- * Waves with none, or hidden, are left out of the map.
- */
 export async function waveImages(
   ctx: QueryContext,
   slot: string,

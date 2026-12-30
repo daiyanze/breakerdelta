@@ -1,29 +1,11 @@
-/**
- * The desk's Mail tab over HTTP (#156, ADR 0010). Every action posts to a
- * path under `/admin/tab/mail/` and goes to the pipeline through the
- * `DeskMail` port, which audits it without the address; the site writes
- * nothing and never binds the private database.
- *
- * An action that changes something and has nothing more to show (hold,
- * release, a test of the edition, a send, a delivery save, a delete) goes
- * back to the tab (303) with a notice, so a reload does not repeat it. An
- * action whose answer holds addresses (find, add) draws the tab again:
- * addresses never go into a link. Exports answer with the file.
- *
- * Two reads are pages of their own: the next edition as it would go out
- * now, and the email being written as a reader of a language gets it (the
- * composer's preview frame). Both are email HTML, so their answer carries
- * its own policy: inline styles, no scripts, framed by the desk only.
- */
 import type { Language } from "@bd/contracts";
-import type { DeskMailAdd, DeskMailDraft, DeskMailFile } from "@bd/ports";
+import type { DeskMailAdd, DeskMailFile } from "@bd/ports";
 import { MAIL_PATH, type MailState } from "../pages/desk-mail.tsx";
 import { type StringKey, translator } from "../strings/index.ts";
 import { readDesk, type TabRequest } from "./tabs.ts";
 
 const TEXT_LIMIT = 20_000;
 const LANGS = ["en", "zh", "ja"] as const;
-const AUDIENCES = ["all", "morning", "weekly"] as const;
 
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
@@ -33,55 +15,6 @@ const text = (form: FormData, name: string): string => {
 const langOf = (s: string | null): Language =>
   (LANGS as readonly string[]).includes(s ?? "") ? (s as Language) : "en";
 
-/** The draft the composer posts: `template`, `to`, `subject` and `v.<lang>.<field>`. */
-export function readDraft(form: FormData): DeskMailDraft {
-  const to = text(form, "to");
-  const versions: Record<string, Record<string, string>> = {};
-  for (const [name, value] of form.entries()) {
-    const m = /^v\.(en|zh|ja)\.([a-zA-Z]+)$/.exec(name);
-    if (m === null || typeof value !== "string") continue;
-    const [, lang = "", field = ""] = m;
-    versions[lang] = { ...(versions[lang] ?? {}), [field]: value.slice(0, TEXT_LIMIT) };
-  }
-  return {
-    template: text(form, "template"),
-    to: (AUDIENCES as readonly string[]).includes(to) ? (to as DeskMailDraft["to"]) : "all",
-    subject: text(form, "subject"),
-    versions,
-  };
-}
-
-/** The preview frame's draft, from its query; whatever is not a draft's shape is dropped. */
-export function parseDraft(raw: string | null): DeskMailDraft {
-  let value: unknown = null;
-  try {
-    value = JSON.parse(raw ?? "null");
-  } catch {
-    value = null;
-  }
-  const o = (value !== null && typeof value === "object" ? value : {}) as Record<string, unknown>;
-  const str = (v: unknown) => (typeof v === "string" ? v.slice(0, TEXT_LIMIT) : "");
-  const versions: Record<string, Record<string, string>> = {};
-  const given = o.versions !== null && typeof o.versions === "object" ? o.versions : {};
-  for (const lang of LANGS) {
-    const v = (given as Record<string, unknown>)[lang];
-    if (v === null || typeof v !== "object") continue;
-    const out: Record<string, string> = {};
-    for (const [field, s] of Object.entries(v as Record<string, unknown>)) {
-      if (/^[a-zA-Z]+$/.test(field) && typeof s === "string") out[field] = str(s);
-    }
-    versions[lang] = out;
-  }
-  const to = str(o.to);
-  return {
-    template: str(o.template),
-    to: (AUDIENCES as readonly string[]).includes(to) ? (to as DeskMailDraft["to"]) : "all",
-    subject: str(o.subject),
-    versions,
-  };
-}
-
-/** The tab drawn again with `state`, everything read afresh. */
 async function drawMail(r: TabRequest, state: MailState, status: number): Promise<Response> {
   const mail = r.mail;
   const [data, view] = await Promise.all([
@@ -108,7 +41,6 @@ function file(f: DeskMailFile): Response {
   });
 }
 
-/** Email HTML for the desk only: its own styles inline, no scripts, framed by the desk alone. */
 export function emailPage(html: string, status = 200): Response {
   return new Response(html, {
     status,
@@ -131,7 +63,6 @@ export function emailPage(html: string, status = 200): Response {
 
 type Handler = (r: TabRequest, form: FormData) => Promise<Response>;
 
-/** Each handler, with the port; the tab says so when there is no pipeline to ask. */
 const withMail =
   (
     body: (
@@ -151,7 +82,6 @@ const withMail =
     return body({ ...r, mail: r.mail }, form);
   };
 
-/** The settings a delivery save may change, by the form's field names. */
 const DELIVERY_FIELDS = {
   method: "mailDelivery",
   fromName: "mailFromName",
@@ -186,41 +116,6 @@ export const MAIL_HANDLERS: Record<string, Handler> = {
   [`${MAIL_PATH}/test-edition`]: withMail(async (r, form) => {
     const result = await r.mail.mailTestEdition(r.editor, text(form, "to").trim(), r.lang);
     return back(r, result.kind === "ok" ? "test" : "testFailed");
-  }),
-
-  [`${MAIL_PATH}/test`]: withMail(async (r, form) => {
-    const t = translator(r.lang);
-    const draft = readDraft(form);
-    const result = await r.mail.mailTestDraft(r.editor, draft, text(form, "testTo").trim());
-    const ok = result.kind === "ok";
-    return drawMail(
-      r,
-      {
-        draft,
-        notice: { block: "wr", text: ok ? t("mail.testSent") : t("mail.testFailed"), alert: !ok },
-      },
-      ok ? 200 : 422,
-    );
-  }),
-
-  [`${MAIL_PATH}/send`]: withMail(async (r, form) => {
-    const t = translator(r.lang);
-    const draft = readDraft(form);
-    const result = await r.mail.mailSend(r.editor, draft);
-    if (result.kind === "ok") return back(r, "sent");
-    const fields = result.kind === "invalid" ? result.missing.join(", ") : "";
-    return drawMail(
-      r,
-      {
-        draft,
-        notice: {
-          block: "wr",
-          text: result.kind === "invalid" ? t("mail.refused", { fields }) : t("mail.unavailable"),
-          alert: true,
-        },
-      },
-      result.kind === "invalid" ? 422 : 503,
-    );
   }),
 
   [`${MAIL_PATH}/add`]: withMail(async (r, form) => {
@@ -345,7 +240,6 @@ export const MAIL_HANDLERS: Record<string, Handler> = {
     return result.kind === "deleted" ? back(r, "deleted") : drawMail(r, { person: null }, 404);
   }),
 
-  // "Resume sending" (#156): one step, since it only undoes a pause.
   [`${MAIL_PATH}/resume`]: withMail(async (r, form) => {
     const result = await r.mail.mailResume(r.editor, text(form, "id"));
     if (result.kind === "missing") return drawMail(r, { person: null }, 404);
@@ -355,7 +249,6 @@ export const MAIL_HANDLERS: Record<string, Handler> = {
   [`${MAIL_PATH}/export`]: withMail(async (r) => file(await r.mail.mailExportList(r.editor))),
 };
 
-/** The notices `?done=` says on the Mail tab, by the block they belong to. */
 export const MAIL_DONE: Record<string, { block: MailStateBlock; key: StringKey; alert: boolean }> =
   {
     held: { block: "nx", key: "mail.held", alert: false },
@@ -363,7 +256,6 @@ export const MAIL_DONE: Record<string, { block: MailStateBlock; key: StringKey; 
     test: { block: "nx", key: "mail.testSent", alert: false },
     testFailed: { block: "nx", key: "mail.testFailed", alert: true },
     unavailable: { block: "nx", key: "mail.unavailable", alert: true },
-    sent: { block: "wr", key: "mail.sent", alert: false },
     saved: { block: "dl", key: "mail.saved", alert: false },
     unchanged: { block: "dl", key: "mail.unchanged", alert: false },
     deleted: { block: "sb", key: "mail.deleted", alert: false },
@@ -373,27 +265,7 @@ export const MAIL_DONE: Record<string, { block: MailStateBlock; key: StringKey; 
 
 type MailStateBlock = NonNullable<MailState["notice"]>["block"];
 
-/** The preview, which the composer also posts to: a long draft does not fit in a URL (#156 review). */
-export const MAIL_PREVIEW_PATH = `${MAIL_PATH}/preview`;
-
-/**
- * The two reads that are pages of their own, by path: GET, and POST for the
- * preview, whose form (`lang`, `draft`) is read like its query.
- */
-export const MAIL_READS: Record<
-  string,
-  (r: TabRequest, url: URL, form: FormData | null) => Promise<Response>
-> = {
-  [MAIL_PREVIEW_PATH]: async (r, url, form) => {
-    if (r.mail === null) return emailPage("", 503);
-    const field = (name: string) => {
-      const v = form === null ? url.searchParams.get(name) : form.get(name);
-      return typeof v === "string" ? v : null;
-    };
-    return emailPage(
-      await r.mail.mailPreviewDraft(parseDraft(field("draft")), langOf(field("lang"))),
-    );
-  },
+export const MAIL_READS: Record<string, (r: TabRequest, url: URL) => Promise<Response>> = {
   "/admin/mail/edition": async (r, url) => {
     if (r.mail === null) return emailPage("", 503);
     const html = await r.mail.mailPreviewEdition(langOf(url.searchParams.get("lang")));

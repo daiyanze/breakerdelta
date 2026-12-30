@@ -34,10 +34,6 @@ import {
 } from "./eval.ts";
 import { type AssignCase, CaseError, parseCase, type SummarizeCase } from "./eval-cases.ts";
 
-/**
- * A stand-in prompt, not a real one (the shipped ones are #43's and #44's):
- * the task's name and the input as JSON. The stand-in model below reads it back.
- */
 const standIn: Required<Pick<Prompts, "assign" | "summarize">> = {
   assign: {
     version: "stand-in-assign-1",
@@ -57,13 +53,6 @@ const standIn: Required<Pick<Prompts, "assign" | "summarize">> = {
 
 type Turn = "ok" | "bad" | number | ((input: never) => unknown);
 
-/**
- * A stand-in OpenAI-compatible endpoint per host. Each request takes the next
- * turn of its host's queue: `ok` answers with the deterministic fake
- * (`fakeAssign`, `fakeSummarize`) for the input in the prompt, `bad` with
- * JSON that fails the contract, a number with that HTTP status, a function
- * with what it returns for the input.
- */
 function standInModel(queues: Record<string, Turn[]>) {
   const keys: (string | null)[] = [];
   const impl = async (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -95,7 +84,6 @@ const providers: EvalOptions["providers"] = {
   summarize: [{ name: "a", baseUrl: "https://a.test/v1", model: "m-a", apiKeyRef: "A_KEY" }],
 };
 const secret = (name: string) => (name === "A_KEY" ? KEY : undefined);
-/** The test keys go to the stand-in hosts only (#414). */
 const HOSTS = { A_KEY: ["a.test"], C_KEY: ["c.test"] };
 
 const assignCase = (id: string, labels?: Record<string, string>): AssignCase => ({
@@ -128,8 +116,6 @@ describe("runEval", () => {
       type: "model_release",
       axes: { significance: x, novelty: x, credibility: x, resonance: x, actionability: x },
     });
-    // c1: 80, passes. c2: 50 is within 12 of 55, a second vote of 50: holds.
-    // c3: 20, holds, but the owner said pass. c4: no answer at all.
     const model = standInModel({
       "a.test": [axes(8), axes(5), axes(5), axes(2), "bad", "bad"],
       "b.test": ["bad", "bad"],
@@ -181,7 +167,6 @@ describe("runEval", () => {
     const names =
       (...ids: string[]) =>
       () => ({ notThisStory: ids });
-    // c1: one caught, one missed, one named wrongly. c2: all right. c3: an id not offered.
     const model = standInModel({
       "a.test": [names("e1", "e3"), names(), names("zz")],
       "b.test": [],
@@ -225,8 +210,6 @@ describe("runEval", () => {
   });
 
   test("scores assign through the chain: contract, citations, repair and fallback", async () => {
-    // c1: a answers. c2: a's first answer fails the contract, the repair passes.
-    // c3: a is down, b answers.
     const model = standInModel({ "a.test": ["ok", "bad", "ok", 500], "b.test": ["ok"] });
     const [assign, summarize] = await runEval({
       prompts: { assign: standIn.assign },
@@ -306,7 +289,6 @@ describe("runEval", () => {
   });
 
   test("agreement counts labelled echoes placed as the owner labelled them", async () => {
-    // The fake places e1 in t1 (shared words) and e2 in a new topic.
     const [assign] = await runEval({
       prompts: { assign: standIn.assign },
       cases: {
@@ -326,7 +308,6 @@ describe("runEval", () => {
   });
 
   test("scope labels give blocked and wrongly blocked (issue 655)", async () => {
-    // The stand-in answers like the fake: no scope, so nothing is blocked.
     const sent: unknown[] = [];
     const model = standInModel({});
     const [assign] = await runEval({
@@ -348,7 +329,6 @@ describe("runEval", () => {
     });
     expect(assign?.status === "ran" && assign.metrics.blocked).toEqual({ n: 0, of: 2 });
     expect(assign?.status === "ran" && assign.metrics.wronglyBlocked).toEqual({ n: 0, of: 1 });
-    // The default categories go with every case, as the step sends them.
     const body = JSON.parse(String(sent[0])) as { messages: { content: string }[] };
     const data = JSON.parse(body.messages[1]?.content ?? "{}") as { categories?: string[] };
     expect(data.categories?.slice(0, 2)).toEqual(["models", "agents"]);
@@ -393,9 +373,6 @@ describe("runEval", () => {
       ...fakeSummarize(input),
       riskFlags: ["LEAK-MARKER"],
     });
-    // Per case, provider a then b (an invalid answer gets one repair):
-    // k1: a 429, b 429. k2: a 503, b 400. k3: a not JSON twice, b off-contract twice.
-    // k4: a 500, b not JSON twice. k5: a times out, b's fetch fails. k6: a and b empty.
     const queues: Record<string, unknown[]> = {
       "a.test": [429, 503, "garbage", "garbage", 500, "timeout", "empty"],
       "b.test": [429, 400, badFlag, badFlag, "garbage", "garbage", "network", "empty"],
@@ -437,7 +414,6 @@ describe("runEval", () => {
       "not-json": ["k4"],
       schema: ["k3"],
     });
-    // Keys in report order: HTTP statuses by number, then the kinds' order.
     expect(Object.keys(summarize?.status === "ran" ? summarize.metrics.unanswered : {})).toEqual([
       "http-400",
       "http-429",
@@ -499,7 +475,6 @@ describe("runEval", () => {
     expect(md).toContain(
       "- summarize unanswered, why each provider failed: `k1` (a `http-429`, b `http-429`); `k2` (a `http-503`, b `http-400`); `k3` (a `not-json`, b `schema`); `k4` (a `http-500`, b `not-json`); `k5` (a `timeout`, b `network`); `k6` (a `empty`, b `empty`)\n",
     );
-    // The errors held the marker (zod quotes an invalid enum value); none reaches the result.
     expect(md.includes("LEAK-MARKER")).toBe(false);
     expect(JSON.stringify(tasks).includes("LEAK-MARKER")).toBe(false);
   });
@@ -536,8 +511,6 @@ describe("runEval", () => {
         ],
       },
     };
-    // An address from the page only: the validate step checks against titles
-    // and excerpts (`referenceText`), so it is discarded there and here.
     const fromPage = (input: SummarizeInput) => {
       const r = fakeSummarize(input);
       return { ...r, texts: r.texts.map((t) => ({ ...t, body: `${t.body} beta.example` })) };
@@ -590,11 +563,8 @@ describe("runEval", () => {
     const model = standInModel({
       "a.test": [
         () => good(["w1", "w2"]),
-        // A ref that was not offered.
         () => good(["w9"]),
-        // A figure the summaries do not hold.
         () => good(["w1"], "CASE-TEXT summary of 48,213 customers"),
-        // One language only.
         () => ({ texts: good(["w1"]).texts.slice(0, 1) }),
       ],
     });
@@ -623,7 +593,6 @@ describe("runEval", () => {
     });
     const guide = tasks.find((t) => t.task === "guide");
     expect(guide?.status === "ran" && guide.prompt).toBe("stand-in-guide-1");
-    // The summarize chain's provider answered.
     expect(guide?.status === "ran" && guide.providers).toEqual([{ name: "a", model: "m-a" }]);
     expect(guide?.status === "ran" && guide.metrics).toMatchObject({
       contract: { n: 4, of: 4 },
@@ -654,7 +623,6 @@ describe("runEval", () => {
             { ref: "t2", category: "security" },
           ],
         }),
-        // A key not offered, and the other one wrong.
         () => ({
           categories: [
             { ref: "t1", category: "sports" },
@@ -710,7 +678,6 @@ describe("runEval", () => {
             { ref: "l2", texts: [{ lang: "en", text: "A command-line agent; open source." }] },
           ],
         }),
-        // One line names an address, the other launch is left out.
         () => ({
           notes: [{ ref: "l1", texts: [{ lang: "en", text: "Try it at tinker.example." }] }],
         }),
@@ -766,7 +733,6 @@ describe("runEval", () => {
 
 describe("report", () => {
   test("names the provider that answered: a count per provider, case ids for the fallbacks", async () => {
-    // c1: a answers. c2 and c3: a is down (503), b answers.
     const model = standInModel({ "a.test": ["ok", 503, 503] });
     const tasks = await runEval({
       prompts: { assign: standIn.assign },
@@ -809,7 +775,6 @@ describe("report", () => {
 });
 
 describe("contract floor", () => {
-  /** An evaluated assign task whose contract is `n` out of `of`. */
   const ran = (n: number, of: number): TaskResult => ({
     task: "assign",
     status: "ran",
@@ -842,7 +807,6 @@ describe("contract floor", () => {
     expect(passed([ran(2, 6)], 0.5)).toBe(false);
   });
 
-  /** `ran(n, of)` with `lost` cases every provider failed with `failure`. */
   const lostTo = (n: number, of: number, lost: number, failure: string): TaskResult => {
     const t = ran(n, of);
     if (t.status !== "ran") throw new Error("not ran");
@@ -877,11 +841,9 @@ describe("contract floor", () => {
   });
 
   test("cases lost to unavailable providers leave the floor's count (#468)", () => {
-    // 7 cases, 3 lost: 2 of the other 4 pass the floor; 1 does not.
     expect(unavailable(lostTo(2, 7, 3, "http-429"))).toBe(3);
     expect(belowFloor(lostTo(2, 7, 3, "http-429"), 0.5)).toBe(false);
     expect(belowFloor(lostTo(1, 7, 3, "http-429"), 0.5)).toBe(true);
-    // A 404 counts: the model chosen is wrong.
     expect(unavailable(lostTo(2, 7, 3, "http-404"))).toBe(0);
     expect(belowFloor(lostTo(2, 7, 3, "http-404"), 0.5)).toBe(true);
   });
@@ -892,7 +854,6 @@ describe("contract floor", () => {
   });
 
   test("more than half the cases lost: inconclusive, never below the floor, still passes (#468)", () => {
-    // 0 of the 1 left would be below the floor if it were counted.
     const t = lostTo(0, 7, 6, "http-429");
     expect(inconclusive(t)).toBe(true);
     expect(belowFloor(t, 0.5)).toBe(false);
@@ -914,7 +875,6 @@ describe("contract floor", () => {
   });
 
   test("a rate equal to the floor is not below it, despite floating point", () => {
-    // 0.3 * 10 is 3.0000000000000004; 3/10 is exactly 0.3.
     expect(needed(0.3, 10)).toBe(3);
     expect(belowFloor(ran(3, 10), 0.3)).toBe(false);
     expect(belowFloor(ran(0, 6), 0)).toBe(false);
@@ -1053,8 +1013,6 @@ describe("main", () => {
         JSON.stringify({ synthetic: true, ...body }),
       );
     }
-    // Case order: c1, c2, c3. c1 answers; c2 is rate-limited (with its
-    // retry); c3 answers. 1 of 3 lost.
     const code = await main(w.args("--report", join(w.dir, "r.md")), {
       out: w.out,
       env: { A_KEY: KEY, BD_PROVIDER_KEYS: "A_KEY=a.test,C_KEY=c.test" },
@@ -1074,7 +1032,6 @@ describe("main", () => {
       main(w.args("--json", join(w.dir, "r.json"), ...more), {
         out: w.out,
         env: { A_KEY: KEY, BD_PROVIDER_KEYS: "A_KEY=a.test,C_KEY=c.test" },
-        // The one case's answer fails the contract, and so does its repair: 0/1.
         fetch: standInModel({ "a.test": ["bad", "bad"] }).fetch,
         prompts: { assign: standIn.assign },
       });
@@ -1086,7 +1043,6 @@ describe("main", () => {
   });
 
   test("exits 2 on a --min-contract that is not from 0 to 1, before running anything", async () => {
-    // `=` because parseArgs refuses a separate value that starts with a dash.
     for (const bad of ["1.5", "-1", "half", ""]) {
       const w = workspace();
       const model = standInModel({});
@@ -1103,8 +1059,6 @@ describe("main", () => {
   });
 
   test("exits 2 on a malformed command line, before running anything", async () => {
-    // parseArgs refuses a separate value that starts with a dash, and a
-    // missing value: both are exit 2 like a bad value, never 1.
     for (const argv of [["--min-contract", "-0.5"], ["--min-contract"], ["--nope"]]) {
       const w = workspace();
       const model = standInModel({});
@@ -1138,8 +1092,6 @@ describe("main", () => {
 
   test("the shipped cases and providers file read", async () => {
     const lines: string[] = [];
-    // Cases from the repository and the shipped prompts; with no key set no
-    // provider is left, so no call is made and the run is not evaluated.
     let called = false;
     const code = await main([], {
       out: (l) => lines.push(l),
@@ -1268,7 +1220,6 @@ describe("parseProviders", () => {
 
   test("the shipped file reads, and names its keys by reference only", () => {
     const file = parseProviders(JSON.parse(readFileSync("evals/providers.json", "utf8")));
-    // Workers AI over the binding needs no key (#447); every other provider names one.
     for (const p of [...file.assign, ...file.summarize])
       if (p.baseUrl !== "workers-ai://binding") expect(p.apiKeyRef).toMatch(/^[A-Z_]+$/);
   });
@@ -1289,7 +1240,6 @@ describe("the defaults", () => {
     const lines: string[] = [];
     try {
       process.chdir(elsewhere);
-      // Files at the relative paths, which a cwd-relative default would read.
       mkdirSync(join(elsewhere, "evals", "cases", "assign"), { recursive: true });
       writeFileSync(join(elsewhere, "evals", "cases", "assign", "bad.json"), "not json");
       writeFileSync(join(elsewhere, "evals", "providers.json"), "not json");
@@ -1301,7 +1251,6 @@ describe("the defaults", () => {
 });
 
 describe("model selection (#52)", () => {
-  /** A reviewer endpoint: each request takes the next verdict, and records the language asked about. */
   function reviewer(verdicts: (object | number)[]) {
     const asked: string[] = [];
     const impl = async (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -1319,10 +1268,10 @@ describe("model selection (#52)", () => {
 
   test("spot-checks every zh and ja text through the tool-less review chain, counts only", async () => {
     const model = reviewer([
-      { readable: true, problem: "none" }, // c1 zh
-      { readable: false, problem: "unnatural" }, // c2 zh
-      { readable: true, problem: "none" }, // c1 ja
-      500, // c2 ja: no verdict
+      { readable: true, problem: "none" },
+      { readable: false, problem: "unnatural" },
+      { readable: true, problem: "none" },
+      500,
     ]);
     const [, summarize] = await runEval({
       prompts: { summarize: standIn.summarize },
@@ -1353,8 +1302,8 @@ describe("model selection (#52)", () => {
 
   test("a verdict off its contract is repaired once, then counted as no verdict", async () => {
     const model = reviewer([
-      { readable: true, problem: "unnatural" }, // contradicts itself
-      { readable: true, problem: "none" }, // the repair
+      { readable: true, problem: "unnatural" },
+      { readable: true, problem: "none" },
       { readable: "yes" },
       { readable: "yes" },
     ]);
@@ -1416,7 +1365,6 @@ describe("model selection (#52)", () => {
       ],
     ]);
     const [a, b] = candidates;
-    // The stand-in prompts have no attend prompt (#675), no guide prompt (ADR 0039), no categorize, launch or belong prompt.
     const ran = (c?: (typeof candidates)[number]) =>
       (c?.tasks ?? []).filter((t) => t.status !== "no-prompt");
     for (const t of ran(a)) {

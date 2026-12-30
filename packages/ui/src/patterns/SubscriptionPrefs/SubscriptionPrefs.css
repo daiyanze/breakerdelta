@@ -1,68 +1,27 @@
-/*
- * The subscription preferences page (#149, boards 39 and 40). The title is
- * the page header's (`--page-hero-title-*`, as the boards draw it), with
- * `MailAnswer`'s spacing. Under it a band with a heavy rule: on phones one
- * column, Breaker above the notice at his phone width; from the two-column
- * breakpoint (`TWO_COLUMNS_FROM`) Breaker in the rail and the column beside
- * him, as a `Band`'s rail and body. The notice is on `sun` with `on-sun`
- * text in both themes. The options are stacked frames in `ink`; the chosen
- * one has the thicker frame on `tint` (board 39), keyed on the checked
- * radio so it follows the keyboard. The heading is the section style
- * (italic; in Chinese and Japanese weight 500 instead). Sizes the tokens do
- * not hold are `SUBSCRIPTION_PREFS` (`--subscription-prefs-*`) in
- * `src/tokens/supplement.ts`. The markup is `SubscriptionPrefs.tsx`.
- */
 @layer patterns {
+  .SubscriptionPrefs {
+    max-inline-size: var(--search-column);
+    margin-inline: auto;
+  }
+
   .SubscriptionPrefs-title {
     margin: 0;
-    padding-block: var(--space-5);
-    font-size: var(--page-hero-title-phone);
-    line-height: var(--page-hero-title-line);
-    font-weight: var(--page-hero-title-weight);
     letter-spacing: var(--page-hero-title-tracking);
+    padding-block: var(--space-6) var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-lead);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--cjk-title-line);
+    text-align: center;
 
-    /* Han and kana fill their box: taller lines and no tracking (design system README). */
     &:lang(zh),
     &:lang(ja) {
-      line-height: var(--page-hero-cjk-title-line);
       letter-spacing: var(--page-hero-cjk-title-tracking);
-    }
-
-    @media (min-width: 960px) {
-      padding-block: var(--space-7) var(--space-6);
-      font-size: clamp(
-        var(--page-hero-title-min),
-        var(--page-hero-title-fluid),
-        var(--page-hero-title-max)
-      );
     }
   }
 
   .SubscriptionPrefs-band {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
-    padding-block: var(--space-7);
-    border-top: var(--rule-heavy) solid var(--ink);
-
-    @media (min-width: 960px) {
-      grid-template-columns: minmax(0, var(--rail)) minmax(0, 1fr);
-      gap: var(--space-6) var(--space-8);
-      padding-block: var(--space-8);
-    }
-  }
-
-  .SubscriptionPrefs-art {
-    min-width: 0;
-
-    & .Mascot {
-      display: block;
-      inline-size: var(--subscription-prefs-art-phone);
-
-      @media (min-width: 960px) {
-        inline-size: var(--subscription-prefs-art);
-      }
-    }
+    padding-block-end: var(--space-7);
   }
 
   .SubscriptionPrefs-body {
@@ -70,10 +29,8 @@
     flex-direction: column;
     gap: var(--space-5);
     min-width: 0;
-    max-width: var(--subscription-prefs-measure);
   }
 
-  /* The undo button runs on after the text, as board 39 draws it, and wraps with it. */
   .SubscriptionPrefs-notice {
     padding: var(--space-3) var(--space-4);
     background: var(--sun);
@@ -91,7 +48,6 @@
     margin-inline-start: var(--space-2);
   }
 
-  /* On `sun` the button keeps `on-sun` in both themes, so its frame shows in dark too. */
   .SubscriptionPrefs-undo-button {
     max-width: 100%;
     min-height: var(--control-min-height);
@@ -113,28 +69,29 @@
 
   .SubscriptionPrefs-heading {
     margin: 0;
-    font-size: var(--phone-section-size);
     line-height: var(--type-section-line);
-    font-weight: var(--type-section-weight);
-    font-style: var(--type-section-style);
     letter-spacing: var(--type-section-tracking);
+    order: -2;
+    font-family: var(--font-display);
+    font-size: var(--front-sheet-sub);
+    font-style: normal;
+    font-weight: var(--cjk-emphasis-weight);
+    text-align: center;
 
     &:lang(zh),
     &:lang(ja) {
-      font-style: normal;
-      font-weight: var(--cjk-emphasis-weight);
       line-height: var(--cjk-title-line);
       letter-spacing: var(--cjk-title-tracking);
-    }
-
-    @media (min-width: 960px) {
-      font-size: var(--type-section-size);
     }
   }
 
   .SubscriptionPrefs-note {
     margin: 0;
     color: var(--ink-2);
+    order: -1;
+    padding-block-end: var(--space-5);
+    border-block-end: var(--rule-heavy) double var(--ink);
+    text-align: center;
   }
 
   .SubscriptionPrefs-form,
@@ -153,9 +110,11 @@
     border: 0;
   }
 
-  /* The wave alerts (ADR 0041): categories two across, then the followed waves. */
   .SubscriptionPrefs-alerts {
     margin-top: var(--space-4);
+    gap: 0;
+    padding-block: var(--space-5);
+    border-block-end: var(--rule-thin) solid var(--hair);
   }
 
   .SubscriptionPrefs-categories {
@@ -206,8 +165,7 @@
   .SubscriptionPrefs-legend,
   .SubscriptionPrefs-label,
   .SubscriptionPrefs-footnote,
-  .SubscriptionPrefs-hint,
-  .SubscriptionPrefs-option-about {
+  .SubscriptionPrefs-hint {
     font-size: var(--type-small-size);
     line-height: var(--type-small-line);
     color: var(--ink-2);
@@ -216,60 +174,32 @@
   .SubscriptionPrefs-legend {
     padding: 0;
     margin-bottom: var(--space-2);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-headline-lead-weight);
   }
 
   .SubscriptionPrefs-hint {
     margin: var(--space-2) 0 0;
   }
 
-  .SubscriptionPrefs-option {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    border: var(--rule-thin) solid var(--ink);
-    cursor: pointer;
-
-    &:has(:checked) {
-      border-width: var(--subscription-prefs-chosen-rule);
-      background: var(--tint);
-    }
-  }
-
-  /*
-   * The radio has no class of its own: the whole option, its label, is
-   * what a pointer takes (at least 44px high with its padding), so the
-   * 22px circle is not a control of its own (#112).
-   */
-  .SubscriptionPrefs-option > input {
-    flex: none;
-    width: var(--subscription-prefs-radio);
-    height: var(--subscription-prefs-radio);
-    margin: var(--subscription-prefs-radio-nudge) 0 0;
-    accent-color: var(--ink);
-  }
-
-  .SubscriptionPrefs-option-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .SubscriptionPrefs-option-title {
-    font-size: var(--subscription-prefs-option-title);
-  }
-
   .SubscriptionPrefs-label {
     margin-top: var(--space-3);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-headline-lead-weight);
+    padding-block-start: var(--space-5);
   }
 
   .SubscriptionPrefs-language {
     --fld-h: var(--control-height);
     --fld-border: var(--control-outline) solid var(--ink);
     --fld-text: var(--type-body-size);
-
-    align-self: flex-start;
     max-width: min(var(--subscription-prefs-language-width), 100%);
+    align-self: start;
+    margin-block-end: var(--space-5);
   }
 
   .SubscriptionPrefs-form > .btn {
@@ -279,114 +209,9 @@
 
   .SubscriptionPrefs-footnote {
     margin: 0;
+    font-family: var(--font-ui, var(--font-body));
   }
 
-  /*
-   * The newspaper's page (owner's prototype, 2026-12-28): a centred head
-   * over a double rule, then the form's groups in one column, a thin rule
-   * between them, each under its name set as a small headline. No rail and
-   * no drawing; an option is a row, not a box.
-   */
-  :root[data-sheet] .SubscriptionPrefs {
-    max-inline-size: var(--search-column);
-    margin-inline: auto;
-
-    & .SubscriptionPrefs-title {
-      padding-block: var(--space-6) var(--space-3);
-      font-family: var(--font-display);
-      font-size: var(--front-sheet-lead);
-      font-weight: var(--type-headline-lead-weight);
-      line-height: var(--cjk-title-line);
-      text-align: center;
-    }
-
-    & .SubscriptionPrefs-band {
-      display: block;
-      padding-block: 0 var(--space-7);
-      border: 0;
-    }
-
-    & .SubscriptionPrefs-art {
-      display: none;
-    }
-
-    & .SubscriptionPrefs-heading {
-      order: -2;
-      font-family: var(--font-display);
-      font-size: var(--front-sheet-sub);
-      font-style: normal;
-      font-weight: var(--cjk-emphasis-weight);
-      text-align: center;
-    }
-
-    & .SubscriptionPrefs-note {
-      order: -1;
-      padding-block-end: var(--space-5);
-      border-block-end: var(--rule-heavy) double var(--ink);
-      text-align: center;
-    }
-
-    & .SubscriptionPrefs-body {
-      align-items: stretch;
-      max-width: none;
-    }
-
-    & .SubscriptionPrefs-form {
-      gap: 0;
-    }
-
-    & .SubscriptionPrefs-editions,
-    & .SubscriptionPrefs-alerts {
-      gap: 0;
-      padding-block: var(--space-5);
-      border-block-end: var(--rule-thin) solid var(--hair);
-    }
-
-    & .SubscriptionPrefs-legend,
-    & .SubscriptionPrefs-label {
-      color: var(--ink);
-      font-family: var(--font-display);
-      font-size: var(--type-body-size);
-      font-weight: var(--type-headline-lead-weight);
-    }
-
-    & .SubscriptionPrefs-label {
-      padding-block-start: var(--space-5);
-    }
-
-    & .SubscriptionPrefs-option {
-      padding: var(--space-3) 0;
-      border: 0;
-      border-block-end: var(--rule-thin) dotted var(--hair);
-
-      &:has(:checked) {
-        border-width: var(--rule-thin);
-        background: none;
-      }
-    }
-
-    & .SubscriptionPrefs-option-title {
-      font-family: var(--font-display);
-    }
-
-    & .SubscriptionPrefs-language {
-      align-self: start;
-      margin-block-end: var(--space-5);
-    }
-
-    & .SubscriptionPrefs-footnote {
-      font-family: var(--font-ui, var(--font-body));
-    }
-  }
-
-  /*
-   * The reports as small drawn newspapers (owner's prototype, 2026-12-28),
-   * as the subscribe form draws them (`--subscribe-*`): the name as the
-   * nameplate over a double rule, how often it comes, lines of greeked
-   * text, more sheets under the ones that come less often. The whole sheet
-   * is the checkbox; a ticked one carries the red postmark, one not ticked
-   * fades.
-   */
   .SubscriptionPrefs-papers {
     display: flex;
     flex-wrap: wrap;
@@ -399,7 +224,6 @@
 
   .SubscriptionPrefs-paper {
     --subscription-prefs-sheet: var(--ink);
-
     position: relative;
     box-sizing: border-box;
     display: flex;
@@ -534,5 +358,15 @@
       margin: 0;
       color: var(--ink-2);
     }
+  }
+
+  .SubscriptionPrefs-form {
+    gap: 0;
+  }
+
+  .SubscriptionPrefs-editions {
+    gap: 0;
+    padding-block: var(--space-5);
+    border-block-end: var(--rule-thin) solid var(--hair);
   }
 }

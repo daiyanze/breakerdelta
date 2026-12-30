@@ -1,11 +1,3 @@
-/**
- * The site's interface strings in English, the reference language (design
- * system "文字"). Its keys are every key: `zh.ts` and `ja.ts` are typed
- * `Table`, so a key missing there, or one this file does not have, fails
- * the type check, and `strings.test.ts` fails on it as well (#107).
- *
- * `{name}` is a value the page fills in; each language uses the same names.
- */
 export const en = {
   "front.name": "Front page",
   "empty.title": "No waves yet.",
@@ -137,7 +129,6 @@ export const en = {
   "theme.toDark": "Switch to dark mode",
   "theme.toLight": "Switch to light mode",
   "nav.label": "Main",
-  "nav.sections": "Sections",
   "nav.front": "Front page",
   "nav.sources": "Sources",
   "colophon.index": "In this issue",
@@ -244,9 +235,6 @@ export const en = {
   "sources.started.note":
     "First-hand sources. A story that begins here is an echo until someone else picks it up.",
   "sources.spread.name": "Where they spread",
-  // Board 16 says "it becomes a wave"; one relaying source alone does not
-  // make a wave (it takes the threshold's count of independent sources), so
-  // the text says it counts toward one (#136).
   "sources.spread.note":
     "Relaying sources. When one of these carries a story from a first-hand source, it counts toward a wave.",
   "sources.status.reporting": "Healthy",
@@ -406,7 +394,6 @@ export const en = {
   "summary.by": "Written by AI, version {version}, {when}",
   "summary.versions": "Earlier versions ({count})",
   "life.event.went_flat": "went flat",
-  "summary.name": "What happened",
   "summary.when": "{month} {day} at {time}",
   "summary.version.first": "Version {version}, written {when}.",
   "summary.version.later": "Version {version}, updated {when}.",
@@ -442,7 +429,6 @@ export const en = {
   "imported.clippings.one":
     "One page the old texts linked to that still answered when it was imported. Nothing here was measured.",
   "imported.meta": "Imported from Breaker Delta before 1.0: {headline}",
-  "summary.model.link": "How Breaker Delta works",
   "summary.unread.label": "Source text not read",
   "summary.unread":
     "This summary rests on the sources' own titles and descriptions only; their articles were not read.",
@@ -571,7 +557,6 @@ export const en = {
   "about.open.mail.text": "One message with the new waves.",
   "footer.copyright": "© {year} Breaker Delta",
   "footer.open": "Breaker Delta is open source.",
-  // The beat menu and "Sister beats" (#491, ADR 0026 section 11).
   "beats.heading": "Beats",
   "beats.label": "Beat: {beat}",
   "beats.here": "You are here",
@@ -746,12 +731,6 @@ export const en = {
     "The date at the top changes when these terms do. Using the site after that means you accept the new version.",
   "scaffold.name": "Scaffold",
   "scaffold.text": "2.0 scaffold. The site arrives in milestone M3.",
-  "catalog.name": "Catalog",
-  "catalog.summary":
-    "{components} components, {themes} themes, {languages} languages. This page: {theme}, {language}.",
-  "catalog.states": "{layer}, {count} states",
-  "catalog.theme.light": "light",
-  "catalog.theme.dark": "dark",
   "desk.name": "Breaker Delta, the desk",
   "desk.signed": "Signed in as {account}",
   "desk.back": "Back to the site",
@@ -1060,8 +1039,7 @@ export const en = {
     "{task}: {ok} answered, {invalid} failed the checks, {error} got no answer, {fallbacks} on a fallback provider.",
   "desktab.rnTaskAssign": "Model calls, grouping",
   "desktab.rnTaskSummarize": "Model calls, summaries",
-  "desktab.rnLeft":
-    "Summaries not written: {failed} failed, {queued} waiting for your machine, {noChain} with no model.",
+  "desktab.rnLeft": "Summaries not written: {failed} failed.",
   "desktab.rnFailures": "{task}, why calls got no answer: {list}.",
   "desktab.rnFailure": "{kind} ×{count} ({provider})",
   "desktab.rnFailSep": ", ",
@@ -1160,34 +1138,12 @@ export const en = {
   "desktab.useDefaultsN":
     "Sets the grouping and summary chains to the ones this version ships. No key is tested.",
   "desk.settings.chains": "The default model chains are set. The next run uses them.",
-  // The desk's Mail tab (#156): design/strings/desk-mail.json and the reviewed table.
   "mail.nx": "The next edition",
   "mail.nxd":
     "Editions are written from the edition’s data at the moment they are sent. Nobody composes them.",
   "mail.pv": "Preview",
   "mail.ts": "Send me a test",
   "mail.hold": "Hold this edition",
-  "mail.wr": "Write an email",
-  "mail.wrd":
-    "For things subscribers need to hear from you: an outage, a mistake in an email already sent, a change to the service, an announcement. The editions still write themselves.",
-  "mail.tpl": "Template",
-  "mail.tp1": "Notice",
-  "mail.tp2": "Correction",
-  "mail.tp3": "Announcement",
-  "mail.tp4": "Letter",
-  "mail.td1": "Something went wrong or will be down.",
-  "mail.td2": "An email we sent was wrong.",
-  "mail.td3": "Something new or changing.",
-  "mail.td4": "Words only, no headline block.",
-  "mail.to": "To",
-  "mail.sub": "Subject",
-  "mail.hl": "Headline",
-  "mail.msg": "Message",
-  "mail.lk": "Link",
-  "mail.ls": "List",
-  "mail.bl": "Button label, optional",
-  "mail.bk": "Button link",
-  "mail.pvl": "Preview, as it will arrive",
   "mail.dl": "Delivery",
   "mail.dld":
     "How email leaves this installation. Pick one; the rest of Breaker Delta does not care which.",
@@ -1251,23 +1207,15 @@ export const en = {
   "mail.a2": "Add as confirmed, without an email",
   "mail.t6": "Mail",
   "mail.nxs": "To {n} people. {zone} time.",
-  "mail.to1": "Everyone who confirmed: {n} people",
-  "mail.to2": "Morning edition only: {n} people",
-  "mail.to3": "Weekly edition only: {n} people",
-  "mail.l1": "English, {n} people",
-  "mail.l2": "中文, {n} people",
-  "mail.l3": "日本語, {n} people",
-  "mail.snd": "Send to {n} people",
+  "mail.l1": "English",
+  "mail.l2": "中文",
+  "mail.l3": "日本語",
   "mail.ab": "Add {n} people",
   "mail.s2": "Retrying {n}",
   "mail.chk": "Checked today at {time}",
   "mail.c4": "paused after {n} bounces",
   "mail.nxn":
     "A held edition is skipped, not delayed: the next one goes out as usual, and the hold is recorded below.",
-  "mail.wn1":
-    "A template fixes the layout, so a hand-written email looks like the editions. You fill in words only. The message takes bold, links and lists, nothing else. A language left empty gets the English text. A sent email cannot be recalled.",
-  "mail.wn2":
-    "Templates are files in the installation’s templates folder, built with React Email, the same components the editions use. Four come with Breaker Delta; anyone running their own copy can add more, and they show up here. The fields on the left change with the template.",
   "mail.dln":
     "With “An SMTP server”, four more fields appear: host, port, user name and password. If a check fails, the line turns red and says which DNS record to add.",
   "mail.pn":
@@ -1279,24 +1227,11 @@ export const en = {
   "mail.release": "Release",
   "mail.nxtToday": "The morning edition, today at {time}",
   "mail.nxtTomorrow": "The morning edition, tomorrow at {time}",
-  "mail.wrote": "We wrote",
-  "mail.should": "It should say",
-  "mail.greeting": "Greeting",
-  "mail.signoff": "Sign-off",
-  "mail.bold": "Bold",
-  "mail.toolbar": "Formatting",
-  "mail.linkPrompt": "The address the link goes to",
-  "mail.languages": "Languages",
-  "mail.confirm": "Send this email to {n} people now? A sent email cannot be recalled.",
-  "mail.confirmYes": "Yes, send it",
   "mail.cancel": "Cancel",
-  "mail.missing": "Fill in {fields} before sending.",
   "mail.testTo": "Send the test to",
   "mail.testGo": "Send the test",
   "mail.testSent": "The test is on its way.",
   "mail.testFailed": "The test could not be sent. Check Delivery below.",
-  "mail.sent": "The email is on its way. It shows in Recent sends.",
-  "mail.refused": "Not sent: fill in {fields}.",
   "mail.held": "This edition is held. It will be skipped.",
   "mail.released": "The edition is released and goes out as usual.",
   "mail.saved": "Delivery settings saved.",
@@ -1326,10 +1261,6 @@ export const en = {
   "mail.sendsFind": "A subject, a day",
   "mail.noSends": "Nothing sent yet.",
   "mail.sending": "Sending",
-  "mail.kindNotice": "Notice: {subject}",
-  "mail.kindCorrection": "Correction: {subject}",
-  "mail.kindAnnouncement": "Announcement: {subject}",
-  "mail.kindLetter": "Letter: {subject}",
   "mail.personLine": "{edition}, in {language}.",
   "mail.personConfirmed": "Subscribed and confirmed {date}.",
   "mail.personPending": "Subscribed {date}, not confirmed yet.",
@@ -1358,5 +1289,4 @@ export const en = {
 
 export type StringKey = keyof typeof en;
 
-/** One language's table: every key, each a string. */
 export type Table = { readonly [K in StringKey]: string };

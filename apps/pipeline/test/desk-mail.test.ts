@@ -1,10 +1,3 @@
-/**
- * The desk's Mail tab actions (#156): every action audited without the
- * address, the add limit and duplicates, add as confirmed only when asked,
- * hold and release, a send kept with its words, delete forgetting the
- * address and keeping the counts, and the domain check. In-memory
- * databases; every address under example.org; no network.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { sqliteDatabase } from "@bd/db/bun";
@@ -25,10 +18,8 @@ let sent: OutgoingMail[];
 let work: Promise<unknown>[];
 let dns: Record<string, string[]>;
 let clock: number;
-/** The most values one statement bound on the private database: D1 takes at most 100. */
 let mostParams: number;
 
-/** The private database, counting the values each statement binds. */
 function counted(database: Database): Database {
   return new Proxy(database, {
     get(target, key) {
@@ -111,7 +102,6 @@ beforeEach(() => {
   desk = make();
 });
 afterEach(async () => {
-  // A test's confirmation emails finish before the next test's databases.
   await Promise.all(work);
   priv.close();
   content.close();
@@ -135,7 +125,6 @@ describe("adding by hand (#156)", () => {
     });
     expect(result.kind).toBe("added");
     if (result.kind !== "added") return;
-    // The limit counts the addresses added: a repeat and a line that is not an address do not use it up.
     expect(result.skipped).toEqual(["old@example.org", "new0@example.org"]);
     expect(result.invalid).toEqual(["not an address"]);
     expect(result.added).toBe(200);
@@ -185,14 +174,6 @@ describe("audit (#156)", () => {
     await desk.mailHold(editor);
     await desk.mailRelease(editor);
     await desk.mailTestEdition(editor, "editor@example.org", "en");
-    const draft = {
-      template: "notice",
-      to: "all" as const,
-      subject: "Down tonight",
-      versions: { en: { headline: "Down", message: "Back by nine." } },
-    };
-    await desk.mailTestDraft(editor, draft, "editor@example.org");
-    await desk.mailSend(editor, draft);
     await desk.mailAdd(editor, {
       emails: ["hand-added@example.org"],
       edition: "morning",
@@ -208,7 +189,6 @@ describe("audit (#156)", () => {
     await desk.mailExportPerson(editor, person?.id ?? "");
     await desk.mailExportList(editor);
     await desk.mailDelete(editor, person?.id ?? "");
-    // Refused actions are recorded too, with why and without the address.
     await desk.mailTestEdition(editor, "refused-to@example", "en");
     await desk.mailAdd(editor, {
       emails: ["refused-add@example.org"],
@@ -217,15 +197,12 @@ describe("audit (#156)", () => {
       how: "confirmed",
       asked: false,
     });
-    await desk.mailSend(editor, { ...draft, versions: { en: { headline: "", message: "" } } });
     await Promise.all(work);
     const actions = audit().map((r) => r.action);
     expect(actions).toEqual([
       "mail_hold",
       "mail_release",
       "mail_test_edition",
-      "mail_test",
-      "mail_send",
       "mail_add",
       "mail_delivery",
       "mail_domain_check",
@@ -235,14 +212,12 @@ describe("audit (#156)", () => {
       "mail_delete",
       "mail_test_edition",
       "mail_add",
-      "mail_send",
     ]);
     expect(
       audit()
-        .slice(-3)
+        .slice(-2)
         .map((r) => JSON.parse(r.detail).refused),
-    ).toEqual(["invalid", "not_asked", "invalid"]);
-    // No part of any address: no "@", and no local part, in any row.
+    ).toEqual(["invalid", "not_asked"]);
     for (const row of audit()) {
       expect(row.detail).not.toContain("@");
       for (const local of ["reader", "hand-added", "refused-to", "refused-add"]) {
@@ -285,7 +260,7 @@ describe("export (#156 review)", () => {
   });
 });
 
-describe("hold, send and delete (#156)", () => {
+describe("hold, resume and delete (#156)", () => {
   test("a hold is a held send for the next edition, and release takes it away", async () => {
     await desk.mailHold(editor);
     expect((await desk.mailView()).next.held).toBe(true);
@@ -294,7 +269,6 @@ describe("hold, send and delete (#156)", () => {
     expect((await desk.mailView()).next.held).toBe(false);
   });
 
-  // Tokyo is the default time zone and 08:00 the default send time; NOW is 2026-11-19, a Thursday.
   const tokyo = (h: number, m: number) => Date.UTC(2026, 10, 19, h - 9, m);
   const sendRows = () =>
     priv
@@ -306,7 +280,6 @@ describe("hold, send and delete (#156)", () => {
   test("on the first of a month, hold and release take the monthly edition too; Recent sends lists it (ADR 0040)", async () => {
     add("reader@example.org");
     priv.query("UPDATE subscribers SET monthly = 1").run();
-    // 1 December 2026, 07:50 in Tokyo: the next edition is today's, the first of a month.
     clock = Date.UTC(2026, 10, 30, 22, 50);
     await desk.mailHold(editor);
     const months = () =>
@@ -369,7 +342,6 @@ describe("hold, send and delete (#156)", () => {
     await desk.mailRelease(editor);
     expect(sendRows().map((r) => r.edition_key)).toEqual(["2026-11-19"]);
 
-    // An empty edition the run held (#83) is decided: the desk's next is tomorrow, and release keeps it.
     priv.query("DELETE FROM deliveries").run();
     priv.query("DELETE FROM sends").run();
     priv
@@ -383,7 +355,6 @@ describe("hold, send and delete (#156)", () => {
   });
 
   test("the next edition is the next calendar day across a change of clocks", () => {
-    // 2027-03-13 23:30 in New York; the clocks go forward that night.
     const at = Date.UTC(2027, 2, 14, 4, 30);
     const settings = { timeZone: "America/New_York", mailSendTime: "08:00" };
     expect(nextEditionDay(at, settings, true)).toEqual({
@@ -392,72 +363,6 @@ describe("hold, send and delete (#156)", () => {
       weekday: 0,
     });
     expect(nextEditionDay(at, settings, false).day).toBe("2027-03-13");
-  });
-
-  test("a send keeps its words, goes to the readers, and refuses a template's empty fields", async () => {
-    add("one@example.org");
-    add("two@example.org", "pending");
-    const refused = await desk.mailSend(editor, {
-      template: "correction",
-      to: "all",
-      subject: "Fix",
-      versions: { en: { headline: "Fix", wrote: "", should: "Six." } },
-    });
-    expect(refused.kind).toBe("invalid");
-    const ok = await desk.mailSend(editor, {
-      template: "correction",
-      to: "all",
-      subject: "Fix",
-      versions: { en: { headline: "Fix", wrote: "Nine.", should: "Six." } },
-    });
-    expect(ok.kind).toBe("ok");
-    await Promise.all(work);
-    const kept = priv.query<{ content: string }, []>("SELECT content FROM sends").get();
-    expect(JSON.parse(kept?.content ?? "{}").versions.en.wrote).toBe("Nine.");
-    expect(sent.map((m) => m.to)).toEqual(["one@example.org"]);
-  });
-
-  test("a hand-written email to one report's readers reaches everyone who picked it (ADR 0040)", async () => {
-    priv
-      .query(
-        `INSERT INTO subscribers (id, email, lang, edition, daily, weekly, monthly, status, added_via, added_at, confirmed_at, token_key)
-         VALUES ('both', 'both@example.org', 'en', 'morning', 1, 1, 1, 'confirmed', 'form', 0, 0, 'k'),
-                ('day', 'day@example.org', 'en', 'morning', 1, 0, 0, 'confirmed', 'form', 0, 0, 'k'),
-                ('old', 'old@example.org', 'en', 'weekly', NULL, NULL, NULL, 'confirmed', 'form', 0, 0, 'k')`,
-      )
-      .run();
-    const ok = await desk.mailSend(editor, {
-      template: "notice",
-      to: "weekly",
-      subject: "Weekly note",
-      versions: { en: { headline: "Note", message: "For weekly readers." } },
-    });
-    expect(ok.kind).toBe("ok");
-    await Promise.all(work);
-    expect(sent.map((m) => m.to).sort()).toEqual(["both@example.org", "old@example.org"]);
-  });
-
-  test("a field a reader's version leaves empty takes the English words (#156 review)", async () => {
-    priv
-      .query(
-        `INSERT INTO subscribers (id, email, lang, edition, status, added_via, added_at, confirmed_at, token_key)
-         VALUES ('zh1', 'zh@example.org', 'zh', 'morning', 'confirmed', 'form', 0, 0, 'k')`,
-      )
-      .run();
-    const ok = await desk.mailSend(editor, {
-      template: "notice",
-      to: "all",
-      subject: "Down tonight",
-      versions: {
-        en: { headline: "Down", message: "Back by nine." },
-        zh: { headline: "今晚维护", message: "  " },
-      },
-    });
-    expect(ok.kind).toBe("ok");
-    await Promise.all(work);
-    expect(sent).toHaveLength(1);
-    expect(sent[0]?.text).toContain("今晚维护");
-    expect(sent[0]?.text).toContain("Back by nine.");
   });
 
   test("resume sending refuses an address that unsubscribed after it was paused (review of #442)", async () => {
@@ -493,7 +398,6 @@ describe("hold, send and delete (#156)", () => {
     expect((await desk.mailFind(editor, "paused@example.org"))?.stopped).toBe(false);
     expect((await desk.mailView()).counts.paused).toBe(1);
 
-    // Not paused, or no such id: nothing changes, and the refusal is recorded too.
     expect(await desk.mailResume(editor, "sub-paused@example.org")).toEqual({ kind: "not_paused" });
     expect(await desk.mailResume(editor, "nobody")).toEqual({ kind: "missing" });
     const rows = audit().filter((r) => r.action === "mail_resume");
@@ -508,16 +412,11 @@ describe("hold, send and delete (#156)", () => {
       expect(r.editor).toBe("this-machine");
     }
 
-    // Resumed, the address gets the next email; the one still paused does not.
-    const ok = await desk.mailSend(editor, {
-      template: "notice",
-      to: "all",
-      subject: "Back",
-      versions: { en: { headline: "Back", message: "Words." } },
-    });
-    expect(ok.kind).toBe("ok");
-    await Promise.all(work);
-    expect(sent.map((m) => m.to)).toEqual(["paused@example.org"]);
+    await queueEdition(sqliteDatabase(priv), "morning", "2026-11-19", clock);
+    const queued = priv
+      .query<{ subscriber_id: string }, []>("SELECT subscriber_id FROM deliveries")
+      .all();
+    expect(queued.map((q) => q.subscriber_id)).toEqual(["sub-paused@example.org"]);
   });
 
   test("resume sending without the private database is refused and recorded", async () => {

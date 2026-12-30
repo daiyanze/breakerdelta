@@ -1,24 +1,9 @@
-/**
- * The emails' string table (#273, #143; ADR 0020, sections 6 and 7): one
- * entry per language of the `languages` setting's default, every key in
- * each. The pipeline picks the subscriber's entry, fills its `{placeholders}`
- * and passes the text to the template; templates in `@bd/mail` hold no text
- * of their own. A key ending in `One` is used for a count of one, where the
- * language says it differently.
- */
 import type { Language } from "@bd/contracts";
 import type { ConfirmStrings } from "@bd/mail";
 
-/**
- * The confirm email's keys sit at the top of an entry (#273 made the table
- * with them); the other emails' keys are grouped under their names.
- */
 export interface MailStrings extends ConfirmStrings {
-  /** The unsubscribe link's label, in every email's footer. */
   unsubscribe: string;
-  /** The reader's "follow this wave" link beside a wave (ADR 0041). */
   follow: string;
-  /** The report emails' link to the reader's preferences page (ADR 0040), beside unsubscribe. */
   manage: string;
   morning: {
     subject: string;
@@ -41,20 +26,14 @@ export interface MailStrings extends ConfirmStrings {
     alsoSteady: string;
     alsoFalling: string;
     alsoNew: string;
-    /** Early signals (#677): the block's kicker, its note, and each row's line. */
     earlyTitle: string;
     earlyNote: string;
     earlyMeta: string;
     earlyMetaOne: string;
-    /**
-     * New launches (新品, owner 2026-12-21): the block's kicker, its note,
-     * and each row's line (one launch site, or several).
-     */
     launchesTitle: string;
     launchesNote: string;
     launchesMeta: string;
     launchesMetaMany: string;
-    /** With radar (ADR 0038): the resonance band in place of the early signals. */
     resonanceTitle: string;
     resonanceNote: string;
     resonanceMeta: string;
@@ -78,7 +57,6 @@ export interface MailStrings extends ConfirmStrings {
     footer: string;
     switch: string;
   };
-  /** The monthly edition (ADR 0040): the month's report. */
   monthly: {
     subject: string;
     preview: string;
@@ -90,7 +68,6 @@ export interface MailStrings extends ConfirmStrings {
     report: string;
     footer: string;
   };
-  /** A wave alert (ADR 0041). `category` names a category key's block. */
   alert: {
     subject: string;
     subjectOne: string;
@@ -101,33 +78,18 @@ export interface MailStrings extends ConfirmStrings {
     corrected: string;
     withdrawn: string;
     meta: string;
-    /** One sentence over the blocks: how many waves have news. */
     intro: string;
-    /** A wave's figures in an alert: its height and its independent sources. */
     line: string;
-    /** How many alert emails a day at most. */
     note: string;
     manage: string;
     footer: string;
-    /** The categories' names by key, as the site shows them. */
     categories: Record<string, string>;
   };
-  /** The desk's hand-written emails (#156, board 50; reviewed-tables.zh.md). */
   desk: {
-    noticeTag: string;
-    correctionTag: string;
-    announceTag: string;
-    wrote: string;
-    should: string;
-    /** A letter's sign-off when the desk leaves it empty. */
-    signoff: string;
-    footer: string;
-    /** The top line of a hand-added reader's first email: who added them. */
     addedBy: string;
   };
 }
 
-/** Board 29's three emails, in each language. */
 export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
   en: {
     unsubscribe: "Unsubscribe",
@@ -232,13 +194,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       },
     },
     desk: {
-      noticeTag: "A notice from the desk",
-      correctionTag: "Correction",
-      announceTag: "New at Breaker Delta",
-      wrote: "We wrote",
-      should: "It should say",
-      signoff: "The desk",
-      footer: "You get this because you subscribed at {site}.",
       addedBy:
         "{operator} at the desk of {site} added this address to the list on {date}. If you did not ask for this:",
     },
@@ -346,13 +301,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       },
     },
     desk: {
-      noticeTag: "编辑台通知",
-      correctionTag: "更正",
-      announceTag: "浪尖有新变化",
-      wrote: "我们原来写的是",
-      should: "应该是",
-      signoff: "编辑台",
-      footer: "你在 {site} 订阅了邮件，所以收到这封信。",
       addedBy: "{site} 编辑台的 {operator} 在 {date} 把这个地址加进了名单。如果不是你要求的：",
     },
   },
@@ -459,13 +407,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       },
     },
     desk: {
-      noticeTag: "編輯臺通知",
-      correctionTag: "更正",
-      announceTag: "浪尖有新變化",
-      wrote: "我們原來寫的是",
-      should: "應該是",
-      signoff: "編輯臺",
-      footer: "你在 {site} 訂閱了郵件，所以收到這封信。",
       addedBy: "{site} 編輯臺的 {operator} 在 {date} 把這個地址加進了名單。如果不是你要求的：",
     },
   },
@@ -572,20 +513,12 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       },
     },
     desk: {
-      noticeTag: "デスクからのお知らせ",
-      correctionTag: "訂正",
-      announceTag: "波頭からのご案内",
-      wrote: "誤",
-      should: "正",
-      signoff: "デスクより",
-      footer: "{site} でメールを購読されたため、このメールをお送りしています。",
       addedBy:
         "{site} のデスクの {operator} が {date} にこのアドレスをリストに追加しました。心当たりがない場合は：",
     },
   },
 };
 
-/** A string with its `{placeholders}` filled. */
 export function fill(text: string, values: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (all, key: string) =>
     key in values ? String(values[key]) : all,

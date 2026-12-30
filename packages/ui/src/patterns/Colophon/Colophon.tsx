@@ -1,16 +1,9 @@
 /** @jsxImportSource dicranum */
-/**
- * The colophon: the strip a newspaper page closes with, over the footer.
- * See `SPEC.md` (owner's prototype, 2026-12-28).
- */
 import type { JSX } from "dicranum/jsx-runtime";
 
 export interface ColophonProps {
-  /** The paper's name and the line that says what it is. */
   brand: { name: string; line: string };
-  /** The index: every page of the paper with its page number, in the navigation's order. */
   index: { title: string; pages: readonly { href: string; label: string; page: string }[] };
-  /** The edition: its date, then its lines (its time, its count). None on a site with no edition yet. */
   edition?: { title: string; lines: readonly string[] };
 }
 

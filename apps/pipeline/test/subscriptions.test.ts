@@ -1,7 +1,3 @@
-/**
- * The subscription flow (#81): the pipeline's side, on an in-memory private
- * database with its migrations. Every address is under example.org.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { beforeEach, describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
@@ -23,7 +19,6 @@ import { migratedDatabase } from "./helpers.ts";
 
 const SECRET = "test-secret-not-a-real-one";
 const HOUR = 3_600_000;
-/** 05:07 UTC, 14:07 in Tokyo, on Thursday 19 November 2026. */
 const START = Date.UTC(2026, 10, 19, 5, 7);
 
 let sqlite: SQLite;
@@ -73,7 +68,6 @@ const row = (email: string) =>
 const count = () =>
   (sqlite.query("SELECT count(*) AS n FROM subscribers").get() as { n: number }).n;
 
-/** A person's post: the page was rendered a few seconds ago, the trap left empty. */
 const post = (email: string, extra: Partial<SubscribeRequest> = {}) =>
   flow.subscribe({
     email,
@@ -194,9 +188,7 @@ describe("rate limit (issue 81)", () => {
     for (let i = 0; i < 3; i++) expect(await post(`r${i}@example.org`)).toEqual({ kind: "sent" });
     expect(await post("r3@example.org")).toEqual({ kind: "refused" });
     expect(row("r3@example.org")).toBeNull();
-    // Another client has its own count.
     expect(await post("r4@example.org", { client: "client-2" })).toEqual({ kind: "sent" });
-    // The next hour's window starts over.
     now = START - (START % HOUR) + HOUR;
     expect(await post("r5@example.org")).toEqual({ kind: "sent" });
     expect(count()).toBe(5);
@@ -243,14 +235,11 @@ describe("confirm (issue 81, 48 hours)", () => {
     const first = await flow.confirm(good);
     expect(first.kind).toBe("confirmed");
     expect(row("d@example.org")?.status).toBe("confirmed");
-    // 14:07 in Tokyo, after 08:00: the first edition is tomorrow's.
     if (first.kind !== "confirmed") throw new Error();
     expect(first.first).toEqual({ day: "tomorrow", time: "08:00" });
     expect(first.subscriber).toMatchObject({ address: "d@example.org", edition: "daily" });
     expect(await flow.confirm(good)).toEqual(first);
-    // A new link is for a pending address only.
     expect(await flow.confirmAgain(old)).toEqual({ kind: "invalid" });
-    // The old link of a confirmed address says so, with no subscriber token.
     expect(await flow.confirm(old)).toEqual({
       kind: "already",
       address: "d@example.org",
@@ -303,7 +292,6 @@ describe("preferences (issue 81)", () => {
     const none = await flow.save(token, { edition: "none", language: "ja" });
     expect(none.kind).toBe("unsubscribed");
     expect(row("f@example.org")?.status).toBe("unsubscribed");
-    // Undo after unsubscribing: subscribed again to the edition they had.
     expect(await flow.undo(token)).toMatchObject({ kind: "prefs" });
     expect(row("f@example.org")).toMatchObject({ status: "confirmed", edition: "morning" });
   });
@@ -330,9 +318,7 @@ describe("preferences (issue 81)", () => {
   test("the weekly edition's next one: Monday, tomorrow on a Sunday, today on a Monday morning", () => {
     const tz = { timeZone: "Asia/Tokyo", mailSendTime: "08:00" };
     expect(nextEdition("weekly", START, tz)).toBe("weekday");
-    // Sunday 22 November, 12:00 in Tokyo.
     expect(nextEdition("weekly", Date.UTC(2026, 10, 22, 3), tz)).toBe("tomorrow");
-    // Monday 23 November, 07:00 and 09:00 in Tokyo.
     expect(nextEdition("weekly", Date.UTC(2026, 10, 22, 22), tz)).toBe("today");
     expect(nextEdition("weekly", Date.UTC(2026, 10, 23, 0), tz)).toBe("weekday");
     expect(nextEdition("daily", Date.UTC(2026, 10, 22, 22), tz)).toBe("today");
@@ -340,9 +326,7 @@ describe("preferences (issue 81)", () => {
 
   test("the weekly edition's next one follows mailWeeklyDay (#156 review)", () => {
     const wed = { timeZone: "Asia/Tokyo", mailSendTime: "08:00", mailWeeklyDay: 3 };
-    // Monday 23 November, 07:00 in Tokyo: not today, not tomorrow.
     expect(nextEdition("weekly", Date.UTC(2026, 10, 22, 22), wed)).toBe("weekday");
-    // Tuesday 24 November, 12:00; Wednesday 25 November, 07:00.
     expect(nextEdition("weekly", Date.UTC(2026, 10, 24, 3), wed)).toBe("tomorrow");
     expect(nextEdition("weekly", Date.UTC(2026, 10, 24, 22), wed)).toBe("today");
   });
@@ -381,7 +365,6 @@ describe("the weekly link after unsubscribing (issue 81, review of #425)", () =>
 
 describe("the confirmation email (issue 81)", () => {
   let mailed: string[];
-  /** The sends run in the background: let them start. */
   const settle = () => new Promise((r) => setTimeout(r, 0));
   const withSpy = (send: () => Promise<void> = async () => {}) => {
     mailed = [];
@@ -607,7 +590,6 @@ describe("recipients (issue 81: unconfirmed addresses receive no digest)", () =>
     await confirmed("stopped@example.org");
     sqlite.run("UPDATE subscribers SET stopped_at = 1 WHERE email = 'stopped@example.org'");
     expect(await flow.recipients("morning")).toEqual(["daily@example.org"]);
-    // A new reader gets every report (ADR 0040), so the daily one is on the weekly list too.
     expect(await flow.recipients("weekly")).toEqual(["daily@example.org", "weekly@example.org"]);
   });
 });

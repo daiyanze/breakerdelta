@@ -1,12 +1,7 @@
-/**
- * Hacker News front page and Show HN (`hackernews` group, one source): the
- * Algolia search API, one URL per member list.
- */
 import { type Adapter, ParseError, type SourceItem } from "../adapter.ts";
 import { cleanText, count, isWebUrl, parseDate, parseJson, records } from "../parse.ts";
 
 function hit(h: Record<string, unknown>): SourceItem | null {
-  // Ask HN and text Show HN posts have no link; their discussion page is the item.
   const id = cleanText(h.objectID);
   const url =
     cleanText(h.url) || (/^\d+$/.test(id) ? `https://news.ycombinator.com/item?id=${id}` : "");

@@ -1,20 +1,12 @@
 /** @jsxImportSource dicranum */
-/**
- * What every landing page adds to the `<head>` (#488, #647): the robots
- * rule, the canonical address and the page in each language at the
- * official address (`LANDING`), the description and share tags, and the
- * product's icons. The page may be indexed only when it is served at
- * `LANDING`, so `workers.dev`, a preview and local mode stay `noindex`.
- */
 
 import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
+import { alternates, pathIn } from "@bd/static-site";
 import type { JsonLd } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import { AI_CATALOG_PATH, LLMS_PATH } from "../files.ts";
-import { alternates, pathIn } from "../languages.ts";
 import { LANDING } from "../links.ts";
 
-/** The site's icons (`apps/web/src/core/icon.ts`), served from `/icons/`. */
 export const ICON_LINKS = [
   { rel: "icon", href: "/icons/favicon.svg", type: "image/svg+xml" },
   { rel: "icon", href: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
@@ -23,11 +15,8 @@ export const ICON_LINKS = [
   { rel: "manifest", href: "/icons/manifest.webmanifest" },
 ] as const;
 
-/** What a page says about itself to search engines and link previews. */
 export interface LandingMeta {
-  /** The page's `<title>`, also `og:title`. */
   title: string;
-  /** One or two sentences on the page (`description`, `og:description`). */
   description: string;
 }
 
@@ -55,14 +44,12 @@ export function landingHead(
       {alternates(path, LANDING).map((l) => (
         <link rel="alternate" hreflang={l.hreflang} href={l.href} />
       ))}
-      {/* For agents (AgentReady AR-READ-06): llms.txt and the AI Catalog. */}
       <link rel="alternate" type="text/markdown" title="llms.txt" href={LLMS_PATH} />
       <link rel="ai-catalog" type="application/ai-catalog+json" href={AI_CATALOG_PATH} />
     </>
   );
 }
 
-/** The page's structured data: the product's site, in the page's language. */
 export function landingData(path: string, lang: Language, meta: LandingMeta): JsonLd {
   const url = LANDING + pathIn(path, lang);
   return {

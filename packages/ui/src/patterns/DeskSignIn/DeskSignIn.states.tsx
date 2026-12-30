@@ -2,11 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { DeskSignIn, type DeskSignInProps } from "./DeskSignIn.tsx";
 
-// Board 45: one page, by sign-in method and by outcome; only the middle
-// changes. Every state the board draws is one here, since each shows other
-// parts; a long address and each language's own words wrap differently.
-// The addresses, the time and the tries left are sample data.
-
 const PASSWORD = {
   action: "/admin/sign-in",
   field: "password",

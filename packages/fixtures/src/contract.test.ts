@@ -1,8 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import {
-  CorrectionTopicsSchema,
-  DeskCorrectionsSchema,
-  DeskMailSchema,
   DeskSettingsSchema,
   EDITION_DAYS_MAX,
   EditionListSchema,
@@ -10,7 +7,6 @@ import {
   type Language,
   type ReadQueries,
   ReportGuideSchema,
-  ScanLogSchema,
   SearchResultSchema,
   ShareCardDataSchema,
   SiteMetaSchema,
@@ -20,13 +16,12 @@ import {
   type TopicPage,
   WavesFormedSchema,
 } from "@bd/contracts";
-import { deskContractChecks, fixtureProbes, readContractChecks, seaStateFor } from "./contract.ts";
-import { createFixtureDeskQueries, createFixtureReadQueries, shareCardKey } from "./index.ts";
+import { fixtureProbes, readContractChecks, seaStateFor } from "./contract.ts";
+import { createFixtureReadQueries, shareCardKey } from "./index.ts";
 import { FIXTURE_SET_NAMES, type FixtureSetName, RAW_SETS } from "./sets.ts";
 
 type Schema = { parse(value: unknown): unknown };
 
-/** File name -> schema. Map files hold one value per key. */
 const FILES: Record<string, { schema: Schema; map: boolean }> = {
   siteMeta: { schema: SiteMetaSchema, map: false },
   editions: { schema: EditionSchema, map: true },
@@ -39,10 +34,6 @@ const FILES: Record<string, { schema: Schema; map: boolean }> = {
   search: { schema: SearchResultSchema, map: true },
   shareCards: { schema: ShareCardDataSchema, map: true },
   deskSettings: { schema: DeskSettingsSchema, map: false },
-  deskCorrectionTopics: { schema: CorrectionTopicsSchema, map: false },
-  deskCorrections: { schema: DeskCorrectionsSchema, map: false },
-  deskScanLog: { schema: ScanLogSchema, map: false },
-  deskMail: { schema: DeskMailSchema, map: false },
 };
 
 function topicPages(name: FixtureSetName): TopicPage[] {
@@ -51,7 +42,6 @@ function topicPages(name: FixtureSetName): TopicPage[] {
     .flatMap((lookup) => (lookup.kind === "topic" ? [lookup.topic] : []));
 }
 
-/** Every `{ lang, text }` pair anywhere in a value. */
 function texts(value: unknown, out: { lang: string; text: string }[] = []) {
   if (Array.isArray(value)) {
     for (const v of value) texts(v, out);
@@ -75,7 +65,6 @@ describe("every fixture file passes its read contract", () => {
       test(`${name}/${file}`, () => {
         const raw = set[file];
         const values = map ? Object.values(raw as Record<string, unknown>) : [raw];
-        // Equal after parsing: no field outside the contract, no default filled in.
         for (const value of values) expect(schema.parse(value)).toEqual(value);
       });
     }
@@ -85,8 +74,7 @@ describe("every fixture file passes its read contract", () => {
 describe("the fixture query layer passes the contract checks", () => {
   for (const name of FIXTURE_SET_NAMES) {
     const read = readContractChecks(createFixtureReadQueries(name), fixtureProbes(name));
-    const desk = deskContractChecks(createFixtureDeskQueries(name));
-    for (const check of [...read, ...desk]) {
+    for (const check of read) {
       test(`${name}: ${check.name}`, async () => {
         check.schema.parse(await check.run());
       });
@@ -94,7 +82,6 @@ describe("the fixture query layer passes the contract checks", () => {
   }
 });
 
-// #109: the sea state has three levels, chosen by rule from "formed today".
 describe("the sea state rule", () => {
   test("four or more formed today is choppy, two or three moderate, otherwise calm", () => {
     expect([0, 1, 2, 3, 4, 5, 40].map(seaStateFor)).toEqual([
@@ -162,7 +149,6 @@ describe("the days an edition is offered on (editionDays)", () => {
     const name = "edition() is not older than the offered days";
     const plain = await base.edition();
     if (plain === null) throw new Error("busy has an edition");
-    // The list's oldest day is 13 November in Tokyo.
     const latest = (startsAt: string): ReadQueries => ({
       ...base,
       edition: async () => ({ ...plain, startsAt }),
@@ -172,7 +158,6 @@ describe("the days an edition is offered on (editionDays)", () => {
     for (const { day } of (await base.editionList())?.days ?? []) {
       await parse(latest(`${day}T12:00:00+09:00`), name);
     }
-    // Dated ahead of the site's today, 19 November: not older.
     await parse(latest("2026-11-20T00:00:00+09:00"), name);
     for (const old of ["2026-11-12T23:59:00+09:00", "2026-11-13T00:00:00+10:00"]) {
       await expect(parse(latest(old), name)).rejects.toThrow("older than the days");
@@ -256,8 +241,6 @@ describe("rules that hold in every set", () => {
     const langs: readonly string[] = meta.languages;
 
     test(`${name}: site text is only in enabled languages`, () => {
-      // Original texts (echo titles, source headlines) carry the source's language;
-      // every fixture source here publishes in English.
       for (const t of texts(set)) {
         expect(langs.includes(t.lang) || t.lang === "en").toBe(true);
       }
@@ -308,7 +291,6 @@ describe("rules that hold in every set", () => {
       expect(meta.tideMinWaves).toBe(settings.tideMinWaves);
       expect(meta.apiRateLimit).toBe(settings.apiRateLimit);
       expect(meta.runIntervalMinutes).toBe(settings.runIntervalMinutes);
-      // The privacy page states these three (#467).
       expect(meta.unsubscribedDeleteDays).toBe(settings.unsubscribedDeleteDays);
       expect(meta.pendingDeleteHours).toBe(settings.pendingDeleteHours);
       expect(meta.mailBouncesToStop).toBe(settings.mailBouncesToStop);

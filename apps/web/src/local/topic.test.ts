@@ -6,9 +6,6 @@ import { prefixOf } from "../core/languages.ts";
 import { STORY_FIRST, STORY_REPORTS, STORY_SOURCES } from "../core/pages/story.ts";
 import { createSite } from "../core/site.ts";
 
-// #125 and the redesign of 2026-12-22: the topic page, from the read contracts. The site core
-// cannot import fixtures (check-deps), so it is checked here.
-
 const SLUG = "chipmaker-board-founder-ceo";
 
 function get(q: ReadQueries | null, path: string, headers: Record<string, string> = {}) {
@@ -21,7 +18,6 @@ async function topic(q: ReadQueries, slug: string): Promise<TopicPage> {
   return lookup.topic;
 }
 
-/** The page of the busy set's board 03 topic with `change` made to it. */
 async function changed(
   change: Partial<TopicPage>,
   opts: { path?: string; edition?: (e: Edition | null) => Edition | null } = {},
@@ -40,7 +36,6 @@ async function changed(
 }
 
 const main = (html: string) => html.slice(html.indexOf("<main"), html.indexOf("</main>") + 7);
-/** The rail's facts, in order. */
 const facts = (html: string) =>
   [...html.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map((x) => [x[1], x[2]]);
 
@@ -56,11 +51,9 @@ describe("the topic page", () => {
     expect(m).toStartWith(
       '<main class="page" id="main" tabindex="-1"><article class="StorySheet" aria-labelledby="topic-title">',
     );
-    // The newspaper's story page (owner's prototype, 2026-12-28): the section with its page, and the way back.
     expect(m).toContain(
       '<p class="StorySheet-kicker"><a class="StorySheet-section" href="/section/infrastructure-chips">Page 7, Infrastructure and chips</a><a class="StorySheet-section" href="/">Back to the front page</a></p>',
     );
-    // The summary's first sentence is the deck; the text starts after it.
     const deck = /<p class="StorySheet-deck" lang="en">([^<]+)<\/p>/.exec(m)?.[1] ?? "";
     const text = /<p class="TopicHeader-body" lang="en">([^<]+)<\/p>/.exec(m)?.[1] ?? "";
     expect(deck).toEndWith(".");
@@ -68,9 +61,8 @@ describe("the topic page", () => {
     expect(text).not.toContain(deck);
     expect(m).toContain('<p class="StorySheet-byline">6 independent sources, 31 echoes</p>');
     expect(m).toContain(
-      '<div class="StorySheet-main"><section class="TopicHeader" aria-labelledby="topic-title" data-sheet>',
+      '<div class="StorySheet-main"><section class="TopicHeader" aria-labelledby="topic-title">',
     );
-    // The rail: what the read model says of the wave.
     expect(facts(m)).toEqual([
       ["Height now", "196"],
       ["High water", "205, Nov 13"],
@@ -83,7 +75,6 @@ describe("the topic page", () => {
       "topic-title",
       "topic-title-reports",
     ]);
-    // The rail's blocks, then the reports, in the page's order.
     expect(
       [...m.matchAll(/<h2 class="StorySheet-name"[^>]*>([^<]+)<\/h2>/g)].map((x) => x[1]),
     ).toEqual([
@@ -95,8 +86,6 @@ describe("the topic page", () => {
       "Also in this section",
     ]);
     expect(m).toContain('lang="en">Chipmaker board rules out bringing back its founder CEO</h1>');
-    // The page's one h1 is the headline; the wordmark is not a heading, and
-    // no section of the masthead is the current page.
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain('<a class="LandingNameplate-link" href="/">Front page</a>');
     expect(html).toContain('<footer class="Footer">');
@@ -155,7 +144,6 @@ describe("the topic page", () => {
     expect(m).toContain(
       '<div class="TopicHeader-words"><p class="TopicHeader-note">This wave went flat on Nov 12.</p>',
     );
-    // No category in the latest edition: no section line; flat: no height now.
     expect(m).toContain(
       '<p class="StorySheet-kicker"><span></span><a class="StorySheet-section" href="/">',
     );
@@ -179,8 +167,6 @@ describe("the topic page", () => {
   });
 });
 
-// #151: the topic page later in its life (board 44). The verdict's states are
-// under "the call".
 describe("a topic later in its life, issue 151", () => {
   const aside = (html: string) =>
     [...html.matchAll(/<p class="TopicHeader-note">(.*?)<\/p>/g)].map((m) => m[1]);
@@ -224,7 +210,6 @@ describe("a topic later in its life, issue 151", () => {
     expect(lines[1]).toStartWith("Includes “");
   });
 
-  // ADR 0038, section 7: with radar's facts, "went flat" is ebbing or closed.
   const facts = (state: "ebb" | "closed") => ({
     state,
     early: 40,
@@ -262,7 +247,6 @@ describe("a topic later in its life, issue 151", () => {
   test("old links, old share cards and QR codes: every address of the merged topic moves permanently", async () => {
     const q = createFixtureReadQueries("busy");
     const meta = await q.siteMeta();
-    // A card and its QR code carry the topic's page in the card's language (#129).
     for (const lang of meta.languages) {
       const prefix = lang === meta.defaultLanguage ? "" : `/${prefixOf(lang)}`;
       for (const query of ["", "?utm_source=qr"]) {
@@ -283,7 +267,6 @@ describe("a slug that is not a topic's page", () => {
       for (const prefix of ["", "/zh-hans"]) {
         const res = await get(q, `${prefix}/topic/${slug}`);
         expect({ slug, status: res.status }).toEqual({ slug, status: 404 });
-        // The not-found page (#138), never a page about another topic.
         const html = await res.text();
         expect(html).toContain('class="LandingNotFound"');
         expect(html).not.toContain("TopicHeader");
@@ -334,12 +317,9 @@ describe("model and source text renders as text", () => {
   });
 });
 
-// What each source wrote, and the rail (owner's prototype, 2026-12-28).
-
 type Clip = TopicPage["clippings"][number];
 
 const board03 = () => topic(createFixtureReadQueries("busy"), SLUG);
-/** The reports' section; empty when it is not there. */
 const wire = (html: string) => {
   const start = html.indexOf('<section class="StorySheet-wire"');
   return start < 0 ? "" : html.slice(start, html.indexOf("</aside>", start));
@@ -350,7 +330,6 @@ const rows = (html: string) =>
       /<li class="StorySheet-report"><span class="StorySheet-time">([^<]*)<\/span><span class="StorySheet-source">([^<]*)(?:<span class="StorySheet-tag">([^<]*)<\/span>)?<\/span><span class="StorySheet-words" lang="([^"]*)">(?:<a class="StorySheet-report-link" href="([^"]*)">)?([^<]*)(?:<\/a>)?<\/span><\/li>/g,
     ),
   ].map((m) => ({ time: m[1], name: m[2], tag: m[3], lang: m[4], href: m[5], title: m[6] }));
-/** Splits the list into what the page shows and what the button opens. */
 const lists = (html: string) => {
   const whole = wire(html).slice(0, wire(html).indexOf("</section></div>") + 1 || undefined);
   const cut = whole.indexOf("<details");
@@ -359,7 +338,6 @@ const lists = (html: string) => {
     : { shown: rows(whole.slice(0, cut)), rest: rows(whole.slice(cut)) };
 };
 const seeAll = (html: string) => /<summary class="StorySheet-all">([^<]*)</.exec(html)?.[1];
-/** A block of the rail by its name: its rows as text. */
 const block = (html: string, name: string) => {
   const start = html.indexOf(`<h2 class="StorySheet-name">${name}</h2>`);
   if (start < 0) return null;
@@ -372,7 +350,6 @@ const block = (html: string, name: string) => {
       .trim(),
   );
 };
-/** `n` echoes from `sources` sources, newest first, the earliest at `start`. */
 function echoes(n: number, sources: number, base: Clip): Clip[] {
   const start = Date.parse("2026-11-12T16:40:00+09:00");
   return Array.from({ length: n }, (_, k) => ({
@@ -480,7 +457,6 @@ describe("the rail", () => {
     ]);
     const many = await changed({ clippings: echoes(40, STORY_FIRST + 3, await clip()) });
     expect(block(many, "Who reported first")).toHaveLength(STORY_FIRST);
-    // One source: nobody was first.
     const one = await changed({ sourceCount: 1, clippings: echoes(3, 1, await clip()) });
     expect(block(one, "Who reported first")).toBeNull();
   });
@@ -513,7 +489,6 @@ describe("the rail", () => {
     expect(html).toMatch(
       /<p class="StorySheet-span"><span>Nov \d+<\/span><span>Nov 19<\/span><\/p>/,
     );
-    // One point is no line.
     const point = page.history.points.slice(-1);
     expect(await changed({ history: { ...page.history, points: point } })).not.toContain(
       "StorySheet-chart",
@@ -537,7 +512,6 @@ describe("the rail", () => {
         row === undefined ? [] : [`/zh-hans/topic/${row.slug}`],
       ),
     );
-    // A wave the latest edition does not list has neither.
     const off = await changed({}, { edition: () => null });
     expect(off).not.toContain("StorySheet-same");
     expect(off).not.toContain("StorySheet-pager");

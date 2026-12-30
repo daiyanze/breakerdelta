@@ -9,7 +9,6 @@ const EN = {
   failed: "Not copied",
 };
 
-// `copied` and `failed` are reached only by a click, so they are starting props.
 export default states(CopyLink, {
   default: EN,
   copied: { ...EN, state: "copied" },

@@ -1,19 +1,3 @@
-/**
- * Takes the screenshots the README shows (#99), from local mode on the
- * fixture read models (`READ_SOURCE=fixtures`), so they show a full site
- * and need no network or model:
- *
- * - `hero.png`, `hero-dark.png`: the landing page's first screen (ADR 0026),
- *   pointed at the local site, light and dark;
- * - `front-page.png`, `front-page-dark.png`, `topic-page.png`: the site at
- *   desktop width;
- * - `front-page-phone.png`: the front page on a phone.
- *
- *   bun run ui:browser                       # once, if Chromium is missing
- *   bun apps/web/scripts/readme-screens.ts
- *
- * Writes them to `docs/images/`. Run it again when the look of a page changes.
- */
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -87,7 +71,6 @@ try {
     await page.screenshot({ path: join(OUT, file) });
     await page.close();
   };
-  // The hero at 1280x800, twice the pixels: the README shows it full width.
   const hero = { size: { width: 1280, height: 800 }, scale: 2 };
   await shot(`${LANDING}/`, "hero.png", hero);
   await shot(`${LANDING}/`, "hero-dark.png", { ...hero, dark: true });

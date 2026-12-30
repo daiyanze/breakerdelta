@@ -1,17 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The data page's desk (owner, 2026-12-27; ADR 0046): the period's waves
- * as a table the reader can narrow and sort, two charts of the same rows,
- * and a cross table of them. The fields, the table and the charts are
- * dicranum's; the cross table is worked out here (`desk.ts`)
- * and handed to dicranum's table, which has no pivot of its own. Everything
- * follows the three fields above the table. An island, because the fields
- * narrow the rows in the browser; the server writes the whole of it, so
- * the page reads without script. Styles: `DataDesk.css`.
- *
- * It imports `island.ts` directly, not the runtime's index, so the
- * renderer never reaches its browser bundle.
- */
 import {
   AreaChart,
   BarChart,
@@ -58,31 +45,15 @@ import { type DataDeskWords, fill, filterWordsOf, tableWordsOf } from "./words.t
 export type { DataDeskWords, DeskEchoes };
 
 export interface DataDeskProps {
-  /** Unique on the page: the parts' ids start with it. */
   id: string;
-  /** Every wave of the period, tallest first. */
   rows: readonly DeskRow[];
-  /** The categories in the site's order, each with its name. */
   categories: readonly { key: string; label: string }[];
-  /** What a wave with no category is listed under: "Other". */
   uncategorized: string;
-  /** The fields above the table. */
   fields: { name: string; day: string; category: string; query: string; placeholder: string };
-  /** The page's head: its page number, its name as the first heading, and the span of days. */
   heading?: { page: string; title: string; note: string };
-  /** "{count} waves, {echoes} echoes match": what the fields leave. */
   count: string;
-  /** Who held the page each day, and the days a category had far more: names, and "{times} times". */
   fronts?: { name: string; note: string };
   surges?: { name: string; note: string; times: string; none: string };
-  /**
-   * The waves' echoes, each with its source group and when it was first
-   * seen, and the words of what is counted from them: the field that
-   * narrows by group, the groups with the most echoes ("{count} echoes"),
-   * who reported early ("{hours} hours"), how long a story stays warm
-   * ("{from} to {to} hours"), how a story spread ("{count} groups") and
-   * the table's column of echoes by day. Without them none of these shows.
-   */
   echoes?: DeskEchoes;
   reach?: {
     field: string;
@@ -92,12 +63,6 @@ export interface DataDeskProps {
     spread: { name: string; note: string; figure: string; none: string };
     spark: string;
   };
-  /**
-   * The words of what is counted by company, shown when the echoes name
-   * any: the field that narrows by company, the companies named most
-   * ("{count} echoes"), and who is named more in the last days than in
-   * the days before ("{was} to {now}").
-   */
   named?: {
     field: string;
     most: { name: string; note: string; figure: string };
@@ -115,19 +80,16 @@ export interface DataDeskProps {
   charts: { byDay: string; byCategory: string; day: string; category: string };
   cross: {
     name: string;
-    /** The fields that choose its columns and what it counts. */
     across: string;
     measure: string;
     week: string;
     day: string;
     total: string;
   };
-  /** A measure's name, by its key. */
   measures: { waves: string; echoes: string; sources: string; peak: string };
   words: DataDeskWords;
 }
 
-/** One row of the cross table as dicranum's table reads it: a name, a number per column, a total. */
 type CrossRow = { key: string; name: string; total: number } & Record<string, string | number>;
 
 const ACROSS = ["week", "day"] as const satisfies readonly DeskDimension[];
@@ -141,7 +103,6 @@ export function DataDesk(props: DataDeskProps) {
   const company = signal<Filter>({});
   const across = signal<Filter>({ in: ["week"] });
   const measure = signal<Filter>({ in: ["waves"] });
-  // The cross table always counts something by something: a cleared field goes back to its first choice.
   effect(() => {
     if (!across.value.in?.length) across.value = { in: ["week"] };
     if (!measure.value.in?.length) measure.value = { in: ["waves"] };
@@ -152,7 +113,6 @@ export function DataDesk(props: DataDeskProps) {
     key === null
       ? props.uncategorized
       : (props.categories.find((c) => c.key === key)?.label ?? key);
-  // "" stands for the waves with no category: a field's value is text.
   const NONE = "";
 
   const reach = props.echoes === undefined ? undefined : props.reach;
@@ -163,12 +123,10 @@ export function DataDesk(props: DataDeskProps) {
   const named = reach === undefined || companies.length === 0 ? undefined : props.named;
   const companyName = (id: string) => companies.find((c) => c.id === id)?.name ?? id;
   const companyOrder = companies.map((c) => c.id);
-  /** The fields that narrow echoes: the chosen groups and companies. */
   const narrowed = () => ({
     ...(group.value.in?.length ? { groups: group.value.in } : {}),
     ...(named !== undefined && company.value.in?.length ? { companies: company.value.in } : {}),
   });
-  // A wave is of a group when one of its echoes is, and of a company when the title of one names it.
   const ofGroups = computed(() => {
     const by = narrowed();
     if (by.groups === undefined && by.companies === undefined) return null;
@@ -190,7 +148,6 @@ export function DataDesk(props: DataDeskProps) {
   });
 
   const echoes = computed(() => shown.value.reduce((n, r) => n + r.echoes, 0));
-  // The shown waves' echoes, of the chosen groups: what the four counts below read.
   const heard = computed(() =>
     filterEchoes(every, {
       slugs: new Set(shown.value.map((r) => r.slug)),
@@ -204,7 +161,6 @@ export function DataDesk(props: DataDeskProps) {
   const shifted = computed(() =>
     shifts(heard.value, lastDay, companyOrder).slice(0, DESK_ECHOES.companies),
   );
-  /** Two dots on one line: a hollow one for the days before, a full one for the last days. */
   const dumbbell = (was: number, now: number, top: number) => {
     const at = (n: number) => ((n / Math.max(1, top)) * 100).toFixed(1);
     const dot = (cls: string, n: number) => (
@@ -227,7 +183,6 @@ export function DataDesk(props: DataDeskProps) {
   const sparkDays = daySpan(props.echoes?.days ?? []);
   const sparked = sparks(every, sparkDays);
   const hours = (n: number) => (n < 10 ? n.toFixed(1) : String(Math.round(n)));
-  /** A small still line or columns: numbers in a box 100 wide and 24 tall. */
   const spark = (values: readonly number[], kind: "line" | "columns") => {
     const top = Math.max(1, ...values);
     const w = 100 / Math.max(1, values.length);
@@ -342,7 +297,6 @@ export function DataDesk(props: DataDeskProps) {
       lines.push({ key: "\u0000total", name: cross.total, total, ...cells(totals) });
     return lines;
   });
-  // A table's columns are fixed: other days or weeks across are another table.
   const crossHeads = computed(() => crossed.value.columns.map((c) => c ?? "").join());
   const CrossTable = (p: { heads: readonly string[] }) => {
     const crossColumns: Column<CrossRow>[] = [
@@ -425,7 +379,6 @@ export function DataDesk(props: DataDeskProps) {
       <div class="DataDesk-charts">
         <figure class="DataDesk-chart">
           <figcaption class="DataDesk-caption">{charts.byDay}</figcaption>
-          {/* The prototype's pale, smooth area; a day or two has no line to draw, so it stays bars. */}
           {() => {
             const days = bars(shown.value, "day", "waves");
             const Chart = days.length < 3 ? BarChart : AreaChart;

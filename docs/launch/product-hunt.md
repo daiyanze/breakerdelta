@@ -29,5 +29,4 @@ I would love to hear which sources you would add, and what would make you trust 
 
 1. ![The front page: the latest edition, the tallest wave and the index of waves by height](1-front-page.png)
 2. ![A topic page: the wave's height, its independent sources and its echoes](2-topic-page.png)
-3. ![The track record: every verdict so far, hits and misses](3-track-record.png)
-4. ![The front page in the dark theme](4-front-page-dark.png)
+3. ![The front page in the dark theme](4-front-page-dark.png)

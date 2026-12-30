@@ -1,18 +1,9 @@
-/**
- * ADR 0020, section 3: every `.tsx` file names its own JSX runtime on its
- * first line. Bun reads JSX settings from the tsconfig of the working
- * directory, not of the file, so without the pragma `bun test` and local
- * mode started from the repository root compile it for React.
- * `packages/mail` is React Email (section 7); everything else is dicranum
- * (ADR 0046).
- */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 export const DICRANUM_PRAGMA = "/** @jsxImportSource dicranum */";
 export const REACT_PRAGMA = "/** @jsxImportSource react */";
 
-/** The pragma a `.tsx` file at `path` (relative to the root) must start with. */
 export function pragmaFor(path: string): string {
   return path.startsWith("packages/mail/") ? REACT_PRAGMA : DICRANUM_PRAGMA;
 }
@@ -30,7 +21,6 @@ function tsxFiles(dir: string): string[] {
   return out;
 }
 
-/** Each `.tsx` under `apps`, `packages` and `scripts` whose first line is not its pragma. */
 export function pragmaProblems(root: string): string[] {
   const found: string[] = [];
   for (const top of ["apps", "packages", "scripts"]) {

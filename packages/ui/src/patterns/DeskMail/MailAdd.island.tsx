@@ -1,15 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * "Add people by hand" (#156, board 49), an island only so its button counts
- * the addresses as they are typed ("Add 3 people"). The form posts as it is
- * drawn: the addresses, the edition, the language, how to add them and the
- * box "Each of these people asked to be added", which "Add as confirmed"
- * needs (the pipeline refuses it unticked). Without scripts the button
- * keeps the count it was drawn with.
- *
- * It imports `island.ts` directly, not the runtime's index, so the renderer
- * never reaches its browser bundle.
- */
 import { signal } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { island } from "../../runtime/island.ts";
@@ -22,7 +11,6 @@ export interface MailAddProps {
     edition: string;
     language: string;
     how: string;
-    /** "Add {n} people". */
     button: string;
     asked: string;
     note: string;
@@ -30,11 +18,9 @@ export interface MailAddProps {
   editions: readonly { value: string; label: string }[];
   languages: readonly { value: string; label: string }[];
   hows: readonly { value: "confirm" | "confirmed"; label: string; help: string }[];
-  /** What was typed before the page was drawn again. */
   value?: { emails: string; edition: string; lang: string; how: string; asked: boolean };
 }
 
-/** The lines that hold something: the addresses the button counts. */
 export const lines = (text: string) => text.split(/\r?\n/).filter((l) => l.trim() !== "").length;
 
 function MailAdd(props: MailAddProps): JSX.Element {

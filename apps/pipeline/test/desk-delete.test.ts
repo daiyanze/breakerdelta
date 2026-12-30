@@ -1,4 +1,3 @@
-/** Deleting topics never summarized from the desk (#460), on an in-memory database. */
 import { describe, expect, test } from "bun:test";
 import { drizzleOver } from "@bd/db";
 import type { DeskEditor, PurgeRequest, SiteCache } from "@bd/ports";
@@ -11,9 +10,7 @@ const editor: DeskEditor = { id: "a@example.org", method: "access" };
 
 function setup(site?: SiteCache) {
   const { sqlite, db: plain } = migratedDatabase();
-  /** Runs once, just before the next batch: what changes between the checks and the deletion. */
   let beforeBatch: (() => void) | null = null;
-  // Refuses what D1 refuses (lessons L39, L40).
   const limited = d1Limited(plain);
   const db = {
     ...limited,
@@ -27,14 +24,12 @@ function setup(site?: SiteCache) {
   let now = NOW;
   const desk = createDeskActions(db, { now: () => now }, site);
   const all = <T>(q: string) => sqlite.query(q).all() as T[];
-  /** A topic created `daysAgo` days back; `wave` makes it a wave that formed then. */
   const topic = (id: string, daysAgo: number, wave = false) =>
     sqlite.run(
       `INSERT INTO topics (id, slug, name, state, created_at, formed_at)
        VALUES (?1, ?1, ?1, ?2, ?3, ?4)`,
       [id, wave ? "flat" : "echo", NOW - daysAgo * DAY, wave ? NOW - daysAgo * DAY : null],
     );
-  /** An echo of `topicId` first seen `daysAgo` days back, from `group`. */
   const echo = (id: string, topicId: string, daysAgo: number, group = "g") =>
     sqlite.run(
       `INSERT INTO echoes (id, url, group_id, title, first_seen_at, first_slot, topic_id)
@@ -362,7 +357,6 @@ describe("between the checks and the batch (#463 review)", () => {
   test("the current slot's run blocks even with its lease run out; an earlier slot's does not", async () => {
     const t = setup();
     t.topic("gone", 40);
-    // The current slot (hourly) is 20261119T0500; its run stalled, lease expired.
     t.sqlite.run(
       "INSERT INTO runs (slot, status, started_at, lease_until) VALUES ('20261119T0500', 'running', 0, 1)",
     );

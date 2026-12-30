@@ -1,43 +1,20 @@
 /** @jsxImportSource dicranum */
-/**
- * One settings row of the desk (#139; `design/system/components/DeskTabs`,
- * board 24): the setting's name on the left and its control, a select, on
- * the right, on one line of 44px (#140: rows of a group share that content
- * height), and under that line what it means. Each option carries its own
- * help line, shown under the line; an island so that the line follows the option picked
- * before anything is saved. Without scripts the help of the option the
- * page chose stays.
- *
- * It saves nothing itself: the row holds no form. A page that saves the
- * setting puts the row in its form and names the field.
- *
- * It imports `island.ts` directly, not the runtime's index, so the renderer
- * never reaches its browser bundle.
- */
 import { signal } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { island } from "../../runtime/island.ts";
 
 export interface DeskSettingOption {
-  /** What the select holds when the option is picked. */
   value: string;
-  /** The option's name, finished text. */
   label: string;
-  /** The help line shown while the option is picked, finished text. */
   help: string;
 }
 
 export interface DeskSettingProps {
-  /** The select's element id; the help line's is `<id>-help`. */
   id: string;
-  /** The setting's name, the select's label: "Who can open the desk". */
   label: string;
-  /** A sentence about the setting that stays whatever is picked. */
   note?: string;
   options: readonly DeskSettingOption[];
-  /** The `value` picked when the page is drawn. */
   value: string;
-  /** The form field's name, when the row is in a form. */
   name?: string;
 }
 

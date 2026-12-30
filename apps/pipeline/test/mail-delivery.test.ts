@@ -1,9 +1,3 @@
-/**
- * Mail delivery (#157): the SMTP transport against a small SMTP server in
- * this process, the MIME text, Cloudflare's error mapping, the schedule,
- * and the send queue on an in-memory private database. Every address is
- * under example.org; no network.
- */
 import { Database as SQLite } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
@@ -35,7 +29,6 @@ const MAIL: Omit<OutgoingMail, "to"> = {
   headers: { "List-Unsubscribe": "<https://example.org/unsubscribe?token=t>" },
 };
 
-/** A minimal SMTP server: answers RCPT TO by `rule`, records AUTH and messages. */
 function smtpServer(rule: (to: string) => string = () => "250 2.1.5 ok") {
   const seen = { auth: [] as string[], messages: [] as { to: string; data: string }[] };
   const server = Bun.listen<{ buf: string; to: string; data: string | null }>({
@@ -110,7 +103,6 @@ describe("SMTP (#157)", () => {
       expect(again).toEqual({ kind: "sent" });
       expect(server.seen.auth).toEqual([`AUTH PLAIN ${btoa("\0u\0p")}`]);
       expect(server.seen.messages.map((m) => m.to)).toEqual(["a@example.org", "b@example.org"]);
-      // A line starting with a dot travels doubled (base64 parts have none).
       expect(server.seen.messages[0]?.data).toContain("Subject: =?UTF-8?B?");
     } finally {
       server.stop();
@@ -215,7 +207,6 @@ describe("Cloudflare Email Sending (#157)", () => {
 
 describe("the schedule (#157)", () => {
   const s = { timeZone: "Asia/Tokyo", mailSendTime: "08:00" };
-  // Monday 23 November 2026, Tokyo.
   const tokyo = (d: number, h: number, m = 0) => Date.UTC(2026, 10, d, h - 9, m);
   test("nothing before the send time; the morning edition after; the weekly one on Monday", () => {
     expect(dueEditions(tokyo(23, 7, 59), s)).toEqual([]);
@@ -228,7 +219,6 @@ describe("the schedule (#157)", () => {
   });
 
   test("the monthly edition on the first of a month, for the month that ended (ADR 0040)", () => {
-    // Tuesday 1 December 2026 and Friday 1 January 2027, Tokyo.
     expect(dueEditions(Date.UTC(2026, 11, 1, 0), s)).toEqual([
       { kind: "morning", key: "2026-12-01" },
       { kind: "monthly", key: "2026-11" },
@@ -254,7 +244,6 @@ describe("the send queue (#157)", () => {
       .run(id, email, edition);
     return id;
   };
-  /** A transport answering by address; counts batches. */
   const fake = (answer: (to: string) => MailOutcome) => {
     const sent: string[] = [];
     let batches = 0;
@@ -382,7 +371,6 @@ describe("the send queue (#157)", () => {
     add("a@example.org");
     const db = sqliteDatabase(sqlite);
     await queueEdition(db, "morning", "d", now);
-    // The first drain's send waits until the second drain has run to its end.
     let release = () => {};
     const gate = new Promise<void>((r) => {
       release = r;
@@ -398,7 +386,6 @@ describe("the send queue (#157)", () => {
       close: async () => {},
     });
     const first = run(slow);
-    // Let the first drain claim the row and start sending.
     for (let i = 0; i < 20 && sent.length === 0; i++) await Bun.sleep(5);
     const second = await run(slow);
     release();
@@ -407,7 +394,6 @@ describe("the send queue (#157)", () => {
     expect(sent).toEqual(["a@example.org"]);
     expect(row("SELECT status, attempts FROM deliveries")).toEqual({ status: "sent", attempts: 1 });
 
-    // A drain that stopped mid-send leaves its claim: left alone during the lease, retried after.
     sqlite.query("DELETE FROM deliveries").run();
     sqlite.query("DELETE FROM sends").run();
     await queueEdition(db, "morning", "e", now);
@@ -432,7 +418,6 @@ describe("the send queue (#157)", () => {
     sqlite.query("UPDATE subscribers SET edition = 'morning' WHERE id = ?").run(weekly);
     expect((await queueEdition(db, "morning", "d", now + 5)).queued).toBe(0);
     expect(row("SELECT count(*) AS n FROM deliveries").n).toBe(1);
-    // A send that stopped before writing any reader takes them all next call.
     sqlite.query("DELETE FROM deliveries").run();
     expect((await queueEdition(db, "morning", "d", now + 6)).queued).toBe(2);
   });
@@ -495,7 +480,6 @@ describe("the send queue (#157)", () => {
     expect(g.b).toBe(3);
     expect(g.s).not.toBeNull();
     expect(f).toEqual({ b: 1, s: null });
-    // Stopped after day 2's bounce: day 3 was never queued for it.
     expect(row("SELECT count(*) AS n FROM deliveries WHERE subscriber_id = ?", gone).n).toBe(3);
   });
 });

@@ -1,10 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * First-run setup's summaries step (#153), apart from the page so the
- * Settings tab can draw the same form to change the choice later: pick a
- * preset and give its key (local mode) or set its secret (Cloudflare), and
- * the pipeline tests it with one call before keeping anything.
- */
 
 import type { DeskSetupFailure, DeskSetup as SetupState } from "@bd/ports";
 import { DeskField, DeskSetupStatus } from "@bd/ui/patterns";
@@ -16,15 +10,12 @@ export const SETUP_NAME_PATH = "/admin/setup/name";
 export const SETUP_SUMMARIES_PATH = "/admin/setup/summaries";
 export const SETUP_SOURCES_PATH = "/admin/setup/sources";
 export const SETUP_SCAN_PATH = "/admin/setup/scan";
-/** Where the "Change" links go: the Settings tab, open while setup is too. */
 export const SETTINGS_TAB = "/admin?tab=settings";
 
-/** The last post to the summaries step, drawn back on it. */
 export type SummariesOutcome =
   | { ok: true; ms: number }
   | { ok: false; reason: DeskSetupFailure | "unknown"; preset: string };
 
-/** "2.1": seconds to one decimal. */
 export function seconds(ms: number): string {
   return (Math.round(ms / 100) / 10).toFixed(1);
 }
@@ -36,11 +27,6 @@ export function presetName(t: Translate, setup: SetupState, id: string): string 
   return preset?.name ?? t("setup.loc");
 }
 
-/**
- * What the desk says about the assign and summarize chains (#451): one line
- * for each that calls no model, because it is empty or no provider in it
- * has its key. The setup page and the Settings tab both show them.
- */
 export function chainWarnings(t: Translate, setup: SetupState): string[] {
   return setup.chains.flatMap((c) => {
     if (c.usable > 0) return [];
@@ -50,7 +36,6 @@ export function chainWarnings(t: Translate, setup: SetupState): string[] {
   });
 }
 
-/** The summaries form: the Settings tab draws it too, to change the choice later. */
 export function summariesForm(
   t: Translate,
   setup: SetupState,
@@ -125,7 +110,6 @@ export function summariesForm(
   );
 }
 
-/** The default chains' keys (#451): they are never typed in the form, only named. */
 function recommendedKeys(t: Translate, setup: SetupState): JSX.Element | null {
   const refs = setup.presets.find((p) => p.id === "recommended")?.keyRefs ?? [];
   if (refs.length === 0) return null;

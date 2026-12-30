@@ -1,56 +1,3 @@
-/**
- * The ingest step (M1-11, #27): read the raw responses the scan step stored
- * for this slot, turn their items into echoes, and record each echo's heat
- * for the run.
- *
- * For each item, in the order of the scan's `fetched` groups and then the
- * group's responses:
- *
- * 1. **Normalise.** The URL goes through `normaliseUrl` (`@bd/core`, M1-09).
- *    An item whose URL it rejects is dropped (`badUrl`).
- * 2. **Keyword filters.** `keywordsInclude` and `keywordsExclude` from
- *    settings (invariant 9) are matched against the title, ignoring case and
- *    width (NFKC). With an include list, a title must contain one of its
- *    words; a title that contains an exclude word is dropped either way.
- *    Blank words are ignored, so `[""]` filters nothing. (`filtered`)
- * 3. **De-duplicate by URL.** `echoes.url` is unique, so one URL is one echo,
- *    owned by the group that first listed it. Of the run's items with one
- *    URL, one is kept: the owning group's for a known echo, else the first
- *    read; the others are dropped (`duplicate`). A known URL that only other
- *    groups listed this run gets no heat record: heat is each source's own
- *    count, and two sources' counts are not on one scale (`otherGroup`).
- * 4. **New or known.** A new URL becomes an echo (first seen when the scan
- *    fetched it, in this slot, not yet assigned to a topic). An echo kept
- *    gets an `echo_metrics` row for the slot with the item's heat (0 when
- *    the source has none) when it is new, when the heat differs from its
- *    latest row from an earlier slot, or when that row was seen half a day
- *    or more before this sighting (#449). An unchanged heat adds no row:
- *    readers take the latest row at or before a slot (compute's `heatAt`),
- *    so the heat they see is the same, and D1 bills every row written. The
- *    refresh keeps retention's latest `seen_at` within half a day of the
- *    last sighting. So ingesting the same data again in a later run adds no
- *    echoes, and an unchanged heat row about twice a day.
- *
- * Times come from the stored scan, not the clock: `first_seen_at` and
- * `seen_at` are the scan's `fetchedAt`. All writes for the slot are one
- * batch, and each insert ignores a row that is already there (echoes) or
- * replaces it with the same values (the slot's heat). Whether a heat row is
- * written compares with rows from earlier slots only, never this one, so a
- * retried or resumed attempt, at any later time, decides the same and
- * leaves the same rows as one attempt.
- * Rows travel as one JSON parameter per statement (`json_each`), in chunks:
- * D1 binds at most 100 values per statement and limits the statements per
- * invocation, and a run can have thousands of items.
- *
- * News images (ADR 0031): while `newsImages` is on, a new echo keeps its
- * feed's preview image when `imageAddress` accepts it and its group is not
- * in `newsImagesOffGroups`. A known echo's image is left as it is; the
- * enrich step may replace or clear it from the page's head.
- *
- * Fetched content is data (invariant 6): titles go to the database only. The
- * step's output holds counts and group ids, and its errors hold this file's
- * own messages, never fetched text.
- */
 import { normaliseUrl } from "@bd/core";
 import { type Db, echoes } from "@bd/db";
 import type { Blobs } from "@bd/ports";
@@ -66,38 +13,22 @@ export interface IngestDeps {
   adapters: Readonly<Record<string, Adapter>>;
 }
 
-/** What the step returns; the runner stores it in `run_steps.output`. Counts and group ids only. */
 export interface IngestOutput {
-  /** Items the adapters read from the stored responses. */
   items: number;
-  /** Echoes this run created. */
   newEchoes: number;
-  /** Echoes that existed before this run and got a heat record. */
   knownEchoes: number;
-  /** Items dropped, by reason. */
   dropped: { badUrl: number; filtered: number; duplicate: number; otherGroup: number };
-  /** Fetched groups whose stored responses could not be read again (blob gone, no adapter, parse error). */
   unreadable: string[];
 }
 
-/** Longest title stored, as `EchoInputSchema` allows. A longer one is cut with an ellipsis. */
 export const MAX_TITLE = 500;
 
-/** Rows per statement. Each row is a few hundred bytes of JSON; this keeps a statement well under 1 MB. */
 const CHUNK = 500;
 
-/**
- * An unchanged heat is written again once its latest row was seen this long
- * before, so retention (`retention.ts`), which reads the latest `seen_at` as
- * the last sighting, is at most this far behind (#449). Half a day, so even
- * the shortest retention window (`echoRetentionDays` of 1) keeps a listed
- * echo when one day's fetch comes a little earlier than the day before.
- */
 const SIGHTING_REFRESH_MS = 12 * 3_600_000;
 
 const fold = (text: string) => text.normalize("NFKC").toLowerCase();
 
-/** Whether a title passes the keyword filters. Pure; exported for tests. */
 export function passesKeywords(
   title: string,
   include: readonly string[],
@@ -110,7 +41,6 @@ export function passesKeywords(
   return !words(exclude).some((w) => t.includes(w));
 }
 
-/** An echo's id, from its normalised URL: the same URL always gets the same id. */
 export async function echoId(url: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(url));
   const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -128,24 +58,14 @@ interface Kept {
   title: string;
   publishedAt: number | null;
   heat: number;
-  /** The feed's preview image when `newsImages` is on and it passes `imageAddress` (ADR 0031); else null. */
   image: string | null;
-  /** When scan fetched it (`RawScan.fetchedAt`), not when ingest ran. */
   seenAt: number;
 }
 
-/**
- * A copy of `text` that shares no memory with the string it came from.
- * A parser's strings can be slices of the whole response body (V8 and JSC
- * both keep a substring as a view of its parent), so one kept title would
- * keep its whole feed alive: on 2026-12-22 a slot's 125 MB of tech_blogs
- * feeds stayed in memory and the Worker was killed (exceededMemory, L49).
- */
 export function own(text: string): string {
   return new TextDecoder().decode(new TextEncoder().encode(text));
 }
 
-/** An item whose strings share nothing with the body it was parsed from. */
 export function ownItem(item: SourceItem): SourceItem {
   return {
     url: own(item.url),
@@ -156,7 +76,6 @@ export function ownItem(item: SourceItem): SourceItem {
   };
 }
 
-/** Read one group's stored responses again; null when they cannot be read. */
 async function readGroup(
   blobs: Blobs,
   adapter: Adapter | undefined,
@@ -167,16 +86,12 @@ async function readGroup(
   try {
     const raw = await readRawScan(blobs, slot, groupId);
     if (raw === null) return null;
-    // One response at a time: only the parsed items are kept, not the bodies.
     const items: SourceItem[] = [];
-    // Each body can go once parsed: its items keep copies, not slices.
     for await (const r of rawResponses(blobs, raw)) {
       for (const item of adapter.parse(r.body, r.url)) items.push(ownItem(item));
     }
     return { items, fetchedAt: raw.fetchedAt };
   } catch (err) {
-    // A response scan read once should read again; if not, skip the group,
-    // naming no fetched text (a JSON or adapter error may quote the body).
     if (err instanceof ParseError || err instanceof SyntaxError) return null;
     throw err;
   }
@@ -188,7 +103,6 @@ function chunks<T>(rows: readonly T[]): T[][] {
   return out;
 }
 
-/** The echoes that already hold any of `urls`: id, owning group and first slot. */
 async function existing(db: Db, urls: readonly string[]) {
   const found = new Map<string, { id: string; groupId: string; firstSlot: string }>();
   for (const part of chunks(urls)) {
@@ -206,7 +120,6 @@ async function existing(db: Db, urls: readonly string[]) {
   return found;
 }
 
-/** Each echo's latest heat row from a slot before `slot`: its heat and when it was seen. */
 async function latestHeat(db: Db, slot: string, ids: readonly string[]) {
   const found = new Map<string, { heat: number; seenAt: number }>();
   for (const part of chunks(ids)) {
@@ -237,7 +150,6 @@ export function ingestStep(deps: IngestDeps): Step {
         unreadable: [],
       };
 
-      // Every item kept so far, by normalised URL, in the order they were read.
       const byUrl = new Map<string, Kept[]>();
       for (const groupId of scan.fetched) {
         const read = await readGroup(deps.blobs, deps.adapters[groupId], ctx.slot, groupId);
@@ -278,8 +190,6 @@ export function ingestStep(deps: IngestDeps): Step {
       const known: { id: string; heat: number; seenAt: number }[] = [];
       for (const [url, seen] of byUrl) {
         const echo = found.get(url);
-        // A known URL takes its heat from the group that owns it; a new one
-        // belongs to the group that listed it first.
         const item = echo ? seen.find((s) => s.groupId === echo.groupId) : seen[0];
         if (!item) {
           output.dropped.otherGroup += seen.length;
@@ -287,7 +197,6 @@ export function ingestStep(deps: IngestDeps): Step {
         }
         output.dropped.duplicate += seen.length - 1;
         if (echo) {
-          // An earlier attempt of this run already created it: still new to the run.
           if (echo.firstSlot === ctx.slot) output.newEchoes++;
           else output.knownEchoes++;
           known.push({ id: echo.id, heat: item.heat, seenAt: item.seenAt });

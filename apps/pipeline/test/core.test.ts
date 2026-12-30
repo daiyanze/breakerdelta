@@ -1,10 +1,8 @@
-/** The app core, run on the bun:sqlite Database adapter. */
 import { describe, expect, test } from "bun:test";
 import { PROMPTS, SUMMARIZE_PROMPT } from "@bd/judge";
 import { createPipeline, type PipelinePorts, pipelineConfig } from "../src/core/app.ts";
 import { memoryBlobs, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
-/** No network in tests: every source answers 404, which is not retried. */
 const offline = (async () => new Response("", { status: 404 })) as unknown as typeof fetch;
 
 function setup(overrides: Partial<PipelinePorts> = {}) {
@@ -34,7 +32,6 @@ describe("pipeline config", () => {
     const none = {
       probeToken: null,
       reportToken: null,
-      jobsToken: null,
       model: null,
       providerKeyHosts: {},
     };
@@ -42,8 +39,6 @@ describe("pipeline config", () => {
     expect(without({ PROBE_TOKEN: "t" })).toEqual({ ...none, probeToken: "t" });
     expect(without({ REPORT_TOKEN: "r" })).toEqual({ ...none, reportToken: "r" });
     expect(without({ REPORT_TOKEN: "" })).toEqual(none);
-    expect(without({ BD_JOBS_TOKEN: "j" })).toEqual({ ...none, jobsToken: "j" });
-    expect(without({ BD_JOBS_TOKEN: "" })).toEqual(none);
     expect(without({ MODEL_DRIVER: "" })).toEqual(none);
     expect(without({ MODEL_DRIVER: "fake" })).toEqual({ ...none, model: "fake" });
     expect(without({ BD_PROVIDER_KEYS: "LLM_KEY=llm.example.org" })).toEqual({

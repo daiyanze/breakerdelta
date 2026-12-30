@@ -1,55 +1,3 @@
-/**
- * The eval (#50): run every shipped prompt (`PROMPTS` in `@bd/judge`) over
- * its cases in `evals/cases/<task>/` through the provider chain, and score
- * the answers with the pipeline's own checks. See `evals/README.md`.
- * The attend prompt (#675) runs on the assign chain, as in the pipeline, and
- * the guide prompt (ADR 0039) on the summarize chain.
- *
- *   bun scripts/eval.ts [--cases evals/cases] [--providers evals/providers.json]
- *                       [--report report.md] [--json result.json] [--sha <commit>]
- *                       [--min-contract 0.5]
- *
- * `--cases` defaults to the committed, synthetic cases (CI runs those). The
- * owner can name a local, git-ignored folder of cases frozen from real runs
- * (`scripts/freeze-cases.ts`, default `.bd-data/eval-cases`); a frozen case
- * in `evals/cases/` is refused.
- *
- * Keys are read from the environment by the names in the providers file
- * (`apiKeyRef`), as the pipeline reads them (`resolveProviders`). A provider
- * whose key is not set is left out. Workers AI over the binding is measured
- * on its HTTP endpoint instead (`bindingStandIn`, #447).
- *
- * `--min-contract` is the contract floor, a ratio from 0 to 1 (default 0.5,
- * the owner's 3/6): an evaluated task whose contract rate (answers that fit
- * the contract, of its cases) is below it fails the run. It applies to every
- * task, rounded up to whole cases: at 0.5, 7 cases need 4.
- *
- * **Providers unavailable (#468).** A case every provider of the chain
- * failed for a passing reason (`http-429`, an HTTP 5xx, `timeout`,
- * `network`) says nothing about the prompt: the floor leaves it out and
- * counts the other cases. A provider whose first answer broke the contract
- * and whose repair request then failed that way counts as `schema`. When that is more than half a task's cases, the
- * task is inconclusive: not below the floor, but not measured either.
- *
- * Exit code: 0 when every shipped prompt was evaluated (or none ships), no
- * evaluated task is below the contract floor and none is inconclusive; 1
- * when a prompt has no cases or no provider with a key, so a prompt PR whose
- * eval could not run is red, or when an evaluated task is below the floor;
- * 3 when it would be 0 but any case was left out for unavailable providers
- * (the comment asks for a rerun; the workflow fails it on a PR that changes
- * a prompt or the eval's providers, and warns on any other); 2
- * on a bad case or providers file, a bad `--min-contract` value or a
- * malformed command line (an unknown option, a missing value,
- * `--min-contract -0.5`).
- *
- * Only the commit SHA, task names, counts and ratios (per-provider answer
- * counts included), prompt versions, provider and model names, failure
- * kinds, HTTP status codes, case ids and the names (never the values) of
- * unset key variables leave this script. The model's answers can quote
- * fetched text, and the report is posted on a PR that a coding session
- * reads (invariant 6), so no answer, no case text and no chain error
- * message (it may quote an answer) is printed or written.
- */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -118,102 +66,38 @@ import {
   validateReview,
 } from "./eval-review.ts";
 
-/** A count out of a total; the report prints both, never only a rate. */
 export interface Ratio {
   n: number;
   of: number;
 }
 
 export interface Metrics {
-  /** Cases whose chain returned an answer that fits the task's contract. */
   contract: Ratio;
-  /**
-   * assign: echoes the pipeline would place (`validateAssignments`), of the
-   * echoes in all cases. summarize: answers that cite only offered echoes.
-   * guide: answers that cite only offered refs. belong: answers that name only
-   * offered echoes. attend has none: its answer
-   * cites nothing.
-   */
   citations?: Ratio;
-  /** summarize and guide: answers with exactly one text per language asked for. */
   languages?: Ratio;
-  /**
-   * summarize: answers the validate step would publish (`validateDraft`).
-   * guide: answers the guide step would publish (`validateGuide`).
-   * launch (ADR 0045): launches the step would give a line, of those offered.
-   */
   publishable?: Ratio;
-  /** Answers that needed the chain's one repair, of the answers. */
   repaired: Ratio;
-  /** Answers from a provider other than the chain's first, of the answers. */
   fallback: Ratio;
-  /**
-   * assign, when cases have labels: labelled echoes placed as the owner did.
-   * attend (#675), when cases have `expect`: cases the gate answered as the
-   * owner did (pass or hold), at the default threshold and weights.
-   */
   agreement?: Ratio;
-  /**
-   * assign only, when cases have scopes (#655): echoes the owner marked
-   * `block` that the model answered `block` (out-of-scope recall; target at
-   * least 90%). belong (ADR 0047): echoes marked as not part of the story
-   * that the model named (target at least 80%).
-   */
   blocked?: Ratio;
-  /**
-   * assign only, when cases have scopes (#655): echoes the owner marked
-   * `pass` that the model answered `block` (false out-of-scope; target at
-   * most 3%). Lower is better. belong (ADR 0047): echoes of the story that
-   * the model named (target at most 3%).
-   */
   wronglyBlocked?: Ratio;
-  /**
-   * The answered cases by the provider that answered: every provider of the
-   * chain, in chain order, with the ids of its cases (none for a provider
-   * that answered nothing).
-   */
   answeredBy: { provider: string; cases: string[] }[];
-  /**
-   * The cases with no answer, by why the chain's last provider failed (its
-   * `failure`): case ids only, never an error message, answer or case text.
-   * Only failures that occurred are present.
-   */
   unanswered: Record<string, string[]>;
-  /**
-   * Per case with no answer, in case order: why each provider the chain
-   * tried failed, in chain order.
-   */
   tried: { case: string; failures: { provider: string; failure: string }[] }[];
-  /** summarize only, when the providers file has a `review` chain: the zh, zh-Hant and ja spot-check (#52). */
   review?: ReviewMetrics;
 }
 
-/**
- * The Chinese and Japanese spot-check of a summarize run (#52): every zh and
- * ja text of every answer, read by the tool-less `review` chain. Counts and
- * problem kinds only, never a text.
- */
 export interface ReviewMetrics {
   prompt: string;
-  /** The review chain that ran, in order. */
   reviewers: { name: string; model: string }[];
   langs: {
     lang: ReviewedLang;
-    /** Texts the reviewer judged readable, of the texts it judged. */
     readable: Ratio;
-    /** The texts judged unreadable, by problem kind. */
     problems: Record<string, number>;
-    /** Texts the review chain gave no verdict for. */
     unanswered: number;
   }[];
 }
 
-/**
- * Why one provider gave no answer, as the report shows it: `http-<status>`
- * (`http-503`) when it answered with an HTTP error status, else the
- * attempt's kind (`timeout`, `network`, `empty`, `not-json`, `schema`,
- * `other`). Never error text.
- */
 export function failure(attempt: Pick<Attempt, "kind" | "status">): string {
   return attempt.status !== undefined ? `http-${attempt.status}` : attempt.kind;
 }
@@ -233,29 +117,22 @@ export type TaskResult =
 
 export interface EvalResult {
   sha?: string;
-  /** The contract floor the run was judged by; `DEFAULT_MIN_CONTRACT` when absent. */
   minContract?: number;
   tasks: TaskResult[];
-  /** Each candidate alone, on every task (#52). The floor does not apply to them. */
   candidates?: CandidateResult[];
 }
 
-/** One candidate provider run alone, as a chain of one, on every task. */
 export interface CandidateResult {
   name: string;
   model: string;
   tasks: TaskResult[];
 }
 
-/** The chain per task, as the providers file holds it (`Provider` from settings). */
 export interface ProviderFile {
   assign: Provider[];
   summarize: Provider[];
-  /** Model selection (#52): providers each evaluated alone on every task. */
   candidates?: Provider[];
-  /** The tool-less chain that spot-checks Chinese and Japanese summaries (#52). */
   review?: Provider[];
-  /** Least milliseconds between two requests to one host, to stay under free-tier rate limits. */
   spacingMs?: number;
 }
 
@@ -263,30 +140,18 @@ export interface EvalOptions {
   prompts: Prompts;
   cases: Cases;
   providers: ProviderFile;
-  /** Reads a key by its `apiKeyRef`. */
   secret: (name: string) => string | undefined;
-  /**
-   * Extra provider keys and their hosts, as the pipeline's `BD_PROVIDER_KEYS`
-   * (#414). A key goes only to its own host, as in a run.
-   */
   providerKeyHosts?: ProviderKeyHosts;
   fetch?: typeof fetch;
 }
 
 const ratio = (n: number, of: number): Ratio => ({ n, of });
 
-/** What `ask` keeps about the cases with no answer. */
 interface Misses {
   unanswered: Metrics["unanswered"];
   tried: Metrics["tried"];
 }
 
-/**
- * One case through the chain as the pipeline calls it (`chainDriver`: the
- * same contract check and repair message). Null when the chain is
- * exhausted; its error may quote an answer, so only each provider's
- * `failure` is kept, under the case id, in `misses`.
- */
 async function ask<T>(
   id: string,
   misses: Misses,
@@ -295,10 +160,6 @@ async function ask<T>(
   try {
     return await call();
   } catch (err) {
-    // A provider whose first answer was invalid and whose repair request then
-    // failed (a 429, a timeout) did answer: its answer broke the contract, so
-    // the case says something about the prompt and is `schema`, never
-    // unavailable (#475 review).
     const invalid = new Set(
       err instanceof ChainExhaustedError
         ? err.calls.filter((c) => c.outcome === "invalid").map((c) => c.provider)
@@ -318,7 +179,6 @@ async function ask<T>(
   }
 }
 
-/** HTTP statuses in number order, then the other kinds in `FAILURE_KINDS` order. */
 function rank(f: string): number {
   const status = /^http-(\d+)$/.exec(f)?.[1];
   if (status !== undefined) return Number(status);
@@ -326,7 +186,6 @@ function rank(f: string): number {
   return 1000 + (i === -1 ? FAILURE_KINDS.length : i);
 }
 
-/** The failures in `rank` order, so a result reads the same each run. */
 function ordered(unanswered: Metrics["unanswered"]): Metrics["unanswered"] {
   const out: Metrics["unanswered"] = {};
   for (const f of Object.keys(unanswered).sort((x, y) => rank(x) - rank(y)))
@@ -336,7 +195,6 @@ function ordered(unanswered: Metrics["unanswered"]): Metrics["unanswered"] {
 
 const noMisses = (): Misses => ({ unanswered: {}, tried: [] });
 
-/** A prompt for the task a driver is not used for here. */
 const unused = (): never => {
   throw new Error("not this task's prompt");
 };
@@ -363,7 +221,6 @@ function chainCounts(
   };
 }
 
-/** The placement code keeps for one echo, as a label: a topic id or `new`. */
 function placed(p: { topicId: string } | { newTopic: string }): string {
   return "topicId" in p ? p.topicId : "new";
 }
@@ -389,7 +246,6 @@ async function evalAssign(
   let blockedRight = 0;
   let passLabels = 0;
   let blockedWrong = 0;
-  // As the step sends it: the settings' categories (#655), here the defaults.
   const categories = SettingsSchema.parse({}).topicCategories;
   for (const c of cases) {
     const input = { ...c.input, categories: c.input.categories ?? categories };
@@ -436,11 +292,6 @@ async function evalAssign(
   return metrics;
 }
 
-/**
- * The attention scorer (#675) over its cases, as the attend step asks it:
- * a first vote, a second within `attentionBand` of the threshold, the
- * round's score the floor of their mean, the default weights and threshold.
- */
 async function evalAttend(
   cases: readonly AttendCase[],
   chain: ResolvedProvider[],
@@ -474,7 +325,6 @@ async function evalAttend(
       one !== undefined &&
       needsSecondVote(one, settings.attentionThreshold, settings.attentionBand)
     ) {
-      // A failed second vote leaves the first alone, as in the step.
       const second = await attend(c.input).catch(() => null);
       if (second) votes.push(attentionScore(second.value, settings.attentionWeights));
     }
@@ -493,11 +343,6 @@ async function evalAttend(
   return metrics;
 }
 
-/**
- * The belonging check (ADR 0047) over its cases, with the belong step's own
- * reading of an answer (`offIds`): `blocked` is the echoes marked out by
- * hand that were named, `wronglyBlocked` the others that were.
- */
 async function evalBelong(
   cases: readonly BelongCase[],
   chain: ResolvedProvider[],
@@ -555,11 +400,6 @@ async function evalBelong(
   return metrics;
 }
 
-/**
- * The guide's writer (ADR 0039) over its cases, with the guide step's own
- * verdict (`validateGuide`): the reference is the titles and summaries the
- * case offers, as the step's is.
- */
 async function evalGuide(
   cases: readonly GuideCase[],
   chain: ResolvedProvider[],
@@ -620,12 +460,6 @@ async function evalGuide(
   };
 }
 
-/**
- * The categorizer (owner, 2026-12-21) over its cases, with the step's own
- * check (`validateCategories`): `citations` are answers whose every entry
- * the step keeps (an offered ref, once, with an offered key), and
- * `agreement` the topics with an expected key that got it.
- */
 async function evalCategorize(
   cases: readonly CategorizeCase[],
   chain: ResolvedProvider[],
@@ -673,13 +507,6 @@ async function evalCategorize(
   };
 }
 
-/**
- * The new launches' lines (ADR 0045) over their cases, with the step's own
- * check (`validateLaunchNotes`): `citations` are answers whose every note
- * the step keeps (an offered ref, once, every language asked, no address,
- * no markup), and `publishable` the launches that got a line kept, of
- * those offered.
- */
 async function evalLaunch(
   cases: readonly LaunchCase[],
   chain: ResolvedProvider[],
@@ -759,7 +586,6 @@ async function evalSummarize(
     const langs = answer.value.texts.map((t) => t.lang);
     if (answer.value.evidenceEchoIds.every((id) => offered.includes(id))) cited++;
     if (langs.length === asked.length && asked.every((l) => langs.includes(l))) complete++;
-    // The validate step's verdict on the same draft (`validate.ts`).
     const verdict = validateDraft(
       {
         topicId: c.id,
@@ -769,10 +595,8 @@ async function evalSummarize(
         provider: answer.provider,
         model: answer.model,
         answer: answer.value,
-        // As the summarize step sets it: an offered echo came with its page.
         sourceTextRead: c.input.echoes.some((e) => e.page !== undefined),
       },
-      // As the validate step's `referenceText`: titles and excerpts, not pages.
       c.input.echoes.flatMap((e) => [e.title, e.summary ?? ""]).join("\n"),
     );
     if (verdict.ok) publishable++;
@@ -794,11 +618,6 @@ async function evalSummarize(
   return metrics;
 }
 
-/**
- * The zh, zh-Hant and ja spot-check (#52): each Chinese and Japanese text of each answer
- * through the tool-less review chain, one at a time. Only verdicts are kept;
- * a chain error may quote the text, so it is dropped.
- */
 async function spotCheck(
   answers: readonly (ChainResult<SummarizeResult> | null)[],
   reviewChain: readonly ResolvedProvider[],
@@ -840,7 +659,6 @@ async function spotCheck(
   };
 }
 
-/** Evaluate every prompt in `prompts` over its cases. Cases run one at a time, in order. */
 export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
   const out: TaskResult[] = [];
   for (const task of TASKS) {
@@ -854,9 +672,6 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
       out.push({ task, status: "no-cases", prompt: prompt.version });
       continue;
     }
-    // The attend and belong prompts use the assign chain, as the pipeline does (#675).
-    // The guide prompt uses the summarize chain (ADR 0039).
-    // The categorize and launch prompts use the summarize chain, as the guide does.
     const configured =
       options.providers[
         task === "attend" || task === "belong"
@@ -937,12 +752,6 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
   return out;
 }
 
-/**
- * Model selection (#52): every candidate in the providers file alone, as a
- * chain of one, on every task, with the same cases, checks and spot-check
- * as the chains. A candidate whose key is not set is reported as
- * `no-provider`, as a chain is.
- */
 export async function runCandidates(options: EvalOptions): Promise<CandidateResult[]> {
   const out: CandidateResult[] = [];
   for (const candidate of options.providers.candidates ?? []) {
@@ -960,10 +769,6 @@ export async function runCandidates(options: EvalOptions): Promise<CandidateResu
   return out;
 }
 
-/**
- * A fetch that waits until `ms` have passed since the last request to the
- * same host, so a run of many cases stays under a provider's per-minute limit.
- */
 export function spaced(
   fetchImpl: typeof fetch,
   ms: number,
@@ -985,27 +790,22 @@ export function spaced(
   }) as typeof fetch;
 }
 
-/** Whether the result is a pass for CI: every shipped prompt was evaluated. */
 export function evaluated(tasks: readonly TaskResult[]): boolean {
   return tasks.every((t) => t.status === "no-prompt" || t.status === "ran");
 }
 
-/** The contract floor when `--min-contract` is not given: the owner's 3/6. */
 export const DEFAULT_MIN_CONTRACT = 0.5;
 
-/** The fewest answers out of `of` cases whose rate is at least `min`. */
 export function needed(min: number, of: number): number {
   let n = 0;
   while (n < of && n / of < min) n++;
   return n;
 }
 
-/** A failure that passes and says nothing about the prompt: rate limit, server error, timeout, network (#468). */
 export function transient(failure: string): boolean {
   return /^http-(429|5\d\d|5xx)$/.test(failure) || failure === "timeout" || failure === "network";
 }
 
-/** An evaluated task's cases that every provider tried failed for a transient reason. */
 export function unavailable(task: TaskResult): number {
   if (task.status !== "ran") return 0;
   return task.metrics.tried.filter(
@@ -1013,17 +813,11 @@ export function unavailable(task: TaskResult): number {
   ).length;
 }
 
-/** An evaluated task with transient failures on more than half its cases: not measured. */
 export function inconclusive(task: TaskResult): boolean {
   if (task.status !== "ran") return false;
   return unavailable(task) * 2 > task.metrics.contract.of;
 }
 
-/**
- * Whether an evaluated task's contract rate is below `min`, over the cases
- * not lost to unavailable providers. Other tasks, and inconclusive ones,
- * never are.
- */
 export function belowFloor(task: TaskResult, min: number): boolean {
   if (task.status !== "ran" || inconclusive(task)) return false;
   const { n } = task.metrics.contract;
@@ -1031,22 +825,16 @@ export function belowFloor(task: TaskResult, min: number): boolean {
   return of > 0 && n < needed(min, of);
 }
 
-/** Whether the run passes: every shipped prompt evaluated, none below the floor. */
 export function passed(tasks: readonly TaskResult[], min: number): boolean {
   return evaluated(tasks) && !tasks.some((t) => belowFloor(t, min));
 }
 
-/**
- * Reads `--min-contract`: a plain decimal from 0 to 1. Null for anything
- * else (a sign, an exponent, hex, an empty value).
- */
 export function parseMinContract(value: string): number | null {
   if (!/^(\d+(\.\d+)?|\.\d+)$/.test(value)) return null;
   const min = Number(value);
   return min >= 0 && min <= 1 ? min : null;
 }
 
-/** The first line of the PR comment, which the workflow finds it by. */
 export const MARKER = "<!-- bd-evals -->";
 
 function cell(r: Ratio | undefined): string {
@@ -1055,11 +843,6 @@ function cell(r: Ratio | undefined): string {
   return `${r.n}/${r.of} (${Math.round((r.n / r.of) * 100)}%)`;
 }
 
-/**
- * Markdown for the PR comment: only what the header says leaves this script
- * (counts, prompt versions, provider and model names, failures, case ids,
- * names of unset key variables), never answers, case text or error text.
- */
 export function report(result: EvalResult): string {
   const lines = [MARKER, `### Eval${result.sha ? ` for ${result.sha.slice(0, 7)}` : ""}`, ""];
   const ran = result.tasks.filter((t) => t.status === "ran");
@@ -1082,7 +865,6 @@ export function report(result: EvalResult): string {
     }
     const ids = (list: readonly string[]) => list.map((id) => `\`${id}\``).join(", ");
     for (const t of ran) {
-      // The first provider's cases are the default and go uncounted by id.
       const by = t.metrics.answeredBy.map(({ provider, cases }, i) =>
         i === 0 || cases.length === 0
           ? `${provider} ${cases.length}`
@@ -1157,9 +939,7 @@ export function report(result: EvalResult): string {
   return `${lines.join("\n")}\n`;
 }
 
-/** The spot-check of one summarize run, as one report line: counts and problem kinds only. */
 function spotCheckLine(r: ReviewMetrics): string {
-  // A language no case asked for has nothing to say.
   const per = r.langs
     .filter((l) => l.readable.of > 0 || l.unanswered > 0)
     .map((l) => {
@@ -1174,7 +954,6 @@ function spotCheckLine(r: ReviewMetrics): string {
   return `spot-check (\`${r.prompt}\`, tool-less, by ${by}): ${per.join("; ")}`;
 }
 
-/** The candidates section: one row per candidate and task, then each spot-check. */
 function candidateLines(candidates: readonly CandidateResult[]): string[] {
   const lines = [
     "#### Candidates, each alone",
@@ -1208,10 +987,8 @@ function candidateLines(candidates: readonly CandidateResult[]): string[] {
 }
 
 const PROVIDER_LISTS = ["candidates", "review"] as const;
-/** The chains a providers file names; attend runs on assign's (#675). */
 const CHAINS = ["assign", "summarize"] as const;
 
-/** Reads the providers file; throws naming the chain and index of a bad entry. */
 export function parseProviders(json: unknown): ProviderFile {
   const o = (typeof json === "object" && json !== null ? json : {}) as Record<string, unknown>;
   const out: ProviderFile = { assign: [], summarize: [] };
@@ -1245,14 +1022,6 @@ export function parseProviders(json: unknown): ProviderFile {
   return out;
 }
 
-/**
- * The eval's stand-in for Workers AI over the binding (#447). A script has
- * no `AI` binding, so a provider with `WORKERS_AI_BINDING_URL` is sent to
- * the same model on Workers AI's OpenAI-compatible HTTP endpoint instead:
- * `CF_ACCOUNT_ID` names the account and `CF_AI_TOKEN` is the key. With
- * either unset the provider counts as keyless and is left out, and the
- * report names `CF_AI_TOKEN`. Every other provider is returned as it is.
- */
 export function bindingStandIn(
   providers: ProviderFile,
   env: Record<string, string | undefined>,
@@ -1285,7 +1054,6 @@ export function bindingStandIn(
   };
 }
 
-/** Whether `dir` is the committed cases folder, where a frozen case is refused. */
 export function isCommitted(dir: string): boolean {
   return resolve(dir) === resolve(COMMITTED_CASES);
 }
@@ -1299,7 +1067,6 @@ export interface Io {
 
 const defaultIo: Io = { out: (line) => console.log(line), env: process.env };
 
-/** The command's options, parsed; throws on a malformed command line. */
 function parseOptions(argv: readonly string[]) {
   return parseArgs({
     args: [...argv],
@@ -1315,14 +1082,11 @@ function parseOptions(argv: readonly string[]) {
   }).values;
 }
 
-/** Runs the command; resolves to the exit code. */
 export async function main(argv: readonly string[], io: Io = defaultIo): Promise<number> {
   let values: ReturnType<typeof parseOptions>;
   try {
     values = parseOptions(argv);
   } catch {
-    // A malformed command line, e.g. `--min-contract -0.5` or a missing value:
-    // the same exit as a bad option value, never 1 (not evaluated).
     io.out("bad arguments: see --help");
     return 2;
   }
@@ -1348,7 +1112,6 @@ export async function main(argv: readonly string[], io: Io = defaultIo): Promise
       ? parseProviders(JSON.parse(readFileSync(values.providers, "utf8")))
       : { assign: [], summarize: [] };
   } catch (err) {
-    // CaseError names the file and the path only, never a value.
     io.out(err instanceof CaseError || err instanceof Error ? err.message : String(err));
     return 2;
   }

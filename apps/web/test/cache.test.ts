@@ -1,4 +1,3 @@
-/** The site's page cache (#70): what it keeps, how it is tagged, and what a purge drops. */
 import { describe, expect, test } from "bun:test";
 import type { ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
@@ -6,7 +5,6 @@ import { createPageCache } from "../src/core/cache.ts";
 import { purgeCaches } from "../src/core/purge.ts";
 import { createSite } from "../src/core/site.ts";
 
-/** A query layer over the `busy` fixtures that counts page reads. */
 function counted(overrides: Partial<ReadQueries> = {}) {
   const base = createFixtureReadQueries("busy");
   let editions = 0;
@@ -41,7 +39,6 @@ async function firstTopicSlug(): Promise<string> {
 describe("page cache", () => {
   test("a second visit is served from the cache, with the same page", async () => {
     const t = setup();
-    // The subscribe form's time is set when the page is handed out (#554).
     const timeless = (html: string) => html.replace(/name="since" value="\d+"/g, "");
     const first = await t.get("/");
     const body = await first.text();
@@ -117,7 +114,6 @@ describe("page cache", () => {
     });
     const before = await (await t.get("/privacy")).text();
     expect(before).toContain('datetime="2026-12-06"');
-    // Same settings stamp (the fixtures' layer has none), a later change day.
     changedAt = "2026-12-20T09:00:00+09:00";
     const after = await (await t.get("/privacy")).text();
     expect(after).toContain('datetime="2026-12-20"');

@@ -1,4 +1,3 @@
-/** The Database port on bun:sqlite. Used by local mode (#172) and by tests. */
 import type { Database as SQLite, SQLQueryBindings } from "bun:sqlite";
 import type { Database, SqlValue } from "@bd/ports";
 

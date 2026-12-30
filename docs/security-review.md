@@ -21,8 +21,7 @@ Where each secret lives and who can read it:
 | `CF_AI_TOKEN`, `CF_ACCOUNT_ID` | GitHub environment `evals` only, for Workers AI's HTTP stand-in (#447); the pipeline reaches Workers AI through its `AI` binding and needs no token, so a `CF_AI_TOKEN` Worker secret can be deleted | `evals.yml` (`scripts/eval.ts`) |
 | `ANTHROPIC_API_KEY` (`CLAUDE_CODE_OAUTH_TOKEN` as a commented-out alternative) | meant as a repository secret; **not set** (finding 12) | `claude-implement.yml`, `claude-review.yml` |
 | `REPORT_TOKEN` | meant as a repository secret (**not set**, finding 12); Worker secret of `bd-pipeline` | `self-check.yml`; `/__report` |
-| `PROBE_TOKEN` | Worker secret of `bd-pipeline` | `/__probe`, `/__tick`, `/__images` |
-| `BD_JOBS_TOKEN` | Worker secret of `bd-pipeline`, and the environment of `bun run jobs` on the owner's machine, never the repository folder or a coding agent's environment (ADR 0025) | `/__jobs` |
+| `PROBE_TOKEN` | Worker secret of `bd-pipeline` | `/__probe`, `/__tick` |
 | `DESK_PASSWORD`, `DESK_PROXY_SECRET` | Worker secrets of `bd-web`, or the local environment | the desk gate |
 | `GITHUB_TOKEN` | issued per job | every workflow, scoped by its `permissions` |
 
@@ -104,10 +103,9 @@ Checked and right:
 
 ## Workflows in the public repository
 
-There are twelve workflows: `ci.yml`, `claude-implement.yml`,
+The review read these workflows: `ci.yml`, `claude-implement.yml`,
 `claude-review.yml`, `deploy.yml`, `evals.yml`, `preview.yml`,
-`quickstart.yml`, `release.yml`, `screens-nightly.yml`, `screens.yml`,
-`self-check.yml`, `spike-local.yml`.
+`quickstart.yml`, `release.yml`, `self-check.yml`, `spike-local.yml`.
 
 - None uses `pull_request_target` or `workflow_run`, so a fork's PR runs
   with no secrets and a read-only token.

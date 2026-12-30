@@ -2,12 +2,6 @@
 import { states } from "../../runtime/index.ts";
 import { TextPage, type TextPageProps } from "./TextPage.tsx";
 
-// Sample text after boards 41 to 43. The title's length, the heading's and
-// the text's set the layout, so a page with a list and bold leads, one with
-// paragraphs only, long text with a long address, and each language's own
-// text are states (ADR 0020, section 12). The pages' real text is the
-// site's (`apps/web`).
-
 const PRIVACY: TextPageProps = {
   title: "Privacy.",
   summary: "We keep your email address if you subscribe, and almost nothing else.",

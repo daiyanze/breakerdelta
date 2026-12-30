@@ -1,17 +1,4 @@
 /** @jsxImportSource dicranum */
-/**
- * The search page's results (#142, boards 26 and 27): a band per section,
- * Waves, Echoes and Sources, each a list of rows that are links, with the
- * matched words on a yellow ground (`marked.tsx`). The first band opens
- * under a heavy rule, as the box above it closes the page's header.
- *
- * A wave that is up shows its height at the row's right, red when it formed
- * today; one that went flat is in `ink-2` at the third tier's lighter
- * weight, with a dashed "Went flat" tag in the number's place. An echo or a
- * source starts with its source tile and name. A section may end with one
- * link to more of it, and a note. Finished text and ready hrefs; no island.
- * Styles: `SearchResults.css`.
- */
 import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import type { SourceKind } from "../SourceTile/tile.tsx";
@@ -20,40 +7,30 @@ import { Marked, type MarkedText } from "./marked.tsx";
 
 export { type MarkedText, type MarkRange, markedParts } from "./marked.tsx";
 
-/** A wave: its headline, a line about it, and its height or the flat tag. */
 export type SearchWaveRow = {
   kind: "wave";
-  /** The topic page. */
   href: string;
   title: MarkedText;
-  /** "Up now. Formed Nov 13. 6 sources, 31 echoes." */
   meta: string;
 } & (
   | { state: "up"; height: number; formedToday: boolean }
   | {
       state: "flat";
-      /** "Went flat", in the number's place. */
       tag: string;
     }
 );
 
-/** An echo: its source, its title in the source's own words, when and what it is part of. */
 export interface SearchEchoRow {
   kind: "echo";
-  /** The echo's own address; left out when it is not a web address. */
   href?: string;
   source: { name: string; kind: SourceKind };
   title: MarkedText;
-  /** "Today, 13:40, part of Founder CEO ousted". */
   meta: string;
 }
 
-/** A source group: its name, its description and a line about its scans. */
 export interface SearchSourceRow {
   kind: "source";
-  /** The source's page. */
   href: string;
-  /** The group's name; its language is unknown (`und`), so it carries none. */
   name: Omit<MarkedText, "lang">;
   sourceKind: SourceKind;
   text: MarkedText;
@@ -63,18 +40,12 @@ export interface SearchSourceRow {
 export type SearchRow = SearchWaveRow | SearchEchoRow | SearchSourceRow;
 
 export interface SearchSection {
-  /** The band's id. */
   id: string;
-  /** The section's name in the rail: "Waves". */
   name: string;
-  /** The sentence under it. */
   note: string;
   rows: readonly SearchRow[];
-  /** What the section says when it has no row (a filter with nothing in it). */
   empty: string;
-  /** One link to more of the section: "Show 28 more echoes". */
   more?: { href: string; text: string };
-  /** A sentence after the rows: "The newest 50 of 61 are listed." */
   after?: string;
 }
 
