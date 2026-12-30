@@ -1,19 +1,17 @@
 /** @jsxImportSource dicranum */
 import type { Language, RankRow, SiteMeta } from "@bd/contracts";
 import { Band, EmptyState } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { stampDate } from "./dates.ts";
-import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
-import { pageMasthead } from "./masthead.tsx";
 import { editionDay, editionPath, neighbours } from "./newsstand.tsx";
+import { SitePage } from "./page.tsx";
 import { sheet } from "./sheet-page.tsx";
-import { clockOf, localTime, pageStrip } from "./strip.tsx";
+import { clockOf, localTime } from "./strip.tsx";
 
 export function headline(row: Pick<RankRow, "headlines" | "sourceHeadline">, lang: Language) {
   return row.headlines.find((h) => h.lang === lang) ?? row.sourceHeadline;
@@ -164,28 +162,19 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     );
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
+      <SitePage
+        ctx={ctx}
+        meta={meta}
+        edition={edition}
         title={title}
-        head={languages.head}
-        data={languages.data}
+        languages={languages}
+        current="front"
+        heading
+        beside={beside}
+        footer={footerCtx}
       >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: "front",
-          name: meta.siteName,
-          heading: true,
-          strip: pageStrip(ctx, meta, edition, languages.menu, beside),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          {bands}
-        </main>
-        {siteFooter(footerCtx, meta, edition)}
-      </Document>
+        {bands}
+      </SitePage>
     ),
   };
 }

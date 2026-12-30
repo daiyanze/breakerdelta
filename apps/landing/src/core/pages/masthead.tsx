@@ -1,9 +1,9 @@
 /** @jsxImportSource dicranum */
 import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
+import { LANGUAGES, pathIn } from "@bd/static-site";
 import { LandingNameplate, LanguageMenu } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import type { JSX } from "dicranum/jsx-runtime";
-import { LANGUAGES, pathIn } from "../languages.ts";
 import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
 
 export const NAME = "Breaker Delta";

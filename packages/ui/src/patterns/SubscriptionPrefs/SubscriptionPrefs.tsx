@@ -1,7 +1,6 @@
 /** @jsxImportSource dicranum */
 import { Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
-import { Mascot, type MascotProps } from "../Mascot/Mascot.tsx";
 
 export interface SubscriptionPrefsForm {
   action: string;
@@ -12,7 +11,7 @@ export interface SubscriptionPrefsOption {
   value: string;
   title: string;
   text: string;
-  paper?: { name: string; when: string };
+  paper: { name: string; when: string };
 }
 
 export interface SubscriptionPrefsProps {
@@ -25,9 +24,9 @@ export interface SubscriptionPrefsProps {
   editions: {
     legend: string;
     options: readonly SubscriptionPrefsOption[];
-    chosen: string | readonly string[];
+    chosen: readonly string[];
     hint?: string;
-    stamp?: string;
+    stamp: string;
   };
   alerts?: {
     legend: string;
@@ -45,23 +44,17 @@ export interface SubscriptionPrefsProps {
   };
   save: string;
   footnote: string;
-  mascot: MascotProps;
 }
 
 export function SubscriptionPrefs(props: SubscriptionPrefsProps): JSX.Element {
   const headingId = `subscription-prefs-${props.id}`;
   const languageId = `${headingId}-language`;
   const { undo } = props.notice;
-  const { chosen } = props.editions;
-  const several = typeof chosen !== "string";
-  const papers = several ? props.editions.stamp : undefined;
+  const { chosen, stamp } = props.editions;
   return (
     <div class="SubscriptionPrefs">
       <h1 class="SubscriptionPrefs-title">{props.title}</h1>
       <section class="SubscriptionPrefs-band" aria-labelledby={headingId}>
-        <div class="SubscriptionPrefs-art">
-          <Mascot {...props.mascot} />
-        </div>
         <div class="SubscriptionPrefs-body">
           <div class="SubscriptionPrefs-notice" role="status">
             <p class="SubscriptionPrefs-change">{props.notice.text}</p>
@@ -78,51 +71,31 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): JSX.Element {
           <p class="SubscriptionPrefs-note">{props.note}</p>
           <form class="SubscriptionPrefs-form" method="post" action={props.form.action}>
             {hidden(props.form.fields)}
-            {several ? <input type="hidden" name="reports-form" value="1" /> : null}
+            <input type="hidden" name="reports-form" value="1" />
             <fieldset class="SubscriptionPrefs-editions">
               <legend class="SubscriptionPrefs-legend">{props.editions.legend}</legend>
-              {papers === undefined ? null : (
-                <>
-                  <div class="SubscriptionPrefs-papers">
-                    {props.editions.options.map((o) => (
-                      <label class="SubscriptionPrefs-paper" data-stamp={papers}>
-                        <input
-                          type="checkbox"
-                          name="reports"
-                          value={o.value}
-                          checked={chosen.includes(o.value)}
-                        />
-                        <span>{o.paper?.name ?? o.title}</span>
-                        {o.paper === undefined ? null : (
-                          <span class="SubscriptionPrefs-when">{o.paper.when}</span>
-                        )}
-                      </label>
-                    ))}
-                  </div>
-                  <dl class="SubscriptionPrefs-about">
-                    {props.editions.options.map((o) => (
-                      <>
-                        <dt>{o.title}</dt>
-                        <dd>{o.text}</dd>
-                      </>
-                    ))}
-                  </dl>
-                </>
-              )}
-              {(papers === undefined ? props.editions.options : []).map((o) => (
-                <label class="SubscriptionPrefs-option">
-                  <input
-                    type={several ? "checkbox" : "radio"}
-                    name={several ? "reports" : "edition"}
-                    value={o.value}
-                    checked={several ? chosen.includes(o.value) : o.value === chosen}
-                  />
-                  <span class="SubscriptionPrefs-option-text">
-                    <strong class="SubscriptionPrefs-option-title">{o.title}</strong>
-                    <span class="SubscriptionPrefs-option-about">{o.text}</span>
-                  </span>
-                </label>
-              ))}
+              <div class="SubscriptionPrefs-papers">
+                {props.editions.options.map((o) => (
+                  <label class="SubscriptionPrefs-paper" data-stamp={stamp}>
+                    <input
+                      type="checkbox"
+                      name="reports"
+                      value={o.value}
+                      checked={chosen.includes(o.value)}
+                    />
+                    <span>{o.paper.name}</span>
+                    <span class="SubscriptionPrefs-when">{o.paper.when}</span>
+                  </label>
+                ))}
+              </div>
+              <dl class="SubscriptionPrefs-about">
+                {props.editions.options.map((o) => (
+                  <>
+                    <dt>{o.title}</dt>
+                    <dd>{o.text}</dd>
+                  </>
+                ))}
+              </dl>
               {props.editions.hint === undefined ? null : (
                 <p class="SubscriptionPrefs-hint">{props.editions.hint}</p>
               )}

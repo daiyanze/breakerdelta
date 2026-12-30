@@ -1,5 +1,5 @@
+import { pathIn } from "@bd/static-site";
 import type { Beat } from "../core/beats.ts";
-import { pathIn } from "../core/languages.ts";
 import type { Subscribe, SubscribeOutcome } from "../core/subscribe.ts";
 
 export const SITE_SUBSCRIBE_PATH = "/subscribe";

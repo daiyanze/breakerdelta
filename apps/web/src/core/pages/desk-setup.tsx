@@ -2,27 +2,28 @@
 
 import type { Language } from "@bd/contracts";
 import type { DeskNameRefusal, DeskSignInMethod, DeskSetup as SetupState } from "@bd/ports";
-import { DeskField, DeskSetup, DeskSetupStatus, type DeskSetupStep } from "@bd/ui/patterns";
+import { DeskChecks, DeskField, DeskSetup, type DeskSetupStep } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import { Button } from "dicranum";
+import { Alert, Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { type Translate, translator } from "../strings/index.ts";
 import { DESK_PATH, deskBar } from "./desk.tsx";
 import { siteHead } from "./head.tsx";
 import {
   chainWarnings,
+  MODELS_PATH,
   presetName,
-  SETTINGS_TAB,
   SETUP_NAME_PATH,
   SETUP_SCAN_PATH,
   SETUP_SOURCES_PATH,
+  SOURCES_PATH,
   type SummariesOutcome,
   seconds,
   summariesForm,
 } from "./setup-summaries.tsx";
 
 export {
-  SETTINGS_TAB,
+  MODELS_PATH,
   SETUP_NAME_PATH,
   SETUP_SCAN_PATH,
   SETUP_SOURCES_PATH,
@@ -46,7 +47,7 @@ export interface SetupView {
   name?: { reason: DeskNameRefusal; typed: string };
 }
 
-const change = (t: Translate) => <a href={SETTINGS_TAB}>{t("setup.chg")}</a>;
+const change = (t: Translate, href: string) => <a href={href}>{t("setup.chg")}</a>;
 
 export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
   const t = translator(lang);
@@ -83,19 +84,15 @@ export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
               : choice === "none"
                 ? presetName(t, setup, choice)
                 : t("setup.chosen", { provider: presetName(t, setup, choice) })}{" "}
-          {change(t)}
+          {change(t, MODELS_PATH)}
         </p>
         {view.summaries?.ok === true ? (
-          <DeskSetupStatus ok>
-            {t("setup.ok", { seconds: seconds(view.summaries.ms) })}
-          </DeskSetupStatus>
+          <Alert tone="good">{t("setup.ok", { seconds: seconds(view.summaries.ms) })}</Alert>
         ) : null}
       </>
     );
 
-  const warnings = chainWarnings(t, setup).map((w) => (
-    <DeskSetupStatus ok={false}>{w}</DeskSetupStatus>
-  ));
+  const warnings = chainWarnings(t, setup).map((w) => <Alert tone="bad">{w}</Alert>);
 
   const scanBody = (() => {
     if (state(4) !== "now") return <p>{t("setup.s4d")}</p>;
@@ -103,9 +100,9 @@ export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
       return (
         <>
           <p role="status">{t("setup.running")}</p>
-          <p>
+          <div class="form-foot">
             <Button href={DESK_PATH}>{t("setup.check")}</Button>
-          </p>
+          </div>
         </>
       );
     }
@@ -126,7 +123,7 @@ export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
       0,
       t("setup.s1"),
       <p>
-        {t(METHOD_NAMES[view.method])} {change(t)}
+        {t(METHOD_NAMES[view.method])} {change(t, "/admin/access")}
       </p>,
     ),
     step(
@@ -134,32 +131,28 @@ export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
       t("setup.name"),
       setup.name !== null ? (
         <p>
-          {t("setup.named", { name: setup.name })} {change(t)}
+          {t("setup.named", { name: setup.name })} {change(t, "/admin/settings")}
         </p>
       ) : state(1) === "now" ? (
         <>
           <p>{t("setup.nameD")}</p>
-          <form method="post" action={SETUP_NAME_PATH}>
+          <form class="form" method="post" action={SETUP_NAME_PATH}>
             <DeskField
               id="setup-name"
+              name="name"
               label={t("setup.nameLabel")}
-              control={{
-                kind: "text",
-                name: "name",
-                value: view.name?.typed ?? "",
-                required: true,
-              }}
+              value={view.name?.typed ?? ""}
+              required
+              {...(view.name === undefined ? {} : { "aria-invalid": "true" })}
             />
             {view.name === undefined ? null : (
-              <DeskSetupStatus ok={false}>
-                {t(`setup.fail.name_${view.name.reason}`)}
-              </DeskSetupStatus>
+              <Alert tone="bad">{t(`setup.fail.name_${view.name.reason}`)}</Alert>
             )}
-            <p>
+            <div class="form-foot">
               <Button type="submit" kind="main">
                 {t("setup.save")}
               </Button>
-            </p>
+            </div>
           </form>
         </>
       ) : (
@@ -187,30 +180,28 @@ export function deskSetupPage(lang: Language, view: SetupView): JSX.Element {
       t("setup.s3"),
       setup.sources ? (
         <p>
-          {t("setup.groupsOn", { on: groupsOn, total: setup.groups.length })} {change(t)}
+          {t("setup.groupsOn", { on: groupsOn, total: setup.groups.length })}{" "}
+          {change(t, SOURCES_PATH)}
         </p>
       ) : state(3) === "now" ? (
         <>
           <p>{t("setup.s3d", { count: groupsOn })}</p>
-          <form method="post" action={SETUP_SOURCES_PATH}>
-            <DeskField
+          <form class="form" method="post" action={SETUP_SOURCES_PATH}>
+            <DeskChecks
               id="setup-groups"
               label={t("setup.groupsLabel")}
-              control={{
-                kind: "checks",
-                name: "group",
-                options: setup.groups.map((g) => ({
-                  value: g.id,
-                  label: g.name,
-                  checked: g.enabled,
-                })),
-              }}
+              name="group"
+              options={setup.groups.map((g) => ({
+                value: g.id,
+                label: g.name,
+                checked: g.enabled,
+              }))}
             />
-            <p>
+            <div class="form-foot">
               <Button type="submit" kind="main">
                 {t("setup.save")}
               </Button>
-            </p>
+            </div>
           </form>
         </>
       ) : (

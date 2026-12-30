@@ -1,8 +1,8 @@
 /** @jsxImportSource dicranum */
 
 import type { DeskSetupFailure, DeskSetup as SetupState } from "@bd/ports";
-import { DeskField, DeskSetupStatus } from "@bd/ui/patterns";
-import { Button } from "dicranum";
+import { DeskField } from "@bd/ui/patterns";
+import { Alert, Button } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import type { Translate } from "../strings/index.ts";
 
@@ -10,7 +10,8 @@ export const SETUP_NAME_PATH = "/admin/setup/name";
 export const SETUP_SUMMARIES_PATH = "/admin/setup/summaries";
 export const SETUP_SOURCES_PATH = "/admin/setup/sources";
 export const SETUP_SCAN_PATH = "/admin/setup/scan";
-export const SETTINGS_TAB = "/admin?tab=settings";
+export const MODELS_PATH = "/admin/models";
+export const SOURCES_PATH = "/admin/sources";
 
 export type SummariesOutcome =
   | { ok: true; ms: number }
@@ -51,28 +52,28 @@ export function summariesForm(
         ? t("setup.fail.no_key")
         : null;
   return (
-    <form method="post" action={SETUP_SUMMARIES_PATH}>
+    <form class="form" method="post" action={SETUP_SUMMARIES_PATH}>
       <input type="hidden" name="back" value={back} />
       <DeskField
         id={`${back}-provider`}
+        name="preset"
         label={t("setup.prov")}
-        control={{
-          kind: "select",
-          name: "preset",
-          ...(picked === undefined ? {} : { value: picked }),
-          options: [
-            ...setup.presets.map((p) => ({ value: p.id, label: presetName(t, setup, p.id) })),
-            { value: "none", label: t("setup.none") },
-          ],
-        }}
+        value={picked}
+        options={[
+          ...setup.presets.map((p) => ({ value: p.id, label: presetName(t, setup, p.id) })),
+          { value: "none", label: t("setup.none") },
+        ]}
       />
       {recommendedKeys(t, setup)}
       {setup.keys === "file" ? (
         <DeskField
           id={`${back}-key`}
+          name="key"
+          type="password"
           label={t("setup.key")}
-          {...(failure === null ? {} : { invalid: true, help: failure })}
-          control={{ kind: "secret", name: "key" }}
+          autocomplete="off"
+          spellcheck="false"
+          {...(failure === null ? {} : { "aria-invalid": "true" })}
         />
       ) : (
         <>
@@ -86,26 +87,22 @@ export function summariesForm(
                 </li>
               ))}
           </ul>
-          {failure === null ? null : <DeskSetupStatus ok={false}>{failure}</DeskSetupStatus>}
         </>
       )}
+      {failure === null ? null : <Alert tone="bad">{failure}</Alert>}
       {outcome?.ok === true ? (
-        <DeskSetupStatus ok>{t("setup.ok", { seconds: seconds(outcome.ms) })}</DeskSetupStatus>
+        <Alert tone="good">{t("setup.ok", { seconds: seconds(outcome.ms) })}</Alert>
       ) : null}
       <p>{t("setup.skipNote")}</p>
-      <p>
+      <div class="form-foot">
         <Button type="submit" kind="main">
           {t("setup.save")}
-        </Button>{" "}
-        {failed ? (
-          <>
-            <Button type="submit">{t("setup.test")}</Button>{" "}
-          </>
-        ) : null}
+        </Button>
+        {failed ? <Button type="submit">{t("setup.test")}</Button> : null}
         <Button type="submit" name="skip" value="1">
           {t("setup.skip")}
         </Button>
-      </p>
+      </div>
     </form>
   );
 }

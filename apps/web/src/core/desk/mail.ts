@@ -1,12 +1,17 @@
 import type { Language } from "@bd/contracts";
-import type { DeskMailAdd, DeskMailDraft, DeskMailFile } from "@bd/ports";
-import { MAIL_PATH, type MailState } from "../pages/desk-mail.tsx";
+import type { DeskMailAdd, DeskMailFile } from "@bd/ports";
+import {
+  MAIL_PAGES,
+  MAIL_PATH,
+  type MailBlock,
+  type MailPage,
+  type MailState,
+} from "../pages/desk-mail.tsx";
 import { type StringKey, translator } from "../strings/index.ts";
 import { readDesk, type TabRequest } from "./tabs.ts";
 
 const TEXT_LIMIT = 20_000;
 const LANGS = ["en", "zh", "ja"] as const;
-const AUDIENCES = ["all", "morning", "weekly"] as const;
 
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
@@ -16,51 +21,12 @@ const text = (form: FormData, name: string): string => {
 const langOf = (s: string | null): Language =>
   (LANGS as readonly string[]).includes(s ?? "") ? (s as Language) : "en";
 
-export function readDraft(form: FormData): DeskMailDraft {
-  const to = text(form, "to");
-  const versions: Record<string, Record<string, string>> = {};
-  for (const [name, value] of form.entries()) {
-    const m = /^v\.(en|zh|ja)\.([a-zA-Z]+)$/.exec(name);
-    if (m === null || typeof value !== "string") continue;
-    const [, lang = "", field = ""] = m;
-    versions[lang] = { ...(versions[lang] ?? {}), [field]: value.slice(0, TEXT_LIMIT) };
-  }
-  return {
-    template: text(form, "template"),
-    to: (AUDIENCES as readonly string[]).includes(to) ? (to as DeskMailDraft["to"]) : "all",
-    subject: text(form, "subject"),
-    versions,
-  };
-}
+const pageOf = (block: MailBlock): MailPage =>
+  (Object.keys(MAIL_PAGES) as MailPage[]).find((page) => MAIL_PAGES[page] === block) ?? "mail";
 
-export function parseDraft(raw: string | null): DeskMailDraft {
-  let value: unknown = null;
-  try {
-    value = JSON.parse(raw ?? "null");
-  } catch {
-    value = null;
-  }
-  const o = (value !== null && typeof value === "object" ? value : {}) as Record<string, unknown>;
-  const str = (v: unknown) => (typeof v === "string" ? v.slice(0, TEXT_LIMIT) : "");
-  const versions: Record<string, Record<string, string>> = {};
-  const given = o.versions !== null && typeof o.versions === "object" ? o.versions : {};
-  for (const lang of LANGS) {
-    const v = (given as Record<string, unknown>)[lang];
-    if (v === null || typeof v !== "object") continue;
-    const out: Record<string, string> = {};
-    for (const [field, s] of Object.entries(v as Record<string, unknown>)) {
-      if (/^[a-zA-Z]+$/.test(field) && typeof s === "string") out[field] = str(s);
-    }
-    versions[lang] = out;
-  }
-  const to = str(o.to);
-  return {
-    template: str(o.template),
-    to: (AUDIENCES as readonly string[]).includes(to) ? (to as DeskMailDraft["to"]) : "all",
-    subject: str(o.subject),
-    versions,
-  };
-}
+const blockOf = (state: MailState): MailBlock =>
+  state.notice?.block ??
+  (state.add !== undefined ? "ad" : state.domain !== undefined ? "dl" : "sb");
 
 async function drawMail(r: TabRequest, state: MailState, status: number): Promise<Response> {
   const mail = r.mail;
@@ -69,12 +35,13 @@ async function drawMail(r: TabRequest, state: MailState, status: number): Promis
     mail === null ? Promise.resolve(null) : mail.mailView(),
   ]);
   return r.draw(
-    { tab: "mail", data, mail: view === null ? null : { view, state }, now: r.now },
+    { tab: pageOf(blockOf(state)), data, mail: view === null ? null : { view, state }, now: r.now },
     status,
   );
 }
 
-const back = (r: TabRequest, done: string) => r.seeOther(`/admin?tab=mail&done=${done}`);
+const back = (r: TabRequest, done: string) =>
+  r.seeOther(`/admin/${pageOf(MAIL_DONE[done]?.block ?? "nx")}?done=${done}`);
 
 function file(f: DeskMailFile): Response {
   return new Response(f.body, {
@@ -163,41 +130,6 @@ export const MAIL_HANDLERS: Record<string, Handler> = {
   [`${MAIL_PATH}/test-edition`]: withMail(async (r, form) => {
     const result = await r.mail.mailTestEdition(r.editor, text(form, "to").trim(), r.lang);
     return back(r, result.kind === "ok" ? "test" : "testFailed");
-  }),
-
-  [`${MAIL_PATH}/test`]: withMail(async (r, form) => {
-    const t = translator(r.lang);
-    const draft = readDraft(form);
-    const result = await r.mail.mailTestDraft(r.editor, draft, text(form, "testTo").trim());
-    const ok = result.kind === "ok";
-    return drawMail(
-      r,
-      {
-        draft,
-        notice: { block: "wr", text: ok ? t("mail.testSent") : t("mail.testFailed"), alert: !ok },
-      },
-      ok ? 200 : 422,
-    );
-  }),
-
-  [`${MAIL_PATH}/send`]: withMail(async (r, form) => {
-    const t = translator(r.lang);
-    const draft = readDraft(form);
-    const result = await r.mail.mailSend(r.editor, draft);
-    if (result.kind === "ok") return back(r, "sent");
-    const fields = result.kind === "invalid" ? result.missing.join(", ") : "";
-    return drawMail(
-      r,
-      {
-        draft,
-        notice: {
-          block: "wr",
-          text: result.kind === "invalid" ? t("mail.refused", { fields }) : t("mail.unavailable"),
-          alert: true,
-        },
-      },
-      result.kind === "invalid" ? 422 : 503,
-    );
   }),
 
   [`${MAIL_PATH}/add`]: withMail(async (r, form) => {
@@ -331,39 +263,20 @@ export const MAIL_HANDLERS: Record<string, Handler> = {
   [`${MAIL_PATH}/export`]: withMail(async (r) => file(await r.mail.mailExportList(r.editor))),
 };
 
-export const MAIL_DONE: Record<string, { block: MailStateBlock; key: StringKey; alert: boolean }> =
-  {
-    held: { block: "nx", key: "mail.held", alert: false },
-    released: { block: "nx", key: "mail.released", alert: false },
-    test: { block: "nx", key: "mail.testSent", alert: false },
-    testFailed: { block: "nx", key: "mail.testFailed", alert: true },
-    unavailable: { block: "nx", key: "mail.unavailable", alert: true },
-    sent: { block: "wr", key: "mail.sent", alert: false },
-    saved: { block: "dl", key: "mail.saved", alert: false },
-    unchanged: { block: "dl", key: "mail.unchanged", alert: false },
-    deleted: { block: "sb", key: "mail.deleted", alert: false },
-    resumed: { block: "sb", key: "mail.resumed", alert: false },
-    notPaused: { block: "sb", key: "mail.notPaused", alert: false },
-  };
+export const MAIL_DONE: Record<string, { block: MailBlock; key: StringKey; alert: boolean }> = {
+  held: { block: "nx", key: "mail.held", alert: false },
+  released: { block: "nx", key: "mail.released", alert: false },
+  test: { block: "nx", key: "mail.testSent", alert: false },
+  testFailed: { block: "nx", key: "mail.testFailed", alert: true },
+  unavailable: { block: "nx", key: "mail.unavailable", alert: true },
+  saved: { block: "dl", key: "mail.saved", alert: false },
+  unchanged: { block: "dl", key: "mail.unchanged", alert: false },
+  deleted: { block: "sb", key: "mail.deleted", alert: false },
+  resumed: { block: "sb", key: "mail.resumed", alert: false },
+  notPaused: { block: "sb", key: "mail.notPaused", alert: false },
+};
 
-type MailStateBlock = NonNullable<MailState["notice"]>["block"];
-
-export const MAIL_PREVIEW_PATH = `${MAIL_PATH}/preview`;
-
-export const MAIL_READS: Record<
-  string,
-  (r: TabRequest, url: URL, form: FormData | null) => Promise<Response>
-> = {
-  [MAIL_PREVIEW_PATH]: async (r, url, form) => {
-    if (r.mail === null) return emailPage("", 503);
-    const field = (name: string) => {
-      const v = form === null ? url.searchParams.get(name) : form.get(name);
-      return typeof v === "string" ? v : null;
-    };
-    return emailPage(
-      await r.mail.mailPreviewDraft(parseDraft(field("draft")), langOf(field("lang"))),
-    );
-  },
+export const MAIL_READS: Record<string, (r: TabRequest, url: URL) => Promise<Response>> = {
   "/admin/mail/edition": async (r, url) => {
     if (r.mail === null) return emailPage("", 503);
     const html = await r.mail.mailPreviewEdition(langOf(url.searchParams.get("lang")));

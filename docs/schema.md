@@ -678,14 +678,12 @@ report (the column, or `edition` where it is null) with no `stopped_at`.
 
 One email sent to the list. `kind` is a `MailKind`. The two editions carry
 `edition_key`, the edition's day in the site's time zone, and a partial
-unique index sends each edition once; hand-written emails have none (a
-CHECK). `subject` is a hand-written email's; `status` is `sending`, `sent`
-or `held` (a held edition is skipped and kept as a row, #156; the
+unique index sends each edition once. The other kinds, `subject` and
+`content` (migration 0003) are the hand-written emails', which the desk no
+longer sends (owner, 2026-12-30): old rows keep them, nothing writes them.
+`status` is `sending`, `sent` or `held` (a held edition is skipped and kept as a row, #156; the
 pipeline holds an edition with nothing in it, `created_by` = `pipeline`,
-#83). `created_by` is the editor, when there is one. `content` (migration
-0003) is a hand-written email's words as JSON: its template, subject and
-each language's fields, so a retry in a later run sends the same words;
-null for the editions.
+#83). `created_by` is the editor, when there is one.
 
 ## monthly_sends
 

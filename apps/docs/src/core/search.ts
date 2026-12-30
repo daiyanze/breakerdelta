@@ -1,8 +1,8 @@
 import type { Language } from "@bd/contracts";
+import { pathIn } from "@bd/static-site";
 import type { DocsResult, TextBlock, TextLine } from "@bd/ui/patterns";
 import { PAGES } from "./content.gen.ts";
 import { type DocPage, listedPages, pageLabel } from "./content.ts";
-import { pathIn } from "./languages.ts";
 
 export const SEARCH_PATH = "/search";
 

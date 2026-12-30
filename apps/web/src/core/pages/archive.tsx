@@ -1,19 +1,16 @@
 /** @jsxImportSource dicranum */
 import { type Archive, DaySchema, type Language, type SiteMeta } from "@bd/contracts";
 import { type OldDay, OldIssues, type OldIssuesProps, PageHero } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { ARCHIVE_PATH, archiveDayPath } from "./archive-path.ts";
 import { localClock } from "./clock.ts";
-import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
-import { pageMasthead } from "./masthead.tsx";
+import { SitePage } from "./page.tsx";
 import { REPORTS_PATH } from "./reports-path.ts";
 import { firstSentence } from "./sentence.ts";
-import { pageStrip } from "./strip.tsx";
 import { topicPath } from "./topic.tsx";
 
 export { ARCHIVE_PATH, archiveDayPath };
@@ -196,27 +193,9 @@ export async function archivePage(ctx: RouteContext): Promise<RouteResult> {
     );
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
-        title={title}
-        head={languages.head}
-        data={languages.data}
-      >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: null,
-          name: meta.siteName,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          {sheet}
-        </main>
-        {siteFooter(ctx, meta, edition)}
-      </Document>
+      <SitePage ctx={ctx} meta={meta} edition={edition} title={title} languages={languages}>
+        {sheet}
+      </SitePage>
     ),
   };
 }

@@ -1,9 +1,7 @@
+import { LANGUAGES, pathIn, textFile } from "@bd/static-site";
 import type { Beat } from "./beats.ts";
-import { alternates, LANGUAGES, pathIn } from "./languages.ts";
 import { DOCS, REPOSITORY } from "./links.ts";
 
-export const SITEMAP_PATH = "/sitemap.xml";
-export const ROBOTS_PATH = "/robots.txt";
 export const LLMS_PATH = "/llms.txt";
 export const AI_CATALOG_PATH = "/.well-known/ai-catalog.json";
 
@@ -11,55 +9,6 @@ export const AGENT_LINK_HEADER = [
   `<${LLMS_PATH}>; rel="alternate"; type="text/markdown"`,
   `<${AI_CATALOG_PATH}>; rel="ai-catalog"; type="application/ai-catalog+json"`,
 ].join(", ");
-
-const PAGES = ["/"] as const;
-
-const xml = (value: string) =>
-  value
-    .replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
-
-const text = (body: string, type: string) =>
-  new Response(body, { headers: { "content-type": `${type}; charset=utf-8` } });
-
-export function serveSitemap(url: URL): Response {
-  const urls = PAGES.flatMap((page) =>
-    LANGUAGES.map((lang) =>
-      [
-        "  <url>",
-        `    <loc>${xml(url.origin + pathIn(page, lang))}</loc>`,
-        ...alternates(page, url.origin)
-          .filter((a) => a.hreflang !== "x-default")
-          .map(
-            (a) =>
-              `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${xml(a.href)}"/>`,
-          ),
-        "  </url>",
-      ].join("\n"),
-    ),
-  );
-  return text(
-    [
-      '<?xml version="1.0" encoding="utf-8"?>',
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-      ...urls,
-      "</urlset>",
-      "",
-    ].join("\n"),
-    "application/xml",
-  );
-}
-
-export function serveRobots(url: URL): Response {
-  return text(
-    ["User-agent: *", "Allow: /", "", `Sitemap: ${url.origin}${SITEMAP_PATH}`, ""].join("\n"),
-    "text/plain",
-  );
-}
 
 export function serveLlms(url: URL, beats: readonly Beat[]): Response {
   const live = beats.filter((b) => b.live);
@@ -86,7 +35,7 @@ export function serveLlms(url: URL, beats: readonly Beat[]): Response {
       .join(", ")}`,
     "",
   ].join("\n");
-  return text(body, "text/markdown");
+  return textFile(body, "text/markdown");
 }
 
 export function serveAiCatalog(url: URL, beats: readonly Beat[]): Response {
@@ -113,5 +62,5 @@ export function serveAiCatalog(url: URL, beats: readonly Beat[]): Response {
       },
     ],
   };
-  return text(`${JSON.stringify(catalog, null, 2)}\n`, "application/ai-catalog+json");
+  return textFile(`${JSON.stringify(catalog, null, 2)}\n`, "application/ai-catalog+json");
 }

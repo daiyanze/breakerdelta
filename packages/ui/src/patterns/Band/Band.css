@@ -34,28 +34,6 @@
     }
   }
 
-  .Band-rail[data-art] {
-    flex-direction: row;
-    align-items: flex-end;
-
-    @media (min-width: 960px) {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
-
-  .Band-heading {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--space-3);
-    min-width: 0;
-
-    @media (min-width: 960px) {
-      flex: none;
-    }
-  }
-
   .Band-name {
     margin: 0;
     font-family: var(--font-display);
@@ -69,13 +47,6 @@
   .Band-note {
     margin: 0;
     color: var(--ink-2);
-  }
-
-  .Band-mark {
-    background: var(--sun);
-    color: var(--on-sun);
-    box-shadow: 0 0 0 var(--space-1) var(--sun);
-    box-decoration-break: clone;
   }
 
   .Band-link {
@@ -99,106 +70,6 @@
     }
   }
 
-  .Band[data-variant="front"] {
-    position: relative;
-    row-gap: var(--space-6);
-
-    @media (min-width: 960px) {
-      grid-template-columns: minmax(0, 1fr) minmax(0, var(--rail));
-    }
-
-    & > .Band-rail {
-      position: absolute;
-      inset: 0;
-      align-self: stretch;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
-
-  .Band[data-variant="wide"] {
-    @media (min-width: 960px) {
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: var(--space-6);
-    }
-
-    & > .Band-rail {
-      @media (min-width: 960px) {
-        position: static;
-        flex-direction: row;
-        gap: var(--space-5);
-        align-items: baseline;
-      }
-    }
-
-    & > .Band-rail > :not(.Band-note) {
-      @media (min-width: 960px) {
-        flex: none;
-      }
-    }
-  }
-
-  .Band-aside {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .Band-start {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-
-    @media (min-width: 960px) {
-      grid-column: 2;
-      grid-row: 2;
-    }
-
-    @media (min-width: 1200px) {
-      grid-column: 1;
-      grid-row: 1;
-    }
-  }
-
-  .Band[data-variant="front"]:has(> .Band-start) {
-    @media (min-width: 960px) {
-      grid-template-rows: auto 1fr;
-    }
-
-    @media (min-width: 1200px) {
-      grid-template-columns:
-        minmax(0, calc(var(--rail) * 4 / 5))
-        minmax(0, 1fr)
-        minmax(0, var(--rail));
-      grid-template-rows: auto;
-      column-gap: var(--space-7);
-    }
-
-    & > .Band-body {
-      @media (min-width: 960px) {
-        grid-column: 1;
-        grid-row: 1 / span 2;
-      }
-
-      @media (min-width: 1200px) {
-        grid-column: 2;
-        grid-row: 1;
-      }
-    }
-
-    & > .Band-aside {
-      @media (min-width: 960px) {
-        grid-column: 2;
-        grid-row: 1;
-      }
-
-      @media (min-width: 1200px) {
-        grid-column: 3;
-      }
-    }
-  }
-
   .Band[data-link] {
     @media (min-width: 960px) {
       grid-template-rows: auto 1fr;
@@ -215,39 +86,6 @@
       @media (min-width: 960px) {
         grid-column: 2;
         grid-row: 1 / span 2;
-      }
-    }
-  }
-
-  .Band[data-link] > .Band-rail[data-art] {
-    @media (min-width: 960px) {
-      display: contents;
-    }
-
-    & > .Band-heading {
-      @media (min-width: 960px) {
-        grid-column: 1;
-        grid-row: 1;
-      }
-    }
-
-    & > :not(.Band-heading) {
-      @media (min-width: 960px) {
-        grid-column: 1;
-        grid-row: 3;
-        align-self: start;
-      }
-    }
-  }
-
-  .Band[data-link]:has(> .Band-rail[data-art]) {
-    @media (min-width: 960px) {
-      grid-template-rows: auto auto 1fr;
-    }
-
-    & > .Band-body {
-      @media (min-width: 960px) {
-        grid-row: 1 / span 3;
       }
     }
   }

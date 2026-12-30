@@ -21,9 +21,10 @@ groups. They cost no call, and catch only what words show.
 
 1. **A step, `belong`**, after `assign` and before `attend`. It takes the
    topics that would form a wave were the attention gate open, then the
-   waves, that have echoes not checked yet, and asks for each, at most
+   waves on the board, then those gone flat, that have echoes not checked yet, and asks for each, at most
    `belongPerRun` (6) calls a run, which of its earliest `belongEchoes` (20)
-   unchecked echoes are not part of the story. Each echo is asked about once
+   unchecked echoes are not part of the story. A topic in ebb does not count as
+   about to form until new echoes bring it back. Each echo is asked about once
    per topic. Existing waves are so each checked in the first runs after
    the release.
 2. **Input**: the topic's name, up to `belongKnown` (6) titles already found

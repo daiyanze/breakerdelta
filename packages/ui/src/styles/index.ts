@@ -7,17 +7,12 @@ import consentBar from "../patterns/ConsentBar/ConsentBar.css" with { type: "tex
 import dataDesk from "../patterns/DataDesk/DataDesk.css" with { type: "text" };
 import dataLinks from "../patterns/DataLinks/DataLinks.css" with { type: "text" };
 import deskBar from "../patterns/DeskBar/DeskBar.css" with { type: "text" };
-import deskField from "../patterns/DeskField/DeskField.css" with { type: "text" };
 import deskFind from "../patterns/DeskFind/DeskFind.css" with { type: "text" };
-import deskList from "../patterns/DeskList/DeskList.css" with { type: "text" };
-import deskMail from "../patterns/DeskMail/DeskMail.css" with { type: "text" };
-import deskPreview from "../patterns/DeskPreview/DeskPreview.css" with { type: "text" };
-import deskRow from "../patterns/DeskRow/DeskRow.css" with { type: "text" };
-import deskSetting from "../patterns/DeskSetting/DeskSetting.css" with { type: "text" };
+import deskPart from "../patterns/DeskPart/DeskPart.css" with { type: "text" };
 import deskSetup from "../patterns/DeskSetup/DeskSetup.css" with { type: "text" };
-import deskSignIn from "../patterns/DeskSignIn/DeskSignIn.css" with { type: "text" };
+import deskShell from "../patterns/DeskShell/DeskShell.css" with { type: "text" };
 import deskTable from "../patterns/DeskTable/DeskTable.css" with { type: "text" };
-import deskTabs from "../patterns/DeskTabs/DeskTabs.css" with { type: "text" };
+import deskWelcome from "../patterns/DeskWelcome/DeskWelcome.css" with { type: "text" };
 import docsPage from "../patterns/DocsPage/DocsPage.css" with { type: "text" };
 import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
@@ -35,7 +30,6 @@ import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type
 import mailAnswer from "../patterns/MailAnswer/MailAnswer.css" with { type: "text" };
 import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
-import newsImage from "../patterns/NewsImage/NewsImage.css" with { type: "text" };
 import oldIssues from "../patterns/OldIssues/OldIssues.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import reportIssue from "../patterns/ReportIssue/ReportIssue.css" with { type: "text" };
@@ -53,10 +47,8 @@ import subscriptionPrefs from "../patterns/SubscriptionPrefs/SubscriptionPrefs.c
 };
 import textPage from "../patterns/TextPage/TextPage.css" with { type: "text" };
 import topicHeader from "../patterns/TopicHeader/TopicHeader.css" with { type: "text" };
-import waveArt from "../patterns/WaveArt/WaveArt.css" with { type: "text" };
 import waveHeight from "../patterns/WaveHeight/WaveHeight.css" with { type: "text" };
 import wavePeek from "../patterns/WavePeek/WavePeek.css" with { type: "text" };
-import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
 import whoDoesWhat from "../patterns/WhoDoesWhat/WhoDoesWhat.css" with { type: "text" };
 import copyLink from "../primitives/CopyLink/CopyLink.css" with { type: "text" };
 import notice from "../primitives/Notice/Notice.css" with { type: "text" };
@@ -112,8 +104,6 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
   { path: "patterns/ConsentBar/ConsentBar.css", layer: "patterns", text: consentBar },
   { path: "patterns/ReportIssue/ReportIssue.css", layer: "patterns", text: reportIssue },
-  { path: "patterns/NewsImage/NewsImage.css", layer: "patterns", text: newsImage },
-  { path: "patterns/WaveArt/WaveArt.css", layer: "patterns", text: waveArt },
   { path: "patterns/Colophon/Colophon.css", layer: "patterns", text: colophon },
   { path: "patterns/OldIssues/OldIssues.css", layer: "patterns", text: oldIssues },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
@@ -146,19 +136,13 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   },
   { path: "patterns/TopicHeader/TopicHeader.css", layer: "patterns", text: topicHeader },
   { path: "patterns/WavePeek/WavePeek.css", layer: "patterns", text: wavePeek },
-  { path: "patterns/WhatHappened/WhatHappened.css", layer: "patterns", text: whatHappened },
   { path: "patterns/DeskBar/DeskBar.css", layer: "patterns", text: deskBar },
-  { path: "patterns/DeskTabs/DeskTabs.css", layer: "patterns", text: deskTabs },
-  { path: "patterns/DeskSetting/DeskSetting.css", layer: "patterns", text: deskSetting },
-  { path: "patterns/DeskMail/DeskMail.css", layer: "patterns", text: deskMail },
+  { path: "patterns/DeskShell/DeskShell.css", layer: "patterns", text: deskShell },
+  { path: "patterns/DeskPart/DeskPart.css", layer: "patterns", text: deskPart },
+  { path: "patterns/DeskWelcome/DeskWelcome.css", layer: "patterns", text: deskWelcome },
   { path: "patterns/DeskSetup/DeskSetup.css", layer: "patterns", text: deskSetup },
-  { path: "patterns/DeskSignIn/DeskSignIn.css", layer: "patterns", text: deskSignIn },
-  { path: "patterns/DeskRow/DeskRow.css", layer: "patterns", text: deskRow },
-  { path: "patterns/DeskField/DeskField.css", layer: "patterns", text: deskField },
   { path: "patterns/DeskFind/DeskFind.css", layer: "patterns", text: deskFind },
   { path: "patterns/DeskTable/DeskTable.css", layer: "patterns", text: deskTable },
-  { path: "patterns/DeskList/DeskList.css", layer: "patterns", text: deskList },
-  { path: "patterns/DeskPreview/DeskPreview.css", layer: "patterns", text: deskPreview },
 ];
 
 export function uiCss(): string {

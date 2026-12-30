@@ -14,22 +14,22 @@ import type {
   DeskTopic,
 } from "@bd/ports";
 import {
+  DeskChecks,
   DeskField,
   DeskFind,
-  DeskList,
-  type DeskListItem,
+  DeskPart,
   DeskPreview,
   DeskRow,
   type DeskRowControl,
-  DeskSetupStatus,
   DeskTable,
   type DeskTableRow,
-  WhatHappened,
+  SummaryNotice,
 } from "@bd/ui/patterns";
 import { Notice } from "@bd/ui/primitives";
-import { Button } from "dicranum";
+import { Alert, Badge, Button, Item, List, RadioGroup, signal } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { LANGUAGE_NAMES, STRINGS, type StringKey, type Translate } from "../strings/index.ts";
+import { type DeskNotice, hidden, lines, NoticeLine } from "./desk-form.tsx";
 import { dicranumWords } from "./dicranum-words.ts";
 import { chainWarnings, type SummariesOutcome, summariesForm } from "./setup-summaries.tsx";
 
@@ -59,11 +59,6 @@ export interface DeskData {
   deleting?: { filter: DeskDeleteFilter; found: DeskDeletableList };
 }
 
-export interface TabNotice {
-  text: string;
-  alert: boolean;
-}
-
 export interface SettingsRefusal {
   submitted: Record<string, string>;
   issues: DeskSettingIssue[];
@@ -85,7 +80,7 @@ export interface CorrectionForm {
 }
 
 export interface TabState {
-  notice?: TabNotice;
+  notice?: DeskNotice;
   settings?: SettingsRefusal;
   topic?: { step: TopicStep; preview: boolean };
   correction?: { form: CorrectionForm; preview: boolean };
@@ -108,14 +103,6 @@ export function when(at: number): string {
 function pick(texts: { lang: string; text: string }[], lang: Language) {
   return texts.find((x) => x.lang === lang) ?? texts[0];
 }
-
-function NoticeLine(props: { notice: TabNotice | undefined }): JSX.Element | null {
-  if (props.notice === undefined) return null;
-  return <p role={props.notice.alert ? "alert" : "status"}>{props.notice.text}</p>;
-}
-
-const hidden = (fields: Record<string, string>) =>
-  Object.entries(fields).map(([name, value]) => <input type="hidden" name={name} value={value} />);
 
 const ROWS = [
   { key: "waveThreshold", label: "desk.thL", unit: "desk.thU", min: 2 },
@@ -169,14 +156,19 @@ const BELONG_MODES = [
   { value: "off", label: "desk.bmOff" },
 ] as const satisfies readonly { value: string; label: StringKey }[];
 
-export const SETTINGS_KEYS = [
-  "belongMode",
-  "runIntervalMinutes",
-  ...ROWS.map((r) => r.key),
-  ...KEEP_ROWS.map((r) => r.key),
-  ...MAIL_ROWS.map((r) => r.key),
-  "languages",
-];
+export const SETTINGS_PAGES = ["scanning", "sources", "counters", "queue", "retention"] as const;
+export type SettingsPage = (typeof SETTINGS_PAGES)[number];
+
+export const PAGE_KEYS: Record<SettingsPage, readonly string[]> = {
+  scanning: ["belongMode", "runIntervalMinutes", ...ROWS.map((r) => r.key), "languages"],
+  sources: [],
+  counters: [],
+  queue: MAIL_ROWS.map((r) => r.key),
+  retention: KEEP_ROWS.map((r) => r.key),
+};
+
+export const isSettingsPage = (s: string): s is SettingsPage =>
+  (SETTINGS_PAGES as readonly string[]).includes(s);
 
 export const COUNTERS = [
   {
@@ -245,7 +237,7 @@ export function settingsTab(
   lang: Language,
   data: DeskData,
   state: TabState,
-  signIn: JSX.Element,
+  page: SettingsPage,
 ): JSX.Element {
   const { current, version } = data.settings;
   const refused = state.settings;
@@ -272,7 +264,6 @@ export function settingsTab(
   }
   const languages = Array.isArray(current.languages) ? (current.languages as string[]) : [];
   const languagesNow = refused?.submitted.languages?.split(",") ?? languages;
-  const providers = providersOf(current);
   const numberRow = (row: (typeof KEEP_ROWS)[number] | (typeof MAIL_ROWS)[number]) => {
     const text = help(row.key, row.help);
     return (
@@ -293,130 +284,78 @@ export function settingsTab(
       />
     );
   };
-  return (
-    <>
-      <NoticeLine notice={state.notice} />
-      {signIn}
-      <form method="post" action={TAB_PATHS.settings}>
-        {hidden({ version, groups: data.groups.map((g) => g.id).join(",") })}
-        <DeskRow
-          id="set-interval"
-          label={t("desk.ivL")}
-          {...(issue("runIntervalMinutes") ? { help: t("desktab.refused") } : {})}
-          controls={[
-            { kind: "select", name: "runIntervalMinutes", value: interval, options: intervals },
-          ]}
-        />
-        {ROWS.map((row) => {
-          const own = "help" in row ? row.help : undefined;
-          const text =
-            row.key === "summariesPerRun" && fewPages && !issue(row.key)
-              ? t("desk.bgPages", { pages: String(pages), need: String(summaries * 2) })
-              : help(row.key, own);
-          const control: DeskRowControl = {
-            kind: "number",
-            name: row.key,
-            value: value(row.key),
-            ...("min" in row ? { min: row.min } : {}),
-            ...("step" in row ? { step: row.step } : {}),
-            ...(issue(row.key) ? { invalid: true } : {}),
-          };
-          return (
-            <DeskRow
-              id={`set-${row.key}`}
-              label={t(row.label)}
-              {...("unit" in row ? { unit: t(row.unit) } : {})}
-              {...("fixed" in row ? { fixed: t(row.fixed) } : {})}
-              {...(text === undefined ? {} : { help: text })}
-              controls={[control]}
-            />
-          );
-        })}
-        <DeskRow
-          id="set-belongMode"
-          label={t("desk.bmL")}
-          help={issue("belongMode") ? t("desktab.refused") : t("desk.bmH")}
-          controls={[
-            {
-              kind: "select",
-              name: "belongMode",
-              value: value("belongMode"),
-              options: BELONG_MODES.map((m) => ({ value: m.value, label: t(m.label) })),
-            },
-          ]}
-        />
-        <DeskRow
-          id="set-languages"
-          label={t("desk.lgL")}
-          fixed={t("desk.lgE")}
-          {...(issue("languages") ? { help: t("desktab.refused") } : {})}
-          controls={[
-            {
-              kind: "checks",
-              name: "languages",
-              options: SITE_LANGUAGES.filter((l) => l !== "en").map((l) => ({
-                value: l,
-                label: LANGUAGE_NAMES[l],
-                checked: languagesNow.includes(l),
-              })),
-            },
-          ]}
-        />
-        <h2>{t("desk.keT")}</h2>
-        {KEEP_ROWS.map((row) => numberRow(row))}
-        <h2>{t("desk.mqT")}</h2>
-        {MAIL_ROWS.map((row) => numberRow(row))}
-        <h2>{t("desk.pvT")}</h2>
-        {data.setup === undefined
-          ? null
-          : chainWarnings(t, data.setup).map((w) => (
-              <DeskSetupStatus ok={false}>{w}</DeskSetupStatus>
-            ))}
-        <p>{providers.length === 0 ? t("desktab.noProviders") : t("desk.pvN")}</p>
-        {providers.length === 0 ? null : (
-          <DeskList
-            ordered
-            label={t("desk.pvT")}
-            items={providers.map((p, k) => ({
-              id: `provider-${k}`,
-              lead: String(k + 1),
-              title: p.name,
-              lines: [
-                p.model,
-                p.apiKeyRef === undefined
-                  ? t("desktab.noKey")
-                  : t("desktab.key", { ref: p.apiKeyRef }),
-              ],
-            }))}
+  const parts: Record<SettingsPage, () => JSX.Element> = {
+    scanning: () => (
+      <DeskPart id="set-scan">
+        <List>
+          <DeskRow
+            id="set-interval"
+            label={t("desk.ivL")}
+            {...(issue("runIntervalMinutes") ? { help: t("desktab.refused") } : {})}
+            controls={[
+              { kind: "select", name: "runIntervalMinutes", value: interval, options: intervals },
+            ]}
           />
-        )}
-        <h2>{t("counters.title")}</h2>
-        <p>{t("counters.note")}</p>
-        {COUNTERS.map((c) => {
-          const refusedOn = refused?.submitted[c.on];
-          const on = refusedOn === undefined ? current[c.on] === true : refusedOn === "true";
-          const bad = issue(c.id) || issue(c.on);
-          return (
-            <DeskRow
-              id={`set-${c.id}`}
-              label={c.name}
-              unit={t(c.cookies ? "counters.cookies" : "counters.noCookies")}
-              help={bad ? t(issue(c.on) ? "counters.needsId" : "desktab.refused") : t(c.line)}
-              controls={[
-                {
-                  kind: "text",
-                  name: c.id,
-                  value: value(c.id),
-                  label: t(c.idLabel),
-                  ...(bad ? { invalid: true } : {}),
-                },
-                { kind: "switch", name: c.on, checked: on, text: t("counters.on") },
-              ]}
-            />
-          );
-        })}
-        <h2>{t("desktab.groupsT")}</h2>
-        <p>{t("desktab.groupsN")}</p>
+          {ROWS.map((row) => {
+            const own = "help" in row ? row.help : undefined;
+            const text =
+              row.key === "summariesPerRun" && fewPages && !issue(row.key)
+                ? t("desk.bgPages", { pages: String(pages), need: String(summaries * 2) })
+                : help(row.key, own);
+            const control: DeskRowControl = {
+              kind: "number",
+              name: row.key,
+              value: value(row.key),
+              ...("min" in row ? { min: row.min } : {}),
+              ...("step" in row ? { step: row.step } : {}),
+              ...(issue(row.key) ? { invalid: true } : {}),
+            };
+            return (
+              <DeskRow
+                id={`set-${row.key}`}
+                label={t(row.label)}
+                {...("unit" in row ? { unit: t(row.unit) } : {})}
+                {...("fixed" in row ? { fixed: t(row.fixed) } : {})}
+                {...(text === undefined ? {} : { help: text })}
+                controls={[control]}
+              />
+            );
+          })}
+          <DeskRow
+            id="set-belongMode"
+            label={t("desk.bmL")}
+            help={issue("belongMode") ? t("desktab.refused") : t("desk.bmH")}
+            controls={[
+              {
+                kind: "select",
+                name: "belongMode",
+                value: value("belongMode"),
+                options: BELONG_MODES.map((m) => ({ value: m.value, label: t(m.label) })),
+              },
+            ]}
+          />
+          <DeskRow
+            id="set-languages"
+            label={t("desk.lgL")}
+            fixed={t("desk.lgE")}
+            {...(issue("languages") ? { help: t("desktab.refused") } : {})}
+            controls={[
+              {
+                kind: "checks",
+                name: "languages",
+                options: SITE_LANGUAGES.filter((l) => l !== "en").map((l) => ({
+                  value: l,
+                  label: LANGUAGE_NAMES[l],
+                  checked: languagesNow.includes(l),
+                })),
+              },
+            ]}
+          />
+        </List>
+      </DeskPart>
+    ),
+    sources: () => (
+      <DeskPart id="set-groups">
         <DeskFind
           id="find-groups"
           label={t("desktab.groupsFind")}
@@ -425,51 +364,142 @@ export function settingsTab(
           count={STRINGS[lang]["desktab.groupsCount"]}
           words={dicranumWords(lang)}
         />
-        {data.groups.map((g) => (
-          <DeskRow
-            id={`group-${g.id}`}
-            label={g.name}
-            unit={t("desktab.groupUnit")}
-            controls={[
-              { kind: "switch", name: "group", value: g.id, checked: g.enabled },
-              {
-                kind: "number",
-                name: `interval:${g.id}`,
-                value: refused?.submitted[`interval:${g.id}`] ?? g.minIntervalMinutes,
-                min: 0,
-              },
-            ]}
-          />
-        ))}
-        <p>
+        <List>
+          {data.groups.map((g) => (
+            <DeskRow
+              id={`group-${g.id}`}
+              label={g.name}
+              unit={t("desktab.groupUnit")}
+              controls={[
+                {
+                  kind: "switch",
+                  name: "group",
+                  value: g.id,
+                  checked: g.enabled,
+                  text: t("counters.on"),
+                },
+                {
+                  kind: "number",
+                  name: `interval:${g.id}`,
+                  value: refused?.submitted[`interval:${g.id}`] ?? g.minIntervalMinutes,
+                  min: 0,
+                },
+              ]}
+            />
+          ))}
+        </List>
+      </DeskPart>
+    ),
+    counters: () => (
+      <DeskPart id="set-counters">
+        <List>
+          {COUNTERS.map((c) => {
+            const refusedOn = refused?.submitted[c.on];
+            const on = refusedOn === undefined ? current[c.on] === true : refusedOn === "true";
+            const bad = issue(c.id) || issue(c.on);
+            return (
+              <DeskRow
+                id={`set-${c.id}`}
+                label={c.name}
+                unit={t(c.cookies ? "counters.cookies" : "counters.noCookies")}
+                help={bad ? t(issue(c.on) ? "counters.needsId" : "desktab.refused") : t(c.line)}
+                controls={[
+                  {
+                    kind: "text",
+                    name: c.id,
+                    value: value(c.id),
+                    label: t(c.idLabel),
+                    ...(bad ? { invalid: true } : {}),
+                  },
+                  { kind: "switch", name: c.on, checked: on, text: t("counters.on") },
+                ]}
+              />
+            );
+          })}
+        </List>
+      </DeskPart>
+    ),
+    queue: () => (
+      <DeskPart id="set-queue">
+        <List>{MAIL_ROWS.map((row) => numberRow(row))}</List>
+      </DeskPart>
+    ),
+    retention: () => (
+      <DeskPart id="set-keep">
+        <List>{KEEP_ROWS.map((row) => numberRow(row))}</List>
+      </DeskPart>
+    ),
+  };
+  return (
+    <>
+      <NoticeLine notice={state.notice} />
+      <form class="stack" method="post" action={TAB_PATHS.settings}>
+        {hidden({
+          version,
+          page,
+          ...(page === "sources" ? { groups: data.groups.map((g) => g.id).join(",") } : {}),
+        })}
+        {parts[page]()}
+        <div class="form-foot DeskShell-save">
           <Button type="submit" kind="main">
             {t("desk.save")}
-          </Button>{" "}
+          </Button>
           <Button href="/admin/settings">{t("desk.hist")}</Button>
-        </p>
+        </div>
       </form>
-      {data.setup === undefined ? null : (
-        <section aria-labelledby="set-chains">
-          <h2 id="set-chains">{t("desktab.useDefaults")}</h2>
-          <p>{t("desktab.useDefaultsN")}</p>
-          <form method="post" action={TAB_PATHS.chains}>
-            {hidden({ version })}
-            <Button type="submit">{t("desktab.useDefaults")}</Button>
-          </form>
-        </section>
-      )}
-      {data.setup === undefined ? null : (
-        <section aria-labelledby="set-summaries">
-          <h2 id="set-summaries">{t("setup.oneT")}</h2>
-          {summariesForm(t, data.setup, state.summaries, "settings")}
-        </section>
-      )}
     </>
   );
 }
 
-function languageOptions() {
-  return LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] }));
+export function modelsTab(t: Translate, data: DeskData, state: TabState): JSX.Element {
+  const { current, version } = data.settings;
+  const providers = providersOf(current);
+  return (
+    <>
+      <NoticeLine notice={state.notice} />
+      <DeskPart
+        id="set-providers"
+        note={providers.length === 0 ? t("desktab.noProviders") : t("desk.pvN")}
+      >
+        {data.setup === undefined
+          ? null
+          : chainWarnings(t, data.setup).map((w) => <Alert tone="bad">{w}</Alert>)}
+        {providers.length === 0 ? null : (
+          <List label={t("desk.pvT")}>
+            {providers.map((p, k) => (
+              <Item
+                start={k + 1}
+                title={p.name}
+                note={lines([
+                  p.model,
+                  p.apiKeyRef === undefined
+                    ? t("desktab.noKey")
+                    : t("desktab.key", { ref: p.apiKeyRef }),
+                ])}
+              />
+            ))}
+          </List>
+        )}
+      </DeskPart>
+      {data.setup === undefined ? null : (
+        <>
+          <DeskPart
+            id="set-chains"
+            title={t("desktab.useDefaults")}
+            note={t("desktab.useDefaultsN")}
+          >
+            <form method="post" action={TAB_PATHS.chains}>
+              {hidden({ version })}
+              <Button type="submit">{t("desktab.useDefaults")}</Button>
+            </form>
+          </DeskPart>
+          <DeskPart id="set-summaries" title={t("setup.oneT")}>
+            {summariesForm(t, data.setup, state.summaries, "settings")}
+          </DeskPart>
+        </>
+      )}
+    </>
+  );
 }
 
 const topicTitle = (topic: Pick<DeskTopic, "titles" | "name">, lang: Language) => {
@@ -478,7 +508,10 @@ const topicTitle = (topic: Pick<DeskTopic, "titles" | "name">, lang: Language) =
 };
 
 export const topicHref = (query: string, extra: Record<string, string> = {}) =>
-  `${DESK}?${new URLSearchParams({ tab: "topics", q: query, ...extra }).toString()}`;
+  `${DESK}/topics?${new URLSearchParams({ q: query, ...extra }).toString()}`;
+
+export const deleteHref = (query: Record<string, string>) =>
+  `${DESK}/delete?${new URLSearchParams(query).toString()}`;
 
 const STEPS = [
   { do: "merge", label: "desk.tp1" },
@@ -538,54 +571,53 @@ function DeleteSection(props: { t: Translate; data: DeskData }): JSX.Element {
   const filter = current?.filter ?? { quietDays: 30, kind: "both" as const };
   const max = Number(data.settings.current.deskDeleteTopicsMax ?? 0) || 0;
   return (
-    <>
-      <h2>{t("desk.dlT")}</h2>
-      <p>{t("desk.dlI")}</p>
-      <form method="get" action={DESK}>
-        {hidden({ tab: "topics", q: data.query })}
-        <DeskRow
-          id="delete-quiet"
-          label={t("desk.dlQ")}
-          unit={t("desk.rvU")}
-          controls={[{ kind: "number", name: "dq", value: filter.quietDays, min: 1 }]}
-        />
-        <DeskRow
-          id="delete-kind"
-          label={t("desk.dlK")}
-          controls={[
-            {
-              kind: "select",
-              name: "dk",
-              value: filter.kind,
-              options: DELETE_KINDS.map((k) => ({ value: k.value, label: t(k.label) })),
-            },
-          ]}
-        />
-        <DeskRow
-          id="delete-group"
-          label={t("desk.dlG")}
-          help={t("desk.dlGH")}
-          controls={[
-            {
-              kind: "select",
-              name: "dg",
-              value: filter.groupId ?? "",
-              options: [
-                { value: "", label: t("desk.dlG.any") },
-                ...data.groups.map((g) => ({ value: g.id, label: g.name })),
-              ],
-            },
-          ]}
-        />
-        <p>
+    <DeskPart id="delete-part">
+      <form class="stack" method="get" action={`${DESK}/delete`}>
+        <List>
+          <DeskRow
+            id="delete-quiet"
+            label={t("desk.dlQ")}
+            unit={t("desk.rvU")}
+            controls={[{ kind: "number", name: "dq", value: filter.quietDays, min: 1 }]}
+          />
+          <DeskRow
+            id="delete-kind"
+            label={t("desk.dlK")}
+            controls={[
+              {
+                kind: "select",
+                name: "dk",
+                value: filter.kind,
+                options: DELETE_KINDS.map((k) => ({ value: k.value, label: t(k.label) })),
+              },
+            ]}
+          />
+          <DeskRow
+            id="delete-group"
+            label={t("desk.dlG")}
+            help={t("desk.dlGH")}
+            controls={[
+              {
+                kind: "select",
+                name: "dg",
+                value: filter.groupId ?? "",
+                options: [
+                  { value: "", label: t("desk.dlG.any") },
+                  ...data.groups.map((g) => ({ value: g.id, label: g.name })),
+                ],
+              },
+            ]}
+          />
+        </List>
+        <div class="form-foot">
           <Button type="submit">{t("desktab.find")}</Button>
-        </p>
+        </div>
       </form>
       {current === undefined ? null : current.found.total === 0 ? (
         <p>{t("desktab.dlNone")}</p>
       ) : (
-        <form method="post" action={TAB_PATHS.delete}>
-          {hidden({ ...deleteFilterFields(current.filter), q: data.query, step: "preview" })}
+        <form class="stack" method="post" action={TAB_PATHS.delete}>
+          {hidden({ ...deleteFilterFields(current.filter), step: "preview" })}
           <p>
             {t("desktab.dlCount", {
               total: current.found.total,
@@ -593,30 +625,27 @@ function DeleteSection(props: { t: Translate; data: DeskData }): JSX.Element {
               shown: current.found.topics.length,
             })}
           </p>
-          <DeskField
+          <DeskChecks
             id="delete-topics"
             label={t("desk.dlField")}
-            control={{
-              kind: "checks",
-              name: "topic",
-              options: current.found.topics.map((x) => ({
-                value: x.id,
-                label: deletableLine(t, x),
-                checked: true,
-              })),
-            }}
+            name="topic"
+            options={current.found.topics.map((x) => ({
+              value: x.id,
+              label: deletableLine(t, x),
+              checked: true,
+            }))}
           />
-          <p>
+          <div class="form-foot">
             <Button type="submit" name="pick" value="checked">
               {t("desktab.dlChecked")}
-            </Button>{" "}
+            </Button>
             <Button type="submit" name="pick" value="all">
               {t("desktab.dlAll", { max })}
             </Button>
-          </p>
+          </div>
         </form>
       )}
-    </>
+    </DeskPart>
   );
 }
 
@@ -631,69 +660,74 @@ function ChecksSection(props: {
   const mode = data.settings.current.belongMode;
   return (
     <>
-      <h2>{t("desktab.ckT")}</h2>
-      <p>
-        {t(
+      <DeskPart
+        id="checks"
+        note={t(
           mode === "apply"
             ? "desktab.ckApply"
             : mode === "off"
               ? "desktab.ckOff"
               : "desktab.ckRecord",
         )}
-      </p>
-      <p>
-        {t("desktab.ckCount", {
-          days: checks.days,
-          checked: checks.checked,
-          off: checks.off,
-          restored: checks.restored,
-        })}
-      </p>
+      >
+        <p>
+          {t("desktab.ckCount", {
+            days: checks.days,
+            checked: checks.checked,
+            off: checks.off,
+            restored: checks.restored,
+          })}
+        </p>
+      </DeskPart>
       {checks.topics.map((topic) => {
         const title = topicTitle(topic, lang);
         const open = topic.echoes.filter((e) => e.state !== "restored");
         const back = topic.echoes.filter((e) => e.state === "restored");
         return (
-          <form method="post" action={TAB_PATHS.restore}>
-            {hidden({ topic: topic.id })}
-            <h3 {...(title.lang === undefined ? {} : { lang: title.lang })}>
-              <a href={topicHref(topic.slug)}>{title.text}</a>
-            </h3>
-            {topic.doubtful ? <p>{t("desktab.ckDoubt")}</p> : null}
+          <DeskPart
+            id={`checks-${topic.id}`}
+            title={
+              <a
+                href={topicHref(topic.slug)}
+                {...(title.lang === undefined ? {} : { lang: title.lang })}
+              >
+                {title.text}
+              </a>
+            }
+            {...(topic.doubtful ? { note: t("desktab.ckDoubt") } : {})}
+          >
             {open.length === 0 ? null : (
-              <>
-                <DeskField
+              <form class="stack" method="post" action={TAB_PATHS.restore}>
+                {hidden({ topic: topic.id })}
+                <DeskChecks
                   id={`check-${topic.id}`}
                   label={t("desktab.ckL")}
-                  control={{
-                    kind: "checks",
-                    name: "echo",
-                    options: open.map((e) => ({
-                      value: e.id,
-                      label: `${e.title} · ${e.group} · ${t(
-                        e.state === "removed" ? "desktab.ckRemoved" : "desktab.ckRecorded",
-                      )}`,
-                      lang: e.lang,
-                    })),
-                  }}
+                  name="echo"
+                  options={open.map((e) => ({
+                    value: e.id,
+                    label: `${e.title} · ${e.group} · ${t(
+                      e.state === "removed" ? "desktab.ckRemoved" : "desktab.ckRecorded",
+                    )}`,
+                    lang: e.lang,
+                  }))}
                 />
-                <p>
+                <div class="form-foot">
                   <Button type="submit">{t("desktab.ckB")}</Button>
-                </p>
-              </>
+                </div>
+              </form>
             )}
             {back.length === 0 ? null : (
-              <DeskList
-                items={back.map((e) => ({
-                  id: `back-${e.id}`,
-                  title: e.title,
-                  lang: e.lang,
-                  badge: t("desktab.ckRestored"),
-                  lines: [e.group],
-                }))}
-              />
+              <List>
+                {back.map((e) => (
+                  <Item
+                    title={<span lang={e.lang}>{e.title}</span>}
+                    note={e.group}
+                    end={<Badge>{t("desktab.ckRestored")}</Badge>}
+                  />
+                ))}
+              </List>
             )}
-          </form>
+          </DeskPart>
         );
       })}
     </>
@@ -719,9 +753,11 @@ function DeletePreview(props: { t: Translate; preview: DeletionPreview }): JSX.E
           ? t("desktab.dlWillMore", { topics: taken, more })
           : t("desktab.dlWill", { topics: found.total, echoes: found.echoes })}
       </p>
-      <DeskList
-        items={found.topics.map((x) => ({ id: `delete-${x.id}`, lines: [deletableLine(t, x)] }))}
-      />
+      <List>
+        {found.topics.map((x) => (
+          <Item title={deletableLine(t, x)} />
+        ))}
+      </List>
     </DeskPreview>
   );
 }
@@ -763,45 +799,47 @@ function StepForm(props: {
   const base = { q: query, topic: topic.id, do: step.do };
   if (step.do === "delete") {
     return (
-      <form method="post" action={TAB_PATHS.delete}>
+      <form class="form" method="post" action={TAB_PATHS.delete}>
         {hidden({ q: query, topic: topic.id, pick: "checked", step: "preview" })}
         <p>{t("desktab.dlOne", { name: topic.name, count: topic.echoCount })}</p>
-        <p>
+        <div class="form-foot">
           <Button type="submit">{t("desktab.next")}</Button>
-        </p>
+        </div>
       </form>
     );
   }
   if (step.do === "image") {
     return (
-      <form method="post" action={TAB_PATHS.topic}>
+      <form class="form" method="post" action={TAB_PATHS.topic}>
         {hidden({ ...base, step: "send" })}
         <p>{t("desktab.imageI")}</p>
-        <p>
+        <div class="form-foot">
           <Button type="submit" name="hidden" value="1" kind="main">
             {t("desktab.imageHide")}
-          </Button>{" "}
+          </Button>
           <Button type="submit" name="hidden" value="0">
             {t("desktab.imageShow")}
           </Button>
-        </p>
+        </div>
       </form>
     );
   }
   if (step.do === "rename") {
     return (
-      <form method="post" action={TAB_PATHS.topic}>
+      <form class="form" method="post" action={TAB_PATHS.topic}>
         {hidden({ ...base, step: "send" })}
         <DeskField
           id="topic-name"
+          name="name"
           label={t("desktab.newName")}
-          control={{ kind: "text", name: "name", value: step.name ?? topic.name, required: true }}
+          value={step.name ?? topic.name}
+          required
         />
-        <p>
+        <div class="form-foot">
           <Button type="submit" kind="main">
             {t("desktab.renameB")}
           </Button>
-        </p>
+        </div>
       </form>
     );
   }
@@ -811,51 +849,48 @@ function StepForm(props: {
     lang: e.lang,
   }));
   return (
-    <form method="post" action={TAB_PATHS.topic}>
+    <form class="form" method="post" action={TAB_PATHS.topic}>
       {hidden({ ...base, step: "preview" })}
       {step.do === "split" ? (
         <>
-          <DeskField
+          <DeskChecks
             id="topic-echoes"
             label={t("desktab.splitL")}
-            control={{
-              kind: "checks",
-              name: "echo",
-              options: echoes.map((e) => ({
-                ...e,
-                checked: (step.echoes ?? []).includes(e.value),
-              })),
-            }}
+            name="echo"
+            options={echoes.map((e) => ({
+              ...e,
+              checked: (step.echoes ?? []).includes(e.value),
+            }))}
           />
           <DeskField
             id="topic-split-name"
+            name="name"
             label={t("desktab.splitName")}
-            control={{ kind: "text", name: "name", value: step.name ?? "" }}
+            value={step.name ?? ""}
           />
         </>
       ) : null}
       {step.do === "move" ? (
         <DeskField
           id="topic-echo"
+          name="echo"
           label={t("desktab.moveL")}
-          control={{
-            kind: "select",
-            name: "echo",
-            value: step.echoes?.[0] ?? "",
-            options: echoes.map((e) => ({ value: e.value, label: e.label })),
-          }}
+          value={step.echoes?.[0] ?? echoes[0]?.value}
+          options={echoes}
         />
       ) : null}
       {step.do === "merge" || step.do === "move" ? (
         <DeskField
           id="topic-into"
+          name="into"
           label={t(step.do === "merge" ? "desktab.intoL" : "desktab.moveInto")}
-          control={{ kind: "text", name: "into", value: step.into ?? "", required: true }}
+          value={step.into ?? ""}
+          required
         />
       ) : null}
-      <p>
+      <div class="form-foot">
         <Button type="submit">{t("desktab.next")}</Button>
-      </p>
+      </div>
     </form>
   );
 }
@@ -905,61 +940,83 @@ export function topicsTab(
   return (
     <>
       <NoticeLine notice={state.notice} />
-      <form method="get" action={DESK}>
-        {hidden({ tab: "topics" })}
-        <DeskField
-          id="topic-find"
-          label={t("desk.tpF")}
-          control={{ kind: "search", name: "q", value: query }}
-        />
-        <p>
-          <Button type="submit">{t("desktab.find")}</Button>
-        </p>
-      </form>
-      {query !== "" && topics.length === 0 ? <p>{t("desktab.tpNone", { query })}</p> : null}
-      {topics.length === 0 ? null : (
-        <DeskList
-          items={topics.map((topic): DeskListItem => {
-            const title = topicTitle(topic, lang);
-            return {
-              id: topic.id,
-              title: title.text,
-              ...(title.lang === undefined ? {} : { lang: title.lang }),
-              lines: [
-                t("desktab.tpMeta", {
-                  echoes: topic.echoCount,
-                  sources: topic.sourceCount,
-                  slug: topic.slug,
-                }),
-                ...(topic.deletable ? [] : [t("desktab.dlKept")]),
-              ],
-              actions: [
-                ...STEPS,
-                ...(data.settings.current.newsImages === true ? [IMAGE_STEP] : []),
-                ...(topic.deletable ? [DELETE_STEP] : []),
-              ].map((s) => ({
-                href: topicHref(query, { topic: topic.id, do: s.do }),
-                label: t(s.label),
-              })),
-            };
-          })}
-        />
-      )}
-      {chosen === undefined || typed === undefined ? null : (
-        <StepForm t={t} query={query} topic={chosen} step={typed.step} />
-      )}
+      <DeskPart id="topic-part">
+        <form class="form" method="get" action={`${DESK}/topics`}>
+          <DeskField id="topic-find" name="q" type="search" label={t("desk.tpF")} value={query} />
+          <div class="form-foot">
+            <Button type="submit">{t("desktab.find")}</Button>
+          </div>
+        </form>
+        {query !== "" && topics.length === 0 ? <p>{t("desktab.tpNone", { query })}</p> : null}
+        {topics.length === 0 ? null : (
+          <List>
+            {topics.map((topic) => {
+              const title = topicTitle(topic, lang);
+              return (
+                <Item
+                  title={
+                    <span {...(title.lang === undefined ? {} : { lang: title.lang })}>
+                      {title.text}
+                    </span>
+                  }
+                  note={lines([
+                    t("desktab.tpMeta", {
+                      echoes: topic.echoCount,
+                      sources: topic.sourceCount,
+                      slug: topic.slug,
+                    }),
+                    ...(topic.deletable ? [] : [t("desktab.dlKept")]),
+                  ])}
+                  end={[
+                    ...STEPS,
+                    ...(data.settings.current.newsImages === true ? [IMAGE_STEP] : []),
+                    ...(topic.deletable ? [DELETE_STEP] : []),
+                  ].map((s) => (
+                    <Button href={topicHref(query, { topic: topic.id, do: s.do })} size="small">
+                      {t(s.label)}
+                    </Button>
+                  ))}
+                />
+              );
+            })}
+          </List>
+        )}
+        {chosen === undefined || typed === undefined ? null : (
+          <StepForm t={t} query={query} topic={chosen} step={typed.step} />
+        )}
+      </DeskPart>
       {recent === undefined || recent.edits.length === 0 ? null : (
-        <>
-          <h2>{t("desk.tpR")}</h2>
-          <DeskList
-            items={recent.edits.map((e, k) => ({
-              id: `edit-${k}`,
-              lines: [t(`desktab.edit.${e.kind}`, { date: when(e.at), editor: e.editor })],
-            }))}
-          />
-        </>
+        <DeskPart id="topic-edits" title={t("desk.tpR")}>
+          <List>
+            {recent.edits.map((e) => (
+              <Item title={t(`desktab.edit.${e.kind}`, { date: when(e.at), editor: e.editor })} />
+            ))}
+          </List>
+        </DeskPart>
       )}
+    </>
+  );
+}
+
+export function checksTab(
+  t: Translate,
+  lang: Language,
+  data: DeskData,
+  state: TabState,
+): JSX.Element {
+  return (
+    <>
+      <NoticeLine notice={state.notice} />
       <ChecksSection t={t} lang={lang} data={data} />
+    </>
+  );
+}
+
+export function deleteTab(t: Translate, data: DeskData, state: TabState): JSX.Element {
+  if (state.deletion !== undefined) return <DeletePreview t={t} preview={state.deletion} />;
+  return (
+    <>
+      <NoticeLine notice={state.notice} />
       <DeleteSection t={t} data={data} />
     </>
   );
@@ -986,7 +1043,7 @@ export function correctionsTab(
           value,
         }))}
         button={t("desk.fxB")}
-        back={{ href: `${DESK}?tab=corrections`, label: t("desktab.back") }}
+        back={{ href: `${DESK}/corrections`, label: t("desktab.back") }}
       >
         {form.action === "correct" ? (
           <Notice
@@ -995,14 +1052,10 @@ export function correctionsTab(
             kept={t("summary.correction.kept")}
           />
         ) : (
-          <WhatHappened
-            id="preview-summary"
-            name={t("summary.name")}
-            summary={{
-              kind: "withdrawn",
-              lead: t("summary.withdrawn", { when: when(now) }),
-              text,
-            }}
+          <SummaryNotice
+            kind="withdrawn"
+            lead={t("summary.withdrawn", { when: when(now) })}
+            text={text}
           />
         )}
       </DeskPreview>
@@ -1012,7 +1065,7 @@ export function correctionsTab(
     return (
       <>
         <NoticeLine notice={state.notice} />
-        <p>{t("desktab.fxNone")}</p>
+        <DeskPart id="fix" note={t("desktab.fxNone")} />
       </>
     );
   }
@@ -1020,61 +1073,53 @@ export function correctionsTab(
   return (
     <>
       <NoticeLine notice={state.notice} />
-      <form method="post" action={TAB_PATHS.correction}>
-        {hidden({ step: "preview" })}
-        <DeskField
-          id="fix-summary"
-          label={t("desk.fxS")}
-          control={{
-            kind: "select",
-            name: "summary",
-            value: form?.summary ?? data.summaries.find((s) => !s.withdrawn)?.id ?? "",
-            options: data.summaries.map((s) => {
-              const title = pick(s.titles, lang)?.text ?? s.slug;
-              return {
-                value: s.id,
-                label: t(s.withdrawn ? "desktab.fxRetracted" : "desktab.fxSv", {
-                  title,
-                  version: s.version,
-                }),
-              };
-            }),
-          }}
-        />
-        <DeskField
-          id="fix-action"
-          label={t("desk.fxA")}
-          control={{
-            kind: "choice",
-            name: "action",
-            value: form?.action ?? "correct",
-            options: [
+      <DeskPart id="fix">
+        <form class="form" method="post" action={TAB_PATHS.correction}>
+          {hidden({ step: "preview" })}
+          <DeskField
+            id="fix-summary"
+            name="summary"
+            label={t("desk.fxS")}
+            value={form?.summary ?? data.summaries.find((s) => !s.withdrawn)?.id}
+            options={data.summaries.map((s) => ({
+              value: s.id,
+              label: t(s.withdrawn ? "desktab.fxRetracted" : "desktab.fxSv", {
+                title: pick(s.titles, lang)?.text ?? s.slug,
+                version: s.version,
+              }),
+            }))}
+          />
+          <RadioGroup
+            id="fix-action"
+            name="action"
+            label={t("desk.fxA")}
+            value={signal<string>(form?.action ?? "correct")}
+            options={[
               { value: "correct", label: t("desk.fxA1") },
               { value: "withdraw", label: t("desk.fxA2") },
-            ],
-          }}
-        />
-        <DeskField
-          id="fix-lang"
-          label={t("desktab.noteLang")}
-          control={{
-            kind: "select",
-            name: "lang",
-            value: form?.lang ?? lang,
-            options: languageOptions(),
-          }}
-        />
-        <DeskField
-          id="fix-note"
-          label={t("desk.fxNL")}
-          control={{ kind: "textarea", name: "note", value: form?.note ?? "", rows: 4 }}
-        />
-        <p>
-          <Button type="submit" kind="main">
-            {t("desk.fxB")}
-          </Button>
-        </p>
-      </form>
+            ]}
+          />
+          <DeskField
+            id="fix-lang"
+            name="lang"
+            label={t("desktab.noteLang")}
+            value={form?.lang ?? lang}
+            options={LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] }))}
+          />
+          <DeskField
+            id="fix-note"
+            name="note"
+            type="textarea"
+            label={t("desk.fxNL")}
+            value={form?.note ?? ""}
+          />
+          <div class="form-foot">
+            <Button type="submit" kind="main">
+              {t("desk.fxB")}
+            </Button>
+          </div>
+        </form>
+      </DeskPart>
     </>
   );
 }
@@ -1151,37 +1196,38 @@ export function scansTab(
   data: DeskData,
   state: TabState = {},
 ): JSX.Element {
-  if (data.scans.length === 0) return <p>{t("desktab.rnNone")}</p>;
+  if (data.scans.length === 0) return <DeskPart id="scan-part" note={t("desktab.rnNone")} />;
   const retryable = data.scans.find((scan) => scan.retryable);
   return (
     <>
       <NoticeLine notice={state.notice} />
-      <p>{t("desktab.rnN")}</p>
-      {retryable === undefined ? null : (
-        <form method="post" action={TAB_PATHS.retry}>
-          {hidden({ slot: retryable.slot })}
-          <p>{t("desktab.rtN", { slot: when(retryable.startedAt) })}</p>
-          <p>
-            <Button type="submit">{t("desktab.rtB")}</Button>
-          </p>
-        </form>
-      )}
-      <DeskTable
-        id="scans"
-        label={t("desk.rnT")}
-        columns={[
-          { key: "at", label: t("desktab.rnC.at"), nowrap: true },
-          { key: "state", label: t("desktab.rnC.state") },
-          { key: "groups", label: t("desktab.rnC.groups"), align: "end" },
-          { key: "echoes", label: t("desktab.rnC.echoes"), align: "end" },
-          { key: "summaries", label: t("desktab.rnC.summaries"), align: "end" },
-          { key: "notes", label: t("desktab.rnC.notes") },
-        ]}
-        rows={data.scans.map((scan) => scanRow(t, scan))}
-        search={{ label: t("desktab.search"), placeholder: t("desktab.rnFind") }}
-        choice={{ column: "state", label: t("desktab.rnC.state") }}
-        words={{ ...dicranumWords(lang), none: t("desktab.noRow") }}
-      />
+      <DeskPart id="scan-part">
+        {retryable === undefined ? null : (
+          <form class="stack" method="post" action={TAB_PATHS.retry}>
+            {hidden({ slot: retryable.slot })}
+            <p>{t("desktab.rtN", { slot: when(retryable.startedAt) })}</p>
+            <div class="form-foot">
+              <Button type="submit">{t("desktab.rtB")}</Button>
+            </div>
+          </form>
+        )}
+        <DeskTable
+          id="scans"
+          label={t("desk.rnT")}
+          columns={[
+            { key: "at", label: t("desktab.rnC.at"), nowrap: true },
+            { key: "state", label: t("desktab.rnC.state") },
+            { key: "groups", label: t("desktab.rnC.groups"), align: "end" },
+            { key: "echoes", label: t("desktab.rnC.echoes"), align: "end" },
+            { key: "summaries", label: t("desktab.rnC.summaries"), align: "end" },
+            { key: "notes", label: t("desktab.rnC.notes") },
+          ]}
+          rows={data.scans.map((scan) => scanRow(t, scan))}
+          search={{ label: t("desktab.search"), placeholder: t("desktab.rnFind") }}
+          choice={{ column: "state", label: t("desktab.rnC.state") }}
+          words={{ ...dicranumWords(lang), none: t("desktab.noRow") }}
+        />
+      </DeskPart>
     </>
   );
 }

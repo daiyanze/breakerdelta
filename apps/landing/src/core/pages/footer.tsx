@@ -1,9 +1,9 @@
 /** @jsxImportSource dicranum */
 import { type Language, SettingsSchema } from "@bd/contracts";
+import { pathIn } from "@bd/static-site";
 import { Footer, type FooterSubscribe } from "@bd/ui/patterns";
 import type { JSX } from "dicranum/jsx-runtime";
 import type { Beat } from "../beats.ts";
-import { pathIn } from "../languages.ts";
 import { beatPath, docsIn, REPOSITORY, X_ACCOUNT } from "../links.ts";
 import { translator } from "../strings/index.ts";
 import { mailBeats, SIGNUP_PATH, type SignupResult } from "../subscribe.ts";

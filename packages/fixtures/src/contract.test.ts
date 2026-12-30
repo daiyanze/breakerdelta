@@ -1,8 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import {
-  CorrectionTopicsSchema,
-  DeskCorrectionsSchema,
-  DeskMailSchema,
   DeskSettingsSchema,
   EDITION_DAYS_MAX,
   EditionListSchema,
@@ -10,7 +7,6 @@ import {
   type Language,
   type ReadQueries,
   ReportGuideSchema,
-  ScanLogSchema,
   SearchResultSchema,
   ShareCardDataSchema,
   SiteMetaSchema,
@@ -20,8 +16,8 @@ import {
   type TopicPage,
   WavesFormedSchema,
 } from "@bd/contracts";
-import { deskContractChecks, fixtureProbes, readContractChecks, seaStateFor } from "./contract.ts";
-import { createFixtureDeskQueries, createFixtureReadQueries, shareCardKey } from "./index.ts";
+import { fixtureProbes, readContractChecks, seaStateFor } from "./contract.ts";
+import { createFixtureReadQueries, shareCardKey } from "./index.ts";
 import { FIXTURE_SET_NAMES, type FixtureSetName, RAW_SETS } from "./sets.ts";
 
 type Schema = { parse(value: unknown): unknown };
@@ -38,10 +34,6 @@ const FILES: Record<string, { schema: Schema; map: boolean }> = {
   search: { schema: SearchResultSchema, map: true },
   shareCards: { schema: ShareCardDataSchema, map: true },
   deskSettings: { schema: DeskSettingsSchema, map: false },
-  deskCorrectionTopics: { schema: CorrectionTopicsSchema, map: false },
-  deskCorrections: { schema: DeskCorrectionsSchema, map: false },
-  deskScanLog: { schema: ScanLogSchema, map: false },
-  deskMail: { schema: DeskMailSchema, map: false },
 };
 
 function topicPages(name: FixtureSetName): TopicPage[] {
@@ -82,8 +74,7 @@ describe("every fixture file passes its read contract", () => {
 describe("the fixture query layer passes the contract checks", () => {
   for (const name of FIXTURE_SET_NAMES) {
     const read = readContractChecks(createFixtureReadQueries(name), fixtureProbes(name));
-    const desk = deskContractChecks(createFixtureDeskQueries(name));
-    for (const check of [...read, ...desk]) {
+    for (const check of read) {
       test(`${name}: ${check.name}`, async () => {
         check.schema.parse(await check.run());
       });

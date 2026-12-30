@@ -1,7 +1,6 @@
 /** @jsxImportSource dicranum */
 import type { Language, RankRow, SiteMeta, TopicPage } from "@bd/contracts";
 import { StorySheet, TopicHeader, type TopicHeaderProps, type TopicNoteRun } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { topicTag } from "../cache.ts";
 import { cardPath } from "../card-path.ts";
 import { pathIn } from "../languages.ts";
@@ -10,11 +9,10 @@ import { type StringKey, type Translate, translator } from "../strings/index.ts"
 import { categoryName, NAMES, sectionPath } from "./categories.ts";
 import { stampDate } from "./dates.ts";
 import { spanText } from "./first-seen.ts";
-import { siteFooter } from "./footer.tsx";
 import { headline } from "./front.tsx";
 import { organizationId, pageLanguages, siteBase } from "./head.tsx";
 import { importedTopicPage } from "./imported.tsx";
-import { pageMasthead } from "./masthead.tsx";
+import { SitePage } from "./page.tsx";
 import { firstSentence } from "./sentence.ts";
 import {
   storyChart,
@@ -24,7 +22,7 @@ import {
   storySame,
   storySources,
 } from "./story.ts";
-import { localTime, pageStrip } from "./strip.tsx";
+import { localTime } from "./strip.tsx";
 import { named, topicSummary } from "./summary.tsx";
 
 export const topicPath = (slug: string) => `/topic/${slug}`;
@@ -100,7 +98,6 @@ export function topicHeader(
   const { image } = topic;
   return {
     id: "topic-title",
-    title: headline(topic, lang),
     ...(notes.length === 0 ? {} : { notes }),
     summary: topicSummary(topic, meta, lang, t),
     ...(image === null
@@ -184,7 +181,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
     : null;
   const card = ctx.cards && shared !== null;
   const base = topicHeader(named(topic), meta, ctx.lang, t);
-  const name = base.title ?? headline(topic, ctx.lang);
+  const name = headline(named(topic), ctx.lang);
   const title = `${name.text} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
     title,
@@ -217,15 +214,14 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
         }
       : {}),
   };
-  const { title: _headline, ...rest } = header;
-  const whole = rest.summary.kind === "published" ? rest.summary.body : null;
+  const whole = header.summary.kind === "published" ? header.summary.body : null;
   const opening = whole === null ? "" : firstSentence(whole.text, ctx.lang);
   const after = whole === null ? "" : whole.text.trim().slice(opening.length).trim();
   const decked = whole !== null && opening !== "" && after !== "";
-  const story: typeof rest =
-    decked && rest.summary.kind === "published" && whole !== null
-      ? { ...rest, summary: { ...rest.summary, body: { ...whole, text: after } } }
-      : rest;
+  const story: TopicHeaderProps =
+    decked && header.summary.kind === "published" && whole !== null
+      ? { ...header, summary: { ...header.summary, body: { ...whole, text: after } } }
+      : header;
   const href = (row: RankRow) => pathIn(topicPath(row.slug), ctx.lang, meta);
   const reports = storyReports(topic, meta.timeZone, t);
   const chart = storyChart(topic, meta, ctx.lang, t);
@@ -236,59 +232,41 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   const category = edition?.ranking.find((row) => row.slug === slug)?.category ?? null;
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
-        title={title}
-        head={languages.head}
-        data={languages.data}
-      >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: null,
-          name: meta.siteName,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          <StorySheet
-            id={base.id}
-            {...(category === null
-              ? {}
-              : {
-                  kicker: {
-                    text:
-                      category in NAMES
-                        ? t("story.page", {
-                            page: t("colophon.page", {
-                              n: Object.keys(NAMES).indexOf(category) + 2,
-                            }),
-                            name: categoryName(category, t),
-                          })
-                        : categoryName(category, t),
-                    href: pathIn(sectionPath(category), ctx.lang, meta),
-                  },
-                })}
-            back={{ text: t("story.back"), href: pathIn("/", ctx.lang, meta) }}
-            title={name}
-            {...(decked && whole !== null ? { deck: { text: opening, lang: whole.lang } } : {})}
-            byline={t("mosaic.meta", { sources: topic.sourceCount, echoes: topic.echoCount })}
-            {...(chart === undefined ? {} : { chart })}
-            factsName={t("story.facts")}
-            facts={storyFacts(topic, meta, ctx.lang, t)}
-            {...(first === undefined ? {} : { first })}
-            {...(sources === undefined ? {} : { sources })}
-            {...(same === undefined ? {} : { same })}
-            {...(reports === undefined ? {} : { reports })}
-            {...(pager === undefined ? {} : { pager })}
-          >
-            <TopicHeader {...story} />
-          </StorySheet>
-        </main>
-        {siteFooter(ctx, meta, edition)}
-      </Document>
+      <SitePage ctx={ctx} meta={meta} edition={edition} title={title} languages={languages}>
+        <StorySheet
+          id={base.id}
+          {...(category === null
+            ? {}
+            : {
+                kicker: {
+                  text:
+                    category in NAMES
+                      ? t("story.page", {
+                          page: t("colophon.page", {
+                            n: Object.keys(NAMES).indexOf(category) + 2,
+                          }),
+                          name: categoryName(category, t),
+                        })
+                      : categoryName(category, t),
+                  href: pathIn(sectionPath(category), ctx.lang, meta),
+                },
+              })}
+          back={{ text: t("story.back"), href: pathIn("/", ctx.lang, meta) }}
+          title={name}
+          {...(decked && whole !== null ? { deck: { text: opening, lang: whole.lang } } : {})}
+          byline={t("mosaic.meta", { sources: topic.sourceCount, echoes: topic.echoCount })}
+          {...(chart === undefined ? {} : { chart })}
+          factsName={t("story.facts")}
+          facts={storyFacts(topic, meta, ctx.lang, t)}
+          {...(first === undefined ? {} : { first })}
+          {...(sources === undefined ? {} : { sources })}
+          {...(same === undefined ? {} : { same })}
+          {...(reports === undefined ? {} : { reports })}
+          {...(pager === undefined ? {} : { pager })}
+        >
+          <TopicHeader {...story} />
+        </StorySheet>
+      </SitePage>
     ),
     headers: { "cache-tag": topicTag(topic.id) },
   };

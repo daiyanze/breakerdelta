@@ -1,0 +1,74 @@
+@layer patterns {
+  .DeskPart {
+    --items-border: 0 solid;
+    --card-min: var(--desk-count);
+    --stack-gap: var(--space-4);
+
+    min-width: 0;
+
+    & > .card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+
+    & .card-head,
+    & p {
+      margin: 0;
+    }
+
+    & .item {
+      flex-wrap: wrap;
+      padding: var(--space-3) 0;
+    }
+
+    & .form-row > .fld {
+      display: flex;
+    }
+
+    & .item-text {
+      flex-basis: calc(var(--rail) / 2);
+
+      & > :first-child {
+        font-weight: bold;
+      }
+    }
+
+    & .item-end {
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-3);
+      min-width: 0;
+      margin-inline-start: auto;
+    }
+
+    & .item-end .fld:has(textarea) {
+      inline-size: var(--desk-lines);
+    }
+
+    & .item-end .fld:has([type="number"]) {
+      --fld-w: 0;
+
+      inline-size: var(--desk-number);
+    }
+
+    & .radios-list:not(:has(small.form-hint)) {
+      gap: 0;
+    }
+
+    & :is(.check, .radios-list) label {
+      align-content: center;
+      min-height: var(--control-min-height);
+    }
+
+    & form:not(:has(option[value="smtp"]:checked)) [data-when="smtp"] {
+      display: none;
+    }
+  }
+
+  .DeskPart-look {
+    min-width: 0;
+    padding: var(--space-5);
+    border: var(--rule-thin) solid var(--hair);
+  }
+}

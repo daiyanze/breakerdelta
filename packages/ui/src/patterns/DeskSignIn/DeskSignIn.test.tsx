@@ -23,16 +23,16 @@ describe("the desk's sign-in page (issue 152)", () => {
   test("the cat on the left, then the heading, the intro, the form and the note", () => {
     const html = body(state("default"));
     expect(html).toStartWith(
-      '<div class="DeskSignIn"><div class="DeskSignIn-art"><svg class="Mascot"',
+      '<div class="DeskWelcome"><div class="DeskWelcome-art"><svg class="Mascot"',
     );
     expect(html).toContain('data-mascot="delta" data-pose="sitting" aria-hidden="true">');
     const order = [
-      '<h1 class="DeskSignIn-title">Open the desk</h1>',
-      '<p class="DeskSignIn-intro">The desk is where',
-      '<form class="DeskSignIn-form" method="post" action="/admin/sign-in">',
-      '<label class="DeskSignIn-label fld">Desk password<input type="password" name="password" autocomplete="current-password" required></label>',
-      '<button type="submit" class="btn" data-kind="main">Open the desk</button></form>',
-      '<p class="DeskSignIn-note">Forgot it?',
+      '<h1 class="DeskWelcome-title">Open the desk</h1>',
+      "<p>The desk is where",
+      '<form class="form" method="post" action="/admin/sign-in">',
+      '<input autocomplete="current-password" required id="desk-password" name="password" type="password">',
+      '<button type="submit" class="btn" data-kind="main">Open the desk</button></div></form>',
+      '<p class="form-hint">Forgot it?',
     ].map((part) => html.indexOf(part));
     expect(order.every((at) => at >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
@@ -42,25 +42,25 @@ describe("the desk's sign-in page (issue 152)", () => {
   test("a wrong try: the field marked invalid, the failure under it, read out at once", () => {
     const html = body(state("wrong"));
     expect(html).toContain(
-      'required aria-invalid="true" aria-describedby="desk-sign-in-alert"></label><p class="DeskSignIn-alert" id="desk-sign-in-alert" role="alert"><svg class="DeskSignIn-icon"',
+      'required aria-invalid="true" id="desk-password" name="password" type="password">',
     );
+    expect(html).toContain('<div class="alert" data-tone="bad" role="alert">');
     expect(html).toContain(
-      "<span>That password is not right. 4 attempts left before a 15 minute pause.</span></p><button",
+      "That password is not right. 4 attempts left before a 15 minute pause.</div>",
     );
   });
 
   test("paused: no field, the failure, and the button shown disabled", () => {
     const html = body(state("paused"));
     expect(html).not.toContain("<input");
-    expect(html).toContain(
-      '<span>Too many attempts. Try again at 14:32.</span></p><button type="submit" class="btn" data-kind="main" disabled>Open the desk</button>',
-    );
+    expect(html).toContain("Too many attempts. Try again at 14:32.</div>");
+    expect(html).toContain('data-kind="main" disabled>Open the desk</button>');
   });
 
   test("without a password: the identity, the name strong, and a link to the desk", () => {
     const html = body(state("access"));
     expect(html).toContain(
-      '<p class="DeskSignIn-message">Signed in through Cloudflare Access as <strong>editor@example.com</strong>.</p><a class="btn" data-kind="main" href="/admin">Go to the desk</a>',
+      '<p>Signed in through Cloudflare Access as <strong>editor@example.com</strong>.</p><div class="form-foot"><a class="btn" data-kind="main" href="/admin">Go to the desk</a>',
     );
     expect(html).not.toContain("<form");
     expect(html).not.toContain("<input");
@@ -69,11 +69,11 @@ describe("the desk's sign-in page (issue 152)", () => {
   test("a refusal: one sentence, or the failure and whom to ask, and no way in", () => {
     const other = body(state("local-other"));
     expect(other).toContain(
-      '<h1 class="DeskSignIn-title">Open the desk</h1><p class="DeskSignIn-message">The desk only opens on the computer it runs on.</p></div></div>',
+      '<h1 class="DeskWelcome-title">Open the desk</h1><p>The desk only opens on the computer it runs on.</p></div></div>',
     );
     const unlisted = body(state("unlisted"));
     expect(unlisted).toContain(
-      '<span><strong>editor@example.com</strong> is not on the list of people who can open the desk.</span></p><p class="DeskSignIn-note">Ask whoever',
+      "<strong>editor@example.com</strong> is not on the list of people who can open the desk.</div>",
     );
     for (const html of [other, unlisted]) {
       for (const part of ["<form", "<input", 'class="btn"']) expect(html).not.toContain(part);
@@ -82,7 +82,7 @@ describe("the desk's sign-in page (issue 152)", () => {
 
   test("text is text, and no script, island or style attribute", () => {
     const html = body({ title: "<b>", message: ["<i>", "<u>", "&"] });
-    expect(html).toContain('<h1 class="DeskSignIn-title">&lt;b></h1>');
+    expect(html).toContain('<h1 class="DeskWelcome-title">&lt;b></h1>');
     expect(html).toContain("&lt;i><strong>&lt;u></strong>&amp;");
     for (const props of Object.values(deskSignInStates.states)) {
       const all = body(props);

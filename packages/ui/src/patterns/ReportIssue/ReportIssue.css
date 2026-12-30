@@ -2,17 +2,21 @@
   .ReportIssue {
     --wave-peek-area: var(--report-issue-area);
     --report-issue-figure: light-dark(var(--ink), var(--sun));
-
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5) var(--space-7);
     align-items: start;
     min-width: 0;
-    margin-block-start: var(--space-4);
+    gap: var(--space-3) var(--space-5);
+    margin-block-start: var(--space-3);
 
     @media (min-width: 960px) {
-      grid-template-columns: var(--report-issue-shelf) minmax(0, 1fr);
-      margin-block-start: var(--space-6);
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+
+      & > .ReportIssue-head,
+      & > .ReportIssue-lede,
+      & > .ReportIssue-side {
+        grid-column: 1 / -1;
+      }
     }
   }
 
@@ -21,11 +25,14 @@
     flex-direction: column;
     gap: var(--space-4);
     min-width: 0;
+    position: static;
+    max-block-size: none;
+    align-items: center;
+    padding-block-end: var(--space-2);
+    border-block-end: var(--rule-thin) solid var(--hair);
 
     @media (min-width: 960px) {
-      position: sticky;
       inset-block-start: var(--space-4);
-      max-block-size: calc(100vh - 2 * var(--space-4));
     }
   }
 
@@ -41,35 +48,24 @@
     padding-inline: var(--space-2);
     color: var(--ink-2);
     font-family: var(--font-display);
-    font-size: var(--report-issue-kind);
     font-weight: var(--mosaic-title-weight);
     text-decoration: none;
+    font-size: var(--type-body-size);
 
     &:hover {
       color: var(--blue);
     }
 
     &[aria-current] {
-      background: var(--sun);
-      color: var(--on-sun);
-    }
-  }
-
-  .ReportIssue-shelf {
-    display: none;
-
-    @media (min-width: 960px) {
-      display: block;
-      min-block-size: 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
+      background: none;
+      color: var(--ink);
+      box-shadow: inset 0 calc(-1 * var(--rule-heavy)) 0 var(--ink);
     }
   }
 
   .ReportIssue-drawer {
-    @media (min-width: 960px) {
-      display: none;
-    }
+    display: block;
+    inline-size: 100%;
   }
 
   .ReportIssue-toggle {
@@ -128,25 +124,18 @@
     min-width: 0;
   }
 
-  .ReportIssue-period {
-    margin: 0 0 var(--space-2);
-    color: var(--ink-2);
-    font-size: var(--type-body-size);
-    line-height: var(--type-body-line);
-  }
-
   .ReportIssue-title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: var(--mosaic-front-title-phone);
     font-weight: var(--type-headline-lead-weight);
     line-height: var(--mosaic-front-title-line);
     letter-spacing: var(--type-headline-2-tracking);
     text-wrap: balance;
     overflow-wrap: anywhere;
+    font-size: var(--front-sheet-lead-phone, var(--front-sheet-sub));
 
     @media (min-width: 960px) {
-      font-size: var(--mosaic-front-title);
+      font-size: var(--front-sheet-lead);
     }
   }
 
@@ -155,11 +144,11 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4) var(--space-7);
     align-items: start;
-    margin-block-start: var(--space-6);
+    margin-block-start: var(--space-4);
 
     @media (min-width: 1200px) {
-      grid-template-columns: minmax(0, 1fr) var(--report-issue-beside);
-      margin-block-start: var(--space-7);
+      grid-template-columns: minmax(0, 1fr);
+      margin-block-start: var(--space-4);
     }
   }
 
@@ -295,19 +284,17 @@
 
   .ReportIssue-block {
     min-width: 0;
-    margin-block-start: var(--mosaic-section-gap);
+    margin-block-start: var(--space-5);
+    padding-block-start: var(--space-3);
+    border-block-start: var(--rule-heavy) double var(--ink);
   }
 
   .ReportIssue-heading {
     margin: 0 0 var(--space-4);
     font-family: var(--font-display);
-    font-size: var(--mosaic-name-phone);
     font-weight: var(--type-headline-lead-weight);
     line-height: var(--type-headline-3-line);
-
-    @media (min-width: 960px) {
-      font-size: var(--mosaic-name);
-    }
+    font-size: var(--front-sheet-sub);
   }
 
   .ReportIssue-others {
@@ -412,21 +399,6 @@
     }
   }
 
-  .ReportIssue[data-sheet] {
-    gap: var(--space-3) var(--space-5);
-    margin-block-start: var(--space-3);
-
-    @media (min-width: 960px) {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-
-      & > .ReportIssue-head,
-      & > .ReportIssue-lede,
-      & > .ReportIssue-side {
-        grid-column: 1 / -1;
-      }
-    }
-  }
-
   .ReportIssue-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -472,60 +444,6 @@
     line-height: var(--type-lead-body-line);
     text-align: center;
     text-wrap: balance;
-  }
-
-  .ReportIssue[data-sheet] > .ReportIssue-side {
-    position: static;
-    max-block-size: none;
-    align-items: center;
-    padding-block-end: var(--space-2);
-    border-block-end: var(--rule-thin) solid var(--hair);
-  }
-
-  .ReportIssue[data-sheet] .ReportIssue-shelf {
-    display: none;
-  }
-
-  .ReportIssue[data-sheet] .ReportIssue-drawer {
-    display: block;
-    inline-size: 100%;
-  }
-
-  .ReportIssue[data-sheet] .ReportIssue-kind {
-    font-size: var(--type-body-size);
-
-    &[aria-current] {
-      background: none;
-      color: var(--ink);
-      box-shadow: inset 0 calc(-1 * var(--rule-heavy)) 0 var(--ink);
-    }
-  }
-
-  .ReportIssue[data-sheet] .ReportIssue-title {
-    font-size: var(--front-sheet-lead-phone, var(--front-sheet-sub));
-
-    @media (min-width: 960px) {
-      font-size: var(--front-sheet-lead);
-    }
-  }
-
-  .ReportIssue[data-sheet] .ReportIssue-part {
-    margin-block-start: var(--space-4);
-
-    @media (min-width: 1200px) {
-      grid-template-columns: minmax(0, 1fr);
-      margin-block-start: var(--space-4);
-    }
-  }
-
-  .ReportIssue[data-sheet] .ReportIssue-block {
-    margin-block-start: var(--space-5);
-    padding-block-start: var(--space-3);
-    border-block-start: var(--rule-heavy) double var(--ink);
-  }
-
-  .ReportIssue[data-sheet] .ReportIssue-heading {
-    font-size: var(--front-sheet-sub);
   }
 
   .ReportIssue-top {

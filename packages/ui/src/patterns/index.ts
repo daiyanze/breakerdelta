@@ -14,35 +14,20 @@ export {
 export type { DeskRow as DataDeskRow } from "./DataDesk/desk.ts";
 export type { DeskEchoes as DataDeskEchoes } from "./DataDesk/echoes.ts";
 export { type DataLink, DataLinks, type DataLinksProps } from "./DataLinks/DataLinks.tsx";
-export { DeskBar, type DeskBarProps, type DeskLanguage } from "./DeskBar/DeskBar.tsx";
-export { DeskField, type DeskFieldControl, type DeskFieldProps } from "./DeskField/DeskField.tsx";
+export { DeskBar, type DeskBarProps, type DeskLanguage, DeskTools } from "./DeskBar/DeskBar.tsx";
+export { DeskChecks, type DeskChecksProps } from "./DeskChecks/DeskChecks.tsx";
+export { DeskField, type DeskFieldProps } from "./DeskField/DeskField.ts";
 export { type DeskFindProps, default as DeskFind } from "./DeskFind/DeskFind.island.tsx";
-export { DeskList, type DeskListItem, type DeskListProps } from "./DeskList/DeskList.tsx";
-export {
-  DeskMail,
-  type DeskMailChoice,
-  type DeskMailNotice,
-  type DeskMailProps,
-  type MailAddProps,
-  type MailComposerAudience,
-  type MailComposerProps,
-  type MailComposerTemplate,
-  type MailDraftValue,
-} from "./DeskMail/DeskMail.tsx";
+export { DeskPart, type DeskPartProps } from "./DeskPart/DeskPart.tsx";
 export { DeskPreview, type DeskPreviewProps } from "./DeskPreview/DeskPreview.tsx";
 export { DeskRow, type DeskRowControl, type DeskRowProps } from "./DeskRow/DeskRow.tsx";
-export {
-  type DeskSettingOption,
-  type DeskSettingProps,
-  default as DeskSetting,
-} from "./DeskSetting/DeskSetting.island.tsx";
 export {
   DeskSetup,
   type DeskSetupProps,
   type DeskSetupState,
-  DeskSetupStatus,
   type DeskSetupStep,
 } from "./DeskSetup/DeskSetup.tsx";
+export { DeskShell, type DeskShellProps } from "./DeskShell/DeskShell.tsx";
 export {
   DeskSignIn,
   type DeskSignInPassword,
@@ -54,7 +39,6 @@ export {
   type DeskTableRow,
   default as DeskTable,
 } from "./DeskTable/DeskTable.island.tsx";
-export { type DeskTab, DeskTabs, type DeskTabsProps } from "./DeskTabs/DeskTabs.tsx";
 export {
   type DocsGroup,
   type DocsLink,
@@ -111,6 +95,7 @@ export {
   LanguageMenu,
   type LanguageMenuProps,
 } from "./LanguageMenu/LanguageMenu.tsx";
+export { default as MailAdd, type MailAddProps } from "./MailAdd/MailAdd.island.tsx";
 export {
   MailAnswer,
   type MailAnswerAction,
@@ -129,15 +114,8 @@ export {
   Masthead,
   type MastheadBeat,
   type MastheadBeats,
-  type MastheadEdition,
-  type MastheadLink,
   type MastheadProps,
 } from "./Masthead/Masthead.tsx";
-export {
-  NewsImage,
-  type NewsImageProps,
-  type NewsImageSource,
-} from "./NewsImage/NewsImage.tsx";
 export {
   type OldDay,
   type OldEntry,
@@ -214,6 +192,7 @@ export {
   type TextTable,
 } from "./TextPage/TextPage.tsx";
 export {
+  SummaryNotice,
   TopicHeader,
   type TopicHeaderProps,
   type TopicImage,
@@ -221,15 +200,5 @@ export {
   type TopicNotice,
   type TopicSummary,
 } from "./TopicHeader/TopicHeader.tsx";
-export { WaveArt, type WaveArtProps } from "./WaveArt/WaveArt.tsx";
 export { WaveHeight, type WaveHeightPart, type WaveHeightProps } from "./WaveHeight/WaveHeight.tsx";
-export {
-  type PublishedSummary,
-  type SummaryLabel,
-  type SummaryLink,
-  type SummaryNotice,
-  type SummaryText,
-  WhatHappened,
-  type WhatHappenedProps,
-} from "./WhatHappened/WhatHappened.tsx";
 export { WhoDoesWhat, type WhoDoesWhatProps, type WhoSide } from "./WhoDoesWhat/WhoDoesWhat.tsx";

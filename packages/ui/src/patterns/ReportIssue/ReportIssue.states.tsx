@@ -58,7 +58,6 @@ const base: ReportIssueProps = {
     ],
   },
   archive: {
-    title: "Past issues",
     toggle: "Past issues",
     items: [
       day(19, "Founder CEO is out", true),
@@ -67,7 +66,11 @@ const base: ReportIssueProps = {
       day(16),
     ],
   },
-  period: "Thu, Nov 19",
+  heading: {
+    back: { href: "/reports", label: "Reports" },
+    title: "Daily",
+    note: "Thu, Nov 19",
+  },
   title: { text: "A founder stays out, and agents meet their first limits", lang: "en" },
   parts: [
     {

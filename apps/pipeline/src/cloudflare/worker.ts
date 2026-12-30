@@ -14,7 +14,6 @@ import type {
   DeskMail,
   DeskMailAdd,
   DeskMailAddResult,
-  DeskMailDraft,
   DeskMailFile,
   DeskMailPerson,
   DeskMailResult,
@@ -261,23 +260,14 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   mailPreviewEdition(lang: string): Promise<string | null> {
     return this.mail().mailPreviewEdition(lang);
   }
-  mailPreviewDraft(draft: DeskMailDraft, lang: string): Promise<string> {
-    return this.mail().mailPreviewDraft(draft, lang);
-  }
   mailTestEdition(editor: DeskEditor, to: string, lang: string): Promise<DeskMailResult> {
     return this.mail().mailTestEdition(editor, to, lang);
-  }
-  mailTestDraft(editor: DeskEditor, draft: DeskMailDraft, to: string): Promise<DeskMailResult> {
-    return this.mail().mailTestDraft(editor, draft, to);
   }
   mailHold(editor: DeskEditor): Promise<DeskMailResult> {
     return this.mail().mailHold(editor);
   }
   mailRelease(editor: DeskEditor): Promise<DeskMailResult> {
     return this.mail().mailRelease(editor);
-  }
-  mailSend(editor: DeskEditor, draft: DeskMailDraft): Promise<DeskMailResult> {
-    return this.mail().mailSend(editor, draft);
   }
   mailAdd(editor: DeskEditor, add: DeskMailAdd): Promise<DeskMailAddResult> {
     return this.mail().mailAdd(editor, add);

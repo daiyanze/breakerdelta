@@ -4,8 +4,27 @@
   }
 
   .DeskBar-bar {
+    --ui-fg: var(--paper);
+    --ui-hover: transparent;
+    --btn-small-border: var(--rule-thin) solid currentcolor;
+    --btn-bg-on: var(--paper);
+    --btn-fg-on: var(--ink);
+
     color-scheme: light;
     color: var(--paper);
+
+    & summary {
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    & .btn[data-kind="quiet"] {
+      text-decoration: underline;
+      text-underline-offset: var(--space-1);
+    }
   }
 
   .DeskBar-wrap {
@@ -54,22 +73,6 @@
 
   .DeskBar-language {
     position: relative;
-  }
-
-  .DeskBar-button {
-    list-style: none;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: var(--control-min-height);
-    padding-inline: var(--space-3);
-    border: var(--rule-thin) solid currentcolor;
-    font-weight: var(--type-button-weight);
-    cursor: pointer;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
   }
 
   .DeskBar-icon {
@@ -127,22 +130,5 @@
         color: var(--ink);
       }
     }
-  }
-
-  .DeskBar-out {
-    display: contents;
-  }
-
-  .DeskBar-link {
-    display: flex;
-    align-items: center;
-    min-height: var(--control-min-height);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: var(--space-1);
-    cursor: pointer;
   }
 }

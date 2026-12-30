@@ -1,10 +1,10 @@
 /** @jsxImportSource dicranum */
 
 import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
+import { alternates, pathIn } from "@bd/static-site";
 import type { JsonLd } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import { AI_CATALOG_PATH, LLMS_PATH } from "../files.ts";
-import { alternates, pathIn } from "../languages.ts";
 import { LANDING } from "../links.ts";
 
 export const ICON_LINKS = [

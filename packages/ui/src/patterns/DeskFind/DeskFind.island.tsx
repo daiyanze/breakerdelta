@@ -26,7 +26,7 @@ function DeskFind(props: DeskFindProps): JSX.Element {
     let count = 0;
     for (const id of props.rows) {
       const name = document.getElementById(`${id}-name`);
-      const row = name?.closest<HTMLElement>("[data-row]");
+      const row = name?.closest("li");
       if (!name || !row) continue;
       const text = (name.textContent ?? "").toLowerCase();
       row.hidden =

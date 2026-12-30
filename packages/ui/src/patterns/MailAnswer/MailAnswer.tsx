@@ -31,30 +31,28 @@ export function MailAnswer(props: MailAnswerProps): JSX.Element {
         <div class="MailAnswer-art">
           <Mascot {...props.mascot} />
         </div>
-        <div class="MailAnswer-body">
-          <h2 class="MailAnswer-heading" id={headingId}>
-            {props.heading}
-          </h2>
-          <p class="MailAnswer-lead">{props.lead}</p>
-          {props.note === undefined ? null : <p class="MailAnswer-note">{props.note}</p>}
-          {actions.length === 0 ? null : (
-            <div class="MailAnswer-actions">
-              {actions.map((a) => (
-                <form class="MailAnswer-action" method="post" action={a.action}>
-                  {Object.entries(a.fields ?? {}).map(([name, value]) => (
-                    <input type="hidden" name={name} value={value} />
-                  ))}
-                  <Button type="submit" {...(a.solid === true ? { kind: "main" as const } : {})}>
-                    {a.text}
-                  </Button>
-                </form>
-              ))}
-            </div>
-          )}
-          <a class="MailAnswer-home" href={props.home.href}>
-            {props.home.text}
-          </a>
-        </div>
+        <h2 class="MailAnswer-heading" id={headingId}>
+          {props.heading}
+        </h2>
+        <p class="MailAnswer-lead">{props.lead}</p>
+        {props.note === undefined ? null : <p class="MailAnswer-note">{props.note}</p>}
+        {actions.length === 0 ? null : (
+          <div class="MailAnswer-actions">
+            {actions.map((a) => (
+              <form class="MailAnswer-action" method="post" action={a.action}>
+                {Object.entries(a.fields ?? {}).map(([name, value]) => (
+                  <input type="hidden" name={name} value={value} />
+                ))}
+                <Button type="submit" {...(a.solid === true ? { kind: "main" as const } : {})}>
+                  {a.text}
+                </Button>
+              </form>
+            ))}
+          </div>
+        )}
+        <a class="MailAnswer-home" href={props.home.href}>
+          {props.home.text}
+        </a>
       </section>
     </div>
   );

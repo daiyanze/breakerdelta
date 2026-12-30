@@ -1,7 +1,7 @@
 /** @jsxImportSource dicranum */
 import { describe, expect, test } from "bun:test";
 import { rawBody as body } from "../../testing/body.tsx";
-import { MASCOT_WIDTH } from "../../tokens/index.ts";
+import { VARS } from "../../tokens/index.ts";
 import css from "./Mascot.css" with { type: "text" };
 import mascotStates from "./Mascot.states.tsx";
 import { BREAKER_POSES, DELTA_POSES, Mascot, type MascotProps } from "./Mascot.tsx";
@@ -15,15 +15,14 @@ const classesOf = (html: string) =>
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 describe("the poses", () => {
-  test("nine of each, as the README lists them", () => {
-    expect(DELTA_POSES).toHaveLength(9);
-    expect(BREAKER_POSES).toHaveLength(9);
-    expect(all).toHaveLength(18);
+  test("the ones the pages use", () => {
+    expect(DELTA_POSES).toHaveLength(5);
+    expect(BREAKER_POSES).toHaveLength(7);
   });
 
   test("each pose is its own drawing", () => {
     const shapes = svgs(all).map((h) => h.slice(h.indexOf(">") + 1));
-    expect(new Set(shapes).size).toBe(18);
+    expect(new Set(shapes).size).toBe(all.length);
   });
 
   test("each pose has the width of its own name, and the stylesheet reads it", () => {
@@ -31,7 +30,7 @@ describe("the poses", () => {
       ...DELTA_POSES.map((p) => `delta-${p}`),
       ...BREAKER_POSES.map((p) => `breaker-${p}`),
     ];
-    expect(Object.keys(MASCOT_WIDTH).map(kebab)).toEqual(names);
+    expect(Object.keys(VARS.mascot).map(kebab).slice(2)).toEqual(names);
     for (const name of names) expect(css).toContain(`inline-size: var(--mascot-${name});`);
   });
 });
@@ -51,10 +50,6 @@ describe("the colours", () => {
   });
 
   test("no line drawn on the page itself is gull-line, which does not show on the dark paper", () => {
-    expect(classesOf(body(<Mascot mascot="breaker" pose="far" />))).toEqual([
-      "Mascot",
-      "Mascot-stroke-ink",
-    ]);
     expect(body(<Mascot mascot="breaker" pose="calling" />)).toMatch(
       /class="Mascot-stroke-ink"[^>]* d="M4,34/,
     );

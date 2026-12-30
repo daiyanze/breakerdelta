@@ -1,0 +1,27 @@
+import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { buildClient } from "@bd/ui/build";
+import { SITE_PUBLIC } from "./files.ts";
+
+export async function writeAssets(dir: string): Promise<void> {
+  for (const name of ["client", "fonts", "icons"]) {
+    rmSync(join(dir, name), { recursive: true, force: true });
+  }
+  for (const file of await buildClient()) {
+    const path = join(dir, "client", file.path);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, file.body);
+  }
+  cpSync(join(SITE_PUBLIC, "fonts"), join(dir, "fonts"), { recursive: true });
+  cpSync(join(SITE_PUBLIC, "icons"), join(dir, "icons"), { recursive: true });
+}
+
+if (import.meta.main) {
+  const dir = process.argv[2];
+  if (dir === undefined) {
+    console.error("usage: bun write-assets.ts <dir>");
+    process.exit(2);
+  }
+  await writeAssets(resolve(dir));
+  console.log(`[static-site] wrote assets into ${resolve(dir)}`);
+}

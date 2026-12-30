@@ -86,7 +86,9 @@ describe("settings tab (#75)", () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     for (const key of Object.keys(DEFAULTS)) expect(html).toContain(`name="${key}"`);
-    expect(html).toContain('name="runIntervalMinutes" type="number" step="any" value="60"');
+    expect(html).toContain(
+      'name="runIntervalMinutes" type="number" inputmode="decimal" step="any" value="60"',
+    );
     expect(html).toContain("2026-12-05 09:00 UTC");
     expect(html).toContain("<code>waveThreshold</code>: 2 → 3");
   });

@@ -1,4 +1,7 @@
 import type { Language } from "@bd/contracts";
+
+export { LANGUAGE_NAMES, LOCAL_NAMES } from "@bd/static-site";
+
 import { zhHant } from "./strings-zh-hant.gen.ts";
 
 const en = {
@@ -6,7 +9,6 @@ const en = {
   "notFound.page": "Not found",
   "notFound.home": "Go to the docs' first page",
   "nav.label": "Main",
-  "nav.sections": "Sections",
   "language.menu": "Language: {language}",
   "theme.toDark": "Switch to dark mode",
   "theme.toLight": "Switch to light mode",
@@ -46,7 +48,6 @@ export const zh: Table = {
   "notFound.page": "找不到页面",
   "notFound.home": "去文档首页",
   "nav.label": "主导航",
-  "nav.sections": "栏目",
   "language.menu": "语言：{language}",
   "theme.toDark": "切换到深色模式",
   "theme.toLight": "切换到浅色模式",
@@ -83,7 +84,6 @@ const ja: Table = {
   "notFound.page": "見つかりません",
   "notFound.home": "ドキュメントの最初のページへ",
   "nav.label": "メイン",
-  "nav.sections": "セクション",
   "language.menu": "言語：{language}",
   "theme.toDark": "ダークモードに切り替える",
   "theme.toLight": "ライトモードに切り替える",
@@ -116,21 +116,6 @@ const ja: Table = {
 };
 
 export const STRINGS: { readonly [L in Language]: Table } = { en, zh, "zh-Hant": zhHant, ja };
-
-export const LANGUAGE_NAMES: { readonly [L in Language]: string } = {
-  en: "English",
-  zh: "简体中文",
-  "zh-Hant": "繁體中文",
-  ja: "日本語",
-};
-
-export const LOCAL_NAMES: {
-  readonly [L in Language]?: { readonly text: string; readonly reading?: string };
-} = {
-  zh: { text: "浪尖" },
-  "zh-Hant": { text: "浪尖" },
-  ja: { text: "波頭", reading: "なみがしら" },
-};
 
 export function t(
   lang: Language,

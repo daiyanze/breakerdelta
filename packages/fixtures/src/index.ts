@@ -6,17 +6,12 @@ import {
   COVERAGE_DAYS_MAX,
   COVERAGE_ECHOES_MAX,
   type Company,
-  CorrectionTopicsSchema,
   type Coverage,
-  DeskCorrectionsSchema,
-  DeskMailSchema,
-  type DeskQueries,
   DeskSettingsSchema,
   EditionListSchema,
   EditionSchema,
   type ReadQueries,
   ReportGuideSchema,
-  ScanLogSchema,
   SearchResultSchema,
   ShareCardDataSchema,
   type ShareCardKey,
@@ -176,27 +171,6 @@ function fixtureArchive(
   }
   if (shown === undefined || editions.length === 0) return null;
   return ArchiveSchema.parse({ days, day: shown, editions });
-}
-
-export function createFixtureDeskQueries(name: FixtureSetName = DEFAULT_FIXTURE_SET): DeskQueries {
-  const set = RAW_SETS[name];
-  return {
-    async settings() {
-      return DeskSettingsSchema.parse(set.deskSettings);
-    },
-    async correctionTopics() {
-      return CorrectionTopicsSchema.parse(set.deskCorrectionTopics);
-    },
-    async corrections() {
-      return DeskCorrectionsSchema.parse(set.deskCorrections);
-    },
-    async scanLog() {
-      return ScanLogSchema.parse(set.deskScanLog);
-    },
-    async mail() {
-      return DeskMailSchema.parse(set.deskMail);
-    },
-  };
 }
 
 function fixtureCoverage(

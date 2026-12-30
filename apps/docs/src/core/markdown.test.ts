@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { pathIn } from "@bd/static-site";
 import { PAGES } from "./content.gen.ts";
 import type { DocPage } from "./content.ts";
 import { createDocs } from "./docs.ts";
-import { pathIn } from "./languages.ts";
 import { markdownPath, pagePathOf } from "./markdown.ts";
 
 const page: DocPage = {

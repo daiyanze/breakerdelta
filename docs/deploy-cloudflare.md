@@ -191,7 +191,7 @@ the key itself never goes into the settings. For Groq, for example:
 
 The defaults also name `GEMINI_API_KEY` and `DEEPSEEK_API_KEY` (a paid
 fallback). To use other chains, set `assignProviders` and
-`summarizeProviders` in the desk's Settings tab (`/admin/settings`), for
+`summarizeProviders` in the desk's All settings page (`/admin/settings`), for
 example:
 
 ```json
@@ -205,7 +205,7 @@ not set is left out of its chain.
 The settings row stores every key, so a database seeded before a default
 changed keeps the old value (`docs/settings.md`, "A changed default"). An
 instance whose chains are empty, or whose providers all lack their secret,
-calls no model, and the desk says so on the Settings tab and on the setup
+calls no model, and the desk says so on the Models page and on the setup
 page (#451). Two ways to the default chains, without writing the settings
 row by hand:
 
@@ -217,7 +217,7 @@ row by hand:
   summaries" still empties both chains. Once the summarize chain can
   call a model, however it was set, the step counts as done and offers no
   preset over it.
-- **Settings tab**, "Use the default model chains": sets `assignProviders`
+- **Models page**, "Use the default model chains": sets `assignProviders`
   and `summarizeProviders` to the defaults of the deployed version. It tests no
   key, and it is audited and kept in the settings history like any other
   change.

@@ -67,6 +67,8 @@ bun run docs         # the docs site, locally (ADR 0028)
   rendered on the server only, values from `@bd/ui/tokens` as literals. A
   template holds no text of its own; the pipeline passes its entry of
   `apps/pipeline/src/core/mail-strings.ts`. Only `apps/pipeline` imports it.
+- `packages/static-site` - what the landing page and the docs share: languages,
+  static files, sitemap, robots and headers; `/local` serves and writes them.
 - `apps/pipeline` - the only writer. Ticker -> step runner -> steps. The step
   runner (`src/core/runner.ts`) records each step in `run_steps`, so a run
   resumes where it stopped; no Cloudflare Workflows.

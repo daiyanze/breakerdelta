@@ -7,15 +7,18 @@ site. Who may open it is configuration, one of four methods (ADR 0011):
 each method needs are listed in `apps/web/src/core/desk/config.ts`; a
 method missing one opens the desk to nobody. The site never writes: a
 password attempt and a sign-out go to the pipeline (`DeskActions`), which
-records each in `desk_audit`. The page is the desk's shell (#139, board
-24): a dark top bar (name, "the desk", who is signed in, the language
-switch, sign-out for the password method, back to the site) and five
-tabs, Settings, Topics, Corrections, Scans, Mail (the Verdicts tab went,
-ADR 0033). Settings holds "Who
-can open the desk": the four methods, the configured one picked, a help
-line that follows the method picked; picking saves nothing, the method is
-configuration. The other tabs show their title and sentence; their
-content comes with #140 and later issues. The language switch (English,
+records each in `desk_audit`. Every page has the same frame: the list of
+pages at the side, in the groups Content, Mail and Settings with Scans on
+top, and a bar with the language switch, the theme switch and, for the
+password method, sign-out. Who is signed in and the link back to the site
+are under the list. Each page has its own address, `/admin/<page>`
+(`DESK_PAGES` in `apps/web/src/core/pages/desk.tsx`); `/admin` is Scans, or
+first-run setup until it is finished, and an old `/admin?tab=...` leads to
+its page. A number beside a page counts what waits there: a scan that can be
+retried, echoes found not to belong, a model chain with no key. A page
+under Settings saves its own rows only. On a phone the list is a panel
+behind "Menu". `/admin/access` shows "Who can open the desk": the four
+methods, the configured one picked; picking saves nothing. The language switch (English,
 中文, 日本語) posts to `/admin/language`, which remembers the choice in the
 `bd_desk_lang` cookie on `/admin`; without it the browser's language
 decides.
@@ -26,8 +29,8 @@ this machine, which the default method lets in.
 **Correct looks like:**
 
 - From this machine, with the default method: 200, "Signed in as
-  this-machine", the five tabs, and "Only this machine, no sign-in" picked
-  under "Who can open the desk". `/admin?tab=topics` opens Topics.
+  this-machine", the list of pages with Scans marked; `/admin/access` has
+  "Only this machine, no sign-in" picked.
 - With `X-Forwarded-For` or `Forwarded` (a proxy in front of local mode):
   403, "The desk only opens on the computer it runs on."
 - With a `Host` other than `localhost`, `127.0.0.1` or `[::1]` (any port),
@@ -62,6 +65,6 @@ bun scripts/verify-local.ts down
 
 **Edges.** `get` cannot send headers or a form; the forwarded, cross-site
 and password cases are driven by `apps/web/test/desk.test.ts`; the shell,
-its language memory and the help line by `apps/web/test/desk-shell.test.ts`. Access and the proxy need a
+its language memory and the method picked by `apps/web/test/desk-shell.test.ts`. Access and the proxy need a
 real Access team or proxy; their tests use a generated key pair and set
 headers.

@@ -86,13 +86,6 @@ export interface MailStrings extends ConfirmStrings {
     categories: Record<string, string>;
   };
   desk: {
-    noticeTag: string;
-    correctionTag: string;
-    announceTag: string;
-    wrote: string;
-    should: string;
-    signoff: string;
-    footer: string;
     addedBy: string;
   };
 }
@@ -201,13 +194,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       },
     },
     desk: {
-      noticeTag: "A notice from the desk",
-      correctionTag: "Correction",
-      announceTag: "New at Breaker Delta",
-      wrote: "We wrote",
-      should: "It should say",
-      signoff: "The desk",
-      footer: "You get this because you subscribed at {site}.",
       addedBy:
         "{operator} at the desk of {site} added this address to the list on {date}. If you did not ask for this:",
     },
@@ -315,13 +301,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       },
     },
     desk: {
-      noticeTag: "编辑台通知",
-      correctionTag: "更正",
-      announceTag: "浪尖有新变化",
-      wrote: "我们原来写的是",
-      should: "应该是",
-      signoff: "编辑台",
-      footer: "你在 {site} 订阅了邮件，所以收到这封信。",
       addedBy: "{site} 编辑台的 {operator} 在 {date} 把这个地址加进了名单。如果不是你要求的：",
     },
   },
@@ -428,13 +407,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       },
     },
     desk: {
-      noticeTag: "編輯臺通知",
-      correctionTag: "更正",
-      announceTag: "浪尖有新變化",
-      wrote: "我們原來寫的是",
-      should: "應該是",
-      signoff: "編輯臺",
-      footer: "你在 {site} 訂閱了郵件，所以收到這封信。",
       addedBy: "{site} 編輯臺的 {operator} 在 {date} 把這個地址加進了名單。如果不是你要求的：",
     },
   },
@@ -541,13 +513,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       },
     },
     desk: {
-      noticeTag: "デスクからのお知らせ",
-      correctionTag: "訂正",
-      announceTag: "波頭からのご案内",
-      wrote: "誤",
-      should: "正",
-      signoff: "デスクより",
-      footer: "{site} でメールを購読されたため、このメールをお送りしています。",
       addedBy:
         "{site} のデスクの {operator} が {date} にこのアドレスをリストに追加しました。心当たりがない場合は：",
     },

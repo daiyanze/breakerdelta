@@ -7,7 +7,6 @@ export const zhHant: Table = {
   "notFound.page": "找不到頁面",
   "notFound.home": "去文件首頁",
   "nav.label": "主導航",
-  "nav.sections": "欄目",
   "language.menu": "語言：{language}",
   "theme.toDark": "切換到深色模式",
   "theme.toLight": "切換到淺色模式",

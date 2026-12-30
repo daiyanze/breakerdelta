@@ -137,11 +137,6 @@ describe("Chinese and Japanese pages", () => {
   test("body 16px at 1.75, the CJK headline sizes from the breakpoint, weight 900 and no tracking", () => {
     expect(value("--type-body-size")).toBe("var(--cjk-body-size)");
     expect(value("--type-body-line")).toBe("var(--cjk-body-line)");
-    for (const tier of ["lead", "second", "third"]) {
-      expect(value(`--headline-${tier}-base`)).toBe(`var(--cjk-${tier}-base)`);
-      expect(value(`--headline-${tier}-span`)).toBe(`var(--cjk-${tier}-span)`);
-      expect(value(`--headline-${tier}-phone-base`)).toBeUndefined();
-    }
     for (const style of ["headline-lead", "headline-2", "headline-3"]) {
       expect(value(`--type-${style}-weight`)).toBe("var(--cjk-headline-weight)");
     }
@@ -351,44 +346,6 @@ describe("page width and band spacing (moved from apps/web layout.test.ts)", () 
     for (const sel of [".Band[data-link]", ".Band[data-link] > .Band-body"]) {
       expect(decl(sel, false)).toEqual({});
     }
-  });
-
-  test("a band's illustration with a link (issue 124): heading, link, illustration on desktop, nothing moved on phones", () => {
-    const decl = (selector: string, wide: boolean) =>
-      Object.fromEntries(
-        rules
-          .filter(
-            (r) =>
-              r.layer === "patterns" &&
-              r.selector === selector &&
-              r.media.length === (wide ? 1 : 0),
-          )
-          .flatMap((r) => r.declarations),
-      );
-    const rail = ".Band[data-link] > .Band-rail[data-art]";
-    const band = ".Band[data-link]:has(> .Band-rail[data-art])";
-    expect(decl(rail, true)).toEqual({ display: "contents" });
-    expect(decl(`${rail} > .Band-heading`, true)).toEqual({ "grid-column": "1", "grid-row": "1" });
-    expect(decl(`${rail} > :not(.Band-heading)`, true)).toEqual({
-      "grid-column": "1",
-      "grid-row": "3",
-      "align-self": "start",
-    });
-    expect(decl(band, true)).toEqual({ "grid-template-rows": "auto auto 1fr" });
-    expect(decl(`${band} > .Band-body`, true)).toEqual({ "grid-row": "1 / span 3" });
-    expect(decl(".Band-link", true)["grid-row"]).toBe("2");
-    for (const sel of [rail, `${rail} > .Band-heading`, `${rail} > :not(.Band-heading)`, band]) {
-      expect(decl(sel, false)).toEqual({});
-    }
-  });
-
-  test("a highlighted band name sits on sun, in on-sun text, on every line", () => {
-    expect(Object.fromEntries(at(".Band-mark", false).declarations)).toEqual({
-      background: "var(--sun)",
-      color: "var(--on-sun)",
-      "box-shadow": "0 0 0 var(--space-1) var(--sun)",
-      "box-decoration-break": "clone",
-    });
   });
 
   test("no layout rule sets a fixed width that could overflow a phone", () => {

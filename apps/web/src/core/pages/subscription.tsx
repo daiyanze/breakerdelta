@@ -1,16 +1,13 @@
 /** @jsxImportSource dicranum */
 import type { Language } from "@bd/contracts";
 import { SubscriptionPrefs } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { JSX } from "dicranum/jsx-runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
 import { categoryName } from "./categories.ts";
-import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
-import { pageMasthead } from "./masthead.tsx";
-import { pageStrip } from "./strip.tsx";
+import { SitePage } from "./page.tsx";
 
 export const SUBSCRIPTION_PATH = "/subscription";
 export const SUBSCRIPTION_UNDO_PATH = "/subscription/undo";
@@ -62,98 +59,85 @@ export async function subscriptionPage(
   });
   return {
     document: (
-      <Document
-        sheet
-        lang={ctx.lang}
-        skip={t("skip.main")}
+      <SitePage
+        ctx={ctx}
+        meta={meta}
+        edition={edition}
         title={`${title} · ${meta.siteName}`}
-        head={languages.head}
-        data={languages.data}
+        languages={languages}
       >
-        {pageMasthead({
-          lang: ctx.lang,
-          site: meta,
-          here: ctx.url.origin,
-          current: null,
-          name: meta.siteName,
-          strip: pageStrip(ctx, meta, edition, languages.menu),
-        })}
-        <main class="page" id={MAIN_ID} tabindex={-1}>
-          <SubscriptionPrefs
-            id="prefs"
-            title={title}
-            notice={{
-              text: t("prefs.notice", {
-                changed: t(
-                  prefs.reports.daily && prefs.reports.weekly
-                    ? "prefs.changed.both"
-                    : prefs.edition === "daily"
-                      ? "prefs.changed.daily"
-                      : "prefs.changed.weekly",
-                ),
-                next: t(`prefs.next.${prefs.next}`, { ...time, day }),
-              }),
-              undo: {
-                action: pathIn(SUBSCRIPTION_UNDO_PATH, ctx.lang, meta),
-                text: t("prefs.undo"),
-                fields,
+        <SubscriptionPrefs
+          id="prefs"
+          title={title}
+          notice={{
+            text: t("prefs.notice", {
+              changed: t(
+                prefs.reports.daily && prefs.reports.weekly
+                  ? "prefs.changed.both"
+                  : prefs.edition === "daily"
+                    ? "prefs.changed.daily"
+                    : "prefs.changed.weekly",
+              ),
+              next: t(`prefs.next.${prefs.next}`, { ...time, day }),
+            }),
+            undo: {
+              action: pathIn(SUBSCRIPTION_UNDO_PATH, ctx.lang, meta),
+              text: t("prefs.undo"),
+              fields,
+            },
+          }}
+          heading={t("prefs.heading")}
+          note={t("prefs.for", { address: prefs.address })}
+          form={{ action: pathIn(SUBSCRIPTION_PATH, ctx.lang, meta), fields }}
+          editions={{
+            legend: t("prefs.reports"),
+            options: [
+              {
+                value: "daily",
+                title: t("prefs.daily"),
+                text: t("prefs.daily.text", time),
+                paper: paper("daily"),
               },
-            }}
-            heading={t("prefs.heading")}
-            note={t("prefs.for", { address: prefs.address })}
-            form={{ action: pathIn(SUBSCRIPTION_PATH, ctx.lang, meta), fields }}
-            editions={{
-              legend: t("prefs.reports"),
-              options: [
-                {
-                  value: "daily",
-                  title: t("prefs.daily"),
-                  text: t("prefs.daily.text", time),
-                  paper: paper("daily"),
-                },
-                {
-                  value: "weekly",
-                  title: t("prefs.weekly", { day }),
-                  text: t("prefs.weekly.text", time),
-                  paper: paper("weekly"),
-                },
-                {
-                  value: "monthly",
-                  title: t("prefs.monthly"),
-                  text: t("prefs.monthly.text", time),
-                  paper: paper("monthly"),
-                },
-              ],
-              chosen: (["daily", "weekly", "monthly"] as const).filter((r) => prefs.reports[r]),
-              hint: t("prefs.reports.hint"),
-              stamp: t("footer.stamp"),
-            }}
-            alerts={{
-              legend: t("prefs.alerts"),
-              hint: t("prefs.alerts.hint"),
-              categories: prefs.categories.map((key) => ({
-                value: key,
-                title: categoryName(key, t),
-              })),
-              chosen: prefs.follows.categories,
-              topicsLegend: t("prefs.alerts.waves"),
-              topics: followed,
-              noTopics: t("prefs.alerts.none"),
-            }}
-            language={{
-              label: t("prefs.language"),
-              options: (Object.keys(LANGUAGE_NAMES) as Language[])
-                .filter((l) => meta.languages.includes(l) || l === prefs.language)
-                .map((l) => ({ value: l, text: LANGUAGE_NAMES[l], lang: l })),
-              chosen: prefs.language,
-            }}
-            save={t("prefs.save")}
-            footnote={t("prefs.footnote")}
-            mascot={{ mascot: "breaker", pose: "standing" }}
-          />
-        </main>
-        {siteFooter(ctx, meta, edition)}
-      </Document>
+              {
+                value: "weekly",
+                title: t("prefs.weekly", { day }),
+                text: t("prefs.weekly.text", time),
+                paper: paper("weekly"),
+              },
+              {
+                value: "monthly",
+                title: t("prefs.monthly"),
+                text: t("prefs.monthly.text", time),
+                paper: paper("monthly"),
+              },
+            ],
+            chosen: (["daily", "weekly", "monthly"] as const).filter((r) => prefs.reports[r]),
+            hint: t("prefs.reports.hint"),
+            stamp: t("footer.stamp"),
+          }}
+          alerts={{
+            legend: t("prefs.alerts"),
+            hint: t("prefs.alerts.hint"),
+            categories: prefs.categories.map((key) => ({
+              value: key,
+              title: categoryName(key, t),
+            })),
+            chosen: prefs.follows.categories,
+            topicsLegend: t("prefs.alerts.waves"),
+            topics: followed,
+            noTopics: t("prefs.alerts.none"),
+          }}
+          language={{
+            label: t("prefs.language"),
+            options: (Object.keys(LANGUAGE_NAMES) as Language[])
+              .filter((l) => meta.languages.includes(l) || l === prefs.language)
+              .map((l) => ({ value: l, text: LANGUAGE_NAMES[l], lang: l })),
+            chosen: prefs.language,
+          }}
+          save={t("prefs.save")}
+          footnote={t("prefs.footnote")}
+        />
+      </SitePage>
     ),
     headers: HEADERS,
   };
