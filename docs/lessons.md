@@ -327,7 +327,7 @@ Each rule applies only within its scope.
 
 ## L34 Open every baseline that is new or moved before committing it
 
-- **Date:** 2026-11-30. **Status:** active.
+- **Date:** 2026-11-30. **Status:** retired 2026-12-30: the baselines and their job are gone.
 - **What happened:** #305 (issue #133) committed 264 new screenshot
   baselines after its writer opened four of them. The `long` state's desktop
   shot showed the title split in the middle of a word ("internationalis /

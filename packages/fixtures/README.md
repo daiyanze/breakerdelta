@@ -42,8 +42,8 @@ cd apps/web && bun run dev -- --var READ_SOURCE:fixtures
 
 ## Contract checks
 
-`@bd/fixtures/contract` exports `readContractChecks(queries, probes)` and
-`deskContractChecks(queries)`. `contract.test.ts` runs them on every set,
+`@bd/fixtures/contract` exports `readContractChecks(queries, probes)`.
+`contract.test.ts` runs them on every set,
 validates every file, and checks the cases from #162. The edition checks
 also hold an edition's `seaState` to the design's rule (`seaStateFor`,
 #109): four or more formed today is choppy, two or three moderate,

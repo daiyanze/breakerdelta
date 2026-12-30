@@ -1,17 +1,11 @@
 import {
   ArchiveSchema,
-  CorrectionTopicsSchema,
   CoverageSchema,
-  DeskCorrectionsSchema,
-  DeskMailSchema,
-  type DeskQueries,
-  DeskSettingsSchema,
   EditionListSchema,
   EditionSchema,
   type ReadQueries,
   ReportKindSchema,
   ReportSchema,
-  ScanLogSchema,
   SearchResultSchema,
   ShareCardDataSchema,
   type ShareCardKey,
@@ -255,20 +249,6 @@ export function readContractChecks(q: ReadQueries, probes: ReadProbes): Contract
     });
   }
   return checks;
-}
-
-export function deskContractChecks(q: DeskQueries): ContractCheck[] {
-  return [
-    { name: "desk.settings()", schema: DeskSettingsSchema, run: () => q.settings() },
-    {
-      name: "desk.correctionTopics()",
-      schema: CorrectionTopicsSchema,
-      run: () => q.correctionTopics(),
-    },
-    { name: "desk.corrections()", schema: DeskCorrectionsSchema, run: () => q.corrections() },
-    { name: "desk.scanLog()", schema: ScanLogSchema, run: () => q.scanLog() },
-    { name: "desk.mail()", schema: DeskMailSchema, run: () => q.mail() },
-  ];
 }
 
 export function fixtureProbes(name: FixtureSetName): ReadProbes {
