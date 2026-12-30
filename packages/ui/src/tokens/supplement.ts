@@ -336,31 +336,19 @@ export const VARS = {
     wordmarkTracking: "-0.04em",
     subSize: "22px",
     measure: "980px",
-    controlWeight: "500",
+    wide: "1100px",
     number: "110px",
+    count: "140px",
+    lines: "420px",
   },
-  "desk-mail": {
-    measure: "1100px",
-    frame: "3px",
-    form: "560px",
-    preview: "400px",
-    count: "44px",
-    field: "320px",
-  },
-  "desk-sign-in": {
-    rail: "200px",
-    art: "170px",
-    column: "460px",
-    title: "64px",
-  },
-  "desk-setup": {
+  "desk-welcome": {
     rail: "240px",
     art: "220px",
     column: "760px",
+    title: "64px",
+  },
+  "desk-setup": {
     marker: "40px",
-    stepSize: "30px",
-    stepWeight: "800",
-    stepLine: "1.15",
   },
   about: {
     panelBorder: "2px",

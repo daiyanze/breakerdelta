@@ -1,11 +1,17 @@
 /// <reference path="./css.d.ts" />
 import base from "dicranum/shapes/base.css" with { type: "text" };
 import button from "dicranum/shapes/button.css" with { type: "text" };
+import card from "dicranum/shapes/card.css" with { type: "text" };
 import chart from "dicranum/shapes/chart.css" with { type: "text" };
 import chips from "dicranum/shapes/chips.css" with { type: "text" };
+import choice from "dicranum/shapes/choice.css" with { type: "text" };
 import combo from "dicranum/shapes/combo.css" with { type: "text" };
 import date from "dicranum/shapes/date.css" with { type: "text" };
 import field from "dicranum/shapes/field.css" with { type: "text" };
+import form from "dicranum/shapes/form.css" with { type: "text" };
+import item from "dicranum/shapes/item.css" with { type: "text" };
+import notice from "dicranum/shapes/notice.css" with { type: "text" };
+import page from "dicranum/shapes/page.css" with { type: "text" };
 import table from "dicranum/shapes/table.css" with { type: "text" };
 import tabs from "dicranum/shapes/tabs.css" with { type: "text" };
 import newspaper from "dicranum/themes/newspaper.css" with { type: "text" };
@@ -20,6 +26,12 @@ export const DICRANUM_SHAPES = {
   table,
   button,
   tabs,
+  page,
+  card,
+  item,
+  notice,
+  form,
+  choice,
 } as const;
 
 const ours = `

@@ -1,4 +1,5 @@
 /** @jsxImportSource dicranum */
+import { PageHead } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import DeskTabsList from "./DeskTabs.island.tsx";
 
@@ -42,16 +43,15 @@ export function DeskTabs(props: DeskTabsProps): JSX.Element {
       />
       {props.tabs.map((t) => (
         <section
-          class={t.wide === true ? "DeskTabs-panel DeskTabs-wide" : "DeskTabs-panel"}
+          class={t.wide === true ? "DeskTabs-panel DeskTabs-wide stack" : "DeskTabs-panel stack"}
           role="tabpanel"
           id={panelId(t.id)}
           aria-labelledby={tabId(t.id)}
           hidden={t.id !== selected}
         >
-          <div class="DeskTabs-head">
-            <h1 class="DeskTabs-title">{t.title}</h1>
-            {t.note === undefined ? null : <p class="DeskTabs-note">{t.note}</p>}
-          </div>
+          <PageHead title={t.title} tabTitle={false}>
+            {t.note}
+          </PageHead>
           {t.content ?? null}
         </section>
       ))}

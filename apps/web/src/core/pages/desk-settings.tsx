@@ -2,11 +2,12 @@
 
 import type { Language } from "@bd/contracts";
 import type { DeskSettingIssue, DeskSettingsView } from "@bd/ports";
-import { Band } from "@bd/ui/patterns";
+import { DeskPart, DeskRow, type DeskRowControl } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import { Button } from "dicranum";
+import { Alert, Button, Item, List, PageHead } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { type Translate, translator } from "../strings/index.ts";
+import { hidden, lines, NoticeLine } from "./desk-form.tsx";
 import { siteHead } from "./head.tsx";
 
 export const DESK_SETTINGS_PATH = "/admin/settings";
@@ -97,59 +98,19 @@ function when(iso: string): string {
   return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 }
 
-function field(key: string, value: unknown, text: string, invalid: boolean): JSX.Element {
-  const described = invalid ? `${key}-issue` : undefined;
+function control(key: string, value: unknown, text: string, invalid: boolean): DeskRowControl {
   const kind = kindOf(value);
+  const own = { name: key, value: text, invalid };
   if (kind === "boolean") {
-    return (
-      <select id={key} name={key} aria-invalid={invalid} aria-describedby={described}>
-        <option value="true" selected={text === "true"}>
-          true
-        </option>
-        <option value="false" selected={text !== "true"}>
-          false
-        </option>
-      </select>
-    );
+    return {
+      ...own,
+      kind: "select",
+      value: text === "true" ? "true" : "false",
+      options: ["true", "false"].map((v) => ({ value: v, label: v })),
+    };
   }
-  if (kind === "json") {
-    return (
-      <textarea
-        id={key}
-        name={key}
-        rows={2}
-        spellcheck="false"
-        aria-invalid={invalid}
-        aria-describedby={described}
-      >
-        {text}
-      </textarea>
-    );
-  }
-  if (kind === "number") {
-    return (
-      <input
-        id={key}
-        name={key}
-        type="number"
-        step="any"
-        value={text}
-        aria-invalid={invalid}
-        aria-describedby={described}
-      />
-    );
-  }
-  return (
-    <input
-      id={key}
-      name={key}
-      type="text"
-      value={text}
-      spellcheck="false"
-      aria-invalid={invalid}
-      aria-describedby={described}
-    />
-  );
+  if (kind === "number") return { ...own, kind, step: "any" };
+  return { ...own, kind: kind === "json" ? "lines" : "text" };
 }
 
 const NOTICES = {
@@ -176,73 +137,84 @@ export function deskSettingsPage(lang: Language, props: SettingsPageProps): JSX.
       head={siteHead()}
     >
       <main class="page" id={MAIN_ID} tabindex={-1}>
-        <Band id="settings" name={t("desk.settings")} note={t("desk.settings.intro")}>
-          {notice === null ? null : (
-            <p role={notice === "saved" || notice === "unchanged" ? "status" : "alert"}>
-              {t(NOTICES[notice])}
-            </p>
-          )}
+        <div class="DeskTabs DeskTabs-wide">
+          <PageHead
+            title={t("desk.settings")}
+            tabTitle={false}
+            back={{ href: "/admin", label: t("desk.name") }}
+          >
+            {t("desk.settings.intro")}
+          </PageHead>
+          <NoticeLine
+            notice={
+              notice === null
+                ? undefined
+                : {
+                    text: t(NOTICES[notice]),
+                    alert: notice !== "saved" && notice !== "unchanged",
+                  }
+            }
+          />
           {whole.map((issue) => (
-            <p role="alert">{issueText(t, issue)}</p>
+            <Alert tone="bad">{issueText(t, issue)}</Alert>
           ))}
-          <p>
-            {view.updatedAt === null
-              ? t("desk.settings.defaults")
-              : t("desk.settings.updated", { time: when(view.updatedAt) })}
-          </p>
-          <form method="post" action={DESK_SETTINGS_PATH}>
-            <input type="hidden" name={SETTINGS_VERSION_FIELD} value={view.version} />
-            <p>{t("desk.settings.list")}</p>
-            {Object.entries(view.current).map(([key, value]) => {
-              const own = issues.get(key) ?? [];
-              const text = props.submitted?.[key] ?? shown(value);
-              return (
-                <p>
-                  <label for={key}>
-                    <code>{key}</code>
-                  </label>{" "}
-                  {field(key, value, text, own.length > 0)}
-                  {own.length > 0 ? (
-                    <>
-                      {" "}
-                      <span id={`${key}-issue`} role="alert">
-                        {own.map((issue) => issueText(t, issue)).join(" ")}
-                      </span>
-                    </>
-                  ) : null}
-                </p>
-              );
-            })}
-            <Button type="submit" kind="main">
-              {t("desk.settings.save")}
-            </Button>
-          </form>
-        </Band>
-        <Band id="settings-history" name={t("desk.settings.history")}>
-          {view.history.length === 0 ? (
-            <p>{t("desk.settings.none")}</p>
-          ) : (
-            <ol>
-              {view.history.map((entry) => (
-                <li>
-                  <time datetime={entry.changedAt}>{when(entry.changedAt)}</time>
-                  <ul>
-                    {entry.changes.map((change) => (
-                      <li>
-                        <code>{change.key}</code>: {shown(change.from)} → {shown(change.to)}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Band>
-        <p>
-          <Button href="/admin" size="small">
-            {t("desk.name")}
-          </Button>
-        </p>
+          <DeskPart
+            id="settings"
+            note={lines([
+              view.updatedAt === null
+                ? t("desk.settings.defaults")
+                : t("desk.settings.updated", { time: when(view.updatedAt) }),
+              t("desk.settings.list"),
+            ])}
+          >
+            <form class="stack" method="post" action={DESK_SETTINGS_PATH}>
+              {hidden({ [SETTINGS_VERSION_FIELD]: view.version })}
+              <List>
+                {Object.entries(view.current).map(([key, value]) => {
+                  const own = issues.get(key) ?? [];
+                  const text = props.submitted?.[key] ?? shown(value);
+                  return (
+                    <DeskRow
+                      id={`set-${key}`}
+                      label={key}
+                      {...(own.length === 0
+                        ? {}
+                        : { help: own.map((issue) => issueText(t, issue)).join(" ") })}
+                      controls={[control(key, value, text, own.length > 0)]}
+                    />
+                  );
+                })}
+              </List>
+              <div class="form-foot">
+                <Button type="submit" kind="main">
+                  {t("desk.settings.save")}
+                </Button>
+              </div>
+            </form>
+          </DeskPart>
+          <DeskPart
+            id="settings-history"
+            title={t("desk.settings.history")}
+            {...(view.history.length === 0 ? { note: t("desk.settings.none") } : {})}
+          >
+            {view.history.length === 0 ? null : (
+              <List>
+                {view.history.map((entry) => (
+                  <Item
+                    title={<time datetime={entry.changedAt}>{when(entry.changedAt)}</time>}
+                    note={lines(
+                      entry.changes.map((change) => (
+                        <>
+                          <code>{change.key}</code>: {shown(change.from)} → {shown(change.to)}
+                        </>
+                      )),
+                    )}
+                  />
+                ))}
+              </List>
+            )}
+          </DeskPart>
+        </div>
       </main>
     </Document>
   );

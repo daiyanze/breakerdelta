@@ -29,7 +29,7 @@ describe("the Mail tab's domain check (issue 156, review)", () => {
       ja: ["送信サービス", "セレクター", "送信サービスから受け取る公開鍵"],
     } as const;
     for (const lang of ["en", "zh", "ja"] as const) {
-      const text = domainLines(translator(lang), check, "UTC")
+      const text = domainLines(translator(lang), check)
         .map((l) => l.text)
         .join("\n");
       expect(text).not.toMatch(/\{(service|selector|key)\}/);

@@ -29,7 +29,7 @@ const tabs = (html: string) =>
   }));
 
 const panels = (html: string) =>
-  [...html.matchAll(/<section class="DeskTabs-panel" role="tabpanel"([^>]*)>/g)].map(
+  [...html.matchAll(/<section class="DeskTabs-panel stack" role="tabpanel"([^>]*)>/g)].map(
     ([, attributes = ""]) => ({
       id: /id="([^"]*)"/.exec(attributes)?.[1],
       hidden: attributes.includes(" hidden"),
@@ -69,7 +69,7 @@ describe("the desk's tabs (issue 139)", () => {
       { id: "DeskTabs-panel-scans", hidden: true },
     ]);
     expect(html).toContain('aria-labelledby="DeskTabs-tab-topics"');
-    expect(html).toContain('<h1 class="DeskTabs-title">Fix a topic</h1>');
+    expect(html).toContain("<h1>Fix a topic</h1>");
   });
 
   test("a selected id that names no tab opens the first", () => {
@@ -86,9 +86,7 @@ describe("the desk's tabs (issue 139)", () => {
         tabs={[{ id: "a", label: "A", href: "?tab=a", title: "T", note: "N", content: <p>C</p> }]}
       />,
     );
-    expect(html).toContain(
-      '<div class="DeskTabs-head"><h1 class="DeskTabs-title">T</h1><p class="DeskTabs-note">N</p></div><p>C</p></section>',
-    );
+    expect(html).toContain("<h1>T</h1><p>N</p></div></header><p>C</p></section>");
   });
 
   test("arrow keys move round the row; Home and End go to its ends; other keys do nothing", () => {

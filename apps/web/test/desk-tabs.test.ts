@@ -289,7 +289,9 @@ describe("desk tabs (#140)", () => {
   test("Traditional Chinese can be turned on in the languages row (ADR 0032)", async () => {
     const { actions, calls } = fakeActions();
     const html = await (await site(actions)("/admin")).text();
-    expect(html).toContain('name="languages" value="zh-Hant"');
+    expect(html).toContain(
+      'value="zh-Hant" type="checkbox" id="set-languages-0-1" name="languages"',
+    );
     const res = await site(actions)(
       "/admin/tab/settings",
       post({ version: "v1", languages: ["zh", "zh-Hant", "ja"] }),
@@ -492,8 +494,8 @@ describe("desk tabs (#140)", () => {
     expect(html).toContain("It only records for now");
     expect(html).toContain("More than half of this topic");
     expect(html).toContain("A cooking &lt;show>");
-    expect(html).toContain('name="echo" value="x1"');
-    expect(html).not.toContain('name="echo" value="x2"');
+    expect(html).toMatch(/value="x1"[^>]* name="echo"/);
+    expect(html).not.toMatch(/value="x2"[^>]* name="echo"/);
     const res = await go("/admin/tab/restore", post({ topic: "t1", echo: ["x1"] }));
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toBe("/admin?tab=topics&done=restored");

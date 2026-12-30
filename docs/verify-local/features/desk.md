@@ -12,8 +12,8 @@ records each in `desk_audit`. The page is the desk's shell (#139, board
 switch, sign-out for the password method, back to the site) and five
 tabs, Settings, Topics, Corrections, Scans, Mail (the Verdicts tab went,
 ADR 0033). Settings holds "Who
-can open the desk": the four methods, the configured one picked, a help
-line that follows the method picked; picking saves nothing, the method is
+can open the desk": the four methods, each with its help line, the
+configured one picked; picking saves nothing, the method is
 configuration. The other tabs show their title and sentence; their
 content comes with #140 and later issues. The language switch (English,
 中文, 日本語) posts to `/admin/language`, which remembers the choice in the
@@ -62,6 +62,6 @@ bun scripts/verify-local.ts down
 
 **Edges.** `get` cannot send headers or a form; the forwarded, cross-site
 and password cases are driven by `apps/web/test/desk.test.ts`; the shell,
-its language memory and the help line by `apps/web/test/desk-shell.test.ts`. Access and the proxy need a
+its language memory and the method picked by `apps/web/test/desk-shell.test.ts`. Access and the proxy need a
 real Access team or proxy; their tests use a generated key pair and set
 headers.

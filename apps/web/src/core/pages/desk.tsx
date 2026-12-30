@@ -3,7 +3,7 @@ import { type Language, LanguageSchema } from "@bd/contracts";
 import type { DeskSignInMethod, DeskTopic } from "@bd/ports";
 import {
   DeskBar,
-  DeskSetting,
+  DeskPart,
   DeskSignIn,
   type DeskSignInProps,
   type DeskSignInText,
@@ -12,6 +12,7 @@ import {
 } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
+import { RadioGroup, signal } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { LANGUAGE_NAMES, STRINGS, type StringKey, translator } from "../strings/index.ts";
 import { type MailPanel, mailTab } from "./desk-mail.tsx";
@@ -107,13 +108,15 @@ export function deskPage(lang: Language, view: DeskView): JSX.Element {
       ...(wide === true ? { wide } : {}),
     }) satisfies DeskTab;
   const signIn = (
-    <DeskSetting
-      id="desk-sign-in"
-      label={t("desk.acL")}
-      note={t("desk.acH")}
-      value={view.method}
-      options={METHODS.map((m) => ({ value: m.method, label: t(m.name), help: t(m.help) }))}
-    />
+    <DeskPart id="desk-sign-in-part" title={t("desk.acL")} note={t("desk.acH")}>
+      <RadioGroup
+        id="desk-sign-in"
+        label={t("desk.acL")}
+        hideLabel
+        value={signal<string>(view.method)}
+        options={METHODS.map((m) => ({ value: m.method, label: t(m.name), hint: t(m.help) }))}
+      />
+    </DeskPart>
   );
   const data = view.data ?? null;
   const selected = view.tab ?? "settings";

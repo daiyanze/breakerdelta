@@ -7,17 +7,12 @@ import consentBar from "../patterns/ConsentBar/ConsentBar.css" with { type: "tex
 import dataDesk from "../patterns/DataDesk/DataDesk.css" with { type: "text" };
 import dataLinks from "../patterns/DataLinks/DataLinks.css" with { type: "text" };
 import deskBar from "../patterns/DeskBar/DeskBar.css" with { type: "text" };
-import deskField from "../patterns/DeskField/DeskField.css" with { type: "text" };
 import deskFind from "../patterns/DeskFind/DeskFind.css" with { type: "text" };
-import deskList from "../patterns/DeskList/DeskList.css" with { type: "text" };
-import deskMail from "../patterns/DeskMail/DeskMail.css" with { type: "text" };
-import deskPreview from "../patterns/DeskPreview/DeskPreview.css" with { type: "text" };
-import deskRow from "../patterns/DeskRow/DeskRow.css" with { type: "text" };
-import deskSetting from "../patterns/DeskSetting/DeskSetting.css" with { type: "text" };
+import deskPart from "../patterns/DeskPart/DeskPart.css" with { type: "text" };
 import deskSetup from "../patterns/DeskSetup/DeskSetup.css" with { type: "text" };
-import deskSignIn from "../patterns/DeskSignIn/DeskSignIn.css" with { type: "text" };
 import deskTable from "../patterns/DeskTable/DeskTable.css" with { type: "text" };
 import deskTabs from "../patterns/DeskTabs/DeskTabs.css" with { type: "text" };
+import deskWelcome from "../patterns/DeskWelcome/DeskWelcome.css" with { type: "text" };
 import docsPage from "../patterns/DocsPage/DocsPage.css" with { type: "text" };
 import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
@@ -143,16 +138,11 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/WavePeek/WavePeek.css", layer: "patterns", text: wavePeek },
   { path: "patterns/DeskBar/DeskBar.css", layer: "patterns", text: deskBar },
   { path: "patterns/DeskTabs/DeskTabs.css", layer: "patterns", text: deskTabs },
-  { path: "patterns/DeskSetting/DeskSetting.css", layer: "patterns", text: deskSetting },
-  { path: "patterns/DeskMail/DeskMail.css", layer: "patterns", text: deskMail },
+  { path: "patterns/DeskPart/DeskPart.css", layer: "patterns", text: deskPart },
+  { path: "patterns/DeskWelcome/DeskWelcome.css", layer: "patterns", text: deskWelcome },
   { path: "patterns/DeskSetup/DeskSetup.css", layer: "patterns", text: deskSetup },
-  { path: "patterns/DeskSignIn/DeskSignIn.css", layer: "patterns", text: deskSignIn },
-  { path: "patterns/DeskRow/DeskRow.css", layer: "patterns", text: deskRow },
-  { path: "patterns/DeskField/DeskField.css", layer: "patterns", text: deskField },
   { path: "patterns/DeskFind/DeskFind.css", layer: "patterns", text: deskFind },
   { path: "patterns/DeskTable/DeskTable.css", layer: "patterns", text: deskTable },
-  { path: "patterns/DeskList/DeskList.css", layer: "patterns", text: deskList },
-  { path: "patterns/DeskPreview/DeskPreview.css", layer: "patterns", text: deskPreview },
 ];
 
 export function uiCss(): string {
