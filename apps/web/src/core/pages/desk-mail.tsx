@@ -10,9 +10,19 @@ import { dicranumWords } from "./dicranum-words.ts";
 
 export const MAIL_PATH = "/admin/tab/mail";
 export const MAIL_EDITION_PATH = "/admin/mail/edition";
-const BACK = "/admin?tab=mail";
 
-export type MailBlock = "nx" | "dl" | "sb" | "ad";
+export const MAIL_PAGES = {
+  mail: "nx",
+  delivery: "dl",
+  sends: "rs",
+  subscribers: "sb",
+  people: "ad",
+} as const satisfies Record<string, MailBlock>;
+export type MailPage = keyof typeof MAIL_PAGES;
+
+export const isMailPage = (s: string): s is MailPage => Object.hasOwn(MAIL_PAGES, s);
+
+export type MailBlock = "nx" | "dl" | "rs" | "sb" | "ad";
 
 export interface MailState {
   notice?: DeskNotice & { block: MailBlock };
@@ -197,7 +207,7 @@ function Next({ t, lang, view, state }: Block): JSX.Element {
     </form>
   );
   return (
-    <DeskPart id="mail-next" title={t("mail.nx")} note={t("mail.nxd")}>
+    <DeskPart id="mail-next">
       {notice(state, "nx")}
       <Alert
         {...(next.held ? { tone: "warn" as const } : {})}
@@ -211,7 +221,7 @@ function Next({ t, lang, view, state }: Block): JSX.Element {
                 {hidden({ lang })}
                 <Button type="submit">{t("mail.pv")}</Button>
               </form>
-              <Button href={`${BACK}&ask=test`}>{t("mail.ts")}</Button>
+              <Button href="/admin/mail?ask=test">{t("mail.ts")}</Button>
               {next.held ? post("release", t("mail.release")) : post("hold", t("mail.hold"))}
             </>
           ) : undefined
@@ -231,7 +241,7 @@ function Next({ t, lang, view, state }: Block): JSX.Element {
           />
           <div class="form-foot">
             <Button type="submit">{t("mail.testGo")}</Button>
-            <Button href={BACK}>{t("mail.cancel")}</Button>
+            <Button href="/admin/mail">{t("mail.cancel")}</Button>
           </div>
         </form>
       ) : null}
@@ -245,7 +255,7 @@ function Delivery({ t, view, state }: Block): JSX.Element {
   const { smtp } = delivery;
   const domain = state.domain;
   return (
-    <DeskPart id="mail-delivery" title={t("mail.dl")} note={t("mail.dld")}>
+    <DeskPart id="mail-delivery">
       {notice(state, "dl")}
       <form class="stack" method="post" action={`${MAIL_PATH}/delivery`}>
         {hidden({ version: delivery.version })}
@@ -322,7 +332,6 @@ function Delivery({ t, view, state }: Block): JSX.Element {
         </div>
         <DeskPart
           id="mail-domain"
-          level={3}
           title={t("mail.dc")}
           {...(domain?.kind === "checked" || domain?.kind === "failed"
             ? { note: t("mail.chk", { time: clock(domain.at, delivery.timeZone) }) }
@@ -350,7 +359,7 @@ function Delivery({ t, view, state }: Block): JSX.Element {
 
 function Sends({ t, lang, view }: Block): JSX.Element {
   return (
-    <DeskPart id="mail-sends" title={t("mail.rs")} note={t("mail.rsd")}>
+    <DeskPart id="mail-sends">
       <DeskTable
         id="sends"
         label={t("mail.rs")}
@@ -401,7 +410,7 @@ function Person({ t, lang, view, person }: Block & { person: DeskMailPerson }): 
 function Subscribers(props: Block): JSX.Element {
   const { t, view, state } = props;
   return (
-    <DeskPart id="mail-subscribers" title={t("mail.sb")} note={t("mail.sbd")}>
+    <DeskPart id="mail-subscribers">
       <div class="cards">
         <StatCard value={count(view.counts.morning)} label={t("mail.c1")} />
         <StatCard value={count(view.counts.weekly)} label={t("mail.c2")} />
@@ -443,7 +452,7 @@ function Subscribers(props: Block): JSX.Element {
                 <Button type="submit" kind="danger">
                   {t("mail.deleteYes")}
                 </Button>
-                <Button href={BACK}>{t("mail.cancel")}</Button>
+                <Button href="/admin/subscribers">{t("mail.cancel")}</Button>
               </>
             }
           />
@@ -460,7 +469,7 @@ function Subscribers(props: Block): JSX.Element {
 
 function Add({ t, view, state }: Block): JSX.Element {
   return (
-    <DeskPart id="mail-add" title={t("mail.ad")} note={t("mail.add")}>
+    <DeskPart id="mail-add">
       {notice(state, "ad")}
       {(state.add?.lists ?? []).map((l) => (
         <Alert title={l.label}>{lines(l.items)}</Alert>
@@ -497,16 +506,24 @@ function Add({ t, view, state }: Block): JSX.Element {
   );
 }
 
-export function mailTab(t: Translate, lang: Language, panel: MailPanel): JSX.Element {
-  const block = { t, lang, ...panel };
+const BLOCKS: Record<MailPage, (block: Block) => JSX.Element> = {
+  mail: Next,
+  delivery: Delivery,
+  sends: Sends,
+  subscribers: Subscribers,
+  people: Add,
+};
+
+export function mailTab(
+  t: Translate,
+  lang: Language,
+  panel: MailPanel,
+  page: MailPage,
+): JSX.Element {
   return (
     <>
       {panel.view.available ? null : <Alert tone="bad">{t("mail.unavailable")}</Alert>}
-      <Next {...block} />
-      <Delivery {...block} />
-      <Sends {...block} />
-      <Subscribers {...block} />
-      <Add {...block} />
+      {BLOCKS[page]({ t, lang, ...panel })}
     </>
   );
 }

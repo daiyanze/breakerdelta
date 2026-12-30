@@ -30,7 +30,7 @@ There is no password reset by email: the password is where you set it.
 
 ## First-run setup
 
-Until setup is finished, the desk shows five steps instead of its tabs.
+Until setup is finished, the desk shows five steps instead of its pages.
 Nothing is published before the first scan ends, and every choice can be
 changed later in Settings.
 
@@ -49,19 +49,26 @@ changed later in Settings.
 5. **Run the first scan**: it takes a few minutes. When it ends, the front
    page is live.
 
+## Finding your way
+
+The list at the side names every page, in three groups: Content, Mail and
+Settings, with Scans on top. A number beside a page is how many things wait
+there. On a phone the list opens with "Menu".
+
 ## Settings
 
-Every setting in one form, saved with "Save settings". A saved change
+Each page under Settings saves its own rows; "All settings" has every
+setting in one form, and the history of changes. A saved change
 applies from the next run, and every change is kept in the history. A
 value outside a setting's range is refused, with the reason beside it.
 [Settings](settings.md) lists what each one does.
 
-The same tab has each source group's switch and minimum interval: a group
+The Source groups page has each group's switch and minimum interval: a group
 switched off is not fetched, and a group is fetched no more often than its
 interval. Adding a new group is a change to the code, in
 `apps/pipeline/src/sources/launch-groups.ts`.
 
-When no model can group echoes or write summaries, the tab says so, and
+When no model can group echoes or write summaries, the Models page says so, and its
 "Use the default model chains" puts back the chains the running version
 ships.
 
@@ -88,8 +95,8 @@ times an hour by default (setting `deskSlotRetriesPerHour`).
 
 ## Mail
 
-Where the instance sends email, the Mail tab shows the next edition with a
-preview and a test send, holds an edition, and lists the
+Where the instance sends email, the pages under Mail show the next edition with a
+preview and a test send, hold an edition, and list the
 subscribers: counts, a search by address, an export, deleting one person,
 and adding people by hand, at most 200 at a time by default (setting
 `mailAddLimit`). Turning mail on is in [Settings](settings.md) and, on

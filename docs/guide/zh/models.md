@@ -32,7 +32,7 @@ order: 23
 - `baseUrl` 和 `model`：请求发往哪里，用哪个模型。
 - `apiKeyRef`：存放密钥的环境变量或 secret 的名字。密钥本身从不存进设置。
 
-所有提供方都缺密钥的链会被跳过，desk 的“设置”标签页会提示。
+所有提供方都缺密钥的链会被跳过，desk 的“模型”页会提示。
 
 ## 默认模型链
 
@@ -43,7 +43,7 @@ order: 23
 
 Workers AI 在 Cloudflare 上通过 Worker 自己的绑定运行，不需要密钥；在你的电脑上会被跳过。其他提供方从 `GROQ_API_KEY`、`GEMINI_API_KEY` 和 `DEEPSEEK_API_KEY` 读取密钥。设置其中任何一个，那个提供方就加入它所在的链。一个密钥都没有时，本地站点不调用任何模型：你会得到回波，但没有话题和浪。
 
-免费额度经常变化，依赖之前请先看提供方的控制台。desk“设置”标签页里的“使用默认模型链”会恢复这些链。
+免费额度经常变化，依赖之前请先看提供方的控制台。desk“模型”页里的“使用默认模型链”会恢复这些链。
 
 ## 密钥
 
@@ -63,7 +63,7 @@ Workers AI 在 Cloudflare 上通过 Worker 自己的绑定运行，不需要密�
 BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' ./breakerdelta
 ```
 
-程序会拒绝缺少这些参数的 `claude` 命令；其他命令它无法检查，会给出警告。日志随后显示 `model bridge http://127.0.0.1:8789/v1`。在 desk 的“设置”标签页里把桥接放在两条链的第一位：
+程序会拒绝缺少这些参数的 `claude` 命令；其他命令它无法检查，会给出警告。日志随后显示 `model bridge http://127.0.0.1:8789/v1`。在 desk 的“全部设置”页里把桥接放在两条链的第一位：
 
 ```json
 [

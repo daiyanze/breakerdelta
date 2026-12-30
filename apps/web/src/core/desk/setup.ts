@@ -2,7 +2,7 @@ import type { Language } from "@bd/contracts";
 import type { DeskActions, DeskEditor, DeskSignInMethod } from "@bd/ports";
 import { DESK_PATH } from "../pages/desk.tsx";
 import {
-  SETTINGS_TAB,
+  MODELS_PATH,
   SETUP_NAME_PATH,
   SETUP_SCAN_PATH,
   SETUP_SOURCES_PATH,
@@ -55,13 +55,13 @@ async function postSummaries(request: SetupRequest, form: FormData): Promise<Res
     const ms = result.kind === "ok" ? `&ms=${result.ms}` : "";
     return request.seeOther(
       back === "settings"
-        ? `${SETTINGS_TAB}&done=provider`
+        ? `${MODELS_PATH}?done=provider`
         : `${DESK_PATH}?done=${result.kind === "ok" ? "key" : "skip"}${ms}`,
     );
   }
   const setup = await request.actions.setup();
   const reason = result.kind === "unknown" ? "unknown" : result.reason;
-  if (back === "settings") return request.seeOther(`${SETTINGS_TAB}&failed=${reason}`);
+  if (back === "settings") return request.seeOther(`${MODELS_PATH}?failed=${reason}`);
   return request.draw(
     { ...request.shell, setup, summaries: { ok: false, reason, preset } },
     result.kind === "unknown" ? 404 : 422,

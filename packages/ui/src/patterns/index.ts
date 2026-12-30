@@ -14,7 +14,7 @@ export {
 export type { DeskRow as DataDeskRow } from "./DataDesk/desk.ts";
 export type { DeskEchoes as DataDeskEchoes } from "./DataDesk/echoes.ts";
 export { type DataLink, DataLinks, type DataLinksProps } from "./DataLinks/DataLinks.tsx";
-export { DeskBar, type DeskBarProps, type DeskLanguage } from "./DeskBar/DeskBar.tsx";
+export { DeskBar, type DeskBarProps, type DeskLanguage, DeskTools } from "./DeskBar/DeskBar.tsx";
 export { DeskChecks, type DeskChecksProps } from "./DeskChecks/DeskChecks.tsx";
 export { DeskField, type DeskFieldProps } from "./DeskField/DeskField.ts";
 export { type DeskFindProps, default as DeskFind } from "./DeskFind/DeskFind.island.tsx";
@@ -27,6 +27,7 @@ export {
   type DeskSetupState,
   type DeskSetupStep,
 } from "./DeskSetup/DeskSetup.tsx";
+export { DeskShell, type DeskShellProps } from "./DeskShell/DeskShell.tsx";
 export {
   DeskSignIn,
   type DeskSignInPassword,
@@ -38,7 +39,6 @@ export {
   type DeskTableRow,
   default as DeskTable,
 } from "./DeskTable/DeskTable.island.tsx";
-export { type DeskTab, DeskTabs, type DeskTabsProps } from "./DeskTabs/DeskTabs.tsx";
 export {
   type DocsGroup,
   type DocsLink,

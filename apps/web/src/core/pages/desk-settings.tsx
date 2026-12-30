@@ -3,18 +3,18 @@
 import type { Language } from "@bd/contracts";
 import type { DeskSettingIssue, DeskSettingsView } from "@bd/ports";
 import { DeskPart, DeskRow, type DeskRowControl } from "@bd/ui/patterns";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
-import { Alert, Button, Item, List, PageHead } from "dicranum";
+import { Alert, Button, Item, List } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import { type Translate, translator } from "../strings/index.ts";
+import { deskFrame } from "./desk.tsx";
 import { hidden, lines, NoticeLine } from "./desk-form.tsx";
-import { siteHead } from "./head.tsx";
 
 export const DESK_SETTINGS_PATH = "/admin/settings";
 
 export type SettingsNotice = "saved" | "unchanged" | "invalid" | "conflict" | null;
 
 export interface SettingsPageProps {
+  shell: { account: string; canSignOut: boolean };
   view: DeskSettingsView;
   notice: SettingsNotice;
   submitted?: Record<string, string>;
@@ -129,93 +129,84 @@ export function deskSettingsPage(lang: Language, props: SettingsPageProps): JSX.
     issues.set(key, [...(issues.get(key) ?? []), issue]);
   }
   const whole = issues.get("") ?? [];
-  return (
-    <Document
-      lang={lang}
-      skip={t("skip.main")}
-      title={`${t("desk.settings")} · ${t("desk.name")}`}
-      head={siteHead()}
-    >
-      <main class="page" id={MAIN_ID} tabindex={-1}>
-        <div class="DeskTabs DeskTabs-wide">
-          <PageHead
-            title={t("desk.settings")}
-            tabTitle={false}
-            back={{ href: "/admin", label: t("desk.name") }}
-          >
-            {t("desk.settings.intro")}
-          </PageHead>
-          <NoticeLine
-            notice={
-              notice === null
-                ? undefined
-                : {
-                    text: t(NOTICES[notice]),
-                    alert: notice !== "saved" && notice !== "unchanged",
-                  }
-            }
-          />
-          {whole.map((issue) => (
-            <Alert tone="bad">{issueText(t, issue)}</Alert>
-          ))}
-          <DeskPart
-            id="settings"
-            note={lines([
-              view.updatedAt === null
-                ? t("desk.settings.defaults")
-                : t("desk.settings.updated", { time: when(view.updatedAt) }),
-              t("desk.settings.list"),
-            ])}
-          >
-            <form class="stack" method="post" action={DESK_SETTINGS_PATH}>
-              {hidden({ [SETTINGS_VERSION_FIELD]: view.version })}
-              <List>
-                {Object.entries(view.current).map(([key, value]) => {
-                  const own = issues.get(key) ?? [];
-                  const text = props.submitted?.[key] ?? shown(value);
-                  return (
-                    <DeskRow
-                      id={`set-${key}`}
-                      label={key}
-                      {...(own.length === 0
-                        ? {}
-                        : { help: own.map((issue) => issueText(t, issue)).join(" ") })}
-                      controls={[control(key, value, text, own.length > 0)]}
-                    />
-                  );
-                })}
-              </List>
-              <div class="form-foot">
-                <Button type="submit" kind="main">
-                  {t("desk.settings.save")}
-                </Button>
-              </div>
-            </form>
-          </DeskPart>
-          <DeskPart
-            id="settings-history"
-            title={t("desk.settings.history")}
-            {...(view.history.length === 0 ? { note: t("desk.settings.none") } : {})}
-          >
-            {view.history.length === 0 ? null : (
-              <List>
-                {view.history.map((entry) => (
-                  <Item
-                    title={<time datetime={entry.changedAt}>{when(entry.changedAt)}</time>}
-                    note={lines(
-                      entry.changes.map((change) => (
-                        <>
-                          <code>{change.key}</code>: {shown(change.from)} → {shown(change.to)}
-                        </>
-                      )),
-                    )}
-                  />
-                ))}
-              </List>
-            )}
-          </DeskPart>
-        </div>
-      </main>
-    </Document>
+  return deskFrame(
+    lang,
+    props.shell,
+    {
+      title: t("desk.nav.all"),
+      path: DESK_SETTINGS_PATH,
+      note: t("desk.settings.intro"),
+    },
+    <>
+      <NoticeLine
+        notice={
+          notice === null
+            ? undefined
+            : {
+                text: t(NOTICES[notice]),
+                alert: notice !== "saved" && notice !== "unchanged",
+              }
+        }
+      />
+      {whole.map((issue) => (
+        <Alert tone="bad">{issueText(t, issue)}</Alert>
+      ))}
+      <DeskPart
+        id="settings"
+        note={lines([
+          view.updatedAt === null
+            ? t("desk.settings.defaults")
+            : t("desk.settings.updated", { time: when(view.updatedAt) }),
+          t("desk.settings.list"),
+        ])}
+      >
+        <form class="stack" method="post" action={DESK_SETTINGS_PATH}>
+          {hidden({ [SETTINGS_VERSION_FIELD]: view.version })}
+          <List>
+            {Object.entries(view.current).map(([key, value]) => {
+              const own = issues.get(key) ?? [];
+              const text = props.submitted?.[key] ?? shown(value);
+              return (
+                <DeskRow
+                  id={`set-${key}`}
+                  label={key}
+                  {...(own.length === 0
+                    ? {}
+                    : { help: own.map((issue) => issueText(t, issue)).join(" ") })}
+                  controls={[control(key, value, text, own.length > 0)]}
+                />
+              );
+            })}
+          </List>
+          <div class="form-foot DeskShell-save">
+            <Button type="submit" kind="main">
+              {t("desk.settings.save")}
+            </Button>
+          </div>
+        </form>
+      </DeskPart>
+      <DeskPart
+        id="settings-history"
+        title={t("desk.settings.history")}
+        {...(view.history.length === 0 ? { note: t("desk.settings.none") } : {})}
+      >
+        {view.history.length === 0 ? null : (
+          <List>
+            {view.history.map((entry) => (
+              <Item
+                title={<time datetime={entry.changedAt}>{when(entry.changedAt)}</time>}
+                note={lines(
+                  entry.changes.map((change) => (
+                    <>
+                      <code>{change.key}</code>: {shown(change.from)} → {shown(change.to)}
+                    </>
+                  )),
+                )}
+              />
+            ))}
+          </List>
+        )}
+      </DeskPart>
+    </>,
   );
 }

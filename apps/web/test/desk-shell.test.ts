@@ -18,9 +18,9 @@ const choose = (lang: string, origin = LOCAL): RequestInit => ({
   body: new URLSearchParams({ lang }).toString(),
 });
 
-const tabs = (html: string) =>
-  [...html.matchAll(/<a role="tab"[^>]*aria-selected="(\w+)"[^>]*>([^<]*)</g)].map(
-    ([, selected, name]) => `${name}${selected === "true" ? " (selected)" : ""}`,
+const pages = (html: string) =>
+  [...html.matchAll(/<a href="\/admin\/([a-z]+)"( aria-current="page")?/g)].map(
+    ([, id, open]) => `${id}${open === undefined ? "" : " (open)"}`,
   );
 
 const methods = (html: string) =>
@@ -29,15 +29,33 @@ const methods = (html: string) =>
   );
 
 describe("the desk shell (#139)", () => {
-  test("the top bar, the five tabs with Settings open, and who can open the desk", async () => {
-    const res = await site()("/admin");
+  test("every page in the list at the side, the open one marked", async () => {
+    const res = await site()("/admin/access");
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html.match(/<header class="DeskBar-bar">/g)?.length).toBe(1);
-    expect(html).toContain('<span class="DeskBar-name">Breaker Delta</span>');
+    expect(html).toContain('<span class="DeskShell-name">Breaker Delta</span>');
     expect(html).toContain("Signed in as this-machine");
-    expect(tabs(html)).toEqual(["Settings (selected)", "Topics", "Corrections", "Scans", "Mail"]);
-    expect(html).toContain('<h2 id="desk-sign-in-part">Who can open the desk</h2>');
+    expect(pages(html)).toEqual([
+      "scans",
+      "topics",
+      "checks",
+      "delete",
+      "corrections",
+      "mail",
+      "delivery",
+      "sends",
+      "subscribers",
+      "people",
+      "scanning",
+      "sources",
+      "models",
+      "counters",
+      "queue",
+      "retention",
+      "access (open)",
+      "settings",
+    ]);
+    expect(html).toContain("<h1>Who can open the desk</h1>");
     expect(methods(html)).toEqual(["local (picked)", "password", "access", "proxy"]);
     expect(html).toContain("Nobody signs in: the desk opens only in a browser");
     expect(html).not.toContain("/admin/sign-out");
@@ -55,14 +73,11 @@ describe("the desk shell (#139)", () => {
     expect(html).toContain("Signed in as ana");
   });
 
-  test("a tab asked for in the address opens, for a browser without scripts", async () => {
-    const html = await (await site()("/admin?tab=topics")).text();
-    expect(tabs(html)).toEqual(["Settings", "Topics (selected)", "Corrections", "Scans", "Mail"]);
-    expect(html).toContain(
-      '<section class="DeskTabs-panel stack" role="tabpanel" id="DeskTabs-panel-settings" aria-labelledby="DeskTabs-tab-settings" hidden>',
-    );
-    const unknown = await (await site()("/admin?tab=nowhere")).text();
-    expect(tabs(unknown)[0]).toBe("Settings (selected)");
+  test("each page has its own address; an unknown one is not found", async () => {
+    const html = await (await site()("/admin/topics")).text();
+    expect(pages(html)).toContain("topics (open)");
+    expect(html).toContain("<h1>Fix a topic</h1>");
+    expect((await site()("/admin/nowhere")).status).toBe(404);
   });
 
   test("the language picked in the page is remembered for the desk", async () => {

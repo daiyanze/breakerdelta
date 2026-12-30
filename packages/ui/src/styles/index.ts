@@ -10,8 +10,8 @@ import deskBar from "../patterns/DeskBar/DeskBar.css" with { type: "text" };
 import deskFind from "../patterns/DeskFind/DeskFind.css" with { type: "text" };
 import deskPart from "../patterns/DeskPart/DeskPart.css" with { type: "text" };
 import deskSetup from "../patterns/DeskSetup/DeskSetup.css" with { type: "text" };
+import deskShell from "../patterns/DeskShell/DeskShell.css" with { type: "text" };
 import deskTable from "../patterns/DeskTable/DeskTable.css" with { type: "text" };
-import deskTabs from "../patterns/DeskTabs/DeskTabs.css" with { type: "text" };
 import deskWelcome from "../patterns/DeskWelcome/DeskWelcome.css" with { type: "text" };
 import docsPage from "../patterns/DocsPage/DocsPage.css" with { type: "text" };
 import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "text" };
@@ -137,7 +137,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/TopicHeader/TopicHeader.css", layer: "patterns", text: topicHeader },
   { path: "patterns/WavePeek/WavePeek.css", layer: "patterns", text: wavePeek },
   { path: "patterns/DeskBar/DeskBar.css", layer: "patterns", text: deskBar },
-  { path: "patterns/DeskTabs/DeskTabs.css", layer: "patterns", text: deskTabs },
+  { path: "patterns/DeskShell/DeskShell.css", layer: "patterns", text: deskShell },
   { path: "patterns/DeskPart/DeskPart.css", layer: "patterns", text: deskPart },
   { path: "patterns/DeskWelcome/DeskWelcome.css", layer: "patterns", text: deskWelcome },
   { path: "patterns/DeskSetup/DeskSetup.css", layer: "patterns", text: deskSetup },

@@ -337,6 +337,7 @@ export const VARS = {
     subSize: "22px",
     measure: "980px",
     wide: "1100px",
+    side: "240px",
     number: "110px",
     count: "140px",
     lines: "420px",
