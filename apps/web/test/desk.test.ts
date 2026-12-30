@@ -126,10 +126,8 @@ describe("this machine only", () => {
     );
     expect(proxied.status).toBe(403);
     const html = await proxied.text();
-    expect(html).toContain(
-      '<p class="DeskSignIn-message">The desk only opens on the computer it runs on.</p></div>',
-    );
-    for (const part of ["<input", "Go to the desk", "DeskSignIn-note", "DeskSignIn-intro"]) {
+    expect(html).toContain("<p>The desk only opens on the computer it runs on.</p></div>");
+    for (const part of ["<input", "Go to the desk", "form-hint", "The desk is where"]) {
       expect(html).not.toContain(part);
     }
   });
@@ -138,7 +136,7 @@ describe("this machine only", () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain(
-      '<p class="DeskSignIn-message">Opened from this computer. No password is needed.</p><a class="btn" data-kind="main" href="/admin">Go to the desk</a>',
+      '<p>Opened from this computer. No password is needed.</p><div class="form-foot"><a class="btn" data-kind="main" href="/admin">Go to the desk</a>',
     );
     expect(html).not.toContain('type="password"');
   });
@@ -260,9 +258,9 @@ describe("password", () => {
     expect(res.headers.get("set-cookie")).toBeNull();
     const html = await res.text();
     expect(html).toContain("4 attempts left");
-    expect(html).toContain('<h1 class="DeskSignIn-title">Open the desk</h1>');
+    expect(html).toContain('<h1 class="DeskWelcome-title">Open the desk</h1>');
     expect(html).toContain(
-      'type="password" name="password" autocomplete="current-password" required aria-invalid="true" aria-describedby="desk-sign-in-alert">',
+      'required aria-invalid="true" id="desk-password" name="password" type="password">',
     );
     expect(calls.signIn[0]?.matched).toBe(false);
   });
@@ -320,7 +318,7 @@ describe("password", () => {
     expect(res.status).toBe(303);
     expect(res.headers.get("set-cookie")).toContain("bd_desk_lang=ja");
     const page = await site(vars)("/admin/sign-in", { headers: { cookie: "bd_desk_lang=ja" } });
-    expect(await page.text()).toContain('<h1 class="DeskSignIn-title">デスクを開く</h1>');
+    expect(await page.text()).toContain('<h1 class="DeskWelcome-title">デスクを開く</h1>');
   });
 
   test("with no pipeline to ask, nobody signs in", async () => {
@@ -454,7 +452,7 @@ describe("Cloudflare Access", () => {
     )("/admin/sign-in", { headers: { "cf-access-jwt-assertion": t } });
     expect(res.status).toBe(200);
     expect(await res.text()).toContain(
-      'Signed in through Cloudflare Access as <strong>editor@example.org</strong>.</p><a class="btn" data-kind="main" href="/admin">Go to the desk</a>',
+      'Signed in through Cloudflare Access as <strong>editor@example.org</strong>.</p><div class="form-foot"><a class="btn" data-kind="main" href="/admin">Go to the desk</a>',
     );
   });
 });
@@ -477,7 +475,7 @@ describe("sign-in proxy", () => {
     });
     expect(res.status).toBe(200);
     expect(await res.text()).toContain(
-      'Signed in through your proxy as <strong>ana</strong>.</p><a class="btn" data-kind="main" href="/admin"',
+      'Signed in through your proxy as <strong>ana</strong>.</p><div class="form-foot"><a class="btn" data-kind="main" href="/admin"',
     );
   });
   test("someone not on the list can switch the language, and still has no way in", async () => {

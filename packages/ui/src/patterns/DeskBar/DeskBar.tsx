@@ -1,4 +1,5 @@
 /** @jsxImportSource dicranum */
+import { Button } from "dicranum";
 import type { Child, JSX } from "dicranum/jsx-runtime";
 import { MENU_ATTRIBUTE } from "../../runtime/menu.ts";
 
@@ -42,7 +43,7 @@ export function DeskBar(props: DeskBarProps): JSX.Element {
             {...{ [MENU_ATTRIBUTE]: "" }}
             open={props.open === true}
           >
-            <summary class="DeskBar-button" aria-label={language.label}>
+            <summary class="btn" data-size="small" aria-label={language.label}>
               {props.plain === true ? null : (
                 <svg class="DeskBar-icon" viewBox="0 0 18 18" aria-hidden="true">
                   <circle cx="9" cy="9" r="7" />
@@ -68,16 +69,16 @@ export function DeskBar(props: DeskBarProps): JSX.Element {
           </details>
           {props.theme === undefined ? null : <span class="DeskBar-theme">{props.theme}</span>}
           {props.signOut === undefined ? null : (
-            <form class="DeskBar-out" method="post" action={props.signOut.action}>
-              <button class="DeskBar-link" type="submit">
+            <form method="post" action={props.signOut.action}>
+              <Button type="submit" size="small" kind="quiet">
                 {props.signOut.label}
-              </button>
+              </Button>
             </form>
           )}
           {props.back === undefined ? null : (
-            <a class="DeskBar-link" href={props.back.href}>
+            <Button href={props.back.href} size="small" kind="quiet">
               {props.back.label}
-            </a>
+            </Button>
           )}
         </div>
       </header>

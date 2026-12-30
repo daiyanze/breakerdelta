@@ -28,10 +28,10 @@ describe("the desk's top bar (issue 139)", () => {
       '<span class="DeskBar-name">Breaker Delta</span>',
       '<span class="DeskBar-sub">the desk</span>',
       '<span class="DeskBar-signed">Signed in as editor@example.org</span>',
-      '<summary class="DeskBar-button" aria-label="Desk language">',
+      '<summary class="btn" data-size="small" aria-label="Desk language">',
       '<span class="DeskBar-theme"><bd-island name="ThemeSwitch"',
-      '<form class="DeskBar-out" method="post" action="/admin/sign-out">',
-      '<a class="DeskBar-link" href="/">Back to the site</a>',
+      '<form method="post" action="/admin/sign-out">',
+      '<a class="btn" data-kind="quiet" data-size="small" href="/">Back to the site</a>',
     ].map((part) => html.indexOf(part));
     expect(order.every((at) => at >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
@@ -65,7 +65,7 @@ describe("the desk's top bar (issue 139)", () => {
     expect(html).toContain('aria-label="Language"><span>English</span></summary>');
     expect(html).not.toContain('class="DeskBar-icon"');
     expect(html).toContain('</details><span class="DeskBar-theme"><bd-island name="ThemeSwitch"');
-    for (const part of ["DeskBar-sub", "DeskBar-signed", "DeskBar-out", "DeskBar-link"]) {
+    for (const part of ["DeskBar-sub", "DeskBar-signed", "/admin/sign-out", 'data-kind="quiet"']) {
       expect(html).not.toContain(part);
     }
   });

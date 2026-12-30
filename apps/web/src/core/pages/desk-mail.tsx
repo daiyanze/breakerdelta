@@ -1,14 +1,11 @@
 /** @jsxImportSource dicranum */
 import type { Language } from "@bd/contracts";
 import type { DeskDomainCheck, DeskMailPerson, DeskMailSendLine, DeskMailView } from "@bd/ports";
-import {
-  DeskMail,
-  type DeskMailNotice,
-  type DeskMailProps,
-  type DeskTableRow,
-} from "@bd/ui/patterns";
+import { DeskField, DeskPart, DeskTable, type DeskTableRow, MailAdd } from "@bd/ui/patterns";
+import { Alert, Button, Facts, StatCard } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
 import type { Translate } from "../strings/index.ts";
+import { type DeskNotice, hidden, lines, NoticeLine } from "./desk-form.tsx";
 import { dicranumWords } from "./dicranum-words.ts";
 
 export const MAIL_PATH = "/admin/tab/mail";
@@ -18,7 +15,7 @@ const BACK = "/admin?tab=mail";
 export type MailBlock = "nx" | "dl" | "sb" | "ad";
 
 export interface MailState {
-  notice?: DeskMailNotice & { block: MailBlock };
+  notice?: DeskNotice & { block: MailBlock };
   askTest?: boolean;
   domain?: DeskDomainCheck;
   find?: string;
@@ -154,12 +151,10 @@ function personLine(t: Translate, lang: Language, timeZone: string, p: DeskMailP
 export function domainLines(
   t: Translate,
   check: DeskDomainCheck | undefined,
-  timeZone: string,
-): DeskMailProps["delivery"]["domain"]["lines"] {
+): { text: string; ok: boolean | null }[] {
   if (check === undefined) return [{ text: t("mail.dcNone"), ok: null }];
   if (check.kind === "no_domain") return [{ text: t("mail.dcNoDomain"), ok: false }];
   if (check.kind === "failed") return [{ text: t("mail.dcFailed"), ok: false }];
-  void timeZone;
   return check.lines.map((l) => {
     if (l.ok === true) {
       return {
@@ -183,107 +178,183 @@ export function domainLines(
   });
 }
 
-export function mailTab(t: Translate, lang: Language, panel: MailPanel): JSX.Element {
-  const { view, state } = panel;
-  const zone = view.delivery.timeZone;
-  const notice = (block: MailBlock) =>
-    state.notice?.block === block
-      ? { text: state.notice.text, alert: state.notice.alert }
-      : undefined;
-  const keep = { n: "{n}" };
-  const notes: { [K in MailBlock]?: DeskMailNotice } = {};
-  for (const b of ["nx", "dl", "sb", "ad"] as const) {
-    const n = notice(b);
-    if (n !== undefined) notes[b] = n;
-  }
-  const opt = <T,>(key: string, value: T | undefined) =>
-    value === undefined ? {} : ({ [key]: value } as Record<string, T>);
+interface Block {
+  t: Translate;
+  lang: Language;
+  view: DeskMailView;
+  state: MailState;
+}
 
-  const props: DeskMailProps = {
-    ...(view.available ? {} : { unavailable: t("mail.unavailable") }),
-    next: {
-      title: t("mail.nx"),
-      note: t("mail.nxd"),
-      when:
-        view.next.when === "today"
-          ? t("mail.nxtToday", { time: view.next.time })
-          : t("mail.nxtTomorrow", { time: view.next.time }),
-      to: t("mail.nxs", { n: count(view.next.recipients), zone: view.next.timeZone }),
-      held: view.next.held,
-      preview: { action: MAIL_EDITION_PATH, lang, label: t("mail.pv") },
-      test: { action: "/admin", fields: { tab: "mail", ask: "test" }, label: t("mail.ts") },
-      hold: view.next.held
-        ? { action: `${MAIL_PATH}/release`, label: t("mail.release") }
-        : { action: `${MAIL_PATH}/hold`, label: t("mail.hold") },
-      ...(state.askTest === true
-        ? {
-            asking: {
-              action: `${MAIL_PATH}/test-edition`,
-              label: t("mail.testTo"),
-              go: t("mail.testGo"),
-              cancel: { href: BACK, label: t("mail.cancel") },
-            },
-          }
-        : {}),
-      small: t("mail.nxn"),
-      ...opt("notice", notes.nx),
-    },
-    delivery: {
-      title: t("mail.dl"),
-      note: t("mail.dld"),
-      action: `${MAIL_PATH}/delivery`,
-      version: view.delivery.version,
-      method: {
-        label: t("mail.sw"),
-        value: view.delivery.method,
-        options: [
-          { value: "cloudflare", label: t("mail.cf") },
-          { value: "smtp", label: t("mail.sw2") },
-          { value: "off", label: t("mail.sw3") },
-        ],
-      },
-      fromName: { label: t("mail.fn"), value: view.delivery.fromName },
-      fromAddress: { label: t("mail.fa"), value: view.delivery.fromAddress },
-      replyTo: { label: t("mail.rp"), value: view.delivery.replyTo },
-      time: { label: t("mail.da"), value: view.delivery.sendTime },
-      weekday: {
-        label: t("mail.wk"),
-        value: String(view.delivery.weeklyDay),
-        options: WEEKDAYS.map((key, i) => ({ value: String((i + 1) % 7), label: t(key) })),
-      },
-      zone: { label: t("mail.tz"), value: zone, options: zones(zone) },
-      smtp: {
-        title: t("mail.smtp"),
-        lines: [
-          { label: t("mail.smtpHost"), value: view.delivery.smtp.host || t("mail.smtpUnset") },
-          { label: t("mail.smtpPort"), value: view.delivery.smtp.port || t("mail.smtpUnset") },
-          { label: t("mail.smtpUser"), value: view.delivery.smtp.user || t("mail.smtpUnset") },
-          {
-            label: t("mail.smtpPassword"),
-            value: view.delivery.smtp.passwordSet ? t("mail.smtpSet") : t("mail.smtpUnset"),
-          },
-        ],
-        note: t("mail.smtpNote"),
-      },
-      domain: {
-        label: t("mail.dc"),
-        lines: domainLines(t, state.domain, zone),
-        ...(state.domain?.kind === "checked" || state.domain?.kind === "failed"
-          ? { checked: t("mail.chk", { time: clock(state.domain.at, zone) }) }
-          : {}),
-        button: { label: t("mail.chka"), action: `${MAIL_PATH}/check` },
-      },
-      small: t("mail.dln"),
-      save: t("mail.sv"),
-      ...opt("notice", notes.dl),
-    },
-    sends: {
-      title: t("mail.rs"),
-      note: t("mail.rsd"),
-      table: {
-        id: "sends",
-        label: t("mail.rs"),
-        columns: [
+const notice = (state: MailState, block: MailBlock) => (
+  <NoticeLine notice={state.notice?.block === block ? state.notice : undefined} />
+);
+
+function Next({ t, lang, view, state }: Block): JSX.Element {
+  const { next } = view;
+  const post = (path: string, label: string) => (
+    <form method="post" action={`${MAIL_PATH}/${path}`}>
+      <Button type="submit">{label}</Button>
+    </form>
+  );
+  return (
+    <DeskPart id="mail-next" title={t("mail.nx")} note={t("mail.nxd")}>
+      {notice(state, "nx")}
+      <Alert
+        {...(next.held ? { tone: "warn" as const } : {})}
+        title={t(next.when === "today" ? "mail.nxtToday" : "mail.nxtTomorrow", {
+          time: next.time,
+        })}
+        actions={
+          view.available ? (
+            <>
+              <form method="get" action={MAIL_EDITION_PATH} target="_blank" rel="noopener">
+                {hidden({ lang })}
+                <Button type="submit">{t("mail.pv")}</Button>
+              </form>
+              <Button href={`${BACK}&ask=test`}>{t("mail.ts")}</Button>
+              {next.held ? post("release", t("mail.release")) : post("hold", t("mail.hold"))}
+            </>
+          ) : undefined
+        }
+      >
+        {t("mail.nxs", { n: count(next.recipients), zone: next.timeZone })}
+      </Alert>
+      {state.askTest === true && view.available ? (
+        <form class="form" method="post" action={`${MAIL_PATH}/test-edition`}>
+          <DeskField
+            id="mail-test-to"
+            name="to"
+            type="email"
+            label={t("mail.testTo")}
+            autocomplete="email"
+            required
+          />
+          <div class="form-foot">
+            <Button type="submit">{t("mail.testGo")}</Button>
+            <Button href={BACK}>{t("mail.cancel")}</Button>
+          </div>
+        </form>
+      ) : null}
+      <p class="form-hint">{t("mail.nxn")}</p>
+    </DeskPart>
+  );
+}
+
+function Delivery({ t, view, state }: Block): JSX.Element {
+  const { delivery } = view;
+  const { smtp } = delivery;
+  const domain = state.domain;
+  return (
+    <DeskPart id="mail-delivery" title={t("mail.dl")} note={t("mail.dld")}>
+      {notice(state, "dl")}
+      <form class="stack" method="post" action={`${MAIL_PATH}/delivery`}>
+        {hidden({ version: delivery.version })}
+        <div class="form-row">
+          <DeskField
+            id="mail-method"
+            name="method"
+            label={t("mail.sw")}
+            value={delivery.method}
+            options={[
+              { value: "cloudflare", label: t("mail.cf") },
+              { value: "smtp", label: t("mail.sw2") },
+              { value: "off", label: t("mail.sw3") },
+            ]}
+          />
+        </div>
+        <div class="stack" data-when="smtp">
+          <Facts
+            items={[
+              [t("mail.smtpHost"), smtp.host || t("mail.smtpUnset")],
+              [t("mail.smtpPort"), smtp.port || t("mail.smtpUnset")],
+              [t("mail.smtpUser"), smtp.user || t("mail.smtpUnset")],
+              [t("mail.smtpPassword"), t(smtp.passwordSet ? "mail.smtpSet" : "mail.smtpUnset")],
+            ]}
+          />
+          <p class="form-hint">{t("mail.smtpNote")}</p>
+        </div>
+        <div class="form-row">
+          <DeskField
+            id="mail-from-name"
+            name="fromName"
+            label={t("mail.fn")}
+            value={delivery.fromName}
+          />
+          <DeskField
+            id="mail-from-address"
+            name="fromAddress"
+            type="email"
+            label={t("mail.fa")}
+            value={delivery.fromAddress}
+            autocomplete="off"
+          />
+          <DeskField
+            id="mail-reply-to"
+            name="replyTo"
+            type="email"
+            label={t("mail.rp")}
+            value={delivery.replyTo}
+            autocomplete="off"
+          />
+        </div>
+        <div class="form-row">
+          <DeskField
+            id="mail-time"
+            name="sendTime"
+            type="time"
+            label={t("mail.da")}
+            value={delivery.sendTime}
+          />
+          <DeskField
+            id="mail-weekday"
+            name="weeklyDay"
+            label={t("mail.wk")}
+            value={String(delivery.weeklyDay)}
+            options={WEEKDAYS.map((key, i) => ({ value: String((i + 1) % 7), label: t(key) }))}
+          />
+          <DeskField
+            id="mail-zone"
+            name="timeZone"
+            label={t("mail.tz")}
+            value={delivery.timeZone}
+            options={zones(delivery.timeZone).map((z) => ({ value: z, label: z }))}
+          />
+        </div>
+        <DeskPart
+          id="mail-domain"
+          level={3}
+          title={t("mail.dc")}
+          {...(domain?.kind === "checked" || domain?.kind === "failed"
+            ? { note: t("mail.chk", { time: clock(domain.at, delivery.timeZone) }) }
+            : {})}
+        >
+          {domainLines(t, domain).map((l) =>
+            l.ok === null ? <p>{l.text}</p> : <Alert tone={l.ok ? "good" : "bad"}>{l.text}</Alert>,
+          )}
+          <div class="form-foot">
+            <Button type="submit" formaction={`${MAIL_PATH}/check`}>
+              {t("mail.chka")}
+            </Button>
+          </div>
+        </DeskPart>
+        <p class="form-hint">{t("mail.dln")}</p>
+        <div class="form-foot">
+          <Button type="submit" kind="main">
+            {t("mail.sv")}
+          </Button>
+        </div>
+      </form>
+    </DeskPart>
+  );
+}
+
+function Sends({ t, lang, view }: Block): JSX.Element {
+  return (
+    <DeskPart id="mail-sends" title={t("mail.rs")} note={t("mail.rsd")}>
+      <DeskTable
+        id="sends"
+        label={t("mail.rs")}
+        columns={[
           { key: "name", label: t("mail.h1") },
           { key: "at", label: t("mail.h2"), nowrap: true },
           { key: "to", label: t("mail.h3"), align: "end" },
@@ -291,91 +362,151 @@ export function mailTab(t: Translate, lang: Language, panel: MailPanel): JSX.Ele
           { key: "failed", label: t("mail.h5"), align: "end" },
           { key: "bounced", label: t("mail.h6"), align: "end" },
           { key: "state", label: t("mail.h7") },
-        ],
-        rows: view.sends.map((s) => sendRow(t, lang, zone, s)),
-        search: { label: t("desktab.search"), placeholder: t("mail.sendsFind") },
-        choice: { column: "state", label: t("mail.h7") },
-        words: { ...dicranumWords(lang), empty: t("mail.noSends"), none: t("desktab.noRow") },
-      },
-    },
-    subscribers: {
-      title: t("mail.sb"),
-      note: t("mail.sbd"),
-      counts: [
-        { number: count(view.counts.morning), label: t("mail.c1") },
-        { number: count(view.counts.weekly), label: t("mail.c2") },
-        { number: count(view.counts.pending), label: t("mail.c3") },
-        { number: count(view.counts.paused), label: t("mail.c4", { n: view.bouncesToStop }) },
-      ],
-      find: {
-        action: `${MAIL_PATH}/find`,
-        label: t("mail.fd"),
-        button: t("mail.fdb"),
-        value: state.find ?? "",
-      },
-      ...(state.person
-        ? {
-            person: {
-              email: state.person.email,
-              line: personLine(t, lang, zone, state.person),
-              id: state.person.id,
-              export: { action: `${MAIL_PATH}/export-person`, label: t("mail.pe") },
-              delete: { action: `${MAIL_PATH}/delete`, label: t("mail.pd") },
-              ...(state.person.stopped && state.person.status === "confirmed"
-                ? { resume: { action: `${MAIL_PATH}/resume`, label: t("mail.pr") } }
-                : {}),
-              note: t("mail.pn"),
-            },
-          }
-        : {}),
-      ...(state.askDelete === undefined
-        ? {}
-        : {
-            ask: {
-              text: t("mail.deleteAsk"),
-              action: `${MAIL_PATH}/delete`,
-              id: state.askDelete,
-              yes: t("mail.deleteYes"),
-              cancel: { href: BACK, label: t("mail.cancel") },
-            },
-          }),
-      ...(state.person === null
-        ? { notice: { text: t("mail.notFound"), alert: true } }
-        : opt("notice", notes.sb)),
-      exportList: { action: `${MAIL_PATH}/export`, label: t("mail.ex") },
-      add: {
-        title: t("mail.ad"),
-        note: t("mail.add"),
-        form: {
-          id: "DeskMail-add",
-          action: `${MAIL_PATH}/add`,
-          text: {
+        ]}
+        rows={view.sends.map((s) => sendRow(t, lang, view.delivery.timeZone, s))}
+        search={{ label: t("desktab.search"), placeholder: t("mail.sendsFind") }}
+        choice={{ column: "state", label: t("mail.h7") }}
+        words={{ ...dicranumWords(lang), empty: t("mail.noSends"), none: t("desktab.noRow") }}
+      />
+    </DeskPart>
+  );
+}
+
+function Person({ t, lang, view, person }: Block & { person: DeskMailPerson }): JSX.Element {
+  const post = (path: string, label: string, danger = false) => (
+    <form method="post" action={`${MAIL_PATH}/${path}`}>
+      {hidden({ id: person.id })}
+      <Button type="submit" {...(danger ? { kind: "danger" as const } : {})}>
+        {label}
+      </Button>
+    </form>
+  );
+  return (
+    <Alert
+      icon={false}
+      title={person.email}
+      actions={
+        <>
+          {post("export-person", t("mail.pe"))}
+          {person.stopped && person.status === "confirmed" ? post("resume", t("mail.pr")) : null}
+          {post("delete", t("mail.pd"), true)}
+        </>
+      }
+    >
+      {lines([personLine(t, lang, view.delivery.timeZone, person), t("mail.pn")])}
+    </Alert>
+  );
+}
+
+function Subscribers(props: Block): JSX.Element {
+  const { t, view, state } = props;
+  return (
+    <DeskPart id="mail-subscribers" title={t("mail.sb")} note={t("mail.sbd")}>
+      <div class="cards">
+        <StatCard value={count(view.counts.morning)} label={t("mail.c1")} />
+        <StatCard value={count(view.counts.weekly)} label={t("mail.c2")} />
+        <StatCard value={count(view.counts.pending)} label={t("mail.c3")} />
+        <StatCard
+          value={count(view.counts.paused)}
+          label={t("mail.c4", { n: view.bouncesToStop })}
+        />
+      </div>
+      {view.available ? (
+        <form class="form" method="post" action={`${MAIL_PATH}/find`}>
+          <DeskField
+            id="mail-find"
+            name="email"
+            type="email"
+            label={t("mail.fd")}
+            value={state.find ?? ""}
+            autocomplete="off"
+          />
+          <div class="form-foot">
+            <Button type="submit">{t("mail.fdb")}</Button>
+          </div>
+        </form>
+      ) : null}
+      {state.person === null ? (
+        <NoticeLine notice={{ text: t("mail.notFound"), alert: true }} />
+      ) : (
+        notice(state, "sb")
+      )}
+      {state.person ? <Person {...props} person={state.person} /> : null}
+      {state.askDelete === undefined ? null : (
+        <form method="post" action={`${MAIL_PATH}/delete`}>
+          {hidden({ id: state.askDelete, step: "yes" })}
+          <Alert
+            tone="bad"
+            title={t("mail.deleteAsk")}
+            actions={
+              <>
+                <Button type="submit" kind="danger">
+                  {t("mail.deleteYes")}
+                </Button>
+                <Button href={BACK}>{t("mail.cancel")}</Button>
+              </>
+            }
+          />
+        </form>
+      )}
+      {view.available ? (
+        <form method="post" action={`${MAIL_PATH}/export`}>
+          <Button type="submit">{t("mail.ex")}</Button>
+        </form>
+      ) : null}
+    </DeskPart>
+  );
+}
+
+function Add({ t, view, state }: Block): JSX.Element {
+  return (
+    <DeskPart id="mail-add" title={t("mail.ad")} note={t("mail.add")}>
+      {notice(state, "ad")}
+      {(state.add?.lists ?? []).map((l) => (
+        <Alert title={l.label}>{lines(l.items)}</Alert>
+      ))}
+      {view.available ? (
+        <MailAdd
+          id="mail-add-form"
+          action={`${MAIL_PATH}/add`}
+          text={{
             emails: t("mail.ae"),
             edition: t("mail.aed"),
             language: t("mail.ael"),
             how: t("mail.ah"),
-            button: t("mail.ab", keep),
+            button: t("mail.ab", { n: "{n}" }),
             asked: t("mail.asked"),
             note: t("mail.an", { limit: count(view.addLimit) }),
-          },
-          editions: [
+          }}
+          editions={[
             { value: "morning", label: t("mail.em") },
             { value: "weekly", label: t("mail.ew") },
-          ],
-          languages: (["en", "zh", "ja"] as const).map((l) => ({
+          ]}
+          languages={(["en", "zh", "ja"] as const).map((l) => ({
             value: l,
             label: languageName(t, l),
-          })),
-          hows: [
+          }))}
+          hows={[
             { value: "confirm", label: t("mail.a1"), help: t("mail.a1d") },
             { value: "confirmed", label: t("mail.a2"), help: t("mail.a2d") },
-          ],
-          ...opt("value", state.add?.value),
-        },
-        ...opt("notice", notes.ad),
-        ...opt("lists", state.add?.lists),
-      },
-    },
-  };
-  return <DeskMail {...props} />;
+          ]}
+          {...(state.add === undefined ? {} : { value: state.add.value })}
+        />
+      ) : null}
+    </DeskPart>
+  );
+}
+
+export function mailTab(t: Translate, lang: Language, panel: MailPanel): JSX.Element {
+  const block = { t, lang, ...panel };
+  return (
+    <>
+      {panel.view.available ? null : <Alert tone="bad">{t("mail.unavailable")}</Alert>}
+      <Next {...block} />
+      <Delivery {...block} />
+      <Sends {...block} />
+      <Subscribers {...block} />
+      <Add {...block} />
+    </>
+  );
 }

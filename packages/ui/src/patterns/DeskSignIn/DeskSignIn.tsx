@@ -1,7 +1,7 @@
 /** @jsxImportSource dicranum */
-import { Button } from "dicranum";
+import { Alert, Button, Field } from "dicranum";
 import type { JSX } from "dicranum/jsx-runtime";
-import { Mascot } from "../Mascot/Mascot.tsx";
+import { DeskWelcome } from "../DeskWelcome/DeskWelcome.tsx";
 
 export type DeskSignInText = string | readonly [before: string, name: string, after: string];
 
@@ -24,8 +24,6 @@ export interface DeskSignInProps {
   note?: string;
 }
 
-const ALERT_ID = "desk-sign-in-alert";
-
 function text(t: DeskSignInText): JSX.Element | string {
   if (typeof t === "string") return t;
   return (
@@ -37,51 +35,34 @@ function text(t: DeskSignInText): JSX.Element | string {
   );
 }
 
-function Alert(props: { text: DeskSignInText }): JSX.Element {
-  return (
-    <p class="DeskSignIn-alert" id={ALERT_ID} role="alert">
-      <svg class="DeskSignIn-icon" viewBox="0 0 18 18" aria-hidden="true">
-        <path d="M9 2 L16.5 15.5 H1.5 Z" />
-        <path d="M9 7 V10.5 M9 12.8 V13" />
-      </svg>
-      <span>{text(props.text)}</span>
-    </p>
-  );
-}
-
 export function DeskSignIn(props: DeskSignInProps): JSX.Element {
   const { password } = props;
-  const alert = props.alert === undefined ? null : <Alert text={props.alert} />;
+  const alert = props.alert === undefined ? null : <Alert tone="bad">{text(props.alert)}</Alert>;
   return (
-    <div class="DeskSignIn">
-      <div class="DeskSignIn-art">
-        <Mascot mascot="delta" pose="sitting" />
-      </div>
-      <div class="DeskSignIn-body">
-        <h1 class="DeskSignIn-title">{props.title}</h1>
-        {props.intro === undefined ? null : <p class="DeskSignIn-intro">{props.intro}</p>}
-        {props.message === undefined ? null : (
-          <p class="DeskSignIn-message">{text(props.message)}</p>
-        )}
-        {password === undefined ? (
-          alert
-        ) : (
-          <form class="DeskSignIn-form" method="post" action={password.action}>
-            {password.paused === true ? null : (
-              <label class="DeskSignIn-label fld">
-                {password.label}
-                <input
-                  type="password"
-                  name={password.field}
-                  autocomplete="current-password"
-                  required
-                  {...(password.invalid === true && alert !== null
-                    ? { "aria-invalid": "true", "aria-describedby": ALERT_ID }
-                    : {})}
-                />
-              </label>
-            )}
-            {alert}
+    <DeskWelcome
+      pose="sitting"
+      title={props.title}
+      {...(props.intro === undefined ? {} : { intro: props.intro })}
+      {...(props.note === undefined ? {} : { note: props.note })}
+    >
+      {props.message === undefined ? null : <p>{text(props.message)}</p>}
+      {password === undefined ? (
+        alert
+      ) : (
+        <form class="form" method="post" action={password.action}>
+          {password.paused === true ? null : (
+            <Field
+              id="desk-password"
+              type="password"
+              name={password.field}
+              label={password.label}
+              autocomplete="current-password"
+              required
+              {...(password.invalid === true ? { "aria-invalid": "true" } : {})}
+            />
+          )}
+          {alert}
+          <div class="form-foot">
             <Button
               type="submit"
               kind="main"
@@ -89,15 +70,16 @@ export function DeskSignIn(props: DeskSignInProps): JSX.Element {
             >
               {password.button}
             </Button>
-          </form>
-        )}
-        {props.go === undefined ? null : (
+          </div>
+        </form>
+      )}
+      {props.go === undefined ? null : (
+        <div class="form-foot">
           <Button href={props.go.href} kind="main">
             {props.go.text}
           </Button>
-        )}
-        {props.note === undefined ? null : <p class="DeskSignIn-note">{props.note}</p>}
-      </div>
-    </div>
+        </div>
+      )}
+    </DeskWelcome>
   );
 }

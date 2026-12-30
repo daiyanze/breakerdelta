@@ -67,7 +67,9 @@ describe("visit counters in the desk's Settings (issue 155)", () => {
       expect(html).toContain(`name="${name}"`);
     }
     for (const name of ["umamiEnabled", "plausibleEnabled", "googleAnalyticsEnabled"]) {
-      expect(html).toMatch(new RegExp(`name="${name}" value="on"(?! checked)`));
+      const input = new RegExp(`<input[^>]* name="${name}"[^>]*>`).exec(html)?.[0];
+      expect(input).toContain('value="on"');
+      expect(input).not.toContain("checked");
     }
   });
 
