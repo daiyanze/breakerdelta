@@ -109,7 +109,7 @@ export function belongStep(deps: BelongDeps): Step {
       });
       const echo = new Set(live.filter((t) => t.state === "echo").map((t) => t.id));
       for (const r of results)
-        if (r.row.state !== "echo" && r.row.state !== "closed" && echo.has(r.row.topicId))
+        if ((r.row.state === "resonance" || r.row.state === "wave") && echo.has(r.row.topicId))
           forming.add(r.row.topicId);
 
       const ids = [...forming, ...isWave];
@@ -117,11 +117,11 @@ export function belongStep(deps: BelongDeps): Step {
       const of = (id: string, standing: Standing) =>
         (lists.get(id) ?? []).filter((e) => e.standing === standing);
       const work = ids.filter((id) => of(id, "new").length > 0);
+      const up = new Set(live.filter((t) => t.state === "up").map((t) => t.id));
+      const turn = (id: string) => (forming.has(id) ? 0 : up.has(id) ? 1 : 2);
       work.sort(
         (a, b) =>
-          Number(forming.has(b)) - Number(forming.has(a)) ||
-          of(b, "new").length - of(a, "new").length ||
-          (a < b ? -1 : 1),
+          turn(a) - turn(b) || of(b, "new").length - of(a, "new").length || (a < b ? -1 : 1),
       );
       output.candidates = work.length;
 
