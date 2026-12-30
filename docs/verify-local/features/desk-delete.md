@@ -1,7 +1,7 @@
 # Delete topics never summarized from the desk
 
-**What it is.** The desk's Topics tab (#460): a found topic that may be
-deleted offers "Delete", and the section "Delete topics never summarized"
+**What it is.** The desk's Topics page (#460): a found topic that may be
+deleted offers "Delete", and the page `/admin/delete`, "Delete topics never summarized",
 finds deletable topics by a filter (quiet days `dq`, kind `dk`: `both`,
 `echo` never a wave, `wave` formed with no summary; source group `dg`).
 Picking posts to `/admin/tab/delete`: `step=preview` writes nothing and
@@ -10,7 +10,7 @@ shows what goes; `step=send` deletes through the pipeline
 which writes a `topics_deleted` row in `desk_audit` in the same batch.
 What may be deleted is `apps/pipeline/src/core/purge.ts`.
 
-**How to reach it.** `bun scripts/verify-local.ts get "/admin?tab=topics&dq=1&dk=both"`
+**How to reach it.** `bun scripts/verify-local.ts get "/admin/delete?dq=1&dk=both"`
 from this machine. Post with `curl` to the site URL `up` printed, with an
 `Origin` equal to that URL.
 
@@ -19,7 +19,7 @@ from this machine. Post with `curl` to the site URL `up` printed, with an
 - The filter lists matching topics, all ticked, longest quiet first, with
   the totals.
 - `step=preview`: 200, "This cannot be undone", the counts; no row changes.
-- `step=send`: 303 to `/admin?tab=topics&...&done=deleted&n=..&e=..&more=..`,
+- `step=send`: 303 to `/admin/delete?...&done=deleted&n=..&e=..&more=..`,
   which says "Deleted N topics and M echoes"; the topics, their echoes,
   `echo_metrics`, `wave_points` and `topic_aliases` are gone; one
   `topics_deleted` audit row.
@@ -29,7 +29,7 @@ from this machine. Post with `curl` to the site URL `up` printed, with an
 
 ```sh
 bun scripts/verify-local.ts up
-bun scripts/verify-local.ts get "/admin?tab=topics&dq=1&dk=echo"
+bun scripts/verify-local.ts get "/admin/delete?dq=1&dk=echo"
 SITE=http://127.0.0.1:<site port>
 curl -si -X POST "$SITE/admin/tab/delete" -H "Origin: $SITE" \
   --data-urlencode dq=1 --data-urlencode dk=echo --data-urlencode pick=all \

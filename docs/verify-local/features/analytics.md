@@ -1,7 +1,7 @@
 # Visit counters and the cookie choice (#155)
 
 **What it is.** Umami, Plausible and Google Analytics, each with an ID and
-a switch in the desk's Settings tab ("Visit counters"), all off by default.
+a switch in the desk's Visit counters page ("Visit counters"), all off by default.
 Umami and Plausible set no cookies and load on every public page when on.
 Google Analytics sets cookies, so when it is on the public site shows the
 cookie choice bar at the bottom of the window (Allow, No thanks) and loads
@@ -11,7 +11,7 @@ Not Track or Global Privacy Control, Google Analytics never loads and the
 bar does not show. The privacy page says which counters run.
 
 **How to reach it.** `bun scripts/verify-local.ts up`, then in a browser
-open `/admin?tab=settings`, fill in an ID, tick "On" and save. A made-up ID
+open `/admin/counters`, fill in an ID, tick "On" and save. A made-up ID
 of the right form is enough (a UUID for Umami, a domain for Plausible,
 `G-` and capitals for Google Analytics); local mode has no network, so the
 counters' scripts are asked for and fail, which is what shows they would

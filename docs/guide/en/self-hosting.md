@@ -90,7 +90,7 @@ you turn it on:
   [Deploying to Cloudflare](cloudflare.md), "Email", then `mailDelivery` to
   `cloudflare` and `mailFromAddress`.
 
-The desk's Mail tab then sends a test and shows the next edition. Set
+The desk's Mail pages then send a test and show the next edition. Set
 `privacyEmail` too: the privacy page tells subscribers where to ask for
 their data.
 
@@ -148,6 +148,6 @@ progress may finish first, for up to `TimeoutStopSec`. Then set `canonicalOrigin
   `bun x --bun wrangler d1 export bd-content --remote --output backup.sql`
   takes a copy you keep.
 - **Is it running?** The pipeline's `/health` gives the last run. The
-  desk's Scans tab has every run and what went wrong in it.
+  desk's Scans page has every run and what went wrong in it.
 - **Alerts.** With email on, set `ALERT_EMAIL` and you are mailed when runs
   stop (setting `alertMissedRuns`).

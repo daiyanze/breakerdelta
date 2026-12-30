@@ -153,8 +153,8 @@ says why.
   `BD_PORT=9787 BD_WEB_PORT=9788 ./breakerdelta`.
 - **A run ends `failed`.** A step failed 3 times in a row (setting
   `stepMaxAttempts`). That slot is not run again; the next one is. The
-  desk's Scans tab says which step.
+  desk's Scans page says which step.
 - **No topics or waves.** No model can group echoes into topics: the
-  desk's Settings tab says so. See [Models](models.md).
+  desk's Models page says so. See [Models](models.md).
 - **`stored settings are invalid`.** A setting is out of its range. Put the
-  old value back in the desk's Settings tab.
+  old value back in the desk's All settings page.

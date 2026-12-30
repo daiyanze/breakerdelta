@@ -7,9 +7,11 @@ import {
   DESK_PATH,
   DESK_SIGN_IN_PATH,
   DESK_SIGN_OUT_PATH,
+  deskHref,
   deskPage,
   deskRefusedPage,
   deskSignInPage,
+  isDeskPage,
 } from "../pages/desk.tsx";
 import {
   DESK_SETTINGS_PATH,
@@ -126,11 +128,12 @@ async function serveSettings(
   editor: DeskEditor,
   actions: DeskActions | null,
 ): Promise<Response> {
+  const shell = { account: editor.id, canSignOut: editor.method === "password" };
   if (actions === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
   if (request.method === "GET" || request.method === "HEAD") {
     const done = url.searchParams.get("done");
     const notice: SettingsNotice = done === "saved" || done === "unchanged" ? done : null;
-    return page(deskSettingsPage(lang, { view: await actions.settings(), notice }), 200);
+    return page(deskSettingsPage(lang, { shell, view: await actions.settings(), notice }), 200);
   }
   if (request.method !== "POST") {
     return new Response("method not allowed", {
@@ -152,12 +155,12 @@ async function serveSettings(
   }
   if (result.kind === "conflict") {
     const now = await actions.settings();
-    return page(deskSettingsPage(lang, { view: now, notice: "conflict" }), 409);
+    return page(deskSettingsPage(lang, { shell, view: now, notice: "conflict" }), 409);
   }
   const issues = result.issues.map((issue) =>
     notJson.includes(issue.key) ? { ...issue, code: NOT_JSON } : issue,
   );
-  return page(deskSettingsPage(lang, { view, notice: "invalid", submitted, issues }), 422);
+  return page(deskSettingsPage(lang, { shell, view, notice: "invalid", submitted, issues }), 422);
 }
 
 export async function serveDesk(
@@ -285,18 +288,27 @@ export async function serveDesk(
     if (tabs === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
     return handler(tabs, await request.formData().catch(() => new FormData()));
   }
-  if (url.pathname === DESK_PATH || url.pathname === `${DESK_PATH}/`) {
+  const root = url.pathname === DESK_PATH || url.pathname === `${DESK_PATH}/`;
+  const named = url.pathname.slice(DESK_PATH.length + 1);
+  if (root || isDeskPage(named)) {
     if (!reading)
       return new Response("method not allowed", {
         status: 405,
         headers: { allow: "GET", ...PRIVATE },
       });
-    if (setup !== null && !url.searchParams.has("tab")) {
+    const old = root ? url.searchParams.get("tab") : null;
+    if (old !== null) {
+      url.searchParams.delete("tab");
+      const to = old === "settings" ? "scanning" : isDeskPage(old) ? old : "scans";
+      return seeOther(`${deskHref(to)}${url.search}`);
+    }
+    if (root && setup !== null) {
       const shown = await showSetup(setup, url);
       if (shown !== null) return shown;
     }
-    if (tabs !== null) return showDesk(tabs, url);
-    return page(deskPage(lang, { ...shell, tab: url.searchParams.get("tab") }), 200);
+    const tab = isDeskPage(named) ? named : actions === null ? "access" : "scans";
+    if (tabs !== null) return showDesk(tabs, url, tab);
+    return page(deskPage(lang, { ...shell, tab }), 200);
   }
   return new Response("not found", { status: 404, headers: PRIVATE });
 }

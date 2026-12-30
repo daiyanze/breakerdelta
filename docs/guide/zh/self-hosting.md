@@ -55,7 +55,7 @@ order: 19
 - **在电脑或服务器上**：设置 `SMTP_HOST`、`SMTP_PORT`、`SMTP_USER` 和 `SMTP_PASSWORD`（见[运行](running.md)），然后在 desk 里把 `mailDelivery` 设为 `smtp`，并设置 `mailFromAddress`。
 - **在 Cloudflare 上**：用 Cloudflare 的 Email Sending，按[部署到 Cloudflare](cloudflare.md)的“邮件”一节设置，然后把 `mailDelivery` 设为 `cloudflare`，并设置 `mailFromAddress`。
 
-之后 desk 的邮件标签页可以发测试邮件、预览下一期。也请设置 `privacyEmail`：隐私页会告诉订阅者去哪里要回自己的数据。
+之后 desk 的邮件页面可以发测试邮件、预览下一期。也请设置 `privacyEmail`：隐私页会告诉订阅者去哪里要回自己的数据。
 
 ## 在服务器上
 
@@ -94,5 +94,5 @@ WantedBy=multi-user.target
 
 - **升级。** 新版本在 [Releases 页面](https://github.com/daiyanze/breakerdelta/releases)上。在电脑或服务器上，按[运行](running.md)里的“升级”做；在 Cloudflare 上，按[部署到 Cloudflare](cloudflare.md)里的“更新”做。升级只会往数据库里添加东西，你改过的设置会保留。
 - **备份。** 在电脑或服务器上，停掉程序后复制数据文件夹。在 Cloudflare 上，D1 保留 30 天的历史可以恢复（`wrangler d1 time-travel`），`bun x --bun wrangler d1 export bd-content --remote --output backup.sql` 可以导出一份自己保存。
-- **它在运行吗？** 流水线的 `/health` 给出最近一次运行。desk 的扫描标签页有每次运行和其中出了什么问题。
+- **它在运行吗？** 流水线的 `/health` 给出最近一次运行。desk 的扫描页有每次运行和其中出了什么问题。
 - **告警。** 打开邮件后设置 `ALERT_EMAIL`，运行停下来（设置 `alertMissedRuns`）时，会给你发邮件。

@@ -8,15 +8,19 @@ import type {
   DeskSetupFailure,
   DeskTopic,
 } from "@bd/ports";
-import type { DeskView } from "../pages/desk.tsx";
-import type { MailState } from "../pages/desk-mail.tsx";
+import type { DeskPageId, DeskView } from "../pages/desk.tsx";
+import { isMailPage, MAIL_PAGES, type MailState } from "../pages/desk-mail.tsx";
 import {
   COUNTERS,
   type CorrectionForm,
   type DeskData,
   deleteFilterFields,
+  deleteHref,
+  isSettingsPage,
+  PAGE_KEYS,
   readDeleteFilter,
-  SETTINGS_KEYS,
+  SETTINGS_PAGES,
+  type SettingsPage,
   type TabState,
   type TopicStep,
   topicChange,
@@ -58,28 +62,29 @@ export async function readDesk(
   return data;
 }
 
-const DONE: Record<string, { tab: string; key: StringKey }> = {
-  saved: { tab: "settings", key: "desk.settings.saved" },
-  provider: { tab: "settings", key: "desk.settings.saved" },
-  unchanged: { tab: "settings", key: "desk.settings.unchanged" },
-  chains: { tab: "settings", key: "desk.settings.chains" },
-  topic: { tab: "topics", key: "desktab.tpDone" },
-  restored: { tab: "topics", key: "desktab.ckDone" },
-  fix: { tab: "corrections", key: "desktab.fxDone" },
+const SAVES = [...SETTINGS_PAGES, "models"];
+
+const DONE: Record<string, { tabs: readonly string[]; key: StringKey }> = {
+  saved: { tabs: SAVES, key: "desk.settings.saved" },
+  provider: { tabs: ["models"], key: "desk.settings.saved" },
+  unchanged: { tabs: SAVES, key: "desk.settings.unchanged" },
+  chains: { tabs: ["models"], key: "desk.settings.chains" },
+  topic: { tabs: ["topics"], key: "desktab.tpDone" },
+  restored: { tabs: ["checks"], key: "desktab.ckDone" },
+  fix: { tabs: ["corrections"], key: "desktab.fxDone" },
 };
 
-export async function showDesk(request: TabRequest, url: URL): Promise<Response> {
+export async function showDesk(request: TabRequest, url: URL, tab: DeskPageId): Promise<Response> {
   const t = translator(request.lang);
-  const tab = url.searchParams.get("tab");
   const query = url.searchParams.get("q") ?? "";
-  const filter = tab === "topics" ? readDeleteFilter((n) => url.searchParams.get(n)) : null;
+  const filter = tab === "delete" ? readDeleteFilter((n) => url.searchParams.get(n)) : null;
   const data = await readDesk(request.actions, query, filter);
   const state: TabState = {};
   const done = DONE[url.searchParams.get("done") ?? ""];
-  if (done !== undefined && (tab ?? "settings") === done.tab) {
+  if (done !== undefined && done.tabs.includes(tab)) {
     state.notice = { text: say(request.lang, done.key), alert: false };
   }
-  if (tab === "topics" && url.searchParams.get("done") === "deleted") {
+  if ((tab === "topics" || tab === "delete") && url.searchParams.get("done") === "deleted") {
     const n = (name: string) => Number(url.searchParams.get(name) ?? 0) || 0;
     const counts = { topics: n("n"), echoes: n("e"), more: n("more") };
     const said = counts.more > 0 ? t("desktab.dlDoneMore", counts) : t("desktab.dlDone", counts);
@@ -100,7 +105,7 @@ export async function showDesk(request: TabRequest, url: URL): Promise<Response>
     state.notice = { text: t("desktab.rtNothing"), alert: false };
   }
   const failed = url.searchParams.get("failed");
-  if ((tab ?? "settings") === "settings" && isFailure(failed)) {
+  if (tab === "models" && isFailure(failed)) {
     state.summaries = { ok: false, reason: failed, preset: data.setup?.summaries?.choice ?? "" };
   }
   const topic = url.searchParams.get("topic");
@@ -112,9 +117,9 @@ export async function showDesk(request: TabRequest, url: URL): Promise<Response>
   if (request.mail !== null) {
     const view = await request.mail.mailView().catch(() => null);
     const mailState: MailState = {};
-    if (tab === "mail") {
+    if (isMailPage(tab)) {
       const said = MAIL_DONE[url.searchParams.get("done") ?? ""];
-      if (said !== undefined) {
+      if (said !== undefined && said.block === MAIL_PAGES[tab]) {
         mailState.notice = {
           block: said.block,
           text: say(request.lang, said.key),
@@ -149,9 +154,12 @@ export async function postSettings(request: TabRequest, form: FormData): Promise
   const t = translator(request.lang);
   const data = await readDesk(actions, "");
   const { current } = data.settings;
+  const page = text(form, "page");
+  const pages: readonly SettingsPage[] = isSettingsPage(page) ? [page] : SETTINGS_PAGES;
+  const tab: SettingsPage = isSettingsPage(page) ? page : "scanning";
   const submitted: Record<string, string> = {};
   const patch: Record<string, unknown> = {};
-  for (const key of SETTINGS_KEYS) {
+  for (const key of pages.flatMap((p) => PAGE_KEYS[p])) {
     if (key === "languages") {
       const picked = ["en", ...form.getAll("languages").filter((v) => typeof v === "string")];
       const unique = [...new Set(picked)];
@@ -167,7 +175,7 @@ export async function postSettings(request: TabRequest, form: FormData): Promise
     if (String(current[key]) !== raw) patch[key] = Number.isFinite(value) ? value : raw;
   }
   const counterIssues: { key: string; code: string; message: string }[] = [];
-  for (const c of COUNTERS) {
+  for (const c of pages.includes("counters") ? COUNTERS : []) {
     const id = text(form, c.id).trim();
     const enabled = form.has(c.on);
     submitted[c.id] = id;
@@ -192,7 +200,7 @@ export async function postSettings(request: TabRequest, form: FormData): Promise
   const refuse = (issues: { key: string; code: string; message: string }[]) =>
     request.draw(
       {
-        tab: "settings",
+        tab,
         data,
         state: {
           notice: { text: t("desk.settings.invalid"), alert: true },
@@ -215,7 +223,7 @@ export async function postSettings(request: TabRequest, form: FormData): Promise
     if (result.kind === "conflict") {
       return request.draw(
         {
-          tab: "settings",
+          tab,
           data: await readDesk(actions, ""),
           state: { notice: { text: t("desk.settings.conflict"), alert: true } },
         },
@@ -228,7 +236,7 @@ export async function postSettings(request: TabRequest, form: FormData): Promise
     const result = await actions.setSourceGroup(editor, change);
     if (result.kind === "ok") saved = true;
   }
-  return request.seeOther(`/admin?tab=settings&done=${saved ? "saved" : "unchanged"}`);
+  return request.seeOther(`/admin/${tab}?done=${saved ? "saved" : "unchanged"}`);
 }
 
 export async function postChains(request: TabRequest, form: FormData): Promise<Response> {
@@ -238,7 +246,7 @@ export async function postChains(request: TabRequest, form: FormData): Promise<R
   if (result.kind === "conflict" || result.kind === "invalid") {
     return request.draw(
       {
-        tab: "settings",
+        tab: "models",
         data: await readDesk(actions, ""),
         state: {
           notice: {
@@ -252,9 +260,7 @@ export async function postChains(request: TabRequest, form: FormData): Promise<R
       result.kind === "conflict" ? 409 : 422,
     );
   }
-  return request.seeOther(
-    `/admin?tab=settings&done=${result.kind === "saved" ? "chains" : "unchanged"}`,
-  );
+  return request.seeOther(`/admin/models?done=${result.kind === "saved" ? "chains" : "unchanged"}`);
 }
 
 async function topicBySlug(actions: DeskActions, slug: string): Promise<DeskTopic | null> {
@@ -340,10 +346,10 @@ export async function postRestore(request: TabRequest, form: FormData): Promise<
     topicId: text(form, "topic"),
     echoIds: form.getAll("echo").filter((v): v is string => typeof v === "string" && v !== ""),
   });
-  if (result.kind === "ok") return request.seeOther("/admin?tab=topics&done=restored");
+  if (result.kind === "ok") return request.seeOther("/admin/checks?done=restored");
   return request.draw(
     {
-      tab: "topics",
+      tab: "checks",
       data: await readDesk(actions, ""),
       state: {
         notice: {
@@ -411,7 +417,7 @@ export async function postCorrection(request: TabRequest, form: FormData): Promi
     typed.action === "withdraw"
       ? await actions.withdrawSummary(editor, fix)
       : await actions.correctSummary(editor, fix);
-  if (result.kind === "ok") return request.seeOther("/admin?tab=corrections&done=fix");
+  if (result.kind === "ok") return request.seeOther("/admin/corrections?done=fix");
   return refuse(result.kind);
 }
 
@@ -429,12 +435,13 @@ export async function postDelete(request: TabRequest, form: FormData): Promise<R
   const all = text(form, "pick") === "all";
   const choice: DeskDeleteChoice | null =
     all && filter !== null ? { filter } : !all && ids.length > 0 ? { topicIds: ids } : null;
-  const back = topicHref(query, filter === null ? {} : deleteFilterFields(filter));
+  const tab: DeskPageId = filter === null ? "topics" : "delete";
+  const back = filter === null ? topicHref(query) : deleteHref(deleteFilterFields(filter));
   const refuse = async (kind: string) => {
     const refused = DELETE_REFUSED[kind] ?? DELETE_REFUSED.invalid;
     return request.draw(
       {
-        tab: "topics",
+        tab,
         data: await readDesk(actions, query, filter),
         state: {
           notice: { text: say(request.lang, refused?.key ?? "desktab.dlInvalid"), alert: true },
@@ -459,24 +466,19 @@ export async function postDelete(request: TabRequest, form: FormData): Promise<R
       })),
       ...("topicIds" in choice ? choice.topicIds.map((id) => ({ name: "topic", value: id })) : []),
     ];
-    return request.draw(
-      { tab: "topics", data, state: { deletion: { fields, found, max, back } } },
-      200,
-    );
+    return request.draw({ tab, data, state: { deletion: { fields, found, max, back } } }, 200);
   }
   const result = await actions.deleteTopics(editor, choice);
   if (result.kind !== "ok") return refuse(result.kind);
   const done = new URLSearchParams({
-    tab: "topics",
-    q: query,
-    ...(filter === null ? {} : deleteFilterFields(filter)),
+    ...(filter === null ? { q: query } : deleteFilterFields(filter)),
     done: "deleted",
     n: String(result.topics),
     e: String(result.echoes),
     more: String(result.more),
     ...(result.purged ? {} : { purged: "0" }),
   });
-  return request.seeOther(`/admin?${done.toString()}`);
+  return request.seeOther(`/admin/${tab}?${done.toString()}`);
 }
 
 export async function postRetry(request: TabRequest, form: FormData): Promise<Response> {
@@ -484,9 +486,9 @@ export async function postRetry(request: TabRequest, form: FormData): Promise<Re
   const t = translator(request.lang);
   const result = await actions.retrySlot(editor, text(form, "slot"));
   if (result.kind === "started") {
-    return request.seeOther(`/admin?tab=scans&done=retry&g=${result.groups}`);
+    return request.seeOther(`/admin/scans?done=retry&g=${result.groups}`);
   }
-  if (result.kind === "nothing") return request.seeOther("/admin?tab=scans&done=retry-nothing");
+  if (result.kind === "nothing") return request.seeOther("/admin/scans?done=retry-nothing");
   const [said, status] =
     result.kind === "limited"
       ? [t("desktab.rtLimited", { at: when(result.until) }), 429]

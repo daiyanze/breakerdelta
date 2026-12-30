@@ -3,27 +3,40 @@ import { type Language, LanguageSchema } from "@bd/contracts";
 import type { DeskSignInMethod, DeskTopic } from "@bd/ports";
 import {
   DeskBar,
-  DeskSetting,
+  type DeskBarProps,
+  DeskPart,
+  DeskShell,
   DeskSignIn,
   type DeskSignInProps,
   type DeskSignInText,
-  type DeskTab,
-  DeskTabs,
+  DeskTools,
 } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import type { JSX } from "dicranum/jsx-runtime";
-import { LANGUAGE_NAMES, STRINGS, type StringKey, translator } from "../strings/index.ts";
-import { type MailPanel, mailTab } from "./desk-mail.tsx";
+import { Button, RadioGroup, signal } from "dicranum";
+import type { Child, JSX } from "dicranum/jsx-runtime";
 import {
+  LANGUAGE_NAMES,
+  STRINGS,
+  type StringKey,
+  type Translate,
+  translator,
+} from "../strings/index.ts";
+import { isMailPage, type MailPanel, mailTab } from "./desk-mail.tsx";
+import {
+  checksTab,
   correctionsTab,
   type DeskData,
+  deleteTab,
+  isSettingsPage,
+  modelsTab,
   scansTab,
   settingsTab,
   type TabState,
   topicsTab,
 } from "./desk-tabs.tsx";
 import { siteHead } from "./head.tsx";
+import { chainWarnings } from "./setup-summaries.tsx";
 
 export const DESK_PATH = "/admin";
 export const DESK_SIGN_IN_PATH = "/admin/sign-in";
@@ -45,7 +58,7 @@ export interface DeskView {
   account: string;
   method: DeskSignInMethod;
   canSignOut: boolean;
-  tab: string | null;
+  tab: DeskPageId;
   data?: DeskData | null;
   state?: TabState;
   into?: DeskTopic | null;
@@ -58,6 +71,27 @@ function deskTheme(lang: Language): JSX.Element {
   return <ThemeSwitch toDark={t("theme.toDark")} toLight={t("theme.toLight")} />;
 }
 
+function deskTools(
+  lang: Language,
+  view: Pick<DeskView, "canSignOut">,
+): Pick<DeskBarProps, "language" | "theme" | "signOut"> {
+  const t = translator(lang);
+  return {
+    language: {
+      label: t("desk.langLabel"),
+      action: DESK_LANGUAGE_PATH,
+      field: "lang",
+      options: LANGUAGES.map((l) => ({
+        lang: l,
+        name: LANGUAGE_NAMES[l],
+        current: l === lang,
+      })),
+    },
+    theme: deskTheme(lang),
+    ...(view.canSignOut ? { signOut: { action: DESK_SIGN_OUT_PATH, label: t("desk.out") } } : {}),
+  };
+}
+
 export function deskBar(
   lang: Language,
   view: Pick<DeskView, "account" | "canSignOut">,
@@ -68,109 +102,199 @@ export function deskBar(
       name={WORDMARK}
       sub={t("desk.sub")}
       signedIn={t("desk.signed", { account: view.account })}
-      language={{
-        label: t("desk.langLabel"),
-        action: DESK_LANGUAGE_PATH,
-        field: "lang",
-        options: LANGUAGES.map((l) => ({
-          lang: l,
-          name: LANGUAGE_NAMES[l],
-          current: l === lang,
-        })),
-      }}
-      theme={deskTheme(lang)}
-      {...(view.canSignOut
-        ? { signOut: { action: DESK_SIGN_OUT_PATH, label: t("desk.out") } }
-        : {})}
+      {...deskTools(lang, view)}
       back={{ href: "/", label: t("desk.back") }}
     />
   );
 }
 
+export const DESK_PAGES = [
+  "scans",
+  "topics",
+  "checks",
+  "delete",
+  "corrections",
+  "mail",
+  "delivery",
+  "sends",
+  "subscribers",
+  "people",
+  "scanning",
+  "sources",
+  "models",
+  "counters",
+  "queue",
+  "retention",
+  "access",
+] as const;
+export type DeskPageId = (typeof DESK_PAGES)[number];
+
+export const isDeskPage = (s: string): s is DeskPageId =>
+  (DESK_PAGES as readonly string[]).includes(s);
+
+interface PageText {
+  label: StringKey;
+  title: StringKey;
+  note?: StringKey;
+}
+
+const TEXTS: Record<DeskPageId, PageText> = {
+  scans: { label: "desk.t5", title: "desk.rnT", note: "desktab.rnN" },
+  topics: { label: "desk.t3", title: "desk.tpT", note: "desk.tpN" },
+  checks: { label: "desk.nav.checks", title: "desktab.ckT" },
+  delete: { label: "desk.nav.delete", title: "desk.dlT", note: "desk.dlI" },
+  corrections: { label: "desk.t4", title: "desk.fxT", note: "desk.fxN" },
+  mail: { label: "mail.nx", title: "mail.nx", note: "mail.nxd" },
+  delivery: { label: "mail.dl", title: "mail.dl", note: "mail.dld" },
+  sends: { label: "mail.rs", title: "mail.rs", note: "mail.rsd" },
+  subscribers: { label: "mail.sb", title: "mail.sb", note: "mail.sbd" },
+  people: { label: "mail.ad", title: "mail.ad", note: "mail.add" },
+  scanning: { label: "desk.nav.scanning", title: "desk.nav.scanning", note: "desk.setN" },
+  sources: { label: "desktab.groupsT", title: "desktab.groupsT", note: "desktab.groupsN" },
+  models: { label: "desk.nav.models", title: "desk.pvT" },
+  counters: { label: "counters.title", title: "counters.title", note: "counters.note" },
+  queue: { label: "desk.nav.queue", title: "desk.mqT", note: "desk.setN" },
+  retention: { label: "desk.keT", title: "desk.keT", note: "desk.setN" },
+  access: { label: "desk.nav.access", title: "desk.acL", note: "desk.acH" },
+};
+
+const GROUPS: readonly { title: StringKey; pages: readonly DeskPageId[] }[] = [
+  { title: "desk.nav.content", pages: ["topics", "checks", "delete", "corrections"] },
+  { title: "mail.t6", pages: ["mail", "delivery", "sends", "subscribers", "people"] },
+  {
+    title: "desk.t1",
+    pages: ["scanning", "sources", "models", "counters", "queue", "retention", "access"],
+  },
+];
+
+export const deskHref = (page: DeskPageId): string => `${DESK_PATH}/${page}`;
+
+export interface DeskFrame {
+  title: string;
+  path: string;
+  note?: string;
+  waiting?: Partial<Record<DeskPageId, number>>;
+}
+
+export function deskFrame(
+  lang: Language,
+  view: Pick<DeskView, "account" | "canSignOut">,
+  frame: DeskFrame,
+  content: Child,
+): JSX.Element {
+  const t = translator(lang);
+  const said = t as unknown as (key: StringKey) => string;
+  const link = (page: DeskPageId) => {
+    const waits = frame.waiting?.[page] ?? 0;
+    return {
+      href: deskHref(page),
+      label: said(TEXTS[page].label),
+      ...(waits > 0 ? { badge: String(waits) } : {}),
+    };
+  };
+  return (
+    <Document
+      lang={lang}
+      skip={t("skip.main")}
+      title={`${frame.title} · ${t("desk.name")}`}
+      head={siteHead()}
+    >
+      <DeskShell
+        name={WORDMARK}
+        sub={t("desk.sub")}
+        menu={t("desk.nav.menu")}
+        path={frame.path}
+        links={[
+          link("scans"),
+          ...GROUPS.map((group) => ({
+            title: said(group.title),
+            links: [
+              ...group.pages.map(link),
+              ...(group.title === "desk.t1"
+                ? [{ href: `${DESK_PATH}/settings`, label: t("desk.nav.all") }]
+                : []),
+            ],
+          })),
+        ]}
+        tools={<DeskTools {...deskTools(lang, view)} />}
+        foot={
+          <div class="DeskShell-foot">
+            <span>{t("desk.signed", { account: view.account })}</span>
+            <Button href="/" size="small" kind="quiet">
+              {t("desk.back")}
+            </Button>
+          </div>
+        }
+        title={frame.title}
+        {...(frame.note === undefined ? {} : { note: frame.note })}
+      >
+        {content}
+      </DeskShell>
+    </Document>
+  );
+}
+
+export function deskWaiting(t: Translate, data: DeskData): Partial<Record<DeskPageId, number>> {
+  const echoes = (data.checks?.topics ?? []).flatMap((topic) => topic.echoes);
+  return {
+    scans: data.scans.filter((scan) => scan.retryable).length,
+    checks: echoes.filter((echo) => echo.state === "recorded").length,
+    models: data.setup === undefined ? 0 : chainWarnings(t, data.setup).length,
+  };
+}
+
+function content(lang: Language, page: DeskPageId, view: DeskView): JSX.Element | null {
+  const t = translator(lang);
+  if (page === "access") {
+    return (
+      <DeskPart id="desk-sign-in-part">
+        <RadioGroup
+          id="desk-sign-in"
+          label={t("desk.acL")}
+          hideLabel
+          value={signal<string>(view.method)}
+          options={METHODS.map((m) => ({ value: m.method, label: t(m.name), hint: t(m.help) }))}
+        />
+      </DeskPart>
+    );
+  }
+  if (isMailPage(page)) return view.mail ? mailTab(t, lang, view.mail, page) : null;
+  const data = view.data ?? null;
+  if (data === null) return null;
+  const state = view.state ?? {};
+  if (isSettingsPage(page)) return settingsTab(t, lang, data, state, page);
+  switch (page) {
+    case "scans":
+      return scansTab(t, lang, data, state);
+    case "topics":
+      return topicsTab(t, lang, data, state, view.into ?? null);
+    case "checks":
+      return checksTab(t, lang, data, state);
+    case "delete":
+      return deleteTab(t, data, state);
+    case "corrections":
+      return correctionsTab(t, lang, data, state, view.now ?? 0);
+    case "models":
+      return modelsTab(t, data, state);
+    default:
+      return null;
+  }
+}
+
 export function deskPage(lang: Language, view: DeskView): JSX.Element {
   const t = translator(lang);
-  const tab = (
-    id: string,
-    label: string,
-    title: string,
-    note?: string,
-    content?: JSX.Element,
-    wide?: boolean,
-  ) =>
-    ({
-      id,
-      label,
-      href: `${DESK_PATH}?tab=${id}`,
-      title,
-      ...(note === undefined ? {} : { note }),
-      ...(content === undefined ? {} : { content }),
-      ...(wide === true ? { wide } : {}),
-    }) satisfies DeskTab;
-  const signIn = (
-    <DeskSetting
-      id="desk-sign-in"
-      label={t("desk.acL")}
-      note={t("desk.acH")}
-      value={view.method}
-      options={METHODS.map((m) => ({ value: m.method, label: t(m.name), help: t(m.help) }))}
-    />
-  );
-  const data = view.data ?? null;
-  const selected = view.tab ?? "settings";
-  const state = (id: string): TabState => (id === selected ? (view.state ?? {}) : {});
-  return (
-    <Document lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
-      {deskBar(lang, view)}
-      <main class="page" id={MAIN_ID} tabindex={-1}>
-        <DeskTabs
-          label={t("desk.sub")}
-          selected={selected}
-          tabs={[
-            tab(
-              "settings",
-              t("desk.t1"),
-              t("desk.setT"),
-              t("desk.setN"),
-              data === null ? signIn : settingsTab(t, lang, data, state("settings"), signIn),
-            ),
-            tab(
-              "topics",
-              t("desk.t3"),
-              t("desk.tpT"),
-              t("desk.tpN"),
-              data === null
-                ? undefined
-                : topicsTab(t, lang, data, state("topics"), view.into ?? null),
-            ),
-            tab(
-              "corrections",
-              t("desk.t4"),
-              t("desk.fxT"),
-              t("desk.fxN"),
-              data === null
-                ? undefined
-                : correctionsTab(t, lang, data, state("corrections"), view.now ?? 0),
-            ),
-            tab(
-              "scans",
-              t("desk.t5"),
-              t("desk.rnT"),
-              undefined,
-              data === null ? undefined : scansTab(t, lang, data, state("scans")),
-              true,
-            ),
-            tab(
-              "mail",
-              t("mail.t6"),
-              t("mail.t6"),
-              undefined,
-              view.mail ? mailTab(t, lang, view.mail) : undefined,
-              true,
-            ),
-          ]}
-        />
-      </main>
-    </Document>
+  const said = t as unknown as (key: StringKey) => string;
+  const { title, note } = TEXTS[view.tab];
+  return deskFrame(
+    lang,
+    view,
+    {
+      title: said(title),
+      path: deskHref(view.tab),
+      ...(note === undefined ? {} : { note: said(note) }),
+      ...(view.data ? { waiting: deskWaiting(t, view.data) } : {}),
+    },
+    content(lang, view.tab, view),
   );
 }
 
